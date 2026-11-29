@@ -479,33 +479,35 @@ dialog.swp-dlg { max-width: min(440px, calc(100vw - 24px)); }
 @media (min-width: 1101px) and (max-width: 1279px) { .nav a { padding: 8px 4px !important; font-size: 10px; } .top-in { gap: 12px !important; } }
 
 /* bottom bar */
-body.has-cbar { padding-bottom: 34px; }
-.cbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: 34px; display: flex; align-items: stretch; background: #0b3227; color: #efe6d2; border-top: 1px solid rgba(217,164,65,.35); font-size: 12px; }
-.cbar-tick { flex: 1; min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
-.cbar-track { display: flex; width: max-content; height: 100%; align-items: center; animation: cbar-roll 60s linear infinite; }
-.cbar-tick:hover .cbar-track { animation-play-state: paused; }
-@keyframes cbar-roll { to { transform: translateX(-50%); } }
-.cbar-it { display: inline-flex; align-items: center; gap: 6px; padding: 0 16px; white-space: nowrap; border-right: 1px solid rgba(239,230,210,.08); }
-.cbar-it b { font-weight: 600; font-family: var(--f-sans); }
-.cbar-it span:not(.tok-ic) { font-family: var(--f-mono); color: rgba(239,230,210,.86); }
-.cbar-it em { font-style: normal; font-family: var(--f-mono); font-size: 11px; }
-.cbar-it em.up { color: #8fe0b4; } .cbar-it em.down { color: #f0a08f; }
-.cbar-it .tok-ic { width: 16px !important; height: 16px !important; font-size: 8px !important; }
-.cbar-side { flex-shrink: 0; display: flex; align-items: center; gap: 14px; padding: 0 16px; border-left: 1px solid rgba(239,230,210,.12); background: #0b3227; }
-.cbar-side a, .cbar-side button { color: rgba(239,230,210,.78); text-decoration: none; font-family: var(--f-cap, var(--f-mono)); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; background: none; border: 0; padding: 0; cursor: pointer; }
-.cbar-side a:hover, .cbar-side button:hover { color: #f0c879; }
-.cbar-live { display: inline-flex; align-items: center; gap: 6px; }
-.cbar-live i { width: 7px; height: 7px; border-radius: 50%; background: #d9a441; }
-.cbar-live[data-state="live"] i { background: #4fd18e; box-shadow: 0 0 0 3px rgba(79,209,142,.18); }
-.cbar-live[data-state="live"] { color: #8fe0b4; }
+body.has-cbar { padding-bottom: 26px; }
+.cbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: 26px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 14px; background: #0b3227; color: #efe6d2; border-top: 1px solid rgba(217,164,65,.22); font-size: 11px; line-height: 1; }
+.cbar a, .cbar button { color: rgba(239,230,210,.72); text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
+.cbar a:hover, .cbar button:hover { color: #f0c879; }
+.cbar-l, .cbar-r { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.cbar-px { display: inline-flex; align-items: center; gap: 6px; font-family: var(--f-mono); }
+.cbar-px span { color: #f3ead8; font-weight: 600; }
+.cbar-px .tok-ic { width: 14px !important; height: 14px !important; font-size: 7px !important; }
+.cbar-px em { font-style: normal; font-size: 10.5px; }
+.cbar-px em.up { color: #8fe0b4; } .cbar-px em.down { color: #f0a08f; }
+.cbar-r > a:not(.cbar-live):not(.cbar-net), .cbar-lang button { font-family: var(--f-cap, var(--f-mono)); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+.cbar-live { display: inline-flex; align-items: center; gap: 5px; font-family: var(--f-cap, var(--f-mono)); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+.cbar-live i { width: 6px; height: 6px; border-radius: 50%; background: #d9a441; }
+.cbar .cbar-live[data-state="live"] { color: #8fe0b4; }
+.cbar-live[data-state="live"] i { background: #4fd18e; box-shadow: 0 0 0 2px rgba(79,209,142,.18); }
 .cbar-live[data-state="off"] i { background: #e0705c; }
-.cbar-net span { font-family: var(--f-mono); text-transform: none; letter-spacing: 0; }
+.cbar-net { font-family: var(--f-mono); font-size: 10.5px; }
+.cbar-sep { width: 1px; height: 12px; background: rgba(239,230,210,.16); }
 .cbar-ic { display: inline-grid; place-items: center; }
-.cbar-lang { display: inline-flex; align-items: center; gap: 5px; color: rgba(239,230,210,.4); }
-.cbar-lang button[aria-pressed="true"] { color: #f0c879; }
-@media (max-width: 860px) { .cbar-side a[data-cbar-doc], .cbar-side a[href="#developers"], .cbar-net { display: none; } }
-@media (max-width: 480px) { .cbar-side { gap: 10px; padding: 0 10px; } .cbar-ic { display: none; } }
-@media (prefers-reduced-motion: reduce) { .cbar-track { animation: none; } }
+.cbar-lang { display: inline-flex; gap: 8px; }
+.cbar .cbar-lang button[aria-pressed="true"] { color: #f0c879; }
+@media (max-width: 560px) { .cbar-net, .cbar-sep { display: none; } .cbar-r { gap: 11px; } }
+
+/* app footer links: one tidy row, readable ink */
+.foot-links { display: flex !important; flex-wrap: wrap; gap: 12px 30px !important; }
+.foot-links a { font-family: var(--f-cap) !important; font-size: 11.5px !important; font-weight: 600; letter-spacing: .09em !important; color: #3f5247 !important; -webkit-font-smoothing: antialiased; }
+.foot-links a:hover { color: #b7832a !important; }
+.foot-links a[aria-current="page"] { color: #0b3227 !important; box-shadow: inset 0 -1px 0 #d9a441; padding-bottom: 3px; }
+@media (max-width: 720px) { .foot-links { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1440px) { .nav a { padding-left: 6px !important; padding-right: 6px !important; } }
 @media (min-width: 1101px) and (max-width: 1279px) { .nav a { padding-left: 3px !important; padding-right: 3px !important; font-size: 9.5px !important; } }
 @media (min-width: 1101px) and (max-width: 1440px) { .top-in { gap: 18px; } .nav a { padding: 8px 7px; } }
@@ -2462,44 +2464,30 @@ const receipt = await mandate.pay({
   scanLoop();
 
 
-  /* --- bottom bar: a price ticker (HYPE first) and the chain, links and language --- */
+  /* --- bottom bar: the HYPE price, the chain, links and language --- */
   (() => {
     const bar = document.createElement('div'); bar.className = 'cbar'; bar.setAttribute('role', 'contentinfo');
-    bar.innerHTML = `<div class="cbar-tick" aria-label="Prices"><div class="cbar-track" data-cbar-track></div></div>
-      <div class="cbar-side">
+    bar.innerHTML = `<div class="cbar-l">
+        <a class="cbar-px" href="#elysium" title="HYPE, Hyperliquid mark price">${tokIcon({ a: NATIVE, s: 'HYPE' }, 14)}<span data-cbar-hype>—</span><em data-cbar-ch></em></a>
+      </div>
+      <div class="cbar-r">
         <a class="cbar-live" href="#scan" data-cbar-live data-state="wait"><i></i><span data-cbar-live-t>Checking</span></a>
-        <a class="cbar-net" href="#elysium" title="Elysium mainnet, chain 99901"><span data-cbar-block>Elysium</span></a>
-        <a class="cbar-ic" href="https://x.com/CorodyEVM" target="_blank" rel="noopener" aria-label="Corody on X"><svg width="13" height="13"><use href="#i-x"/></svg></a>
-        <a href="index.html#terms" data-cbar-doc="terms">Terms</a><a href="index.html#privacy" data-cbar-doc="privacy">Privacy</a><a href="#developers">Docs</a>
-        <span class="cbar-lang"><button type="button" data-lang="en" aria-pressed="true">EN</button><span>/</span><button type="button" data-lang="zh" aria-pressed="false">中文</button></span>
+        <a class="cbar-net" href="#scan" title="Elysium mainnet, chain 99901"><span data-cbar-block>Elysium</span></a>
+        <span class="cbar-sep"></span>
+        <a href="#developers">Docs</a>
+        <a class="cbar-ic" href="https://x.com/CorodyEVM" target="_blank" rel="noopener" aria-label="Corody on X"><svg width="12" height="12"><use href="#i-x"/></svg></a>
+        <span class="cbar-lang"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="zh" aria-pressed="false">中文</button></span>
       </div>`;
     document.body.appendChild(bar); document.body.classList.add('has-cbar');
-    const price = v => !v || !isFinite(v) ? '—' : v >= 1000 ? '$' + v.toLocaleString('en-US', { maximumFractionDigits: 0 }) : v >= 1 ? '$' + v.toFixed(2) : fmtPrice(v);
-    const item = t => `<span class="cbar-it">${tokIcon(t, 16)}<b>${esc(t.s)}</b><span>${price(t.p)}</span>${t.ch != null && isFinite(t.ch) ? `<em class="${t.ch >= 0 ? 'up' : 'down'}">${t.ch >= 0 ? '+' : ''}${t.ch.toFixed(2)}%</em>` : ''}</span>`;
-    const XS = [['wNVDAx', 'xyz:NVDA', '0x11265018bf2d5a99fb71efae73ad670203c1df44'], ['wMUx', 'xyz:MU', '0xd4012d8b8095345cf3a83a7c118bbcf58f617079']];
     const load = async () => {
       if (document.hidden) return;
-      const items = [];
       try {
-        const post = b => fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.json());
-        const [ctx, xyz] = await Promise.all([post({ type: 'metaAndAssetCtxs' }), post({ type: 'allMids', dex: 'xyz' }).catch(() => ({}))]);
-        const k = ctx[0].universe.findIndex(u => u.name === 'HYPE'), c = ctx[1][k];
-        if (c) { const p = +c.markPx; E.hype = E.hype || p; items.push({ a: NATIVE, s: 'HYPE', p, ch: (p / +c.prevDayPx - 1) * 100 }); }
-        XS.forEach(([s, m, a]) => { if (xyz[m]) items.push({ a, s, p: +xyz[m] }); });
+        const r = await fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'metaAndAssetCtxs' }) }).then(r => r.json());
+        const c = r[1][r[0].universe.findIndex(u => u.name === 'HYPE')]; if (!c) return;
+        const p = +c.markPx, ch = (p / +c.prevDayPx - 1) * 100; E.hype = E.hype || p;
+        bar.querySelector('[data-cbar-hype]').textContent = '$' + p.toFixed(2);
+        const em = bar.querySelector('[data-cbar-ch]'); em.textContent = (ch >= 0 ? '+' : '') + ch.toFixed(2) + '%'; em.className = ch >= 0 ? 'up' : 'down';
       } catch {}
-      // the Elysium tokens with the most volume today, from DexScreener (one call for the HYPE and WHYPE pairs each)
-      try {
-        const seen = new Set(); const pairs = [];
-        for (const q of [ELY.WHYPE, ZERO]) { const d = await (await fetch('https://api.dexscreener.com/token-pairs/v1/elysium/' + q)).json(); pairs.push(...(d || [])); }
-        pairs.sort((x, y) => ((y.volume || {}).h24 || 0) - ((x.volume || {}).h24 || 0));
-        for (const p of pairs) { const a = lc(p.baseToken.address); if (seen.has(a) || isBaseLike(a) || !(+p.priceUsd)) continue; seen.add(a);
-          if (p.info && p.info.imageUrl && !E.img.has(a)) E.img.set(a, p.info.imageUrl);
-          items.push({ a, s: p.baseToken.symbol, p: +p.priceUsd, ch: (p.priceChange || {}).h24 }); if (seen.size >= 10) break; }
-      } catch {}
-      if (!items.length) return;
-      const html = items.map(item).join('');
-      const tr = bar.querySelector('[data-cbar-track]'); tr.innerHTML = html + html;   // twice, so the loop is seamless
-      tr.style.animationDuration = Math.max(30, items.length * 5) + 's';
     };
     const chain = async () => {
       if (document.hidden) return;
@@ -2509,8 +2497,8 @@ const receipt = await mandate.pay({
         bar.querySelector('[data-cbar-block]').textContent = `Elysium · #${parseInt(n, 16).toLocaleString('en-US')}`;
       } catch { l.dataset.state = 'off'; t.textContent = 'Offline'; }
     };
-    load(); chain(); setInterval(load, 60000); setInterval(chain, 15000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) chain(); });
+    load(); chain(); setInterval(load, 30000); setInterval(chain, 15000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(); chain(); } });
   })();
 
   /* --- lifecycle: runs only while the page is open and the tab visible --- */

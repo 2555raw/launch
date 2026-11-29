@@ -1043,10 +1043,14 @@ p, li, .body, .sub, .lead { font-family: var(--f-sans); }
 .cap-info .view-project { background: rgba(6,42,35,.75) !important; box-shadow: inset 0 0 0 1px rgba(208,166,111,.5); }
 
 /* ---------- the figures band: emerald sky with gold cloud ---------- */
-.band { background: var(--deep) url(img/im-sky.jpg) center 40% / cover !important; border: 0 !important; position: relative; }
-.band::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,42,35,.55), rgba(6,42,35,.25)); pointer-events: none; }
+.band { border: 0 !important; position: relative; overflow: hidden;
+  background: radial-gradient(60% 120% at 50% 135%, rgba(208,166,111,.42), rgba(208,166,111,.12) 45%, rgba(208,166,111,0) 70%),
+    radial-gradient(45% 90% at 0% 0%, rgba(31,106,85,.45), rgba(31,106,85,0) 70%),
+    linear-gradient(180deg, #073D32, #062A23) !important; }
+.band::before { content: ""; position: absolute; inset: 0; background-image: var(--grain); opacity: .07; pointer-events: none; }
+.band::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(208,166,111,.6), transparent); }
 .band .grid { position: relative; }
-.band .big { color: var(--ivory) !important; text-shadow: 0 2px 30px rgba(6,42,35,.6); font-size: clamp(58px, 5.2vw, 80px) !important; }
+.band .big { font-variant-numeric: lining-nums tabular-nums; font-feature-settings: 'lnum' 1; color: var(--ivory) !important; text-shadow: 0 2px 30px rgba(6,42,35,.6); font-size: clamp(58px, 5.2vw, 80px) !important; }
 .band .mono { color: var(--gold-2) !important; }
 .band .cell p { color: rgba(241,231,213,.82) !important; }
 .band .cell + .cell { border-left-color: rgba(208,166,111,.3) !important; }

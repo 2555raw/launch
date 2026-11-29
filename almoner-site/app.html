@@ -513,7 +513,6 @@ html.zh :is(h2, h3, h4, p, li, dt, dd, label, .reveal-text, .line-reveal) { lett
   </div>
 </header>
 
-<div class="netnote" data-net-note hidden><b>Elysium testnet</b>Kinetiq has not opened Elysium mainnet yet, so this view reads the public testnet and balances are test HYPE. It moves to mainnet the day Kinetiq publishes it.</div>
 <main>
 <!-- 01 Endowments -->
 <section class="page" id="p-endowments" aria-labelledby="t-endowments">
@@ -1121,8 +1120,7 @@ const receipt = await mandate.pay({
   const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 
   /* ===== Networks: HyperEVM, and Elysium (Kinetiq's L2 that settles to HyperEVM) ===== */
-  // ELYSIUM MAINNET: when Kinetiq publishes the mainnet chain ID, RPC and explorer, fill in these three values.
-  // The app then reads Elysium mainnet instead of the testnet. Nothing else needs to change.
+  // Elysium mainnet, chain 99901 (Kinetiq's connecting-to-Elysium page): the only network the app uses.
   const ELYSIUM_MAINNET = { id: 99901, rpc: 'https://rpc.elysium.kinetiq.xyz', explorer: 'https://elysium.kinetiq.xyz' };
   const NETWORKS = {
     elysium: { key: 'elysium', name: 'Elysium', id: ELYSIUM_MAINNET.id, explorer: ELYSIUM_MAINNET.explorer, usdc: '0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65',
@@ -1570,8 +1568,6 @@ const receipt = await mandate.pay({
   /* network switcher: the choice is remembered and the page reloads on the new chain */
   $$('[data-net]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.net === NET.key));
     b.addEventListener('click', () => { if (b.dataset.net === NET.key) return; const u = new URL(location.href); u.searchParams.set('net', b.dataset.net); location.replace(u); }); });
-  $$('[data-ely-tag]').forEach(t => t.textContent = NETWORKS.elysium.testnet ? 'testnet' : '');
-  if (NET.testnet) $('[data-net-note]').hidden = false;
   $$('[data-net-sub]').forEach(p => p.textContent = USDC ? `${NET.name} and USDC, read live from chain ${NET.id}.` : `${NET.name}, read live from chain ${NET.id}.`);
   $$('[data-net-lede]').forEach(p => p.textContent = `What is live on ${NET.name} right now, checked from your browser.`);
   if (NET.key !== 'hyperevm') $$('[data-net-fine]').forEach(p => p.textContent = `Built on Elysium mainnet, chain ${NET.id}, which settles to HyperEVM.`);

@@ -1034,7 +1034,6 @@ p, li, .body, .sub, .lead { font-family: var(--f-sans); }
 .mini-card .tile .medal svg { color: var(--ivory) !important; }
 /* ---------- mission poster and the contact card: the painted sky ---------- */
 .poster { background: url(img/im-sky.jpg) center 35% / cover !important; position: relative; }
-.poster::before { content: ""; position: absolute; inset: 14px; border: 1px solid rgba(208,166,111,.45); pointer-events: none; }
 .poster .medal svg { color: var(--ivory) !important; filter: drop-shadow(0 6px 24px rgba(6,42,35,.5)); }
 
 /* ---------- capability panels: the artworks, full bleed ---------- */
@@ -1089,7 +1088,7 @@ footer.contact, .contact { background: rgba(232,222,208,.55) !important; border-
 .poster, .contact .poster, .mini-card .tile, .medal, .bz-hero .action-logo, .bz-hero .hero-mark {
   background: url(img/logo-bg.jpg) center / cover !important; }
 .poster svg, .mini-card .tile svg, .medal svg, .bz-hero .action-logo svg, .bz-hero .hero-mark svg { color: #073D32 !important; filter: none !important; }
-.poster::before { border-color: rgba(7,61,50,.18) !important; }
+.poster::before { content: none !important; }
 .medal { box-shadow: 0 10px 30px -12px rgba(23,22,18,.35) !important; border: 1px solid rgba(184,139,80,.35); }
 .bz-hero .action-logo { border-right: 1px solid rgba(208,166,111,.5); }
 .bz-hero .hero-mark { border: 1px solid rgba(241,231,213,.6) !important; }

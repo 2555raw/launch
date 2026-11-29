@@ -72,7 +72,7 @@ body {
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
 :focus-visible { outline: 1px solid var(--turq); outline-offset: 3px; }
-::selection { background: #efd9a8; color: var(--ice); }
+
 .wrap { padding-left: var(--gx); padding-right: var(--gxr); }
 .mono { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .02em; }
 .up { text-transform: uppercase; }
@@ -937,6 +937,64 @@ section h1, section h2, section h3, section h4, .h-xl, .quote, .faq-q, .contact 
 .meta { gap: 0 !important; }
 /* the photos are busier than the statues were: more shade under the titles */
 .cap-shade { background: linear-gradient(rgba(6,28,22,.3), rgba(6,28,22,.2) 30%, rgba(6,28,22,.66)), radial-gradient(70% 60% at 70% 85%, rgba(6,28,22,.45), transparent 70%) !important; }
+
+/* ===== Banner palette: deep green sky, gold sunset, warm marble ===== */
+:root {
+  --void: #0a2a21; --tint-a: #0c3027; --tint-b: #0f372c;
+  --glass: rgba(243, 234, 216, .045);
+  --turq: #e0b25a; --aqua: #f0c879; --azure: #e9be6a; --mint: #f0c879;
+  --coral: #e0a948; --coral-soft: rgba(224, 169, 72, .14);
+  --ice: #f3ead8; --mist: rgba(243, 234, 216, .74); --fog: rgba(243, 234, 216, .5);
+  --paper: #103a2e;
+  --line: rgba(243, 234, 216, .1); --line-strong: rgba(243, 234, 216, .2);
+  --chrome: linear-gradient(135deg, rgba(240,200,121,.9), rgba(16,58,46,.4) 45%, rgba(240,200,121,.55) 70%, rgba(224,169,72,.4));
+  --brand-grad: radial-gradient(80% 70% at 50% 108%, #f6c36a 0%, rgba(233,170,80,.9) 26%, rgba(47,106,78,.75) 62%, rgba(17,70,54,0) 92%),
+    linear-gradient(180deg, #0a2a21 0%, #114636 55%, #2f6a4e 78%, #c99545 100%);
+  --brand-ink: #f3ead8;
+  --wash: radial-gradient(90% 46% at 50% 104%, rgba(232,168,78,.42) 0%, rgba(232,168,78,.12) 45%, rgba(232,168,78,0) 72%),
+    radial-gradient(40% 30% at 18% 22%, rgba(47,106,78,.35) 0%, rgba(47,106,78,0) 70%),
+    linear-gradient(180deg, #0a2a21 0%, #0d3328 60%, #133f31 100%);
+  --blob: radial-gradient(50% 72% at 20% 55%, rgba(224,169,72,.35) 0%, rgba(47,106,78,.4) 40%, rgba(10,42,33,0) 80%);
+  color-scheme: dark;
+}
+body { background: #0a2a21; }
+/* sections: green sky, the sun low behind each one */
+main > section, .section, #ecosystem, #faq, #resources, #venues, #commerce, #paths, #contact {
+  background-color: transparent;
+}
+main { background:
+  radial-gradient(120% 40% at 50% 0%, rgba(47,106,78,.25), transparent 60%),
+  linear-gradient(180deg, #0a2a21, #0c3027 40%, #0a2a21); }
+/* each section: the sun low behind it */
+.section, #capabilities > .cap-head, #process, #faq, #resources, #paths, #contact, .principle, footer {
+  background-image: radial-gradient(70% 38% at 50% 100%, rgba(233,170,80,.12), rgba(233,170,80,0) 70%) !important; background-color: transparent !important; }
+.band { background: linear-gradient(180deg, #0c3027, #123f31 55%, #2a5a43 85%, #8a6a35) !important; border-color: rgba(240,200,121,.18) !important; }
+.band .big { color: #f0c879; text-shadow: 0 0 30px rgba(240,200,121,.25); }
+.venue-col, .venue-col:nth-child(2) { background: linear-gradient(180deg, rgba(243,234,216,.06), rgba(243,234,216,.02)) !important; border-color: rgba(240,200,121,.16) !important; }
+.venue .kind { color: #f0c879; }
+.principle-img { filter: none !important; }
+.articles img { filter: grayscale(1) sepia(.55) hue-rotate(38deg) saturate(1.5) brightness(.82) contrast(1.08); }
+.thumb { border-color: rgba(240,200,121,.25) !important; box-shadow: 0 30px 60px rgba(0,0,0,.35) !important; }
+.meta-row { border-top-color: rgba(243,234,216,.12) !important; }
+.meta-row span:first-child { color: rgba(243,234,216,.55) !important; }
+.meta-row span:last-child { color: #f3ead8 !important; }
+/* headings: marble cream, the key line in sunset gold */
+h1, h2, h3, h4 { color: #f3ead8; }
+h2 em, h2 b, .h-xl em { font-style: normal; color: #f0c879; }
+.eyebrow { color: rgba(243,234,216,.7); }
+.eyebrow b { color: #f0c879; }
+.sq { background: #e0a948 !important; box-shadow: 0 0 10px rgba(224,169,72,.6); }
+.num, .big-num, [data-count] { color: #f0c879 !important; }
+/* cards: dark glass with a warm rim */
+.glass, .stat, .card, .acc, .acc-item, .step, .vcol, .tile, .role, .faq-item, .post, .note, .panel, .paths-card, .path, .wcard {
+  background: linear-gradient(180deg, rgba(243,234,216,.055), rgba(243,234,216,.025)) !important;
+  border-color: rgba(240,200,121,.16) !important; box-shadow: none !important; color: #f3ead8; }
+/* the highlighted card: sunset gold */
+.step.cta { background: linear-gradient(170deg, #f0c879 0%, #e0a948 55%, #b9822f 100%) !important; border-color: rgba(240,200,121,.6) !important; }
+.step.cta, .step.cta h3, .step.cta p, .step.cta li, .step.cta .eyebrow, .step.cta span { color: #0b2a21 !important; }
+.step.cta .btn .lbl { background: #0b2a21 !important; color: #f3ead8 !important; }
+.step.cta .btn .arr { background: #f3ead8 !important; color: #0b2a21 !important; }
+::selection { background: Highlight; color: HighlightText; }
 </style>
 </head>
 <body>

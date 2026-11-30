@@ -745,6 +745,9 @@ html[data-theme="light"] .cbar .cbar-live[data-state="live"], html[data-theme="m
 .cbar-tip.open { display: grid; }
 .cbar-tip b { font-weight: 600; }
 .cbar-tip span { color: rgba(236,231,220,.75); }
+.cbar-icons > * { display: inline-flex !important; align-items: center; justify-content: center; width: 20px !important; height: 20px !important; padding: 0 !important; margin: 0; line-height: 0 !important; vertical-align: middle; }
+.cbar-icons svg { display: block; width: 15px !important; height: 15px !important; }
+.cbar-icons a.cbar-ic svg { width: 13px !important; height: 13px !important; }
 @media (max-width: 900px) { .cbar-net, .cbar-links a:first-child { display: none !important; } }
 @media (max-width: 640px) { .cbar-links, .cbar-l { display: none !important; } .cbar-r { margin-left: auto; gap: 16px !important; } }
 </style>
@@ -2806,7 +2809,7 @@ const receipt = await mandate.pay({
       </div>
       <div class="cbar-r">
         <a class="cbar-live" href="#scan" data-cbar-live data-state="wait"><i></i><span data-cbar-live-t>Checking</span><span class="cbar-net" data-cbar-block>Elysium</span></a>
-        <span class="cbar-icons"><button type="button" class="cbar-ic cbar-dl" data-cbar-install aria-label="Install the Corody app" title="Install the Corody app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></button><a class="cbar-ic" href="https://x.com/CorodyEVM" target="_blank" rel="noopener" aria-label="Corody on X"><svg width="12" height="12"><use href="#i-x"/></svg></a><button type="button" class="cbar-theme" data-cbar-theme aria-label="Theme" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.9 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1.1" fill="currentColor"/><circle cx="10.5" cy="7" r="1.1" fill="currentColor"/><circle cx="15" cy="7.5" r="1.1" fill="currentColor"/></svg></button></span>
+        <span class="cbar-icons"><button type="button" class="cbar-ic cbar-dl" data-cbar-install aria-label="Install the Corody app" title="Install the Corody app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="m7 9.5 5 5 5-5"/><path d="M5 19.5h14"/></svg></button><a class="cbar-ic" href="https://x.com/CorodyEVM" target="_blank" rel="noopener" aria-label="Corody on X"><svg width="12" height="12"><use href="#i-x"/></svg></a><button type="button" class="cbar-theme" data-cbar-theme aria-label="Theme" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.9 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1.1" fill="currentColor"/><circle cx="10.5" cy="7" r="1.1" fill="currentColor"/><circle cx="15" cy="7.5" r="1.1" fill="currentColor"/></svg></button></span>
         <span class="cbar-links"><a href="index.html">Site</a><a href="privacy.html" target="_blank" rel="noopener">Privacy</a><a href="terms.html" target="_blank" rel="noopener">Terms</a><a href="#developers">Docs</a></span>
         <span class="cbar-lang"><button type="button" data-lang="en" aria-pressed="true">EN</button><em>/</em><button type="button" data-lang="zh" aria-pressed="false">中文</button></span>
       </div>`;

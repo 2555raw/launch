@@ -2866,16 +2866,17 @@ const receipt = await mandate.pay({
     const usd = v => !isFinite(v) ? '—' : v >= 1e9 ? '$' + (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? '$' + (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? '$' + (v / 1e3).toFixed(1) + 'K' : '$' + v.toFixed(2);
     const money = v => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const post = b => fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.json());
-    let at = 0, tokenId = null;
+    const HYPE_TOKEN_ID = '0x0d01dc56dcaaca66ad901c959b4011ec';   // HYPE's spot token id on Hyperliquid
+    let at = 0, busy = false;
     const load = async () => {
-      if (Date.now() - at < 20000) return; at = Date.now();
+      if (busy || Date.now() - at < 25000) return; busy = true;
       try {
-        const [meta, spotMeta, cs] = await Promise.all([post({ type: 'metaAndAssetCtxs' }), post({ type: 'spotMetaAndAssetCtxs' }), post({ type: 'candleSnapshot', req: { coin: 'HYPE', interval: '1h', startTime: Date.now() - 864e5 } })]);
+        const [meta, spotMeta, cs, det] = await Promise.all([post({ type: 'metaAndAssetCtxs' }), post({ type: 'spotMetaAndAssetCtxs' }),
+          post({ type: 'candleSnapshot', req: { coin: 'HYPE', interval: '1h', startTime: Date.now() - 864e5 } }), post({ type: 'tokenDetails', tokenId: HYPE_TOKEN_ID }).catch(() => null)]);
         const [pm, pc] = meta, [sm, sc] = spotMeta, k = pc[pm.universe.findIndex(u => u.name === 'HYPE')] || {};
         const toks = Object.fromEntries(sm.tokens.map(t => [t.index, t.name])), byCoin = Object.fromEntries(sc.map(x => [x.coin, x]));
         const spot = sm.universe.filter(u => toks[u.tokens[0]] === 'HYPE').reduce((s, u) => s + (+((byCoin[u.name] || {}).dayNtlVlm) || 0), 0);
-        tokenId = tokenId || (sm.tokens.find(t => t.name === 'HYPE') || {}).tokenId;
-        let circ = null; try { const d = await post({ type: 'tokenDetails', tokenId }); circ = +d.circulatingSupply; } catch {}
+        const circ = det ? +det.circulatingSupply : null;
         const p = +k.markPx, prev = +k.prevDayPx, ch = p - prev, pct = ch / prev * 100, up = ch >= 0;
         const lo = cs && cs.length ? Math.min(...cs.map(x => +x.l)) : null, hi = cs && cs.length ? Math.max(...cs.map(x => +x.h)) : null;
         const row = (a, b) => '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>';
@@ -2885,13 +2886,17 @@ const receipt = await mandate.pay({
           row('Day range', lo != null ? money(lo) + ' - ' + money(hi) : '—') + row('Open interest', usd(+k.openInterest * p)) +
           row('Funding, 1h', ((+k.funding * 100) >= 0 ? '+' : '') + (+k.funding * 100).toFixed(4) + '%') + '</dl>' +
           '<p class="cbar-hl-f">Source: Hyperliquid, HYPE perp and spot. Updates live.</p>';
-      } catch { card.innerHTML = head + '<p class="cbar-hl-l">Hyperliquid did not answer. Try again in a moment.</p>'; at = 0; }
+        at = Date.now();
+      } catch { if (!at) card.innerHTML = head + '<p class="cbar-hl-l">Hyperliquid did not answer. Try again in a moment.</p>'; }
+      finally { busy = false; }
     };
     let hideT;
     const show = () => { clearTimeout(hideT); card.classList.add('open'); const r = px.getBoundingClientRect(); card.style.left = Math.max(8, r.left) + 'px'; load(); };
     const hide = () => { hideT = setTimeout(() => card.classList.remove('open'), 160); };
     [px, card].forEach(el => { el.addEventListener('mouseenter', show); el.addEventListener('mouseleave', hide); });
     px.addEventListener('focus', show); px.addEventListener('blur', hide);
+    // ready before the first hover: load now, then keep it fresh while the tab is open
+    load(); setInterval(() => { if (!document.hidden) load(); }, 30000);
   })();
   /* --- install Corody as an app (PWA) --- */
   (() => {

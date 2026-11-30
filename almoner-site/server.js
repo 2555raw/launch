@@ -10,9 +10,10 @@ const PORT = process.env.PORT || 8080;
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
-  '.webp': 'image/webp', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8'
+  '.webp': 'image/webp', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8'
 };
-const COMPRESSIBLE = new Set(['.html', '.css', '.js', '.json', '.svg', '.txt']);
+const COMPRESSIBLE = new Set(['.html', '.css', '.js', '.json', '.svg', '.txt', '.webmanifest']);
 // Only the page and its images are public, never the server or package files.
 const PRIVATE = /^\/(server\.js|package(-lock)?\.json|README\.md|node_modules|tools|railway\.json)/;
 
@@ -44,7 +45,7 @@ const server = http.createServer((req, res) => {
   function reply(ext, body) {
     const headers = {
       'content-type': TYPES[ext] || 'application/octet-stream',
-      'cache-control': ext === '.html' ? 'no-cache' : 'public, max-age=86400',
+      'cache-control': ext === '.html' || /\/(sw\.js|manifest\.webmanifest)$/.test(rel) ? 'no-cache' : 'public, max-age=86400',
       'x-content-type-options': 'nosniff'
     };
     const acc = String(req.headers['accept-encoding'] || '');

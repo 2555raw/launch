@@ -584,6 +584,37 @@ body.has-cbar { padding-bottom: 26px; }
 .tv-promo i { font-style: normal; font: 500 12px "Geist Mono", ui-monospace, monospace; text-transform: uppercase; letter-spacing: .04em; color: var(--th-gold); }
 @media (max-width: 1100px) { .tv-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tv-grid { grid-template-columns: minmax(0, 1fr) !important; } .tv-side { position: static !important; } }
 @media (max-width: 640px) { .tv-head { grid-template-columns: auto minmax(0, 1fr) !important; } .tv-mc { grid-column: 1 / -1; padding-left: 0; border-left: 0; } .tv-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tv-chart, .tv-chart svg { height: 300px !important; } .tv-card { padding: 16px; } }
+
+/* paste a CA */
+.tv-paste { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 6px 0 14px; margin-bottom: 16px; background: var(--th-card); border: 1px solid var(--th-line); }
+.tv-paste:focus-within { border-color: var(--th-gold); }
+.tv-paste svg { width: 17px; height: 17px; color: var(--th-mist); flex-shrink: 0; }
+.tv-paste input { flex: 1; min-width: 0; height: 100%; border: 0 !important; outline: 0; background: transparent !important; font: 400 13.5px "Geist Mono", ui-monospace, monospace; color: var(--th-ink) !important; }
+.tv-paste button { height: 34px; padding: 0 16px; border: 0; background: var(--th-acc); color: var(--th-accink); font: 600 13px Inter, sans-serif; cursor: pointer; }
+.tv-promo .tv-paste { margin: 10px 0 4px; }
+.tv-promo > a { font: 500 12px "Geist Mono", ui-monospace, monospace; text-transform: uppercase; letter-spacing: .04em; color: var(--th-gold); text-decoration: none; }
+/* About and position */
+.tv-h3 { margin: 0 0 14px; font: 700 17px/1.2 Inter, sans-serif; color: var(--th-ink); }
+.tv-h3 span { color: var(--th-mist); font-weight: 600; }
+.tv-chg4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 16px; }
+.tv-chg4 > div { padding: 10px 6px; text-align: center; background: var(--th-panel); }
+.tv-chg4 dt { font-size: 12px; color: var(--th-mist); }
+.tv-chg4 dd { margin: 4px 0 0; font: 700 14px Inter, sans-serif; }
+.tv-bar { margin-bottom: 12px; }
+.tv-bar-t { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--th-mist); margin-bottom: 6px; }
+.tv-bar-b { display: flex; gap: 4px; height: 5px; }
+.tv-bar-b i { background: #1f9d63; border-radius: 3px; } .tv-bar-b b { background: #d4574a; border-radius: 3px; }
+.tv-ab-desc p { margin: 14px 0; font-size: 14px; line-height: 1.6; color: var(--th-ink); }
+.tv-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tv-facts > div { padding: 10px 12px; background: var(--th-panel); min-width: 0; }
+.tv-facts dt { font-size: 12px; color: var(--th-mist); }
+.tv-facts dd { margin: 3px 0 0; font: 700 14px Inter, sans-serif; color: var(--th-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tv-ab-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.tv-ab-links a { padding: 7px 12px; background: var(--th-panel); font: 500 13px Inter, sans-serif; color: var(--th-ink); text-decoration: none; }
+.tv-ab-links a:hover { color: var(--th-gold); }
+.tv-pos-empty { display: grid; justify-items: center; gap: 12px; padding: 26px 14px; background: var(--th-panel); text-align: center; font-size: 14px; color: var(--th-mist); }
+.tv-pos-btn { height: 36px; padding: 0 16px; border: 0; background: var(--th-acc); color: var(--th-accink); font: 600 13px Inter, sans-serif; cursor: pointer; }
+.tv-side { position: static !important; }
 @media (min-width: 1101px) and (max-width: 1440px) { .top-in { gap: 18px; } .nav a { padding: 8px 7px; } }
 @media (min-width: 1101px) and (max-width: 1279px) { .top-in { gap: 14px; } .nav a { padding: 8px 5px; } }
 
@@ -1222,6 +1253,7 @@ const receipt = await mandate.pay({
 
 <!-- Token page: any Elysium token, and $CRDY once its contract is published -->
 <section class="page" id="p-tokenview" aria-labelledby="t-tv">
+  <form class="tv-paste" data-tv-paste role="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13.5 13.5 3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input name="ca" placeholder="Paste a contract address (CA) on Elysium" autocomplete="off" spellcheck="false" aria-label="Contract address"><button type="submit">Open</button></form>
   <div class="tv-preview" data-e="tv-preview" hidden><b>Preview</b><span>$CRDY is not live yet. This page shows <strong data-e="tv-prev-sym">KNTQ</strong>, a token already trading on Elysium, so you can see how the $CRDY page will work. Trades here are real.</span></div>
   <nav class="tv-crumb" aria-label="Breadcrumb"><a href="#elysium">Elysium</a><span>›</span><a href="#elysium">Tokens</a><span>›</span><b data-e="tv-crumb">…</b></nav>
   <div class="tv-card tv-top">
@@ -1273,6 +1305,19 @@ const receipt = await mandate.pay({
         <div class="tv-presets" data-e="tv-presets"></div>
         <div data-swp-slot></div>
         <p class="tv-fine">Trades route through KyberSwap's aggregator on Elysium and are simulated before your wallet asks you to sign. Corody never holds the tokens and takes no fee on trades. Selling a token for the first time also asks for an exact-amount approval.</p>
+      </div>
+      <div class="tv-card tv-aboutc">
+        <h3 class="tv-h3">About <span data-e="tv-ab-sym"></span></h3>
+        <div class="tv-chg4" data-e="tv-chg4"><div><dt>5M</dt><dd>—</dd></div><div><dt>1H</dt><dd>—</dd></div><div><dt>6H</dt><dd>—</dd></div><div><dt>1D</dt><dd>—</dd></div></div>
+        <div class="tv-bar" data-e="tv-bar1"></div>
+        <div class="tv-bar" data-e="tv-bar2"></div>
+        <div class="tv-ab-desc" data-e="tv-ab-desc"></div>
+        <div class="tv-facts" data-e="tv-facts"></div>
+        <div class="tv-ab-links" data-e="tv-ab-links"></div>
+      </div>
+      <div class="tv-card tv-pos">
+        <h3 class="tv-h3">Your position</h3>
+        <div data-e="tv-pos"><div class="tv-pos-empty">Connect your wallet to see your position.</div></div>
       </div>
     </aside>
   </div>
@@ -2424,9 +2469,9 @@ const receipt = await mandate.pay({
     SW.inT = a === NATIVE ? BASE_TOKS[2] : BASE_TOKS[0]; swEl('sw-amt').value = '';
     SW.outT = findTok(a) || tok; paintPills(); readSwBal(); requote();
     // market data: GeckoTerminal first, DexScreener when it is busy
-    let m = null; TV.trades = null; TV.traders = null; TV.gch = null;
+    let m = null; TV.trades = null; TV.traders = null; TV.gch = null; TV.pl = null; TV.sup = null;
     try { const d = await gj(`tokens/${a}?include=top_pools`); const at = d.data.attributes;
-      const pl = (d.included || []).find(x => x.type === 'pool'); if (pl) { const tx = (pl.attributes.transactions || {}).h24; if (tx) { TV.trades = (tx.buys || 0) + (tx.sells || 0); TV.traders = tx.unique_traders ?? null; } TV.gch = +((pl.attributes.price_change_percentage || {}).h24); }
+      const pl = (d.included || []).find(x => x.type === 'pool'); TV.pl = pl || null; if (pl) { const tx = (pl.attributes.transactions || {}).h24; if (tx) { TV.trades = (tx.buys || 0) + (tx.sells || 0); TV.traders = tx.unique_traders ?? null; } TV.gch = +((pl.attributes.price_change_percentage || {}).h24); }
       m = { price: +at.price_usd || null, fdv: +at.fdv_usd || null, mc: +at.market_cap_usd || null, liq: +at.total_reserve_in_usd || null, vol: at.volume_usd ? +at.volume_usd.h24 : null,
         img: at.image_url, pool: ((d.data.relationships.top_pools || {}).data || [])[0] };
       if (m.pool) TV.pool = m.pool.id.replace(/^elysium_/, '');
@@ -2465,8 +2510,47 @@ const receipt = await mandate.pay({
     const sup = chain.sup != null && tok.d != null ? `<p>Total supply: <strong>${fmtAmt(toNum(chain.sup, tok.d))} ${esc(tok.s)}</strong>, ${tok.d} decimals, read from the contract on Elysium.</p>` : '';
     elE('tv-about').innerHTML = (desc || `<p>${esc(tok.n || tok.s)} is a token on Elysium mainnet. Its listing has no description yet.</p>`) + sup +
       `<p class="links">${okUrl(web) ? `<a class="ghost" href="${esc(web)}" target="_blank" rel="noopener">Website ↗</a>` : ''}${okUrl(tw) ? `<a class="ghost" href="${esc(tw)}" target="_blank" rel="noopener">X ↗</a>` : ''}<a class="ghost" href="${ELY.explorer}/address/${esc(a)}" target="_blank" rel="noopener">Explorer ↗</a></p>`;
-    TV.ch24 = m && m.ch24; loadChart();
+    TV.ch24 = m && m.ch24; TV.sup = chain.sup != null && tok.d != null ? toNum(chain.sup, tok.d) : null;
+    paintAbout(tok, info, m, web, tw); paintPos(); loadChart();
   };
+  // the About card: changes by window, buys and sells, buyers and sellers, the listing's description and the facts we can read
+  const pctCell = v => v == null || !isFinite(v) ? '—' : `<span class="${v >= 0 ? 'tv-up' : 'tv-down'}">${v >= 0 ? '+' : ''}${(+v).toFixed(2)}%</span>`;
+  const bar = (l, r, ln, rn) => { const t = (l || 0) + (r || 0); const p = t ? (l / t) * 100 : 50;
+    return `<div class="tv-bar-t"><span>${esc(ln)}</span><span>${esc(rn)}</span></div><div class="tv-bar-b"><i style="width:${p.toFixed(1)}%"></i><b style="width:${(100 - p).toFixed(1)}%"></b></div>`; };
+  const paintAbout = (tok, info, m, web, tw) => {
+    setT('tv-ab-sym', '$' + tok.s);
+    const pc = (TV.pl && TV.pl.attributes.price_change_percentage) || {}, tx = (TV.pl && TV.pl.attributes.transactions) || {};
+    const cells = [['5M', pc.m5], ['1H', pc.h1], ['6H', pc.h6], ['1D', pc.h24 ?? (m && m.ch24)]];
+    elE('tv-chg4').innerHTML = cells.map(([k, v]) => `<div><dt>${k}</dt><dd>${pctCell(v == null ? null : +v)}</dd></div>`).join('');
+    const d = tx.h24;
+    elE('tv-bar1').innerHTML = d ? bar(d.buys, d.sells, `${(d.buys || 0).toLocaleString('en-US')} buys`, `${(d.sells || 0).toLocaleString('en-US')} sells`) : '';
+    elE('tv-bar2').innerHTML = d && d.buyers != null ? bar(d.buyers, d.sellers, `${(d.buyers || 0).toLocaleString('en-US')} buyers`, `${(d.sellers || 0).toLocaleString('en-US')} sellers`) : '';
+    elE('tv-ab-desc').innerHTML = info && info.description ? `<p>${esc(info.description.slice(0, 420))}${info.description.length > 420 ? '…' : ''}</p>` : `<p>${esc(tok.n || tok.s)} on Elysium mainnet. Its listing has no description yet.</p>`;
+    const facts = [];
+    if (TV.sup != null) facts.push(['Total supply', fmtAmt(TV.sup)]);
+    if (tok.d != null) facts.push(['Decimals', String(tok.d)]);
+    if (TV.pl) { const at = TV.pl.attributes; if (at.pool_created_at) facts.push(['Pool opened', new Date(at.pool_created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })]);
+      const dex = ((TV.pl.relationships || {}).dex || {}).data; if (dex) facts.push(['Main pool', (at.name || '') + (dex.id ? ' · ' + dex.id.replace(/-elysium$/, '').replace(/-/g, ' ') : '')]); }
+    elE('tv-facts').innerHTML = facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+    elE('tv-ab-links').innerHTML = (okUrl(tw) ? `<a href="${esc(tw)}" target="_blank" rel="noopener">X</a>` : '') + (okUrl(web) ? `<a href="${esc(web)}" target="_blank" rel="noopener">Website</a>` : '') + `<a href="#scan/${esc(tok.a)}">Scan</a><a href="${ELY.explorer}/address/${esc(tok.a)}" target="_blank" rel="noopener">Explorer</a>`;
+  };
+  // Your position: the connected wallet's balance of this token, its value and its share of supply
+  const paintPos = () => {
+    const box = elE('tv-pos'), t = TV.tok; if (!box || !t) return;
+    if (!W.account) { box.innerHTML = '<div class="tv-pos-empty">Connect your wallet to see your position.<button type="button" class="tv-pos-btn" data-wallet>Connect wallet</button></div>'; return; }
+    const raw = SW.bal[t.a]; if (raw == null) { box.innerHTML = '<div class="tv-pos-empty">Reading your balance…</div>'; return; }
+    const n = toNum(raw, t.d ?? 18), v = t.price ? n * t.price : null, share = TV.sup ? n / TV.sup * 100 : null;
+    box.innerHTML = n === 0 ? `<div class="tv-pos-empty">You hold no ${esc(t.s)} yet.</div>`
+      : `<div class="tv-facts"><div><dt>Balance</dt><dd>${esc(fmtAmt(n))} ${esc(t.s)}</dd></div><div><dt>Value</dt><dd>${v == null ? '—' : esc(fmtUsd(v))}</dd></div>${share == null ? '' : `<div><dt>Share of supply</dt><dd>${share < .0001 ? '&lt;0.0001' : share.toFixed(4)}%</dd></div>`}<div><dt>Wallet</dt><dd class="mono">${esc(short(W.account))}</dd></div></div>`;
+  };
+  setInterval(() => { if ($('#p-tokenview').classList.contains('on') && TV.tok) { if (W.account && SW.bal[TV.tok.a] == null) readSwBal(); paintPos(); } }, 3000);
+  // paste a contract address: in the box on the token page or the Token tab, or anywhere on the page outside a text field
+  const CA = /^0x[0-9a-fA-F]{40}$/;
+  const openCA = v => { v = (v || '').trim(); if (!CA.test(v)) return false; location.hash = '#t/' + v.toLowerCase(); scrollTo(0, 0); return true; };
+  document.addEventListener('submit', e => { const f = e.target.closest('[data-tv-paste]'); if (!f) return; e.preventDefault(); const i = f.querySelector('input');
+    if (!openCA(i.value)) { i.setCustomValidity('Paste a 0x… contract address, 42 characters.'); i.reportValidity(); setTimeout(() => i.setCustomValidity(''), 2500); } else i.value = ''; });
+  document.addEventListener('input', e => { const i = e.target.closest && e.target.closest('[data-tv-paste] input'); if (i && CA.test(i.value.trim())) { openCA(i.value); i.value = ''; } });
+  document.addEventListener('paste', e => { const t = e.target; if (t.closest && t.closest('input, textarea, [contenteditable]')) return; const v = (e.clipboardData || window.clipboardData).getData('text'); if (CA.test((v || '').trim())) { e.preventDefault(); openCA(v); } });
   const loadChart = async () => {
     const seq = TV.seq, tf = TV.tf, [unit, agg, limit, label] = TF[tf];
     setT('tv-hi-l', 'High, ' + label); setT('tv-lo-l', 'Low, ' + label);
@@ -2546,8 +2630,8 @@ const receipt = await mandate.pay({
   addEventListener('corody:route', e => {
     const { id, arg } = e.detail;
     if (id === 'token' && CRDY) { location.replace('#t/' + CRDY); return; }
-    if (id === 'token' && !$('#p-token .tv-promo')) { const c = document.createElement('a'); c.className = 'tv-promo'; c.href = '#t/' + PREVIEW;
-      c.innerHTML = '<span class="eyebrow"><span class="sq"></span>Trading page</span><b>See the $CRDY chart and buy panel</b><span>$CRDY is not live yet. Open the page it will use, shown with a token already trading on Elysium.</span><i>Open the preview →</i>';
+    if (id === 'token' && !$('#p-token .tv-promo')) { const c = document.createElement('div'); c.className = 'tv-promo';
+      c.innerHTML = '<span class="eyebrow"><span class="sq"></span>Trading page</span><b>Chart, stats and a buy panel for any token on Elysium</b><span>Paste a contract address to open its page. $CRDY is not live yet; until it is, preview the page with a token already trading.</span>' + '<form class="tv-paste" data-tv-paste role="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13.5 13.5 3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input name="ca" placeholder="Paste a contract address (CA) on Elysium" autocomplete="off" spellcheck="false" aria-label="Contract address"><button type="submit">Open</button></form>' + '<a href="#t/' + PREVIEW + '">Open the preview with KNTQ →</a>';
       const h = $('#p-token .ph') || $('#p-token h1'); (h && h.parentNode === $('#p-token') ? h : $('#p-token').firstElementChild).insertAdjacentElement('afterend', c); }
     if (id === 'tokenview' && arg) loadToken(arg);
     else { const home = $('[data-swp-home]'), form = $('#ely-swap'); if (form.parentNode !== home) home.appendChild(form); }

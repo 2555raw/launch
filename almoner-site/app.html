@@ -725,17 +725,20 @@ html[data-theme="light"] .cbar .cbar-live[data-state="live"], html[data-theme="m
 .thp-c b { display: flex; gap: 5px; }
 .thp-c b span { height: 4px; border-radius: 2px; }
 
-.cbar-hl { position: fixed; bottom: 44px; z-index: 41; width: 280px; padding: 14px 16px 12px; display: none; background: #1A1C1A; color: #ECE7DC; border: 1px solid rgba(236,231,220,.12); box-shadow: 0 24px 60px rgba(0,0,0,.4); font: 400 12.5px/1.4 Inter, sans-serif; }
+.cbar-hl { position: fixed; bottom: 42px; z-index: 41; width: 500px; max-width: calc(100vw - 16px); padding: 14px 16px 12px; display: none; background: #0d1117; color: #e6e8eb; border: 1px solid rgba(255,255,255,.08); box-shadow: 0 24px 60px rgba(0,0,0,.45); font: 400 12.5px/1.4 Inter, sans-serif; }
 .cbar-hl.open { display: block; }
-.cbar-hl > b { display: block; font-weight: 600; font-size: 13px; }
-.cbar-hl-s { display: block; margin-top: 2px; font: 400 10.5px "Geist Mono", ui-monospace, monospace; letter-spacing: .04em; text-transform: uppercase; color: rgba(236,231,220,.5); }
-.cbar-hl dl { margin: 10px 0 0; display: grid; gap: 6px; }
-.cbar-hl dl > div { display: flex; justify-content: space-between; gap: 12px; }
-.cbar-hl dt { color: rgba(236,231,220,.65); }
-.cbar-hl dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
-.cbar-hl dd.up { color: #8fe0b4; } .cbar-hl dd.down { color: #f0a08f; }
-.cbar-hl-all { padding-top: 10px; border-top: 1px solid rgba(236,231,220,.1); }
-.cbar-hl-f, .cbar-hl-l { margin: 10px 0 0; font-size: 11px; color: rgba(236,231,220,.45); }
+.cbar-hl-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.cbar-hl-h b { font-weight: 700; font-size: 14px; }
+.cbar-hl-h span { font-weight: 600; font-variant-numeric: tabular-nums; }
+.cbar-hl-h small { margin-left: auto; font: 400 11px "Geist Mono", ui-monospace, monospace; color: rgba(230,232,235,.55); }
+.cbar-hl .up { color: #16c784; } .cbar-hl .down { color: #ea3943; }
+.cbar-hl-c svg { display: block; width: 100%; height: auto; overflow: visible; }
+.hl-ax { font: 400 10.5px Inter, sans-serif; fill: rgba(230,232,235,.55); }
+.hl-tag { font: 600 10.5px Inter, sans-serif; fill: #e6e8eb; } .hl-tag-b { fill: #fff; }
+.cbar-hl-s { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.07); display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.cbar-hl-s dt { font-size: 11px; color: rgba(230,232,235,.55); } .cbar-hl-s dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cbar-hl-l { margin: 30px 0; text-align: center; color: rgba(230,232,235,.5); }
+@media (max-width: 560px) { .cbar-hl-s { grid-template-columns: repeat(2, 1fr); } }
 
 /* ===== bottom bar, reference style ===== */
 .cbar-r { gap: 22px !important; padding-right: 16px !important; align-items: center !important; }
@@ -2849,35 +2852,67 @@ const receipt = await mandate.pay({
   })();
 
 
-  /* --- hover on the HYPE price: Hyperliquid volume and market --- */
+  /* --- hover on the HYPE price: a 24-hour chart from Hyperliquid, with volume --- */
   (() => {
     const px = document.querySelector('.cbar-px'); if (!px) return;
     const card = document.createElement('div'); card.className = 'cbar-hl'; card.setAttribute('role', 'tooltip'); card.id = 'cbar-hl';
-    card.innerHTML = '<b>HYPE on Hyperliquid</b><p class="cbar-hl-l">Loading…</p>'; document.body.appendChild(card); px.setAttribute('aria-describedby', 'cbar-hl');
+    card.innerHTML = '<div class="cbar-hl-h"><b>HYPE</b><small>Hyperliquid · 24h</small></div><div class="cbar-hl-c"><p class="cbar-hl-l">Loading…</p></div>';
+    document.body.appendChild(card); px.setAttribute('aria-describedby', 'cbar-hl');
     const usd = v => !isFinite(v) ? '—' : v >= 1e9 ? '$' + (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? '$' + (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? '$' + (v / 1e3).toFixed(1) + 'K' : '$' + v.toFixed(0);
+    const post = b => fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.json());
+    const hm = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     let at = 0;
+    const draw = (cs, ctx) => {
+      const W = 460, H = 230, R = 52, B = 22, w = W - R, h = H - B, vh = 46;
+      const c = cs.map(x => +x.c), o = +cs[0].o, vol = cs.map(x => +x.v * +x.c);
+      let lo = Math.min(...cs.map(x => +x.l), o), hi = Math.max(...cs.map(x => +x.h), o); const pd = (hi - lo) * .08; lo -= pd; hi += pd;
+      const X = i => i / (cs.length - 1) * w, Y = v => (h - vh - 4) - (v - lo) / (hi - lo) * (h - vh - 12) + 6, yo = Y(o), vmax = Math.max(...vol) || 1;
+      const line = c.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join('');
+      const last = c[c.length - 1], up = last >= o, ch = (last / o - 1) * 100, bw = w / cs.length;
+      const ticks = [0, 1, 2, 3].map(k => lo + (hi - lo) * (k + .5) / 4);
+      const hrs = [0, .25, .5, .75, 1].map(f => Math.round(f * (cs.length - 1)));
+      const area = line + 'L' + w + ',' + yo + 'L0,' + yo + 'Z';
+      const svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-label="HYPE price, last 24 hours"><defs>' +
+        '<clipPath id="hlA"><rect x="0" y="0" width="' + w + '" height="' + yo + '"/></clipPath><clipPath id="hlB"><rect x="0" y="' + yo + '" width="' + w + '" height="' + (h - yo) + '"/></clipPath>' +
+        '<linearGradient id="hlG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16c784" stop-opacity=".35"/><stop offset="1" stop-color="#16c784" stop-opacity="0"/></linearGradient>' +
+        '<linearGradient id="hlR" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ea3943" stop-opacity=".35"/><stop offset="1" stop-color="#ea3943" stop-opacity="0"/></linearGradient></defs>' +
+        ticks.map(v => '<line x1="0" x2="' + w + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="rgba(236,231,220,.07)"/><text x="' + (w + 8) + '" y="' + (Y(v) + 4) + '" class="hl-ax">' + v.toFixed(2) + '</text>').join('') +
+        vol.map((v, i) => '<rect x="' + (X(i) - bw * .4).toFixed(1) + '" y="' + (h - v / vmax * vh).toFixed(1) + '" width="' + (bw * .8).toFixed(1) + '" height="' + (v / vmax * vh).toFixed(1) + '" fill="rgba(110,120,190,.45)"/>').join('') +
+        '<path d="' + area + '" fill="url(#hlG)" clip-path="url(#hlA)"/><path d="' + area + '" fill="url(#hlR)" clip-path="url(#hlB)"/>' +
+        '<path d="' + line + '" fill="none" stroke="#16c784" stroke-width="1.8" clip-path="url(#hlA)"/><path d="' + line + '" fill="none" stroke="#ea3943" stroke-width="1.8" clip-path="url(#hlB)"/>' +
+        '<line x1="0" x2="' + w + '" y1="' + yo + '" y2="' + yo + '" stroke="rgba(236,231,220,.45)" stroke-dasharray="1 3"/>' +
+        '<g transform="translate(2,' + (yo - 10) + ')"><rect width="50" height="18" rx="3" fill="#2a2d33"/><text x="25" y="13" text-anchor="middle" class="hl-tag">' + o.toFixed(2) + '</text></g>' +
+        '<g transform="translate(' + (w + 2) + ',' + (Y(last) - 10) + ')"><rect width="' + (R - 4) + '" height="20" rx="3" fill="' + (up ? '#16c784' : '#ea3943') + '"/><text x="' + ((R - 4) / 2) + '" y="14" text-anchor="middle" class="hl-tag hl-tag-b">' + last.toFixed(2) + '</text></g>' +
+        hrs.map(i => '<text x="' + X(i) + '" y="' + (H - 6) + '" text-anchor="' + (i === 0 ? 'start' : i === cs.length - 1 ? 'end' : 'middle') + '" class="hl-ax">' + hm(cs[i].t) + '</text>').join('') +
+        '<line data-hl-x x1="0" x2="0" y1="0" y2="' + h + '" stroke="rgba(236,231,220,.35)" opacity="0"/><circle data-hl-d r="3.5" fill="#fff" opacity="0"/></svg>';
+      const k = ctx.h || {};
+      card.innerHTML = '<div class="cbar-hl-h"><b>HYPE</b><span class="' + (up ? 'up' : 'down') + '">$' + last.toFixed(2) + ' ' + (up ? '▲' : '▼') + ' ' + Math.abs(ch).toFixed(2) + '%</span><small data-hl-t>Hyperliquid · 24h</small></div>' +
+        '<div class="cbar-hl-c">' + svg + '</div>' +
+        '<dl class="cbar-hl-s"><div><dt>Perp volume</dt><dd>' + usd(+k.dayNtlVlm) + '</dd></div><div><dt>Spot volume</dt><dd>' + usd(ctx.spot) + '</dd></div>' +
+        '<div><dt>Open interest</dt><dd>' + usd(+k.openInterest * last) + '</dd></div><div><dt>Funding 1h</dt><dd>' + (+k.funding * 100).toFixed(4) + '%</dd></div></dl>';
+      const sv = card.querySelector('svg'), lx = sv.querySelector('[data-hl-x]'), dot = sv.querySelector('[data-hl-d]'), tl = card.querySelector('[data-hl-t]');
+      sv.addEventListener('mousemove', e => { const r = sv.getBoundingClientRect(), x = Math.min(w, Math.max(0, (e.clientX - r.left) * W / r.width)), i = Math.round(x / w * (cs.length - 1));
+        lx.setAttribute('x1', X(i)); lx.setAttribute('x2', X(i)); lx.setAttribute('opacity', '1'); dot.setAttribute('cx', X(i)); dot.setAttribute('cy', Y(c[i])); dot.setAttribute('opacity', '1');
+        tl.textContent = '$' + c[i].toFixed(3) + ' · ' + hm(cs[i].t) + ' · vol ' + usd(vol[i]); });
+      sv.addEventListener('mouseleave', () => { lx.setAttribute('opacity', '0'); dot.setAttribute('opacity', '0'); tl.textContent = 'Hyperliquid · 24h'; });
+    };
     const load = async () => {
       if (Date.now() - at < 30000) return; at = Date.now();
       try {
-        const post = b => fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.json());
-        const [[pm, pc], [sm, sc]] = await Promise.all([post({ type: 'metaAndAssetCtxs' }), post({ type: 'spotMetaAndAssetCtxs' })]);
-        const h = pc[pm.universe.findIndex(u => u.name === 'HYPE')] || {};
+        const [cs, meta, spotMeta] = await Promise.all([post({ type: 'candleSnapshot', req: { coin: 'HYPE', interval: '15m', startTime: Date.now() - 864e5 } }), post({ type: 'metaAndAssetCtxs' }), post({ type: 'spotMetaAndAssetCtxs' })]);
+        const [pm, pc] = meta, [sm, sc] = spotMeta;
         const toks = Object.fromEntries(sm.tokens.map(t => [t.index, t.name])), byCoin = Object.fromEntries(sc.map(x => [x.coin, x]));
         const spot = sm.universe.filter(u => toks[u.tokens[0]] === 'HYPE').reduce((s, u) => s + (+((byCoin[u.name] || {}).dayNtlVlm) || 0), 0);
-        const perpAll = pc.reduce((s, x) => s + (+x.dayNtlVlm || 0), 0), spotAll = sc.reduce((s, x) => s + (+x.dayNtlVlm || 0), 0);
-        const mark = +h.markPx, oi = +h.openInterest * mark, fund = +h.funding * 100, ch = (mark / +h.prevDayPx - 1) * 100;
-        const row = (k, v, c = '') => `<div><dt>${k}</dt><dd class="${c}">${v}</dd></div>`;
-        card.innerHTML = '<b>HYPE on Hyperliquid</b><span class="cbar-hl-s">Last 24 hours</span><dl>' +
-          row('HYPE perp volume', usd(+h.dayNtlVlm)) + row('HYPE spot volume', usd(spot)) + row('Open interest', usd(oi)) +
-          row('Funding, 1h', (fund >= 0 ? '+' : '') + fund.toFixed(4) + '%', fund >= 0 ? 'up' : 'down') + row('24h change', (ch >= 0 ? '+' : '') + ch.toFixed(2) + '%', ch >= 0 ? 'up' : 'down') +
-          '</dl><dl class="cbar-hl-all">' + row('All Hyperliquid perps', usd(perpAll)) + row('All Hyperliquid spot', usd(spotAll)) + '</dl><p class="cbar-hl-f">From api.hyperliquid.xyz</p>';
-      } catch { card.innerHTML = '<b>HYPE on Hyperliquid</b><p class="cbar-hl-l">Hyperliquid did not answer. Try again in a moment.</p>'; at = 0; }
+        if (!cs || cs.length < 2) throw new Error('no candles');
+        draw(cs, { h: pc[pm.universe.findIndex(u => u.name === 'HYPE')], spot });
+      } catch { const b = card.querySelector('.cbar-hl-c'); if (b) b.innerHTML = '<p class="cbar-hl-l">Hyperliquid did not answer. Try again in a moment.</p>'; at = 0; }
     };
-    const show = () => { card.classList.add('open'); const r = px.getBoundingClientRect(); card.style.left = Math.max(8, r.left) + 'px'; load(); };
-    const hide = () => card.classList.remove('open');
-    px.addEventListener('mouseenter', show); px.addEventListener('mouseleave', hide); px.addEventListener('focus', show); px.addEventListener('blur', hide);
+    let hideT;
+    const show = () => { clearTimeout(hideT); card.classList.add('open'); const r = px.getBoundingClientRect(); card.style.left = Math.max(8, r.left) + 'px'; load(); };
+    const hide = () => { hideT = setTimeout(() => card.classList.remove('open'), 180); };
+    [px, card].forEach(el => { el.addEventListener('mouseenter', show); el.addEventListener('mouseleave', hide); });
+    px.addEventListener('focus', show); px.addEventListener('blur', hide);
   })();
-
   /* --- install Corody as an app (PWA) --- */
   (() => {
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

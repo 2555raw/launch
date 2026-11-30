@@ -2823,7 +2823,7 @@ const receipt = await mandate.pay({
   (() => {
     const bar = document.createElement('div'); bar.className = 'cbar'; bar.setAttribute('role', 'contentinfo');
     bar.innerHTML = `<div class="cbar-l">
-        <a class="cbar-px" href="#elysium" title="HYPE, Hyperliquid mark price">${tokIcon({ a: NATIVE, s: 'HYPE' }, 14)}<span data-cbar-hype>—</span><em data-cbar-ch></em></a>
+        <a class="cbar-px" href="#elysium" title="HYPE on Elysium">${tokIcon({ a: NATIVE, s: 'HYPE' }, 14)}<span data-cbar-hype>—</span><em data-cbar-ch></em></a>
       </div>
       <div class="cbar-r">
         <a class="cbar-live" href="#scan" data-cbar-live data-state="wait"><i></i><span data-cbar-live-t>Checking</span><span class="cbar-net" data-cbar-block>Elysium</span></a>
@@ -2850,44 +2850,59 @@ const receipt = await mandate.pay({
         bar.querySelector('[data-cbar-block]').textContent = `Elysium · #${parseInt(n, 16).toLocaleString('en-US')}`;
       } catch { l.dataset.state = 'off'; t.textContent = 'Offline'; }
     };
-    load(); chain(); setInterval(load, 30000); setInterval(chain, 15000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(); chain(); } });
+    chain(); setInterval(chain, 15000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) chain(); });
   })();
 
 
-  /* --- hover on the HYPE price: a compact market card from Hyperliquid --- */
+  /* --- HYPE on Elysium: the price in the bar and the card on hover, from Elysium's own pools --- */
   (() => {
     const px = document.querySelector('.cbar-px'); if (!px) return;
+    const WH = lc(ELY.WHYPE);
     const card = document.createElement('div'); card.className = 'cbar-hl'; card.setAttribute('role', 'tooltip'); card.id = 'cbar-hl';
     const ic = '<span class="cbar-hl-ic">' + tokIcon({ a: NATIVE, s: 'HYPE' }, 34) + '</span>';
-    const head = '<div class="cbar-hl-h">' + ic + '<div><b>HYPE</b><small>Hyperliquid</small></div></div>';
+    const head = '<div class="cbar-hl-h">' + ic + '<div><b>HYPE</b><small>on Elysium</small></div></div>';
     card.innerHTML = head + '<p class="cbar-hl-l">Loading…</p>';
-    document.body.appendChild(card); px.setAttribute('aria-describedby', 'cbar-hl');
+    document.body.appendChild(card); px.setAttribute('aria-describedby', 'cbar-hl'); px.title = 'HYPE on Elysium';
     const usd = v => !isFinite(v) ? '—' : v >= 1e9 ? '$' + (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? '$' + (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? '$' + (v / 1e3).toFixed(1) + 'K' : '$' + v.toFixed(2);
     const money = v => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const post = b => fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.json());
-    const HYPE_TOKEN_ID = '0x0d01dc56dcaaca66ad901c959b4011ec';   // HYPE's spot token id on Hyperliquid
-    let at = 0, busy = false;
+    // GeckoTerminal through the site's cached proxy, the public API if the proxy is not there
+    const gt = async u => {
+      if (/^https?:$/.test(location.protocol)) { try { const r = await fetch('/api/gt/' + u, { headers: { accept: 'application/json' } }); if (r.ok) return r.json(); } catch {} }
+      const r = await fetch('https://api.geckoterminal.com/api/v2/networks/elysium/' + u, { headers: { accept: 'application/json' } }); if (!r.ok) throw new Error(String(r.status)); return r.json();
+    };
+    const bar = (price, ch) => {
+      const s = document.querySelector('[data-cbar-hype]'), e = document.querySelector('[data-cbar-ch]');
+      if (s) s.textContent = '$' + price.toFixed(2);
+      if (e && ch != null && isFinite(ch)) { e.textContent = (ch >= 0 ? '+' : '') + ch.toFixed(2) + '%'; e.className = ch >= 0 ? 'up' : 'down'; }
+    };
+    let at = 0, busy = false, pool = null;
     const load = async () => {
-      if (busy || Date.now() - at < 25000) return; busy = true;
+      if (busy || Date.now() - at < 50000) return; busy = true;
       try {
-        const [meta, spotMeta, cs, det] = await Promise.all([post({ type: 'metaAndAssetCtxs' }), post({ type: 'spotMetaAndAssetCtxs' }),
-          post({ type: 'candleSnapshot', req: { coin: 'HYPE', interval: '1h', startTime: Date.now() - 864e5 } }), post({ type: 'tokenDetails', tokenId: HYPE_TOKEN_ID }).catch(() => null)]);
-        const [pm, pc] = meta, [sm, sc] = spotMeta, k = pc[pm.universe.findIndex(u => u.name === 'HYPE')] || {};
-        const toks = Object.fromEntries(sm.tokens.map(t => [t.index, t.name])), byCoin = Object.fromEntries(sc.map(x => [x.coin, x]));
-        const spot = sm.universe.filter(u => toks[u.tokens[0]] === 'HYPE').reduce((s, u) => s + (+((byCoin[u.name] || {}).dayNtlVlm) || 0), 0);
-        const circ = det ? +det.circulatingSupply : null;
-        const p = +k.markPx, prev = +k.prevDayPx, ch = p - prev, pct = ch / prev * 100, up = ch >= 0;
-        const lo = cs && cs.length ? Math.min(...cs.map(x => +x.l)) : null, hi = cs && cs.length ? Math.max(...cs.map(x => +x.h)) : null;
-        const row = (a, b) => '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>';
+        const [tk, hl] = await Promise.all([gt(`tokens/${WH}?include=top_pools`), fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'allMids' }) }).then(r => r.json()).catch(() => null)]);
+        const a = tk.data.attributes, price = +a.price_usd;
+        const pools = (tk.included || []).filter(x => x.type === 'pool');
+        const main = pools.find(x => /USDC/.test(x.attributes.name)) || pools[0];
+        if (main) pool = main.id.replace(/^elysium_/, '');
+        // 24h change and range: hourly candles of the main pool, priced in HYPE
+        let o = null, lo = null, hi = null;
+        if (pool) { try { const d = await gt(`pools/${pool}/ohlcv/hour?aggregate=1&limit=25&currency=usd&token=${WH}`); const rows = d.data.attributes.ohlcv_list || [];
+          if (rows.length) { const last24 = rows.slice(0, 24); o = +rows[rows.length - 1][1]; lo = Math.min(...last24.map(r => +r[3])); hi = Math.max(...last24.map(r => +r[2])); } } catch {} }
+        const ch = o ? (price / o - 1) * 100 : null, diff = o ? price - o : null, up = ch == null || ch >= 0;
+        const hlPx = hl ? +hl.HYPE : null, prem = hlPx ? (price / hlPx - 1) * 100 : null;
+        E.hype = price; bar(price, ch);
+        const row = (x, y) => '<div><dt>' + x + '</dt><dd>' + y + '</dd></div>';
+        const dex = main && ((main.relationships || {}).dex || {}).data;
         card.innerHTML = head +
-          '<div class="cbar-hl-p"><b>' + money(p) + '</b><span class="' + (up ? 'up' : 'down') + '">' + (up ? '+' : '') + pct.toFixed(2) + '% (' + (up ? '+' : '−') + money(Math.abs(ch)) + ')</span></div>' +
-          '<dl>' + row('Market cap', circ ? usd(circ * p) : '—') + row('Volume 24h', usd((+k.dayNtlVlm || 0) + spot)) +
-          row('Day range', lo != null ? money(lo) + ' - ' + money(hi) : '—') + row('Open interest', usd(+k.openInterest * p)) +
-          row('Funding, 1h', ((+k.funding * 100) >= 0 ? '+' : '') + (+k.funding * 100).toFixed(4) + '%') + '</dl>' +
-          '<p class="cbar-hl-f">Source: Hyperliquid, HYPE perp and spot. Updates live.</p>';
+          '<div class="cbar-hl-p"><b>' + money(price) + '</b>' + (ch == null ? '' : '<span class="' + (up ? 'up' : 'down') + '">' + (up ? '+' : '') + ch.toFixed(2) + '% (' + (up ? '+' : '−') + money(Math.abs(diff)) + ')</span>') + '</div>' +
+          '<dl>' + row('Volume 24h', usd(+((a.volume_usd || {}).h24))) + row('Liquidity', usd(+a.total_reserve_in_usd)) +
+          row('Day range', lo != null ? money(lo) + ' - ' + money(hi) : '—') +
+          row('vs Hyperliquid', prem == null ? '—' : '<span class="' + (prem >= 0 ? 'up' : 'down') + '">' + (prem >= 0 ? '+' : '') + prem.toFixed(2) + '%</span> · ' + money(hlPx)) +
+          (main ? row('Main pool', esc(main.attributes.name.replace(/ \d+(\.\d+)?%$/, '')) + (dex ? ' · ' + esc(dex.id.replace(/-elysium$/, '').replace(/-/g, ' ')) : '')) : '') + '</dl>' +
+          '<p class="cbar-hl-f">Source: Elysium pools via GeckoTerminal. Updates every minute.</p>';
         at = Date.now();
-      } catch { if (!at) card.innerHTML = head + '<p class="cbar-hl-l">Hyperliquid did not answer. Try again in a moment.</p>'; }
+      } catch { if (!at) card.innerHTML = head + '<p class="cbar-hl-l">Elysium price data is busy. Try again in a moment.</p>'; }
       finally { busy = false; }
     };
     let hideT;
@@ -2896,7 +2911,7 @@ const receipt = await mandate.pay({
     [px, card].forEach(el => { el.addEventListener('mouseenter', show); el.addEventListener('mouseleave', hide); });
     px.addEventListener('focus', show); px.addEventListener('blur', hide);
     // ready before the first hover: load now, then keep it fresh while the tab is open
-    load(); setInterval(() => { if (!document.hidden) load(); }, 30000);
+    load(); setInterval(() => { if (!document.hidden) load(); }, 60000);
   })();
   /* --- install Corody as an app (PWA) --- */
   (() => {

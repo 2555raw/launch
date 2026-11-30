@@ -725,6 +725,18 @@ html[data-theme="light"] .cbar .cbar-live[data-state="live"], html[data-theme="m
 .thp-c b { display: flex; gap: 5px; }
 .thp-c b span { height: 4px; border-radius: 2px; }
 
+.cbar-hl { position: fixed; bottom: 44px; z-index: 41; width: 280px; padding: 14px 16px 12px; display: none; background: #1A1C1A; color: #ECE7DC; border: 1px solid rgba(236,231,220,.12); box-shadow: 0 24px 60px rgba(0,0,0,.4); font: 400 12.5px/1.4 Inter, sans-serif; }
+.cbar-hl.open { display: block; }
+.cbar-hl > b { display: block; font-weight: 600; font-size: 13px; }
+.cbar-hl-s { display: block; margin-top: 2px; font: 400 10.5px "Geist Mono", ui-monospace, monospace; letter-spacing: .04em; text-transform: uppercase; color: rgba(236,231,220,.5); }
+.cbar-hl dl { margin: 10px 0 0; display: grid; gap: 6px; }
+.cbar-hl dl > div { display: flex; justify-content: space-between; gap: 12px; }
+.cbar-hl dt { color: rgba(236,231,220,.65); }
+.cbar-hl dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cbar-hl dd.up { color: #8fe0b4; } .cbar-hl dd.down { color: #f0a08f; }
+.cbar-hl-all { padding-top: 10px; border-top: 1px solid rgba(236,231,220,.1); }
+.cbar-hl-f, .cbar-hl-l { margin: 10px 0 0; font-size: 11px; color: rgba(236,231,220,.45); }
+
 /* ===== bottom bar, reference style ===== */
 .cbar-r { gap: 22px !important; padding-right: 16px !important; align-items: center !important; }
 .cbar-r > * { padding: 0 !important; border-left: 0 !important; height: auto !important; }
@@ -2836,6 +2848,35 @@ const receipt = await mandate.pay({
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(); chain(); } });
   })();
 
+
+  /* --- hover on the HYPE price: Hyperliquid volume and market --- */
+  (() => {
+    const px = document.querySelector('.cbar-px'); if (!px) return;
+    const card = document.createElement('div'); card.className = 'cbar-hl'; card.setAttribute('role', 'tooltip'); card.id = 'cbar-hl';
+    card.innerHTML = '<b>HYPE on Hyperliquid</b><p class="cbar-hl-l">Loading…</p>'; document.body.appendChild(card); px.setAttribute('aria-describedby', 'cbar-hl');
+    const usd = v => !isFinite(v) ? '—' : v >= 1e9 ? '$' + (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? '$' + (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? '$' + (v / 1e3).toFixed(1) + 'K' : '$' + v.toFixed(0);
+    let at = 0;
+    const load = async () => {
+      if (Date.now() - at < 30000) return; at = Date.now();
+      try {
+        const post = b => fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.json());
+        const [[pm, pc], [sm, sc]] = await Promise.all([post({ type: 'metaAndAssetCtxs' }), post({ type: 'spotMetaAndAssetCtxs' })]);
+        const h = pc[pm.universe.findIndex(u => u.name === 'HYPE')] || {};
+        const toks = Object.fromEntries(sm.tokens.map(t => [t.index, t.name])), byCoin = Object.fromEntries(sc.map(x => [x.coin, x]));
+        const spot = sm.universe.filter(u => toks[u.tokens[0]] === 'HYPE').reduce((s, u) => s + (+((byCoin[u.name] || {}).dayNtlVlm) || 0), 0);
+        const perpAll = pc.reduce((s, x) => s + (+x.dayNtlVlm || 0), 0), spotAll = sc.reduce((s, x) => s + (+x.dayNtlVlm || 0), 0);
+        const mark = +h.markPx, oi = +h.openInterest * mark, fund = +h.funding * 100, ch = (mark / +h.prevDayPx - 1) * 100;
+        const row = (k, v, c = '') => `<div><dt>${k}</dt><dd class="${c}">${v}</dd></div>`;
+        card.innerHTML = '<b>HYPE on Hyperliquid</b><span class="cbar-hl-s">Last 24 hours</span><dl>' +
+          row('HYPE perp volume', usd(+h.dayNtlVlm)) + row('HYPE spot volume', usd(spot)) + row('Open interest', usd(oi)) +
+          row('Funding, 1h', (fund >= 0 ? '+' : '') + fund.toFixed(4) + '%', fund >= 0 ? 'up' : 'down') + row('24h change', (ch >= 0 ? '+' : '') + ch.toFixed(2) + '%', ch >= 0 ? 'up' : 'down') +
+          '</dl><dl class="cbar-hl-all">' + row('All Hyperliquid perps', usd(perpAll)) + row('All Hyperliquid spot', usd(spotAll)) + '</dl><p class="cbar-hl-f">From api.hyperliquid.xyz</p>';
+      } catch { card.innerHTML = '<b>HYPE on Hyperliquid</b><p class="cbar-hl-l">Hyperliquid did not answer. Try again in a moment.</p>'; at = 0; }
+    };
+    const show = () => { card.classList.add('open'); const r = px.getBoundingClientRect(); card.style.left = Math.max(8, r.left) + 'px'; load(); };
+    const hide = () => card.classList.remove('open');
+    px.addEventListener('mouseenter', show); px.addEventListener('mouseleave', hide); px.addEventListener('focus', show); px.addEventListener('blur', hide);
+  })();
 
   /* --- install Corody as an app (PWA) --- */
   (() => {

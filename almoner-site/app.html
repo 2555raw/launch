@@ -725,21 +725,21 @@ html[data-theme="light"] .cbar .cbar-live[data-state="live"], html[data-theme="m
 .thp-c b { display: flex; gap: 5px; }
 .thp-c b span { height: 4px; border-radius: 2px; }
 
-.cbar-hl { position: fixed; bottom: 42px; z-index: 41; width: 320px; max-width: calc(100vw - 16px); padding: 18px 18px 14px; display: none; background: #12101d; color: #f2f1f6; border: 1px solid rgba(255,255,255,.08); border-radius: 10px; box-shadow: 0 24px 60px rgba(0,0,0,.45); font: 400 14px/1.4 Inter, sans-serif; }
+.cbar-hl { position: fixed; bottom: 42px; z-index: 41; width: 264px; max-width: calc(100vw - 16px); padding: 14px 14px 11px; display: none; background: #12101d; color: #f2f1f6; border: 1px solid rgba(255,255,255,.08); border-radius: 10px; box-shadow: 0 24px 60px rgba(0,0,0,.45); font: 400 12.5px/1.4 Inter, sans-serif; }
 .cbar-hl.open { display: block; }
-.cbar-hl-h { display: flex; align-items: center; gap: 12px; }
-.cbar-hl-ic .tok-ic { width: 44px !important; height: 44px !important; border-radius: 50%; }
-.cbar-hl-h b { display: block; font-weight: 700; font-size: 17px; }
-.cbar-hl-h small { display: block; font-size: 13px; color: rgba(242,241,246,.55); }
-.cbar-hl-p { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin: 12px 0 10px; }
-.cbar-hl-p b { font-weight: 700; font-size: 26px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.cbar-hl-p span { font-weight: 600; font-size: 14px; }
+.cbar-hl-h { display: flex; align-items: center; gap: 10px; }
+.cbar-hl-ic .tok-ic { width: 34px !important; height: 34px !important; border-radius: 50%; }
+.cbar-hl-h b { display: block; font-weight: 700; font-size: 15px; }
+.cbar-hl-h small { display: block; font-size: 12px; color: rgba(242,241,246,.55); }
+.cbar-hl-p { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin: 9px 0 7px; }
+.cbar-hl-p b { font-weight: 700; font-size: 21px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.cbar-hl-p span { font-weight: 600; font-size: 12.5px; }
 .cbar-hl .up { color: #2bd47d; } .cbar-hl .down { color: #f25f5c; }
 .cbar-hl dl { margin: 0; }
-.cbar-hl dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid rgba(255,255,255,.08); }
+.cbar-hl dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-top: 1px solid rgba(255,255,255,.08); }
 .cbar-hl dt { color: rgba(242,241,246,.62); }
 .cbar-hl dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
-.cbar-hl-f { margin: 8px 0 0; font-size: 12px; line-height: 1.45; color: rgba(242,241,246,.45); }
+.cbar-hl-f { margin: 6px 0 0; font-size: 11px; line-height: 1.45; color: rgba(242,241,246,.45); }
 .cbar-hl-l { margin: 16px 0 4px; color: rgba(242,241,246,.5); }
 /* ===== bottom bar, reference style ===== */
 .cbar-r { gap: 22px !important; padding-right: 16px !important; align-items: center !important; }
@@ -2857,7 +2857,7 @@ const receipt = await mandate.pay({
   (() => {
     const px = document.querySelector('.cbar-px'); if (!px) return;
     const card = document.createElement('div'); card.className = 'cbar-hl'; card.setAttribute('role', 'tooltip'); card.id = 'cbar-hl';
-    const ic = '<span class="cbar-hl-ic">' + tokIcon({ a: NATIVE, s: 'HYPE' }, 44) + '</span>';
+    const ic = '<span class="cbar-hl-ic">' + tokIcon({ a: NATIVE, s: 'HYPE' }, 34) + '</span>';
     const head = '<div class="cbar-hl-h">' + ic + '<div><b>HYPE</b><small>Hyperliquid</small></div></div>';
     card.innerHTML = head + '<p class="cbar-hl-l">Loading…</p>';
     document.body.appendChild(card); px.setAttribute('aria-describedby', 'cbar-hl');

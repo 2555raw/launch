@@ -2893,13 +2893,12 @@ const receipt = await mandate.pay({
         const hlPx = hl ? +hl.HYPE : null, prem = hlPx ? (price / hlPx - 1) * 100 : null;
         E.hype = price; bar(price, ch);
         const row = (x, y) => '<div><dt>' + x + '</dt><dd>' + y + '</dd></div>';
-        const dex = main && ((main.relationships || {}).dex || {}).data;
         card.innerHTML = head +
           '<div class="cbar-hl-p"><b>' + money(price) + '</b>' + (ch == null ? '' : '<span class="' + (up ? 'up' : 'down') + '">' + (up ? '+' : '') + ch.toFixed(2) + '% (' + (up ? '+' : '−') + money(Math.abs(diff)) + ')</span>') + '</div>' +
           '<dl>' + row('Volume 24h', usd(+((a.volume_usd || {}).h24))) + row('Liquidity', usd(+a.total_reserve_in_usd)) +
           row('Day range', lo != null ? money(lo) + ' - ' + money(hi) : '—') +
           row('vs Hyperliquid', prem == null ? '—' : '<span class="' + (prem >= 0 ? 'up' : 'down') + '">' + (prem >= 0 ? '+' : '') + prem.toFixed(2) + '%</span> · ' + money(hlPx)) +
-          (main ? row('Main pool', esc(main.attributes.name.replace(/ \d+(\.\d+)?%$/, '')) + (dex ? ' · ' + esc(dex.id.replace(/-elysium$/, '').replace(/-/g, ' ')) : '')) : '') + '</dl>' +
+          (main ? row('Main pool', esc(main.attributes.name.replace(/ \d+(\.\d+)?%$/, ''))) : '') + '</dl>' +
           '<p class="cbar-hl-f">Source: Elysium pools via GeckoTerminal. Updates every minute.</p>';
         at = Date.now();
       } catch { if (!at) card.innerHTML = head + '<p class="cbar-hl-l">Elysium price data is busy. Try again in a moment.</p>'; }

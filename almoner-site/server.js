@@ -132,7 +132,13 @@ const server = http.createServer((req, res) => {
     const headers = {
       'content-type': TYPES[ext] || 'application/octet-stream',
       'cache-control': ext === '.html' || /\/(sw\.js|manifest\.webmanifest|deployment\.json)$/.test(rel) ? 'no-cache' : 'public, max-age=86400',
-      'x-content-type-options': 'nosniff'
+      'x-content-type-options': 'nosniff',
+      // no other site may frame these pages (clickjacking: tricking a visitor into signing), HTTPS only, minimal referrer
+      'content-security-policy': "frame-ancestors 'none'",
+      'x-frame-options': 'DENY',
+      'strict-transport-security': 'max-age=31536000; includeSubDomains',
+      'referrer-policy': 'strict-origin-when-cross-origin',
+      'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=()'
     };
     const acc = String(req.headers['accept-encoding'] || '');
     if (COMPRESSIBLE.has(ext) && body.length > 1024 && /\b(br|gzip)\b/.test(acc)) {

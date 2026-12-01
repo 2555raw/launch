@@ -110,6 +110,9 @@ const server = http.createServer((req, res) => {
   if (url.pathname === '/rpc' && req.method === 'POST') return rpc(req, res);
   if (url.pathname.startsWith('/api/gt/') && req.method === 'GET') return gt(req, res, url.pathname.slice(8), url.search);
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
+  // a link copied with the sentence's full stop or comma (corody.xyz/launch.html.) still lands on the page
+  const trimmed = url.pathname.replace(/[.,;:!?)\]'"]+$/, '');
+  if (trimmed !== url.pathname && /\.html$/.test(trimmed)) { res.writeHead(301, { location: trimmed + url.search }); return res.end(); }
   let rel;
   try { rel = decodeURIComponent(url.pathname); } catch (_) { rel = '/'; }
   if (rel === '/healthz') return send(res, 200, '{"ok":true}', { 'content-type': 'application/json' });

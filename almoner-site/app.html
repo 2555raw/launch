@@ -1811,7 +1811,7 @@ const receipt = await mandate.pay({
     } catch { $$('[data-usdc-paused]').forEach(el => el.textContent = 'not readable right now.'); }
   };
   // HYPE price on Elysium (WHYPE in Elysium's pools), to show fees in dollars
-  const hypePrice = async () => { try { return await (async () => { const c = window.__elyHype; if (c && Date.now() - c.t < 60000) return c.v; if (c && c.p) return c.p; const W = '0xba876237b0f021a6c6d852d6c26e107997cc5e81'; const p = (async () => {   try { let r = null; const u = 'tokens/' + W;     try { if (/^https?:$/.test(location.protocol)) { r = await fetch('/api/gt/' + u); if (!r.ok) r = null; } } catch { r = null; }     if (!r) r = await fetch('https://api.geckoterminal.com/api/v2/networks/elysium/' + u, { headers: { accept: 'application/json' } });     const v = +(await r.json()).data.attributes.price_usd; if (v > 0) return v; } catch {}   const d = await (await fetch('https://api.dexscreener.com/token-pairs/v1/elysium/' + W)).json();   const q = (d || []).filter(x => (x.quoteToken.address || '').toLowerCase() === W && +x.priceNative > 0).sort((x, y) => ((y.liquidity || {}).usd || 0) - ((x.liquidity || {}).usd || 0))[0];   const v = q ? +q.priceUsd / +q.priceNative : null; if (!(v > 0)) throw new Error('no price'); return v; })(); window.__elyHype = { ...(c || {}), p }; try { const v = await p; window.__elyHype = { t: Date.now(), v }; return v; } catch (e) { window.__elyHype = c && c.v ? { t: c.t, v: c.v } : null; if (c && c.v) return c.v; throw e; } })(); } catch { return null; } };
+  const hypePrice = async () => { try { return await (async () => { const c = window.__elyHype; if (c && Date.now() - c.t < 60000) return c.v; if (c && c.p) return c.p; const W = '0xba876237b0f021a6c6d852d6c26e107997cc5e81'; const p = (async () => {   try { let r = null; const u = 'tokens/' + W;     try { if (/^https?:$/.test(location.protocol)) { r = await fetch('/api/gt/' + u, { signal: AbortSignal.timeout(6000) }); if (!r.ok) r = null; } } catch { r = null; }     if (!r) r = await fetch('https://api.geckoterminal.com/api/v2/networks/elysium/' + u, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(6000) });     const v = +(await r.json()).data.attributes.price_usd; if (v > 0) return v; } catch {}   const d = await (await fetch('https://api.dexscreener.com/token-pairs/v1/elysium/' + W, { signal: AbortSignal.timeout(6000) })).json();   const q = (d || []).filter(x => (x.quoteToken.address || '').toLowerCase() === W && +x.priceNative > 0).sort((x, y) => ((y.liquidity || {}).usd || 0) - ((x.liquidity || {}).usd || 0))[0];   const v = q ? +q.priceUsd / +q.priceNative : null; if (!(v > 0)) throw new Error('no price'); return v; })(); window.__elyHype = { ...(c || {}), p }; try { const v = await p; window.__elyHype = { t: Date.now(), v }; return v; } catch (e) { window.__elyHype = c && c.v ? { t: c.t, v: c.v } : null; if (c && c.v) return c.v; throw e; } })(); } catch { return null; } };
   $('#bl-form').addEventListener('submit', async e => {
     e.preventDefault(); const a = $('#bl-addr').value.trim(), m = $('#bl-msg');
     if (!isAddr(a)) { m.className = 'msg bad'; m.textContent = 'That is not a 0x address.'; return; }
@@ -2807,9 +2807,17 @@ const receipt = await mandate.pay({
     const usd = v => !isFinite(v) ? '—' : v >= 1e9 ? '$' + (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? '$' + (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? '$' + (v / 1e3).toFixed(1) + 'K' : '$' + v.toFixed(2);
     const money = v => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     // GeckoTerminal through the site's cached proxy, the public API if the proxy is not there
+    // every request gives up after a few seconds, so one slow or blocked service never leaves the price loading
+    const tfetch = (u, o = {}, ms = 6000) => fetch(u, { ...o, signal: AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined });
     const gt = async u => {
-      if (/^https?:$/.test(location.protocol)) { try { const r = await fetch('/api/gt/' + u, { headers: { accept: 'application/json' } }); if (r.ok) return r.json(); } catch {} }
-      const r = await fetch('https://api.geckoterminal.com/api/v2/networks/elysium/' + u, { headers: { accept: 'application/json' } }); if (!r.ok) throw new Error(String(r.status)); return r.json();
+      if (/^https?:$/.test(location.protocol)) { try { const r = await tfetch('/api/gt/' + u, { headers: { accept: 'application/json' } }); if (r.ok) return r.json(); } catch {} }
+      const r = await tfetch('https://api.geckoterminal.com/api/v2/networks/elysium/' + u, { headers: { accept: 'application/json' } }); if (!r.ok) throw new Error(String(r.status)); return r.json();
+    };
+    // the price alone, from DexScreener, when GeckoTerminal is busy: WHYPE in USD from its deepest pair
+    const dexPrice = async () => {
+      const d = await (await tfetch('https://api.dexscreener.com/token-pairs/v1/elysium/' + WH)).json();
+      const q = (d || []).filter(x => (x.quoteToken.address || '').toLowerCase() === WH && +x.priceNative > 0).sort((x, y) => ((y.liquidity || {}).usd || 0) - ((x.liquidity || {}).usd || 0))[0];
+      const v = q ? +q.priceUsd / +q.priceNative : null; if (!(v > 0)) throw new Error('no price'); return v;
     };
     const bar = (price, ch) => {
       const s = document.querySelector('[data-cbar-hype]'), e = document.querySelector('[data-cbar-ch]');
@@ -2820,7 +2828,15 @@ const receipt = await mandate.pay({
     const load = async () => {
       if (busy || Date.now() - at < 50000) return; busy = true;
       try {
-        const [tk, hl] = await Promise.all([gt(`tokens/${WH}?include=top_pools`), fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'allMids' }) }).then(r => r.json()).catch(() => null)]);
+        const hlP = tfetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'allMids' }) }, 4000).then(r => r.json()).catch(() => null);
+        let tk;
+        try { tk = await gt(`tokens/${WH}?include=top_pools`); }
+        catch (e) {   // GeckoTerminal busy: show the price from DexScreener now, and try the full card again soon
+          const v = await dexPrice(); E.hype = v; bar(v, null); window.__elyHype = { t: Date.now(), v };
+          if (!at) card.innerHTML = head + '<div class="cbar-hl-p"><b>' + money(v) + '</b></div><p class="cbar-hl-l">More figures in a moment.</p>';
+          throw e;
+        }
+        const hl = await hlP;
         const a = tk.data.attributes, price = +a.price_usd;
         const pools = (tk.included || []).filter(x => x.type === 'pool');
         const main = pools.find(x => /USDC/.test(x.attributes.name)) || pools[0];
@@ -2841,7 +2857,7 @@ const receipt = await mandate.pay({
           (main ? row('Main pool', esc(main.attributes.name.replace(/ \d+(\.\d+)?%$/, ''))) : '') + '</dl>' +
           '<p class="cbar-hl-f">Source: Elysium pools via GeckoTerminal. Updates every minute.</p>';
         at = Date.now();
-      } catch { if (!at) card.innerHTML = head + '<p class="cbar-hl-l">Elysium price data is busy. Try again in a moment.</p>'; }
+      } catch { if (!at && !E.hype) card.innerHTML = head + '<p class="cbar-hl-l">Elysium price data is busy. Trying again…</p>'; setTimeout(load, 12000); }
       finally { busy = false; }
     };
     let hideT;

@@ -4,7 +4,7 @@
  *   AGENT_ID     the agent's id in the Corody registry
  *   AGENT_KEY    the agent's signing key (the mandate's agentKey). Without it the server is read-only.
  *   CORODY_RPC   Elysium RPC, default the Corody proxy
- *   DEPLOYMENT   path to the deployment file, default ../deployments/elysium.json
+ *   DEPLOYMENT   path to a deployment file. Without it, the addresses are read from https://corody.xyz/deployment.json
  *
  * Tools: corody_mandate (balance, limits, what is left), corody_check_payment, corody_pay, corody_pending, corody_endowment.
  */
@@ -14,11 +14,9 @@ const { StdioServerTransport } = require("@modelcontextprotocol/sdk/server/stdio
 const { z } = require("zod");
 const { connect, ethers } = require("../sdk/corody");
 
-const deployment = require(path.resolve(__dirname, process.env.DEPLOYMENT || "../deployments/elysium.json"));
-const c = connect({ rpc: process.env.CORODY_RPC || "https://corody.xyz/rpc", deployment });
 const agentId = process.env.AGENT_ID;
-const signer = process.env.AGENT_KEY ? new ethers.Wallet(process.env.AGENT_KEY, c.provider) : null;
 if (!agentId) { console.error("Set AGENT_ID."); process.exit(1); }
+let c, signer;   // set in main(), once the addresses are known
 
 const text = (o) => ({ content: [{ type: "text", text: typeof o === "string" ? o : JSON.stringify(o, null, 2) }] });
 const fail = (m) => ({ content: [{ type: "text", text: m }], isError: true });
@@ -46,4 +44,17 @@ server.tool("corody_pending", "Payments waiting for your owner's approval.", {},
 server.tool("corody_endowment", "Your endowment: what it holds, the average it pays on, and when the next draw lands.", {},
   async () => { try { return text(await c.endowmentStatus((await accounts()).endowment)); } catch (e) { return fail(e.message); } });
 
-server.connect(new StdioServerTransport()).then(() => console.error(`corody MCP server for agent ${agentId}${signer ? ` (key ${signer.address})` : " (read-only)"}`));
+async function main() {
+  let deployment;
+  if (process.env.DEPLOYMENT) deployment = require(path.resolve(process.env.DEPLOYMENT));
+  else {
+    const r = await fetch(process.env.DEPLOYMENT_URL || "https://corody.xyz/deployment.json");
+    if (!r.ok) { console.error("Corody is not deployed yet: no deployment.json at corody.xyz."); process.exit(1); }
+    deployment = await r.json();
+  }
+  c = connect({ rpc: process.env.CORODY_RPC || "https://corody.xyz/rpc", deployment });
+  signer = process.env.AGENT_KEY ? new ethers.Wallet(process.env.AGENT_KEY, c.provider) : null;
+  await server.connect(new StdioServerTransport());
+  console.error(`corody MCP server for agent ${agentId}${signer ? ` (key ${signer.address})` : " (read-only)"}`);
+}
+main().catch((e) => { console.error(e.message); process.exit(1); });

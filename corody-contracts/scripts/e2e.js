@@ -41,9 +41,9 @@ async function main() {
   // the local chain's clock is a quarter ahead, so the keeper posts at chain time: a small move the updater may make
   const [, ans] = await (await ethers.getContractAt("PushFeed", d.feed)).latestRoundData();
   env.HYPE_PRICE = String(Number(ans) / 1e8 * 1.01);
-  // the keeper compares nextDrawAt with the wall clock; on a local chain that is a quarter ahead, so it skips: call draw like it would
-  execFileSync("node", ["keeper/keeper.js"], { cwd: root, env, stdio: "inherit" });
-  await (await endowment.draw()).wait();
+  // the keeper reads the chain's clock, so it sees the quarter has passed and pays the draw itself
+  // run it without blocking this process, so its connection to the node stays alive
+  await new Promise((ok, no) => spawn("node", ["keeper/keeper.js"], { cwd: root, env, stdio: "inherit" }).on("exit", (c) => (c ? no(new Error("keeper failed")) : ok())));
   const mandateAddr = await factory.mandateOf(1);
   console.log("mandate balance after the draw", ethers.formatUnits(await USDC.balanceOf(mandateAddr), 6), "USDC");
 

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Official addresses · Corody</title>
+<meta name="description" content="Every address Corody uses on Elysium, its official channels, and how to check that what you are about to sign is really Corody.">
+<meta name="theme-color" content="#062A23">
+<link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Inter:wght@400;600&family=Geist+Mono:wght@400&family=Zalando+Sans:wght@600&display=swap">
+<style>
+:root { --em:#073D32; --deep:#062A23; --gold:#B88B50; --gold2:#D0A66F; --ivory:#F1E7D5; --paper:#F7F0E2; --ink:#0B3028; --mist:#5d4b3b; --soft:#8a7660; --line:rgba(104,72,50,.18); }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:#F1E7D5 url(img/im-parchment.jpg) repeat; background-size:512px; color:var(--ink); font:400 16px/1.7 Inter, ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+a { color:var(--em); text-decoration-color:var(--gold2); text-underline-offset:3px; }
+a:hover { color:var(--gold); }
+::selection { background:Highlight; color:HighlightText; }
+.top { position:sticky; top:0; z-index:5; background:var(--deep); color:var(--ivory); border-bottom:1px solid rgba(208,166,111,.3); }
+.top-in { max-width:1180px; margin:0 auto; height:64px; padding:0 24px; display:flex; align-items:center; gap:24px; }
+.wm { color:var(--ivory); text-decoration:none; font:600 21px/1 "Zalando Sans", sans-serif; letter-spacing:-1.2px; }
+.wm sup { font-size:.46em; letter-spacing:0; }
+.top nav { margin-left:auto; display:flex; gap:22px; font:400 11px "Geist Mono", ui-monospace, monospace; letter-spacing:.04em; text-transform:uppercase; }
+.top nav a { color:rgba(241,231,213,.72); text-decoration:none; }
+.top nav a:hover, .top nav a[aria-current] { color:var(--ivory); }
+.top nav a[aria-current]::before { content:""; display:inline-block; width:6px; height:6px; background:var(--gold2); margin-right:8px; vertical-align:1px; }
+.hero { position:relative; overflow:hidden; background:var(--deep) url(img/hero-imperial-1280.webp) 60% 40%/cover; color:var(--ivory); }
+.hero::before { content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(6,42,35,.9), rgba(6,42,35,.55) 60%, rgba(6,42,35,.35)); }
+.hero-in { position:relative; max-width:1180px; margin:0 auto; padding:84px 24px 72px; }
+.eb { font:400 11px "Geist Mono", ui-monospace, monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--gold2); }
+.eb i { display:inline-block; width:7px; height:7px; background:var(--gold2); margin-right:10px; vertical-align:1px; }
+h1 { margin:18px 0 14px; font:500 clamp(48px,7vw,88px)/.92 "Cormorant Garamond", Georgia, serif; letter-spacing:-.01em; }
+.lede { max-width:640px; margin:0; font-size:17px; line-height:1.65; color:rgba(241,231,213,.85); }
+.meta { margin-top:28px; display:flex; flex-wrap:wrap; gap:10px 28px; font:400 11px "Geist Mono", ui-monospace, monospace; letter-spacing:.04em; text-transform:uppercase; color:rgba(241,231,213,.6); }
+.meta b { color:var(--ivory); font-weight:400; }
+.wrap { max-width:1180px; margin:0 auto; padding:56px 24px 96px; display:grid; grid-template-columns:260px minmax(0,1fr); gap:64px; }
+.toc { position:sticky; top:96px; align-self:start; max-height:calc(100vh - 120px); overflow:auto; }
+.toc b { display:block; margin-bottom:14px; font:400 11px "Geist Mono", ui-monospace, monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--soft); }
+.toc ol { list-style:none; margin:0; padding:0; display:grid; gap:2px; counter-reset:t; }
+.toc a { display:grid; grid-template-columns:34px 1fr; padding:6px 0; font-size:13.5px; line-height:1.4; color:var(--mist); text-decoration:none; border-left:1px solid transparent; }
+.toc a span { font:400 11px "Geist Mono", ui-monospace, monospace; color:var(--gold); padding-top:2px; }
+.toc a:hover, .toc a.on { color:var(--em); }
+.doc { max-width:760px; }
+.summary { margin:0 0 48px; padding:26px 28px; background:var(--paper); border:1px solid var(--line); border-left:2px solid var(--gold2); }
+.summary h2 { margin:0 0 12px; font:500 26px/1.2 "Cormorant Garamond", Georgia, serif; color:var(--em); }
+.summary ul { margin:0; padding-left:18px; }
+.summary li { margin:6px 0; color:var(--mist); }
+.summary li::marker { color:var(--gold); }
+section { padding:34px 0 10px; border-top:1px solid var(--line); scroll-margin-top:90px; }
+section h2 { margin:0 0 16px; display:flex; gap:16px; align-items:baseline; font:500 30px/1.15 "Cormorant Garamond", Georgia, serif; color:var(--em); }
+section h2 span { font:400 12px "Geist Mono", ui-monospace, monospace; color:var(--gold); min-width:34px; }
+section h3 { margin:22px 0 6px; font:600 15px/1.4 Inter, sans-serif; color:var(--ink); }
+section p, section li { color:#3e3329; }
+section ul { padding-left:20px; } section li { margin:6px 0; } section li::marker { color:var(--gold); }
+.note { margin:18px 0; padding:14px 18px; background:rgba(208,166,111,.12); border:1px solid rgba(184,139,80,.35); font-size:14.5px; color:#4a3a2c; }
+table { width:100%; border-collapse:collapse; margin:14px 0 8px; font-size:14px; }
+th, td { text-align:left; vertical-align:top; padding:10px 12px; border-bottom:1px solid var(--line); }
+th { font:400 11px "Geist Mono", ui-monospace, monospace; letter-spacing:.04em; text-transform:uppercase; color:var(--soft); background:rgba(247,240,226,.7); }
+td code, p code, li code { font:400 12.5px "Geist Mono", ui-monospace, monospace; background:rgba(232,222,208,.7); padding:1px 5px; }
+.caps { text-transform:uppercase; font-size:14px; letter-spacing:.01em; }
+footer { background:var(--deep); color:rgba(241,231,213,.7); }
+.foot-in { max-width:1180px; margin:0 auto; padding:28px 24px; display:flex; flex-wrap:wrap; gap:12px 28px; align-items:center; font:400 11px "Geist Mono", ui-monospace, monospace; letter-spacing:.04em; text-transform:uppercase; }
+.foot-in a { color:rgba(241,231,213,.8); text-decoration:none; } .foot-in a:hover { color:var(--gold2); }
+.foot-in .sp { margin-left:auto; }
+@media (max-width:900px) { .wrap { grid-template-columns:1fr; gap:28px; } .toc { position:static; max-height:none; } .top nav { gap:14px; } .top nav a:not([aria-current]):nth-child(n+3) { display:none; } }
+@media print { .top, .toc, footer { display:none; } .hero { background:none; color:#000; } .hero::before { content:none; } .wrap { display:block; } body { background:#fff; } }
+
+pre { margin:14px 0; padding:16px 18px; background:#0b2a22; color:#efe5d2; border:1px solid rgba(208,166,111,.35); font:400 12.5px/1.6 "Geist Mono", ui-monospace, monospace; overflow:auto; }
+pre .c { color:#9fb3a8; }
+.addr { font:400 12.5px "Geist Mono", ui-monospace, monospace; overflow-wrap:anywhere; }
+td.k { white-space:nowrap; font-weight:600; }
+.st { font:400 11px "Geist Mono", ui-monospace, monospace; text-transform:uppercase; letter-spacing:.04em; color:var(--soft); }
+.st.ok { color:#2f6b4f; }
+.warn { margin:18px 0; padding:14px 18px; background:rgba(155,52,38,.07); border:1px solid rgba(155,52,38,.35); font-size:14.5px; color:#5a2a20; }
+</style></head>
+<body>
+<header class="top"><div class="top-in"><a class="wm" href="index.html">CORODY<sup>®</sup></a>
+<nav aria-label="Pages"><a href="docs.html">Docs</a><a href="addresses.html" aria-current="page">Addresses</a><a href="index.html">Site</a><a href="app.html">App</a></nav></div></header>
+<div class="hero"><div class="hero-in"><span class="eb"><i></i>Security</span><h1>Official addresses</h1><p class="lede">Every address Corody uses on Elysium, its official channels, and how to check that what you are about to sign is really Corody.</p>
+<div class="meta"><span>Last updated <b>1 December 2026</b></span><span>Network <b>Elysium · chain 99901</b></span><span>Source <b><a href="https://github.com/tryCorody/corody" target="_blank" rel="noopener" style="color:inherit">github.com/tryCorody/corody</a></b></span></div></div></div>
+<main class="wrap"><nav class="toc" aria-label="Contents"><b>Contents</b><ol><li><a href="#channels"><span>01</span>Official channels</a></li><li><a href="#contracts"><span>02</span>Corody contracts</a></li><li><a href="#treasury"><span>03</span>Treasury and keeper</a></li><li><a href="#third"><span>04</span>Contracts Corody uses</a></li><li><a href="#check"><span>05</span>Check it yourself</a></li><li><a href="#token"><span>06</span>$CRDY</a></li></ol></nav>
+<article class="doc"><div class="summary"><h2>In short</h2><ul><li>Only corody.xyz, @tryCorody, github.com/tryCorody and tryCorody@outlook.com are ours.</li><li>Contract addresses below are read from the published deployment file.</li><li>We never message first or ask for a recovery phrase.</li><li>$CRDY has no address yet; it will appear here and on X at the same time.</li></ul></div><section id="channels"><h2><span>01</span>Official channels</h2><p>Corody speaks only through these. Anything else using the name is not us.</p><table><thead><tr><th>Channel</th><th>Where</th></tr></thead><tbody><tr><td>Website</td><td><a href="https://corody.xyz">corody.xyz</a></td></tr><tr><td>X</td><td><a href="https://x.com/tryCorody" target="_blank" rel="noopener">@tryCorody</a></td></tr><tr><td>GitHub</td><td><a href="https://github.com/tryCorody/corody" target="_blank" rel="noopener">github.com/tryCorody/corody</a></td></tr><tr><td>Email</td><td><a href="mailto:tryCorody@outlook.com">tryCorody@outlook.com</a></td></tr></tbody></table><div class="warn"><b>We will never</b> message you first, ask for your recovery phrase or private key, offer support in a DM, or ask you to send funds to “verify” a wallet.</div></section><section id="contracts"><h2><span>02</span>Corody contracts</h2><p><span class="st" data-status>Reading deployment.json…</span></p><table><thead><tr><th>Contract</th><th>Address on Elysium</th></tr></thead><tbody><tr><td><span class="k">AgentRegistry</span></td><td><span class="addr" data-addr="registry">Not deployed yet</span></td></tr><tr><td><span class="k">EndowmentFactory</span></td><td><span class="addr" data-addr="factory">Not deployed yet</span></td></tr><tr><td><span class="k">Endowment (implementation)</span></td><td><span class="addr" data-addr="endowmentImpl">Not deployed yet</span></td></tr><tr><td><span class="k">MandateAccount (implementation)</span></td><td><span class="addr" data-addr="mandateImpl">Not deployed yet</span></td></tr><tr><td><span class="k">PatronMark</span></td><td><span class="addr" data-addr="patronMark">Not deployed yet</span></td></tr><tr><td><span class="k">PriceGuard</span></td><td><span class="addr" data-addr="priceGuard">Not deployed yet</span></td></tr><tr><td><span class="k">PushFeed · HYPE / USD</span></td><td><span class="addr" data-addr="feed">Not deployed yet</span></td></tr></tbody></table><p>Every agent's endowment and mandate is a clone of the two implementations above, opened by the factory. The app lists them.</p></section><section id="treasury"><h2><span>03</span>Treasury and keeper</h2><table><thead><tr><th>Role</th><th>Address</th></tr></thead><tbody><tr><td><span class="k">Treasury Safe · owner of the protocol</span></td><td><span class="addr" data-addr="owner">Not deployed yet</span></td></tr><tr><td><span class="k">Keeper · posts prices, pays draws</span></td><td><span class="addr" data-addr="keeper">Not deployed yet</span></td></tr></tbody></table><p>The Safe needs several of its owners to sign before it does anything. It receives 1% of each draw and is the only address that can change the keeper, the treasury for new endowments, or post a price move larger than 20%. It cannot touch any endowment's principal.</p></section><section id="third"><h2><span>04</span>Contracts Corody uses</h2><table><thead><tr><th>Contract</th><th>Address</th><th>Who runs it</th></tr></thead><tbody><tr><td>WHYPE</td><td><a class="addr" href="https://elysium.kinetiq.xyz/address/0xbA876237B0F021A6c6D852d6c26E107997cC5E81" target="_blank" rel="noopener">0xbA876237B0F021A6c6D852d6c26E107997cC5E81</a></td><td>Wrapped HYPE on Elysium</td></tr><tr><td>USDC</td><td><a class="addr" href="https://elysium.kinetiq.xyz/address/0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65" target="_blank" rel="noopener">0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65</a></td><td>Circle, bridged by Kinetiq</td></tr><tr><td>KyberSwap router</td><td><a class="addr" href="https://elysium.kinetiq.xyz/address/0x6131B5fae19EA4f9D964eAc0408E4408b66337b5" target="_blank" rel="noopener">0x6131B5fae19EA4f9D964eAc0408E4408b66337b5</a></td><td>KyberSwap</td></tr><tr><td>Safe v1.4.1 factory</td><td><a class="addr" href="https://elysium.kinetiq.xyz/address/0x4e1DCf7AD4e460CfD30791CCC4F9c8a4f820ec67" target="_blank" rel="noopener">0x4e1DCf7AD4e460CfD30791CCC4F9c8a4f820ec67</a></td><td>Safe</td></tr></tbody></table></section><section id="check"><h2><span>05</span>Check it yourself</h2><ul><li>Compare the address in your wallet with this page before you sign. A scam site can copy the look, but not this domain.</li><li>The code on chain is the code on <a href="https://github.com/tryCorody/corody" target="_blank" rel="noopener">GitHub</a>: run <code>npm run verify-onchain</code> there and it compares every contract above, byte for byte.</li><li>The Safe's owners and how many must sign are public: open the treasury address on the explorer, or the <a href="launch.html">launch console</a>.</li></ul></section><section id="token"><h2><span>06</span>$CRDY</h2><p>The Corody token has <b>no published address yet</b>. It will be announced on @tryCorody and listed on this page at the same time. Any address shared before that, anywhere, is not ours.</p></section></article></main>
+<footer><div class="foot-in"><span>© 2026 Corody</span><a href="docs.html">Docs</a><a href="addresses.html">Addresses</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a class="sp" href="#top" onclick="scrollTo({top:0,behavior:'smooth'});return false">Back to top ↑</a></div></footer>
+<script>
+const links=[...document.querySelectorAll('.toc a')], secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ links.forEach(a=>a.classList.toggle('on', a.getAttribute('href')==='#'+e.target.id)); } }),{rootMargin:'-20% 0px -70% 0px'});
+secs.forEach(s=>s&&io.observe(s));
+
+(async () => {
+  const st = document.querySelector('[data-status]');
+  try {
+    const r = await fetch('deployment.json', { cache: 'no-store' }); if (!r.ok) throw 0;
+    const d = await r.json();
+    document.querySelectorAll('[data-addr]').forEach(el => { const a = d[el.dataset.addr]; if (!/^0x[0-9a-fA-F]{40}$/.test(a || '')) return;
+      el.innerHTML = '<a class="addr" href="https://elysium.kinetiq.xyz/address/' + a + '" target="_blank" rel="noopener">' + a + '</a>'; });
+    st.textContent = 'Deployed ' + new Date(d.deployedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · block ' + Number(d.deployBlock).toLocaleString('en-US'); st.className = 'st ok';
+  } catch { st.textContent = 'Not deployed yet. Until addresses appear here, any address presented as Corody is not ours.'; }
+})();
+
+</script>
+</body></html>

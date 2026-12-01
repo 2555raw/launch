@@ -1,14 +1,16 @@
 {
-  "name": "corody-contracts",
+  "name": "corody",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Endowments for AI agents on Elysium: contracts, SDK, MCP server and keeper.",
+  "main": "sdk/corody.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "hardhat test",
+    "compile": "hardhat compile",
+    "verify-onchain": "hardhat compile && node scripts/verify-onchain.js",
+    "mcp": "node mcp/server.js",
+    "keeper": "node keeper/keeper.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",
     "@openzeppelin/contracts": "^5.1.0",
@@ -21,5 +23,10 @@
     "chai": "^4.5.0",
     "ethers": "^6.13.4",
     "hardhat": "^2.22.17"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tryCorody/corody"
+  },
+  "homepage": "https://corody.xyz"
 }

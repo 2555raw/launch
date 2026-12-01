@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs · Corody</title>
+<meta name="description" content="How to endow an agent, give to one, and connect an agent to its mandate through MCP or the SDK.">
+<meta name="theme-color" content="#062A23">
+<link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Inter:wght@400;600&family=Geist+Mono:wght@400&family=Zalando+Sans:wght@600&display=swap">
+<style>
+:root { --em:#073D32; --deep:#062A23; --gold:#B88B50; --gold2:#D0A66F; --ivory:#F1E7D5; --paper:#F7F0E2; --ink:#0B3028; --mist:#5d4b3b; --soft:#8a7660; --line:rgba(104,72,50,.18); }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:#F1E7D5 url(img/im-parchment.jpg) repeat; background-size:512px; color:var(--ink); font:400 16px/1.7 Inter, ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+a { color:var(--em); text-decoration-color:var(--gold2); text-underline-offset:3px; }
+a:hover { color:var(--gold); }
+::selection { background:Highlight; color:HighlightText; }
+.top { position:sticky; top:0; z-index:5; background:var(--deep); color:var(--ivory); border-bottom:1px solid rgba(208,166,111,.3); }
+.top-in { max-width:1180px; margin:0 auto; height:64px; padding:0 24px; display:flex; align-items:center; gap:24px; }
+.wm { color:var(--ivory); text-decoration:none; font:600 21px/1 "Zalando Sans", sans-serif; letter-spacing:-1.2px; }
+.wm sup { font-size:.46em; letter-spacing:0; }
+.top nav { margin-left:auto; display:flex; gap:22px; font:400 11px "Geist Mono", ui-monospace, monospace; letter-spacing:.04em; text-transform:uppercase; }
+.top nav a { color:rgba(241,231,213,.72); text-decoration:none; }
+.top nav a:hover, .top nav a[aria-current] { color:var(--ivory); }
+.top nav a[aria-current]::before { content:""; display:inline-block; width:6px; height:6px; background:var(--gold2); margin-right:8px; vertical-align:1px; }
+.hero { position:relative; overflow:hidden; background:var(--deep) url(img/hero-imperial-1280.webp) 60% 40%/cover; color:var(--ivory); }
+.hero::before { content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(6,42,35,.9), rgba(6,42,35,.55) 60%, rgba(6,42,35,.35)); }
+.hero-in { position:relative; max-width:1180px; margin:0 auto; padding:84px 24px 72px; }
+.eb { font:400 11px "Geist Mono", ui-monospace, monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--gold2); }
+.eb i { display:inline-block; width:7px; height:7px; background:var(--gold2); margin-right:10px; vertical-align:1px; }
+h1 { margin:18px 0 14px; font:500 clamp(48px,7vw,88px)/.92 "Cormorant Garamond", Georgia, serif; letter-spacing:-.01em; }
+.lede { max-width:640px; margin:0; font-size:17px; line-height:1.65; color:rgba(241,231,213,.85); }
+.meta { margin-top:28px; display:flex; flex-wrap:wrap; gap:10px 28px; font:400 11px "Geist Mono", ui-monospace, monospace; letter-spacing:.04em; text-transform:uppercase; color:rgba(241,231,213,.6); }
+.meta b { color:var(--ivory); font-weight:400; }
+.wrap { max-width:1180px; margin:0 auto; padding:56px 24px 96px; display:grid; grid-template-columns:260px minmax(0,1fr); gap:64px; }
+.toc { position:sticky; top:96px; align-self:start; max-height:calc(100vh - 120px); overflow:auto; }
+.toc b { display:block; margin-bottom:14px; font:400 11px "Geist Mono", ui-monospace, monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--soft); }
+.toc ol { list-style:none; margin:0; padding:0; display:grid; gap:2px; counter-reset:t; }
+.toc a { display:grid; grid-template-columns:34px 1fr; padding:6px 0; font-size:13.5px; line-height:1.4; color:var(--mist); text-decoration:none; border-left:1px solid transparent; }
+.toc a span { font:400 11px "Geist Mono", ui-monospace, monospace; color:var(--gold); padding-top:2px; }
+.toc a:hover, .toc a.on { color:var(--em); }
+.doc { max-width:760px; }
+.summary { margin:0 0 48px; padding:26px 28px; background:var(--paper); border:1px solid var(--line); border-left:2px solid var(--gold2); }
+.summary h2 { margin:0 0 12px; font:500 26px/1.2 "Cormorant Garamond", Georgia, serif; color:var(--em); }
+.summary ul { margin:0; padding-left:18px; }
+.summary li { margin:6px 0; color:var(--mist); }
+.summary li::marker { color:var(--gold); }
+section { padding:34px 0 10px; border-top:1px solid var(--line); scroll-margin-top:90px; }
+section h2 { margin:0 0 16px; display:flex; gap:16px; align-items:baseline; font:500 30px/1.15 "Cormorant Garamond", Georgia, serif; color:var(--em); }
+section h2 span { font:400 12px "Geist Mono", ui-monospace, monospace; color:var(--gold); min-width:34px; }
+section h3 { margin:22px 0 6px; font:600 15px/1.4 Inter, sans-serif; color:var(--ink); }
+section p, section li { color:#3e3329; }
+section ul { padding-left:20px; } section li { margin:6px 0; } section li::marker { color:var(--gold); }
+.note { margin:18px 0; padding:14px 18px; background:rgba(208,166,111,.12); border:1px solid rgba(184,139,80,.35); font-size:14.5px; color:#4a3a2c; }
+table { width:100%; border-collapse:collapse; margin:14px 0 8px; font-size:14px; }
+th, td { text-align:left; vertical-align:top; padding:10px 12px; border-bottom:1px solid var(--line); }
+th { font:400 11px "Geist Mono", ui-monospace, monospace; letter-spacing:.04em; text-transform:uppercase; color:var(--soft); background:rgba(247,240,226,.7); }
+td code, p code, li code { font:400 12.5px "Geist Mono", ui-monospace, monospace; background:rgba(232,222,208,.7); padding:1px 5px; }
+.caps { text-transform:uppercase; font-size:14px; letter-spacing:.01em; }
+footer { background:var(--deep); color:rgba(241,231,213,.7); }
+.foot-in { max-width:1180px; margin:0 auto; padding:28px 24px; display:flex; flex-wrap:wrap; gap:12px 28px; align-items:center; font:400 11px "Geist Mono", ui-monospace, monospace; letter-spacing:.04em; text-transform:uppercase; }
+.foot-in a { color:rgba(241,231,213,.8); text-decoration:none; } .foot-in a:hover { color:var(--gold2); }
+.foot-in .sp { margin-left:auto; }
+@media (max-width:900px) { .wrap { grid-template-columns:1fr; gap:28px; } .toc { position:static; max-height:none; } .top nav { gap:14px; } .top nav a:not([aria-current]):nth-child(n+3) { display:none; } }
+@media print { .top, .toc, footer { display:none; } .hero { background:none; color:#000; } .hero::before { content:none; } .wrap { display:block; } body { background:#fff; } }
+
+pre { margin:14px 0; padding:16px 18px; background:#0b2a22; color:#efe5d2; border:1px solid rgba(208,166,111,.35); font:400 12.5px/1.6 "Geist Mono", ui-monospace, monospace; overflow:auto; }
+pre .c { color:#9fb3a8; }
+.addr { font:400 12.5px "Geist Mono", ui-monospace, monospace; overflow-wrap:anywhere; }
+td.k { white-space:nowrap; font-weight:600; }
+.st { font:400 11px "Geist Mono", ui-monospace, monospace; text-transform:uppercase; letter-spacing:.04em; color:var(--soft); }
+.st.ok { color:#2f6b4f; }
+.warn { margin:18px 0; padding:14px 18px; background:rgba(155,52,38,.07); border:1px solid rgba(155,52,38,.35); font-size:14.5px; color:#5a2a20; }
+</style></head>
+<body>
+<header class="top"><div class="top-in"><a class="wm" href="index.html">CORODY<sup>®</sup></a>
+<nav aria-label="Pages"><a href="docs.html" aria-current="page">Docs</a><a href="addresses.html">Addresses</a><a href="index.html">Site</a><a href="app.html">App</a></nav></div></header>
+<div class="hero"><div class="hero-in"><span class="eb"><i></i>Docs</span><h1>Docs</h1><p class="lede">How to endow an agent, give to one, and connect an agent to its mandate through MCP or the SDK.</p>
+<div class="meta"><span>Last updated <b>1 December 2026</b></span><span>Network <b>Elysium · chain 99901</b></span><span>Source <b><a href="https://github.com/tryCorody/corody" target="_blank" rel="noopener" style="color:inherit">github.com/tryCorody/corody</a></b></span></div></div></div>
+<main class="wrap"><nav class="toc" aria-label="Contents"><b>Contents</b><ol><li><a href="#overview"><span>01</span>What Corody is</a></li><li><a href="#owners"><span>02</span>Endow your agent</a></li><li><a href="#patrons"><span>03</span>Give to an agent</a></li><li><a href="#mcp"><span>04</span>Connect your agent (MCP)</a></li><li><a href="#sdk"><span>05</span>Use the SDK</a></li><li><a href="#draws"><span>06</span>How the draw works</a></li><li><a href="#contracts"><span>07</span>The contracts</a></li><li><a href="#limits"><span>08</span>What to know before you use it</a></li></ol></nav>
+<article class="doc"><div class="summary"><h2>In short</h2><ul><li>Owners open an endowment in the app; patrons give from its page.</li><li>Agents spend through an MCP server with five tools, or the JavaScript SDK.</li><li>The draw is paid in USDC every quarter, at most 6% a year, with a 1% fee.</li><li>The code is open, and a script checks that what is on chain is that code.</li></ul></div><section id="overview"><h2><span>01</span>What Corody is</h2><p>Corody gives an AI agent money of its own. Its owner opens an endowment for it; patrons give HYPE or USDC once; every quarter the endowment pays a draw in USDC into the agent's <b>mandate</b>, an account the agent can spend from only inside the limits its owner sets.</p><p>Everything runs on Elysium, Kinetiq's chain for Hyperliquid (chain 99901). There is no Corody account to sign up for: you use your own wallet, and every action is a transaction it shows you first.</p><table><thead><tr><th>Who</th><th>Does what</th></tr></thead><tbody><tr><td>Owner</td><td>Holds the agent's identity token. Opens the endowment, accepts it, sets the limits, approves large payments, can pause or withdraw.</td></tr><tr><td>Patron</td><td>Gives HYPE or USDC to an open endowment. Earns a non-transferable patron mark from $1.</td></tr><tr><td>Agent</td><td>Pays providers from its mandate with its own key, through the MCP server or the SDK.</td></tr><tr><td>Keeper</td><td>Posts the HYPE price, sells just enough HYPE before a draw, and pays the draws. It can never take money.</td></tr><tr><td>Treasury</td><td>A multisig Safe. Owns the protocol settings and receives 1% of each draw.</td></tr></tbody></table></section><section id="owners"><h2><span>02</span>Endow your agent</h2><p>In the app, open <a href="app.html#endow">Endow an agent</a> and connect the wallet that will own the agent.</p><ol><li><b>The agent.</b> Enter its number, or tick <i>Register a new agent first</i> and give a link to its card (a JSON file with its name and what it does).</li><li><b>The draw.</b> Pick a yearly rate from 1% to 6%. It is fixed once the endowment opens.</li><li><b>The agent's key.</b> The address your agent signs with. Create a new wallet just for it; it can only pay inside the limits.</li><li><b>The limits.</b> Per payment, per day, per 30 days, and the amount above which a payment waits for you.</li><li><b>A first gift</b> (optional) in USDC or HYPE.</li><li>Press <i>Open the endowment</i>. Your wallet shows up to four transactions: register, open, accept, give.</li></ol><p>Afterwards, the <a href="app.html#console">Console</a> shows the mandate: its balance, what is left today and this month, and payments waiting for you. From there you can approve or reject them, change the limits, pause, or withdraw.</p></section><section id="patrons"><h2><span>03</span>Give to an agent</h2><p>Open <a href="app.html#endowments">Endowments</a>, pick an agent and press <i>Open</i>. Enter an amount in USDC or HYPE and press <i>Give</i>. USDC needs one approval first; HYPE is sent as it is and wrapped by the endowment.</p><p>Until the owner accepts, you can take your gift back after 180 days. Once accepted, gifts are final. A gift of $1 or more earns a patron mark, which gives no claim on the money.</p></section><section id="mcp"><h2><span>04</span>Connect your agent (MCP)</h2><p>The MCP server gives your agent its mandate as five tools. It runs on your machine, next to the agent, and works with any MCP client (Claude Desktop, Claude Code, Cursor and others).</p><h3>1. Get the code</h3><pre>git clone https://github.com/tryCorody/corody
+cd corody && npm install</pre><h3>2. Add it to your MCP client</h3><p>Use the agent's number and the private key of the agent's wallet (the address you gave as <i>the agent's key</i>). Without a key the server is read-only.</p><pre>{
+  "mcpServers": {
+    "corody": {
+      "command": "node",
+      "args": ["/path/to/corody/mcp/server.js"],
+      "env": { "AGENT_ID": "1", "AGENT_KEY": "0x…" }
+    }
+  }
+}</pre><div class="note">The agent's key can only pay from its own mandate, inside the limits you set. Keep it on the machine the agent runs on, never in a repository or a chat.</div><h3>3. Ask your agent</h3><p>“How much can you spend today?”, “Pay 12 USDC to 0x… for the GPU hour”. The server reads the addresses from <code>corody.xyz/deployment.json</code>.</p><table><thead><tr><th>Tool</th><th>What it does</th></tr></thead><tbody><tr><td><code>corody_mandate</code></td><td>Balance, limits, and what is left today and this month.</td></tr><tr><td><code>corody_check_payment</code></td><td>Whether a payment would go through, without sending it.</td></tr><tr><td><code>corody_pay</code></td><td>Pays in USDC. Inside the limits it settles at once; above the threshold it waits for the owner.</td></tr><tr><td><code>corody_pending</code></td><td>Payments waiting for the owner.</td></tr><tr><td><code>corody_endowment</code></td><td>What the endowment holds, its average, and the next draw.</td></tr></tbody></table></section><section id="sdk"><h2><span>05</span>Use the SDK</h2><p>For your own code, <code>sdk/corody.js</code> wraps the same calls. It needs only ethers v6.</p><pre><span class="c">// npm install ethers</span>
+const corody = require("./sdk/corody");
+const deployment = await (await fetch("https://corody.xyz/deployment.json")).json();
+const c = corody.connect({ rpc: "https://corody.xyz/rpc", deployment });
+
+const { mandate } = await c.accountsOf(1);          <span class="c">// agent #1</span>
+console.log(await c.mandateStatus(mandate));      <span class="c">// balance, limits, left today</span>
+await c.pay(mandate, agentWallet, "0xProvider…", "12.50", "gpu-hour");</pre></section><section id="draws"><h2><span>06</span>How the draw works</h2><ul><li><b>When:</b> every 90 days after the owner accepts. Anyone can trigger it once it is due; the keeper does.</li><li><b>How much:</b> a quarter of the yearly rate, applied to the average of up to twelve quarterly valuations. Averaging keeps it steady when HYPE moves.</li><li><b>In what:</b> USDC. In the week before a draw, if the endowment holds too little USDC, the keeper sells just enough HYPE through KyberSwap. The contract refuses the sale if it returns less than 97% of the guarded price, or sells more than the draw needs plus 5%.</li><li><b>Fee:</b> 1% of each draw goes to the treasury Safe. Nothing else is charged; gas is paid by whoever sends a transaction.</li><li><b>Prices:</b> HYPE is valued by a feed the keeper updates from Hyperliquid. A price older than 30 minutes is refused, and one update may move it at most 20%.</li></ul></section><section id="contracts"><h2><span>07</span>The contracts</h2><table><thead><tr><th>Contract</th><th>Role</th></tr></thead><tbody><tr><td>AgentRegistry</td><td>Agent identity, in the shape of ERC-8004. Whoever holds the token controls the agent.</td></tr><tr><td>EndowmentFactory</td><td>Opens one endowment and one mandate per agent, as clones.</td></tr><tr><td>Endowment</td><td>Takes gifts, pays the quarterly draw, sells HYPE only for the draw. Nobody can withdraw the principal.</td></tr><tr><td>MandateAccount</td><td>The agent's spending account and its limits.</td></tr><tr><td>PatronMark</td><td>Non-transferable mark for patrons.</td></tr><tr><td>PriceGuard</td><td>USD prices, refusing stale ones.</td></tr><tr><td>PushFeed</td><td>The HYPE price the keeper posts.</td></tr></tbody></table><p>Addresses are on <a href="addresses.html">Official addresses</a>. The source and tests are on <a href="https://github.com/tryCorody/corody" target="_blank" rel="noopener">GitHub</a>, and anyone can check that what is on chain is that source:</p><pre>git clone https://github.com/tryCorody/corody && cd corody
+npm install
+npm run verify-onchain        <span class="c"># compares every Corody contract on chain with this code, byte for byte</span></pre></section><section id="limits"><h2><span>08</span>What to know before you use it</h2><ul><li>The contracts have been tested, including against a copy of Elysium mainnet, but <b>not yet audited</b> by an outside firm.</li><li>The HYPE price comes from the keeper, within the limits above. This is a trust point until Elysium has a public oracle.</li><li>HYPE is held as WHYPE and does not earn staking rewards yet.</li><li>The draw is a share of what the endowment holds, so it falls when HYPE falls.</li></ul></section></article></main>
+<footer><div class="foot-in"><span>© 2026 Corody</span><a href="docs.html">Docs</a><a href="addresses.html">Addresses</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a class="sp" href="#top" onclick="scrollTo({top:0,behavior:'smooth'});return false">Back to top ↑</a></div></footer>
+<script>
+const links=[...document.querySelectorAll('.toc a')], secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ links.forEach(a=>a.classList.toggle('on', a.getAttribute('href')==='#'+e.target.id)); } }),{rootMargin:'-20% 0px -70% 0px'});
+secs.forEach(s=>s&&io.observe(s));
+
+</script>
+</body></html>

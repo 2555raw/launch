@@ -22,6 +22,7 @@ contract EndowmentFactory is Ownable2Step {
     address public immutable principal;
     address public immutable priceGuard;
     address public immutable wrappedNative;
+    address public immutable swapRouter;
     address public treasury;
 
     mapping(uint256 => address) public endowmentOf;
@@ -33,13 +34,13 @@ contract EndowmentFactory is Ownable2Step {
     error NotAgentOwner();
     error AlreadyOpen();
 
-    constructor(address owner_, address registry_, address usdc_, address principal_, address priceGuard_, address wrappedNative_, address treasury_)
+    constructor(address owner_, address registry_, address usdc_, address principal_, address priceGuard_, address wrappedNative_, address swapRouter_, address treasury_)
         Ownable(owner_)
     {
         endowmentImpl = address(new Endowment());
         mandateImpl = address(new MandateAccount());
         patronMark = new PatronMark(address(this));
-        registry = registry_; usdc = usdc_; principal = principal_; priceGuard = priceGuard_; wrappedNative = wrappedNative_;
+        registry = registry_; usdc = usdc_; principal = principal_; priceGuard = priceGuard_; wrappedNative = wrappedNative_; swapRouter = swapRouter_;
         treasury = treasury_;
         emit Treasury(treasury_);
     }
@@ -56,7 +57,7 @@ contract EndowmentFactory is Ownable2Step {
         endowment = Clones.cloneDeterministic(endowmentImpl, salt);
         Endowment(payable(endowment)).initialize(Endowment.Init({
             registry: registry, agentId: agentId, mandate: mandate, usdc: usdc, principal: principal, priceGuard: priceGuard,
-            patronMark: address(patronMark), wrappedNative: wrappedNative, treasury: treasury, rateBps: rateBps }));
+            patronMark: address(patronMark), wrappedNative: wrappedNative, treasury: treasury, rateBps: rateBps, swapRouter: swapRouter }));
         patronMark.addMinter(endowment);
         endowmentOf[agentId] = endowment; mandateOf[agentId] = mandate;
         emit Opened(agentId, endowment, mandate, rateBps);

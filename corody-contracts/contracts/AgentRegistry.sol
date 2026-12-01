@@ -21,7 +21,7 @@ contract AgentRegistry is ERC721URIStorage {
     /// @notice Register a new agent owned by the caller.
     function register(string calldata agentURI) external returns (uint256 agentId) {
         agentId = nextAgentId++;
-        _safeMint(msg.sender, agentId);
+        _mint(msg.sender, agentId);   // not _safeMint: smart accounts (Safes, EIP-7702 wallets) may own agents without a receiver hook
         _setTokenURI(agentId, agentURI);
         emit Registered(agentId, msg.sender, agentURI);
     }

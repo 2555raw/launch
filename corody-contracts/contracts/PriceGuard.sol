@@ -22,10 +22,16 @@ contract PriceGuard is Ownable2Step {
     error StalePrice(address asset, uint256 updatedAt);
     error BadPrice(address asset, int256 answer);
 
-    constructor(address owner_) Ownable(owner_) {}
+    struct FeedInit { address asset; address feed; uint32 maxAge; bool fixedOne; }
+
+    constructor(address owner_, FeedInit[] memory initial) Ownable(owner_) {
+        for (uint256 i; i < initial.length; i++) _setFeed(initial[i].asset, initial[i].feed, initial[i].maxAge, initial[i].fixedOne);
+    }
 
     /// @notice Set the feed for an asset. `fixedOne` prices it at exactly $1 (for USDC), with no feed.
-    function setFeed(address asset, address feed, uint32 maxAge, bool fixedOne) external onlyOwner {
+    function setFeed(address asset, address feed, uint32 maxAge, bool fixedOne) external onlyOwner { _setFeed(asset, feed, maxAge, fixedOne); }
+
+    function _setFeed(address asset, address feed, uint32 maxAge, bool fixedOne) internal {
         feeds[asset] = Feed(IAggregatorV3(feed), maxAge, fixedOne);
         emit FeedSet(asset, feed, maxAge, fixedOne);
     }

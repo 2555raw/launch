@@ -24,3 +24,11 @@ contract MockFeed {
     function setUpdatedAt(uint256 t) external { updatedAt = t; }
     function latestRoundData() external view returns (uint80, int256, uint256, uint256, uint80) { return (1, answer, updatedAt, updatedAt, 1); }
 }
+
+/// A stand-in for the aggregator router: takes `amountIn` of tokenIn from the caller and mints `out` of a MockToken to `to`.
+contract MockRouter {
+    function swap(address tokenIn, uint256 amountIn, address tokenOut, uint256 out, address to) external {
+        ERC20(tokenIn).transferFrom(msg.sender, address(this), amountIn);
+        MockToken(tokenOut).mint(to, out);
+    }
+}

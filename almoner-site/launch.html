@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch console · Corody</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Deploy Corody to Elysium from your own wallet, set up the treasury Safe, and run admin transactions through it.">
+<meta name="theme-color" content="#062A23">
+<link rel="icon" href="img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Inter:wght@400;600&family=Geist+Mono:wght@400&family=Zalando+Sans:wght@600&display=swap">
+<style>
+:root { --em:#073D32; --deep:#062A23; --gold:#B88B50; --gold2:#D0A66F; --ivory:#F1E7D5; --paper:#F7F0E2; --ink:#0B3028; --mist:#5d4b3b; --soft:#8a7660; --line:rgba(104,72,50,.18); --ok:#2f6b4f; --bad:#9b3426; }
+* { box-sizing:border-box; }
+body { margin:0; background:#F1E7D5 url(img/im-parchment.jpg) repeat; background-size:512px; color:var(--ink); font:400 15px/1.6 Inter, ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+a { color:var(--em); text-decoration-color:var(--gold2); text-underline-offset:3px; }
+.top { position:sticky; top:0; z-index:5; background:var(--deep); color:var(--ivory); border-bottom:1px solid rgba(208,166,111,.3); }
+.top-in { max-width:980px; margin:0 auto; height:60px; padding:0 20px; display:flex; align-items:center; gap:20px; }
+.wm { color:var(--ivory); text-decoration:none; font:600 20px/1 "Zalando Sans", sans-serif; letter-spacing:-1.2px; }
+.wm sup { font-size:.46em; letter-spacing:0; }
+.top .tag { font:400 11px "Geist Mono", ui-monospace, monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--gold2); }
+.top .who { margin-left:auto; font:400 12px "Geist Mono", ui-monospace, monospace; color:rgba(241,231,213,.8); }
+main { max-width:980px; margin:0 auto; padding:44px 20px 96px; }
+h1 { margin:0 0 10px; font:500 clamp(40px,6vw,64px)/.95 "Cormorant Garamond", Georgia, serif; color:var(--em); }
+.lede { max-width:680px; margin:0 0 34px; color:var(--mist); font-size:16px; }
+.step { margin:0 0 22px; background:var(--paper); border:1px solid var(--line); }
+.step > header { display:flex; gap:16px; align-items:baseline; padding:18px 22px; border-bottom:1px solid var(--line); }
+.step > header span { font:400 12px "Geist Mono", ui-monospace, monospace; color:var(--gold); min-width:26px; }
+.step > header h2 { margin:0; font:500 26px/1.1 "Cormorant Garamond", Georgia, serif; color:var(--em); }
+.step > header .st { margin-left:auto; font:400 11px "Geist Mono", ui-monospace, monospace; letter-spacing:.05em; text-transform:uppercase; color:var(--soft); }
+.step > header .st.ok { color:var(--ok); }
+.step .b { padding:18px 22px 22px; }
+.step p { margin:0 0 12px; color:#3e3329; }
+.step.off { opacity:.55; }
+label { display:block; margin:12px 0 6px; font:400 11px "Geist Mono", ui-monospace, monospace; letter-spacing:.05em; text-transform:uppercase; color:var(--soft); }
+input, textarea, select { width:100%; padding:10px 12px; border:1px solid rgba(104,72,50,.3); background:#fffaf0; color:var(--ink); font:400 14px "Geist Mono", ui-monospace, monospace; border-radius:0; }
+textarea { min-height:86px; resize:vertical; }
+input:focus, textarea:focus, select:focus { outline:2px solid var(--gold2); outline-offset:0; }
+.row { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0 16px; }
+small { display:block; margin-top:5px; color:var(--soft); font-size:12.5px; }
+button { margin-top:16px; padding:11px 18px; border:1px solid var(--deep); background:var(--deep); color:var(--ivory); font:600 13px Inter, sans-serif; cursor:pointer; }
+button.ghost { background:transparent; color:var(--deep); }
+button:disabled { opacity:.5; cursor:not-allowed; }
+button + button { margin-left:8px; }
+.kv { display:grid; grid-template-columns:180px minmax(0,1fr); gap:6px 14px; margin:10px 0 0; font-size:14px; }
+.kv dt { font:400 11px "Geist Mono", ui-monospace, monospace; letter-spacing:.05em; text-transform:uppercase; color:var(--soft); padding-top:2px; }
+.kv dd { margin:0; font-family:"Geist Mono", ui-monospace, monospace; font-size:13px; overflow-wrap:anywhere; }
+.msg { margin:12px 0 0; min-height:1px; font-size:14px; }
+.msg.bad { color:var(--bad); } .msg.ok { color:var(--ok); }
+.log { list-style:none; margin:14px 0 0; padding:0; border-top:1px solid var(--line); }
+.log li { display:flex; gap:12px; padding:9px 0; border-bottom:1px solid var(--line); font-size:14px; }
+.log li b { min-width:170px; font-weight:600; }
+.log li code { font:400 12px "Geist Mono", ui-monospace, monospace; overflow-wrap:anywhere; color:var(--mist); }
+.log li .s { margin-left:auto; font:400 11px "Geist Mono", ui-monospace, monospace; text-transform:uppercase; color:var(--soft); white-space:nowrap; }
+.log li .s.ok { color:var(--ok); } .log li .s.bad { color:var(--bad); }
+pre { margin:12px 0 0; padding:14px; background:#efe5d2; border:1px solid var(--line); font:400 12px/1.5 "Geist Mono", ui-monospace, monospace; overflow:auto; max-height:320px; }
+.note { margin:14px 0 0; padding:12px 16px; background:rgba(208,166,111,.14); border:1px solid rgba(184,139,80,.35); font-size:14px; color:#4a3a2c; }
+.sigs { margin:10px 0 0; padding:0; list-style:none; }
+.sigs li { font:400 12.5px "Geist Mono", ui-monospace, monospace; padding:4px 0; }
+.sigs li::before { content:"○ "; color:var(--soft); } .sigs li.on::before { content:"● "; color:var(--ok); }
+@media (max-width:640px) { .kv { grid-template-columns:1fr; } .kv dt { padding-top:8px; } button + button { margin-left:0; } button { width:100%; } }
+</style></head>
+<body>
+<header class="top"><div class="top-in"><a class="wm" href="index.html">CORODY<sup>®</sup></a><span class="tag">Launch console</span><span class="who" id="who">Not connected</span></div></header>
+<main>
+<h1>Launch Corody on Elysium.</h1>
+<p class="lede">Everything here is signed by your own wallet. No key ever leaves it, and this page sends nothing anywhere except your transactions to Elysium. Progress is kept in this browser, so you can close the page and come back.</p>
+
+<section class="step" id="s-wallet"><header><span>01</span><h2>Your wallet</h2><b class="st" id="st-wallet">Not connected</b></header><div class="b">
+  <p>Connect the wallet that pays for the deployment. It needs a little HYPE on Elysium for gas, about 0.05 HYPE in all. It does not keep any power over the contracts once they are deployed.</p>
+  <button id="b-connect">Connect wallet</button>
+  <p class="msg" id="m-wallet"></p>
+</div></section>
+
+<section class="step off" id="s-safe"><header><span>02</span><h2>The treasury Safe</h2><b class="st" id="st-safe">To do</b></header><div class="b">
+  <p>A Safe is a multisig: an account that needs several of its owners to sign before it moves anything. It receives the 1% fee and owns the contracts, so no single key can change a price, the keeper or the treasury. The official Safe contracts (v1.4.1) are already on Elysium.</p>
+  <label for="i-owners">Owners, one address per line</label>
+  <textarea id="i-owners" spellcheck="false" placeholder="0x…&#10;0x…&#10;0x…"></textarea>
+  <small>Use keys held by different people or devices. Three owners with two signatures is a good start.</small>
+  <div class="row"><div><label for="i-threshold">Signatures needed</label><input id="i-threshold" type="number" min="1" value="2"></div><div></div></div>
+  <button id="b-safe">Create the Safe</button>
+  <label for="i-safe" style="margin-top:22px">Or use a Safe you already have on Elysium</label>
+  <div class="row"><div><input id="i-safe" placeholder="0x…" spellcheck="false"></div><div><button class="ghost" id="b-safe-use" style="margin-top:0">Use this Safe</button></div></div>
+  <p class="msg" id="m-safe"></p>
+  <dl class="kv" id="safe-info" hidden></dl>
+</div></section>
+
+<section class="step off" id="s-keeper"><header><span>03</span><h2>The keeper</h2><b class="st" id="st-keeper">To do</b></header><div class="b">
+  <p>The keeper is a small program that posts the HYPE price every few minutes, sells just enough HYPE before each draw and pays the draws. Give it its own new wallet with a little HYPE for gas. It can never take money: the worst it can do is post a price within 20% of the last one, which the Safe can correct.</p>
+  <label for="i-keeper">Keeper address</label><input id="i-keeper" placeholder="0x…" spellcheck="false">
+  <small>Run it with that wallet's key on the server, as KEEPER_KEY. The key never goes on this page.</small>
+  <button id="b-keeper">Use this keeper</button>
+  <p class="msg" id="m-keeper"></p>
+</div></section>
+
+<section class="step off" id="s-deploy"><header><span>04</span><h2>Deploy the contracts</h2><b class="st" id="st-deploy">To do</b></header><div class="b">
+  <p>Four transactions, one after another: the agent registry, the HYPE price feed (with today's price), the price guard and the endowment factory. The Safe owns all of them from their first block, and the Safe is the treasury.</p>
+  <dl class="kv" id="plan"></dl>
+  <button id="b-deploy">Deploy</button>
+  <ul class="log" id="deploy-log"></ul>
+  <p class="msg" id="m-deploy"></p>
+</div></section>
+
+<section class="step off" id="s-done"><header><span>05</span><h2>Publish the addresses</h2><b class="st" id="st-done">To do</b></header><div class="b">
+  <p>This file is what the site and the keeper read. Addresses are public, so it is safe to share. Send it to whoever maintains the site to publish it as <code>deployment.json</code>. Until then, you can use it in this browser.</p>
+  <pre id="out"></pre>
+  <button id="b-copy">Copy</button><button class="ghost" id="b-download">Download deployment.json</button><button class="ghost" id="b-local">Use it in this browser</button>
+  <p class="msg" id="m-done"></p>
+</div></section>
+
+<section class="step off" id="s-admin"><header><span>06</span><h2>Safe transactions</h2><b class="st" id="st-admin"></b></header><div class="b">
+  <p>Anything the Safe does, through its owners' signatures. One owner prepares and signs, then shares the link; the others open it, sign, and the last one sends it. No Safe server is used: the signatures travel in the link.</p>
+  <dl class="kv" id="treasury"></dl>
+  <label for="a-kind">Action</label>
+  <select id="a-kind">
+    <option value="usdc">Send USDC from the treasury</option>
+    <option value="hype">Send HYPE from the treasury</option>
+    <option value="price">Post the HYPE price (for a move past 20%)</option>
+    <option value="keeper">Change the keeper</option>
+    <option value="treasury">Change the treasury for new endowments</option>
+    <option value="custom">Custom call</option>
+  </select>
+  <div id="a-fields"></div>
+  <button id="b-prepare">Prepare and sign</button>
+  <div id="pending" hidden>
+    <dl class="kv" id="p-info"></dl>
+    <ul class="sigs" id="p-sigs"></ul>
+    <label for="p-link">Link for the other owners</label><input id="p-link" readonly>
+    <button id="b-sign">Sign</button><button class="ghost" id="b-exec">Send to Elysium</button><button class="ghost" id="b-clear">Discard</button>
+  </div>
+  <p class="msg" id="m-admin"></p>
+</div></section>
+</main>
+
+<script src="vendor/ethers-6.13.4.umd.min.js"></script>
+<script src="vendor/corody-contracts.js"></script>
+<script>
+(() => {
+  const { ethers } = window;
+  const C = window.CORODY_CONTRACTS;
+  const $ = s => document.querySelector(s);
+  const ELY = { id: 99901, hex: '0x1863d', name: 'Elysium', rpc: 'https://rpc.elysium.kinetiq.xyz', scan: 'app.html#scan',
+    WHYPE: '0xbA876237B0F021A6c6D852d6c26E107997cC5E81', USDC: '0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65', ROUTER: '0x6131B5fae19EA4f9D964eAc0408E4408b66337b5' };
+  // Safe v1.4.1, the addresses Safe publishes for every chain; checked on Elysium
+  const SAFE = { factory: '0x4e1DCf7AD4e460CfD30791CCC4F9c8a4f820ec67', singletonL2: '0x29fcB43b46531BcA003ddC8FCB67FFE91900C762', fallback: '0xfd0732Dc9E303f09fCEf3a7388Ad10A83459Ec99' };
+  const SAFE_ABI = ['function setup(address[] owners, uint256 threshold, address to, bytes data, address fallbackHandler, address paymentToken, uint256 payment, address paymentReceiver)',
+    'function getOwners() view returns (address[])', 'function getThreshold() view returns (uint256)', 'function nonce() view returns (uint256)', 'function VERSION() view returns (string)',
+    'function getTransactionHash(address to, uint256 value, bytes data, uint8 operation, uint256 safeTxGas, uint256 baseGas, uint256 gasPrice, address gasToken, address refundReceiver, uint256 _nonce) view returns (bytes32)',
+    'function execTransaction(address to, uint256 value, bytes data, uint8 operation, uint256 safeTxGas, uint256 baseGas, uint256 gasPrice, address gasToken, address refundReceiver, bytes signatures) payable returns (bool)'];
+  const FACTORY_ABI = ['function createProxyWithNonce(address singleton, bytes initializer, uint256 saltNonce) returns (address)', 'event ProxyCreation(address indexed proxy, address singleton)'];
+  const ERC20 = ['function balanceOf(address) view returns (uint256)', 'function transfer(address,uint256) returns (bool)'];
+
+  const KEY = 'corody.launch';
+  let S; try { S = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { S = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+  let provider = null, signer = null, account = null, eip = null;
+  const msg = (id, t, c) => { const m = $('#' + id); m.textContent = t || ''; m.className = 'msg' + (c ? ' ' + c : ''); };
+  const short = a => a ? a.slice(0, 6) + '…' + a.slice(-4) : '';
+  const errText = e => e && (e.code === 'ACTION_REJECTED' || e.code === 4001) ? 'Cancelled in the wallet. Nothing was sent.' : (e && (e.shortMessage || e.reason || e.message)) || String(e);
+  const isAddr = a => ethers.isAddress(a);
+  const read = () => provider || new ethers.JsonRpcProvider(ELY.rpc, ELY.id, { staticNetwork: true });
+
+  /* ---------- 01 wallet ---------- */
+  const found = [];
+  addEventListener('eip6963:announceProvider', e => { if (e.detail && e.detail.provider) found.push(e.detail); });
+  dispatchEvent(new Event('eip6963:requestProvider'));
+  const connect = async () => {
+    try {
+      eip = (found.find(d => /metamask|rabby/i.test(d.info.rdns)) || found[0] || {}).provider || window.ethereum;
+      if (!eip) return msg('m-wallet', 'No wallet found in this browser. Install MetaMask or Rabby.', 'bad');
+      await eip.request({ method: 'eth_requestAccounts' });
+      try { await eip.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: ELY.hex }] }); }
+      catch (e) { if (e && (e.code === 4902 || /unrecognized|not added|unknown/i.test(e.message || '')))
+        await eip.request({ method: 'wallet_addEthereumChain', params: [{ chainId: ELY.hex, chainName: 'Elysium', nativeCurrency: { name: 'HYPE', symbol: 'HYPE', decimals: 18 }, rpcUrls: [ELY.rpc] }] }); else throw e; }
+      provider = new ethers.BrowserProvider(eip, 'any');
+      const net = await provider.getNetwork();
+      if (Number(net.chainId) !== ELY.id) return msg('m-wallet', 'The wallet is not on Elysium (chain 99901). Switch network and connect again.', 'bad');
+      signer = await provider.getSigner(); account = await signer.getAddress();
+      const bal = await provider.getBalance(account);
+      $('#who').textContent = short(account);
+      $('#st-wallet').textContent = 'Connected'; $('#st-wallet').className = 'st ok';
+      msg('m-wallet', `${account} · ${Number(ethers.formatEther(bal)).toFixed(4)} HYPE on Elysium.`, bal < ethers.parseEther('0.02') ? 'bad' : 'ok');
+      if (!$('#i-owners').value.trim()) $('#i-owners').value = account + '\n';
+      if (eip.on) { eip.on('accountsChanged', () => location.reload()); eip.on('chainChanged', () => location.reload()); }
+      paint(); paintPending();
+    } catch (e) { msg('m-wallet', errText(e), 'bad'); }
+  };
+  $('#b-connect').onclick = connect;
+
+  /* ---------- 02 Safe ---------- */
+  const safeInfo = async addr => {
+    const s = new ethers.Contract(addr, SAFE_ABI, read());
+    const [owners, threshold, version] = await Promise.all([s.getOwners(), s.getThreshold(), s.VERSION()]);
+    return { owners, threshold: Number(threshold), version };
+  };
+  const showSafe = async () => {
+    const box = $('#safe-info'); if (!S.safe) { box.hidden = true; return; }
+    try { const i = await safeInfo(S.safe);
+      box.innerHTML = `<dt>Safe</dt><dd>${S.safe}</dd><dt>Owners</dt><dd>${i.owners.join('<br>')}</dd><dt>Signatures needed</dt><dd>${i.threshold} of ${i.owners.length}</dd><dt>Version</dt><dd>Safe ${i.version}</dd>`;
+      box.hidden = false; S.safeOwners = i.owners; S.safeThreshold = i.threshold; save();
+    } catch (e) { box.innerHTML = `<dt>Safe</dt><dd>${S.safe} · could not be read: ${errText(e)}</dd>`; box.hidden = false; }
+  };
+  $('#b-safe').onclick = async () => {
+    if (!signer) return msg('m-safe', 'Connect your wallet first.', 'bad');
+    const owners = [...new Set($('#i-owners').value.split(/[\s,]+/).map(x => x.trim()).filter(Boolean))];
+    const bad = owners.filter(o => !isAddr(o)); if (bad.length) return msg('m-safe', 'Not an address: ' + bad[0], 'bad');
+    const t = Number($('#i-threshold').value);
+    if (!owners.length || !(t >= 1 && t <= owners.length)) return msg('m-safe', 'Signatures needed must be between 1 and the number of owners.', 'bad');
+    if (owners.length > 1 && t === 1) { if (!confirm('With one signature, any single owner can move everything. Continue?')) return; }
+    try {
+      const init = new ethers.Interface(SAFE_ABI).encodeFunctionData('setup', [owners.map(o => ethers.getAddress(o)), t, ethers.ZeroAddress, '0x', SAFE.fallback, ethers.ZeroAddress, 0, ethers.ZeroAddress]);
+      const f = new ethers.Contract(SAFE.factory, FACTORY_ABI, signer);
+      msg('m-safe', 'Confirm in your wallet…');
+      const tx = await f.createProxyWithNonce(SAFE.singletonL2, init, BigInt(Date.now()));
+      msg('m-safe', 'Creating the Safe… ' + tx.hash);
+      const r = await tx.wait();
+      const ev = r.logs.map(l => { try { return f.interface.parseLog(l); } catch { return null; } }).find(x => x && x.name === 'ProxyCreation');
+      if (!ev) throw new Error('The Safe was not created.');
+      S.safe = ethers.getAddress(ev.args.proxy); save();
+      msg('m-safe', 'Safe created: ' + S.safe, 'ok'); await showSafe(); paint();
+    } catch (e) { msg('m-safe', errText(e), 'bad'); }
+  };
+  $('#b-safe-use').onclick = async () => {
+    const a = $('#i-safe').value.trim(); if (!isAddr(a)) return msg('m-safe', 'That is not an address.', 'bad');
+    try { await safeInfo(a); S.safe = ethers.getAddress(a); save(); msg('m-safe', 'Using Safe ' + S.safe, 'ok'); await showSafe(); paint(); }
+    catch { msg('m-safe', 'No Safe answers at that address on Elysium.', 'bad'); }
+  };
+
+  /* ---------- 03 keeper ---------- */
+  $('#b-keeper').onclick = () => {
+    const a = $('#i-keeper').value.trim(); if (!isAddr(a)) return msg('m-keeper', 'That is not an address.', 'bad');
+    if (S.safeOwners && S.safeOwners.some(o => o.toLowerCase() === a.toLowerCase())) return msg('m-keeper', 'Use a separate wallet for the keeper, not a Safe owner: its key lives on a server.', 'bad');
+    S.keeper = ethers.getAddress(a); save(); msg('m-keeper', 'Keeper set: ' + S.keeper, 'ok'); paint();
+  };
+
+  /* ---------- 04 deploy ---------- */
+  const hypePrice = async () => {
+    const r = await fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'allMids' }) });
+    const p = Number((await r.json()).HYPE); if (!(p > 0)) throw new Error('No HYPE price from Hyperliquid right now. Try again in a minute.'); return p;
+  };
+  const STEPS = [['registry', 'Agent registry'], ['feed', 'HYPE price feed'], ['priceGuard', 'Price guard'], ['factory', 'Endowment factory']];
+  const paintLog = () => {
+    const d = S.deploy || {};
+    $('#deploy-log').innerHTML = STEPS.map(([k, n]) => `<li><b>${n}</b><code>${d[k] || (d[k + 'Tx'] ? 'sent ' + d[k + 'Tx'] : '')}</code><span class="s ${d[k] ? 'ok' : ''}">${d[k] ? 'Deployed' : d[k + 'Tx'] ? 'Waiting' : 'To do'}</span></li>`).join('');
+  };
+  const deployOne = async (key, name, args) => {
+    const d = S.deploy;
+    if (d[key]) return d[key];
+    if (d[key + 'Tx']) {   // sent before the page closed: pick up its receipt
+      const r = await provider.waitForTransaction(d[key + 'Tx']);
+      if (r && r.status === 1 && r.contractAddress) { d[key] = r.contractAddress; save(); paintLog(); return d[key]; }
+      delete d[key + 'Tx'];
+    }
+    const art = C.deploy[name];
+    const f = new ethers.ContractFactory(art.abi, art.bytecode, signer);
+    msg('m-deploy', `Confirm the ${STEPS.find(s => s[0] === key)[1].toLowerCase()} in your wallet…`);
+    const c = await f.deploy(...args);
+    d[key + 'Tx'] = c.deploymentTransaction().hash; save(); paintLog();
+    msg('m-deploy', 'Waiting for Elysium…');
+    await c.waitForDeployment();
+    d[key] = await c.getAddress(); save(); paintLog();
+    return d[key];
+  };
+  $('#b-deploy').onclick = async () => {
+    if (!signer) return msg('m-deploy', 'Connect your wallet first.', 'bad');
+    if (!S.safe || !S.keeper) return msg('m-deploy', 'Set the Safe and the keeper first.', 'bad');
+    const btn = $('#b-deploy'); btn.disabled = true;
+    try {
+      S.deploy = S.deploy || {};
+      if (S.deploy.safe && S.deploy.safe !== S.safe) S.deploy = {};          // a different Safe: start over
+      const d = S.deploy; d.safe = S.safe; d.keeper = S.keeper;
+      if (!d.deployBlock) d.deployBlock = await provider.getBlockNumber();
+      if (!d.firstPrice) d.firstPrice = await hypePrice();
+      save();
+      const registry = await deployOne('registry', 'AgentRegistry', []);
+      const feed = await deployOne('feed', 'PushFeed', [S.safe, S.keeper, 8, 'HYPE / USD', 2000, BigInt(Math.round(d.firstPrice * 1e8))]);
+      const guard = await deployOne('priceGuard', 'PriceGuard', [S.safe, [
+        { asset: ELY.WHYPE, feed, maxAge: 1800, fixedOne: false }, { asset: ELY.USDC, feed: ethers.ZeroAddress, maxAge: 0, fixedOne: true }]]);
+      const factory = await deployOne('factory', 'EndowmentFactory', [S.safe, registry, ELY.USDC, ELY.WHYPE, guard, ELY.WHYPE, ELY.ROUTER, S.safe]);
+      const fc = new ethers.Contract(factory, C.abi.EndowmentFactory, read());
+      const [patronMark, endowmentImpl, mandateImpl] = await Promise.all([fc.patronMark(), fc.endowmentImpl(), fc.mandateImpl()]);
+      S.result = { network: 'elysium', chainId: ELY.id, deployedAt: new Date().toISOString(), deployer: account, owner: S.safe, keeper: S.keeper, treasury: S.safe,
+        whype: ELY.WHYPE, usdc: ELY.USDC, router: ELY.ROUTER, deployBlock: d.deployBlock, registry, feed, priceGuard: guard, factory, patronMark, endowmentImpl, mandateImpl };
+      save(); msg('m-deploy', 'Corody is deployed on Elysium.', 'ok'); paint();
+    } catch (e) { msg('m-deploy', errText(e), 'bad'); }
+    finally { btn.disabled = false; }
+  };
+
+  /* ---------- 05 publish ---------- */
+  const json = () => JSON.stringify(S.result, null, 2) + '\n';
+  $('#b-copy').onclick = async () => { try { await navigator.clipboard.writeText(json()); msg('m-done', 'Copied.', 'ok'); } catch { msg('m-done', 'Select the text above and copy it.', 'bad'); } };
+  $('#b-download').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json()], { type: 'application/json' })); a.download = 'deployment.json'; a.click(); };
+  $('#b-local').onclick = () => { try { localStorage.setItem('corody.deployment', JSON.stringify(S.result)); msg('m-done', 'This browser now uses these contracts. Open the app: ', 'ok'); $('#m-done').insertAdjacentHTML('beforeend', '<a href="app.html#endowments">app.html</a>'); } catch { msg('m-done', 'This browser blocks storage.', 'bad'); } };
+
+  /* ---------- 06 Safe transactions ---------- */
+  const dep = () => S.result || null;
+  const FIELDS = {
+    usdc: '<label for="f-to">To</label><input id="f-to" placeholder="0x…"><label for="f-amt">Amount (USDC)</label><input id="f-amt" type="number" min="0" step="0.01">',
+    hype: '<label for="f-to">To</label><input id="f-to" placeholder="0x…"><label for="f-amt">Amount (HYPE)</label><input id="f-amt" type="number" min="0" step="0.0001">',
+    price: '<label for="f-amt">HYPE price in dollars</label><input id="f-amt" type="number" min="0" step="0.0001"><small>Use it only when the price moved more than 20% and the keeper cannot post it.</small>',
+    keeper: '<label for="f-to">New keeper address</label><input id="f-to" placeholder="0x…">',
+    treasury: '<label for="f-to">New treasury address</label><input id="f-to" placeholder="0x…"><small>Endowments already open keep the treasury they started with.</small>',
+    custom: '<label for="f-to">Contract</label><input id="f-to" placeholder="0x…"><label for="f-amt">HYPE to send</label><input id="f-amt" type="number" min="0" value="0"><label for="f-data">Calldata</label><input id="f-data" placeholder="0x">',
+  };
+  const fieldsFor = () => { $('#a-fields').innerHTML = FIELDS[$('#a-kind').value]; };
+  $('#a-kind').onchange = fieldsFor; fieldsFor();
+  const build = () => {
+    const k = $('#a-kind').value, d = dep(), to = ($('#f-to') || {}).value, amt = ($('#f-amt') || {}).value;
+    const need = a => { if (!isAddr(a)) throw new Error('Enter a valid address.'); return ethers.getAddress(a); };
+    const I = abi => new ethers.Interface(abi);
+    if (k === 'usdc') return { to: ELY.USDC, value: '0', data: I(ERC20).encodeFunctionData('transfer', [need(to), ethers.parseUnits(amt || '0', 6)]), label: `Send ${amt} USDC to ${short(to)}` };
+    if (k === 'hype') return { to: need(to), value: ethers.parseEther(amt || '0').toString(), data: '0x', label: `Send ${amt} HYPE to ${short(to)}` };
+    if (!d) throw new Error('Deploy first, or use this browser’s deployment, to act on the contracts.');
+    if (k === 'price') return { to: d.feed, value: '0', data: I(C.abi.PushFeed).encodeFunctionData('post', [BigInt(Math.round(Number(amt) * 1e8))]), label: `Post HYPE at $${amt}` };
+    if (k === 'keeper') return { to: d.feed, value: '0', data: I(C.abi.PushFeed).encodeFunctionData('setUpdater', [need(to)]), label: `Make ${short(to)} the keeper` };
+    if (k === 'treasury') return { to: d.factory, value: '0', data: I(C.abi.EndowmentFactory).encodeFunctionData('setTreasury', [need(to)]), label: `Send new fees to ${short(to)}` };
+    const data = ($('#f-data').value || '0x').trim(); if (!ethers.isHexString(data)) throw new Error('Calldata must be hex.');
+    return { to: need(to), value: ethers.parseEther(amt || '0').toString(), data, label: `Call ${short(to)}` };
+  };
+  const typed = (safe, t) => ({
+    domain: { chainId: ELY.id, verifyingContract: safe },
+    types: { SafeTx: [{ name: 'to', type: 'address' }, { name: 'value', type: 'uint256' }, { name: 'data', type: 'bytes' }, { name: 'operation', type: 'uint8' },
+      { name: 'safeTxGas', type: 'uint256' }, { name: 'baseGas', type: 'uint256' }, { name: 'gasPrice', type: 'uint256' }, { name: 'gasToken', type: 'address' },
+      { name: 'refundReceiver', type: 'address' }, { name: 'nonce', type: 'uint256' }] },
+    value: { to: t.to, value: t.value, data: t.data, operation: 0, safeTxGas: 0, baseGas: 0, gasPrice: 0, gasToken: ethers.ZeroAddress, refundReceiver: ethers.ZeroAddress, nonce: t.nonce },
+  });
+  let P = null;   // the Safe transaction being signed: { safe, tx, label, sigs: {owner: sig} }
+  const b64 = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const unb64 = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))));
+  let paintSeq = 0;
+  const paintPending = async () => {
+    const box = $('#pending'); if (!P) { box.hidden = true; return; }
+    box.hidden = false;
+    const seq = ++paintSeq;
+    let owners = [], threshold = 0, nonce = null;
+    try { const s = new ethers.Contract(P.safe, SAFE_ABI, read()); [owners, threshold, nonce] = await Promise.all([s.getOwners(), s.getThreshold(), s.nonce()]); } catch {}
+    if (seq !== paintSeq) return;   // a newer paint (after the wallet connected) already ran
+    const stale = nonce != null && BigInt(P.tx.nonce) !== nonce;
+    $('#p-info').innerHTML = `<dt>Action</dt><dd>${P.label.replace(/</g, '&lt;')}</dd><dt>Safe</dt><dd>${P.safe}</dd><dt>To</dt><dd>${P.tx.to}</dd><dt>Value</dt><dd>${ethers.formatEther(P.tx.value)} HYPE</dd><dt>Data</dt><dd>${P.tx.data.length > 140 ? P.tx.data.slice(0, 140) + '…' : P.tx.data}</dd><dt>Safe nonce</dt><dd>${P.tx.nonce}${stale ? ' · already used or not next: this transaction can no longer be sent' : ''}</dd>`;
+    const signed = Object.keys(P.sigs).map(a => a.toLowerCase());
+    $('#p-sigs').innerHTML = owners.map(o => `<li class="${signed.includes(o.toLowerCase()) ? 'on' : ''}">${o}${account && o.toLowerCase() === account.toLowerCase() ? ' (you)' : ''}</li>`).join('') + `<li class="on" style="list-style:none">${signed.length} of ${Number(threshold)} signatures</li>`;
+    $('#p-link').value = location.origin + location.pathname + '#sign=' + b64(P);
+    const isOwner = account && owners.some(o => o.toLowerCase() === account.toLowerCase());
+    $('#b-sign').disabled = !isOwner || signed.includes((account || '').toLowerCase());
+    // the sender's own approval counts without a signature when it is an owner
+    const have = signed.length + (isOwner && !signed.includes(account.toLowerCase()) ? 1 : 0);
+    $('#b-exec').disabled = !signer || stale || have < Number(threshold);
+  };
+  const signP = async () => {
+    const t = typed(P.safe, P.tx);
+    const sig = await signer.signTypedData(t.domain, t.types, t.value);
+    if (ethers.verifyTypedData(t.domain, t.types, t.value, sig).toLowerCase() !== account.toLowerCase()) throw new Error('The wallet signed something else. Nothing was saved.');
+    P.sigs[account] = sig;
+  };
+  $('#b-prepare').onclick = async () => {
+    if (!signer) return msg('m-admin', 'Connect your wallet first.', 'bad');
+    const safe = (dep() && dep().owner) || S.safe; if (!safe) return msg('m-admin', 'Set the Safe first.', 'bad');
+    try {
+      const b = build(); const s = new ethers.Contract(safe, SAFE_ABI, read());
+      const nonce = (await s.nonce()).toString();
+      // the on-chain hash must match what the wallet signs
+      const t = typed(safe, { ...b, nonce }); const local = ethers.TypedDataEncoder.hash(t.domain, t.types, t.value);
+      const chain = await s.getTransactionHash(b.to, b.value, b.data, 0, 0, 0, 0, ethers.ZeroAddress, ethers.ZeroAddress, nonce);
+      if (local !== chain) throw new Error('The Safe computes a different hash. Nothing was signed.');
+      P = { safe, label: b.label, tx: { to: b.to, value: b.value, data: b.data, nonce }, sigs: {} };
+      msg('m-admin', 'Confirm the signature in your wallet. It costs nothing and sends nothing.');
+      await signP(); msg('m-admin', 'Signed. Share the link with the other owners, or send it if enough have signed.', 'ok'); paintPending();
+    } catch (e) { msg('m-admin', errText(e), 'bad'); }
+  };
+  $('#b-sign').onclick = async () => { try { await signP(); msg('m-admin', 'Signed.', 'ok'); paintPending(); } catch (e) { msg('m-admin', errText(e), 'bad'); } };
+  $('#b-clear').onclick = () => { P = null; history.replaceState(null, '', location.pathname); paintPending(); msg('m-admin', ''); };
+  $('#b-exec').onclick = async () => {
+    try {
+      const me = account.toLowerCase();
+      const parts = Object.entries(P.sigs).map(([a, s]) => [a.toLowerCase(), s]);
+      const s = new ethers.Contract(P.safe, SAFE_ABI, signer);
+      const owners = (await s.getOwners()).map(o => o.toLowerCase());
+      if (owners.includes(me) && !parts.some(p => p[0] === me)) parts.push([me, '0x' + me.slice(2).padStart(64, '0') + '0'.repeat(64) + '01']);   // approved by sending
+      parts.sort((a, b) => (BigInt(a[0]) < BigInt(b[0]) ? -1 : 1));
+      const sigs = '0x' + parts.map(p => p[1].slice(2)).join('');
+      msg('m-admin', 'Confirm in your wallet…');
+      const tx = await s.execTransaction(P.tx.to, P.tx.value, P.tx.data, 0, 0, 0, 0, ethers.ZeroAddress, ethers.ZeroAddress, sigs);
+      msg('m-admin', 'Sent: ' + tx.hash); const r = await tx.wait();
+      msg('m-admin', r.status === 1 ? 'Done. The Safe executed it in block ' + r.blockNumber + '.' : 'The transaction failed on chain.', r.status === 1 ? 'ok' : 'bad');
+      P = null; history.replaceState(null, '', location.pathname); paintPending(); paintTreasury();
+    } catch (e) { msg('m-admin', errText(e), 'bad'); }
+  };
+  const paintTreasury = async () => {
+    const safe = (dep() && dep().treasury) || S.safe; const box = $('#treasury'); if (!safe) { box.innerHTML = ''; return; }
+    try {
+      const r = read(), u = new ethers.Contract(ELY.USDC, ERC20, r), w = new ethers.Contract(ELY.WHYPE, ERC20, r);
+      const [h, uu, ww] = await Promise.all([r.getBalance(safe), u.balanceOf(safe), w.balanceOf(safe)]);
+      box.innerHTML = `<dt>Treasury</dt><dd>${safe}</dd><dt>USDC</dt><dd>${Number(ethers.formatUnits(uu, 6)).toLocaleString('en-US', { maximumFractionDigits: 2 })}</dd><dt>HYPE</dt><dd>${Number(ethers.formatEther(h)).toFixed(4)}</dd><dt>WHYPE</dt><dd>${Number(ethers.formatEther(ww)).toFixed(4)}</dd>`;
+    } catch { box.innerHTML = `<dt>Treasury</dt><dd>${safe}</dd>`; }
+  };
+
+  /* ---------- page state ---------- */
+  const on = (id, yes) => $('#' + id).classList.toggle('off', !yes);
+  const done = (id, yes, t) => { const e = $('#st-' + id); e.textContent = yes ? (t || 'Done') : 'To do'; e.className = 'st' + (yes ? ' ok' : ''); };
+  function paint() {
+    on('s-safe', !!signer); done('safe', !!S.safe, S.safe && short(S.safe));
+    on('s-keeper', !!S.safe); done('keeper', !!S.keeper, S.keeper && short(S.keeper)); if (S.keeper) $('#i-keeper').value = S.keeper;
+    on('s-deploy', !!(S.safe && S.keeper)); done('deploy', !!S.result);
+    $('#plan').innerHTML = `<dt>Owner of everything</dt><dd>${S.safe || '—'} (the Safe)</dd><dt>Treasury, 1% fee</dt><dd>${S.safe || '—'} (the Safe)</dd><dt>Keeper</dt><dd>${S.keeper || '—'}</dd><dt>Assets</dt><dd>WHYPE ${ELY.WHYPE}<br>USDC ${ELY.USDC}</dd><dt>Swap router</dt><dd>KyberSwap ${ELY.ROUTER}</dd><dt>First HYPE price</dt><dd>Hyperliquid, read when you press Deploy</dd>`;
+    $('#b-deploy').textContent = S.deploy && S.deploy.registryTx && !S.result ? 'Continue the deployment' : S.result ? 'Deployed' : 'Deploy';
+    $('#b-deploy').disabled = !!S.result;
+    paintLog();
+    on('s-done', !!S.result); done('done', !!S.result, 'Ready'); $('#out').textContent = S.result ? json() : '';
+    on('s-admin', !!(S.safe || dep())); paintTreasury();
+  }
+  // a signing link
+  const m = location.hash.match(/^#sign=(.+)$/);
+  if (m) { try { P = unb64(m[1]); if (!P.sigs) P.sigs = {}; setTimeout(() => $('#s-admin').scrollIntoView(), 100); } catch { P = null; } }
+  showSafe(); paint(); paintPending();
+  // reconnect silently if this site is already allowed in the wallet
+  setTimeout(async () => { const p = (found.find(d => /metamask|rabby/i.test(d.info.rdns)) || found[0] || {}).provider || window.ethereum;
+    try { if (p && (await p.request({ method: 'eth_accounts' })).length) connect(); } catch {} }, 400);
+})();
+</script>
+</body></html>

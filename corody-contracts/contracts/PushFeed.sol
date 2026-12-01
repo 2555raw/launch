@@ -26,8 +26,11 @@ contract PushFeed is Ownable2Step {
     error BadAnswer();
     error MoveTooLarge(int256 from, int256 to);
 
-    constructor(address owner_, address updater_, uint8 decimals_, string memory description_, uint16 maxMoveBps_) Ownable(owner_) {
+    constructor(address owner_, address updater_, uint8 decimals_, string memory description_, uint16 maxMoveBps_, int256 firstAnswer)
+        Ownable(owner_)
+    {
         updater = updater_; decimals = decimals_; description = description_; maxMoveBps = maxMoveBps_;
+        if (firstAnswer > 0) { answer = firstAnswer; updatedAt = block.timestamp; roundId = 1; emit Posted(1, firstAnswer, block.timestamp, msg.sender); }
     }
 
     function setUpdater(address u) external onlyOwner { updater = u; emit Updater(u); }

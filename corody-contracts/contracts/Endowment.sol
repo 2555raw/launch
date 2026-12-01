@@ -16,7 +16,9 @@ interface IWrappedNative { function deposit() external payable; }
 /// @notice Money for one AI agent that keeps working. Patrons give the principal asset (HYPE, wrapped or liquid-staked)
 /// or USDC. Once the agent's owner accepts, the endowment pays a quarterly draw in USDC into the agent's mandate:
 /// the chosen yearly rate, at most 6%, applied to the average of the last twelve quarterly valuations. The principal
-/// asset is never sold or withdrawn by anyone; only USDC leaves, and only as a draw. Corody takes 1% of each draw.
+/// asset is never withdrawn by anyone. When the USDC held falls short of the next draw, anyone (usually the keeper) may
+/// sell just enough principal for USDC through the swap router, in the week before the draw, at no worse than 3% under
+/// the guarded price. Only USDC leaves, and only as a draw. Corody takes 1% of each draw.
 contract Endowment is Initializable, ReentrancyGuardTransient {
     using SafeERC20 for IERC20;
 
@@ -26,6 +28,8 @@ contract Endowment is Initializable, ReentrancyGuardTransient {
     uint256 public constant RECLAIM_AFTER = 180 days;  // patrons of an endowment never accepted can take back their gift
     uint256 public constant WINDOW = 12;               // quarters averaged
     uint256 public constant MARK_MIN_USD = 1e18;       // a gift of $1 or more earns a patron mark
+    uint256 public constant CONVERT_WINDOW = 7 days;   // principal can be sold for the draw only in the week before it
+    uint256 public constant MAX_SLIPPAGE_BPS = 300;    // a sale must return at least 97% of the guarded value
 
     IRegistry public registry;
     uint256 public agentId;
@@ -37,6 +41,7 @@ contract Endowment is Initializable, ReentrancyGuardTransient {
     address public wrappedNative;    // WHYPE, so a patron can give native HYPE; zero if the principal is not WHYPE
     address public treasury;
     uint256 public rateBps;
+    address public swapRouter;       // aggregator router the principal is sold through for the draw; zero disables it
 
     uint64 public createdAt;
     uint64 public acceptedAt;
@@ -52,6 +57,7 @@ contract Endowment is Initializable, ReentrancyGuardTransient {
     event Reclaimed(address indexed patron, uint256 usdcAmount, uint256 principalAmount);
     event Draw(uint256 indexed quarter, uint256 valuation, uint256 average, uint256 owed, uint256 paid, uint256 fee);
     event Shortfall(uint256 indexed quarter, uint256 owedUsdc, uint256 paidUsdc);
+    event Converted(uint256 principalSold, uint256 usdcReceived, uint256 usdcExpected);
 
     error NotOwner();
     error AlreadyAccepted();
@@ -60,20 +66,24 @@ contract Endowment is Initializable, ReentrancyGuardTransient {
     error NothingToReclaim();
     error ZeroAmount();
     error NoNative();
+    error NoRouter();
+    error NotNeeded();
+    error TooMuch(uint256 usdValue, uint256 needed);
+    error BadSwap(uint256 sold, uint256 received, uint256 minReceived);
 
     /// @custom:oz-upgrades-unsafe-allow constructor
     constructor() { _disableInitializers(); }
 
     struct Init {
         address registry; uint256 agentId; address mandate; address usdc; address principal; address priceGuard;
-        address patronMark; address wrappedNative; address treasury; uint256 rateBps;
+        address patronMark; address wrappedNative; address treasury; uint256 rateBps; address swapRouter;
     }
 
     function initialize(Init calldata c) external initializer {
         require(c.rateBps > 0 && c.rateBps <= MAX_RATE_BPS, "rate");
         registry = IRegistry(c.registry); agentId = c.agentId; mandate = c.mandate; usdc = IERC20(c.usdc);
         principal = IERC20(c.principal); priceGuard = IPriceGuard(c.priceGuard); patronMark = IPatronMark(c.patronMark);
-        wrappedNative = c.wrappedNative; treasury = c.treasury; rateBps = c.rateBps; createdAt = uint64(block.timestamp);
+        wrappedNative = c.wrappedNative; treasury = c.treasury; rateBps = c.rateBps; swapRouter = c.swapRouter; createdAt = uint64(block.timestamp);
     }
 
     function owner() public view returns (address) { return registry.ownerOf(agentId); }
@@ -186,6 +196,33 @@ contract Endowment is Initializable, ReentrancyGuardTransient {
         if (paid - fee != 0) usdc.safeTransfer(mandate, paid - fee);
         if (paid < owed) emit Shortfall(q, owed, paid);
         emit Draw(q, v, avg, owed, paid, fee);
+    }
+
+    /// @notice Sell `amount` principal for USDC so the next draw can be paid in full. `data` is the router call, built
+    /// off chain (KyberSwap), with this endowment as the recipient. The router may take at most `amount`; the endowment
+    /// must receive at least 97% of what the guarded price says it is worth; and the sale can cover only what the next
+    /// draw still lacks, plus 5% and $1 for price moves. Anyone may call it; the checks hold whoever builds `data`.
+    function convert(uint256 amount, bytes calldata data) external nonReentrant returns (uint256 received) {
+        if (swapRouter == address(0)) revert NoRouter();
+        if (!accepted()) revert NotAccepted();
+        if (block.timestamp + CONVERT_WINDOW < lastDraw + QUARTER) revert TooEarly(lastDraw + QUARTER - CONVERT_WINDOW);
+        if (amount == 0) revert ZeroAmount();
+        uint256 need = this.previewDraw();
+        uint256 u0 = usdc.balanceOf(address(this));
+        if (u0 >= need) revert NotNeeded();
+        uint256 worth = _principalUsd(amount) / 1e12;                 // USDC units
+        uint256 cap = (need - u0) * 105 / 100 + 1e6;
+        if (worth > cap) revert TooMuch(worth, cap);
+        uint256 p0 = principal.balanceOf(address(this));
+        principal.forceApprove(swapRouter, amount);
+        (bool ok, bytes memory ret) = swapRouter.call(data);
+        if (!ok) assembly { revert(add(ret, 32), mload(ret)) }
+        principal.forceApprove(swapRouter, 0);
+        uint256 sold = p0 - principal.balanceOf(address(this));
+        received = usdc.balanceOf(address(this)) - u0;
+        uint256 minOut = worth * (10_000 - MAX_SLIPPAGE_BPS) / 10_000;
+        if (sold > amount || received < minOut) revert BadSwap(sold, received, minOut);
+        emit Converted(sold, received, worth);
     }
 
     function _principalUsd(uint256 amount) internal view returns (uint256) {

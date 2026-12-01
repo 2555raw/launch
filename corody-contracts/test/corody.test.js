@@ -11,12 +11,13 @@ async function setup() {
   const USDC = await (await ethers.getContractFactory("MockToken")).deploy("USD Coin", "USDC", 6);
   const WHYPE = await (await ethers.getContractFactory("MockWrappedNative")).deploy();
   const feed = await (await ethers.getContractFactory("MockFeed")).deploy(50n * 10n ** 8n, 8);   // HYPE at $50, 8 decimals
-  const guard = await (await ethers.getContractFactory("PriceGuard")).deploy(admin.address);
-  await guard.setFeed(await WHYPE.getAddress(), await feed.getAddress(), 3600, false);
-  await guard.setFeed(await USDC.getAddress(), ethers.ZeroAddress, 0, true);
+  const guard = await (await ethers.getContractFactory("PriceGuard")).deploy(admin.address, [
+    { asset: await WHYPE.getAddress(), feed: await feed.getAddress(), maxAge: 3600, fixedOne: false },
+    { asset: await USDC.getAddress(), feed: ethers.ZeroAddress, maxAge: 0, fixedOne: true }]);
+  const router = await (await ethers.getContractFactory("MockRouter")).deploy();
   const registry = await (await ethers.getContractFactory("AgentRegistry")).deploy();
   const factory = await (await ethers.getContractFactory("EndowmentFactory")).deploy(admin.address, await registry.getAddress(),
-    await USDC.getAddress(), await WHYPE.getAddress(), await guard.getAddress(), await WHYPE.getAddress(), treasury.address);
+    await USDC.getAddress(), await WHYPE.getAddress(), await guard.getAddress(), await WHYPE.getAddress(), await router.getAddress(), treasury.address);
   const mark = await ethers.getContractAt("PatronMark", await factory.patronMark());
 
   await registry.connect(owner).register("ipfs://agent-card");
@@ -32,7 +33,7 @@ async function setup() {
     await USDC.connect(p).approve(await endowment.getAddress(), ethers.MaxUint256);
     await WHYPE.connect(p).approve(await endowment.getAddress(), ethers.MaxUint256);
   }
-  return { admin, owner, agent, patron, patron2, provider, treasury, stranger, USDC, WHYPE, feed, guard, registry, factory, mark, endowment, mandate, agentId, limits };
+  return { admin, owner, agent, patron, patron2, provider, treasury, stranger, USDC, WHYPE, feed, guard, router, registry, factory, mark, endowment, mandate, agentId, limits };
 }
 
 describe("AgentRegistry", () => {
@@ -67,7 +68,7 @@ describe("EndowmentFactory", () => {
     const { endowment, mandate, registry, USDC, agent } = await loadFixture(setup);
     await expect(mandate.initialize(await registry.getAddress(), 1, await USDC.getAddress(), agent.address, 1, 1, 1, 0)).to.be.reverted;
     await expect(endowment.initialize({ registry: agent.address, agentId: 1, mandate: agent.address, usdc: agent.address, principal: agent.address,
-      priceGuard: agent.address, patronMark: agent.address, wrappedNative: agent.address, treasury: agent.address, rateBps: 100 })).to.be.reverted;
+      priceGuard: agent.address, patronMark: agent.address, wrappedNative: agent.address, treasury: agent.address, rateBps: 100, swapRouter: agent.address })).to.be.reverted;
   });
 });
 
@@ -254,12 +255,57 @@ describe("End to end", () => {
   });
 });
 
+describe("Selling principal for the draw", () => {
+  // 100 HYPE at $50 and 10 USDC: a draw of about 5% / 4 of $5,010 = $62.6, so ~$52.6 short
+  async function convertFixture() {
+    const f = await setup();
+    await f.endowment.connect(f.patron).givePrincipal(hype(100));
+    await f.endowment.connect(f.patron).giveUsdc(usdc(10));
+    await f.endowment.connect(f.owner).accept();
+    return f;
+  }
+  const call = (f, amt, out, to) => f.router.interface.encodeFunctionData("swap", [f.WHYPE.target, amt, f.USDC.target, out, to]);
+
+  it("sells just enough HYPE in the week before the draw, then the draw is paid in full", async () => {
+    const f = await loadFixture(convertFixture);
+    const amt = hype(1.1);                                          // $55
+    await expect(f.endowment.convert(amt, call(f, amt, usdc(54.5), f.endowment.target))).to.be.revertedWithCustomError(f.endowment, "TooEarly");
+    await time.increase(QUARTER - 6 * DAY);
+    await f.feed.set(50n * 10n ** 8n);
+    const owed = await f.endowment.previewDraw();
+    await expect(f.endowment.connect(f.stranger).convert(amt, call(f, amt, usdc(54.5), f.endowment.target))).to.emit(f.endowment, "Converted");
+    expect(await f.USDC.balanceOf(f.endowment.target)).to.be.gte(owed);
+    await time.increase(6 * DAY); await f.feed.set(50n * 10n ** 8n);
+    await expect(f.endowment.draw()).to.not.emit(f.endowment, "Shortfall");
+  });
+  it("refuses a sale it does not need, one too large, and one at a bad price", async () => {
+    const f = await loadFixture(convertFixture);
+    await time.increase(QUARTER - 3 * DAY); await f.feed.set(50n * 10n ** 8n);
+    await expect(f.endowment.convert(hype(5), call(f, hype(5), usdc(250), f.endowment.target))).to.be.revertedWithCustomError(f.endowment, "TooMuch");
+    await expect(f.endowment.convert(hype(1), call(f, hype(1), usdc(40), f.endowment.target))).to.be.revertedWithCustomError(f.endowment, "BadSwap");
+    await expect(f.endowment.convert(hype(1), call(f, hype(1), usdc(50), f.stranger.address))).to.be.revertedWithCustomError(f.endowment, "BadSwap");
+    await f.endowment.connect(f.patron).giveUsdc(usdc(100));
+    await expect(f.endowment.convert(hype(1), call(f, hype(1), usdc(50), f.endowment.target))).to.be.revertedWithCustomError(f.endowment, "NotNeeded");
+  });
+  it("cannot let the router take more than the amount named", async () => {
+    const f = await loadFixture(convertFixture);
+    await time.increase(QUARTER - 3 * DAY); await f.feed.set(50n * 10n ** 8n);
+    await expect(f.endowment.convert(hype(1), call(f, hype(2), usdc(100), f.endowment.target))).to.be.reverted;
+  });
+});
+
 describe("PushFeed", () => {
   async function feedFixture() {
     const [admin, keeper, stranger] = await ethers.getSigners();
-    const f = await (await ethers.getContractFactory("PushFeed")).deploy(admin.address, keeper.address, 8, "HYPE / USD", 2000);
+    const f = await (await ethers.getContractFactory("PushFeed")).deploy(admin.address, keeper.address, 8, "HYPE / USD", 2000, 0);
     return { f, admin, keeper, stranger };
   }
+  it("can start with a price set at deployment", async () => {
+    const [admin, keeper] = await ethers.getSigners();
+    const f = await (await ethers.getContractFactory("PushFeed")).deploy(admin.address, keeper.address, 8, "HYPE / USD", 2000, 50e8);
+    await f.connect(keeper).post(54e8);
+    expect((await f.latestRoundData())[1]).to.equal(54n * 10n ** 8n);
+  });
   it("takes the first price from the owner only, then small moves from the keeper", async () => {
     const { f, admin, keeper, stranger } = await loadFixture(feedFixture);
     await expect(f.connect(keeper).post(50e8)).to.be.revertedWithCustomError(f, "MoveTooLarge");
@@ -274,7 +320,7 @@ describe("PushFeed", () => {
   });
   it("works behind PriceGuard, which rejects it once stale", async () => {
     const { f, admin } = await loadFixture(feedFixture);
-    const guard = await (await ethers.getContractFactory("PriceGuard")).deploy(admin.address);
+    const guard = await (await ethers.getContractFactory("PriceGuard")).deploy(admin.address, []);
     const asset = ethers.Wallet.createRandom().address;
     await guard.setFeed(asset, await f.getAddress(), 900, false);
     await f.connect(admin).post(6620000000n);

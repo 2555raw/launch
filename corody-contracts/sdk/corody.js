@@ -23,6 +23,8 @@ const ABI = {
     "function accepted() view returns (bool)", "function acceptedAt() view returns (uint64)", "function createdAt() view returns (uint64)",
     "function valuation() view returns (uint256)", "function average() view returns (uint256)", "function valuationCount() view returns (uint256)",
     "function nextDrawAt() view returns (uint256)", "function previewDraw() view returns (uint256)", "function owner() view returns (address)",
+    "function lastDraw() view returns (uint64)", "function usdc() view returns (address)", "function principal() view returns (address)",
+    "function convert(uint256 amount, bytes data) returns (uint256)", "event Converted(uint256 principalSold, uint256 usdcReceived, uint256 usdcExpected)",
     "function giveUsdc(uint256)", "function givePrincipal(uint256)", "function giveNative() payable", "function accept()", "function reclaim()", "function draw() returns (uint256)",
     "event Draw(uint256 indexed quarter, uint256 valuation, uint256 average, uint256 owed, uint256 paid, uint256 fee)",
   ],
@@ -39,6 +41,7 @@ const ABI = {
     "event Requested(uint256 indexed id, address indexed to, uint256 amount, bytes32 memo)",
   ],
   feed: ["function post(int256)", "function latestRoundData() view returns (uint80, int256, uint256, uint256, uint80)", "function maxMoveBps() view returns (uint16)"],
+  guard: ["function price(address) view returns (uint256)"],
   erc20: ["function approve(address,uint256) returns (bool)", "function balanceOf(address) view returns (uint256)", "function allowance(address,address) view returns (uint256)"],
 };
 
@@ -127,8 +130,10 @@ function connect({ rpc, deployment, provider }) {
     },
 
     /** Endowments opened so far, from the factory's events. */
-    async openedSince(fromBlock = 0) {
-      const logs = await factory.queryFilter(factory.filters.Opened(), fromBlock);
+    async openedSince(fromBlock = deployment.deployBlock || 0) {
+      // in chunks: public RPCs cap the block range of one log query
+      const head = await p.getBlockNumber(), STEP = 9000, logs = [];
+      for (let b = fromBlock; b <= head; b += STEP + 1) logs.push(...await factory.queryFilter(factory.filters.Opened(), b, Math.min(head, b + STEP)));
       return logs.map((l) => ({ agentId: String(l.args.agentId), endowment: l.args.endowment, mandate: l.args.mandate, block: l.blockNumber }));
     },
 

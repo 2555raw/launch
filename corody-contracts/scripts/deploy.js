@@ -11,7 +11,16 @@ const { ethers, network } = require("hardhat");
 const fs = require("fs");
 const path = require("path");
 
-const ELYSIUM = { chainId: 99901n, WHYPE: "0xbA876237B0F021A6c6D852d6c26E107997cC5E81", USDC: "0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65" };
+const ELYSIUM = { chainId: 99901n, WHYPE: "0xbA876237B0F021A6c6D852d6c26E107997cC5E81", USDC: "0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65",
+  ROUTER: "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5" };   // KyberSwap MetaAggregationRouterV2
+
+async function firstPrice() {
+  if (process.env.HYPE_PRICE) return Number(process.env.HYPE_PRICE);
+  try {
+    const r = await fetch("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: "allMids" }) });
+    return Number((await r.json()).HYPE) || 0;
+  } catch { return 0; }
+}
 
 async function main() {
   const [deployer] = await ethers.getSigners();
@@ -21,41 +30,33 @@ async function main() {
   const treasury = process.env.TREASURY || owner;
   console.log(`network ${network.name} (${chainId}), deployer ${deployer.address}`);
 
-  let whype, usdc;
-  if (chainId === ELYSIUM.chainId) { whype = ELYSIUM.WHYPE; usdc = ELYSIUM.USDC; }
+  let whype, usdc, router;
+  if (chainId === ELYSIUM.chainId) { whype = ELYSIUM.WHYPE; usdc = ELYSIUM.USDC; router = ELYSIUM.ROUTER; }
   else {
     whype = await (await (await ethers.getContractFactory("MockWrappedNative")).deploy()).getAddress();
     const u = await (await ethers.getContractFactory("MockToken")).deploy("USD Coin", "USDC", 6);
     usdc = await u.getAddress();
-    console.log("test tokens", { whype, usdc });
+    router = await (await (await ethers.getContractFactory("MockRouter")).deploy()).getAddress();
+    console.log("test tokens", { whype, usdc, router });
   }
 
+  // everything is owned by OWNER from its first block: the first price and the feeds are set in the constructors
+  const px = await firstPrice();
+  if (!(px > 0)) throw new Error("no first HYPE price: set HYPE_PRICE");
+  const deployBlock = await ethers.provider.getBlockNumber();
   const step = async (name, f) => { const c = await f(); await c.waitForDeployment(); const a = await c.getAddress(); console.log(name.padEnd(18), a); return c; };
   const registry = await step("AgentRegistry", () => ethers.deployContract("AgentRegistry"));
-  // the deployer owns the feed and the guard while it sets them up, then hands them to OWNER
-  const feed = await step("PushFeed HYPE/USD", () => ethers.deployContract("PushFeed", [deployer.address, keeper, 8, "HYPE / USD", 2000]));
-  const guard = await step("PriceGuard", () => ethers.deployContract("PriceGuard", [deployer.address]));
-  await (await guard.setFeed(whype, await feed.getAddress(), 1800, false)).wait();   // a price older than 30 minutes is refused
-  await (await guard.setFeed(usdc, ethers.ZeroAddress, 0, true)).wait();
+  const feed = await step("PushFeed HYPE/USD", () => ethers.deployContract("PushFeed", [owner, keeper, 8, "HYPE / USD", 2000, BigInt(Math.round(px * 1e8))]));
+  const guard = await step("PriceGuard", async () => ethers.deployContract("PriceGuard", [owner, [
+    { asset: whype, feed: await feed.getAddress(), maxAge: 1800, fixedOne: false },   // a price older than 30 minutes is refused
+    { asset: usdc, feed: ethers.ZeroAddress, maxAge: 0, fixedOne: true }]]));
   const factory = await step("EndowmentFactory", async () => ethers.deployContract("EndowmentFactory",
-    [owner, await registry.getAddress(), usdc, whype, await guard.getAddress(), whype, treasury]));
-
-  // the first price comes from the owner role; post it now if we know it, so the guard works from block one
-  try {
-    const r = await fetch("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: "allMids" }) });
-    const px = Number((await r.json()).HYPE);
-    if (px > 0) { await (await feed.post(BigInt(Math.round(px * 1e8)))).wait(); console.log("first HYPE price", px); }
-  } catch (e) { console.log("no first price posted; the owner must post one before any draw:", e.message); }
-
-  if (owner !== deployer.address) {
-    await (await feed.transferOwnership(owner)).wait();
-    await (await guard.transferOwnership(owner)).wait();
-    console.log(`ownership offered to ${owner}; it must call acceptOwnership() on the feed and the guard`);
-  }
+    [owner, await registry.getAddress(), usdc, whype, await guard.getAddress(), whype, router, treasury]));
+  console.log("first HYPE price", px);
 
   const out = {
     network: network.name, chainId: Number(chainId), deployedAt: new Date().toISOString(), deployer: deployer.address, owner, keeper, treasury,
-    whype, usdc, registry: await registry.getAddress(), feed: await feed.getAddress(), priceGuard: await guard.getAddress(),
+    whype, usdc, router, deployBlock, registry: await registry.getAddress(), feed: await feed.getAddress(), priceGuard: await guard.getAddress(),
     factory: await factory.getAddress(), patronMark: await factory.patronMark(),
     endowmentImpl: await factory.endowmentImpl(), mandateImpl: await factory.mandateImpl(),
   };

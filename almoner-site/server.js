@@ -15,7 +15,7 @@ const TYPES = {
 };
 const COMPRESSIBLE = new Set(['.html', '.css', '.js', '.json', '.svg', '.txt', '.webmanifest']);
 // Only the page and its images are public, never the server or package files.
-const PRIVATE = /^\/(server\.js|package(-lock)?\.json|README\.md|node_modules|tools|railway\.json)/;
+const PRIVATE = /^\/(server\.js|package(-lock)?\.json|README\.md|node_modules|tools|keeper|railway\.json)/;
 
 function send(res, status, body, headers = {}) {
   res.writeHead(status, { 'content-type': 'text/plain; charset=utf-8', ...headers });
@@ -131,7 +131,7 @@ const server = http.createServer((req, res) => {
   function reply(ext, body) {
     const headers = {
       'content-type': TYPES[ext] || 'application/octet-stream',
-      'cache-control': ext === '.html' || /\/(sw\.js|manifest\.webmanifest)$/.test(rel) ? 'no-cache' : 'public, max-age=86400',
+      'cache-control': ext === '.html' || /\/(sw\.js|manifest\.webmanifest|deployment\.json)$/.test(rel) ? 'no-cache' : 'public, max-age=86400',
       'x-content-type-options': 'nosniff'
     };
     const acc = String(req.headers['accept-encoding'] || '');
@@ -149,8 +149,21 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, () => console.log(`Almoner on :${PORT}`));
 
+/* The keeper runs beside the site once the contracts are deployed (deployment.json) and KEEPER_KEY is set in the
+ * environment. It posts the HYPE price, sells just enough HYPE before each draw and pays the draws. Restarted if it stops. */
+let keeper = null;
+const startKeeper = () => {
+  if (!process.env.KEEPER_KEY || !fs.existsSync(path.join(ROOT, 'deployment.json'))) return;
+  const { spawn } = require('child_process');
+  keeper = spawn(process.execPath, [path.join(ROOT, 'keeper', 'keeper.js')], {
+    env: { ...process.env, CORODY_RPC: process.env.CORODY_RPC || RPC_UP[0], DEPLOYMENT: path.join(ROOT, 'deployment.json') }, stdio: 'inherit' });
+  keeper.on('exit', (code) => { keeper = null; console.log(`keeper stopped (${code}); restarting in 30s`); setTimeout(startKeeper, 30000).unref(); });
+};
+startKeeper();
+
 // Railway stops the old container with SIGTERM on every redeploy: close cleanly so it is not reported as a crash.
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => {
+  if (keeper) { keeper.removeAllListeners('exit'); keeper.kill(); }
   server.close(() => process.exit(0));
   if (server.closeIdleConnections) server.closeIdleConnections();
   setTimeout(() => process.exit(0), 3000).unref();

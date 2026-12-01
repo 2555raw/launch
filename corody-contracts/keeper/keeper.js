@@ -1,6 +1,8 @@
-/* Corody keeper. Two jobs, every few minutes:
+/* Corody keeper. Three jobs, every few minutes:
  *   1. post HYPE's mark price from Hyperliquid to the PushFeed, when it moved or is getting old;
- *   2. call draw() on every accepted endowment whose quarter has passed.
+ *   2. in the week before a draw, if an endowment holds less USDC than the draw, sell just enough HYPE through
+ *      KyberSwap (Endowment.convert, which checks the price on chain);
+ *   3. call draw() on every accepted endowment whose quarter has passed.
  *
  *   KEEPER_KEY       the feed's updater key (environment only)
  *   CORODY_RPC       an Elysium RPC, ideally a paid one
@@ -16,6 +18,8 @@ const wallet = new ethers.Wallet(process.env.KEEPER_KEY, c.provider);
 const feed = c.contracts.at(deployment.feed, c.ABI.feed, wallet);
 const MOVE = 0.005, MAX_AGE = 10 * 60;   // post on a 0.5% move, or every 10 minutes
 const log = (...a) => console.log(new Date().toISOString(), ...a);
+// the chain's clock, not this machine's: draws and price ages are judged by block time
+const chainNow = async () => (await c.provider.getBlock("latest")).timestamp;
 
 async function hypePrice() {
   if (process.env.HYPE_PRICE) return Number(process.env.HYPE_PRICE);   // tests and dry runs
@@ -26,7 +30,7 @@ async function hypePrice() {
 async function postPrice() {
   const px = await hypePrice();
   const [, answer, , updatedAt] = await feed.latestRoundData();
-  const now = Math.floor(Date.now() / 1000), cur = Number(answer) / 1e8;
+  const now = await chainNow(), cur = Number(answer) / 1e8;
   const moved = cur ? Math.abs(px / cur - 1) : 1, age = now - Number(updatedAt);
   if (moved < MOVE && age < MAX_AGE) return log(`price ${px} unchanged enough (${(moved * 100).toFixed(2)}%, ${age}s old)`);
   const maxMove = Number(await feed.maxMoveBps()) / 10000;
@@ -35,13 +39,37 @@ async function postPrice() {
   log(`posted HYPE ${px} (was ${cur}, ${age}s old) in ${tx.hash}`);
 }
 
+const KYBER = "https://aggregator-api.kyberswap.com/elysium/api/v1/";
+const WEEK = 7 * 86400;
+
+// sell just enough of the principal for the coming draw: the route is built by KyberSwap with the endowment as the
+// sender and recipient, and the endowment checks the result against the guarded price before keeping it
+async function convertFor(e, o, now) {
+  if (!deployment.router) return;
+  const [need, usdcAddr, principal] = await Promise.all([e.previewDraw(), e.usdc(), e.principal()]);
+  const have = await c.contracts.at(usdcAddr, c.ABI.erc20).balanceOf(o.endowment);
+  if (have >= need) return;
+  const px = await c.contracts.at(deployment.priceGuard, c.ABI.guard).price(principal);      // USD, 18 decimals
+  const amount = (need - have) * 104n * 10n ** 12n * 10n ** 18n / 100n / px;                     // 4% over, inside the contract's 5% cap
+  const q = await (await fetch(`${KYBER}routes?tokenIn=${principal}&tokenOut=${usdcAddr}&amountIn=${amount}`, { headers: { "x-client-id": "corody-keeper" } })).json();
+  if (q.code !== 0) throw new Error(`no KyberSwap route: ${q.message}`);
+  const b = await (await fetch(`${KYBER}route/build`, { method: "POST", headers: { "content-type": "application/json", "x-client-id": "corody-keeper" },
+    body: JSON.stringify({ routeSummary: q.data.routeSummary, sender: o.endowment, recipient: o.endowment, slippageTolerance: 100, deadline: now + 1200 }) })).json();
+  if (b.code !== 0) throw new Error(`KyberSwap build failed: ${b.message}`);
+  if (b.data.routerAddress.toLowerCase() !== deployment.router.toLowerCase()) throw new Error("KyberSwap answered with another router");
+  const tx = await e.convert(amount, b.data.data); await tx.wait();
+  log(`sold ${ethers.formatEther(amount)} HYPE for agent ${o.agentId}'s draw in ${tx.hash}`);
+}
+
 async function draws() {
-  const opened = await c.openedSince(deployment.deployBlock || 0);
-  const now = Math.floor(Date.now() / 1000);
+  const opened = await c.openedSince();
+  const now = await chainNow();
   for (const o of opened) {
     const e = c.contracts.at(o.endowment, c.ABI.endowment, wallet);
     const [accepted, next] = await Promise.all([e.accepted(), e.nextDrawAt()]);
-    if (!accepted || Number(next) > now) continue;
+    if (!accepted || Number(next) > now + WEEK) continue;
+    try { await convertFor(e, o, now); } catch (err) { log(`sale for agent ${o.agentId}: ${err.shortMessage || err.message}`); }
+    if (Number(next) > now) continue;
     try { const tx = await e.draw(); const r = await tx.wait(); log(`draw for agent ${o.agentId} in ${r.hash}`); }
     catch (err) { log(`draw for agent ${o.agentId} failed: ${err.shortMessage || err.message}`); }
   }

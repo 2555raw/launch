@@ -149,7 +149,7 @@ const server = http.createServer((req, res) => {
   function reply(ext, body) {
     const headers = {
       'content-type': TYPES[ext] || 'application/octet-stream',
-      'cache-control': ext === '.html' || /\/(sw\.js|manifest\.webmanifest|deployment\.json)$/.test(rel) ? 'no-cache' : 'public, max-age=86400',
+      'cache-control': ext === '.html' || /\/(sw\.js|manifest\.webmanifest|deployment\.json)$/.test(rel) ? 'no-cache' : 'public, max-age=604800',
       'x-content-type-options': 'nosniff',
       // no other site may frame these pages (clickjacking: tricking a visitor into signing), HTTPS only, minimal referrer
       // the pages may only talk to the services they need: a script injected into the page could not send the

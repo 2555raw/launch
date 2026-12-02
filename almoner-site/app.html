@@ -913,7 +913,9 @@ html[data-theme="light"] .cbar .cbar-live[data-state="live"], html[data-theme="m
 </style>
 <style id="cbar-mk-css">
 .cbar-mk { display: inline-flex; align-items: center; gap: 14px; font-family: var(--f-mono); font-size: 11px; white-space: nowrap; overflow: hidden; }
-.cbar-mk a { display: inline-flex; gap: 5px; color: #f3ead8 !important; text-decoration: none; }
+.cbar-mk img { width: 14px; height: 14px; border-radius: 50%; display: block; background: #f3ead8; }
+.cbar-hl-ic img { width: 34px; height: 34px; border-radius: 50%; display: block; background: #f3ead8; }
+.cbar-mk a { display: inline-flex; align-items: center; gap: 6px; color: #f3ead8 !important; text-decoration: none; }
 .cbar-mk b { color: rgba(239,230,210,.6); font-weight: 400; } .cbar-mk i { font-style: normal; font-size: 10.5px; }
 .cbar-mk i.up { color: #8fe0b4; } .cbar-mk i.down { color: #f0a08f; }
 @media (max-width: 760px) { .cbar-mk a:nth-child(n+2) { display: none; } }
@@ -3437,19 +3439,35 @@ const receipt = await mandate.pay({
 /* bottom bar: BTC, ETH, HYPE and SOL perp prices from Hyperliquid, refreshed every 20 s; a click opens that market in Perps */
 (() => {
   const box = document.querySelector('[data-cbar-mk]'); if (!box) return;
-  const COINS = ['BTC', 'ETH', 'HYPE', 'SOL'];
+  const COINS = ['BTC', 'ETH', 'SOL']; const LOGO = { BTC: 'img/coin-btc.png', ETH: 'img/coin-eth.png', SOL: 'img/coin-sol.png' };
   const fmt = v => v >= 1000 ? v.toLocaleString('en-US', { maximumFractionDigits: 0 }) : v >= 1 ? v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : v.toPrecision(4);
   const load = async () => {
     if (document.hidden) return;
     try {
       const r = await fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"type":"metaAndAssetCtxs"}' });
       const [meta, ctx] = await r.json();
-      box.innerHTML = COINS.map(c => { const i = meta.universe.findIndex(u => u.name === c); if (i < 0) return '';
-        const m = +ctx[i].markPx, p = +ctx[i].prevDayPx, ch = p ? (m / p - 1) * 100 : 0;
-        return `<a href="#trade" data-mk="${c}" title="${c} perp on Hyperliquid"><b>${c}</b>$${fmt(m)}<i class="${ch >= 0 ? 'up' : 'down'}">${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%</i></a>`; }).join('');
+      const rows = COINS.map(c => { const i = meta.universe.findIndex(u => u.name === c); if (i < 0) return null;
+        const x = ctx[i], m = +x.markPx, p = +x.prevDayPx; return { c, m, p, ch: p ? (m / p - 1) * 100 : 0, vol: +x.dayNtlVlm, oi: +x.openInterest * m, fund: +x.funding, lev: meta.universe[i].maxLeverage }; }).filter(Boolean).sort((a, b) => b.m - a.m);
+      DATA = Object.fromEntries(rows.map(r => [r.c, r])); if (card.classList.contains('open') && cur) paint(cur);
+      box.innerHTML = rows.map(({ c, m, ch }) => `<a href="#trade" data-mk="${c}" title="${c} perp on Hyperliquid"><img src="${LOGO[c]}" alt="${c}" width="14" height="14">$${fmt(m)}<i class="${ch >= 0 ? 'up' : 'down'}">${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%</i></a>`).join('');
     } catch (e) {}
   };
-  box.addEventListener('click', e => { const a = e.target.closest('[data-mk]'); if (!a) return;
+  // cbar-mk-card: the hover card, styled like HYPE's
+  const NAME = { BTC: 'Bitcoin', ETH: 'Ethereum', SOL: 'Solana' };
+  let DATA = {}, cur = null, hideT;
+  const card = document.createElement('div'); card.className = 'cbar-hl'; card.setAttribute('role', 'tooltip'); document.body.appendChild(card);
+  const usd = v => '$' + (v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : fmt(v));
+  const paint = c => { const r = DATA[c]; if (!r) return; cur = c;
+    card.innerHTML = `<div class="cbar-hl-h"><span class="cbar-hl-ic"><img src="${LOGO[c]}" alt=""></span><div><b>${NAME[c]}</b><small>${c} perp on Hyperliquid</small></div></div>
+      <div class="cbar-hl-p"><b>$${fmt(r.m)}</b><span class="${r.ch >= 0 ? 'up' : 'down'}">${r.ch >= 0 ? '+' : ''}${r.ch.toFixed(2)}% 24h</span></div>
+      <dl><div><dt>24h volume</dt><dd>${usd(r.vol)}</dd></div><div><dt>Open interest</dt><dd>${usd(r.oi)}</dd></div>
+      <div><dt>Funding / 1h</dt><dd class="${r.fund >= 0 ? 'up' : 'down'}">${(r.fund * 100).toFixed(4)}%</dd></div><div><dt>Max leverage</dt><dd>${r.lev}x</dd></div></dl>
+      <p class="cbar-hl-f">Click to trade it in Perps.</p>`; };
+  box.addEventListener('mouseover', e => { const a = e.target.closest('[data-mk]'); if (!a) return; clearTimeout(hideT);
+    paint(a.dataset.mk); card.classList.add('open'); const rc = a.getBoundingClientRect(); card.style.left = Math.max(8, Math.min(rc.left, innerWidth - card.offsetWidth - 8)) + 'px'; });
+  box.addEventListener('mouseleave', () => { hideT = setTimeout(() => card.classList.remove('open'), 160); });
+  card.addEventListener('mouseenter', () => clearTimeout(hideT)); card.addEventListener('mouseleave', () => card.classList.remove('open'));
+  box.addEventListener('click', e => { const a = e.target.closest('[data-mk]'); if (!a) return; card.classList.remove('open');
     setTimeout(() => { const t = document.querySelector('[data-trd-tab="perps"]'); if (t) t.click();
       const sel = document.getElementById('pp-coin'); let n = 0;
       const pick = () => { if (sel && [...sel.options].some(o => o.value === a.dataset.mk)) { sel.value = a.dataset.mk; sel.dispatchEvent(new Event('change')); } else if (n++ < 20) setTimeout(pick, 300); }; pick(); }, 60); });

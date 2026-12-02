@@ -918,8 +918,9 @@ html[data-theme="light"] .cbar .cbar-live[data-state="live"], html[data-theme="m
 .cbar-l { gap: 16px !important; }
 .cbar-mk { order: 1; gap: 16px !important; font-size: inherit !important; } .cbar-l > .cbar-px { order: 2; }
 .cbar-mk a.cbar-mkx { color: inherit !important; }
+.cbar-hl { width: 264px !important; min-height: 296px; box-sizing: border-box; }
 /* equal boxes: every price takes the same width, so nothing jumps when the numbers arrive */
-.cbar-l > .cbar-px, .cbar-mk a.cbar-mkx { box-sizing: border-box; width: 142px; flex: 0 0 142px; overflow: hidden; }
+.cbar-l > .cbar-px, .cbar-mk a.cbar-mkx { box-sizing: border-box; width: 138px; flex: 0 0 138px; overflow: hidden; white-space: nowrap; }
 .cbar-l, .cbar-mk { gap: 6px !important; }
 .cbar-l > .cbar-px em:empty::before, .cbar-mk em:empty::before { content: "—"; opacity: .4; }
 .cbar-hl-ic img { width: 34px; height: 34px; border-radius: 50%; display: block; background: #f3ead8; }
@@ -3455,7 +3456,7 @@ const receipt = await mandate.pay({
       const r = await fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"type":"metaAndAssetCtxs"}' });
       const [meta, ctx] = await r.json();
       const rows = COINS.map(c => { const i = meta.universe.findIndex(u => u.name === c); if (i < 0) return null;
-        const x = ctx[i], m = +x.markPx, p = +x.prevDayPx; return { c, m, p, ch: p ? (m / p - 1) * 100 : 0, vol: +x.dayNtlVlm, oi: +x.openInterest * m, fund: +x.funding, lev: meta.universe[i].maxLeverage }; }).filter(Boolean).sort((a, b) => b.m - a.m);
+        const x = ctx[i], m = +x.markPx, p = +x.prevDayPx; return { c, m, p, ch: p ? (m / p - 1) * 100 : 0, vol: +x.dayNtlVlm, oi: +x.openInterest * m, fund: +x.funding, lev: meta.universe[i].maxLeverage, orc: +x.oraclePx }; }).filter(Boolean).sort((a, b) => b.m - a.m);
       DATA = Object.fromEntries(rows.map(r => [r.c, r])); if (card.classList.contains('open') && cur) paint(cur);
       box.innerHTML = rows.map(({ c, m, ch }) => `<a class="cbar-px cbar-mkx" href="#trade" data-mk="${c}"><img src="${LOGO[c]}" alt="${c}" width="14" height="14"><span>$${fmt(m)}</span><em class="${ch >= 0 ? 'up' : 'down'}">${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%</em></a>`).join('');
     } catch (e) {}
@@ -3467,10 +3468,11 @@ const receipt = await mandate.pay({
   const usd = v => '$' + (v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : fmt(v));
   const paint = c => { const r = DATA[c]; if (!r) return; cur = c;
     card.innerHTML = `<div class="cbar-hl-h"><span class="cbar-hl-ic"><img src="${LOGO[c]}" alt=""></span><div><b>${NAME[c]}</b><small>${c} perp on Hyperliquid</small></div></div>
-      <div class="cbar-hl-p"><b>$${fmt(r.m)}</b><span class="${r.ch >= 0 ? 'up' : 'down'}">${r.ch >= 0 ? '+' : ''}${r.ch.toFixed(2)}% 24h</span></div>
-      <dl><div><dt>24h volume</dt><dd>${usd(r.vol)}</dd></div><div><dt>Open interest</dt><dd>${usd(r.oi)}</dd></div>
-      <div><dt>Funding / 1h</dt><dd class="${r.fund >= 0 ? 'up' : 'down'}">${(r.fund * 100).toFixed(4)}%</dd></div><div><dt>Max leverage</dt><dd>${r.lev}x</dd></div></dl>
-      <p class="cbar-hl-f">Click to trade it in Perps.</p>`; };
+      <div class="cbar-hl-p"><b>$${fmt(r.m)}</b><span class="${r.ch >= 0 ? 'up' : 'down'}">${r.ch >= 0 ? '+' : ''}${r.ch.toFixed(2)}% (${r.m - r.p >= 0 ? '+' : '−'}$${fmt(Math.abs(r.m - r.p))})</span></div>
+      <dl><div><dt>Volume 24h</dt><dd>${usd(r.vol)}</dd></div><div><dt>Open interest</dt><dd>${usd(r.oi)}</dd></div>
+      <div><dt>Funding / 1h</dt><dd class="${r.fund >= 0 ? 'up' : 'down'}">${r.fund >= 0 ? '+' : ''}${(r.fund * 100).toFixed(4)}%</dd></div>
+      <div><dt>Oracle price</dt><dd>$${fmt(r.orc)}</dd></div><div><dt>Max leverage</dt><dd>${r.lev}x</dd></div></dl>
+      <p class="cbar-hl-f">Source: Hyperliquid perps. Updates every 20 seconds. Click to trade it.</p>`; };
   box.addEventListener('mouseover', e => { const a = e.target.closest('[data-mk]'); if (!a) return; clearTimeout(hideT);
     paint(a.dataset.mk); card.classList.add('open'); const rc = a.getBoundingClientRect(); card.style.left = Math.max(8, Math.min(rc.left, innerWidth - card.offsetWidth - 8)) + 'px'; });
   box.addEventListener('mouseleave', () => { hideT = setTimeout(() => card.classList.remove('open'), 160); });

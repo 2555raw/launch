@@ -30,4 +30,5 @@ Ysley never holds funds and adds no fee.
 
 - Website: [ysley.xyz](https://ysley.xyz)
 - X: [@YsleyApp](https://x.com/YsleyApp)
+- GitHub: [YsleyApp/Ysley](https://github.com/YsleyApp/Ysley)
 - Contact: YsleyApp@outlook.com

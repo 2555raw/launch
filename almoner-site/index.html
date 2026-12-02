@@ -1810,7 +1810,7 @@ const DOCS = {
   const grid = $('#articles');
   grid.innerHTML = ARTICLES.map((a, i) => `
     <article class="article">
-      <div class="img tinted"><img class="photo" src="img/${'im-art-' + (i + 1)}.jpg" alt="" loading="lazy" decoding="async"><span class="tag glass">${String(i + 1).padStart(2, '0')} / Ysley</span></div>
+      <div class="img tinted"><img class="photo" src="img/${'im-art-' + (i + 1)}.jpg?v=bbf98429" alt="" loading="lazy" decoding="async"><span class="tag glass">${String(i + 1).padStart(2, '0')} / Ysley</span></div>
       <span class="eyebrow"><span class="sq"></span>${a.cat}</span>
       <h3>${a.title}</h3><p>${a.sum}</p>
       <a class="link-arrow" href="#" data-article="${i}">Read article <i><svg><use href="#i-ne"/></svg></i></a>

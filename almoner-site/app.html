@@ -857,7 +857,33 @@ html[data-theme="light"] .cbar .cbar-live[data-state="live"], html[data-theme="m
 @media (min-width: 1100px) {
   #p-trade.is-perps .pp { grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
   #p-trade.is-perps .pp-cv { height: min(62vh, 640px); }
-  #p-trade.is-perps .pp-r { position: sticky; top: 96px; }
+  #p-trade.is-perps .pp-r { position: sticky; top: 90px; }
+}
+/* short screens: fewer book levels and a shorter form */
+@media (min-width: 1100px) and (max-height: 860px) {
+  #p-trade.is-perps [data-pp-bids] .pp-lvl:nth-child(n+6), #p-trade.is-perps [data-pp-asks] .pp-lvl:nth-child(n+6) { display: none; }
+  #p-trade.is-perps .trd-bal { display: none !important; }
+  #p-trade.is-perps .pp .trd-kv:has([data-pp-slip]) { display: none; }
+}
+/* compact perps: everything on one laptop screen */
+#p-trade.is-perps { padding-top: 18px; padding-bottom: 60px; }
+#p-trade.is-perps > .eyebrow { display: none; }
+#p-trade.is-perps .trd-bal { padding: 0 0 8px; gap: 12px; }
+#p-trade.is-perps .trd-bal-v { margin: 0; } #p-trade.is-perps .trd-bal-v b { font-size: 28px; }
+#p-trade.is-perps .trd-tabs { margin-bottom: 10px; padding: 3px; } #p-trade.is-perps .trd-tabs button { min-height: 34px; font-size: 13.5px; }
+#p-trade.is-perps .pp { padding: 12px; gap: 10px; }
+#p-trade.is-perps .pp-l, #p-trade.is-perps .pp-r { gap: 8px; }
+#p-trade.is-perps .pp-px b { font-size: 20px; }
+#p-trade.is-perps .pp-tf { padding: 4px; } #p-trade.is-perps .pp-tf button { padding: 3px 9px; }
+#p-trade.is-perps .pp-book-h { padding: 5px 10px; } #p-trade.is-perps .pp-lvl { padding: 1px 10px; font-size: 12px; }
+#p-trade.is-perps .pp-side button { min-height: 36px; font-size: 14px; } #p-trade.is-perps .pp-type button { min-height: 30px; font-size: 13px; }
+#p-trade.is-perps .pp .trd-box { padding: 8px 12px; gap: 4px; } #p-trade.is-perps .pp .trd-row input { font-size: 20px; }
+#p-trade.is-perps .pp .trd-kv { padding: 6px 0; font-size: 13px; }
+#p-trade.is-perps .pp .trd-go { min-height: 42px; }
+#p-trade.is-perps .pp-check { font-size: 13px; }
+@media (min-width: 1100px) {
+  #p-trade.is-perps .pp-cv { height: clamp(260px, calc(100vh - 330px), 560px); }
+  #p-trade.is-perps .pp-r { max-height: calc(100vh - 110px); overflow-y: auto; scrollbar-width: thin; }
 }
 .pp-side { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .pp-side button { min-height: 44px; border: 1px solid var(--th-line); background: var(--th-field); color: var(--th-mist); font: inherit; font-size: 15px; cursor: pointer; }
@@ -1872,17 +1898,16 @@ const receipt = await mandate.pay({
   const KNOWN = [
     { rdns: 'io.metamask', name: 'MetaMask', logo: ICONS.metamask, url: 'https://metamask.io/download/', app: u => 'https://metamask.app.link/dapp/' + u.replace(/^https?:\/\//, '') },
     { rdns: 'io.rabby', name: 'Rabby', logo: ICONS.rabby, url: 'https://rabby.io/' },
-    { rdns: 'app.phantom', name: 'Phantom', logo: ICONS.phantom, url: 'https://phantom.com/download', app: u => 'https://phantom.app/ul/browse/' + encodeURIComponent(u) + '?ref=' + encodeURIComponent(location.origin) }
   ];
   const phone = matchMedia('(pointer: coarse)').matches;
   const found = new Map();
   const wdlg = $('#wallet'), wbody = $('#wallet-body');
   const W = { rdns: null, provider: null, account: null, chainOk: false, hype: null, usdc: null, bound: new WeakSet() };
-  addEventListener('eip6963:announceProvider', e => { const d = e.detail; if (d && d.info && d.provider) { found.set(d.info.rdns, d); if (wdlg.open && !W.account) render(); } });
+  addEventListener('eip6963:announceProvider', e => { const d = e.detail; if (d && d.info && d.provider && d.info.rdns !== 'app.phantom') { found.set(d.info.rdns, d); if (wdlg.open && !W.account) render(); } });
   dispatchEvent(new Event('eip6963:requestProvider'));
   const legacy = () => {
     const eth = window.ethereum, ph = window.phantom && window.phantom.ethereum;
-    if (ph && !found.has('app.phantom')) found.set('app.phantom', { info: { rdns: 'app.phantom', name: 'Phantom' }, provider: ph });
+
     if (eth && eth.isRabby && !found.has('io.rabby')) found.set('io.rabby', { info: { rdns: 'io.rabby', name: 'Rabby' }, provider: eth });
     else if (eth && eth.isMetaMask && !eth.isPhantom && !eth.isRabby && !found.has('io.metamask')) found.set('io.metamask', { info: { rdns: 'io.metamask', name: 'MetaMask' }, provider: eth });
   };

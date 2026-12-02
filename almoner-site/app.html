@@ -846,6 +846,19 @@ html[data-theme="light"] .cbar .cbar-live[data-state="live"], html[data-theme="m
 [data-pp-bids] .pp-lvl span:first-child { color: #2f7a4d; } [data-pp-asks] .pp-lvl span:last-child { color: #b4412f; }
 [data-pp-asks] .pp-lvl { flex-direction: row-reverse; }
 @media (max-width: 520px) { .pp-cv { height: 240px; } }
+/* Perps fills the screen: wide page, chart and lists on the left, order book and the order form on the right */
+#p-trade.is-perps { max-width: none; padding-left: 24px; padding-right: 24px; }
+#p-trade.is-perps .trd { grid-template-columns: minmax(0, 1fr); }
+#p-trade.is-perps .trd-side { display: none; }
+#p-trade.is-perps .trd-bal { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; padding-bottom: 12px; }
+#p-trade.is-perps .trd-bal-v b { font-size: 40px; }
+.pp-l, .pp-r { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.pp { grid-template-columns: minmax(0, 1fr); } .pp-mkt { grid-template-columns: minmax(0, auto) minmax(0, 1fr); } .pp-mkt select { max-width: 100%; }
+@media (min-width: 1100px) {
+  #p-trade.is-perps .pp { grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
+  #p-trade.is-perps .pp-cv { height: min(62vh, 640px); }
+  #p-trade.is-perps .pp-r { position: sticky; top: 96px; }
+}
 .pp-side { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .pp-side button { min-height: 44px; border: 1px solid var(--th-line); background: var(--th-field); color: var(--th-mist); font: inherit; font-size: 15px; cursor: pointer; }
 .pp-side button[data-pp-side="long"][aria-pressed="true"] { background: #2f7a4d; border-color: #2f7a4d; color: #fff; }
@@ -3058,6 +3071,13 @@ const receipt = await mandate.pay({
   $$('[data-pp-tf]').forEach(b => b.addEventListener('click', () => { PP.tf = b.dataset.ppTf; $$('[data-pp-tf]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); PP.candles = []; ppDraw(); ppChart().catch(() => {}); }));
   $('#pp-coin').addEventListener('change', () => { PP.candles = []; ppDraw(); ppChart().catch(() => {}); ppBook().catch(() => {}); });
   const ppRo = new ResizeObserver(() => ppDraw()); ppRo.observe($('[data-pp-cv]'));
+  // split the panel into two columns once: left (market, chart, positions, orders, fills), right (book and order form)
+  (() => { const pp = $('[data-pp]'), l = document.createElement('div'), r = document.createElement('div'); l.className = 'pp-l'; r.className = 'pp-r';
+    const left = ['.pp-mkt', '.pp-chartwrap', '.pp-pos', '.pp-note', '.pp-keyoff'];
+    [...pp.children].forEach(el => { if (left.some(q => el.matches(q))) l.appendChild(el); else r.appendChild(el); });
+    pp.append(l, r); })();
+  const ppWide = on => $('#p-trade').classList.toggle('is-perps', on);
+  $$('[data-trd-tab]').forEach(b => b.addEventListener('click', () => { ppWide(b.dataset.trdTab === 'perps'); setTimeout(ppDraw, 50); }));
   const ppOpen = () => { $('[data-pp]').hidden = false; ppMarkets().then(() => { ppChart().catch(() => {}); ppBook().catch(() => {}); }).catch(() => ppMsg('Hyperliquid did not answer. Try again in a moment.', 'bad')); ppAccount();
     // gentle on Hyperliquid's rate limits: the book every 5 s, prices and the account every 10 s, candles every 15 s
     clearInterval(PP.t); PP.n = 0; PP.t = setInterval(() => { if ($('[data-pp]').hidden || document.hidden) return; PP.n++;

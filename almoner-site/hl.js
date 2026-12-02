@@ -94,7 +94,10 @@
   }
 
   /* ---- actions ---- */
-  const orderAction = orders => ({ type: 'order', orders, grouping: 'na' });
+  const orderAction = (orders, grouping = 'na') => ({ type: 'order', orders, grouping });
+  // take profit / stop loss: a reduce-only trigger order that fires as a market order at triggerPx
+  const triggerWire = (asset, isBuy, px, sz, triggerPx, tpsl) => ({ a: asset, b: isBuy, p: toWire(px), s: toWire(sz), r: true, t: { trigger: { isMarket: true, triggerPx: toWire(triggerPx), tpsl } } });
+  const cancelAction = (asset, oid) => ({ type: 'cancel', cancels: [{ a: asset, o: oid }] });
   const orderWire = (asset, isBuy, px, sz, reduceOnly, tif = 'Ioc') => ({ a: asset, b: isBuy, p: toWire(px), s: toWire(sz), r: reduceOnly, t: { limit: { tif } } });
   const leverageAction = (asset, leverage, isCross = true) => ({ type: 'updateLeverage', asset, isCross, leverage });
 
@@ -111,6 +114,6 @@
     return j.response;
   }
 
-  const api = { API, msgpack, toWire, roundPx, roundSz, actionHash, signL1, approveAgentTypedData, splitSig, orderAction, orderWire, leverageAction, info, exchange };
+  const api = { API, msgpack, toWire, roundPx, roundSz, actionHash, signL1, approveAgentTypedData, splitSig, orderAction, orderWire, triggerWire, cancelAction, leverageAction, info, exchange };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.YsleyHL = api;
 })(typeof window !== 'undefined' ? window : globalThis);

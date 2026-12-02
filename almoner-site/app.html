@@ -911,6 +911,14 @@ html[data-theme="light"] .cbar .cbar-live[data-state="live"], html[data-theme="m
 .pp-fill small { display: block; }
 @media (max-width: 520px) { .pp-tpsl { grid-template-columns: 1fr; } .pp-row { grid-template-columns: minmax(0, 1fr) auto; } .pp-row > span { grid-column: 2; } }
 </style>
+<style id="cbar-mk-css">
+.cbar-mk { display: inline-flex; align-items: center; gap: 14px; font-family: var(--f-mono); font-size: 11px; white-space: nowrap; overflow: hidden; }
+.cbar-mk a { display: inline-flex; gap: 5px; color: #f3ead8 !important; text-decoration: none; }
+.cbar-mk b { color: rgba(239,230,210,.6); font-weight: 400; } .cbar-mk i { font-style: normal; font-size: 10.5px; }
+.cbar-mk i.up { color: #8fe0b4; } .cbar-mk i.down { color: #f0a08f; }
+@media (max-width: 760px) { .cbar-mk a:nth-child(n+2) { display: none; } }
+@media (max-width: 480px) { .cbar-mk { display: none; } }
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3243,7 +3251,7 @@ const receipt = await mandate.pay({
   (() => {
     const bar = document.createElement('div'); bar.className = 'cbar'; bar.setAttribute('role', 'contentinfo');
     bar.innerHTML = `<div class="cbar-l">
-        <a class="cbar-px" href="#elysium" title="HYPE on Elysium">${tokIcon({ a: NATIVE, s: 'HYPE' }, 14)}<span data-cbar-hype>—</span><em data-cbar-ch></em></a>
+        <a class="cbar-px" href="#elysium" title="HYPE on Elysium">${tokIcon({ a: NATIVE, s: 'HYPE' }, 14)}<span data-cbar-hype>—</span><em data-cbar-ch></em></a><span class="cbar-mk" data-cbar-mk aria-label="Hyperliquid prices"></span>
       </div>
       <div class="cbar-r">
         <a class="cbar-live" href="#scan" data-cbar-live data-state="wait"><i></i><span data-cbar-live-t>Checking</span><span class="cbar-net" data-cbar-block>Elysium</span></a>
@@ -3413,5 +3421,28 @@ const receipt = await mandate.pay({
 })();
 </script>
 
+<script>
+/* bottom bar: BTC, ETH, HYPE and SOL perp prices from Hyperliquid, refreshed every 20 s; a click opens that market in Perps */
+(() => {
+  const box = document.querySelector('[data-cbar-mk]'); if (!box) return;
+  const COINS = ['BTC', 'ETH', 'HYPE', 'SOL'];
+  const fmt = v => v >= 1000 ? v.toLocaleString('en-US', { maximumFractionDigits: 0 }) : v >= 1 ? v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : v.toPrecision(4);
+  const load = async () => {
+    if (document.hidden) return;
+    try {
+      const r = await fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"type":"metaAndAssetCtxs"}' });
+      const [meta, ctx] = await r.json();
+      box.innerHTML = COINS.map(c => { const i = meta.universe.findIndex(u => u.name === c); if (i < 0) return '';
+        const m = +ctx[i].markPx, p = +ctx[i].prevDayPx, ch = p ? (m / p - 1) * 100 : 0;
+        return `<a href="#trade" data-mk="${c}" title="${c} perp on Hyperliquid"><b>${c}</b>$${fmt(m)}<i class="${ch >= 0 ? 'up' : 'down'}">${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%</i></a>`; }).join('');
+    } catch (e) {}
+  };
+  box.addEventListener('click', e => { const a = e.target.closest('[data-mk]'); if (!a) return;
+    setTimeout(() => { const t = document.querySelector('[data-trd-tab="perps"]'); if (t) t.click();
+      const sel = document.getElementById('pp-coin'); let n = 0;
+      const pick = () => { if (sel && [...sel.options].some(o => o.value === a.dataset.mk)) { sel.value = a.dataset.mk; sel.dispatchEvent(new Event('change')); } else if (n++ < 20) setTimeout(pick, 300); }; pick(); }, 60); });
+  load(); setInterval(load, 20000);
+})();
+</script>
 </body>
 </html>

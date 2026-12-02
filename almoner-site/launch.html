@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Launch console · Corody</title>
+<title>Launch console · Ysley</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Deploy Corody to Elysium from your own wallet, set up the treasury Safe, and run admin transactions through it.">
+<meta name="description" content="Deploy Ysley to Elysium from your own wallet, set up the treasury Safe, and run admin transactions through it.">
 <meta name="theme-color" content="#290D0A">
 <link rel="icon" href="img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -59,9 +59,9 @@ pre { margin:12px 0 0; padding:14px; background:#efe5d2; border:1px solid var(--
 @media (max-width:640px) { .kv { grid-template-columns:1fr; } .kv dt { padding-top:8px; } button + button { margin-left:0; } button { width:100%; } }
 </style></head>
 <body>
-<header class="top"><div class="top-in"><a class="wm" href="index.html">CORODY<sup>®</sup></a><span class="tag">Launch console</span><span class="who" id="who">Not connected</span></div></header>
+<header class="top"><div class="top-in"><a class="wm" href="index.html">YSLEY<sup>®</sup></a><span class="tag">Launch console</span><span class="who" id="who">Not connected</span></div></header>
 <main>
-<h1>Launch Corody on Elysium.</h1>
+<h1>Launch Ysley on Elysium.</h1>
 <p class="lede">Everything here is signed by your own wallet. No key ever leaves it, and this page sends nothing anywhere except your transactions to Elysium. Progress is kept in this browser, so you can close the page and come back.</p>
 
 <section class="step" id="s-wallet"><header><span>01</span><h2>Your wallet</h2><b class="st" id="st-wallet">Not connected</b></header><div class="b">
@@ -279,7 +279,7 @@ pre { margin:12px 0 0; padding:14px; background:#efe5d2; border:1px solid var(--
       const [patronMark, endowmentImpl, mandateImpl] = await Promise.all([fc.patronMark(), fc.endowmentImpl(), fc.mandateImpl()]);
       S.result = { network: 'elysium', chainId: ELY.id, deployedAt: new Date().toISOString(), deployer: account, owner: S.safe, keeper: S.keeper, treasury: S.safe,
         whype: ELY.WHYPE, usdc: ELY.USDC, router: ELY.ROUTER, deployBlock: d.deployBlock, registry, feed, priceGuard: guard, factory, patronMark, endowmentImpl, mandateImpl };
-      save(); msg('m-deploy', 'Corody is deployed on Elysium.', 'ok'); paint();
+      save(); msg('m-deploy', 'Ysley is deployed on Elysium.', 'ok'); paint();
     } catch (e) { msg('m-deploy', errText(e), 'bad'); }
     finally { btn.disabled = false; }
   };

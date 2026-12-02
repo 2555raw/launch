@@ -1,4 +1,4 @@
-/* Corody live: the Endowments, Endow and Console pages wired to the contracts on Elysium.
+/* Ysley live: the Endowments, Endow and Console pages wired to the contracts on Elysium.
  * Reads the deployment from deployment.json (published by the site) or, for whoever just deployed from the launch
  * page, from this browser. Without a deployment the pages say so and the calculator still works.
  * Loads ethers and the contract ABIs only when a deployment exists. Everything a user signs goes through their wallet. */

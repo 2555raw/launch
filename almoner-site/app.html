@@ -919,6 +919,16 @@ html[data-theme="light"] .cbar .cbar-live[data-state="live"], html[data-theme="m
 @media (max-width: 760px) { .cbar-mk a:nth-child(n+2) { display: none; } }
 @media (max-width: 480px) { .cbar-mk { display: none; } }
 </style>
+<style id="pp-tv-css">
+.pp-view { display: inline-flex; margin-left: 10px; border: 1px solid var(--th-line); }
+.pp-view button { font: inherit; font-size: 12px; padding: 3px 9px; border: 0; background: none; color: var(--th-mist); cursor: pointer; }
+.pp-view button[aria-pressed="true"] { background: var(--th-acc); color: var(--th-accink); }
+.pp-tv { position: relative; height: 420px; background: #fff; } .pp-tv[hidden], .pp-cv[hidden] { display: none !important; }
+.pp-tv iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+#p-trade.is-perps .pp-tv { height: clamp(320px, calc(100vh - 345px), 640px); }
+.pp-chartwrap.is-tv .pp-tf > button, .pp-chartwrap.is-tv .pp-ohlc { display: none; }
+@media (max-width: 520px) { .pp-tv { height: 360px; } }
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -979,8 +989,10 @@ html[data-theme="light"] .cbar .cbar-live[data-state="live"], html[data-theme="m
           <div class="pp-tf" role="group" aria-label="Chart interval">
             <button type="button" data-pp-tf="15m" aria-pressed="false">15m</button><button type="button" data-pp-tf="1h" aria-pressed="true">1H</button><button type="button" data-pp-tf="4h" aria-pressed="false">4H</button><button type="button" data-pp-tf="1d" aria-pressed="false">1D</button>
             <span class="pp-ohlc" data-pp-ohlc></span>
+            <span class="pp-view" role="group" aria-label="Chart type"><button type="button" data-pp-view="tv" aria-pressed="true">TradingView</button><button type="button" data-pp-view="simple" aria-pressed="false">Simple</button></span>
           </div>
-          <div class="pp-cv" data-pp-cv><canvas id="pp-cv" aria-label="Price chart"></canvas></div>
+          <div class="pp-tv" data-pp-tv><iframe title="TradingView chart" loading="lazy" allowfullscreen></iframe></div>
+          <div class="pp-cv" data-pp-cv hidden><canvas id="pp-cv" aria-label="Price chart"></canvas></div>
         </div>
         <div class="pp-book" data-pp-book aria-label="Order book"><div class="pp-book-h"><span>Order book</span><span data-pp-spread></span></div><div class="pp-book-c"><div data-pp-bids></div><div data-pp-asks></div></div></div>
         <div class="pp-side" role="group" aria-label="Direction">
@@ -3442,6 +3454,33 @@ const receipt = await mandate.pay({
       const sel = document.getElementById('pp-coin'); let n = 0;
       const pick = () => { if (sel && [...sel.options].some(o => o.value === a.dataset.mk)) { sel.value = a.dataset.mk; sel.dispatchEvent(new Event('change')); } else if (n++ < 20) setTimeout(pick, 300); }; pick(); }, 60); });
   load(); setInterval(load, 20000);
+})();
+</script>
+<script>
+/* TradingView chart for the selected Hyperliquid perp (HYPERLIQUID:<COIN>USDC.P), with the drawing toolbar on */
+(() => {
+  const wrap = document.querySelector('.pp-chartwrap'), tv = document.querySelector('[data-pp-tv]'), cv = document.querySelector('[data-pp-cv]');
+  if (!wrap || !tv) return;
+  const frame = tv.querySelector('iframe'), sel = document.getElementById('pp-coin');
+  let view = 'tv', last = '';
+  try { view = localStorage.getItem('ysley.chart') || 'tv'; } catch (e) {}
+  const theme = () => { const bg = getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [255, 255, 255]; return (+bg[0] + +bg[1] + +bg[2]) / 3 < 110 ? 'dark' : 'light'; };
+  const load = () => {
+    const coin = (sel && sel.value) || 'BTC';
+    const cfg = { symbol: 'HYPERLIQUID:' + coin + 'USDC.P', interval: '15', theme: theme(), style: '1', locale: 'en', timezone: 'Etc/UTC',
+      hide_side_toolbar: false, allow_symbol_change: false, withdateranges: true, details: false, calendar: false, autosize: true, save_image: true };
+    const src = 'https://www.tradingview-widget.com/embed-widget/advanced-chart/?locale=en#' + encodeURIComponent(JSON.stringify(cfg));
+    if (src !== last) { frame.src = src; last = src; }
+  };
+  const show = v => { view = v; try { localStorage.setItem('ysley.chart', v); } catch (e) {}
+    tv.hidden = v !== 'tv'; cv.hidden = v === 'tv'; wrap.classList.toggle('is-tv', v === 'tv');
+    document.querySelectorAll('[data-pp-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ppView === v)));
+    if (v === 'tv') load(); else window.dispatchEvent(new Event('resize')); };
+  document.querySelectorAll('[data-pp-view]').forEach(b => b.addEventListener('click', () => show(b.dataset.ppView)));
+  if (sel) sel.addEventListener('change', () => { if (view === 'tv') load(); });
+  // load once the Perps tab opens (the market list fills in first)
+  document.querySelectorAll('[data-trd-tab]').forEach(b => b.addEventListener('click', () => { if (b.dataset.trdTab === 'perps') setTimeout(() => show(view), 600); }));
+  if (!document.querySelector('[data-pp]').hidden) show(view);
 })();
 </script>
 </body>

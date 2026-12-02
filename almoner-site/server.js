@@ -111,6 +111,7 @@ const CSP = [
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https://coin-images.coingecko.com https://assets.coingecko.com https://assets.geckoterminal.com https://dd.dexscreener.com https://cdn.dexscreener.com",
   "connect-src 'self' https://api.hyperliquid.xyz https://rpc.hyperliquid.xyz https://rpc.elysium.kinetiq.xyz https://rpc-elysium-mainnet.t.conduit.xyz https://aggregator-api.kyberswap.com https://api.geckoterminal.com https://api.dexscreener.com https://elysium.kinetiq.xyz",
+  "frame-src https://www.tradingview-widget.com https://s.tradingview.com https://www.tradingview.com",
   "worker-src 'self'", "manifest-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'"
 ].join('; ');
 

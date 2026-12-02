@@ -23,3 +23,5 @@ Ysley never holds funds and adds no fee.
 ## Links
 
 - Website: [ysley.xyz](https://ysley.xyz)
+- X: [@YsleyApp](https://x.com/YsleyApp)
+- Contact: YsleyApp@outlook.com

@@ -104,6 +104,16 @@ async function gt(req, res, sub, search) {
   } catch (_) { const old = stale(key); return old ? json(res, 200, old, { 'x-corody-cache': 'stale' }) : json(res, 502, { error: 'GeckoTerminal did not answer' }); }
 }
 
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https://coin-images.coingecko.com https://assets.coingecko.com https://assets.geckoterminal.com https://dd.dexscreener.com https://cdn.dexscreener.com",
+  "connect-src 'self' https://api.hyperliquid.xyz https://rpc.hyperliquid.xyz https://rpc.elysium.kinetiq.xyz https://rpc-elysium-mainnet.t.conduit.xyz https://aggregator-api.kyberswap.com https://api.geckoterminal.com https://api.dexscreener.com https://elysium.kinetiq.xyz",
+  "worker-src 'self'", "manifest-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'"
+].join('; ');
+
 const server = http.createServer((req, res) => {
   let url;
   try { url = new URL(req.url, 'http://x'); } catch (_) { url = new URL('http://x/'); }
@@ -142,7 +152,9 @@ const server = http.createServer((req, res) => {
       'cache-control': ext === '.html' || /\/(sw\.js|manifest\.webmanifest|deployment\.json)$/.test(rel) ? 'no-cache' : 'public, max-age=86400',
       'x-content-type-options': 'nosniff',
       // no other site may frame these pages (clickjacking: tricking a visitor into signing), HTTPS only, minimal referrer
-      'content-security-policy': "frame-ancestors 'none'",
+      // the pages may only talk to the services they need: a script injected into the page could not send the
+      // Hyperliquid trading key (kept in this browser) anywhere else
+      'content-security-policy': ext === '.html' ? CSP : "frame-ancestors 'none'",
       'x-frame-options': 'DENY',
       'strict-transport-security': 'max-age=31536000; includeSubDomains',
       'referrer-policy': 'strict-origin-when-cross-origin',

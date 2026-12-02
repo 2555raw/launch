@@ -800,7 +800,7 @@ html[data-theme="light"] .cbar .cbar-live[data-state="live"], html[data-theme="m
 .trd-go { min-height: 50px; border: 0; background: var(--th-acc); color: var(--th-accink); font: inherit; font-size: 15px; cursor: pointer; }
 .trd-go:disabled { opacity: .5; cursor: default; }
 .trd-msg { margin: 0; font-size: 13px; color: var(--th-mist); min-height: 1em; }
-.trd-msg.bad { color: #b4412f; } .trd-msg.ok { color: #ac5439; }
+.trd-msg.bad { color: #b4412f; } .trd-msg.ok { color: #2f7a4d; }
 .trd-side { display: grid; gap: 18px; }
 .trd-card { border: 1px solid var(--th-line); background: var(--th-card); padding: 16px 18px 6px; }
 .trd-card-h { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; }
@@ -819,12 +819,12 @@ html[data-theme="light"] .cbar .cbar-live[data-state="live"], html[data-theme="m
 .pp-mkt select { font: inherit; font-size: 16px; font-weight: 600; padding: 8px 10px; border: 1px solid var(--th-line); background: var(--th-field); color: var(--th-ink); }
 .pp-px { display: flex; align-items: baseline; gap: 10px; justify-content: flex-end; }
 .pp-px b { font-size: 24px; font-weight: 500; color: var(--th-ink); letter-spacing: -.02em; }
-.pp-up { color: #ac5439; } .pp-down { color: #b4412f; }
+.pp-up { color: #2f7a4d; } .pp-down { color: #b4412f; }
 .pp-meta { grid-column: 1 / -1; display: flex; gap: 18px; flex-wrap: wrap; font-size: 12.5px; color: var(--th-mist); }
 .pp-meta b { color: var(--th-ink); font-weight: 500; }
 .pp-side { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .pp-side button { min-height: 44px; border: 1px solid var(--th-line); background: var(--th-field); color: var(--th-mist); font: inherit; font-size: 15px; cursor: pointer; }
-.pp-side button[data-pp-side="long"][aria-pressed="true"] { background: #ac5439; border-color: #ac5439; color: #fff; }
+.pp-side button[data-pp-side="long"][aria-pressed="true"] { background: #2f7a4d; border-color: #2f7a4d; color: #fff; }
 .pp-side button[data-pp-side="short"][aria-pressed="true"] { background: #b4412f; border-color: #b4412f; color: #fff; }
 .pp-unit { color: var(--th-mist); font-size: 15px; }
 .pp input[type=range] { width: 100%; accent-color: var(--th-acc); }
@@ -1623,7 +1623,7 @@ const receipt = await mandate.pay({
     if (id === 'swap') { id = 'elysium'; jump = 'swap'; }
     if (/^t\/0x[0-9a-fA-F]{40}$/.test(id)) { arg = id.slice(2); id = 'tokenview'; }
     if (/^scan(\/.*)?$/.test(id)) { arg = id.slice(5) || null; id = 'scan'; }
-    if (!PAGES.includes(id)) id = 'trade';
+    if (!PAGES.includes(id) || ['endowments', 'endow', 'console', 'workspace', 'providers', 'resolvers', 'developers'].includes(id)) id = 'trade';
     PAGES.forEach(p => $('#p-' + p).classList.toggle('on', p === id));
     const nav = id === 'endow' ? 'endowments' : id === 'tokenview' ? 'elysium' : id;
     $$('.nav a, .foot-links a').forEach(a => a.getAttribute('href') === '#' + nav ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
@@ -2751,7 +2751,7 @@ const receipt = await mandate.pay({
     $('[data-trd-sub]').textContent = W.account ? 'HYPE and USDC in this wallet on Elysium, at the live HYPE price.' : 'Connect a wallet to see your balance.';
     const tok = $('#trd-tok').value, have = tok === 'HYPE' ? h : u;
     $('[data-trd-have]').textContent = have == null ? '' : `You have ${have.toLocaleString('en-US', { maximumFractionDigits: 4 })} ${tok}`;
-    $('.trd-go').textContent = W.account ? 'Send' : 'Connect wallet';
+    $('[data-trd-send] .trd-go').textContent = W.account ? 'Send' : 'Connect wallet';
   };
   $('#trd-tok').addEventListener('change', trdPaint);
   setInterval(() => { if ($('#p-trade').classList.contains('on') && !document.hidden) trdPaint(); }, 15000);
@@ -2849,9 +2849,9 @@ const receipt = await mandate.pay({
   const ppSend = async (action) => {
     const [E, HL] = await ppLibs();
     const key = ppAgentKey(); if (!key) throw new Error('Enable trading first.');
-    const nonce = Date.now(), sig = await HL.signL1(E, new E.Wallet(key), action, nonce, true);
+    const nonce = PP.nonce = Math.max(Date.now(), (PP.nonce || 0) + 1), sig = await HL.signL1(E, new E.Wallet(key), action, nonce, true);
     try { return await HL.exchange(action, nonce, sig); }
-    catch (e) { if (/does not exist|not approved|agent/i.test(e.message)) store.set('ysley.hl.agent.' + lc(W.account), ''); throw e; }
+    catch (e) { if (/does not exist|not approved|invalid agent|unknown agent/i.test(e.message)) { store.set('ysley.hl.agent.' + lc(W.account), null); e.message += ' Enable trading again.'; } throw e; }
   };
   const ppResult = r => { const st = r && r.data && r.data.statuses && r.data.statuses[0];
     if (!st) return ['Sent to Hyperliquid.', 'ok'];
@@ -2860,7 +2860,8 @@ const receipt = await mandate.pay({
     return ['Order placed.', 'ok']; };
   const ppOrder = async (coin, isBuy, sz, reduceOnly) => {
     const [, HL] = await ppLibs(); await ppMarkets();
-    const i = ppAsset(coin), u = PP.meta.universe[i], mark = +PP.ctxs[i].markPx;
+    const i = ppAsset(coin); if (i < 0) throw new Error('That market is not available right now.');
+    const u = PP.meta.universe[i], mark = +PP.ctxs[i].markPx;
     const px = HL.roundPx(mark * (isBuy ? 1.03 : 0.97), u.szDecimals);
     return ppSend(HL.orderAction([HL.orderWire(i, isBuy, px, sz, reduceOnly, 'Ioc')]));
   };
@@ -2869,7 +2870,8 @@ const receipt = await mandate.pay({
     if (PP.busy) return; PP.busy = true; ppPaint();
     try {
       if (!ppAgentKey()) { await ppEnable(); return; }
-      const [, HL] = await ppLibs(); const i = ppAsset(PP.coin), u = PP.meta.universe[i], mark = +PP.ctxs[i].markPx;
+      const [, HL] = await ppLibs(); await ppMarkets(); const i = ppAsset(PP.coin); if (i < 0) throw new Error('That market is not available right now.');
+      const u = PP.meta.universe[i], mark = +PP.ctxs[i].markPx;
       const usd = parseFloat(($('#pp-usd').value || '').replace(',', '.'));
       if (!(usd > 0)) throw new Error('Enter a size in USD, like 50.');
       if (usd < 10) throw new Error('Hyperliquid needs at least $10 per order.');

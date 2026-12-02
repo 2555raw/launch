@@ -1161,14 +1161,6 @@ footer.contact .ghost * { font-family: inherit !important; text-transform: none 
 .nr-t b { display: block; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500; font-size: 22px; line-height: 1.2; color: #073D32; margin-bottom: 4px; }
 .nr-t span { font-size: 14.5px; line-height: 1.55; color: #5d4b3b; }
 .nr-a { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #073D32; border-bottom: 1px solid #D0A66F; padding-bottom: 2px; }
-
-.hero-tools { flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 48px); }
-.hero-tools .ca-br { flex-basis: 100%; height: 0; }
-.ca-chip { gap: 12px !important; }
-.ca-chip .ca-t { color: #E2B868 !important; }
-.ca-chip .ca-a { font-family: "Geist Mono", ui-monospace, monospace !important; font-variant: normal !important; font-feature-settings: normal; text-transform: none !important; font-size: 11px; letter-spacing: .01em; word-break: break-all; color: #F4EBDA; }
-.ca-chip .ca-c { display: inline-flex; align-items: center; gap: 6px; opacity: .85; }
-@media (max-width: 640px) { .ca-chip .ca-a { font-size: 9px; } }
 </style>
 </head>
 <body>
@@ -1226,7 +1218,7 @@ footer.contact .ghost * { font-family: inherit !important; text-transform: none 
       <span class="local-time"><span id="clock">--:-- --</span><em>LOCAL TIME</em></span>
       <a class="action" href="#" data-link="app"><span class="action-logo" aria-hidden="true"><svg><use href="#mark"/></svg></span><span class="action-label-wrap"><b class="action-label">Launch app <small>/Corody</small></b><b class="action-label-copy" aria-hidden="true">Launch app <small>/Corody</small></b></span><span class="action-square" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a>
     </header>
-    <div class="hero-tools"><div class="lang-sw" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="zh" aria-pressed="false">中文</button></div><a class="ely-pill" href="app.html#elysium" data-state="checking" data-ely-pill title="Elysium mainnet, chain 99901. Status read live from the public RPC."><i aria-hidden="true"></i><span>Elysium mainnet</span><b data-ely-pill-t>Checking</b><em data-ely-pill-n></em></a><span class="ca-br" aria-hidden="true"></span><a class="ely-pill ca-chip" href="#" data-ca="0x07fb7bf13455407a5f3a9eec070556854ceddfa5" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.dataset.ca);var s=this.querySelector('[data-cp]');if(s){var o=s.textContent;s.textContent='Copied';setTimeout(function(){s.textContent=o},1400)}return false" title="Copy the $CRDY contract address"><b class="ca-t">$CRDY</b><span class="ca-a">0x07fb7bf13455407a5f3a9eec070556854ceddfa5</span><span class="ca-c"><svg width="11" height="11" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3 10.5V2.5h8" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span data-cp>Copy</span></span></a></div>
+    <div class="hero-tools"><div class="lang-sw" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="zh" aria-pressed="false">中文</button></div><a class="ely-pill" href="app.html#elysium" data-state="checking" data-ely-pill title="Elysium mainnet, chain 99901. Status read live from the public RPC."><i aria-hidden="true"></i><span>Elysium mainnet</span><b data-ely-pill-t>Checking</b><em data-ely-pill-n></em></a></div>
     <div class="hero-copy">
       <p data-enter="0">Endow an AI agent once.<br>Anyone can add to it.<br><span>The agent lives on the draw.</span></p>
       <div>
@@ -1394,9 +1386,9 @@ footer.contact .ghost * { font-family: inherit !important; text-transform: none 
           <p class="h-sm">Funding for agents.<br>Limits from their owners.</p>
           <div class="token">
             <span class="eyebrow"><span class="sq"></span>$CRDY</span>
-            <p class="body">The Corody protocol token, live on Elysium. This is the only official address.</p>
-            <span class="addr" style="cursor:pointer" title="Copy" onclick="navigator.clipboard&&navigator.clipboard.writeText('0x07fb7bf13455407a5f3a9eec070556854ceddfa5');this.dataset.c=1;var s=this;setTimeout(function(){delete s.dataset.c},1200)">CA: <span class="mono">0x07fb7bf13455407a5f3a9eec070556854ceddfa5</span></span>
-            <div><a class="btn" href="app.html#token"><span class="lbl">Trade $CRDY</span><span class="arr"><svg><use href="#i-arrow"/></svg></span></a></div>
+            <p class="body">The Corody protocol token. Launch details will be announced on our official channels only.</p>
+            <span class="addr">Contract address: not yet published</span>
+            <div><a class="btn" href="#contact"><span class="lbl">Get launch updates</span><span class="arr"><svg><use href="#i-arrow"/></svg></span></a></div>
           </div>
         </div>
         <div class="roles glassy">

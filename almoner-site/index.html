@@ -1948,6 +1948,14 @@ const DOCS = {
   .bz-hero .action-logo svg { width: 20px; height: 20px; }
   .bz-hero .hero-tools { top: 86px; right: 32px; transform: scale(.9); transform-origin: top right; }
 }
+/* mobile overflow fix: grid columns may shrink below their content; long words and the footer rows wrap */
+@media (max-width: 900px) {
+  .split, .contact .split { grid-template-columns: minmax(0, 1fr) !important; }
+  .split > *, .contact-right, .contact-right > *, .stick, .stick > * { min-width: 0; max-width: 100%; }
+  .ghost-row, .foot-nav ul, .legal, .legal > div { flex-wrap: wrap; row-gap: 10px; }
+  .legal { display: flex !important; gap: 14px 20px; }
+  .contact-right .lead, .contact-right a { overflow-wrap: anywhere; }
+}
 @media (max-width: 760px) {
   .bz-hero .hero-copy > p { font-size: clamp(26px, 7.6vw, 36px) !important; }
   .bz-hero .hero-bottom { display: grid !important; grid-template-columns: 1fr !important; justify-items: center; gap: 18px; text-align: center; bottom: 26px; left: 20px; right: 20px; }
@@ -1984,3 +1992,5 @@ const DOCS = {
 </script>
 </body>
 </html>
+
+<style id="gh-hidden">[data-link="gh"] { display: none !important; }</style>

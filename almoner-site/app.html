@@ -1344,43 +1344,12 @@ const receipt = await mandate.pay({
   </div></div>
 
   <h2 class="h2">What a transaction costs</h2>
-  <p class="sub">Today's gas price on the chain you picked, times the gas each step is expected to use.</p>
-  <div class="card">
-    <div class="stats three">
-      <div class="stat"><dt>One payment</dt><dd data-cost="300000">—</dd><p>Mandate check, escrow lock and release. Estimated at 300,000 gas.</p></div>
-      <div class="stat"><dt>One mandate</dt><dd data-cost="1500000">—</dd><p>Opening a mandate account. Estimated at 1,500,000 gas.</p></div>
-      <div class="stat"><dt>Fee on a $100.00 payment</dt><dd>$1.00</dd><p>Planned 1% settlement fee, paid by the payee.</p></div>
-    </div>
-    <div class="card-b" style="padding-top:0"><p>Fees are paid in HYPE by the wallet that signs. Payments are made in USDC from the mandate. These are separate balances, and funding one does not fund the other. Gas figures are estimates until the contracts are measured on chain.</p></div>
+  <p class="sub">Today's gas price on Elysium, times the gas each action usually uses. Perps on Hyperliquid have no gas; Hyperliquid charges its own trading fees.</p>
+  <div class="stats">
+      <div class="stat"><dt>One swap</dt><dd data-cost="350000">—</dd><p>A KyberSwap route on Elysium. Usually around 350,000 gas, more for routes with many hops.</p></div>
+      <div class="stat"><dt>One send</dt><dd data-cost="65000">—</dd><p>A USDC transfer. A HYPE transfer uses about 21,000 gas.</p></div>
+      <div class="stat"><dt>Ysley fee</dt><dd>$0.00</dd><p>Ysley adds nothing on top of gas and Hyperliquid's own fees.</p></div>
   </div>
-
-  <h2 class="h2">Parameters</h2>
-  <p class="sub">Planned for the escrow. Each one is read live from the contract once it deploys.</p>
-  <div class="card"><div class="stats three">
-    <div class="stat"><dt>Settlement fee</dt><dd class="txt">1%</dd><p>Paid by the payee. Refunds, timeouts and cancellations return the payer's funds in full.</p></div>
-    <div class="stat"><dt>Delivery window</dt><dd class="txt">5 minutes to 7 days</dd><p>The deadlines a payer can choose from.</p></div>
-    <div class="stat"><dt>Time to contest</dt><dd class="txt">1 hour</dd><p>After a payment, how long the payer has to challenge it.</p></div>
-    <div class="stat"><dt>Cost of contesting</dt><dd class="txt">5% of the payment</dd><p>A bond from whoever contests, returned if the ruling goes their way.</p></div>
-    <div class="stat"><dt>Smallest payment</dt><dd class="txt">$0.01</dd><p>The escrow refuses payments below this.</p></div>
-    <div class="stat"><dt>Governance delay</dt><dd class="txt">2 days</dd><p>Every setting change waits this long first.</p></div>
-  </div></div>
-
-  <h2 class="h2">Who can change what</h2>
-  <p class="sub">The controls that will exist, and where they sit.</p>
-  <div class="card"><div class="card-b">
-    <p>The escrow's fee and windows are fixed for its lifetime. No key can raise the fee on an open payment or shorten a window on a job in progress.</p>
-    <p>Settings that can change, like the reputation curve and the dispute windows, wait out the governance delay. Each change is public from the moment it is proposed, so anyone relying on the old value has that long to act.</p>
-  </div></div>
-
-  <h2 class="h2">Ysley contracts</h2>
-  <p class="sub">Each one is listed here with its address once it deploys.</p>
-  <div class="card"><ul class="conds">
-    <li><span class="dot wait"></span><div><span class="k">Registry</span><b>Endowment registry</b><p>Not deployed yet. Holds every endowment, its principal and its draw.</p></div></li>
-    <li><span class="dot wait"></span><div><span class="k">Mandates</span><b>Mandate factory</b><p>Not deployed yet. Opens mandates and checks every payment against their caps.</p></div></li>
-    <li><span class="dot wait"></span><div><span class="k">Escrow</span><b>Payment escrow</b><p>Not deployed yet. Locks USDC until a provider delivers.</p></div></li>
-    <li><span class="dot wait"></span><div><span class="k">Providers</span><b>Provider registry</b><p>Not deployed yet. Stakes, scores and job ceilings.</p></div></li>
-    <li><span class="dot wait"></span><div><span class="k">Disputes</span><b>Resolver bench</b><p>Not deployed yet. Bonds, sealed votes and rulings.</p></div></li>
-  </ul></div>
 </section>
 <!-- 09 Elysium mainnet: live network, tokens, pools and activity -->
 <section class="page" id="p-elysium" aria-labelledby="t-elysium">
@@ -1746,7 +1715,7 @@ const receipt = await mandate.pay({
       const sup = await rpc('eth_call', [{ to: USDC, data: '0x18160ddd' }, 'latest']);
       out.push({ s: 'ok', k: 'Asset', t: 'USDC is live on Elysium.', p: `${units(sup, 6, 0)} USDC on Elysium: Circle's USDC, bridged from HyperEVM through Kinetiq's gateway.` });
     } catch (e) { out.push({ s: 'wait', k: 'Asset', t: 'USDC could not be read.', p: 'The token contract did not answer this time.' }); }
-    out.push({ s: 'wait', k: 'Ysley', t: 'Contracts not deployed yet.', p: 'Endowments, mandates and escrow go live together on Elysium.' });
+    out.push({ s: 'ok', k: 'Ysley', t: 'Ready', p: 'Swaps and sends on Elysium and perps on Hyperliquid need no Ysley contract: they go straight to KyberSwap, the token and Hyperliquid.' });
     paintConds(out);
     try { const b = await rpc('eth_getBlockByNumber', ['latest', false]); const d = new Date(parseInt(b.timestamp, 16) * 1000);
       $$('[data-chain-time]').forEach(el => el.textContent = 'Updated just now. Chain time ' + d.toLocaleString(undefined, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + '.'); } catch {}
@@ -3253,7 +3222,7 @@ const receipt = await mandate.pay({
       </div>
       <div class="cbar-r">
         <a class="cbar-live" href="#scan" data-cbar-live data-state="wait"><i></i><span data-cbar-live-t>Checking</span><span class="cbar-net" data-cbar-block>Elysium</span></a>
-        <span class="cbar-icons"><button type="button" class="cbar-ic cbar-dl" data-cbar-install aria-label="Install the Ysley app" title="Install the Ysley app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="m7 9.5 5 5 5-5"/><path d="M5 19.5h14"/></svg></button><a class="cbar-ic" href="https://x.com/YsleyApp" target="_blank" rel="noopener" aria-label="Ysley on X"><svg width="12" height="12"><use href="#i-x"/></svg></a><a class="cbar-ic" href="https://github.com/tryCorody/corody" target="_blank" rel="noopener" aria-label="Ysley on GitHub"><svg width="12" height="12"><use href="#i-gh"/></svg></a><button type="button" class="cbar-theme" data-cbar-theme aria-label="Theme" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.9 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1.1" fill="currentColor"/><circle cx="10.5" cy="7" r="1.1" fill="currentColor"/><circle cx="15" cy="7.5" r="1.1" fill="currentColor"/></svg></button></span>
+        <span class="cbar-icons"><button type="button" class="cbar-ic cbar-dl" data-cbar-install aria-label="Install the Ysley app" title="Install the Ysley app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="m7 9.5 5 5 5-5"/><path d="M5 19.5h14"/></svg></button><a class="cbar-ic" href="https://x.com/YsleyApp" target="_blank" rel="noopener" aria-label="Ysley on X"><svg width="12" height="12"><use href="#i-x"/></svg></a><a class="cbar-ic" hidden href="https://github.com/tryCorody/corody" target="_blank" rel="noopener" aria-label="Ysley on GitHub"><svg width="12" height="12"><use href="#i-gh"/></svg></a><button type="button" class="cbar-theme" data-cbar-theme aria-label="Theme" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.9 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1.1" fill="currentColor"/><circle cx="10.5" cy="7" r="1.1" fill="currentColor"/><circle cx="15" cy="7.5" r="1.1" fill="currentColor"/></svg></button></span>
         <span class="cbar-links"><a href="index.html">Site</a><a href="privacy.html" target="_blank" rel="noopener">Privacy</a><a href="terms.html" target="_blank" rel="noopener">Terms</a><a href="docs.html" target="_blank" rel="noopener">Docs</a></span>
         <span class="cbar-lang"><button type="button" data-lang="en" aria-pressed="true">EN</button><em>/</em><button type="button" data-lang="zh" aria-pressed="false">中文</button></span>
       </div>`;

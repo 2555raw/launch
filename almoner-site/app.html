@@ -913,9 +913,17 @@ html[data-theme="light"] .cbar .cbar-live[data-state="live"], html[data-theme="m
 </style>
 <style id="cbar-mk-css">
 .cbar-mk { display: inline-flex; align-items: center; gap: 14px; font-family: var(--f-mono); font-size: 11px; white-space: nowrap; overflow: hidden; }
-.cbar-mk img { width: 14px; height: 14px; border-radius: 50%; display: block; background: #f3ead8; }
+.cbar-mk img { width: 14px; height: 14px; border-radius: 50%; display: block; background: #f3ead8; flex-shrink: 0; }
+/* one row, highest price first: BTC, ETH, SOL from Hyperliquid, then HYPE on Elysium; same font, size and spacing */
+.cbar-l { gap: 16px !important; }
+.cbar-mk { order: 1; gap: 16px !important; font-size: inherit !important; } .cbar-l > .cbar-px { order: 2; }
+.cbar-mk a.cbar-mkx { color: inherit !important; }
+/* equal boxes: every price takes the same width, so nothing jumps when the numbers arrive */
+.cbar-l > .cbar-px, .cbar-mk a.cbar-mkx { box-sizing: border-box; width: 142px; flex: 0 0 142px; overflow: hidden; }
+.cbar-l, .cbar-mk { gap: 6px !important; }
+.cbar-l > .cbar-px em:empty::before, .cbar-mk em:empty::before { content: "—"; opacity: .4; }
 .cbar-hl-ic img { width: 34px; height: 34px; border-radius: 50%; display: block; background: #f3ead8; }
-.cbar-mk a { display: inline-flex; align-items: center; gap: 6px; color: #f3ead8 !important; text-decoration: none; }
+.cbar-mk a { display: inline-flex; align-items: center; gap: 6px; line-height: 1; color: #f3ead8 !important; text-decoration: none; }
 .cbar-mk b { color: rgba(239,230,210,.6); font-weight: 400; } .cbar-mk i { font-style: normal; font-size: 10.5px; }
 .cbar-mk i.up { color: #8fe0b4; } .cbar-mk i.down { color: #f0a08f; }
 @media (max-width: 760px) { .cbar-mk a:nth-child(n+2) { display: none; } }
@@ -3269,7 +3277,7 @@ const receipt = await mandate.pay({
       </div>
       <div class="cbar-r">
         <a class="cbar-live" href="#scan" data-cbar-live data-state="wait"><i></i><span data-cbar-live-t>Checking</span><span class="cbar-net" data-cbar-block>Elysium</span></a>
-        <span class="cbar-icons"><button type="button" class="cbar-ic cbar-dl" data-cbar-install aria-label="Install the Ysley app" title="Install the Ysley app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="m7 9.5 5 5 5-5"/><path d="M5 19.5h14"/></svg></button><a class="cbar-ic" href="https://x.com/YsleyApp" target="_blank" rel="noopener" aria-label="Ysley on X"><svg width="12" height="12"><use href="#i-x"/></svg></a><a class="cbar-ic" hidden data-gh-off href="https://github.com/YsleyApp/Ysley" target="_blank" rel="noopener" aria-label="Ysley on GitHub"><svg width="12" height="12"><use href="#i-gh"/></svg></a><button type="button" class="cbar-theme" data-cbar-theme aria-label="Theme" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.9 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1.1" fill="currentColor"/><circle cx="10.5" cy="7" r="1.1" fill="currentColor"/><circle cx="15" cy="7.5" r="1.1" fill="currentColor"/></svg></button></span>
+        <span class="cbar-icons"><button type="button" class="cbar-ic cbar-dl" data-cbar-install aria-label="Install the Ysley app" title="Install the Ysley app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="m7 9.5 5 5 5-5"/><path d="M5 19.5h14"/></svg></button><a class="cbar-ic" href="https://x.com/YsleyApp" target="_blank" rel="noopener" aria-label="Ysley on X"><svg width="12" height="12"><use href="#i-x"/></svg></a><button type="button" class="cbar-theme" data-cbar-theme aria-label="Theme" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.9 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1.1" fill="currentColor"/><circle cx="10.5" cy="7" r="1.1" fill="currentColor"/><circle cx="15" cy="7.5" r="1.1" fill="currentColor"/></svg></button></span>
         <span class="cbar-links"><a href="index.html">Site</a><a href="privacy.html" target="_blank" rel="noopener">Privacy</a><a href="terms.html" target="_blank" rel="noopener">Terms</a><a href="docs.html" target="_blank" rel="noopener">Docs</a></span>
         <span class="cbar-lang"><button type="button" data-lang="en" aria-pressed="true">EN</button><em>/</em><button type="button" data-lang="zh" aria-pressed="false">中文</button></span>
       </div>`;
@@ -3449,7 +3457,7 @@ const receipt = await mandate.pay({
       const rows = COINS.map(c => { const i = meta.universe.findIndex(u => u.name === c); if (i < 0) return null;
         const x = ctx[i], m = +x.markPx, p = +x.prevDayPx; return { c, m, p, ch: p ? (m / p - 1) * 100 : 0, vol: +x.dayNtlVlm, oi: +x.openInterest * m, fund: +x.funding, lev: meta.universe[i].maxLeverage }; }).filter(Boolean).sort((a, b) => b.m - a.m);
       DATA = Object.fromEntries(rows.map(r => [r.c, r])); if (card.classList.contains('open') && cur) paint(cur);
-      box.innerHTML = rows.map(({ c, m, ch }) => `<a href="#trade" data-mk="${c}" title="${c} perp on Hyperliquid"><img src="${LOGO[c]}" alt="${c}" width="14" height="14">$${fmt(m)}<i class="${ch >= 0 ? 'up' : 'down'}">${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%</i></a>`).join('');
+      box.innerHTML = rows.map(({ c, m, ch }) => `<a class="cbar-px cbar-mkx" href="#trade" data-mk="${c}"><img src="${LOGO[c]}" alt="${c}" width="14" height="14"><span>$${fmt(m)}</span><em class="${ch >= 0 ? 'up' : 'down'}">${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%</em></a>`).join('');
     } catch (e) {}
   };
   // cbar-mk-card: the hover card, styled like HYPE's
@@ -3471,6 +3479,7 @@ const receipt = await mandate.pay({
     setTimeout(() => { const t = document.querySelector('[data-trd-tab="perps"]'); if (t) t.click();
       const sel = document.getElementById('pp-coin'); let n = 0;
       const pick = () => { if (sel && [...sel.options].some(o => o.value === a.dataset.mk)) { sel.value = a.dataset.mk; sel.dispatchEvent(new Event('change')); } else if (n++ < 20) setTimeout(pick, 300); }; pick(); }, 60); });
+  box.innerHTML = COINS.map(c => `<a class="cbar-px cbar-mkx" href="#trade" data-mk="${c}"><img src="${LOGO[c]}" alt="${c}" width="14" height="14"><span>—</span><em></em></a>`).join('');
   load(); setInterval(load, 20000);
 })();
 </script>

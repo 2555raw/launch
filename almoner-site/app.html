@@ -635,9 +635,9 @@ body.has-cbar { padding-bottom: 26px; }
 :root { --ink: #2A2639; --mist: #5d4b3b; --soft: #8a7660; --yellow: #BD694B; --mint: #a14f36; --petrol: #2D293D;
   --bg: #F1E7D5; --band: #E8DED0; --card: #F7F0E2; --tint: #EADFCB; --wash: #E8DED0;
   --line: rgba(107,63,47,.14); --line-strong: rgba(107,63,47,.26); --f-sans: "Inter", ui-sans-serif, system-ui, sans-serif; }
-body { background: #F1E7D5 url(img/im-parchment.jpg) repeat; background-size: 512px; }
+body { background: #F1E7D5 url(img/im-parchment.jpg?v=314491bc) repeat; background-size: 512px; }
 ::selection { background: Highlight; color: HighlightText; }
-.top { background: #2D293D url(img/im-sky.jpg) center 30% / cover !important; border-bottom: 1px solid rgba(213,135,106,.35) !important; }
+.top { background: #2D293D url(img/im-sky.jpg?v=23e3127e) center 30% / cover !important; border-bottom: 1px solid rgba(213,135,106,.35) !important; }
 .top::before { content: ""; position: absolute; inset: 0; background: rgba(38,35,52,.72); pointer-events: none; }
 .top-in { position: relative; }
 .top .nav a, .top .brand, .top a.brand, .top .wordmark { color: rgba(241,231,213,.78) !important; }
@@ -655,14 +655,14 @@ h1, h2, h3 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500
 .btn:hover .arr, .wbtn:hover .arr { background: #BD694B !important; color: #262334 !important; }
 .top a.wordmark { font-family: "Zalando Sans", "Helvetica Neue", Arial, sans-serif !important; font-weight: 600 !important; font-size: 22px !important; letter-spacing: -1.3px !important; color: #F1E7D5 !important; opacity: 1 !important; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
 .top a.wordmark sup { color: #F1E7D5 !important; opacity: 1 !important; font-size: .46em; letter-spacing: 0; }
-.wbtn .logo { background: url(img/logo-bg.jpg) center / cover !important; border-right: 1px solid rgba(189,105,75,.45); }
+.wbtn .logo { background: url(img/logo-bg.jpg?v=65615a80) center / cover !important; border-right: 1px solid rgba(189,105,75,.45); }
 .wbtn .logo svg { color: #2D293D !important; }
 .lang-sw { height: 40px; }
 
 html.zh :is(h2, h3, h4, p, li, dt, dd, label, .reveal-text, .line-reveal) { letter-spacing: 0; }
 
 /* ===== themes: tokens ===== */
-:root{--th-bg:#F1E7D5;--th-card:#F7F0E2;--th-field:#FBF7EE;--th-panel:#E9DFCB;--th-ink:#2A2639;--th-mist:#5d4b3b;--th-line:rgba(107,63,47,.18);--th-head:#2D293D;--th-acc:#2D293D;--th-accink:#F1E7D5;--th-acc2:#2A2639;--th-gold:#BD694B;--th-top:#2D293D;--th-topink:#F1E7D5;--th-bar:#2A2639;--th-barink:#EFE6D2;--th-tex:url(img/im-parchment.jpg);}
+:root{--th-bg:#F1E7D5;--th-card:#F7F0E2;--th-field:#FBF7EE;--th-panel:#E9DFCB;--th-ink:#2A2639;--th-mist:#5d4b3b;--th-line:rgba(107,63,47,.18);--th-head:#2D293D;--th-acc:#2D293D;--th-accink:#F1E7D5;--th-acc2:#2A2639;--th-gold:#BD694B;--th-top:#2D293D;--th-topink:#F1E7D5;--th-bar:#2A2639;--th-barink:#EFE6D2;--th-tex:url(img/im-parchment.jpg?v=314491bc);}
 html[data-theme="light"]{--th-bg:#F6F6F3;--th-card:#FFFFFF;--th-field:#FFFFFF;--th-panel:#EEEEE9;--th-ink:#292537;--th-mist:#5b625e;--th-line:rgba(41,37,55,.12);--th-head:#2F2A3F;--th-acc:#2F2A3F;--th-accink:#FFFFFF;--th-acc2:#292537;--th-gold:#BD694B;--th-top:#FFFFFF;--th-topink:#292537;--th-bar:#FFFFFF;--th-barink:#292537;--th-tex:none;color-scheme:light}
 html[data-theme="dark"]{--th-bg:#141614;--th-card:#1C1F1C;--th-field:#222622;--th-panel:#262A26;--th-ink:#ECE7DC;--th-mist:#A8A396;--th-line:rgba(236,231,220,.12);--th-head:#F1E7D5;--th-acc:#ECE7DC;--th-accink:#141614;--th-acc2:#2C302C;--th-gold:#D5876A;--th-top:#101210;--th-topink:#ECE7DC;--th-bar:#101210;--th-barink:#ECE7DC;--th-tex:none;color-scheme:dark}
 html[data-theme="aurum"]{--th-bg:#17130D;--th-card:#201A12;--th-field:#261F15;--th-panel:#2C2418;--th-ink:#F3E6C8;--th-mist:#C29585;--th-line:rgba(227,159,134,.16);--th-head:#E39F86;--th-acc:#D46C46;--th-accink:#17130D;--th-acc2:#3A2E1C;--th-gold:#E39F86;--th-top:#120F0A;--th-topink:#F3E6C8;--th-bar:#120F0A;--th-barink:#E39F86;--th-tex:none;color-scheme:dark}
@@ -2383,7 +2383,7 @@ const receipt = await mandate.pay({
     const st = `width:${size}px;height:${size}px`;
     if (t.a === NATIVE || t.a === lc(ELY.WHYPE)) return `<span class="tok-ic" style="${st};background:#97fce4">${HYPE_SVG}${t.a === NATIVE ? '' : '<i class="w">W</i>'}</span>`;
     if (t.a === lc(ELY.USDC)) return `<span class="tok-ic" style="${st};background:#2775ca;color:#fff;font-size:${Math.round(size * .5)}px">$</span>`;
-    if (typeof CRDY === 'string' && t.a === lc(CRDY)) return `<span class="tok-ic" style="${st};background:url(img/logo-bg.jpg) center/cover"><img src="img/icon-192.png" alt="" style="width:100%;height:100%;border-radius:50%"></span>`;   // $YSLEY wears the Ysley mark
+    if (typeof CRDY === 'string' && t.a === lc(CRDY)) return `<span class="tok-ic" style="${st};background:url(img/logo-bg.jpg?v=65615a80) center/cover"><img src="img/icon-192.png?v=4cfaeabc" alt="" style="width:100%;height:100%;border-radius:50%"></span>`;   // $YSLEY wears the Ysley mark
     const img = E.img.get(t.a);
     if (img && IMG_OK.test(img)) return `<img class="tok-ic" style="${st}" src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
     return `<span class="tok-ic" style="${st};background:hsl(${hue(t.a)},55%,86%);font-size:${Math.round(size * .42)}px">${esc((t.s || '?').slice(0, 1).toUpperCase())}</span>`;
@@ -2822,10 +2822,10 @@ const receipt = await mandate.pay({
   });
   addEventListener('corody:route', e => { const on = e.detail.id === 'trade'; if (on) { trdPlace(true); trdPaint(); } });
 
-  /* --- Perps on Hyperliquid (hl.js holds the wire format and signatures) --- */
+  /* --- Perps on Hyperliquid (hl.js?v=a9bdc773 holds the wire format and signatures) --- */
   const PP = { meta: null, ctxs: null, coin: 'BTC', side: 'long', type: 'market', st: null, oo: null, fills: null, busy: false, t: null };
   const ppLoad = src => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const x = document.createElement('script'); x.src = src; x.onload = ok; x.onerror = no; document.head.appendChild(x); });
-  const ppLibs = async () => { if (!window.ethers) await ppLoad('vendor/ethers-6.13.4.umd.min.js'); if (!window.YsleyHL) await ppLoad('hl.js'); return [window.ethers, window.YsleyHL]; };
+  const ppLibs = async () => { if (!window.ethers) await ppLoad('vendor/ethers-6.13.4.umd.min.js?v=ba391843'); if (!window.YsleyHL) await ppLoad('hl.js?v=a9bdc773'); return [window.ethers, window.YsleyHL]; };
   const ppMsg = (t, c) => { const m = $('[data-pp-msg]'); m.className = 'trd-msg' + (c ? ' ' + c : ''); m.textContent = t; };
   const ppFmt = (v, d = 2) => v == null || !isFinite(v) ? '—' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
   const ppPx = v => v == null || !isFinite(v) ? '—' : '$' + (v >= 1000 ? ppFmt(v, 1) : v >= 1 ? ppFmt(v, 3) : Number(v).toPrecision(4));

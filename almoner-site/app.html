@@ -800,7 +800,7 @@ html[data-theme="light"] .cbar .cbar-live[data-state="live"], html[data-theme="m
 .trd-go { min-height: 50px; border: 0; background: var(--th-acc); color: var(--th-accink); font: inherit; font-size: 15px; cursor: pointer; }
 .trd-go:disabled { opacity: .5; cursor: default; }
 .trd-msg { margin: 0; font-size: 13px; color: var(--th-mist); min-height: 1em; }
-.trd-msg.bad { color: #b4412f; } .trd-msg.ok { color: #ac5439; }
+.trd-msg.bad { color: #b4412f; } .trd-msg.ok { color: #2f7a4d; }
 .trd-side { display: grid; gap: 18px; }
 .trd-card { border: 1px solid var(--th-line); background: var(--th-card); padding: 16px 18px 6px; }
 .trd-card-h { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; }
@@ -808,7 +808,7 @@ html[data-theme="light"] .cbar .cbar-live[data-state="live"], html[data-theme="m
 .trd-pill { font-size: 12px; padding: 3px 9px; background: var(--th-acc); color: var(--th-accink); }
 .trd-empty { margin: 0 0 12px; font-size: 13px; color: var(--th-mist); }
 .trd-tx { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--th-line); font-size: 13.5px; color: var(--th-ink); text-decoration: none; }
-.trd-tx small { color: var(--th-mist); } .trd-tx .ok { color: #ac5439; } .trd-tx .failed { color: #b4412f; } .trd-tx .pending { color: var(--th-mist); }
+.trd-tx small { color: var(--th-mist); } .trd-tx .ok { color: #2f7a4d; } .trd-tx .failed { color: #b4412f; } .trd-tx .pending { color: var(--th-mist); }
 .trd-more { display: block; padding: 12px 0; border-top: 1px solid var(--th-line); font-size: 14px; color: var(--th-ink); }
 .trd-main, .trd-side, .trd-send, .trd-box, .trd-row { min-width: 0; }
 .trd-row input { width: 100%; } .trd-row select { flex-shrink: 0; }
@@ -827,7 +827,7 @@ html[data-theme="light"] .cbar .cbar-live[data-state="live"], html[data-theme="m
 .pp-mkt select { font: inherit; font-size: 16px; font-weight: 600; padding: 8px 10px; border: 1px solid var(--th-line); background: var(--th-field); color: var(--th-ink); }
 .pp-px { display: flex; align-items: baseline; gap: 10px; justify-content: flex-end; }
 .pp-px b { font-size: 24px; font-weight: 500; color: var(--th-ink); letter-spacing: -.02em; }
-.pp-up { color: #ac5439; } .pp-down { color: #b4412f; }
+.pp-up { color: #2f7a4d; } .pp-down { color: #b4412f; }
 .pp-meta { grid-column: 1 / -1; display: flex; gap: 18px; flex-wrap: wrap; font-size: 12.5px; color: var(--th-mist); }
 .pp-meta b { color: var(--th-ink); font-weight: 500; }
 .pp-chartwrap { border: 1px solid var(--th-line); background: var(--th-field); }
@@ -842,8 +842,8 @@ html[data-theme="light"] .cbar .cbar-live[data-state="live"], html[data-theme="m
 .pp-book-c > div { display: grid; }
 .pp-lvl { position: relative; display: flex; justify-content: space-between; padding: 3px 10px; cursor: pointer; }
 .pp-lvl i { position: absolute; top: 0; bottom: 0; opacity: .16; } .pp-lvl span { position: relative; }
-[data-pp-bids] .pp-lvl i { right: 0; background: #ac5439; } [data-pp-asks] .pp-lvl i { left: 0; background: #b4412f; }
-[data-pp-bids] .pp-lvl span:first-child { color: #ac5439; } [data-pp-asks] .pp-lvl span:last-child { color: #b4412f; }
+[data-pp-bids] .pp-lvl i { right: 0; background: #2f7a4d; } [data-pp-asks] .pp-lvl i { left: 0; background: #b4412f; }
+[data-pp-bids] .pp-lvl span:first-child { color: #2f7a4d; } [data-pp-asks] .pp-lvl span:last-child { color: #b4412f; }
 [data-pp-asks] .pp-lvl { flex-direction: row-reverse; }
 @media (max-width: 520px) { .pp-cv { height: 240px; } }
 /* Perps fills the screen: wide page, chart and lists on the left, order book and the order form on the right */
@@ -861,7 +861,7 @@ html[data-theme="light"] .cbar .cbar-live[data-state="live"], html[data-theme="m
 }
 .pp-side { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .pp-side button { min-height: 44px; border: 1px solid var(--th-line); background: var(--th-field); color: var(--th-mist); font: inherit; font-size: 15px; cursor: pointer; }
-.pp-side button[data-pp-side="long"][aria-pressed="true"] { background: #ac5439; border-color: #ac5439; color: #fff; }
+.pp-side button[data-pp-side="long"][aria-pressed="true"] { background: #2f7a4d; border-color: #2f7a4d; color: #fff; }
 .pp-side button[data-pp-side="short"][aria-pressed="true"] { background: #b4412f; border-color: #b4412f; color: #fff; }
 .pp-unit { color: var(--th-mist); font-size: 15px; }
 .pp input[type=range] { width: 100%; accent-color: var(--th-acc); }
@@ -3017,7 +3017,7 @@ const receipt = await mandate.pay({
     const y = p => T + (hi - p) / (hi - lo) * (ph - vh), cw = (W - R) / K.length, vmax = Math.max(...K.map(k => k.v), 1e-9);
     g.strokeStyle = line; g.lineWidth = 1; g.fillStyle = mist; g.font = '11px ui-monospace, monospace'; g.textAlign = 'left';
     for (let i = 0; i <= 4; i++) { const p = lo + (hi - lo) * i / 4, yy = Math.round(y(p)) + .5; g.beginPath(); g.moveTo(0, yy); g.lineTo(W - R, yy); g.stroke(); if (Math.abs(yy - y(mark)) > 14) g.fillText(ppPx(p).slice(1), W - R + 6, yy + 4); }
-    K.forEach((k, i) => { const x = i * cw + cw / 2, up = k.c >= k.o, c = up ? '#ac5439' : '#b4412f';
+    K.forEach((k, i) => { const x = i * cw + cw / 2, up = k.c >= k.o, c = up ? '#2f7a4d' : '#b4412f';
       g.globalAlpha = .28; g.fillStyle = c; const vhh = k.v / vmax * vh; g.fillRect(x - cw * .35, H - B - vhh, cw * .7, vhh); g.globalAlpha = 1;
       g.strokeStyle = c; g.beginPath(); g.moveTo(x, y(k.h)); g.lineTo(x, y(k.l)); g.stroke();
       const top = y(Math.max(k.o, k.c)), bh = Math.max(1, Math.abs(y(k.o) - y(k.c))); g.fillStyle = c; g.fillRect(x - cw * .35, top, Math.max(1, cw * .7), bh); });

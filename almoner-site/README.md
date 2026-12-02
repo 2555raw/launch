@@ -2,6 +2,8 @@
 
 Swap any token on Elysium, send HYPE or USDC, and trade perps on Hyperliquid, from one screen and your own wallet.
 
+![How Ysley works](ysley-how-it-works.png)
+
 ## What it does
 
 - **Swap and buy** any token on Elysium. Routes come from KyberSwap's aggregator, every swap is simulated on mainnet

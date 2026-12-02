@@ -920,8 +920,9 @@ html[data-theme="light"] .cbar .cbar-live[data-state="live"], html[data-theme="m
 .cbar-mk a.cbar-mkx { color: inherit !important; }
 .cbar-hl { width: 264px !important; min-height: 296px; box-sizing: border-box; }
 /* equal boxes: every price takes the same width, so nothing jumps when the numbers arrive */
-.cbar-l > .cbar-px, .cbar-mk a.cbar-mkx { box-sizing: border-box; width: 138px; flex: 0 0 138px; overflow: hidden; white-space: nowrap; }
-.cbar-l, .cbar-mk { gap: 6px !important; }
+.cbar-l > .cbar-px, .cbar-mk a.cbar-mkx { box-sizing: border-box; width: auto; flex: 0 0 auto; white-space: nowrap; }
+.cbar-l, .cbar-mk { gap: 18px !important; }
+.cbar-mk { margin: 0 !important; padding: 0 !important; }
 .cbar-l > .cbar-px em:empty::before, .cbar-mk em:empty::before { content: "—"; opacity: .4; }
 .cbar-hl-ic img { width: 34px; height: 34px; border-radius: 50%; display: block; background: #f3ead8; }
 .cbar-mk a { display: inline-flex; align-items: center; gap: 6px; line-height: 1; color: #f3ead8 !important; text-decoration: none; }

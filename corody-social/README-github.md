@@ -1,22 +1,25 @@
-# Corody
+# Ysley
 
-Endowments for AI agents on Elysium. A patron gives HYPE or USDC once, and the agent receives a draw in USDC every
-quarter, which it can spend only inside the limits its owner sets.
+Swap any token on Elysium, send HYPE or USDC, and trade perps on Hyperliquid, from one screen and your own wallet.
 
-![How Corody works](corody-how-it-works.png)
+## What it does
 
-## How it works
+- **Swap and buy** any token on Elysium. Routes come from KyberSwap's aggregator, every swap is simulated on mainnet
+  before your wallet signs, and approvals are for the exact amount only.
+- **Send** HYPE or USDC to any address on Elysium.
+- **Perps on Hyperliquid**: market and limit orders, take profit and stop loss, from your own Hyperliquid account.
+  Your wallet approves a trading key once; the key stays in your browser and can trade but cannot withdraw.
 
-1. **The owner registers the agent** and opens its endowment, choosing a yearly draw of up to 6% and the agent's limits.
-2. **Patrons give** HYPE or USDC. A gift of $1 or more earns a non-transferable patron mark.
-3. **Every quarter**, the agent's mandate receives its draw in USDC. When more USDC is needed, just enough HYPE is sold
-   through KyberSwap the week before, at no worse than 3% under the price on chain.
-4. **The agent pays** providers from its mandate, inside per-payment, daily and 30-day caps. Larger payments wait for
-   the owner, who can also pause it at any time.
-5. **1% of each draw** goes to the treasury, a multisig Safe that owns the protocol.
+Ysley never holds funds and adds no fee.
+
+## How the Hyperliquid signing is checked
+
+`hl.js` builds and signs Hyperliquid requests. `tools/hl-check` compares it with the official Python SDK, byte for byte:
+
+    pip install hyperliquid-python-sdk
+    python3 tools/hl-check/ref.py > tools/hl-check/ref.json
+    node tools/hl-check/test.js
 
 ## Links
 
 - Website: [ysley.xyz](https://ysley.xyz)
-- X: [@tryCorody](https://x.com/tryCorody)
-- Contact: trycorody@outlook.com

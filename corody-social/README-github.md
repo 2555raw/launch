@@ -17,6 +17,6 @@ quarter, which it can spend only inside the limits its owner sets.
 
 ## Links
 
-- Website: [corody.xyz](https://corody.xyz)
+- Website: [ysley.xyz](https://ysley.xyz)
 - X: [@tryCorody](https://x.com/tryCorody)
 - Contact: trycorody@outlook.com

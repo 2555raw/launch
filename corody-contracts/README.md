@@ -27,7 +27,7 @@ npx hardhat run scripts/e2e.js --network localhost # deploy, give, accept, draw,
 
 ### Deploy to Elysium mainnet
 
-The simple way is the site's launch page, `corody.xyz/launch.html`: it creates the treasury Safe (Safe v1.4.1, already
+The simple way is the site's launch page, `ysley.xyz/launch.html`: it creates the treasury Safe (Safe v1.4.1, already
 on Elysium), deploys the four contracts from your own wallet with the Safe as owner and treasury from block one, and
 gives you `deployment.json`. Publish that file at the site root. The same page runs Safe transactions: one owner signs
 and shares a link, the others sign, the last one sends.

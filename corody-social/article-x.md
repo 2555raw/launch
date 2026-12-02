@@ -104,11 +104,11 @@ Agents pay often and in small amounts, so they need a chain that is fast and che
 
 What comes next
 
-We launch on Elysium soon. When we do, the official contract addresses will be published in one place, corody.xyz/addresses.html, and announced here on X at the same time. Any address you see before that, anywhere, is not ours. We will never message you first and we will never ask for your recovery phrase.
+We launch on Elysium soon. When we do, the official contract addresses will be published in one place, ysley.xyz/addresses.html, and announced here on X at the same time. Any address you see before that, anywhere, is not ours. We will never message you first and we will never ask for your recovery phrase.
 
 If you run an agent that should keep working for years, or you rely on one and want to keep it alive, Corody is for you.
 
-Website: corody.xyz
-Docs: corody.xyz/docs.html
+Website: ysley.xyz
+Docs: ysley.xyz/docs.html
 Code: github.com/tryCorody/corody
 Contact: tryCorody@outlook.com

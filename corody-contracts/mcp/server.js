@@ -4,7 +4,7 @@
  *   AGENT_ID     the agent's id in the Corody registry
  *   AGENT_KEY    the agent's signing key (the mandate's agentKey). Without it the server is read-only.
  *   CORODY_RPC   Elysium RPC, default the Corody proxy
- *   DEPLOYMENT   path to a deployment file. Without it, the addresses are read from https://corody.xyz/deployment.json
+ *   DEPLOYMENT   path to a deployment file. Without it, the addresses are read from https://ysley.xyz/deployment.json
  *
  * Tools: corody_mandate (balance, limits, what is left), corody_check_payment, corody_pay, corody_pending, corody_endowment.
  */
@@ -48,11 +48,11 @@ async function main() {
   let deployment;
   if (process.env.DEPLOYMENT) deployment = require(path.resolve(process.env.DEPLOYMENT));
   else {
-    const r = await fetch(process.env.DEPLOYMENT_URL || "https://corody.xyz/deployment.json");
-    if (!r.ok) { console.error("Corody is not deployed yet: no deployment.json at corody.xyz."); process.exit(1); }
+    const r = await fetch(process.env.DEPLOYMENT_URL || "https://ysley.xyz/deployment.json");
+    if (!r.ok) { console.error("Corody is not deployed yet: no deployment.json at ysley.xyz."); process.exit(1); }
     deployment = await r.json();
   }
-  c = connect({ rpc: process.env.CORODY_RPC || "https://corody.xyz/rpc", deployment });
+  c = connect({ rpc: process.env.CORODY_RPC || "https://ysley.xyz/rpc", deployment });
   signer = process.env.AGENT_KEY ? new ethers.Wallet(process.env.AGENT_KEY, c.provider) : null;
   await server.connect(new StdioServerTransport());
   console.error(`corody MCP server for agent ${agentId}${signer ? ` (key ${signer.address})` : " (read-only)"}`);

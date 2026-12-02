@@ -39,7 +39,7 @@ const mask = (hex, refs) => {
 };
 
 async function main() {
-  const src = process.argv[2] || "https://corody.xyz/deployment.json";
+  const src = process.argv[2] || "https://ysley.xyz/deployment.json";
   const d = /^https?:/.test(src) ? await (await fetch(src)).json() : JSON.parse(fs.readFileSync(src));
   const checks = [["AgentRegistry", d.registry], ["PushFeed", d.feed], ["PriceGuard", d.priceGuard], ["EndowmentFactory", d.factory],
     ["Endowment", d.endowmentImpl], ["MandateAccount", d.mandateImpl], ["PatronMark", d.patronMark]];

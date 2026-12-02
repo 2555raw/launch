@@ -110,7 +110,12 @@ const server = http.createServer((req, res) => {
   if (url.pathname === '/rpc' && req.method === 'POST') return rpc(req, res);
   if (url.pathname.startsWith('/api/gt/') && req.method === 'GET') return gt(req, res, url.pathname.slice(8), url.search);
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
-  // a link copied with the sentence's full stop or comma (corody.xyz/launch.html.) still lands on the page
+  // the site moved to ysley.xyz: pages on the old domain redirect there (the RPC above keeps answering on both)
+  const host = String(req.headers.host || '').toLowerCase().split(':')[0];
+  if ((host === 'corody.xyz' || host === 'www.corody.xyz') && url.pathname !== '/healthz') {
+    res.writeHead(301, { location: 'https://ysley.xyz' + url.pathname + url.search }); return res.end();
+  }
+  // a link copied with the sentence's full stop or comma (ysley.xyz/launch.html.) still lands on the page
   const trimmed = url.pathname.replace(/[.,;:!?)\]'"]+$/, '');
   if (trimmed !== url.pathname && /\.html$/.test(trimmed)) { res.writeHead(301, { location: trimmed + url.search }); return res.end(); }
   let rel;

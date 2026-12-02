@@ -2,7 +2,7 @@
  * Depends only on ethers v6.
  *
  *   const corody = require("./sdk/corody");
- *   const c = corody.connect({ rpc: "https://corody.xyz/rpc", deployment: require("./deployments/elysium.json") });
+ *   const c = corody.connect({ rpc: "https://ysley.xyz/rpc", deployment: require("./deployments/elysium.json") });
  *   const { mandate } = await c.accountsOf(agentId);
  *   console.log(await c.mandateStatus(mandate));
  *   await c.pay(mandate, agentWallet, "0xProvider…", "12.50", "x402:gpu-hour");

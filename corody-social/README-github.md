@@ -14,6 +14,10 @@ Swap any token on Elysium, send HYPE or USDC, and trade perps on Hyperliquid, fr
 
 Ysley never holds funds and adds no fee.
 
+## Architecture
+
+![Ysley architecture](ysley-architecture.png)
+
 ## How the Hyperliquid signing is checked
 
 `hl.js` builds and signs Hyperliquid requests. `tools/hl-check` compares it with the official Python SDK, byte for byte:

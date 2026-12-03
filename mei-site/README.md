@@ -1,9 +1,11 @@
-# MEI 梅
+# XING 杏
 
-Custom stock indexes, live quotes and verifiable calls for Shanghai, Shenzhen, Hong Kong
-and US-listed Chinese stocks. Same layout as the original index site, rebranded pink and
-red under the name **MEI 梅** (梅 = plum blossom). Chinese by default, English one click
-away (中 / EN in the header, saved in `localStorage`).
+Custom stock indexes, live quotes, verifiable calls and a bonding-curve token launchpad
+for Shanghai, Shenzhen, Hong Kong and US-listed Chinese stocks, on BNB Chain. Palette:
+green, orange and pink (apricot blossom). Chinese by default, English one click away.
+
+杏花之意 —— 甜美 · 细腻 · 天然之美 · 温柔
+(sweetness, delicacy, natural beauty and tenderness)
 
 ## Run it
 
@@ -15,12 +17,16 @@ npm start          # http://localhost:8080
 | Env var | Default | What |
 | --- | --- | --- |
 | `PORT` | `8080` | HTTP port |
-| `DATA_DIR` | `./data` | where `db.json` (published indexes, calls, follows) is kept |
+| `DATA_DIR` | `./data` | db.json, token metadata, fonts |
+| `PUBLIC_URL` | from request | base URL used in share links / OG images |
+| `CHAIN_ID` | `56` | 56 BSC, 97 BSC testnet, 31337 local |
+| `BSC_RPC` | public RPC | RPC URL for the indexer |
+| `LAUNCHPAD_ADDRESS` | — | XingLaunchpad address (from the deploy script) |
+| `LAUNCHPAD_BLOCK` | `0` | deploy block, where indexing starts |
+| `BASKET_ROUTER_ADDRESS` | — | XingBasketRouter address |
 
-Node 20 or later. The only dependency is `ethers`, used to check wallet signatures.
-
-Opened without the server (as plain files, or inside a preview), the site still works on
-built-in sample data and shows a "示例数据 · 未连接 MEI 服务器" badge.
+Node 20+. Without contract addresses the launchpad and basket buttons say they are not
+deployed yet; everything else works.
 
 ## What is real
 
@@ -39,33 +45,50 @@ built-in sample data and shows a "示例数据 · 未连接 MEI 服务器" badge
 Signed requests use `personal_sign`, are valid for 10 minutes and cannot be replayed.
 Limits: 40 writes per IP per hour, 5 calls and 5 indexes per address per day.
 
-## What is not live yet
+- **Launchpad**: create a token (1B supply, 800M on a bonding curve), buy and sell on
+  the curve; at ~17.6 BNB raised it graduates to a PancakeSwap V2 pool with the LP burnt.
+- **Basket buy**: one transaction buys every tokenized stock of an investable index.
+- **News** per company, **earnings/dividend calendar**, **price alerts** (browser
+  notifications), **light mode**, **share images** for X (`/s/index|call|token/:id`).
 
-Launching a token and buying an index basket need smart contracts on BNB Chain. None are
-deployed: those buttons open a notice saying so. Once contracts are written, audited and
-deployed, put their addresses in `MEI_CONFIG.contracts` in `index.html`.
+## Contracts (`contracts/`)
+
+```bash
+cd contracts && npm install && npm test        # 11 tests
+PRIVATE_KEY=0x... TREASURY=0x... npm run deploy:testnet   # BSC testnet first
+PRIVATE_KEY=0x... TREASURY=0x... npm run deploy:bsc       # mainnet
+```
+
+The deploy script prints the env vars for the server. `scripts/local.js` sets up a full
+local chain (DEX, launchpad, basket router, test tokens) for `npx hardhat node`.
+**The contracts are not audited. Get an audit before mainnet.**
 
 ## Before publishing
 
-In `index.html`, `MEI_CONFIG`:
+In `index.html`, `XING_CONFIG`:
 
-- `xHandle`: placeholder `mei_markets`; put your real X account.
+- `xHandle`: placeholder `xing_markets`; put your real X account.
 - `api`: leave `''` if the same server serves the page, or the API's URL otherwise.
 
 ## Deploy
 
-Any Node host works (Railway, Render, Fly, a VPS). Start command `npm start`; mount a
-persistent volume and point `DATA_DIR` at it, or published indexes and calls are lost on
-each redeploy.
+Railway: new project from the GitHub repo, Root Directory `mei-site`, add a volume mounted
+at `/data`, set `DATA_DIR=/data` plus the chain vars above. `railway.json` sets the start
+command and the `/healthz` health check. Any other Node host works the same way.
 
 ## Files
 
 ```
-index.html     header, footer, MEI_CONFIG
+index.html     header, footer, XING_CONFIG
 styles.css     brand variables at the top (--pink, --red, …), then every view
 data.js        stock universe, official indexes, symbol mapping (shared with the server)
 i18n.js        zh / en strings and docs
-app.js         routing, views, charts, wallet, signed requests
-server.js      static files + API (quotes, history, indexes, calls)
-assets/logos/  company logos
+app.js         routing, views, charts, wallet, launchpad, alerts
+abi.js         contract ABIs (browser + server)
+server.js      static files + API
+chain.js       on-chain indexer for the launchpad
+extras.js      news + earnings calendar
+og.js          share images
+contracts/     Solidity + tests + deploy scripts
+assets/tiles/  company logo tiles
 ```

@@ -1,4 +1,4 @@
-/* MEI 梅 — server: serves the site and the data API.
+/* XING 杏 — server: serves the site and the data API.
  *
  *   GET  /api/state           live quotes, hero tickers, FX, universe counts
  *   GET  /api/indexes         every index (official + published) with returns and a sparkline
@@ -9,6 +9,12 @@
  *   GET  /api/leaderboard     settled calls aggregated per address
  *   POST /api/follow          follow / unfollow an index (counter)
  *   GET  /api/stats           platform numbers for the Revenue page
+ *   GET  /api/stock/:id       one stock: quote, a year of closes, events, indexes that hold it
+ *   GET  /api/news?id=&lang=  news for a stock (id) or the market (id=market)
+ *   GET  /api/calendar        report dates and dividends
+ *   GET  /api/launches        tokens on the XING launchpad      GET /api/launch/:address  one token + trades
+ *   POST /api/meta            token image / description / links → metaURI for createToken
+ *   GET  /s/{index|call|token}/:id   share page (Open Graph card)  GET /og/…png  the card
  *
  * Quotes: Tencent (qt.gtimg.cn), every 20 s. Daily closes and FX: Yahoo chart API, every 6 h.
  * Indexes are computed in USD, equal to 1000 on BASE_DATE. Storage: one JSON file in DATA_DIR.
@@ -19,13 +25,14 @@ const fs = require('fs');
 const path = require('path');
 const { verifyMessage } = require('ethers');
 const D = require('./data.js');
+const extras = require('./extras.js');
 
 const PORT = +process.env.PORT || 8080;
 const ROOT = __dirname;
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 const BASE_DATE = '2025-12-01';          // every index = 1000 on the first trading day from here
-const UA = 'Mozilla/5.0 (compatible; mei-site/1.0)';
+const UA = 'Mozilla/5.0 (compatible; xing-site/1.0)';
 
 /* ------------------------------------------------------------------ storage */
 fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -40,6 +47,9 @@ function save() {
     fs.renameSync(tmp, DB_FILE);
   }, 200);
 }
+
+const chain = require('./chain.js').create({ db, save, DATA_DIR, investable: () => D.INDEXES.filter(ix => ix.m.every(id => D.SB[id].chain)).map(ix => ix.id) });
+const og = require('./og.js').create({ DATA_DIR });
 
 /* ------------------------------------------------------------------ market data */
 const quotes = {};        // id -> { p, pc, c, t }
@@ -200,7 +210,7 @@ function checkSigned(body, action) {
   const { message, signature } = body || {};
   if (typeof message !== 'string' || typeof signature !== 'string' || message.length > 6000) throw err(400, 'bad signature payload');
   const lines = message.split('\n');
-  if (lines[0] !== 'MEI 梅 · ' + action) throw err(400, 'wrong action');
+  if (lines[0] !== 'XING 杏 · ' + action) throw err(400, 'wrong action');
   const time = Date.parse(lines[lines.length - 1]);
   if (!(Math.abs(Date.now() - time) < 10 * 60e3)) throw err(400, 'signature expired');
   if (db.sigs.includes(signature)) throw err(409, 'already used');
@@ -270,15 +280,15 @@ function limited(ip, n = 40) {
   arr.push(now); hits.set(ip, arr); return arr.length > n;
 }
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
-const PUBLIC = /^\/(index\.html|styles\.css|app\.js|data\.js|i18n\.js|og\.png|assets\/(?:logos|tiles)\/[\w-]+\.png)$/;
+const PUBLIC = /^\/(index\.html|styles\.css|app\.js|data\.js|i18n\.js|abi\.js|og\.png|vendor\/ethers\.umd\.min\.js|assets\/(?:logos|tiles)\/[\w-]+\.png)$/;
 
 function send(res, status, body, type = 'application/json; charset=utf-8') {
   res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
   res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
 }
-function readBody(req) {
+function readBody(req, max = 20000) {
   return new Promise((ok, bad) => {
-    let s = ''; req.on('data', c => { s += c; if (s.length > 20000) { bad(err(413, 'too large')); req.destroy(); } });
+    let s = ''; req.on('data', c => { s += c; if (s.length > max) { bad(err(413, 'too large')); req.destroy(); } });
     req.on('end', () => { try { ok(s ? JSON.parse(s) : {}); } catch { bad(err(400, 'bad json')); } });
   });
 }
@@ -298,6 +308,7 @@ const server = http.createServer(async (req, res) => {
           quotes, fx, updated: quotesAt,
           ticks: D.TICKS.map(t => ({ k: t.k, ...(ticks[t.tq || t.yh] || { p: t.fb[0], c: t.fb[1], stale: true }) })),
           universe: { ashare: count(['SH', 'SZ']), hk: count(['HK']), us: count(['US']), chain: D.STOCKS.filter(s => s.chain).length },
+          chain: await chain.info(),
         });
       }
       if (req.method === 'GET' && p === '/api/indexes') return send(res, 200, allIndexes().map(summary));
@@ -321,14 +332,49 @@ const server = http.createServer(async (req, res) => {
         return send(res, 200, db.calls.filter(c => !a || c.address === a).slice(0, 300).map(callView));
       }
       if (req.method === 'GET' && p === '/api/leaderboard') return send(res, 200, leaderboard().slice(0, 100));
-      if (req.method === 'GET' && p === '/api/stats') return send(res, 200, {
-        indexes: db.indexes.length, calls: db.calls.length, launches: db.launches.length,
-        addresses: new Set(db.calls.map(c => c.address).concat(db.indexes.map(i => i.creator))).size,
-        feesBNB: db.launches.length * 0.005,
-      });
+      if (req.method === 'GET' && p === '/api/stats') {
+        const cs = chain.stats();
+        return send(res, 200, {
+          indexes: db.indexes.length, calls: db.calls.length, launches: cs.launches, graduated: cs.graduated, volBNB: cs.volBNB,
+          addresses: new Set(db.calls.map(c => c.address).concat(db.indexes.map(i => i.creator))).size,
+          feesBNB: cs.feesBNB, bnbUsd: await chain.bnbUsd(),
+        });
+      }
+      if (req.method === 'GET' && p.startsWith('/api/stock/')) {
+        const id = decodeURIComponent(p.slice(11)), s = D.SB[id]; if (!s) return send(res, 404, { error: 'not found' });
+        const h = hist[id], q = quotes[id], cut = new Date(Date.now() - 366 * 864e5).toISOString().slice(0, 10);
+        const pts = h ? h.dates.map((d, i) => [d, h.close[i]]).filter(x => x[0] >= cut) : [];
+        const today = new Date().toISOString().slice(0, 10);
+        if (q && pts.length && pts[pts.length - 1][0] < today) pts.push([today, q.p]);
+        const closes = pts.map(x => x[1]);
+        return send(res, 200, {
+          id, quote: q || null, usd: q ? priceUSD(id, q.p, liveFx()) : null, series: pts,
+          hi52: closes.length ? Math.max(...closes) : null, lo52: closes.length ? Math.min(...closes) : null,
+          r1y: closes.length > 1 ? (closes[closes.length - 1] / closes[0] - 1) * 100 : null,
+          events: (await extras.calendar()).filter(e => e.id === id),
+          indexes: allIndexes().filter(ix => ix.m.includes(id)).map(ix => ({ id: ix.id, name: ix.name, tk: ix.tk, w: ix.w[ix.m.indexOf(id)] })),
+          calls: db.calls.filter(c => c.asset === 'stock:' + id).slice(0, 20).map(callView),
+        });
+      }
+      if (req.method === 'GET' && p === '/api/news') {
+        const id = url.searchParams.get('id') || 'market';
+        if (id !== 'market' && !D.SB[id]) return send(res, 404, { error: 'not found' });
+        return send(res, 200, await extras.news(id, url.searchParams.get('lang') === 'en' ? 'en' : 'zh'));
+      }
+      if (req.method === 'GET' && p === '/api/calendar') return send(res, 200, await extras.calendar());
+      if (req.method === 'GET' && p === '/api/launches') return send(res, 200, await chain.launches(url.searchParams.get('trader')));
+      if (req.method === 'GET' && p.startsWith('/api/launch/')) {
+        const k = await chain.launch(p.slice(12)); return k ? send(res, 200, k) : send(res, 404, { error: 'not found' });
+      }
+      if (req.method === 'GET' && p.startsWith('/api/img/')) {
+        const im = /^[0-9a-f]{40}$/.test(p.slice(9)) && chain.image(p.slice(9));
+        if (!im) return send(res, 404, 'not found', 'text/plain');
+        res.writeHead(200, { 'Content-Type': im.type, 'Cache-Control': 'public, max-age=31536000, immutable' }); return res.end(im.buf);
+      }
       if (req.method === 'POST') {
         if (limited(ip)) return send(res, 429, { error: 'too many requests' });
-        const body = await readBody(req);
+        const body = await readBody(req, p === '/api/meta' ? 400000 : 20000);
+        if (p === '/api/meta') return send(res, 201, chain.putMeta(body));
         if (p === '/api/indexes') return send(res, 201, publishIndex(body));
         if (p === '/api/calls') return send(res, 201, makeCall(body));
         if (p === '/api/follow') {
@@ -339,6 +385,7 @@ const server = http.createServer(async (req, res) => {
       }
       return send(res, 404, { error: 'not found' });
     }
+    if (req.method === 'GET' && (p.startsWith('/s/') || p.startsWith('/og/'))) return share(req, res, p);
     const file = p === '/' ? '/index.html' : p;
     if (!PUBLIC.test(file)) return send(res, 404, 'not found', 'text/plain');
     fs.readFile(path.join(ROOT, file), (e, buf) => {
@@ -352,8 +399,55 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+/* ------------------------------------------------------------------ share links */
+function baseUrl(req) {
+  const proto = (req.headers['x-forwarded-proto'] || 'http').split(',')[0];
+  return process.env.PUBLIC_URL || `${proto}://${req.headers['x-forwarded-host'] || req.headers.host}`;
+}
+const pctS = v => v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(2) + '%';
+const fmtN = (v, d = 2) => v == null ? '—' : (+v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+async function shareCard(kind, id) {
+  if (kind === 'index') {
+    const ix = allIndexes().find(i => i.id === id); if (!ix) return null;
+    const s = summary(ix);
+    return { title: `${ix.name.zh} · $${ix.tk}`, desc: `${ix.name.en} — ${ix.desc?.en || ''}`, target: '/#index-' + ix.id,
+      card: { kicker: '指数 · INDEX', title: ix.name.zh === ix.name.en ? ix.name.zh : `${ix.name.zh} ${ix.name.en}`, sub: `$${ix.tk} · ${ix.m.length} 成分股 · USD`, big: fmtN(s.lvl),
+        change: s.ret, changeLabel: ix.per === '3M' ? '3M' : '1Y', spark: s.spark, rows: [['3M', pctS(s.r3m)], ['1Y', pctS(s.r1y)], ['基准', '1000']] } };
+  }
+  if (kind === 'call') {
+    const c = db.calls.find(x => x.id === id); if (!c) return null;
+    const v = callView(c), a = assetName(c.asset), nm = c.asset.startsWith('stock:') ? a.name : a.name, dirZh = c.dir === 'long' ? '做多' : '做空';
+    return { title: `${dirZh} ${nm.zh} · ${pctS(v.ret)}`, desc: `${c.dir === 'long' ? 'Long' : 'Short'} ${nm.en}, ${c.days} days — entry ${fmtN(c.entry)} recorded by the XING server.`, target: '/#call-' + c.id,
+      card: { kicker: '喊单 · CALL', title: `${dirZh} ${nm.zh}`, sub: `${c.address.slice(0, 6)}…${c.address.slice(-4)} · ${c.days} 天 · ${c.at.slice(0, 10)}`, big: fmtN(v.exit), change: v.ret, changeLabel: v.settled ? '已结算' : '进行中',
+        rows: [['入场', fmtN(c.entry)], ['目标', c.target ? fmtN(c.target) : '—'], ['结算日', c.settleAt.slice(0, 10)]] } };
+  }
+  if (kind === 'token') {
+    const k = await chain.launch(id); if (!k) return null;
+    const pts = k.trades.map(t => t.p);
+    return { title: `${k.name} ($${k.symbol})`, desc: k.desc || `${k.name} on the XING launchpad`, target: '/#token-' + k.token,
+      card: { kicker: '发射台 · LAUNCHPAD', title: k.name, sub: `$${k.symbol} · ${k.graduated ? '已上 PancakeSwap' : `进度 ${k.progress.toFixed(1)}%`}`,
+        big: k.mcapUsd ? '$' + fmtN(k.mcapUsd, 0) : fmtN(k.mcap, 2) + ' BNB', change: k.c24, changeLabel: '24h', spark: pts.length > 1 ? pts : null,
+        img: k.img ? chain.image(k.img.slice(9)) : null, rows: [['持有人', String(k.holders)], ['成交', String(k.trades)], ['成交额', fmtN(k.vol, 2) + ' BNB']] } };
+  }
+  return null;
+}
+async function share(req, res, p) {
+  const m = /^\/(s|og)\/(index|call|token)\/([\w-]{1,64}?)(\.png)?$/.exec(p);
+  if (!m) return send(res, 404, 'not found', 'text/plain');
+  await loadQuotes(); if (!histAt) await loadHistory();
+  const sc = await shareCard(m[2], m[3]);
+  if (!sc) return send(res, 404, 'not found', 'text/plain');
+  if (m[1] === 'og') {
+    let buf = null; try { buf = await og.png(p, sc.card); } catch (e) { console.error('og', e.message); }
+    if (!buf) buf = fs.readFileSync(path.join(ROOT, 'og.png'));
+    res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=300' }); return res.end(buf);
+  }
+  return send(res, 200, og.page({ ...sc, image: `/og/${m[2]}/${m[3]}.png`, base: baseUrl(req) }), 'text/html; charset=utf-8');
+}
+
 server.listen(PORT, () => {
-  console.log('MEI on :' + PORT);
+  console.log('XING on :' + PORT);
+  chain.start(); og.warm(); extras.calendar();
   loadQuotes().then(() => loadHistory(true));
   setInterval(() => loadHistory(), 3600e3).unref();
 });

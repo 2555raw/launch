@@ -20,19 +20,19 @@ async function main() {
   console.log(`router ${routerAddr} · factory ${factory} · WBNB ${wbnb} · treasury ${treasury}`);
 
   const E = ethers.parseEther;
-  const LP = await ethers.getContractFactory('MeiLaunchpad');
+  const LP = await ethers.getContractFactory('XingLaunchpad');
   const lp = await LP.deploy(factory, wbnb, treasury,
     E(process.env.INIT_VBNB || '6'), E('1073000000'), E('800000000'),     // ≈ 17.6 BNB raised at graduation
     +(process.env.TRADE_FEE_BPS || 100), +(process.env.GRAD_FEE_BPS || 200), E(process.env.CREATE_FEE || '0.005'));
   await lp.waitForDeployment();
   const lpBlock = (await lp.deploymentTransaction().wait()).blockNumber;
 
-  const BR = await ethers.getContractFactory('MeiBasketRouter');
+  const BR = await ethers.getContractFactory('XingBasketRouter');
   const br = await BR.deploy(routerAddr, treasury, +(process.env.BASKET_FEE_BPS || 30));
   await br.waitForDeployment();
 
   console.log('\nAdd these to the server environment:');
-  console.log(`CHAIN_ID=${network.config.chainId}`);
+  console.log(`CHAIN_ID=${(await ethers.provider.getNetwork()).chainId}`);
   console.log(`LAUNCHPAD_ADDRESS=${await lp.getAddress()}`);
   console.log(`LAUNCHPAD_BLOCK=${lpBlock}`);
   console.log(`BASKET_ROUTER_ADDRESS=${await br.getAddress()}`);

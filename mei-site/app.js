@@ -1,18 +1,18 @@
-/* MEI 梅 — the whole front end.
+/* XING 杏 — the whole front end.
    Views (plain #names): '' home · indexes · index-<id> · markets · trade · calls · launch · create ·
    revenue · holdings · watchlist · mycalls · docs-<page>.
-   Data: the MEI server (/api/*) when it is there; otherwise the sample figures in data.js. */
+   Data: the XING server (/api/*) when it is there; otherwise the sample figures in data.js. */
 (() => {
 'use strict';
 
-const CONFIG = window.MEI_CONFIG;
+const CONFIG = window.XING_CONFIG;
 const X_URL = 'https://x.com/' + CONFIG.xHandle;
-const T = window.MEI_T, DOCS = window.MEI_DOCS;
-const { STOCKS, SB, INDEXES, LAUNCH_IDS, TICKS } = window.MEI_DATA;
+const T = window.XING_T, DOCS = window.XING_DOCS;
+const { STOCKS, SB, INDEXES, LAUNCH_IDS, TICKS } = window.XING_DATA;
 
 /* ------------------------------------------------------------------ i18n */
 let lang = 'zh';
-try { lang = localStorage.getItem('mei.lang') || 'zh'; } catch {}
+try { lang = localStorage.getItem('xing.lang') || 'zh'; } catch {}
 if (!T[lang]) lang = 'zh';
 const t = (k, ...a) => { const v = T[lang][k] ?? T.en[k] ?? k; return typeof v === 'function' ? v(...a) : v; };
 const L = o => (o && typeof o === 'object') ? (o[lang] ?? o.en) : o;
@@ -36,7 +36,7 @@ const ago = iso => { const d = (Date.now() - Date.parse(iso)) / 864e5; return d 
 const day = iso => iso ? iso.slice(0, 10) : '—';
 
 /* ------------------------------------------------------------------ state + data */
-const S = { api: false, quotes: {}, ticks: null, fx: { CNY: 7.1, HKD: 7.8 }, universe: null, indexes: [], calls: [], updated: 0 };
+const S = { api: false, quotes: {}, ticks: null, fx: { CNY: 7.1, HKD: 7.8 }, universe: null, indexes: [], calls: [], updated: 0, chain: null };
 const q = id => S.quotes[id] || { p: SB[id].price, c: SB[id].chg };
 const usd = (id, p) => { const m = SB[id].mkt; return m === 'US' ? p : p / (m === 'HK' ? S.fx.HKD : S.fx.CNY); };
 const ixById = id => S.indexes.find(i => i.id === id);
@@ -60,7 +60,7 @@ function demoIndexes() {
 async function loadState() {
   try {
     const st = await api('/api/state', { timeout: 8000 });
-    Object.assign(S, { api: true, quotes: st.quotes, ticks: st.ticks, fx: st.fx, universe: st.universe, updated: st.updated });
+    Object.assign(S, { api: true, quotes: st.quotes, ticks: st.ticks, fx: st.fx, universe: st.universe, updated: st.updated, chain: st.chain || null });
   } catch { S.api = false; }
   $('#demo').hidden = S.api;
 }
@@ -98,7 +98,7 @@ function paintQuotes() {
 
 /* pixel art in the brand colours */
 const BF_MASK = ['..XXX.........', '.XXXXXX.......', 'XXXXXXXXX.....', 'XXXXXXXXXXX...', '.XXXXXXXXXXXX.', '..XXXXXXXXXXXX', '...XXXXXXXXXXX', '.....XXXXXXXX.', '....XXXXXXXXX.', '..XXXXXXXXXXX.', '.XXXXXXXXXXX..', '.XXXXXXXXX....', '..XXXXXX......', '...XXX........'];
-const BF_PAL = ['#ffffff', '#ffe3ee', '#ffb8d2', '#ff86b1', '#ff4f93', '#ff2d6f', '#e0173f', '#b5113a', '#7d0c2a'];
+const BF_PAL = ['#fdf3e3', '#f5d3e8', '#e58fc4', '#f2a649', '#ee8a2f', '#d9671f', '#a9c58a', '#6b9a45', '#3f6b2c'];
 function butterfly(cv, seed, px) {
   const r = rng(seed), W = BF_MASK[0].length, H = BF_MASK.length, cols = W * 2 + 1;
   cv.width = cols * px; cv.height = H * px;
@@ -113,7 +113,7 @@ function butterfly(cv, seed, px) {
       g.fillRect((side ? W + 1 + (W - 1 - x) : x) * px, y * px, px, px);
     }
   }
-  g.globalAlpha = 1; g.fillStyle = '#4a0a1c';
+  g.globalAlpha = 1; g.fillStyle = '#3a2a1e';
   for (let y = 3; y < 12; y++) g.fillRect(W * px, y * px, px, px);
   for (let i = 0; i < 6; i++) { g.fillStyle = BF_PAL[2 + Math.floor(r() * 5)]; g.globalAlpha = .7; g.fillRect(Math.floor(r() * cols) * px, Math.floor(r() * H) * px, px, px); }
   g.globalAlpha = 1;
@@ -123,7 +123,7 @@ function pixelPanel(cv) {
   const box = cv.getBoundingClientRect(); if (!box.width) return;
   const s = 14, cw = Math.ceil(box.width / s), ch = Math.ceil(box.height / s);
   cv.width = cw * s; cv.height = ch * s;
-  const g = cv.getContext('2d'), r = rng(77), stops = [[255, 214, 230], [255, 140, 182], [255, 61, 139], [224, 23, 63], [158, 15, 47]];
+  const g = cv.getContext('2d'), r = rng(77), stops = [[245, 211, 232], [229, 143, 196], [238, 138, 47], [107, 154, 69], [63, 107, 44]];
   const mix = v => { v = Math.max(0, Math.min(.999, v)); const f = v * (stops.length - 1), i = Math.floor(f), k = f - i, a = stops[i], b = stops[i + 1]; return `rgb(${a.map((x, j) => Math.round(x + (b[j] - x) * k)).join(',')})`; };
   for (let y = 0; y < ch; y++) { const st = Math.floor(r() * 3); for (let x = st; x < cw; x++) { g.fillStyle = mix(x / cw * .55 + y / ch * .45 + (r() - .5) * .22); g.fillRect(x * s, y * s, s, s); } }
 }
@@ -135,11 +135,11 @@ const GLYPH = {
 };
 function glyph(k, size = 46) {
   const g = GLYPH[k], h = g.length, w = g[0].length; let r = '';
-  g.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${c === 'R' ? '#e0173f' : '#1d1d1d'}"/>`; }));
+  g.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${c === 'R' ? '#d9671f' : '#1d1d1d'}"/>`; }));
   return `<svg width="${size}" height="${size}" viewBox="-1 -1 ${w + 2} ${h + 2}" shape-rendering="crispEdges">${r}</svg>`;
 }
-const brandMark = `<span class="logo-mark"><span class="br">[</span><i>梅</i><span class="br">]</span></span>`;
-const watch = () => store.get('mei.watch', []);
+const brandMark = `<span class="logo-mark"><span class="br">[</span><i>杏</i><span class="br">]</span></span>`;
+const watch = () => store.get('xing.watch', []);
 const starBtn = key => { const on = watch().includes(key); return `<button class="star ${on ? 'on' : ''}" data-star="${key}" title="${t(on ? 'unstar' : 'star')}" aria-label="${t(on ? 'unstar' : 'star')}">${on ? '★' : '☆'}</button>`; };
 
 /* ------------------------------------------------------------------ shared blocks */
@@ -171,7 +171,7 @@ function callsTable(list, withWho = true) {
       <td><div class="as">${assetLabel(c.asset)}</div>${c.note ? `<div class="sub">“${esc(c.note)}”</div>` : ''}</td>
       <td><span class="lbl2 ${c.dir}">${t(c.dir)}</span>${c.target ? `<div class="sub">${t('c.target')} ${fmt(c.target)}${c.settled ? ' · ' + t(c.hit ? 'c.hit' : 'c.miss') : ''}</div>` : ''}</td>
       <td class="r">${fmt(c.entry)}</td><td class="r">${fmt(c.exit)}</td><td class="r ${cls(c.ret)}">${pct(c.ret)}</td>
-      <td>${c.settled ? `<span class="badge">${t('c.settled')}</span>` : day(c.settleAt)}</td></tr>`).join('')}
+      <td><a href="#call-${c.id}" class="clink">${c.settled ? `<span class="badge">${t('c.settled')}</span>` : day(c.settleAt)} →</a></td></tr>`).join('')}
   </tbody></table></div>`;
 }
 
@@ -180,7 +180,7 @@ function viewHome() {
   const heroIx = ['cnai', 'adr6', 'cnchip'].map(ixById).filter(Boolean);
   const ticks = S.ticks || TICKS.map(x => ({ k: x.k, p: x.fb[0], c: x.fb[1] }));
   const pool = STOCKS.filter((_, i) => i % 2 === 0), pool2 = STOCKS.filter((_, i) => i % 2 === 1);
-  const chip = s => `<a class="chip" href="#markets">${logo(s)}<div><span class="n">${esc(L(s.name))}</span><span class="c">${codeLabel(s)} · ${L(MKT_LABEL[s.mkt])}</span></div><span class="p">${qc(s.id)}</span></a>`;
+  const chip = s => `<a class="chip" href="#stock-${s.id}">${logo(s)}<div><span class="n">${esc(L(s.name))}</span><span class="c">${codeLabel(s)} · ${L(MKT_LABEL[s.mkt])}</span></div><span class="p">${qc(s.id)}</span></a>`;
   const row = arr => { const h = arr.map(chip).join(''); return h + h; };
   const count = m => STOCKS.filter(s => m.includes(s.mkt)).length;
   const u = S.universe || { ashare: count(['SH', 'SZ']), hk: count(['HK']), us: count(['US']), chain: STOCKS.filter(s => s.chain).length };
@@ -213,6 +213,7 @@ function viewHome() {
         <a class="pill" href="${X_URL}" target="_blank" rel="noopener"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.2 8.2L23 22h-6.6l-5.1-6.7L5.4 22H2.3l7.7-8.8L1.6 2h6.8l4.6 6.1L18.9 2Z"/></svg>${esc(t('follow'))} <span class="arr">↗</span></a>
         <h1>${t('hero.t')}</h1>
         <p class="sub">${t('hero.s')}</p>
+        <p class="motto"><span class="zh">${t('motto')}</span><span class="tr">${t('motto.s')}</span></p>
         <div class="ctas"><a class="btn btn-light" href="#indexes">${t('browse')} <span class="arr">↗</span></a><a class="btn btn-ghost" href="#create">${t('createIndex')}</a></div>
       </div>
       <div class="hero-cards">
@@ -261,13 +262,13 @@ function viewHome() {
             <div class="dim">&nbsp; + ${INDEXES[1].m.length - 4} …</div>
             <div class="note">${fmt(ixById('cnai')?.lvl)}<small>${t('term.1n')}</small></div>
           </div>
-          <div class="tfoot"><span class="logo">${brandMark} MEI</span><span>${t('tri.f1')}</span></div></a>
+          <div class="tfoot"><span class="logo">${brandMark} XING</span><span>${t('tri.f1')}</span></div></a>
         <a class="tcard" href="#trade"><h3>${t('tri.2')}</h3><p>${t('tri.2s')}</p>
           <div class="term"><div class="th"><span>● ${t('term.buy')}</span><span class="tag">$ADR6</span></div>
             ${adr.m.slice(0, 4).map(id => `<div>USDT <span class="k">→</span> ${SB[id].chain.split(' ')[0]} <span class="r">${(100 / adr.m.length).toFixed(1)}%</span> <span class="dim">~$${fmt(q(id).p)}</span></div>`).join('')}
             <div class="note">${t('term.2n')}<small>${t('term.2s')}</small></div>
           </div>
-          <div class="tfoot"><span class="logo">${brandMark} MEI</span><span>${t('tri.f2')}</span></div></a>
+          <div class="tfoot"><span class="logo">${brandMark} XING</span><span>${t('tri.f2')}</span></div></a>
         <a class="tcard" href="#calls"><h3>${t('tri.3')}</h3><p>${t('tri.3s')}</p>
           <div class="term"><div class="th"><span>✓ ${t('term.rec')}</span><span class="tag">⊕ ${t('term.lock')}</span></div>
             <div><span class="k">${t('term.long')}</span> ${esc(L(INDEXES[0].name))} · 30d</div>
@@ -276,7 +277,7 @@ function viewHome() {
             <div class="dim">────────────</div>
             <div class="note">${t('term.3n')}<small>${t('term.3s')}</small></div>
           </div>
-          <div class="tfoot"><span class="logo">${brandMark} MEI</span><span>${t('tri.f3')}</span></div></a>
+          <div class="tfoot"><span class="logo">${brandMark} XING</span><span>${t('tri.f3')}</span></div></a>
       </div>
     </div>
   </section>
@@ -372,7 +373,8 @@ async function loadIndexDetail(id) {
       <div><h1>${esc(L(d.name))}</h1><div class="tk mono">$${esc(d.tk)} · ${d.official ? t('official') : shortAddr(d.creator)} · ${d.mk.map(m => L(MKT_LABEL[m])).join(' · ')}</div>
         <p class="lead">${esc(L(d.desc))}</p></div>
       <div class="ixv"><div class="lv">${fmt(d.lvl)}</div><div class="${cls(d.ret)}">${pct(d.ret)} <span class="dim2">${t('per')[d.per || '1Y']}</span></div>
-        <div class="ixb"><button class="btn btn-out" data-follow="${d.id}">${t(following ? 'id.following' : 'id.follow')}</button><button class="btn btn-dark" data-makecall="index:${d.id}">${t('id.call')}</button>${d.inv ? `<button class="btn btn-dark" data-nc>${t('buyBasket')}</button>` : ''}</div></div>
+        <div class="ixb"><button class="btn btn-out" data-follow="${d.id}">${t(following ? 'id.following' : 'id.follow')}</button><button class="btn btn-dark" data-makecall="index:${d.id}">${t('id.call')}</button>${d.inv ? `<button class="btn btn-dark" data-basket="${d.id}">${t('buyBasket')}</button>` : ''}</div>
+        <div class="ixb">${shareBtns('index', d.id, `${L(d.name)} $${d.tk} · ${pct(d.ret)} · XING`)}</div></div>
     </div>
     <div class="panel">
       <div class="ph"><h2>${t('id.level')}</h2><div class="tabs light">${['3M', '1Y', 'ALL'].map(r => `<button data-range="${r}" class="${det.range === r ? 'on' : ''}">${r === 'ALL' ? t('all2') : t('per')[r]}</button>`).join('')}</div></div>
@@ -382,12 +384,12 @@ async function loadIndexDetail(id) {
     <div class="two" style="grid-template-columns:1fr 360px">
       <div class="panel"><div class="ph"><h2>${t('id.cons')}</h2><span class="hint">${t('constituents', d.cons.length)}</span></div>
         <div class="scroll"><table class="tbl"><thead><tr><th>${t('col.name')}</th><th class="r">${t('col.w')}</th><th class="r">${t('col.price')}</th><th class="r">${t('col.chg')}</th><th class="r">${t('col.since')}</th></tr></thead><tbody>
-        ${d.cons.map(c => { const s = SB[c.id]; return `<tr><td><div class="as">${logo(s)}<div><div>${esc(L(s.name))}</div><div class="sub">${codeLabel(s)} · ${L(MKT_LABEL[s.mkt])}${s.chain ? ` · <span class="ch2">${esc(s.chain.split(' ')[0])}</span>` : ''}</div></div></div></td>
+        ${d.cons.map(c => { const s = SB[c.id]; return `<tr><td><div class="as">${logo(s)}<div><div><a href="#stock-${s.id}">${esc(L(s.name))}</a></div><div class="sub">${codeLabel(s)} · ${L(MKT_LABEL[s.mkt])}${s.chain ? ` · <span class="ch2">${esc(s.chain.split(' ')[0])}</span>` : ''}</div></div></div></td>
           <td class="r">${fmt(c.w, 1)}%</td><td class="r">${qp(c.id)}</td><td class="r">${qc(c.id)}</td><td class="r ${cls(c.since)}">${pct(c.since)}</td></tr>`; }).join('')}
         </tbody></table></div></div>
       <div>
         <div class="panel"><h2>${t('id.thesis')}</h2><p class="note2" style="white-space:pre-wrap;margin:12px 0 0;font-size:13px;line-height:1.7">${esc(d.thesis || L(d.desc))}</p>
-          <div class="kv" style="margin-top:16px"><div><span>${t('id.creator')}</span><b class="mono" style="font-size:13px">${d.official ? 'MEI' : shortAddr(d.creator)}</b></div><div><span>${t('id.live')}</span><b style="font-size:13px">${day(d.live)}</b></div></div></div>
+          <div class="kv" style="margin-top:16px"><div><span>${t('id.creator')}</span><b class="mono" style="font-size:13px">${d.official ? 'XING' : shortAddr(d.creator)}</b></div><div><span>${t('id.live')}</span><b style="font-size:13px">${day(d.live)}</b></div></div></div>
         <div class="panel"><h2>${t('id.calls')}</h2>${(d.calls || []).length ? d.calls.map(c => `<div class="mini"><span class="mono">${shortAddr(c.address)}</span><span class="lbl2 ${c.dir}">${t(c.dir)}</span><span class="${cls(c.ret)}">${pct(c.ret)}</span></div>`).join('') : `<p class="note2">${t('c.none')}</p>`}</div>
       </div>
     </div>`;
@@ -397,35 +399,8 @@ function drawIxChart() {
   const el = $('#ixChart'), d = det.data; if (!el || !d) return;
   let pts = d.series;
   if (det.range !== 'ALL') { const days = det.range === '3M' ? 91 : 365, cut = new Date(Date.parse(pts[pts.length - 1][0]) - days * 864e5).toISOString().slice(0, 10); pts = pts.filter(p => p[0] >= cut); }
-  const draw = () => {
-    const W = el.clientWidth, H = el.clientHeight; if (!W || pts.length < 2) return;
-    const vals = pts.map(p => p[1]), min = Math.min(...vals), max = Math.max(...vals), pl = 8, pr = 56, pt = 14, pb = 26;
-    const x = i => pl + i / (pts.length - 1) * (W - pl - pr), y = v => pt + (1 - (v - min) / ((max - min) || 1)) * (H - pt - pb);
-    const up = vals[vals.length - 1] >= vals[0], col = up ? 'var(--up)' : 'var(--down)';
-    const k = d.official ? pts.findIndex(p => p[0] >= d.live) : 0;       // -1: all of it is backtest
-    const path = arr => 'M' + arr.map(([i, v]) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('L');
-    const idx = vals.map((v, i) => [i, v]);
-    const ticks = [0, .25, .5, .75, 1].map(f => min + (max - min) * f);
-    const xt = W < 520 ? [0, pts.length - 1] : [0, Math.floor(pts.length / 3), Math.floor(pts.length * 2 / 3), pts.length - 1];
-    const line = k > 0 ? `<path d="${path(idx.slice(0, k + 1))}" fill="none" stroke="${col}" stroke-width="1.8" stroke-dasharray="5 4"/><path d="${path(idx.slice(k))}" fill="none" stroke="${col}" stroke-width="1.8"/>`
-      : `<path d="${path(idx)}" fill="none" stroke="${col}" stroke-width="1.8" ${k < 0 ? 'stroke-dasharray="5 4"' : ''}/>`;
-    el.innerHTML = `<svg width="${W}" height="${H}">
-      ${ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#eee"/><text x="${W - pr + 8}" y="${y(v) + 4}" font-size="11" fill="#999">${fmt(v, 0)}</text>`).join('')}
-      ${xt.map(i => `<text x="${x(i)}" y="${H - 6}" font-size="11" fill="#999" text-anchor="${i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle'}">${pts[i][0]}</text>`).join('')}
-      <path d="${path(idx)}L${x(pts.length - 1)},${H - pb}L${x(0)},${H - pb}Z" fill="${up ? 'var(--up-fill)' : 'var(--down-fill)'}"/>${line}
-      <g id="hv" style="display:none"><line id="hvl" y1="${pt}" y2="${H - pb}" stroke="#bbb"/><circle id="hvc" r="4" fill="${col}"/></g></svg><div class="tip" id="tip" hidden></div>`;
-    const svg = el.firstElementChild, hv = $('#hv', el), tip = $('#tip', el);
-    svg.onpointermove = e => {
-      const r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(pts.length - 1, Math.round((e.clientX - r.left - pl) / (W - pl - pr) * (pts.length - 1))));
-      hv.style.display = ''; $('#hvl', el).setAttribute('x1', x(i)); $('#hvl', el).setAttribute('x2', x(i));
-      $('#hvc', el).setAttribute('cx', x(i)); $('#hvc', el).setAttribute('cy', y(vals[i]));
-      tip.hidden = false; tip.textContent = `${pts[i][0]} · ${fmt(vals[i])}`; tip.style.left = Math.min(W - 150, Math.max(0, x(i) - 60)) + 'px';
-    };
-    svg.onpointerleave = () => { hv.style.display = 'none'; tip.hidden = true; };
-  };
-  draw();
-  if (el._ro) el._ro.disconnect();
-  el._ro = new ResizeObserver(draw); el._ro.observe(el);
+  const k = d.official ? pts.findIndex(p => p[0] >= d.live) : 0;       // -1: all of it is backtest
+  lineChart(el, pts, { split: k, fv: v => fmt(v, 0) });
 }
 
 /* ------------------------------------------------------------------ markets */
@@ -433,7 +408,7 @@ const mk = { tab: 'all', q: '' };
 function viewMarkets() {
   const tabs = [['all', t('all')], ['SH', L(MKT_LABEL.SH)], ['SZ', L(MKT_LABEL.SZ)], ['HK', L(MKT_LABEL.HK)], ['US', L(MKT_LABEL.US)], ['chain', t('cr.tradable')]];
   return `<section class="page"><div class="wrap">
-    ${pageHead(t('mk.page'), t('mk.lead'), `<span class="upd" id="upd">${S.api ? t('updated', new Date(S.updated).toLocaleTimeString()) : ''}</span>`)}
+    ${pageHead(t('mk.page'), t('mk.lead'), `<div class="hlinks"><span class="upd" id="upd">${S.api ? t('updated', new Date(S.updated).toLocaleTimeString()) : ''}</span><a class="btn btn-out sm" href="#calendar">${t('cal.t')}</a><a class="btn btn-out sm" href="#alerts">${t('al.page')}</a></div>`)}
     <div class="tools"><div class="tabs">${tabs.map(([k, v]) => `<button data-mtab="${k}" class="${mk.tab === k ? 'on' : ''}">${v}</button>`).join('')}</div>
       <label class="isearch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mkQ" placeholder="${esc(t('cr.q'))}" value="${esc(mk.q)}"></label></div>
     <div class="panel flush" id="mkTable"></div>
@@ -442,9 +417,9 @@ function viewMarkets() {
 function renderMarkets() {
   const qq = mk.q.trim().toLowerCase();
   const list = STOCKS.filter(s => (mk.tab === 'all' || (mk.tab === 'chain' ? s.chain : s.mkt === mk.tab)) && (!qq || [s.name.en, s.name.zh, s.code].some(v => v.toLowerCase().includes(qq))));
-  $('#mkTable').innerHTML = list.length ? `<div class="scroll"><table class="tbl"><thead><tr><th></th><th>${t('col.name')}</th><th>${t('col.mkt')}</th><th class="r">${t('col.price')}</th><th class="r">${t('col.usd')}</th><th class="r">${t('col.chg')}</th><th>${t('col.chain')}</th></tr></thead><tbody>
-    ${list.map(s => `<tr><td class="st">${starBtn('stock:' + s.id)}</td><td><div class="as">${logo(s)}<div><div>${esc(L(s.name))}</div><div class="sub">${codeLabel(s)}</div></div></div></td><td>${L(MKT_LABEL[s.mkt])}</td>
-      <td class="r">${qp(s.id)}</td><td class="r dim3" data-qu="${s.id}">$${fmt(usd(s.id, q(s.id).p))}</td><td class="r">${qc(s.id)}</td><td>${s.chain ? `<span class="ch2">${esc(s.chain)}</span>` : '—'}</td></tr>`).join('')}
+  $('#mkTable').innerHTML = list.length ? `<div class="scroll"><table class="tbl"><thead><tr><th></th><th>${t('col.name')}</th><th>${t('col.mkt')}</th><th class="r">${t('col.price')}</th><th class="r">${t('col.usd')}</th><th class="r">${t('col.chg')}</th><th>${t('col.chain')}</th><th></th></tr></thead><tbody>
+    ${list.map(s => `<tr><td class="st">${starBtn('stock:' + s.id)}</td><td><a class="as" href="#stock-${s.id}">${logo(s)}<div><div>${esc(L(s.name))}</div><div class="sub">${codeLabel(s)}</div></div></a></td><td>${L(MKT_LABEL[s.mkt])}</td>
+      <td class="r">${qp(s.id)}</td><td class="r dim3" data-qu="${s.id}">$${fmt(usd(s.id, q(s.id).p))}</td><td class="r">${qc(s.id)}</td><td>${s.chain ? `<span class="ch2">${esc(s.chain)}</span>` : '—'}</td><td class="r"><button class="bell" data-alert="${s.id}" title="${t('al.btn')}" aria-label="${t('al.btn')}">🔔</button></td></tr>`).join('')}
   </tbody></table></div>` : `<div class="empty">—</div>`;
 }
 
@@ -457,7 +432,7 @@ function viewTrade() {
     <div class="grid3">${inv.map(indexCard).join('') || `<div class="empty">—</div>`}</div>
     <h2 class="h2">${t('tr.tok')}</h2>
     <div class="panel flush"><div class="scroll"><table class="tbl"><thead><tr><th>${t('col.name')}</th><th>${t('col.chain')}</th><th>${t('issuer')}</th><th class="r">${t('col.price')}</th><th class="r">${t('col.usd')}</th><th class="r">${t('col.chg')}</th><th></th></tr></thead><tbody>
-    ${toks.map(s => `<tr><td><div class="as">${logo(s)}<div><div>${esc(L(s.name))}</div><div class="sub">${codeLabel(s)} · ${L(MKT_LABEL[s.mkt])}</div></div></div></td><td class="mono">${esc(s.chain.split(' ')[0])}</td><td>${esc(s.chain.split(' ')[1].replace(/[()]/g, ''))}</td>
+    ${toks.map(s => `<tr><td><div class="as">${logo(s)}<div><div><a href="#stock-${s.id}">${esc(L(s.name))}</a></div><div class="sub">${codeLabel(s)} · ${L(MKT_LABEL[s.mkt])}</div></div></div></td><td class="mono">${esc(s.chain.split(' ')[0])}</td><td>${esc(s.chain.split(' ')[1].replace(/[()]/g, ''))}</td>
       <td class="r">${qp(s.id)}</td><td class="r dim3" data-qu="${s.id}">$${fmt(usd(s.id, q(s.id).p))}</td><td class="r">${qc(s.id)}</td><td class="r"><button class="btn btn-dark sm" data-nc>${t('tr.btn')}</button></td></tr>`).join('')}
     </tbody></table></div></div>
   </div></section>`;
@@ -509,23 +484,24 @@ function callModal(preset) {
 }
 
 /* ------------------------------------------------------------------ launch */
-const la = { sel: 'alibaba', name: '', tk: '', desc: '', x: '', tg: '', web: '', img: '', buy: '' };
+const la = { sel: '', name: '', tk: '', desc: '', x: '', tg: '', web: '', img: '', buy: '' };
 const tokOf = s => s.chain.split(' ')[0];
 function viewLaunch() {
   return `<section class="page"><div class="wrap">
-    ${pageHead(t('la.t'), t('la.s'))}
+    ${pageHead(t('la.t'), t('la.s'), `<a class="btn btn-light big2" href="#launch" data-jump="tkSec">${t('lp.browse')} ↓</a>`)}
+    ${needServer()}
     <div class="two">
       <div>
         <div class="panel"><div class="ph"><h2>${t('la.1')}</h2><span class="hint">${t('la.1h')}</span></div>
-          <div id="laList">${LAUNCH_IDS.map(id => { const s = SB[id]; return `<button class="srow ${la.sel === id ? 'on' : ''}" data-pick="${id}">${logo(s)}<div><div class="nm">${esc(L(s.name))}</div><div class="cd">${codeLabel(s)} · ${t('onchain')} ${esc(s.chain)}</div></div><div class="pr"><div>${qp(id)}</div><div>${qc(id)}</div></div></button>`; }).join('')}</div>
+          <div id="laList">${LAUNCH_IDS.map(id => { const s = SB[id]; return `<button class="srow ${la.sel === id ? 'on' : ''}" data-pick="${id}">${logo(s)}<div><div class="nm">${esc(L(s.name))}</div><div class="cd">${codeLabel(s)} · ${L(MKT_LABEL[s.mkt])}</div></div><div class="pr"><div>${qp(id)}</div><div>${qc(id)}</div></div></button>`; }).join('')}</div>
         </div>
         <div class="panel"><div class="ph"><h2>${t('la.2')}</h2></div>
           <div class="tokrow">
             <label class="upl" id="upl">${la.img ? `<img src="${la.img}" alt="">` : ''}<span>${t('upload')}<small>${t('uploadS')}</small></span><input type="file" accept="image/*" id="laImg" hidden></label>
             <div style="flex:1">
               <div class="f-row g2">
-                <div><div class="f-lbl">${t('name')}<span id="laNameC">${la.name.length}/64</span></div><input class="fld" id="laName" maxlength="64" placeholder="${esc(t('la.nameph'))}" value="${esc(la.name)}"></div>
-                <div><div class="f-lbl">${t('ticker')}</div><input class="fld mono" id="laTk" maxlength="10" placeholder="ALIYUN" value="${esc(la.tk)}"></div>
+                <div><div class="f-lbl">${t('name')}<span id="laNameC">${la.name.length}/32</span></div> <input class="fld" id="laName" maxlength="32" placeholder="${esc(t('la.nameph'))}" value="${esc(la.name)}"></div>
+                <div><div class="f-lbl">${t('ticker')}</div> <input class="fld mono" id="laTk" maxlength="12" placeholder="ALIYUN" value="${esc(la.tk)}"></div>
               </div>
               <div class="f-row"><div><div class="f-lbl">${t('desc')}<span id="laDescC">${la.desc.length}/280</span></div><textarea class="fld" id="laDesc" maxlength="280">${esc(la.desc)}</textarea></div></div>
             </div>
@@ -544,18 +520,22 @@ function viewLaunch() {
       </div>
       <aside class="panel prev" id="laPrev"></aside>
     </div>
+    <div id="tkSec" class="tksec"><div class="page-h" style="margin-top:56px"><div><h1 style="font-size:40px">${t('lp.list')}</h1><p class="lead">${t('lp.listS')}</p></div></div>
+      <div class="tools"><div class="tabs">${['new', 'active', 'mcap', 'soon', 'grad'].map(k => `<button data-ltab="${k}" class="${lt.tab === k ? 'on' : ''}">${t('lp.tab.' + k)}</button>`).join('')}</div></div>
+      <div id="tkList"><div class="empty">${t('loading')}</div></div></div>
   </div></section>`;
 }
 function renderLaunchDyn() {
-  const s = SB[la.sel], sym = tokOf(s);
-  $('#laPay').textContent = `${t('pay')} ${sym}`;
-  $('#laBal').textContent = `${t('balance')} ${wallet ? '0' : '—'} · 1 ${sym} ≈ $${fmt(usd(s.id, q(s.id).p))}`;
-  $('#laGet').innerHTML = t('la.get', sym, L(s.name));
-  const nm = la.name.trim() || t('untitled'), tk = la.tk.trim() || 'SYMBOL';
+  const s = la.sel && SB[la.sel], p = P(), bnbUsd = CH().bnbUsd;
+  $('#laPay').textContent = `${t('pay')} BNB`;
+  const est = la.buy && +la.buy > 0 && p ? (() => { const inn = +la.buy * (1 - p.tradeFeeBps / 10000); return Math.min(+p.curveSupply, +p.initVTok * inn / (+p.initVBNB + inn)); })() : null;
+  $('#laGet').innerHTML = est != null ? t('lp.firstBuy', fmt(est, 0), (est / 1e7).toFixed(2)) : t('la.get2');
+  const nm = la.name.trim() || t('untitled'), sym = la.tk.trim() || 'SYMBOL';
+  const mc = startMcap(), fee = p ? p.createFee : '0.005', gt = gradTarget();
   $('#laPrev').innerHTML = `<h2>${t('pv.t')}</h2>
-    <div class="pt"><div class="q ${la.img ? 'has' : ''}">${la.img ? `<img src="${la.img}" alt="">` : '?'}</div><div><div style="font-size:15px">${esc(nm)}</div><div class="mono" style="font-size:11px;color:var(--ink-2)">$${esc(tk)} / ${sym}</div></div></div>
-    <div class="kv"><div><span>${t('supply')}</span><b>1B</b></div><div><span>${t('mcap')}</span><b>≈ $5,000</b></div><div><span>${t('fee')}</span><b>0.005 BNB</b></div><div><span>${t('share')}</span><b>50%</b></div></div>
-    <ul><li>${t('pv.b1', sym)}</li><li>${t('pv.b2')}</li><li>${t('pv.b3')}</li><li>${t('pv.b4')}</li></ul>
+    <div class="pt"><div class="q ${la.img ? 'has' : ''}">${la.img ? `<img src="${la.img}" alt="">` : '?'}</div><div><div style="font-size:15px">${esc(nm)}</div><div class="mono" style="font-size:11px;color:var(--ink-2)">$${esc(sym)} / BNB${s ? ` · ${esc(L(s.name))}` : ''}</div></div></div>
+    <div class="kv"><div><span>${t('supply')}</span><b>1B</b></div><div><span>${t('mcap')}</span><b>${mc == null ? '—' : bnbUsd ? usdShort(mc * bnbUsd) : fmt(mc, 2) + ' BNB'}</b></div><div><span>${t('fee')}</span><b>${fee} BNB</b></div><div><span>${t('lp.gradAt')}</span><b>${gt == null ? '≈ 17.6' : fmt(gt, 1)} BNB</b></div></div>
+    <ul><li>${t('lp.b1')}</li><li>${t('lp.b2', gt == null ? '17.6' : fmt(gt, 1))}</li><li>${t('lp.b3')}</li><li>${t('lp.b4', p ? p.tradeFeeBps / 100 : 1)}</li></ul>
     <button class="big" id="laGo">${wallet ? t('launchBtn') : t('connect')} <span class="arr">↗</span></button>`;
 }
 
@@ -606,7 +586,7 @@ function renderWeights() {
 function renderCreatePrev() {
   const n = cr.picks.length, total = Math.round(cr.picks.reduce((a, p) => a + (+p.w || 0), 0) * 100) / 100, short = Math.round((100 - total) * 100) / 100;
   const tradable = cr.picks.filter(p => SB[p.id].chain).length, inv = n >= 2 && tradable === n;
-  const pal = ['#e0173f', '#ff3d8b', '#ff86b1', '#9e0f2f', '#ffb8d2', '#c2185b', '#ff5c7a', '#6d0b24', '#ffd6e5', '#f06292'];
+  const pal = ['#d9671f', '#6b9a45', '#e58fc4', '#f2a649', '#3f6b2c', '#c877ae', '#a9c58a', '#b8561a', '#f5d3e8', '#8db36a'];
   let a0 = -Math.PI / 2, segs = '';
   const R = 60, cx = 71, cy = 71;
   cr.picks.forEach((p, i) => {
@@ -649,22 +629,24 @@ async function runBacktest() {
 
 /* ------------------------------------------------------------------ revenue, account, docs */
 function viewRevenue() {
+  const p = P();
   return `<section class="page"><div class="wrap">${pageHead(t('rv.t'), t('rv.lead'))}${needServer()}
-    <div class="statgrid">${['rv.indexes', 'rv.calls', 'rv.addrs', 'rv.launches', 'rv.collected'].map(k => `<div class="panel"><span>${t(k)}</span><b data-st="${k}">—</b></div>`).join('')}</div>
+    <div class="statgrid">${['rv.indexes', 'rv.calls', 'rv.addrs', 'rv.launches', 'rv.grad', 'rv.vol', 'rv.collected'].map(k => `<div class="panel"><span>${t(k)}</span><b data-st="${k}">—</b></div>`).join('')}</div>
     <div class="panel flush"><div class="ph pad"><h2>${t('rv.fees')}</h2></div><div class="scroll"><table class="tbl"><thead><tr><th>${t('rv.item')}</th><th>${t('rv.fee')}</th><th>${t('rv.who')}</th></tr></thead><tbody>
-      <tr><td>${t('rv.f1')}</td><td>0.005 BNB</td><td>${t('rv.w1')}</td></tr>
-      <tr><td>${t('rv.f2')}</td><td>1%</td><td>${t('rv.w2')}</td></tr>
+      <tr><td>${t('rv.f1')}</td><td>${p ? p.createFee : '0.005'} BNB</td><td>${t('rv.w1')}</td></tr>
+      <tr><td>${t('rv.f6')}</td><td>${p ? p.tradeFeeBps / 100 : 1}%</td><td>${t('rv.w1')}</td></tr>
+      <tr><td>${t('rv.f7')}</td><td>${p ? p.gradFeeBps / 100 : 2}%</td><td>${t('rv.w1')}</td></tr>
+      <tr><td>${t('rv.f2')}</td><td>0.3%</td><td>${t('rv.w1')}</td></tr>
       <tr><td>${t('rv.f3')}</td><td>${t('free')}</td><td>${t('rv.w3')}</td></tr>
       <tr><td>${t('rv.f4')}</td><td>${t('free')}</td><td>${t('rv.w3')}</td></tr>
-      <tr><td>${t('rv.f5')}</td><td>0</td><td>${t('rv.w5')}</td></tr>
     </tbody></table></div></div></div></section>`;
 }
 async function fillRevenue() {
   if (!S.api) return;
   try {
-    const s = await api('/api/stats');
-    const v = { 'rv.indexes': s.indexes, 'rv.calls': s.calls, 'rv.addrs': s.addresses, 'rv.launches': s.launches, 'rv.collected': fmt(s.feesBNB, 3) + ' BNB' };
-    $$('[data-st]').forEach(el => el.textContent = v[el.dataset.st]);
+    const s = await api('/api/stats'), u = v => s.bnbUsd ? ` <small class="dim2">${usdShort(v * s.bnbUsd)}</small>` : '';
+    const v = { 'rv.indexes': s.indexes, 'rv.calls': s.calls, 'rv.addrs': s.addresses, 'rv.launches': s.launches, 'rv.grad': s.graduated, 'rv.vol': fmt(s.volBNB, 2) + ' BNB' + u(s.volBNB), 'rv.collected': fmt(s.feesBNB, 3) + ' BNB' + u(s.feesBNB) };
+    $$('[data-st]').forEach(el => el.innerHTML = v[el.dataset.st]);
   } catch {}
 }
 const viewHoldings = () => `<section class="page"><div class="wrap">${pageHead(t('h.t'), t('h.lead'))}<div id="hBody"></div></div></section>`;
@@ -672,19 +654,32 @@ const connectPanel = () => `<div class="panel center"><p class="note2">${t('h.ne
 async function fillHoldings() {
   const b = $('#hBody'); if (!b) return;
   if (!wallet) { b.innerHTML = connectPanel(); return; }
-  let chain = null, bal = null;
-  try { chain = await window.ethereum.request({ method: 'eth_chainId' }); if (chain === '0x38') bal = parseInt(await window.ethereum.request({ method: 'eth_getBalance', params: [wallet, 'latest'] }), 16) / 1e18; } catch {}
+  const C = CH(), want = C.id ? '0x' + C.id.toString(16) : '0x38', netName = C.name || 'BNB Smart Chain';
+  let chain = null, bal = null, toks = [];
+  try { chain = await window.ethereum.request({ method: 'eth_chainId' }); } catch {}
+  try { if (C.rpc) { const pr = await readProvider(), E = await loadEthers(); bal = +E.formatEther(await pr.getBalance(wallet)); } else if (chain === want) bal = parseInt(await window.ethereum.request({ method: 'eth_getBalance', params: [wallet, 'latest'] }), 16) / 1e18; } catch {}
   let mine = [];
   if (S.api) { try { mine = await api('/api/calls?address=' + wallet); } catch {} }
+  if (S.api && C.launchpad) {
+    try {
+      const list = await api('/api/launches?trader=' + wallet), E = await loadEthers(), pr = await readProvider();
+      const bals = await Promise.all(list.map(k => new E.Contract(k.token, window.XING_ABI.erc20, pr).balanceOf(wallet).then(v => +E.formatEther(v)).catch(() => 0)));
+      toks = list.map((k, i) => ({ ...k, bal: bals[i] })).filter(k => k.bal > 0 || k.creator === wallet.toLowerCase());
+    } catch {}
+  }
   const myIx = S.indexes.filter(i => i.creator === wallet.toLowerCase());
   if (!$('#hBody')) return;
   $('#hBody').innerHTML = `
     <div class="statgrid">
       <div class="panel"><span>${t('h.bnb')}</span><b>${bal == null ? '—' : fmt(bal, 4)}</b></div>
-      <div class="panel"><span>${t('h.net')}</span><b style="font-size:16px">${chain === '0x38' ? 'BNB Smart Chain' : `<span class="warn2">${t('h.wrong')}</span>`}</b>${chain !== '0x38' ? `<button class="btn btn-dark sm" data-switch style="margin-top:8px">${t('h.switch')}</button>` : ''}</div>
+      <div class="panel"><span>${t('h.net')}</span><b style="font-size:16px">${chain === want ? esc(netName) : `<span class="warn2">${t('h.wrong')}</span>`}</b>${chain !== want ? `<button class="btn btn-dark sm" data-switch style="margin-top:8px">${t('h.switch2', esc(netName))}</button>` : ''}</div>
       <div class="panel"><span>${t('h.myidx')}</span><b>${myIx.length}</b></div>
       <div class="panel"><span>${t('h.mycalls')}</span><b>${mine.length}</b></div>
     </div>
+    <h2 class="h2">${t('h.toks')}</h2>${toks.length ? `<div class="panel flush"><div class="scroll"><table class="tbl"><thead><tr><th>${t('col.name')}</th><th class="r">${t('h.amount')}</th><th class="r">${t('h.value')}</th><th class="r">${t('lp.progressK')}</th></tr></thead><tbody>
+      ${toks.map(k => `<tr><td><a class="as" href="#token-${k.token}"><span class="tkimg sm">${k.img ? `<img src="${esc(k.img)}" alt="">` : `<span>${esc(k.symbol.slice(0, 2))}</span>`}</span><div><div>${esc(k.name)}</div><div class="sub mono">$${esc(k.symbol)}${k.creator === wallet.toLowerCase() ? ' · ' + t('h.created') : ''}</div></div></a></td>
+        <td class="r">${fmt(k.bal, 0)}</td><td class="r">${fmt(k.bal * k.price, 4)} BNB${k.priceUsd ? `<div class="sub">${usdShort(k.bal * k.priceUsd)}</div>` : ''}</td><td class="r">${k.graduated ? t('lp.graduated') : k.progress.toFixed(1) + '%'}</td></tr>`).join('')}
+      </tbody></table></div></div>` : `<div class="empty">${C.launchpad ? t('h.noToks') : t('lp.off')}</div>`}
     <h2 class="h2">${t('h.myidx')}</h2><div class="grid3">${myIx.map(indexCard).join('') || `<div class="empty">${t('h.none')}</div>`}</div>
     <h2 class="h2">${t('h.mycalls')}</h2><div class="panel flush">${callsTable(mine, false)}</div>`;
 }
@@ -693,7 +688,7 @@ function viewWatch() {
   return `<section class="page"><div class="wrap">${pageHead(t('w.t'), t('w.lead'))}
     ${!st.length && !ix.length ? `<div class="panel center"><p class="note2">${t('w.none')}</p><a class="btn btn-dark" href="#markets">${t('mk.page')}</a></div>` : ''}
     ${ix.length ? `<div class="grid3" style="margin-bottom:24px">${ix.map(indexCard).join('')}</div>` : ''}
-    ${st.length ? `<div class="panel flush"><div class="scroll"><table class="tbl"><tbody>${st.map(s => `<tr><td class="st">${starBtn('stock:' + s.id)}</td><td><div class="as">${logo(s)}<div><div>${esc(L(s.name))}</div><div class="sub">${codeLabel(s)} · ${L(MKT_LABEL[s.mkt])}</div></div></div></td><td class="r">${qp(s.id)}</td><td class="r dim3" data-qu="${s.id}">$${fmt(usd(s.id, q(s.id).p))}</td><td class="r">${qc(s.id)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
+    ${st.length ? `<div class="panel flush"><div class="scroll"><table class="tbl"><tbody>${st.map(s => `<tr><td class="st">${starBtn('stock:' + s.id)}</td><td><a class="as" href="#stock-${s.id}">${logo(s)}<div><div>${esc(L(s.name))}</div><div class="sub">${codeLabel(s)} · ${L(MKT_LABEL[s.mkt])}</div></div></a></td><td class="r">${qp(s.id)}</td><td class="r dim3" data-qu="${s.id}">$${fmt(usd(s.id, q(s.id).p))}</td><td class="r">${qc(s.id)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
   </div></section>`;
 }
 const viewMyCalls = () => `<section class="page"><div class="wrap">${pageHead(t('my.t'), t('my.lead'), `<button class="btn btn-light big2" data-makecall>${t('makeCall')}</button>`)}<div id="myBody"></div></div></section>`;
@@ -709,35 +704,490 @@ function viewDocs(k) {
   return `<section class="page"><div class="wrap docs">
     <nav class="docnav">${Object.keys(DOCS).map(d => `<a href="#docs-${d}" class="${d === k ? 'on' : ''}">${(DOCS[d][lang] || DOCS[d].en)[0]}</a>`).join('')}</nav>
     <article class="panel doc"><h1>${title}</h1>${secs.map(([h, p]) => `<h2>${h}</h2><p>${p}</p>`).join('')}
-      ${k === 'contracts' ? `<p class="mono note2">CONFIG.contracts = ${esc(JSON.stringify(CONFIG.contracts))}</p>` : ''}</article>
+      ${k === 'contracts' ? `<div class="kv" style="margin-top:16px"><div><span>${t('dc.net')}</span><b>${esc(CH().name || '—')}</b></div><div><span>${t('dc.lp')}</span><b class="mono" style="font-size:12px">${CH().launchpad ? linkOr(explorerAddr(CH().launchpad), CH().launchpad) : t('dc.none')}</b></div><div><span>${t('dc.br')}</span><b class="mono" style="font-size:12px">${CH().basketRouter ? linkOr(explorerAddr(CH().basketRouter), CH().basketRouter) : t('dc.none')}</b></div></div>` : ''}</article>
   </div></section>`;
+}
+
+/* ------------------------------------------------------------------ generic line chart */
+// pts: [[label, value]]; split: index where the solid line starts (0 = all solid, -1 = all dashed)
+function lineChart(el, pts, { split = 0, fv = v => fmt(v), fx = x => x } = {}) {
+  const draw = () => {
+    const W = el.clientWidth, H = el.clientHeight; if (!W) return;
+    if (pts.length < 2) { el.innerHTML = `<div class="empty" style="height:100%;display:grid;place-items:center">${t('chart.none')}</div>`; return; }
+    const vals = pts.map(p => p[1]), min = Math.min(...vals), max = Math.max(...vals), pl = 8, pr = 64, pt = 14, pb = 26;
+    const x = i => pl + i / (pts.length - 1) * (W - pl - pr), y = v => pt + (1 - (v - min) / ((max - min) || 1)) * (H - pt - pb);
+    const up = vals[vals.length - 1] >= vals[0], col = up ? 'var(--up)' : 'var(--down)';
+    const path = arr => 'M' + arr.map(([i, v]) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('L');
+    const idx = vals.map((v, i) => [i, v]);
+    const yt = [0, .25, .5, .75, 1].map(f => min + (max - min) * f);
+    const xt = W < 520 ? [0, pts.length - 1] : [0, Math.floor(pts.length / 3), Math.floor(pts.length * 2 / 3), pts.length - 1];
+    const line = split > 0 ? `<path d="${path(idx.slice(0, split + 1))}" fill="none" stroke="${col}" stroke-width="1.8" stroke-dasharray="5 4"/><path d="${path(idx.slice(split))}" fill="none" stroke="${col}" stroke-width="1.8"/>`
+      : `<path d="${path(idx)}" fill="none" stroke="${col}" stroke-width="1.8" ${split < 0 ? 'stroke-dasharray="5 4"' : ''}/>`;
+    el.innerHTML = `<svg width="${W}" height="${H}">
+      ${yt.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${W - pr + 8}" y="${y(v) + 4}" font-size="11" class="ax">${fv(v)}</text>`).join('')}
+      ${xt.map(i => `<text x="${x(i)}" y="${H - 6}" font-size="11" class="ax" text-anchor="${i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle'}">${fx(pts[i][0])}</text>`).join('')}
+      <path d="${path(idx)}L${x(pts.length - 1)},${H - pb}L${x(0)},${H - pb}Z" fill="${up ? 'var(--up-fill)' : 'var(--down-fill)'}"/>${line}
+      <g class="hv" style="display:none"><line class="hvl" y1="${pt}" y2="${H - pb}" stroke="#bbb"/><circle class="hvc" r="4" fill="${col}"/></g></svg><div class="tip" hidden></div>`;
+    const svg = el.firstElementChild, hv = $('.hv', el), tip = $('.tip', el);
+    svg.onpointermove = e => {
+      const r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(pts.length - 1, Math.round((e.clientX - r.left - pl) / (W - pl - pr) * (pts.length - 1))));
+      hv.style.display = ''; $('.hvl', el).setAttribute('x1', x(i)); $('.hvl', el).setAttribute('x2', x(i));
+      $('.hvc', el).setAttribute('cx', x(i)); $('.hvc', el).setAttribute('cy', y(vals[i]));
+      tip.hidden = false; tip.textContent = `${fx(pts[i][0], true)} · ${fv(vals[i])}`; tip.style.left = Math.min(W - 170, Math.max(0, x(i) - 60)) + 'px';
+    };
+    svg.onpointerleave = () => { hv.style.display = 'none'; tip.hidden = true; };
+  };
+  draw();
+  if (el._ro) el._ro.disconnect();
+  el._ro = new ResizeObserver(draw); el._ro.observe(el);
+}
+const tinyNum = v => {                 // prices of new tokens: 0.0000000561 → 0.0₇561
+  if (v == null || isNaN(v)) return '—';
+  if (v === 0) return '0';
+  if (v >= 1) return fmt(v, v >= 1000 ? 0 : 2);
+  if (v >= 0.001) return v.toPrecision(3);
+  const z = Math.floor(-Math.log10(v)) - 1, sub = String(z).split('').map(d => '₀₁₂₃₄₅₆₇₈₉'[d]).join('');
+  return `0.0${sub}${Math.round(v * 10 ** (z + 3))}`;
+};
+const usdShort = v => v == null ? '—' : v >= 1e6 ? '$' + fmt(v / 1e6, 2) + 'M' : v >= 1e3 ? '$' + fmt(v / 1e3, 1) + 'K' : '$' + fmt(v, 0);
+const timeShort = ms => { const d = new Date(ms); return d.toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-US', { month: 'short', day: 'numeric' }) + ' ' + d.toTimeString().slice(0, 5); };
+const sinceShort = ms => { const s = (Date.now() - ms) / 1000; return s < 60 ? t('t.s', Math.max(1, Math.floor(s))) : s < 3600 ? t('t.m', Math.floor(s / 60)) : s < 86400 ? t('t.h', Math.floor(s / 3600)) : t('t.d', Math.floor(s / 86400)); };
+
+/* ------------------------------------------------------------------ on-chain plumbing */
+let ethersP = null;
+const loadEthers = () => ethersP ||= new Promise((ok, bad) => {
+  if (window.ethers) return ok(window.ethers);
+  const s = document.createElement('script'); s.src = 'vendor/ethers.umd.min.js';
+  s.onload = () => ok(window.ethers); s.onerror = () => { ethersP = null; bad(new Error('ethers')); };
+  document.head.appendChild(s);
+});
+const CH = () => S.chain || {};
+const KNOWN_NETS = {
+  56: { chainName: 'BNB Smart Chain', rpcUrls: ['https://bsc-dataseed.bnbchain.org'], blockExplorerUrls: ['https://bscscan.com'] },
+  97: { chainName: 'BNB Smart Chain Testnet', rpcUrls: ['https://data-seed-prebsc-1-s1.bnbchain.org:8545'], blockExplorerUrls: ['https://testnet.bscscan.com'] },
+};
+async function ensureChain() {
+  const C = CH(), want = '0x' + C.id.toString(16);
+  const cur = await window.ethereum.request({ method: 'eth_chainId' });
+  if (cur === want) return true;
+  try { await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: want }] }); return true; }
+  catch (e) {
+    if (e.code !== 4902 && e?.data?.originalError?.code !== 4902) { toast(t('net.switch', C.name)); return false; }
+    const base = KNOWN_NETS[C.id] || { chainName: C.name, rpcUrls: [C.rpc], blockExplorerUrls: C.explorer ? [C.explorer] : null };
+    try { await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [{ chainId: want, nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 }, ...base }] }); return true; }
+    catch { toast(t('net.switch', C.name)); return false; }
+  }
+}
+async function chainSigner(need = 'launchpad') {
+  if (!S.api || !CH()[need]) { ncModal(); return null; }
+  if (!(await connect())) return null;
+  if (!(await ensureChain())) return null;
+  const ethers = await loadEthers();
+  return new ethers.BrowserProvider(window.ethereum).getSigner();
+}
+async function readProvider() {
+  const ethers = await loadEthers();
+  return new ethers.JsonRpcProvider(CH().rpc, CH().id, { staticNetwork: true });
+}
+function txError(e) {
+  if (e?.code === 'ACTION_REJECTED' || e?.code === 4001 || e?.info?.error?.code === 4001) return t('rejected');
+  const name = e?.revert?.name || e?.reason;
+  const map = { Slippage: 'err.slip', AlreadyGraduated: 'err.grad', BadParams: 'err.params', PoolLocked: 'err.pool', Inactive: 'err.basket' };
+  if (name && map[name]) return t(map[name]);
+  if (e?.code === 'INSUFFICIENT_FUNDS' || /insufficient funds/i.test(e?.message || '')) return t('err.funds');
+  return (e?.shortMessage || e?.message || String(e)).slice(0, 140);
+}
+const explorerTx = h => CH().explorer ? `${CH().explorer}/tx/${h}` : null;
+const explorerAddr = a => CH().explorer ? `${CH().explorer}/address/${a}` : null;
+const linkOr = (href, text) => href ? `<a href="${href}" target="_blank" rel="noopener">${text}</a>` : text;
+function busy(btn, label) { if (!btn) return () => {}; const old = btn.innerHTML; btn.disabled = true; btn.textContent = label; return () => { btn.disabled = false; btn.innerHTML = old; }; }
+
+/* curve maths, the same as the contract (bigint) */
+const P = () => CH().params;
+function curveBuy(vB, vT, left, value) {
+  const fee = value * BigInt(P().tradeFeeBps) / 10000n; let cost = value - fee;
+  let out = vT * cost / (vB + cost);
+  if (out >= left) { out = left; }
+  return out;
+}
+const gradTarget = () => { const p = P(); if (!p) return null; const a = +p.initVBNB, b = +p.initVTok, c = +p.curveSupply; return a * b / (b - c) - a; };
+const startMcap = () => { const p = P(); return p ? +p.initVBNB / +p.initVTok * 1e9 : null; };
+
+/* ------------------------------------------------------------------ share */
+function shareBtns(kind, id, text) {
+  if (!S.api) return '';
+  const link = `${location.origin}/s/${kind}/${id}`;
+  return `<span class="share"><a class="btn btn-out sm" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(link)}">${t('sh.x')}</a><button class="btn btn-out sm" data-copy="${esc(link)}">${t('sh.copy')}</button></span>`;
+}
+
+/* ------------------------------------------------------------------ launchpad: list */
+const lt = { tab: 'new', list: null };
+function tokenCard(k) {
+  const img = k.img ? `<img src="${esc(k.img)}" alt="">` : `<span>${esc(k.symbol.slice(0, 2))}</span>`;
+  return `<a class="tkcard" href="#token-${k.token}">
+    <div class="tkimg">${img}</div>
+    <div class="tkb"><div class="tkn"><b>${esc(k.name)}</b><span class="mono">$${esc(k.symbol)}</span></div>
+      <div class="tkd">${esc(k.desc || '').slice(0, 90)}</div>
+      <div class="tkm"><span>${t('lp.mcap')} <b>${k.mcapUsd != null ? usdShort(k.mcapUsd) : fmt(k.mcap, 2) + ' BNB'}</b></span>${k.c24 != null ? `<span class="${cls(k.c24)}">${pct(k.c24)}</span>` : ''}<span class="dim3">${sinceShort(k.at)}</span></div>
+      <div class="bar"><i style="width:${k.progress.toFixed(1)}%"></i></div>
+      <div class="tkf"><span>${k.graduated ? `<span class="badge inv">${t('lp.graduated')}</span>` : t('lp.progress', k.progress.toFixed(1))}</span>${k.stock && SB[k.stock] ? `<span class="tks">${logo(SB[k.stock])}${esc(L(SB[k.stock].name))}</span>` : ''}</div></div>
+  </a>`;
+}
+async function renderTokenList() {
+  const box = $('#tkList'); if (!box) return;
+  if (!S.api || !CH().launchpad) { box.innerHTML = `<div class="panel center"><p class="note2">${t('lp.off')}</p></div>`; return; }
+  try { lt.list = await api('/api/launches'); } catch { lt.list = lt.list || []; }
+  if (!$('#tkList')) return;
+  const L2 = [...lt.list];
+  if (lt.tab === 'new') L2.sort((a, b) => b.at - a.at);
+  if (lt.tab === 'active') L2.sort((a, b) => b.last - a.last);
+  if (lt.tab === 'mcap') L2.sort((a, b) => b.mcap - a.mcap);
+  if (lt.tab === 'soon') L2.splice(0, L2.length, ...L2.filter(k => !k.graduated).sort((a, b) => b.progress - a.progress));
+  if (lt.tab === 'grad') L2.splice(0, L2.length, ...L2.filter(k => k.graduated).sort((a, b) => b.gradAt - a.gradAt));
+  box.innerHTML = L2.length ? `<div class="grid3">${L2.slice(0, 60).map(tokenCard).join('')}</div>` : `<div class="panel center"><p class="note2">${t('lp.none')}</p></div>`;
+}
+
+/* ------------------------------------------------------------------ launchpad: create */
+async function doLaunch(btn) {
+  const name = la.name.trim(), sym = la.tk.trim();
+  if (!name || !sym) { $('#laName')?.focus(); toast(t('lp.needName')); return; }
+  const signer = await chainSigner('launchpad'); if (!signer) return;
+  const done = busy(btn, t('lp.uploading'));
+  try {
+    const { uri } = await api('/api/meta', { method: 'POST', body: JSON.stringify({ desc: la.desc, img: la.img, x: la.x, tg: la.tg, web: la.web, stock: la.sel || '' }) });
+    btn.textContent = t('lp.confirm');
+    const ethers = await loadEthers(), p = P();
+    const fee = ethers.parseEther(p.createFee), buy = la.buy && +la.buy > 0 ? ethers.parseEther(la.buy) : 0n;
+    const min = buy > 0n ? curveBuy(ethers.parseEther(p.initVBNB), ethers.parseEther(p.initVTok), ethers.parseEther(p.curveSupply), buy) * 99n / 100n : 0n;
+    const c = new ethers.Contract(CH().launchpad, window.XING_ABI.launchpad, signer);
+    const tx = await c.createToken(name, sym, uri, min, { value: fee + buy });
+    btn.textContent = t('lp.pending');
+    const rc = await tx.wait();
+    const ev = rc.logs.map(l => { try { return c.interface.parseLog(l); } catch { return null; } }).find(x => x && x.name === 'Created');
+    toast(t('lp.ok', sym));
+    Object.assign(la, { name: '', tk: '', desc: '', x: '', tg: '', web: '', img: '', buy: '' });
+    if (ev) { await new Promise(r => setTimeout(r, 1500)); location.hash = 'token-' + ev.args.token; }
+  } catch (e) { toast(txError(e)); }
+  finally { done(); }
+}
+async function launchBalance() {
+  const el = $('#laBal'); if (!el) return;
+  if (!wallet || !CH().launchpad) { el.textContent = `${t('balance')} —`; return; }
+  try { const pr = await readProvider(); el.textContent = `${t('balance')} ${fmt(+(await loadEthers()).formatEther(await pr.getBalance(wallet)), 4)} BNB`; } catch { el.textContent = `${t('balance')} —`; }
+}
+
+/* ------------------------------------------------------------------ launchpad: token page */
+const tk = { addr: null, data: null, side: 'buy', timer: null, bal: null, tbal: null };
+const viewToken = () => `<section class="page"><div class="wrap"><a class="back" href="#launch">${t('lp.back')}</a><div id="tkBody"><div class="empty">${t('loading')}</div></div></div></section>`;
+async function loadToken(addr, quiet) {
+  clearTimeout(tk.timer);
+  if (!S.api) { $('#tkBody').innerHTML = `<div class="panel center"><p class="note2">${t('lp.off')}</p></div>`; return; }
+  let d = null; try { d = await api('/api/launch/' + addr); } catch {}
+  if (route !== 'token-' + addr) return;
+  if (!d) { if (!quiet) $('#tkBody').innerHTML = `<div class="empty">${t('lp.notfound')}</div>`; return; }
+  const changed = !tk.data || tk.addr !== addr || tk.data.trades.length !== d.trades.length || tk.data.graduated !== d.graduated;
+  tk.addr = addr; tk.data = d;
+  if (!quiet || changed) { renderToken(); tokenBalances(); }
+  tk.timer = setTimeout(() => route === 'token-' + addr && !document.hidden && loadToken(addr, true), 5000);
+}
+function renderToken() {
+  const d = tk.data, C = CH(), body = $('#tkBody'); if (!body || !d) return;
+  const keepAmt = $('#tkAmt')?.value || '';
+  const links = [['web', d.web], ['X', d.x], ['Telegram', d.tg]].filter(x => x[1]).map(([k, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${k === 'web' ? t('lp.site') : k} ↗</a>`).join('');
+  const st = d.stock && SB[d.stock];
+  body.innerHTML = `
+    <div class="ixh">
+      <div class="tkhead"><div class="tkimg big">${d.img ? `<img src="${esc(d.img)}" alt="">` : `<span>${esc(d.symbol.slice(0, 2))}</span>`}</div>
+        <div><h1>${esc(d.name)} <span class="mono dim2" style="font-size:18px">$${esc(d.symbol)}</span></h1>
+          <div class="tk mono">${linkOr(explorerAddr(d.token), shortAddr(d.token))} · ${t('lp.by')} ${linkOr(explorerAddr(d.creator), shortAddr(d.creator))} · ${sinceShort(d.at)}</div>
+          ${d.desc ? `<p class="lead">${esc(d.desc)}</p>` : ''}<div class="tklinks">${links}${st ? `<a href="#stock-${st.id}" class="tks">${logo(st)}${esc(L(st.name))} ${qc(st.id)}</a>` : ''}</div></div></div>
+      <div class="ixv"><div class="lv" style="font-size:38px">${d.mcapUsd != null ? usdShort(d.mcapUsd) : fmt(d.mcap, 2) + ' BNB'}</div><div class="dim2">${t('lp.mcap')} · ${tinyNum(d.price)} BNB</div>
+        ${d.c24 != null ? `<div class="${cls(d.c24)}" style="font-size:16px;margin-top:6px">${pct(d.c24)} <span class="dim2">24h</span></div>` : ''}
+        <div class="ixb">${shareBtns('token', d.token, `${d.name} ($${d.symbol}) · XING`)}</div></div>
+    </div>
+    <div class="two" style="grid-template-columns:1fr 380px">
+      <div>
+        <div class="panel"><div class="ph"><h2>${t('lp.chart')}</h2><span class="hint">${t('lp.chartH')}</span></div><div class="fig" id="tkChart"></div></div>
+        <div class="panel flush"><div class="ph pad"><h2>${t('lp.trades')}</h2><span class="hint">${t('lp.tradesN', d.trades.length)}</span></div>
+          <div class="scroll"><table class="tbl compact"><thead><tr><th>${t('lp.time')}</th><th>${t('lp.side')}</th><th class="r">BNB</th><th class="r">${esc(d.symbol)}</th><th class="r">${t('col.price')}</th><th>${t('lp.who')}</th></tr></thead><tbody>
+          ${d.trades.slice(-60).reverse().map(x => `<tr><td>${linkOr(explorerTx(x.tx), sinceShort(x.t))}</td><td><span class="lbl2 ${x.buy ? 'long' : 'short'}">${t(x.buy ? 'lp.buy' : 'lp.sell')}</span></td><td class="r">${fmt(x.bnb, 4)}</td><td class="r">${fmt(x.amt, 0)}</td><td class="r mono">${tinyNum(x.p)}</td><td class="mono">${shortAddr(x.who)}</td></tr>`).join('') || `<tr><td colspan="6" class="empty">—</td></tr>`}
+          </tbody></table></div></div>
+      </div>
+      <div>
+        <div class="panel trade">
+          ${d.graduated ? `<h2>${t('lp.onDex')}</h2><p class="note2">${t('lp.onDexS')}</p>${C.dex ? `<a class="big" target="_blank" rel="noopener" href="${C.dex}${d.token}">${t('lp.goDex')} <span class="arr">↗</span></a>` : ''}`
+          : `<div class="seg"><label><input type="radio" name="tkSide" value="buy" ${tk.side === 'buy' ? 'checked' : ''}><span>${t('lp.buy')}</span></label><label><input type="radio" name="tkSide" value="sell" ${tk.side === 'sell' ? 'checked' : ''}><span>${t('lp.sell')}</span></label></div>
+          <div class="f-lbl" style="margin-top:14px"><span>${tk.side === 'buy' ? t('lp.payBnb') : t('lp.sellAmt', esc(d.symbol))}</span><span id="tkBal">${t('balance')} —</span></div>
+          <input class="fld" id="tkAmt" inputmode="decimal" placeholder="0.0" style="font-size:20px;padding:14px" value="${esc(keepAmt)}">
+          <div class="quick">${(tk.side === 'buy' ? ['0.1', '0.5', '1'] : ['25%', '50%', '100%']).map(v => `<button data-quick="${v}">${v}${tk.side === 'buy' ? ' BNB' : ''}</button>`).join('')}</div>
+          <p class="note2" id="tkQuote" style="margin:12px 0"></p>
+          <button class="big" id="tkGo">${wallet ? t(tk.side === 'buy' ? 'lp.buyBtn' : 'lp.sellBtn', esc(d.symbol)) : t('connect')} <span class="arr">↗</span></button>
+          <p class="note2" style="margin:10px 0 0;font-size:11.5px">${t('lp.slip')}</p>`}
+        </div>
+        <div class="panel"><h2>${t('lp.curve')}</h2>
+          <div class="bar big"><i style="width:${d.progress.toFixed(2)}%"></i></div>
+          <div class="kv" style="margin-top:14px">
+            <div><span>${t('lp.progressK')}</span><b>${d.progress.toFixed(1)}%</b></div>
+            <div><span>${t('lp.raised')}</span><b>${fmt(d.raised, 3)} / ${fmt(gradTarget(), 1)} BNB</b></div>
+            <div><span>${t('lp.holders')}</span><b>${d.holders}</b></div>
+            <div><span>${t('lp.vol')}</span><b>${fmt(d.vol, 2)} BNB</b></div>
+          </div>
+          <p class="note2" style="margin:12px 0 0;font-size:12px;line-height:1.6">${d.graduated ? t('lp.gradDone', day(new Date(d.gradAt).toISOString())) : t('lp.gradS', fmt(gradTarget(), 1))}</p>
+        </div>
+      </div>
+    </div>`;
+  const pts = d.trades.length ? [[d.at, +P().initVBNB / +P().initVTok], ...d.trades.map(x => [x.t, x.p])] : [];
+  lineChart($('#tkChart'), pts, { fv: tinyNum, fx: (ms, full) => full ? timeShort(ms) : timeShort(ms).split(' ')[0] });
+  tokenQuote();
+}
+async function tokenBalances() {
+  const d = tk.data; if (!d || !wallet || !CH().launchpad) return;
+  try {
+    const ethers = await loadEthers(), pr = await readProvider();
+    const erc = new ethers.Contract(d.token, window.XING_ABI.erc20, pr);
+    const [b, tb] = await Promise.all([pr.getBalance(wallet), erc.balanceOf(wallet)]);
+    tk.bal = b; tk.tbal = tb;
+    const el = $('#tkBal'); if (el) el.textContent = `${t('balance')} ${tk.side === 'buy' ? fmt(+ethers.formatEther(b), 4) + ' BNB' : fmt(+ethers.formatEther(tb), 0)}`;
+  } catch {}
+}
+function tokenQuote() {
+  const el = $('#tkQuote'), d = tk.data; if (!el || !d || d.graduated) return;
+  const v = +$('#tkAmt').value.trim(), fee = P().tradeFeeBps / 10000;
+  if (!(v > 0)) { el.textContent = t('lp.price', tinyNum(d.price)); return; }
+  if (tk.side === 'buy') {
+    const left = +P().curveSupply * (1 - d.progress / 100), inn = v * (1 - fee);
+    const out = Math.min(left, d.vTok * inn / (d.vBNB + inn));
+    el.innerHTML = t('lp.getTok', fmt(out, 0), esc(d.symbol));
+  } else {
+    const gross = Math.min(d.raised, d.vBNB * v / (d.vTok + v));
+    el.innerHTML = t('lp.getBnb', fmt(gross * (1 - fee), 5));
+  }
+}
+async function doTrade(btn) {
+  const d = tk.data; if (!d) return;
+  if (!wallet) { await connect(); renderToken(); tokenBalances(); return; }
+  const v = $('#tkAmt').value.trim(); if (!(+v > 0)) { $('#tkAmt').focus(); return; }
+  const signer = await chainSigner('launchpad'); if (!signer) return;
+  const done = busy(btn, t('lp.confirm'));
+  try {
+    const ethers = await loadEthers(), amt = ethers.parseEther(v);
+    const c = new ethers.Contract(CH().launchpad, window.XING_ABI.launchpad, signer);
+    let tx;
+    if (tk.side === 'buy') {
+      const [out] = await c.quoteBuy(d.token, amt);
+      tx = await c.buy(d.token, out * 98n / 100n, { value: amt });
+    } else {
+      const erc = new ethers.Contract(d.token, window.XING_ABI.erc20, signer);
+      if ((await erc.allowance(wallet, CH().launchpad)) < amt) { btn.textContent = t('lp.approve'); await (await erc.approve(CH().launchpad, amt)).wait(); btn.textContent = t('lp.confirm'); }
+      const [out] = await c.quoteSell(d.token, amt);
+      tx = await c.sell(d.token, amt, out * 98n / 100n);
+    }
+    btn.textContent = t('lp.pending');
+    await tx.wait();
+    toast(t('lp.done')); $('#tkAmt').value = '';
+    setTimeout(() => loadToken(d.token, true), 1200); tokenBalances();
+  } catch (e) { toast(txError(e)); }
+  finally { done(); }
+}
+
+/* ------------------------------------------------------------------ index basket */
+async function basketModal(id) {
+  const ix = ixById(id);
+  if (!S.api || !CH().basketRouter || !(CH().baskets || []).includes(id)) { ncModal(); return; }
+  modal(`<h2>${t('bk.t', esc(L(ix.name)))}</h2><p class="note2">${t('bk.s')}</p>
+    <form id="bkForm" class="mform"><label>${t('lp.payBnb')}<input class="fld" name="amt" inputmode="decimal" placeholder="0.0" autocomplete="off"></label>
+    <div id="bkQuote" class="note2"></div><button class="big" type="submit">${t('bk.go')} <span class="arr">↗</span></button></form>`);
+  const f = $('#bkForm'), ethers = await loadEthers(), C = CH(), idh = ethers.id(id);
+  const rd = new ethers.Contract(C.basketRouter, window.XING_ABI.basket, await readProvider());
+  let syms = null, qt;
+  const quote = async () => {
+    const v = f.amt.value.trim(); if (!(+v > 0)) { $('#bkQuote').innerHTML = ''; return; }
+    try {
+      const [b, outs] = await Promise.all([rd.getBasket(idh), rd.quoteBuy(idh, ethers.parseEther(v))]);
+      syms ||= await Promise.all(b.tokens.map(a => new ethers.Contract(a, window.XING_ABI.erc20, rd.runner).symbol().catch(() => shortAddr(a))));
+      $('#bkQuote').innerHTML = `<table class="tbl compact"><tbody>${outs.map((o, i) => `<tr><td class="mono">${esc(syms[i])}</td><td class="r">${(Number(b.weights[i]) / 100).toFixed(2)}%</td><td class="r">≈ ${fmt(+ethers.formatEther(o), 4)}</td></tr>`).join('')}</tbody></table>`;
+    } catch (e) { $('#bkQuote').textContent = txError(e); }
+  };
+  f.amt.oninput = () => { clearTimeout(qt); qt = setTimeout(quote, 350); };
+  f.onsubmit = async e => {
+    e.preventDefault(); const v = f.amt.value.trim(); if (!(+v > 0)) return;
+    const signer = await chainSigner('basketRouter'); if (!signer) return;
+    const btn = f.querySelector('button[type=submit]'), done = busy(btn, t('lp.confirm'));
+    try {
+      const c = new ethers.Contract(C.basketRouter, window.XING_ABI.basket, signer), val = ethers.parseEther(v);
+      const outs = await c.quoteBuy(idh, val);
+      const tx = await c.buy(idh, outs.map(o => o * 98n / 100n), Math.floor(Date.now() / 1000) + 1200, { value: val });
+      btn.textContent = t('lp.pending'); await tx.wait();
+      closeModal(); toast(t('bk.ok'));
+    } catch (err) { toast(txError(err)); }
+    finally { done(); }
+  };
+}
+
+/* ------------------------------------------------------------------ stock page */
+const sk = { id: null, data: null, range: '1Y' };
+const viewStock = id => { const s = SB[id]; if (!s) return `<section class="page"><div class="wrap"><div class="empty">${t('id.none')}</div></div></section>`;
+  return `<section class="page"><div class="wrap"><a class="back" href="#markets">${t('st.back')}</a>
+    <div class="ixh">
+      <div class="tkhead">${logo(s).replace('class="lg img"', 'class="lg img xl"')}<div><h1>${esc(L(s.name))}</h1><div class="tk mono">${codeLabel(s)} · ${L(MKT_LABEL[s.mkt])}${s.chain ? ` · <span class="ch2">${esc(s.chain)}</span>` : ''}</div></div></div>
+      <div class="ixv"><div class="lv">${qp(id)}</div><div>${qc(id)} <span class="dim2" data-qu="${id}">$${fmt(usd(id, q(id).p))}</span></div>
+        <div class="ixb">${starBtn('stock:' + id)}<button class="btn btn-out" data-alert="${id}">${t('al.btn')}</button><button class="btn btn-dark" data-makecall="stock:${id}">${t('id.call')}</button></div></div>
+    </div>
+    <div class="panel"><div class="ph"><h2>${t('st.chart')}</h2><div class="tabs light">${['3M', '1Y'].map(r => `<button data-srange="${r}" class="${sk.range === r ? 'on' : ''}">${t('per')[r]}</button>`).join('')}</div></div>
+      <div class="fig" id="stChart"></div><div class="legend" id="stLegend"></div></div>
+    <div class="two" style="grid-template-columns:1fr 380px">
+      <div class="panel"><div class="ph"><h2>${t('st.news')}</h2><span class="hint">Google News</span></div><div id="stNews"><p class="note2">${t('loading')}</p></div></div>
+      <div>
+        <div class="panel"><h2>${t('st.events')}</h2><div id="stEvents"><p class="note2">${t('loading')}</p></div><a class="more2" href="#calendar">${t('cal.all')} →</a></div>
+        <div class="panel"><h2>${t('st.inIdx')}</h2><div id="stIdx"></div></div>
+        <div class="panel"><h2>${t('id.calls')}</h2><div id="stCalls"><p class="note2">${t('c.none')}</p></div></div>
+      </div>
+    </div></div></section>`; };
+async function loadStock(id) {
+  sk.id = id; sk.data = null;
+  if (!S.api) {
+    const s = SB[id], vals = series(id + 'st', s.chg * 8, 245, .02), k = q(id).p / vals[vals.length - 1], start = Date.now() - 366 * 864e5;
+    sk.data = { series: vals.map((v, i) => [new Date(start + i * 1.49 * 864e5).toISOString().slice(0, 10), v * k]), events: [], indexes: INDEXES.filter(i => i.m.includes(id)).map(i => ({ id: i.id, name: i.name, tk: i.tk, w: 100 / i.m.length })), calls: [] };
+  } else { try { sk.data = await api('/api/stock/' + id); } catch { sk.data = { series: [], events: [], indexes: [], calls: [] }; } }
+  if (route !== 'stock-' + id) return;
+  drawStock();
+  const d = sk.data, today = new Date().toISOString().slice(0, 10);
+  $('#stLegend').innerHTML = d.hi52 != null ? `<span>${t('st.hi')} <b>${fmt(d.hi52)}</b></span><span>${t('st.lo')} <b>${fmt(d.lo52)}</b></span><span>1Y <b class="${cls(d.r1y)}">${pct(d.r1y)}</b></span>` : '';
+  const evs = d.events.filter(e => e.date >= today).concat(d.events.filter(e => e.date < today).reverse()).slice(0, 6);
+  $('#stEvents').innerHTML = evs.length ? evs.map(eventRow).join('') : `<p class="note2">${S.api ? t('cal.none1') : t('srv.fail')}</p>`;
+  $('#stIdx').innerHTML = d.indexes.length ? d.indexes.map(i => `<a class="mini" href="#index-${i.id}"><span>${esc(L(i.name))}</span><span class="mono dim2">$${esc(i.tk)}</span><span>${fmt(i.w, 1)}%</span></a>`).join('') : `<p class="note2">—</p>`;
+  if (d.calls.length) $('#stCalls').innerHTML = d.calls.map(c => `<a class="mini" href="#call-${c.id}"><span class="mono">${shortAddr(c.address)}</span><span class="lbl2 ${c.dir}">${t(c.dir)}</span><span class="${cls(c.ret)}">${pct(c.ret)}</span></a>`).join('');
+  let news = [];
+  if (S.api) { try { news = await api(`/api/news?id=${id}&lang=${lang}`); } catch {} }
+  if (route !== 'stock-' + id) return;
+  $('#stNews').innerHTML = news.length ? `<ul class="news">${news.map(n => `<li><a href="${esc(n.link)}" target="_blank" rel="noopener nofollow">${esc(n.title)}</a><span>${esc(n.source)}${n.at ? ' · ' + sinceShort(n.at) : ''}</span></li>`).join('')}</ul>` : `<p class="note2">${S.api ? t('st.noNews') : t('srv.fail')}</p>`;
+}
+function drawStock() {
+  const el = $('#stChart'), d = sk.data; if (!el || !d) return;
+  let pts = d.series;
+  if (sk.range === '3M' && pts.length) { const cut = new Date(Date.parse(pts[pts.length - 1][0]) - 91 * 864e5).toISOString().slice(0, 10); pts = pts.filter(p => p[0] >= cut); }
+  const cur = CUR[SB[sk.id].mkt];
+  lineChart(el, pts, { fv: v => cur + fmt(v) });
+}
+
+/* ------------------------------------------------------------------ calendar */
+const ca = { tab: 'all', past: false, data: null };
+function eventRow(e) {
+  const s = SB[e.id], today = new Date().toISOString().slice(0, 10);
+  return `<a class="evrow ${e.date < today ? 'past' : ''}" href="#stock-${e.id}"><span class="evd"><b>${e.date.slice(5).replace('-', '/')}</b><small>${e.date.slice(0, 4)}</small></span>${logo(s)}
+    <span class="evn"><span>${esc(L(s.name))}</span><small>${esc(L(e.label))}${e.est ? '' : ''}</small></span><span class="evk ${e.kind}">${t('cal.' + e.kind)}</span></a>`;
+}
+const viewCalendar = () => `<section class="page"><div class="wrap">${pageHead(t('cal.t'), t('cal.lead'))}${needServer()}
+  <div class="tools"><div class="tabs">${['all', 'earnings', 'dividend', 'watch'].map(k => `<button data-catab="${k}" class="${ca.tab === k ? 'on' : ''}">${t('cal.tab.' + k)}</button>`).join('')}</div>
+    <label class="chk"><input type="checkbox" id="caPast" ${ca.past ? 'checked' : ''}> ${t('cal.past')}</label></div>
+  <div class="panel flush" id="caList"><div class="empty">${t('loading')}</div></div>
+  <p class="note2" style="margin-top:12px;font-size:12px">${t('cal.src')}</p></div></section>`;
+async function renderCalendar() {
+  if (!ca.data) { ca.data = []; if (S.api) { try { ca.data = await api('/api/calendar'); } catch {} } }
+  const box = $('#caList'); if (!box) return;
+  const today = new Date().toISOString().slice(0, 10), w = watch().filter(k => k.startsWith('stock:')).map(k => k.slice(6));
+  let list = ca.data.filter(e => SB[e.id] && (ca.past || e.date >= today) && (ca.tab === 'all' || (ca.tab === 'watch' ? w.includes(e.id) : e.kind === ca.tab)));
+  if (ca.past) list = list.slice().reverse();
+  if (!list.length) { box.innerHTML = `<div class="empty">${ca.tab === 'watch' && !w.length ? t('cal.noWatch') : t('cal.none')}</div>`; return; }
+  const by = {}; list.forEach(e => (by[e.date.slice(0, 7)] ||= []).push(e));
+  box.innerHTML = Object.entries(by).map(([m, es]) => `<div class="evm"><h3>${lang === 'zh' ? `${m.slice(0, 4)}年${+m.slice(5)}月` : new Date(m + '-01').toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h3>${es.map(eventRow).join('')}</div>`).join('');
+}
+
+/* ------------------------------------------------------------------ price alerts */
+const alerts = () => store.get('xing.alerts', []);
+function alertModal(id) {
+  const s = SB[id], p = q(id).p;
+  modal(`<h2>${t('al.t', esc(L(s.name)))}</h2><p class="note2">${t('al.now', CUR[s.mkt] + fmt(p))}</p>
+    <form id="alForm" class="mform"><div class="seg"><label><input type="radio" name="op" value="above" checked><span>${t('al.above')}</span></label><label><input type="radio" name="op" value="below"><span>${t('al.below')}</span></label></div>
+    <label>${t('al.price')} (${CUR[s.mkt]})<input class="fld" name="price" inputmode="decimal" value="${fmt(p * 1.05).replace(/,/g, '')}" autocomplete="off"></label>
+    <button class="big" type="submit">${t('al.save')} <span class="arr">↗</span></button><p class="note2" style="font-size:12px">${t('al.note')}</p></form>`);
+  const f = $('#alForm');
+  f.op.forEach?.(r => r.onchange = () => { f.price.value = fmt(p * (f.op.value === 'above' ? 1.05 : 0.95)).replace(/,/g, ''); });
+  f.onsubmit = e => {
+    e.preventDefault(); const price = +f.price.value; if (!(price > 0)) { f.price.focus(); return; }
+    store.set('xing.alerts', [...alerts(), { k: Math.random().toString(36).slice(2, 9), id, op: f.op.value, price, at: Date.now(), fired: null }]);
+    if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+    closeModal(); toast(t('al.ok'));
+    if (route === 'alerts') render();
+  };
+}
+function checkAlerts() {
+  const list = alerts(); let changed = false;
+  for (const a of list) {
+    if (a.fired || !S.quotes[a.id]) continue;
+    const p = S.quotes[a.id].p;
+    if (a.op === 'above' ? p >= a.price : p <= a.price) {
+      a.fired = Date.now(); changed = true;
+      const s = SB[a.id], msg = t('al.hit', L(s.name), t(a.op === 'above' ? 'al.above' : 'al.below'), CUR[s.mkt] + fmt(a.price), CUR[s.mkt] + fmt(p));
+      toast(msg);
+      try { if ('Notification' in window && Notification.permission === 'granted') new Notification('XING 杏', { body: msg, icon: `assets/tiles/${a.id}.png` }); } catch {}
+    }
+  }
+  if (changed) { store.set('xing.alerts', list); if (route === 'alerts') render(); }
+}
+function viewAlerts() {
+  const list = alerts();
+  return `<section class="page"><div class="wrap">${pageHead(t('al.page'), t('al.lead'))}
+    ${list.length ? `<div class="panel flush"><div class="scroll"><table class="tbl"><thead><tr><th>${t('col.name')}</th><th>${t('al.cond')}</th><th class="r">${t('col.price')}</th><th>${t('al.state')}</th><th></th></tr></thead><tbody>
+    ${list.map(a => { const s = SB[a.id]; return `<tr><td><a class="as" href="#stock-${a.id}">${logo(s)}<div><div>${esc(L(s.name))}</div><div class="sub">${codeLabel(s)}</div></div></a></td>
+      <td>${t(a.op === 'above' ? 'al.above' : 'al.below')} ${CUR[s.mkt]}${fmt(a.price)}</td><td class="r">${qp(a.id)}</td>
+      <td>${a.fired ? `<span class="badge inv">${t('al.fired')} · ${sinceShort(a.fired)}</span>` : `<span class="badge">${t('al.watching')}</span>`}</td>
+      <td class="r">${a.fired ? `<button class="btn btn-out sm" data-alrearm="${a.k}">${t('al.rearm')}</button> ` : ''}<button class="btn btn-out sm" data-aldel="${a.k}">${t('al.del')}</button></td></tr>`; }).join('')}
+    </tbody></table></div></div>` : `<div class="panel center"><p class="note2">${t('al.none')}</p><a class="btn btn-dark" href="#markets">${t('mk.page')}</a></div>`}
+    <p class="note2" style="margin-top:12px;font-size:12px">${t('al.note')}</p></div></section>`;
+}
+
+/* ------------------------------------------------------------------ one call */
+const viewCall = () => `<section class="page"><div class="wrap"><a class="back" href="#calls">${t('c.back')}</a><div id="callBody"><div class="empty">${t('loading')}</div></div></div></section>`;
+async function loadCall(id) {
+  let c = S.calls.find(x => x.id === id);
+  if (!c && S.api) { try { c = (await api('/api/calls')).find(x => x.id === id); } catch {} }
+  if (route !== 'call-' + id || !$('#callBody')) return;
+  if (!c) { $('#callBody').innerHTML = `<div class="empty">${t('id.none')}</div>`; return; }
+  const [k, aid] = c.asset.split(':'), nm = k === 'stock' ? L(SB[aid]?.name) : L(ixById(aid)?.name);
+  $('#callBody').innerHTML = `${pageHead(`${t(c.dir)} ${esc(nm || aid)}`, t('c.one', shortAddr(c.address), day(c.at), c.days), shareBtns('call', c.id, `${t(c.dir)} ${nm} · ${pct(c.ret)} · XING`))}
+    <div class="panel flush">${callsTable([c])}</div>`;
+}
+
+/* ------------------------------------------------------------------ theme */
+let theme = store.get('xing.theme', 'dark');
+function applyTheme() {
+  document.documentElement.classList.toggle('light', theme === 'light');
+  const b = $('#theme'); if (b) { b.textContent = theme === 'light' ? '☾' : '☀'; b.title = t(theme === 'light' ? 'th.dark' : 'th.light'); }
+  $('meta[name=theme-color]')?.setAttribute('content', theme === 'light' ? '#f5f5f5' : '#d9671f');
 }
 
 /* ------------------------------------------------------------------ router */
 let route = null;
-const NAV_OF = { indexes: 'indexes', create: 'indexes', markets: 'markets', trade: 'trade', calls: 'calls', mycalls: 'calls', launch: 'launch', revenue: 'revenue' };
+const NAV_OF = { calendar: 'markets', alerts: 'markets', indexes: 'indexes', create: 'indexes', markets: 'markets', trade: 'trade', calls: 'calls', mycalls: 'calls', launch: 'launch', revenue: 'revenue' };
 function render() {
   const raw = decodeURIComponent(location.hash.slice(1)).replace(/^\//, '');
   const app = $('#app');
   let after = null;
+  clearTimeout(tk.timer);
   if (raw.startsWith('index-')) { app.innerHTML = viewIndex(); after = () => loadIndexDetail(raw.slice(6)); }
+  else if (raw.startsWith('stock-')) { app.innerHTML = viewStock(raw.slice(6)); if (SB[raw.slice(6)]) after = () => loadStock(raw.slice(6)); }
+  else if (raw.startsWith('token-')) { app.innerHTML = viewToken(); after = () => loadToken(raw.slice(6)); }
+  else if (raw.startsWith('call-')) { app.innerHTML = viewCall(); after = () => loadCall(raw.slice(5)); }
   else if (raw.startsWith('docs-')) app.innerHTML = viewDocs(raw.slice(5));
   else switch (raw) {
     case 'indexes': app.innerHTML = viewExplorer(); after = renderExplorerGrid; break;
     case 'markets': app.innerHTML = viewMarkets(); after = renderMarkets; break;
     case 'trade': app.innerHTML = viewTrade(); break;
     case 'calls': app.innerHTML = viewCalls(); after = renderCalls; break;
-    case 'launch': app.innerHTML = viewLaunch(); after = renderLaunchDyn; break;
+    case 'launch': app.innerHTML = viewLaunch(); after = () => { renderLaunchDyn(); renderTokenList(); launchBalance(); }; break;
     case 'create': app.innerHTML = viewCreate(); after = () => { renderPick(); renderWeights(); renderCreatePrev(); }; break;
     case 'revenue': app.innerHTML = viewRevenue(); after = fillRevenue; break;
     case 'holdings': app.innerHTML = viewHoldings(); after = fillHoldings; break;
     case 'watchlist': app.innerHTML = viewWatch(); break;
     case 'mycalls': app.innerHTML = viewMyCalls(); after = fillMyCalls; break;
+    case 'calendar': app.innerHTML = viewCalendar(); after = renderCalendar; break;
+    case 'alerts': app.innerHTML = viewAlerts(); break;
     default: app.innerHTML = viewHome();
   }
   after && after();
   paintPixels();
-  const navKey = raw.startsWith('index-') ? 'indexes' : NAV_OF[raw];
+  const navKey = raw.startsWith('index-') ? 'indexes' : raw.startsWith('stock-') ? 'markets' : raw.startsWith('token-') ? 'launch' : raw.startsWith('call-') ? 'calls' : NAV_OF[raw];
   $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.route === navKey));
   $('.head').classList.remove('open');
   if (route !== raw) window.scrollTo(0, 0);
@@ -749,7 +1199,7 @@ function paintPixels() {
 }
 function applyStatic() {
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
-  document.title = lang === 'zh' ? 'MEI 梅 — 构建你相信的市场' : 'MEI — Build the market you believe in';
+  document.title = lang === 'zh' ? 'XING 杏 — 构建你相信的市场' : 'XING — Build the market you believe in';
   $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   $$('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
   $$('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
@@ -771,16 +1221,15 @@ async function connect() {
   try {
     const [a] = await window.ethereum.request({ method: 'eth_requestAccounts' });
     wallet = a; setWalletLabel(); toast(t('connected'));
-    if (['launch', 'holdings', 'mycalls'].includes(route)) render();
+    if (['launch', 'holdings', 'mycalls'].includes(route) || route.startsWith('token-')) { render(); }
     return true;
   } catch { toast(t('rejected')); return false; }
 }
 async function switchToBsc() {
-  try { await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x38' }] }); }
-  catch (e) {
-    if (e.code === 4902) {
-      try { await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [{ chainId: '0x38', chainName: 'BNB Smart Chain', nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 }, rpcUrls: ['https://bsc-dataseed.bnbchain.org'], blockExplorerUrls: ['https://bscscan.com'] }] }); } catch {}
-    }
+  if (CH().id) await ensureChain();
+  else {
+    try { await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x38' }] }); }
+    catch (e) { if (e.code === 4902) { try { await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [{ chainId: '0x38', chainName: 'BNB Smart Chain', nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 }, rpcUrls: ['https://bsc-dataseed.bnbchain.org'], blockExplorerUrls: ['https://bscscan.com'] }] }); } catch {} } }
   }
   fillHoldings();
 }
@@ -788,7 +1237,7 @@ const toHex = s => '0x' + [...new TextEncoder().encode(s)].map(b => b.toString(1
 async function signedPost(path, action, payload, btn) {
   if (!S.api) { toast(t('srv.fail')); return null; }
   if (!(await connect())) return null;
-  const message = `MEI 梅 · ${action}\n${JSON.stringify(payload)}\n${new Date().toISOString()}`;
+  const message = `XING 杏 · ${action}\n${JSON.stringify(payload)}\n${new Date().toISOString()}`;
   const label = btn?.innerHTML; if (btn) { btn.disabled = true; btn.textContent = t('mc.signing'); }
   try {
     let signature;
@@ -816,7 +1265,7 @@ document.addEventListener('click', e => {
   if (e.target.id === 'modal') { closeModal(); return; }
   const el = e.target.closest('button, a'); if (!el) return;
   if (el.matches('[data-close]')) { closeModal(); if (el.tagName === 'BUTTON') return; }
-  if (el.matches('[data-lang]')) { lang = el.dataset.lang; try { localStorage.setItem('mei.lang', lang); } catch {} applyStatic(); const y = scrollY; render(); scrollTo(0, y); return; }
+  if (el.matches('[data-lang]')) { lang = el.dataset.lang; try { localStorage.setItem('xing.lang', lang); } catch {} applyStatic(); const y = scrollY; render(); scrollTo(0, y); return; }
   if (el.id === 'wallet' || el.matches('[data-connect]')) { connect(); return; }
   if (el.id === 'burger') { $('.head').classList.toggle('open'); return; }
   if (el.matches('[data-switch]')) { switchToBsc(); return; }
@@ -825,13 +1274,13 @@ document.addEventListener('click', e => {
   if (el.matches('[data-mk]')) { mk.tab = el.dataset.mk; return; }
   if (el.matches('[data-star]')) {
     e.preventDefault(); const k = el.dataset.star, w = watch(), on = !w.includes(k);
-    store.set('mei.watch', on ? [...w, k] : w.filter(x => x !== k));
+    store.set('xing.watch', on ? [...w, k] : w.filter(x => x !== k));
     if (route === 'watchlist') render(); else el.outerHTML = starBtn(k);
     return;
   }
   if (el.matches('[data-follow]')) {
     const id = el.dataset.follow, k = 'index:' + id, w = watch(), on = !w.includes(k);
-    store.set('mei.watch', on ? [...w, k] : w.filter(x => x !== k));
+    store.set('xing.watch', on ? [...w, k] : w.filter(x => x !== k));
     el.textContent = t(on ? 'id.following' : 'id.follow');
     if (S.api) api('/api/follow', { method: 'POST', body: JSON.stringify({ id, on }) }).catch(() => {});
     return;
@@ -840,8 +1289,25 @@ document.addEventListener('click', e => {
   if (el.matches('[data-tab]')) { ex.tab = el.dataset.tab; $$('[data-tab]').forEach(b => b.classList.toggle('on', b === el)); renderExplorerGrid(); return; }
   if (el.matches('[data-mtab]')) { mk.tab = el.dataset.mtab; $$('[data-mtab]').forEach(b => b.classList.toggle('on', b === el)); renderMarkets(); return; }
   if (el.matches('[data-ctab2]')) { cl.tab = el.dataset.ctab2; $$('[data-ctab2]').forEach(b => b.classList.toggle('on', b === el)); renderCalls(); return; }
-  if (el.matches('[data-pick]')) { la.sel = el.dataset.pick; $$('[data-pick]').forEach(b => b.classList.toggle('on', b === el)); renderLaunchDyn(); return; }
-  if (el.id === 'laGo') { if (!wallet) connect(); else if (!la.name.trim() || !la.tk.trim()) $('#laName').focus(); else ncModal(); return; }
+  if (el.id === 'laGo') { if (!wallet) connect(); else if (!la.name.trim() || !la.tk.trim()) $('#laName').focus(); else doLaunch(el); return; }
+  if (el.matches('[data-pick]')) { la.sel = la.sel === el.dataset.pick ? '' : el.dataset.pick; $$('[data-pick]').forEach(b => b.classList.toggle('on', b.dataset.pick === la.sel)); renderLaunchDyn(); return; }
+  if (el.matches('[data-ltab]')) { lt.tab = el.dataset.ltab; $$('[data-ltab]').forEach(b => b.classList.toggle('on', b === el)); renderTokenList(); return; }
+  if (el.matches('[data-jump]')) { e.preventDefault(); $('#' + el.dataset.jump)?.scrollIntoView({ behavior: 'smooth' }); return; }
+  if (el.id === 'tkGo') { doTrade(el); return; }
+  if (el.matches('[data-quick]')) {
+    const v = el.dataset.quick;
+    if (v.endsWith('%')) { if (tk.tbal != null) loadEthers().then(E => { $('#tkAmt').value = E.formatEther(tk.tbal * BigInt(parseInt(v)) / 100n); tokenQuote(); }); }
+    else { $('#tkAmt').value = v; tokenQuote(); }
+    return;
+  }
+  if (el.matches('[data-basket]')) { basketModal(el.dataset.basket); return; }
+  if (el.matches('[data-alert]')) { alertModal(el.dataset.alert); return; }
+  if (el.matches('[data-aldel]')) { store.set('xing.alerts', alerts().filter(a => a.k !== el.dataset.aldel)); render(); return; }
+  if (el.matches('[data-alrearm]')) { store.set('xing.alerts', alerts().map(a => a.k === el.dataset.alrearm ? { ...a, fired: null } : a)); render(); return; }
+  if (el.matches('[data-copy]')) { navigator.clipboard?.writeText(el.dataset.copy).then(() => toast(t('sh.copied')), () => toast(el.dataset.copy)); return; }
+  if (el.matches('[data-srange]')) { sk.range = el.dataset.srange; $$('[data-srange]').forEach(b => b.classList.toggle('on', b === el)); drawStock(); return; }
+  if (el.matches('[data-catab]')) { ca.tab = el.dataset.catab; $$('[data-catab]').forEach(b => b.classList.toggle('on', b === el)); renderCalendar(); return; }
+  if (el.id === 'theme') { theme = theme === 'light' ? 'dark' : 'light'; store.set('xing.theme', theme); applyTheme(); return; }
   if (el.matches('[data-ctab]')) { cr.tab = el.dataset.ctab; $$('[data-ctab]').forEach(b => b.classList.toggle('on', b === el)); renderPick(); return; }
   if (el.matches('[data-add]')) {
     const id = el.dataset.add, i = cr.picks.findIndex(p => p.id === id);
@@ -877,11 +1343,12 @@ document.addEventListener('input', e => {
   const el = e.target, id = el.id;
   if (id === 'exQ') { ex.q = el.value; renderExplorerGrid(); }
   if (id === 'mkQ') { mk.q = el.value; renderMarkets(); }
-  if (id === 'laName') { la.name = el.value; $('#laNameC').textContent = `${el.value.length}/64`; renderLaunchDyn(); }
+  if (id === 'laName') { la.name = el.value; $('#laNameC').textContent = `${el.value.length}/32`; renderLaunchDyn(); }
+  if (id === 'tkAmt') { el.value = el.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1'); tokenQuote(); }
   if (id === 'laTk') { el.value = el.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); la.tk = el.value; renderLaunchDyn(); }
   if (id === 'laDesc') { la.desc = el.value; $('#laDescC').textContent = `${el.value.length}/280`; }
   if (el.dataset.la) la[el.dataset.la] = el.value;
-  if (id === 'laBuy') { el.value = el.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1'); la.buy = el.value; }
+  if (id === 'laBuy') { el.value = el.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1'); la.buy = el.value; renderLaunchDyn(); }
   if (id === 'crName') { cr.name = el.value; $('#crNameC').textContent = `${el.value.length}/24`; renderCreatePrev(); }
   if (id === 'crTk') { el.value = el.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); cr.tk = el.value; renderCreatePrev(); }
   if (id === 'crSum') { cr.sum = el.value; $('#crSumC').textContent = `${el.value.length}/80`; }
@@ -895,6 +1362,8 @@ document.addEventListener('change', e => {
   if (id === 'exSector') { ex.sector = e.target.value; renderExplorerGrid(); }
   if (id === 'exMkt') { ex.mkt = e.target.value; renderExplorerGrid(); }
   if (id === 'crSector') cr.sector = e.target.value;
+  if (id === 'caPast') { ca.past = e.target.checked; renderCalendar(); }
+  if (e.target.name === 'tkSide') { tk.side = e.target.value; renderToken(); tokenBalances(); }
   if (id === 'laImg' && e.target.files[0]) {
     const img = new Image(), url = URL.createObjectURL(e.target.files[0]);
     img.onload = () => { const c = document.createElement('canvas'), z = 256, m = Math.min(img.width, img.height); c.width = c.height = z; c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, z, z); la.img = c.toDataURL('image/jpeg', .85); URL.revokeObjectURL(url); $('#upl').innerHTML = `<img src="${la.img}" alt=""><input type="file" accept="image/*" id="laImg" hidden>`; renderLaunchDyn(); };
@@ -907,15 +1376,17 @@ if (window.ethereum?.on) window.ethereum.on('accountsChanged', a => { wallet = a
 
 /* ------------------------------------------------------------------ start */
 (async () => {
+  applyTheme();
   applyStatic();
   S.indexes = demoIndexes();
   render();
   await loadState();
   await Promise.all([loadIndexes(), loadCalls()]);
-  if (S.api && !['create', 'launch'].includes(route)) render();
+  checkAlerts();
+  if (S.api && !['create'].includes(route) && !route.startsWith('token-')) { const y = scrollY; render(); scrollTo(0, y); }
   setInterval(async () => {          // live quotes every 20 s, painted in place
     if (!S.api || document.hidden) return;
-    await loadState(); paintQuotes();
+    await loadState(); paintQuotes(); checkAlerts();
     const u = $('#upd'); if (u) u.textContent = t('updated', new Date(S.updated).toLocaleTimeString());
   }, 20000);
 })();

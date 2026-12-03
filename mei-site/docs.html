@@ -161,8 +161,7 @@
     const X = 'https://x.com/' + window.MEI_CONFIG.xHandle;
     $('#side').innerHTML = `<h6>${u('guide')}</h6><ul>${KEYS.map((d, i) => `<li><a href="#${d}" class="${d === k ? 'on' : ''}"><span class="n">0${i + 1}</span>${D(d)[0]}</a>
       ${d === k ? `<div class="sub">${D(d)[1].map(([h]) => `<a href="#${d}/${slug(h)}">${h}</a>`).join('')}</div>` : ''}</li>`).join('')}</ul>
-      <h6>${u('more')}</h6><ul class="ext"><li><a href="./">↗ ${u('app')}</a></li><li><a href="${X}" target="_blank" rel="noopener">↗ ${u('x')}${window.MEI_CONFIG.xHandle}</a></li></ul>
-      <div class="motto">${T[lang].motto || ''}</div>`;
+      <h6>${u('more')}</h6><ul class="ext"><li><a href="./">↗ ${u('app')}</a></li><li><a href="${X}" target="_blank" rel="noopener">↗ ${u('x')}${window.MEI_CONFIG.xHandle}</a></li></ul>`;
   }
 
   function addrTable() {

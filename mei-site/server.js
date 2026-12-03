@@ -369,7 +369,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'GET' && p.startsWith('/api/img/')) {
         const im = /^[0-9a-f]{40}$/.test(p.slice(9)) && chain.image(p.slice(9));
         if (!im) return send(res, 404, 'not found', 'text/plain');
-        res.writeHead(200, { 'Content-Type': im.type, 'Cache-Control': 'public, max-age=31536000, immutable' }); return res.end(im.buf);
+        res.writeHead(200, { 'Content-Type': im.type, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'public, max-age=31536000, immutable' }); return res.end(im.buf);
       }
       if (req.method === 'POST') {
         if (limited(ip)) return send(res, 429, { error: 'too many requests' });

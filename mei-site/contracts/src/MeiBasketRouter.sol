@@ -37,6 +37,8 @@ contract MeiBasketRouter is Ownable2Step, ReentrancyGuard {
 
     event BasketSet(bytes32 indexed id, address[] tokens, address[] bridges, uint16[] weights, bool active);
     event Bought(bytes32 indexed id, address indexed buyer, uint256 bnb, uint256 fee);
+    event FeeSet(uint256 feeBps);
+    event TreasurySet(address treasury);
     event Sold(bytes32 indexed id, address indexed seller, uint256 bnb, uint256 fee);
 
     error BadParams();
@@ -52,7 +54,11 @@ contract MeiBasketRouter is Ownable2Step, ReentrancyGuard {
         feeBps = feeBps_;
     }
 
-    receive() external payable {}
+    /// Only the PancakeSwap router sends BNB here (sale proceeds), so BNB sent by
+    /// mistake is refused instead of getting stuck.
+    receive() external payable {
+        if (msg.sender != address(router)) revert BadParams();
+    }
 
     function setBasket(bytes32 id, address[] calldata tokens, address[] calldata bridges, uint16[] calldata weights, bool active)
         external onlyOwner
@@ -72,11 +78,13 @@ contract MeiBasketRouter is Ownable2Step, ReentrancyGuard {
     function setFee(uint256 feeBps_) external onlyOwner {
         if (feeBps_ > MAX_FEE_BPS) revert BadParams();
         feeBps = feeBps_;
+        emit FeeSet(feeBps_);
     }
 
     function setTreasury(address treasury_) external onlyOwner {
         if (treasury_ == address(0)) revert BadParams();
         treasury = treasury_;
+        emit TreasurySet(treasury_);
     }
 
     function getBasket(bytes32 id) external view returns (address[] memory, address[] memory, uint16[] memory, bool) {

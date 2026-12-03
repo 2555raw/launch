@@ -113,7 +113,7 @@ function butterfly(cv, seed, px) {
       g.fillRect((side ? W + 1 + (W - 1 - x) : x) * px, y * px, px, px);
     }
   }
-  g.globalAlpha = 1; g.fillStyle = '#3a2a1e';
+  g.globalAlpha = 1; g.fillStyle = '#4a0a1c';
   for (let y = 3; y < 12; y++) g.fillRect(W * px, y * px, px, px);
   for (let i = 0; i < 6; i++) { g.fillStyle = BF_PAL[2 + Math.floor(r() * 5)]; g.globalAlpha = .7; g.fillRect(Math.floor(r() * cols) * px, Math.floor(r() * H) * px, px, px); }
   g.globalAlpha = 1;
@@ -123,7 +123,7 @@ function pixelPanel(cv) {
   const box = cv.getBoundingClientRect(); if (!box.width) return;
   const s = 14, cw = Math.ceil(box.width / s), ch = Math.ceil(box.height / s);
   cv.width = cw * s; cv.height = ch * s;
-  const g = cv.getContext('2d'), r = rng(77), stops = [[245, 211, 232], [229, 143, 196], [238, 138, 47], [107, 154, 69], [63, 107, 44]];
+  const g = cv.getContext('2d'), r = rng(77), stops = [[255, 214, 230], [255, 140, 182], [255, 61, 139], [224, 23, 63], [158, 15, 47]];
   const mix = v => { v = Math.max(0, Math.min(.999, v)); const f = v * (stops.length - 1), i = Math.floor(f), k = f - i, a = stops[i], b = stops[i + 1]; return `rgb(${a.map((x, j) => Math.round(x + (b[j] - x) * k)).join(',')})`; };
   for (let y = 0; y < ch; y++) { const st = Math.floor(r() * 3); for (let x = st; x < cw; x++) { g.fillStyle = mix(x / cw * .55 + y / ch * .45 + (r() - .5) * .22); g.fillRect(x * s, y * s, s, s); } }
 }
@@ -213,7 +213,6 @@ function viewHome() {
         <a class="pill" href="${X_URL}" target="_blank" rel="noopener"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.2 8.2L23 22h-6.6l-5.1-6.7L5.4 22H2.3l7.7-8.8L1.6 2h6.8l4.6 6.1L18.9 2Z"/></svg>${esc(t('follow'))} <span class="arr">↗</span></a>
         <h1>${t('hero.t')}</h1>
         <p class="sub">${t('hero.s')}</p>
-        <p class="motto"><span class="zh">${t('motto')}</span><span class="tr">${t('motto.s')}</span></p>
         <div class="ctas"><a class="btn btn-light" href="#indexes">${t('browse')} <span class="arr">↗</span></a><a class="btn btn-ghost" href="#create">${t('createIndex')}</a></div>
       </div>
       <div class="hero-cards">

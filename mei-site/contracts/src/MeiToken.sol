@@ -26,7 +26,7 @@ contract MeiToken is ERC20 {
 
     /// @notice Set once by the launchpad, right after it creates the pool.
     function initPair(address pair_) external {
-        if (msg.sender != launchpad || pair != address(0)) revert OnlyLaunchpad();
+        if (msg.sender != launchpad || pair != address(0) || pair_ == address(0)) revert OnlyLaunchpad();
         pair = pair_;
     }
 

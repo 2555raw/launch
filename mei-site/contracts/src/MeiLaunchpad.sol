@@ -163,6 +163,7 @@ contract MeiLaunchpad is Ownable2Step, ReentrancyGuard {
             tokensOut = c.tokLeft;
             cost = Math.ceilDiv(uint256(c.vBNB) * tokensOut, uint256(c.vTok) - tokensOut);
             fee = cost * tradeFeeBps / (10_000 - tradeFeeBps);
+            if (cost + fee > value) fee = value - cost;   // rounding can push it 1 wei over
             refund = value - cost - fee;
         }
     }

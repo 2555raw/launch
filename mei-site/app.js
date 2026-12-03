@@ -61,7 +61,7 @@ const T = {
     'la.2': '2 · 代币信息', upload: '上传图片', uploadS: '正方形 · 自动压缩',
     name: '名称', ticker: '代码', desc: '简介', optional: '选填', 'la.nameph': '例如 阿里云宇宙',
     'la.3': '3 · 首次买入', 'la.3o': '（选填）', 'la.3h': '与发射在同一笔交易中执行，无法被抢跑',
-    pay: '支付', balance: '余额', 'la.get': (sym, nm) => `没有 ${sym}？在 <a class="paylink" href="#/indexes">${nm}交易页</a> 用 USDT 获取。`,
+    pay: '支付', balance: '余额', 'la.get': (sym, nm) => `没有 ${sym}？在 <a class="paylink" href="#indexes">${nm}交易页</a> 用 USDT 获取。`,
     'pv.t': '发射预览', untitled: '未命名', supply: '总供应量', mcap: '起始市值', fee: '发射费用', share: '创作者分成',
     'pv.b1': s => `全部供应注入 代币/${s} 池——无预留，无团队分配。`,
     'pv.b2': '流动性 NFT 永久锁定在发射台合约中——任何人都无法提取。',
@@ -140,7 +140,7 @@ const T = {
     'la.2': '2 · Token details', upload: 'Upload image', uploadS: 'Square · auto-compressed',
     name: 'Name', ticker: 'Ticker', desc: 'Description', optional: 'Optional', 'la.nameph': 'e.g. Aliyun Universe',
     'la.3': '3 · Initial buy', 'la.3o': '(optional)', 'la.3h': 'Executes in the same transaction as the launch, so it can’t be front-run',
-    pay: 'Pay', balance: 'Balance', 'la.get': (sym, nm) => `Don’t have ${sym}? Get it with USDT on the <a class="paylink" href="#/indexes">${nm} trading page</a>.`,
+    pay: 'Pay', balance: 'Balance', 'la.get': (sym, nm) => `Don’t have ${sym}? Get it with USDT on the <a class="paylink" href="#indexes">${nm} trading page</a>.`,
     'pv.t': 'Launch preview', untitled: 'Untitled', supply: 'Total supply', mcap: 'Starting market cap', fee: 'Launch fee', share: 'Creator share',
     'pv.b1': s => `The entire supply goes into the Token/${s} pool — no reserve, no team allocation.`,
     'pv.b2': 'The liquidity NFT is locked forever in the launchpad contract — no one can withdraw it.',
@@ -445,10 +445,10 @@ function viewHome() {
         <a class="pill" href="${X_URL}" target="_blank" rel="noopener"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.2 8.2L23 22h-6.6l-5.1-6.7L5.4 22H2.3l7.7-8.8L1.6 2h6.8l4.6 6.1L18.9 2Z"/></svg>${esc(t('follow'))} <span class="arr">↗</span></a>
         <h1>${t('hero.t')}</h1>
         <p class="sub">${t('hero.s')}</p>
-        <div class="ctas"><a class="btn btn-light" href="#/indexes">${t('browse')} <span class="arr">↗</span></a><a class="btn btn-ghost" href="#/create">${t('createIndex')}</a></div>
+        <div class="ctas"><a class="btn btn-light" href="#indexes">${t('browse')} <span class="arr">↗</span></a><a class="btn btn-ghost" href="#create">${t('createIndex')}</a></div>
       </div>
       <div class="hero-cards">
-        ${heroIx.map(ix => `<a class="hcard" href="#/indexes">
+        ${heroIx.map(ix => `<a class="hcard" href="#indexes">
           <div class="t"><span>${esc(L(ix.name))}</span><span class="badge ${ix.inv ? 'inv' : ''}">${ix.inv ? t('investable') : t('tracking')}</span></div>
           <div class="v"><span>${fmt(ix.lvl)}</span><small class="${cls(ix.ret)}">${pct(ix.ret)}</small></div>
           <div class="ch">${spark(series(ix.id + 'h', ix.ret), ix.ret >= 0, 44)}</div>
@@ -531,7 +531,7 @@ function viewHome() {
 
   <section class="sec home-idx">
     <div class="wrap">
-      <div class="sec-h"><h2>${t('off.t')}</h2><div class="r"><p>${t('off.s')}</p><a class="allbtn" href="#/indexes">${t('allIdx')} ↗</a></div></div>
+      <div class="sec-h"><h2>${t('off.t')}</h2><div class="r"><p>${t('off.s')}</p><a class="allbtn" href="#indexes">${t('allIdx')} ↗</a></div></div>
       <div class="grid3">${off.map(indexCard).join('')}</div>
     </div>
   </section>
@@ -565,7 +565,7 @@ function viewHome() {
       ${bfly(73, 9, 'right:30px;bottom:20px;width:140px;transform:rotate(18deg)')}
       <div class="k">${brandMark} ${t('cta.k')}</div>
       <h2>${t('cta.t')}</h2>
-      <a class="btn btn-dark" href="#/create">${t('start')} →</a>
+      <a class="btn btn-dark" href="#create">${t('start')} →</a>
     </div>
   </section>`;
 }
@@ -575,7 +575,7 @@ const ex = { tab: 'trending', sector: 'all', mkt: 'all', q: '' };
 function viewExplorer() {
   const tabs = ['trending', 'followed', 'returns', 'investable', 'newest'];
   return `<section class="page"><div class="wrap">
-    <div class="page-h"><div><h1>${t('ex.t')}</h1><p class="lead">${t('ex.s')}</p></div><a class="btn btn-light" href="#/create">${t('createIndex')} <span class="arr">↗</span></a></div>
+    <div class="page-h"><div><h1>${t('ex.t')}</h1><p class="lead">${t('ex.s')}</p></div><a class="btn btn-light" href="#create">${t('createIndex')} <span class="arr">↗</span></a></div>
     <div class="tools">
       <div class="tabs">${tabs.map(k => `<button data-tab="${k}" class="${ex.tab === k ? 'on' : ''}">${t('tab.' + k)}</button>`).join('')}</div>
       <select class="sel" id="exSector" style="width:150px"><option value="all">${t('sec.all')}</option>${Object.entries(t('sectors')).map(([k, v]) => `<option value="${k}" ${ex.sector === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
@@ -788,7 +788,7 @@ document.addEventListener('click', e => {
   if (el.id === 'wallet') { connect(); return; }
   if (el.matches('[data-soon]')) { e.preventDefault(); toast(t('soon')); return; }
   if (el.matches('[data-tab]')) { ex.tab = el.dataset.tab; $$('[data-tab]').forEach(b => b.classList.toggle('on', b === el)); renderExplorerGrid(); return; }
-  if (el.matches('[data-ix]')) { if (route === 'indexes' || route === 'trade') toast(t('detailSoon')); else location.hash = '#/indexes'; return; }
+  if (el.matches('[data-ix]')) { if (route === 'indexes' || route === 'trade') toast(t('detailSoon')); else location.hash = '#indexes'; return; }
   if (el.matches('[data-pick]')) { la.sel = el.dataset.pick; $$('[data-pick]').forEach(b => b.classList.toggle('on', b === el)); renderLaunchDyn(); return; }
   if (el.id === 'laGo') { if (!wallet) connect(); else if (!la.name.trim() || !la.tk.trim()) { $('#laName').focus(); } else toast(t('launched')); return; }
   if (el.matches('[data-ctab]')) { cr.tab = el.dataset.ctab; $$('[data-ctab]').forEach(b => b.classList.toggle('on', b === el)); renderPick(); return; }
@@ -811,7 +811,7 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.matches('[data-ix]')) e.target.click();
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('#gsearch').focus(); }
-  if (e.key === 'Enter' && e.target.id === 'gsearch') { ex.q = e.target.value; ex.tab = 'trending'; if (route === 'indexes') { $('#exQ').value = ex.q; renderExplorerGrid(); } else location.hash = '#/indexes'; }
+  if (e.key === 'Enter' && e.target.id === 'gsearch') { ex.q = e.target.value; ex.tab = 'trending'; if (route === 'indexes') { $('#exQ').value = ex.q; renderExplorerGrid(); } else location.hash = '#indexes'; }
 });
 document.addEventListener('input', e => {
   const el = e.target, id = el.id;

@@ -2,7 +2,7 @@
 
 Custom stock indexes, live quotes, verifiable calls and a bonding-curve token launchpad
 for Shanghai, Shenzhen, Hong Kong and US-listed Chinese stocks, on BNB Chain, in pink and
-green, orange and pink (plum blossom). Chinese by default, English one click away.
+red (梅 = plum blossom). Chinese by default, English one click away.
 
 梅花之意 —— 甜美 · 细腻 · 天然之美 · 温柔
 (sweetness, delicacy, natural beauty and tenderness)

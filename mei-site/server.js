@@ -1,0 +1,358 @@
+/* MEI 梅 — server: serves the site and the data API.
+ *
+ *   GET  /api/state           live quotes, hero tickers, FX, universe counts
+ *   GET  /api/indexes         every index (official + published) with returns and a sparkline
+ *   GET  /api/index/:id       one index: full USD series and constituents
+ *   POST /api/indexes         publish an index (wallet-signed)
+ *   GET  /api/calls           calls with live / settled results  (?address=0x… to filter)
+ *   POST /api/calls           make a call (wallet-signed); the entry price is taken here, now
+ *   GET  /api/leaderboard     settled calls aggregated per address
+ *   POST /api/follow          follow / unfollow an index (counter)
+ *   GET  /api/stats           platform numbers for the Revenue page
+ *
+ * Quotes: Tencent (qt.gtimg.cn), every 20 s. Daily closes and FX: Yahoo chart API, every 6 h.
+ * Indexes are computed in USD, equal to 1000 on BASE_DATE. Storage: one JSON file in DATA_DIR.
+ */
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { verifyMessage } = require('ethers');
+const D = require('./data.js');
+
+const PORT = +process.env.PORT || 8080;
+const ROOT = __dirname;
+const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data');
+const DB_FILE = path.join(DATA_DIR, 'db.json');
+const BASE_DATE = '2025-12-01';          // every index = 1000 on the first trading day from here
+const UA = 'Mozilla/5.0 (compatible; mei-site/1.0)';
+
+/* ------------------------------------------------------------------ storage */
+fs.mkdirSync(DATA_DIR, { recursive: true });
+let db = { indexes: [], calls: [], follows: {}, launches: [], sigs: [] };
+try { db = Object.assign(db, JSON.parse(fs.readFileSync(DB_FILE, 'utf8'))); } catch { /* first run */ }
+let saving = null;
+function save() {
+  clearTimeout(saving);
+  saving = setTimeout(() => {
+    const tmp = DB_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(db));
+    fs.renameSync(tmp, DB_FILE);
+  }, 200);
+}
+
+/* ------------------------------------------------------------------ market data */
+const quotes = {};        // id -> { p, pc, c, t }
+const ticks = {};         // tencent/yahoo symbol -> { p, c }
+const hist = {};          // id | 'CNY' | 'HKD' -> { dates: [], close: [] }
+let quotesAt = 0, histAt = 0, histLoading = null;
+
+async function get(url, enc) {
+  const r = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error(url + ' -> ' + r.status);
+  if (enc) return new TextDecoder(enc).decode(await r.arrayBuffer());
+  return r.json();
+}
+
+async function loadQuotes() {
+  if (Date.now() - quotesAt < 20000) return;
+  quotesAt = Date.now();
+  const byTq = Object.fromEntries(D.STOCKS.map(s => [D.tencent(s), s.id])), tickSet = new Set(D.TICKS.map(t => t.tq).filter(Boolean));
+  const syms = [...new Set(D.STOCKS.map(D.tencent).concat([...tickSet]))];
+  for (let i = 0; i < syms.length; i += 30) {
+    try {
+      const txt = await get('https://qt.gtimg.cn/q=' + syms.slice(i, i + 30).join(','), 'gbk');
+      for (const m of txt.matchAll(/v_(\w+)="([^"]*)"/g)) {
+        const f = m[2].split('~'); const p = +f[3], pc = +f[4], c = +f[32];
+        if (!(p > 0)) continue;
+        if (byTq[m[1]]) quotes[byTq[m[1]]] = { p, pc, c, t: f[30] };
+        if (tickSet.has(m[1])) ticks[m[1]] = { p, c };
+      }
+    } catch (e) { console.warn('quotes', e.message); }
+  }
+  try {
+    const j = await get('https://query1.finance.yahoo.com/v8/finance/chart/CNH=X?range=5d&interval=1d');
+    const meta = j.chart.result[0].meta;
+    ticks['CNH=X'] = { p: meta.regularMarketPrice, c: (meta.regularMarketPrice / meta.chartPreviousClose - 1) * 100 };
+  } catch (e) { console.warn('cnh', e.message); }
+}
+
+async function history(sym) {
+  const j = await get(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=2y&interval=1d`);
+  const r = j.chart.result[0], ts = r.timestamp || [], cl = r.indicators.quote[0].close || [];
+  const off = r.meta.gmtoffset || 0, dates = [], close = [];
+  ts.forEach((t, i) => { if (cl[i] != null) { dates.push(new Date((t + off) * 1000).toISOString().slice(0, 10)); close.push(cl[i]); } });
+  return { dates, close };
+}
+async function loadHistory(force) {
+  if (!force && Date.now() - histAt < 6 * 3600e3) return;
+  if (histLoading) return histLoading;
+  histLoading = (async () => {
+    const jobs = [['CNY', 'CNY=X'], ['HKD', 'HKD=X'], ...D.STOCKS.map(s => [s.id, D.yahoo(s)])];
+    let n = 0;
+    const work = async () => { while (jobs.length) { const [k, sym] = jobs.shift(); try { hist[k] = await history(sym); n++; } catch (e) { console.warn('history', sym, e.message); } } };
+    await Promise.all([work(), work(), work(), work()]);
+    histAt = Date.now(); seriesCache.clear();
+    console.log(`history: ${n} series`);
+  })().finally(() => { histLoading = null; });
+  return histLoading;
+}
+
+/* ------------------------------------------------------------------ index maths */
+const seriesCache = new Map();
+const ff = h => { const m = new Map(); h?.dates.forEach((d, i) => m.set(d, h.close[i])); return m; };
+function calendar() {
+  const set = new Set();
+  for (const k of ['CNY', 'HKD']) hist[k]?.dates.forEach(d => d >= BASE_DATE && set.add(d));
+  return [...set].sort();
+}
+function priceUSD(id, local, fx) { const c = D.CCY[D.SB[id].mkt]; return c === 'USD' ? local : local / fx[c]; }
+function liveFx() { return { CNY: ticks['CNH=X']?.p || last(hist.CNY) || 7.1, HKD: last(hist.HKD) || 7.8 }; }
+function last(h) { return h && h.close.length ? h.close[h.close.length - 1] : null; }
+
+/* [[date, level], …] for any constituents and weights, plus a live point for today */
+function series(m, w) {
+  const key = m.join(',') + '|' + w.join(',');
+  let out = seriesCache.get(key);
+  if (!out) {
+    const cal = calendar(); if (!cal.length) return [];
+    const fxm = { CNY: ff(hist.CNY), HKD: ff(hist.HKD) }, maps = m.map(id => ff(hist[id]));
+    const W = w.reduce((a, b) => a + b, 0), lastP = m.map(() => null), base = m.map(() => null), lastFx = { CNY: null, HKD: null };
+    // a stock listed after the base date counts at its first price until it trades
+    const first = m.map(id => { const h = hist[id]; if (!h) return null; const i = h.dates.findIndex(d => d >= BASE_DATE); return i >= 0 ? h.close[i] : null; });
+    out = [];
+    for (const d of cal) {
+      for (const c of ['CNY', 'HKD']) if (fxm[c].has(d)) lastFx[c] = fxm[c].get(d);
+      if (!lastFx.CNY || !lastFx.HKD) continue;
+      let lvl = 0, ok = true;
+      m.forEach((id, i) => {
+        if (maps[i].has(d)) lastP[i] = maps[i].get(d);
+        const p = lastP[i] ?? first[i];
+        if (p == null) { ok = false; return; }
+        const usd = priceUSD(id, p, lastFx);
+        if (base[i] == null) base[i] = usd;
+        lvl += (w[i] / W) * usd / base[i];
+      });
+      if (ok) out.push([d, +(lvl * 1000).toFixed(2)]);
+    }
+    out.base = base; out.lastP = lastP;
+    seriesCache.set(key, out);
+  }
+  // live point from the latest quotes
+  if (!out.length || !out.base) return out;
+  const fx = liveFx(), W = w.reduce((a, b) => a + b, 0);
+  let lvl = 0;
+  m.forEach((id, i) => { const p = quotes[id]?.p ?? out.lastP[i]; lvl += (w[i] / W) * priceUSD(id, p, fx) / out.base[i]; });
+  const today = new Date().toISOString().slice(0, 10), pts = out.slice();
+  if (pts[pts.length - 1][0] === today) pts.pop();
+  pts.push([today, +(lvl * 1000).toFixed(2)]);
+  return pts;
+}
+function backDays(pts, days) {
+  const cut = new Date(Date.parse(pts[pts.length - 1][0]) - days * 864e5).toISOString().slice(0, 10);
+  return pts.findIndex(p => p[0] >= cut);
+}
+function retOver(pts, days) { const i = backDays(pts, days); return i < 0 ? 0 : (pts[pts.length - 1][1] / pts[i][1] - 1) * 100; }
+function sample(pts, n) { if (pts.length <= n) return pts.map(p => p[1]); const o = []; for (let i = 0; i < n; i++) o.push(pts[Math.round(i * (pts.length - 1) / (n - 1))][1]); return o; }
+
+function allIndexes() { return D.INDEXES.concat(db.indexes); }
+function summary(ix) {
+  const pts = series(ix.m, ix.w), days = ix.per === '3M' ? 91 : 365;
+  const from = Math.max(0, backDays(pts.length ? pts : [['', 0]], days));
+  return {
+    id: ix.id, name: ix.name, tk: ix.tk, desc: ix.desc, m: ix.m, w: ix.w, n: ix.m.length, mk: ix.mk, sector: ix.sector,
+    inv: ix.m.every(id => D.SB[id].chain), official: !!ix.official, creator: ix.creator || null, created: ix.created || null,
+    live: ix.live, per: ix.per || '1Y', bt: ix.official ? ix.live > (pts[from]?.[0] || '') : false,
+    fol: db.follows[ix.id] || 0, made: ix.created ? Date.parse(ix.created) : 0,
+    lvl: pts.length ? pts[pts.length - 1][1] : null, ret: pts.length ? retOver(pts, days) : null,
+    r3m: pts.length ? retOver(pts, 91) : null, r1y: pts.length ? retOver(pts, 365) : null,
+    spark: pts.length ? sample(pts.slice(from), 80) : [], sparkLive: pts.length ? Math.max(0, pts.slice(from).findIndex(p => p[0] >= ix.live)) / Math.max(1, pts.length - from - 1) : 0,
+    summary: ix.summary || null,
+  };
+}
+
+/* ------------------------------------------------------------------ calls */
+const assetName = a => a.startsWith('stock:') ? D.SB[a.slice(6)] : allIndexes().find(i => i.id === a.slice(6));
+function assetPrice(asset) {
+  const [kind, id] = asset.split(':');
+  if (kind === 'stock') return quotes[id]?.p ?? last(hist[id]);
+  const ix = allIndexes().find(i => i.id === id); if (!ix) return null;
+  const pts = series(ix.m, ix.w); return pts.length ? pts[pts.length - 1][1] : null;
+}
+function priceOn(asset, date) {   // first close on or after date
+  const [kind, id] = asset.split(':');
+  if (kind === 'stock') { const h = hist[id]; if (!h) return null; const i = h.dates.findIndex(d => d >= date); return i >= 0 ? h.close[i] : null; }
+  const ix = allIndexes().find(i => i.id === id); if (!ix) return null;
+  const p = series(ix.m, ix.w).find(x => x[0] >= date && x[0] !== new Date().toISOString().slice(0, 10)); return p ? p[1] : null;
+}
+function callView(c) {
+  const due = Date.now() >= Date.parse(c.settleAt);
+  let exit = null, settled = false;
+  if (due) { exit = priceOn(c.asset, c.settleAt.slice(0, 10)); settled = exit != null; }
+  if (!settled) exit = assetPrice(c.asset);
+  const ret = exit ? (exit / c.entry - 1) * 100 * (c.dir === 'long' ? 1 : -1) : null;
+  const hit = c.target ? (c.dir === 'long' ? exit >= c.target : exit <= c.target) : null;
+  return { ...c, exit, ret, settled, hit };
+}
+
+/* ------------------------------------------------------------------ signed requests */
+function checkSigned(body, action) {
+  const { message, signature } = body || {};
+  if (typeof message !== 'string' || typeof signature !== 'string' || message.length > 6000) throw err(400, 'bad signature payload');
+  const lines = message.split('\n');
+  if (lines[0] !== 'MEI 梅 · ' + action) throw err(400, 'wrong action');
+  const time = Date.parse(lines[lines.length - 1]);
+  if (!(Math.abs(Date.now() - time) < 10 * 60e3)) throw err(400, 'signature expired');
+  if (db.sigs.includes(signature)) throw err(409, 'already used');
+  let address;
+  try { address = verifyMessage(message, signature).toLowerCase(); } catch { throw err(400, 'invalid signature'); }
+  let payload; try { payload = JSON.parse(lines.slice(1, -1).join('\n')); } catch { throw err(400, 'bad payload'); }
+  db.sigs.push(signature); if (db.sigs.length > 5000) db.sigs.splice(0, 1000);
+  return { address, payload };
+}
+const err = (status, msg) => Object.assign(new Error(msg), { status });
+const str = (v, max) => typeof v === 'string' ? v.trim().slice(0, max) : '';
+
+function publishIndex(body) {
+  const { address, payload: p } = checkSigned(body, 'publish-index');
+  const name = str(p.name, 24), tk = str(p.tk, 8).toUpperCase();
+  if (!name) throw err(400, 'name required');
+  if (!/^[A-Z0-9]{2,8}$/.test(tk)) throw err(400, 'ticker: 2–8 letters or digits');
+  if (allIndexes().some(i => i.tk === tk)) throw err(409, 'ticker taken');
+  const sectors = ['ai', 'ev', 'robotics', 'semis', 'tech', 'consumer', 'financials', 'mixed'];
+  const picks = Array.isArray(p.picks) ? p.picks : [];
+  if (picks.length < 2 || picks.length > 20) throw err(400, '2–20 constituents');
+  const m = picks.map(x => String(x.id)), w = picks.map(x => +x.w);
+  if (new Set(m).size !== m.length || m.some(id => !D.SB[id])) throw err(400, 'unknown constituent');
+  if (w.some(x => !(x > 0 && x <= 100)) || Math.abs(w.reduce((a, b) => a + b, 0) - 100) > 0.05) throw err(400, 'weights must total 100%');
+  const mine = db.indexes.filter(i => i.creator === address && Date.now() - Date.parse(i.created) < 864e5).length;
+  if (mine >= 5) throw err(429, 'at most 5 indexes a day');
+  const summaryText = str(p.summary, 80), thesis = str(p.thesis, 1200);
+  const now = new Date().toISOString();
+  const ix = {
+    id: 'u-' + tk.toLowerCase(), name: { en: name, zh: name }, tk, desc: { en: summaryText, zh: summaryText }, thesis,
+    m, w, mk: [...new Set(m.map(id => D.SB[id].mkt))], sector: sectors.includes(p.sector) ? p.sector : 'mixed',
+    creator: address, created: now, live: now.slice(0, 10), per: '1Y',
+  };
+  db.indexes.push(ix); save();
+  return summary(ix);
+}
+function makeCall(body) {
+  const { address, payload: p } = checkSigned(body, 'make-call');
+  const asset = String(p.asset || '');
+  if (!/^(stock|index):[\w-]+$/.test(asset) || !assetName(asset)) throw err(400, 'unknown asset');
+  const dir = p.dir === 'short' ? 'short' : 'long', days = [7, 30, 90].includes(+p.days) ? +p.days : 30;
+  const entry = assetPrice(asset); if (!entry) throw err(503, 'no price yet, try again shortly');
+  const today = db.calls.filter(c => c.address === address && Date.now() - Date.parse(c.at) < 864e5).length;
+  if (today >= 5) throw err(429, 'at most 5 calls a day');
+  const target = +p.target > 0 ? +p.target : null;
+  if (target && (dir === 'long' ? target <= entry : target >= entry)) throw err(400, 'target must be on the side of your call');
+  const at = new Date();
+  const c = { id: Math.random().toString(36).slice(2, 10), address, asset, dir, days, target, note: str(p.note, 140), entry, at: at.toISOString(), settleAt: new Date(+at + days * 864e5).toISOString() };
+  db.calls.unshift(c); save();
+  return callView(c);
+}
+function leaderboard() {
+  const by = {};
+  for (const c of db.calls.map(callView)) {
+    const a = by[c.address] ||= { address: c.address, calls: 0, settled: 0, wins: 0, sum: 0, open: 0 };
+    a.calls++;
+    if (c.settled) { a.settled++; a.sum += c.ret; if (c.ret > 0) a.wins++; } else a.open++;
+  }
+  return Object.values(by).map(a => ({ ...a, win: a.settled ? a.wins / a.settled * 100 : null, avg: a.settled ? a.sum / a.settled : null }))
+    .sort((x, y) => (y.settled ? y.avg : -1e9) - (x.settled ? x.avg : -1e9) || y.calls - x.calls);
+}
+
+/* ------------------------------------------------------------------ http */
+const hits = new Map();
+function limited(ip, n = 40) {
+  const now = Date.now(), arr = (hits.get(ip) || []).filter(t => now - t < 3600e3);
+  arr.push(now); hits.set(ip, arr); return arr.length > n;
+}
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
+const PUBLIC = /^\/(index\.html|styles\.css|app\.js|data\.js|i18n\.js|og\.png|assets\/logos\/[\w-]+\.png)$/;
+
+function send(res, status, body, type = 'application/json; charset=utf-8') {
+  res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
+  res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
+}
+function readBody(req) {
+  return new Promise((ok, bad) => {
+    let s = ''; req.on('data', c => { s += c; if (s.length > 20000) { bad(err(413, 'too large')); req.destroy(); } });
+    req.on('end', () => { try { ok(s ? JSON.parse(s) : {}); } catch { bad(err(400, 'bad json')); } });
+  });
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://x'), p = url.pathname;
+  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  try {
+    if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Allow-Methods': 'GET,POST' }); return res.end(); }
+    if (p.startsWith('/api/')) {
+      await loadQuotes(); loadHistory();
+      if (!histAt) await loadHistory();
+      if (req.method === 'GET' && p === '/api/state') {
+        const fx = liveFx(), count = m => D.STOCKS.filter(s => m.includes(s.mkt)).length;
+        return send(res, 200, {
+          quotes, fx, updated: quotesAt,
+          ticks: D.TICKS.map(t => ({ k: t.k, ...(ticks[t.tq || t.yh] || { p: t.fb[0], c: t.fb[1], stale: true }) })),
+          universe: { ashare: count(['SH', 'SZ']), hk: count(['HK']), us: count(['US']), chain: D.STOCKS.filter(s => s.chain).length },
+        });
+      }
+      if (req.method === 'GET' && p === '/api/indexes') return send(res, 200, allIndexes().map(summary));
+      if (req.method === 'GET' && p.startsWith('/api/index/')) {
+        const ix = allIndexes().find(i => i.id === decodeURIComponent(p.slice(11)));
+        if (!ix) return send(res, 404, { error: 'not found' });
+        const pts = series(ix.m, ix.w), fx = liveFx();
+        const cons = ix.m.map((id, i) => {
+          const q = quotes[id], h = hist[id], first = h ? h.close[Math.max(0, h.dates.findIndex(d => d >= pts[0]?.[0]))] : null;
+          return { id, w: ix.w[i], p: q?.p ?? last(h), c: q?.c ?? null, usd: q ? priceUSD(id, q.p, fx) : null, since: first && q ? (q.p / first - 1) * 100 : null };
+        });
+        return send(res, 200, { ...summary(ix), thesis: ix.thesis || null, series: pts, cons, calls: db.calls.filter(c => c.asset === 'index:' + ix.id).slice(0, 20).map(callView) });
+      }
+      if (req.method === 'GET' && p === '/api/backtest') {
+        const m = (url.searchParams.get('m') || '').split(','), w = (url.searchParams.get('w') || '').split(',').map(Number);
+        if (m.length < 2 || m.length > 20 || m.length !== w.length || m.some(id => !D.SB[id]) || w.some(x => !(x > 0))) return send(res, 400, { error: 'bad constituents' });
+        return send(res, 200, { series: series(m, w) });
+      }
+      if (req.method === 'GET' && p === '/api/calls') {
+        const a = (url.searchParams.get('address') || '').toLowerCase();
+        return send(res, 200, db.calls.filter(c => !a || c.address === a).slice(0, 300).map(callView));
+      }
+      if (req.method === 'GET' && p === '/api/leaderboard') return send(res, 200, leaderboard().slice(0, 100));
+      if (req.method === 'GET' && p === '/api/stats') return send(res, 200, {
+        indexes: db.indexes.length, calls: db.calls.length, launches: db.launches.length,
+        addresses: new Set(db.calls.map(c => c.address).concat(db.indexes.map(i => i.creator))).size,
+        feesBNB: db.launches.length * 0.005,
+      });
+      if (req.method === 'POST') {
+        if (limited(ip)) return send(res, 429, { error: 'too many requests' });
+        const body = await readBody(req);
+        if (p === '/api/indexes') return send(res, 201, publishIndex(body));
+        if (p === '/api/calls') return send(res, 201, makeCall(body));
+        if (p === '/api/follow') {
+          const id = String(body.id || ''); if (!allIndexes().some(i => i.id === id)) return send(res, 404, { error: 'not found' });
+          db.follows[id] = Math.max(0, (db.follows[id] || 0) + (body.on ? 1 : -1)); save();
+          return send(res, 200, { fol: db.follows[id] });
+        }
+      }
+      return send(res, 404, { error: 'not found' });
+    }
+    const file = p === '/' ? '/index.html' : p;
+    if (!PUBLIC.test(file)) return send(res, 404, 'not found', 'text/plain');
+    fs.readFile(path.join(ROOT, file), (e, buf) => {
+      if (e) return send(res, 404, 'not found', 'text/plain');
+      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': file.startsWith('/assets/') ? 'public, max-age=86400' : 'no-cache' });
+      res.end(buf);
+    });
+  } catch (e) {
+    send(res, e.status || 500, { error: e.status ? e.message : 'server error' });
+    if (!e.status) console.error(e);
+  }
+});
+
+server.listen(PORT, () => {
+  console.log('MEI on :' + PORT);
+  loadQuotes().then(() => loadHistory(true));
+  setInterval(() => loadHistory(), 3600e3).unref();
+});

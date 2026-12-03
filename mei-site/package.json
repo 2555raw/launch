@@ -1,0 +1,9 @@
+{
+  "name": "mei-site",
+  "private": true,
+  "description": "MEI 梅 — index site: static front end plus a small data API",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "ethers": "6.13.4" }
+}

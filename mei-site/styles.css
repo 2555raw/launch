@@ -444,9 +444,6 @@ textarea.fld { resize: vertical; min-height: 74px; }
 .hero p.motto { margin: -8px 0 28px; display: flex; flex-direction: column; gap: 4px; }
 .hero p.motto .zh { font-family: "Noto Serif SC", "Songti SC", "STSong", serif; font-size: 15px; letter-spacing: .18em; color: #fff; text-shadow: 0 1px 10px rgba(255,61,139,.55); }
 .hero p.motto .tr { font-size: 11.5px; color: rgba(255,255,255,.8); letter-spacing: .04em; }
-.motto-f { margin-top: 16px; padding-top: 12px; border-top: 1px solid currentColor; border-image: var(--brand-tri) 1; display: flex; flex-direction: column; gap: 3px; }
-.motto-f span { font-family: "Noto Serif SC", "Songti SC", "STSong", serif; letter-spacing: .14em; font-size: 13px; }
-.motto-f small { opacity: .7; font-size: 11px; }
 .foot .tag { margin-top: 18px; line-height: 1.75; font-size: 13.5px; }
 .foot h4 { font-weight: 400; font-size: 11px; color: var(--dim); margin: 0 0 18px; letter-spacing: .1em; }
 .foot ul { list-style: none; padding: 0; margin: 0; }

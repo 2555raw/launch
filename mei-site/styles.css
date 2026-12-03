@@ -79,9 +79,12 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 .logo-mark i { font-style: normal; color: var(--pink); }
 .logo-mark .br { color: currentColor; opacity: .9; }
 .nav { display: flex; gap: 4px; }
-.nav a { padding: 6px 11px; border-radius: 4px; color: #bdbdbd; font-size: 14px; }
+.nav a { position: relative; padding: 6px 11px; border-radius: 4px; color: #bdbdbd; font-size: 14px; }
 .nav a:hover { color: #fff; }
-.nav a.on { background: #333; color: #fff; font-weight: 600; box-shadow: inset 0 -2px 0 var(--pink); }
+.nav a.on { color: var(--pink); font-weight: 600; }
+.nav a.on::before, .nav a.on::after { position: absolute; top: 50%; transform: translateY(-54%); color: #fff; opacity: .9; font-weight: 400; }
+.nav a.on::before { content: "["; left: 0; }
+.nav a.on::after { content: "]"; right: 0; }
 .head-r { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .search {
   display: flex; align-items: center; gap: 8px; width: 222px; height: 32px;
@@ -518,6 +521,8 @@ a.mkt:hover .nm { text-decoration: underline; text-decoration-color: rgba(255,25
   .burger { display: flex; }
   .head.open .nav { display: flex; position: absolute; left: 0; right: 0; top: 56px; background: var(--bg-2); flex-direction: column; padding: 8px 16px 16px; border-bottom: 1px solid var(--line); }
   .head.open .nav a { padding: 12px; font-size: 16px; }
+  .head.open .nav a.on::before, .head.open .nav a.on::after { position: static; transform: none; margin: 0 8px; }
+  .head.open .nav a.on::before { margin-left: -12px; }
   .head-in { position: relative; gap: 14px; }
 }
 
@@ -733,7 +738,8 @@ html.light {
 html.light .head { background: rgba(251,250,248,.94); backdrop-filter: blur(8px); }
 html.light .nav a { color: #444; }
 html.light .nav a:hover { color: #111; }
-html.light .nav a.on { background: #ece8e1; color: #111; }
+html.light .nav a.on { color: var(--red); }
+html.light .nav a.on::before, html.light .nav a.on::after { color: #111; }
 html.light .hbtn { border-color: #ddd8cf; color: #333; background: #fff; }
 html.light .hbtn.wallet { background: #1d1d1d; color: #fff; border-color: #1d1d1d; }
 html.light .search { background: #fff; border-color: #ddd8cf; color: #555; }

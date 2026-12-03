@@ -3,7 +3,14 @@
   "private": true,
   "description": "MEI 梅 — index site: static front end plus a small data API",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=20" },
-  "dependencies": { "ethers": "6.13.4" }
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "ethers": "6.13.4"
+  }
 }

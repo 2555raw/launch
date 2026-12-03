@@ -1,5 +1,5 @@
-/* XING 杏 — the universe of stocks and the official indexes.
-   Shared by the browser (window.XING_DATA) and the server (require). The prices and
+/* MEI 梅 — the universe of stocks and the official indexes.
+   Shared by the browser (window.MEI_DATA) and the server (require). The prices and
    returns written here are only the fallback shown when the server is not reachable. */
 (function (root) {
 'use strict';
@@ -119,5 +119,5 @@ const TICKS = [
 ];
 INDEXES.forEach(ix => { ix.official = true; ix.w = ix.m.map(() => +(100 / ix.m.length).toFixed(4)); });
 const D = { STOCKS, SB, INDEXES, LAUNCH_IDS, yahoo, tencent, CCY, TICKS };
-if (typeof module !== 'undefined' && module.exports) module.exports = D; else root.XING_DATA = D;
+if (typeof module !== 'undefined' && module.exports) module.exports = D; else root.MEI_DATA = D;
 })(typeof window !== 'undefined' ? window : globalThis);

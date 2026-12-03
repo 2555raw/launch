@@ -1,4 +1,4 @@
-/* XING 杏 — share cards. Each index, call and token gets a 1200×630 PNG that X, Telegram
+/* MEI 梅 — share cards. Each index, call and token gets a 1200×630 PNG that X, Telegram
  * and others show when its link is shared. Drawn as SVG, rendered with resvg.
  * Chinese needs a CJK font: Noto Sans SC is downloaded once into DATA_DIR/fonts. */
 'use strict';
@@ -51,12 +51,12 @@ function create({ DATA_DIR }) {
     const tx = card.img ? 190 : 70;
     return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
-    <radialGradient id="g" cx="0.85" cy="0.1" r="0.8"><stop offset="0" stop-color="#ee8a2f" stop-opacity=".55"/><stop offset=".5" stop-color="#6b9a45" stop-opacity=".22"/><stop offset="1" stop-color="#1c1c1c" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g" cx="0.85" cy="0.1" r="0.8"><stop offset="0" stop-color="#ff3d8b" stop-opacity=".55"/><stop offset=".5" stop-color="#e0173f" stop-opacity=".22"/><stop offset="1" stop-color="#1c1c1c" stop-opacity="0"/></radialGradient>
     <linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient>
   </defs>
   <rect width="1200" height="630" fill="#1c1c1c"/><rect width="1200" height="630" fill="url(#g)"/>
-  <linearGradient id="tri" x1="0" x2="1"><stop offset="0" stop-color="#6b9a45"/><stop offset=".5" stop-color="#ee8a2f"/><stop offset="1" stop-color="#e58fc4"/></linearGradient><rect x="0" y="0" width="1200" height="6" fill="url(#tri)"/>
-  <text x="70" y="95" font-family="Noto Sans SC" font-size="30" font-weight="700" fill="#fff"><tspan fill="#aaa">[</tspan><tspan fill="#e58fc4">杏</tspan><tspan fill="#aaa">]</tspan> XING</text>
+  <linearGradient id="tri" x1="0" x2="1"><stop offset="0" stop-color="#e0173f"/><stop offset=".5" stop-color="#ff3d8b"/><stop offset="1" stop-color="#ff3d8b"/></linearGradient><rect x="0" y="0" width="1200" height="6" fill="url(#tri)"/>
+  <text x="70" y="95" font-family="Noto Sans SC" font-size="30" font-weight="700" fill="#fff"><tspan fill="#aaa">[</tspan><tspan fill="#ff3d8b">梅</tspan><tspan fill="#aaa">]</tspan> MEI</text>
   <text x="1130" y="95" text-anchor="end" font-family="Noto Sans SC" font-size="22" fill="#9a9a9a">${x(card.kicker)}</text>
   ${img}
   <text x="${tx}" y="200" font-family="Noto Sans SC" font-size="${card.title.length > 14 ? 44 : 56}" font-weight="700" fill="#fff">${x(card.title)}</text>
@@ -87,7 +87,7 @@ function create({ DATA_DIR }) {
 <meta property="og:image" content="${base}${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${x(title)}"><meta name="twitter:description" content="${x(desc)}"><meta name="twitter:image" content="${base}${image}">
 <meta http-equiv="refresh" content="0;url=${x(target)}"><link rel="canonical" href="${base}${x(target)}"></head>
-<body style="background:#1c1c1c;color:#fff;font-family:sans-serif"><a style="color:#ee8a2f" href="${x(target)}">${x(title)}</a></body></html>`;
+<body style="background:#1c1c1c;color:#fff;font-family:sans-serif"><a style="color:#ff3d8b" href="${x(target)}">${x(title)}</a></body></html>`;
   }
 
   return { png, page, warm: fontFiles };

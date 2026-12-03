@@ -21,20 +21,20 @@ async function dex() {
 async function fixture() {
   const [admin, alice, bob, treasury, eve] = await ethers.getSigners();
   const { factory, weth, router } = await dex();
-  const LP = await ethers.getContractFactory('XingLaunchpad');
+  const LP = await ethers.getContractFactory('MeiLaunchpad');
   const lp = await LP.deploy(await factory.getAddress(), await weth.getAddress(), treasury.address,
     E('6'), E('1073000000'), E('800000000'), 100, 200, E('0.005'));
   return { lp, factory, weth, router, admin, alice, bob, treasury, eve };
 }
 
 async function create(lp, who, value = E('0.005'), min = 0n) {
-  const tx = await lp.connect(who).createToken('Plum', 'PLUM', 'xing:abc', min, { value });
+  const tx = await lp.connect(who).createToken('Plum', 'PLUM', 'mei:abc', min, { value });
   const rc = await tx.wait();
   const ev = rc.logs.map(l => { try { return lp.interface.parseLog(l); } catch { return null; } }).find(e => e && e.name === 'Created');
-  return ethers.getContractAt('XingToken', ev.args.token);
+  return ethers.getContractAt('MeiToken', ev.args.token);
 }
 
-describe('XingLaunchpad', () => {
+describe('MeiLaunchpad', () => {
   it('creates a token with a pool and the full supply on the launchpad', async () => {
     const { lp, factory, weth, alice } = await loadFixture(fixture);
     const tk = await create(lp, alice);
@@ -164,7 +164,7 @@ describe('XingLaunchpad', () => {
   });
 });
 
-describe('XingBasketRouter', () => {
+describe('MeiBasketRouter', () => {
   async function basketFixture() {
     const [admin, alice, treasury] = await ethers.getSigners();
     const { factory, weth, router } = await dex();
@@ -176,7 +176,7 @@ describe('XingBasketRouter', () => {
       await router.addLiquidityETH(await t.getAddress(), E('100000'), 0, 0, admin.address, 2n ** 40n, { value: E('100') });
       toks.push(t);
     }
-    const R = await ethers.getContractFactory('XingBasketRouter');
+    const R = await ethers.getContractFactory('MeiBasketRouter');
     const br = await R.deploy(await router.getAddress(), treasury.address, 30);
     const id = ethers.id('cnai');
     const addrs = await Promise.all(toks.map(t => t.getAddress()));

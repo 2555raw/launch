@@ -6,7 +6,7 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
-import {XingToken} from "./XingToken.sol";
+import {MeiToken} from "./MeiToken.sol";
 
 interface IPancakeFactory {
     function getPair(address a, address b) external view returns (address);
@@ -22,12 +22,12 @@ interface IWBNB {
     function transfer(address to, uint256 value) external returns (bool);
 }
 
-/// @title XING launchpad
+/// @title MEI launchpad
 /// @notice Anyone can create a token. Each token trades on its own bonding curve
 /// (constant product over virtual reserves). When the curve sells out, the BNB it
 /// raised and the reserved tokens go into a PancakeSwap V2 pool and the LP tokens
 /// are burnt, so that liquidity can never be pulled.
-contract XingLaunchpad is Ownable2Step, ReentrancyGuard {
+contract MeiLaunchpad is Ownable2Step, ReentrancyGuard {
     using SafeERC20 for IERC20;
 
     struct Curve {
@@ -104,10 +104,10 @@ contract XingLaunchpad is Ownable2Step, ReentrancyGuard {
         if (nl == 0 || nl > 32 || sl == 0 || sl > 12 || bytes(metaURI).length > 200) revert BadParams();
         if (msg.value < createFee) revert BadParams();
 
-        token = address(new XingToken(name, symbol, metaURI, TOTAL_SUPPLY));
+        token = address(new MeiToken(name, symbol, metaURI, TOTAL_SUPPLY));
         address pair = factory.getPair(token, wbnb);
         if (pair == address(0)) pair = factory.createPair(token, wbnb);
-        XingToken(token).initPair(pair);
+        MeiToken(token).initPair(pair);
 
         curves[token] = Curve({
             creator: msg.sender, pair: pair,
@@ -233,7 +233,7 @@ contract XingLaunchpad is Ownable2Step, ReentrancyGuard {
     /// it simply ends up in the pool.
     function _graduate(address token, Curve storage c) private {
         c.graduated = true;
-        XingToken(token).setGraduated();
+        MeiToken(token).setGraduated();
 
         uint256 bnb = c.realBNB;
         uint256 gfee = bnb * gradFeeBps / 10_000;

@@ -1,4 +1,4 @@
-/* XING 杏 — server: serves the site and the data API.
+/* MEI 梅 — server: serves the site and the data API.
  *
  *   GET  /api/state           live quotes, hero tickers, FX, universe counts
  *   GET  /api/indexes         every index (official + published) with returns and a sparkline
@@ -12,7 +12,7 @@
  *   GET  /api/stock/:id       one stock: quote, a year of closes, events, indexes that hold it
  *   GET  /api/news?id=&lang=  news for a stock (id) or the market (id=market)
  *   GET  /api/calendar        report dates and dividends
- *   GET  /api/launches        tokens on the XING launchpad      GET /api/launch/:address  one token + trades
+ *   GET  /api/launches        tokens on the MEI launchpad      GET /api/launch/:address  one token + trades
  *   POST /api/meta            token image / description / links → metaURI for createToken
  *   GET  /s/{index|call|token}/:id   share page (Open Graph card)  GET /og/…png  the card
  *
@@ -32,7 +32,7 @@ const ROOT = __dirname;
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 const BASE_DATE = '2025-12-01';          // every index = 1000 on the first trading day from here
-const UA = 'Mozilla/5.0 (compatible; xing-site/1.0)';
+const UA = 'Mozilla/5.0 (compatible; mei-site/1.0)';
 
 /* ------------------------------------------------------------------ storage */
 fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -210,7 +210,7 @@ function checkSigned(body, action) {
   const { message, signature } = body || {};
   if (typeof message !== 'string' || typeof signature !== 'string' || message.length > 6000) throw err(400, 'bad signature payload');
   const lines = message.split('\n');
-  if (lines[0] !== 'XING 杏 · ' + action) throw err(400, 'wrong action');
+  if (lines[0] !== 'MEI 梅 · ' + action) throw err(400, 'wrong action');
   const time = Date.parse(lines[lines.length - 1]);
   if (!(Math.abs(Date.now() - time) < 10 * 60e3)) throw err(400, 'signature expired');
   if (db.sigs.includes(signature)) throw err(409, 'already used');
@@ -417,14 +417,14 @@ async function shareCard(kind, id) {
   if (kind === 'call') {
     const c = db.calls.find(x => x.id === id); if (!c) return null;
     const v = callView(c), a = assetName(c.asset), nm = c.asset.startsWith('stock:') ? a.name : a.name, dirZh = c.dir === 'long' ? '做多' : '做空';
-    return { title: `${dirZh} ${nm.zh} · ${pctS(v.ret)}`, desc: `${c.dir === 'long' ? 'Long' : 'Short'} ${nm.en}, ${c.days} days — entry ${fmtN(c.entry)} recorded by the XING server.`, target: '/#call-' + c.id,
+    return { title: `${dirZh} ${nm.zh} · ${pctS(v.ret)}`, desc: `${c.dir === 'long' ? 'Long' : 'Short'} ${nm.en}, ${c.days} days — entry ${fmtN(c.entry)} recorded by the MEI server.`, target: '/#call-' + c.id,
       card: { kicker: '喊单 · CALL', title: `${dirZh} ${nm.zh}`, sub: `${c.address.slice(0, 6)}…${c.address.slice(-4)} · ${c.days} 天 · ${c.at.slice(0, 10)}`, big: fmtN(v.exit), change: v.ret, changeLabel: v.settled ? '已结算' : '进行中',
         rows: [['入场', fmtN(c.entry)], ['目标', c.target ? fmtN(c.target) : '—'], ['结算日', c.settleAt.slice(0, 10)]] } };
   }
   if (kind === 'token') {
     const k = await chain.launch(id); if (!k) return null;
     const pts = k.trades.map(t => t.p);
-    return { title: `${k.name} ($${k.symbol})`, desc: k.desc || `${k.name} on the XING launchpad`, target: '/#token-' + k.token,
+    return { title: `${k.name} ($${k.symbol})`, desc: k.desc || `${k.name} on the MEI launchpad`, target: '/#token-' + k.token,
       card: { kicker: '发射台 · LAUNCHPAD', title: k.name, sub: `$${k.symbol} · ${k.graduated ? '已上 PancakeSwap' : `进度 ${k.progress.toFixed(1)}%`}`,
         big: k.mcapUsd ? '$' + fmtN(k.mcapUsd, 0) : fmtN(k.mcap, 2) + ' BNB', change: k.c24, changeLabel: '24h', spark: pts.length > 1 ? pts : null,
         img: k.img ? chain.image(k.img.slice(9)) : null, rows: [['持有人', String(k.holders)], ['成交', String(k.trades)], ['成交额', fmtN(k.vol, 2) + ' BNB']] } };
@@ -446,7 +446,7 @@ async function share(req, res, p) {
 }
 
 server.listen(PORT, () => {
-  console.log('XING on :' + PORT);
+  console.log('MEI on :' + PORT);
   chain.start(); og.warm(); extras.calendar();
   loadQuotes().then(() => loadHistory(true));
   setInterval(() => loadHistory(), 3600e3).unref();

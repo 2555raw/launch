@@ -1,10 +1,10 @@
-# XING 杏
+# MEI 梅
 
 Custom stock indexes, live quotes, verifiable calls and a bonding-curve token launchpad
-for Shanghai, Shenzhen, Hong Kong and US-listed Chinese stocks, on BNB Chain. Palette:
-green, orange and pink (apricot blossom). Chinese by default, English one click away.
+for Shanghai, Shenzhen, Hong Kong and US-listed Chinese stocks, on BNB Chain, in pink and
+green, orange and pink (plum blossom). Chinese by default, English one click away.
 
-杏花之意 —— 甜美 · 细腻 · 天然之美 · 温柔
+梅花之意 —— 甜美 · 细腻 · 天然之美 · 温柔
 (sweetness, delicacy, natural beauty and tenderness)
 
 ## Run it
@@ -21,9 +21,9 @@ npm start          # http://localhost:8080
 | `PUBLIC_URL` | from request | base URL used in share links / OG images |
 | `CHAIN_ID` | `56` | 56 BSC, 97 BSC testnet, 31337 local |
 | `BSC_RPC` | public RPC | RPC URL for the indexer |
-| `LAUNCHPAD_ADDRESS` | — | XingLaunchpad address (from the deploy script) |
+| `LAUNCHPAD_ADDRESS` | — | MeiLaunchpad address (from the deploy script) |
 | `LAUNCHPAD_BLOCK` | `0` | deploy block, where indexing starts |
-| `BASKET_ROUTER_ADDRESS` | — | XingBasketRouter address |
+| `BASKET_ROUTER_ADDRESS` | — | MeiBasketRouter address |
 
 Node 20+. Without contract addresses the launchpad and basket buttons say they are not
 deployed yet; everything else works.
@@ -65,9 +65,9 @@ local chain (DEX, launchpad, basket router, test tokens) for `npx hardhat node`.
 
 ## Before publishing
 
-In `index.html`, `XING_CONFIG`:
+In `index.html`, `MEI_CONFIG`:
 
-- `xHandle`: placeholder `xing_markets`; put your real X account.
+- `xHandle`: placeholder `mei_markets`; put your real X account.
 - `api`: leave `''` if the same server serves the page, or the API's URL otherwise.
 
 ## Deploy
@@ -79,7 +79,7 @@ command and the `/healthz` health check. Any other Node host works the same way.
 ## Files
 
 ```
-index.html     header, footer, XING_CONFIG
+index.html     header, footer, MEI_CONFIG
 styles.css     brand variables at the top (--pink, --red, …), then every view
 data.js        stock universe, official indexes, symbol mapping (shared with the server)
 i18n.js        zh / en strings and docs

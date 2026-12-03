@@ -1,4 +1,4 @@
-/* XING 杏 — BNB Chain side of the server.
+/* MEI 梅 — BNB Chain side of the server.
  * Follows the launchpad's events (tokens created, trades, graduations) into the database,
  * keeps token metadata (image, description, links) that is too big to put on chain,
  * and knows the BNB price. Does nothing when LAUNCHPAD_ADDRESS is not set.
@@ -148,16 +148,16 @@ function create({ db, save, DATA_DIR, investable }) {
     const hash = crypto.createHash('sha256').update(JSON.stringify(meta)).digest('hex').slice(0, 40);
     const f = path.join(META_DIR, hash + '.json');
     if (!fs.existsSync(f)) fs.writeFileSync(f, JSON.stringify(meta));
-    return { uri: 'xing:' + hash };
+    return { uri: 'mei:' + hash };
   }
   const metaCache = new Map();
   function getMeta(uri) {
-    const m = /^xing:([0-9a-f]{40})$/.exec(uri || ''); if (!m) return null;
+    const m = /^mei:([0-9a-f]{40})$/.exec(uri || ''); if (!m) return null;
     if (!metaCache.has(m[1])) { try { metaCache.set(m[1], JSON.parse(fs.readFileSync(path.join(META_DIR, m[1] + '.json'), 'utf8'))); } catch { return null; } }
     return metaCache.get(m[1]);
   }
   function image(hash) {
-    const meta = getMeta('xing:' + hash); const m = meta && IMG.exec(meta.img);
+    const meta = getMeta('mei:' + hash); const m = meta && IMG.exec(meta.img);
     return m ? { type: 'image/' + m[1], buf: Buffer.from(m[2], 'base64') } : null;
   }
 
@@ -170,7 +170,7 @@ function create({ db, save, DATA_DIR, investable }) {
     const ref = before ? before.p : (old ? +P.initVBNB / +P.initVTok : null);
     return {
       token: k.token, creator: k.creator, name: k.name, symbol: k.symbol, pair: k.pair, at: k.at, tx: k.tx,
-      desc: meta.desc || '', img: meta.img ? '/api/img/' + k.meta.slice(5) : '', x: meta.x || '', tg: meta.tg || '', web: meta.web || '', stock: meta.stock || '',
+      desc: meta.desc || '', img: meta.img ? '/api/img/' + k.meta.slice(4) : '', x: meta.x || '', tg: meta.tg || '', web: meta.web || '', stock: meta.stock || '',
       price, priceUsd: usd ? price * usd : null, vBNB: k.vBNB, vTok: k.vTok, mcap: price * 1e9, mcapUsd: usd ? price * 1e9 * usd : null,
       raised: k.real, progress: k.graduated ? 100 : Math.min(100, sold / +P.curveSupply * 100), graduated: k.graduated, gradAt: k.gradAt,
       trades: k.trades, vol: k.vol, holders: k.traders.length, c24: ref ? (price / ref - 1) * 100 : null,

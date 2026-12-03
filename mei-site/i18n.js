@@ -1,7 +1,7 @@
-/* XING 杏 — interface text. Chinese first, English second. */
+/* MEI 梅 — interface text. Chinese first, English second. */
 (function () {
 'use strict';
-const CONFIG = window.XING_CONFIG;
+const CONFIG = window.MEI_CONFIG;
 const T = {
   zh: {
     banner: `我们的新 X 账号：<b>@${CONFIG.xHandle}</b>，请认准此账号。`,
@@ -9,8 +9,8 @@ const T = {
     search: '搜索股票、指数', createIndex: '创建指数', connect: '连接钱包',
     follow: `关注 @${CONFIG.xHandle}，获取最新上线消息`,
     'hero.t': '构建你<br>相信的市场。',
-    'motto': '杏花之意 —— 甜美 · 细腻 · 天然之美 · 温柔',
-    'motto.s': '如杏花初绽，柔而有力。',
+    'motto': '梅花之意 —— 甜美 · 细腻 · 天然之美 · 温柔',
+    'motto.s': '如梅花初绽，柔而有力。',
     'hero.s': '创建自定义股票指数，并把你的策略发布到链上。沪市、深市、港股与美股上市中概股——一站式追踪、交易与喊单。',
     browse: '浏览指数', tracking: '仅追踪', investable: '可投资',
     'tick.sse': '上证指数', 'tick.szse': '深证成指', 'tick.hsi': '恒生指数', 'tick.hscei': '恒生中国企业', 'tick.kweb': '中概互联', 'tick.cnh': '美元/离岸人民币',
@@ -90,8 +90,8 @@ const T = {
     search: 'Search stocks, indexes', createIndex: 'Create index', connect: 'Connect wallet',
     follow: `Follow @${CONFIG.xHandle} — for new launches`,
     'hero.t': 'Build the market<br>you believe in.',
-    'motto': '杏花之意 —— 甜美 · 细腻 · 天然之美 · 温柔',
-    'motto.s': 'Apricot blossom: sweetness, delicacy, natural beauty and tenderness.',
+    'motto': '梅花之意 —— 甜美 · 细腻 · 天然之美 · 温柔',
+    'motto.s': 'Plum blossom: sweetness, delicacy, natural beauty and tenderness.',
     'hero.s': 'Create custom stock indexes and publish your strategy on-chain. Shanghai, Shenzhen, Hong Kong and US-listed China stocks — track, trade and make calls in one place.',
     browse: 'Browse indexes', tracking: 'Tracking only', investable: 'Investable',
     'tick.sse': 'SSE Composite', 'tick.szse': 'SZSE Component', 'tick.hsi': 'Hang Seng', 'tick.hscei': 'HS China Ent.', 'tick.kweb': 'China Internet', 'tick.cnh': 'USD/CNH',
@@ -170,7 +170,7 @@ const T = {
 
 const EXTRA = {
   zh: {
-    demo: '示例数据 · 未连接 XING 服务器', live: '实时', updated: t => `更新于 ${t}`, loading: '加载中…', retry: '重试',
+    demo: '示例数据 · 未连接 MEI 服务器', live: '实时', updated: t => `更新于 ${t}`, loading: '加载中…', retry: '重试',
     menu: '菜单', close: '关闭', star: '加入自选', unstar: '移出自选',
     'mk.page': '行情', 'mk.lead': '沪、深、港与美股上市中国公司的实时报价。美元价按最新汇率换算；红涨绿跌。',
     'col.name': '名称', 'col.mkt': '市场', 'col.price': '最新价', 'col.chg': '涨跌幅', 'col.usd': '美元价', 'col.chain': '链上代币', 'col.w': '权重', 'col.since': '区间涨跌',
@@ -192,7 +192,7 @@ const EXTRA = {
     'rv.t': '收入', 'rv.lead': '平台收入只来自下面公开的费用。数字由服务器实时统计，没有任何估算。',
     'rv.fees': '费用表', 'rv.item': '项目', 'rv.fee': '费用', 'rv.who': '归属',
     'rv.f1': '发射代币', 'rv.f2': '发射池交易手续费', 'rv.f3': '发布指数', 'rv.f4': '喊单', 'rv.f5': '买入可投资指数',
-    'rv.w1': '协议', 'rv.w2': '50% 创作者 · 50% 协议', 'rv.w3': '—', 'rv.w5': 'PancakeSwap 手续费 + 滑点，XING 不额外收费',
+    'rv.w1': '协议', 'rv.w2': '50% 创作者 · 50% 协议', 'rv.w3': '—', 'rv.w5': 'PancakeSwap 手续费 + 滑点，MEI 不额外收费',
     free: '免费（只需签名）', 'rv.stats': '平台数据', 'rv.indexes': '用户发布的指数', 'rv.calls': '喊单', 'rv.addrs': '参与地址', 'rv.launches': '已发射代币', 'rv.collected': '已收发射费',
     'h.t': '我的持仓', 'h.lead': '连接钱包后显示你在 BNB Chain 上的余额，以及你发布的指数和喊单。', 'h.bnb': 'BNB 余额', 'h.net': '网络',
     'h.switch': '切换到 BNB Chain', 'h.wrong': '钱包当前不在 BNB Chain 上', 'h.myidx': '我发布的指数', 'h.mycalls': '我的喊单', 'h.none': '暂无', 'h.need': '连接钱包以查看持仓',
@@ -201,7 +201,7 @@ const EXTRA = {
     'docs': '文档',
   },
   en: {
-    demo: 'Sample data · XING server not connected', live: 'Live', updated: t => `Updated ${t}`, loading: 'Loading…', retry: 'Retry',
+    demo: 'Sample data · MEI server not connected', live: 'Live', updated: t => `Updated ${t}`, loading: 'Loading…', retry: 'Retry',
     menu: 'Menu', close: 'Close', star: 'Add to watchlist', unstar: 'Remove from watchlist',
     'mk.page': 'Markets', 'mk.lead': 'Live quotes for Shanghai, Shenzhen, Hong Kong and US-listed Chinese companies. USD prices use the latest FX rate; red = up, green = down.',
     'col.name': 'Name', 'col.mkt': 'Market', 'col.price': 'Last', 'col.chg': 'Change', 'col.usd': 'USD', 'col.chain': 'On-chain token', 'col.w': 'Weight', 'col.since': 'Period',
@@ -223,7 +223,7 @@ const EXTRA = {
     'rv.t': 'Revenue', 'rv.lead': 'Platform revenue comes only from the public fees below. The numbers are counted live by the server, nothing is estimated.',
     'rv.fees': 'Fee schedule', 'rv.item': 'Item', 'rv.fee': 'Fee', 'rv.who': 'Goes to',
     'rv.f1': 'Token launch', 'rv.f2': 'Launch pool trading fee', 'rv.f3': 'Publish an index', 'rv.f4': 'Make a call', 'rv.f5': 'Buy an investable index',
-    'rv.w1': 'Protocol', 'rv.w2': '50% creator · 50% protocol', 'rv.w3': '—', 'rv.w5': 'PancakeSwap fee + slippage, no XING fee',
+    'rv.w1': 'Protocol', 'rv.w2': '50% creator · 50% protocol', 'rv.w3': '—', 'rv.w5': 'PancakeSwap fee + slippage, no MEI fee',
     free: 'Free (signature only)', 'rv.stats': 'Platform numbers', 'rv.indexes': 'Published user indexes', 'rv.calls': 'Calls', 'rv.addrs': 'Addresses', 'rv.launches': 'Tokens launched', 'rv.collected': 'Launch fees collected',
     'h.t': 'My holdings', 'h.lead': 'Connect your wallet to see your BNB Chain balance and the indexes and calls you published.', 'h.bnb': 'BNB balance', 'h.net': 'Network',
     'h.switch': 'Switch to BNB Chain', 'h.wrong': 'Your wallet is not on BNB Chain', 'h.myidx': 'My indexes', 'h.mycalls': 'My calls', 'h.none': 'None yet', 'h.need': 'Connect a wallet to see holdings',
@@ -274,16 +274,16 @@ const DOCS = {
     ]] },
   contracts: { zh: ['合约', [
       ['网络', 'BNB Smart Chain（Chain ID 56）。当前服务器使用的网络和地址列在本页下方。'],
-      ['XingLaunchpad', '创建代币、联合曲线买卖、售罄后自动注入 PancakeSwap V2 并销毁 LP。没有任何能动用用户资金或曲线 BNB 的管理函数；所有者只能在写死的上限内调整费用和收款地址。'],
-      ['XingToken', '每个发射的代币：固定 10 亿，无增发、无税、无所有者。毕业前只有发射台能向 PancakeSwap 池转入代币。'],
-      ['XingBasketRouter', '一笔交易按权重买入或卖出篮子里的全部代币，代币直接进入你的钱包，合约不保管资产。'],
+      ['MeiLaunchpad', '创建代币、联合曲线买卖、售罄后自动注入 PancakeSwap V2 并销毁 LP。没有任何能动用用户资金或曲线 BNB 的管理函数；所有者只能在写死的上限内调整费用和收款地址。'],
+      ['MeiToken', '每个发射的代币：固定 10 亿，无增发、无税、无所有者。毕业前只有发射台能向 PancakeSwap 池转入代币。'],
+      ['MeiBasketRouter', '一笔交易按权重买入或卖出篮子里的全部代币，代币直接进入你的钱包，合约不保管资产。'],
       ['源码与审计', '合约源码在代码仓库的 contracts/ 目录，附带测试。上主网前请先做独立审计，并在 BscScan 上验证源码。'],
       ['安全', '永远只信任这一页显示的地址。网站只会在你点击买入、卖出或发射时请求钱包确认。'],
     ]], en: ['Contracts', [
       ['Network', 'BNB Smart Chain (chain ID 56). The network and addresses this server uses are listed at the bottom of this page.'],
-      ['XingLaunchpad', 'Creates tokens, runs bonding-curve buys and sells, and on sell-out fills a PancakeSwap V2 pool and burns the LP. No admin function can touch user funds or curve BNB; the owner can only change fees within hard-coded caps, and the fee address.'],
-      ['XingToken', 'Every launched token: fixed 1B supply, no mint, no tax, no owner. Before graduation only the launchpad can send tokens to the PancakeSwap pool.'],
-      ['XingBasketRouter', 'Buys or sells every token of a basket by weight in one transaction; tokens go straight to your wallet and the contract holds nothing.'],
+      ['MeiLaunchpad', 'Creates tokens, runs bonding-curve buys and sells, and on sell-out fills a PancakeSwap V2 pool and burns the LP. No admin function can touch user funds or curve BNB; the owner can only change fees within hard-coded caps, and the fee address.'],
+      ['MeiToken', 'Every launched token: fixed 1B supply, no mint, no tax, no owner. Before graduation only the launchpad can send tokens to the PancakeSwap pool.'],
+      ['MeiBasketRouter', 'Buys or sells every token of a basket by weight in one transaction; tokens go straight to your wallet and the contract holds nothing.'],
       ['Source and audit', 'The source is in the contracts/ folder of the repository, with tests. Get an independent audit and verify the source on BscScan before mainnet.'],
       ['Safety', 'Only ever trust the addresses shown on this page. The site only asks your wallet to confirm when you click buy, sell or launch.'],
     ]] },
@@ -317,7 +317,7 @@ const EXTRA2 = {
     'lp.b2': g => `曲线募集约 ${g} BNB 时自动“毕业”：BNB 与 2 亿代币注入 PancakeSwap V2 池。`,
     'lp.b3': 'LP 代币直接发送到销毁地址，流动性永远无法撤出。',
     'lp.b4': f => `毕业前每笔买卖收取 ${f}% 手续费；毕业前任何人都无法提前在 PancakeSwap 建池。`,
-    'lp.browse': '浏览代币', 'lp.list': '发射台代币', 'lp.listS': '所有在 XING 发射台上创建的代币，数据直接来自 BNB Chain。',
+    'lp.browse': '浏览代币', 'lp.list': '发射台代币', 'lp.listS': '所有在 MEI 发射台上创建的代币，数据直接来自 BNB Chain。',
     'lp.tab.new': '最新', 'lp.tab.active': '最近成交', 'lp.tab.mcap': '市值', 'lp.tab.soon': '即将毕业', 'lp.tab.grad': '已上 PancakeSwap',
     'lp.mcap': '市值', 'lp.graduated': '已上 PancakeSwap', 'lp.progress': p => `曲线进度 ${p}%`,
     'lp.off': '发射台合约还没有在服务器上配置。部署合约并设置 LAUNCHPAD_ADDRESS 后，这里会显示链上代币。',
@@ -345,7 +345,7 @@ const EXTRA2 = {
     'cal.past': '显示已过去的', 'cal.none': '近期没有事件', 'cal.none1': '近期没有已知事件', 'cal.noWatch': '先在行情页给股票加星，这里就会显示它们的事件',
     'cal.src': '来源：东方财富数据中心（A 股预约披露与分红）、Nasdaq（美股业绩日）。标“预计”的日期按去年同期或上一季度推算，以公司公告为准。港股暂无可靠来源。',
     'al.btn': '🔔 提醒', 'al.t': n => `价格提醒 · ${n}`, 'al.now': p => `当前价格 ${p}`, 'al.above': '涨到', 'al.below': '跌到', 'al.price': '价格',
-    'al.save': '保存提醒', 'al.ok': '提醒已保存', 'al.note': '提醒保存在这台设备的浏览器里，只要 XING 页面开着就会每 20 秒检查一次，并发送浏览器通知。',
+    'al.save': '保存提醒', 'al.ok': '提醒已保存', 'al.note': '提醒保存在这台设备的浏览器里，只要 MEI 页面开着就会每 20 秒检查一次，并发送浏览器通知。',
     'al.hit': (n, op, p, now) => `${n} ${op} ${p}（现价 ${now}）`, 'al.page': '价格提醒', 'al.lead': '股价涨到或跌到你设定的价格时提醒你。',
     'al.cond': '条件', 'al.state': '状态', 'al.fired': '已触发', 'al.watching': '监控中', 'al.rearm': '重新启用', 'al.del': '删除', 'al.none': '还没有提醒。在行情页或个股页点 🔔 添加。',
     'c.back': '← 喊单', 'c.one': (a, d, n) => `${a} · ${d} · ${n} 天`,
@@ -365,7 +365,7 @@ const EXTRA2 = {
     'lp.b2': g => `When the curve has raised about ${g} BNB it graduates: the BNB and 200M tokens go into a PancakeSwap V2 pool.`,
     'lp.b3': 'The LP tokens are sent straight to the burn address, so the liquidity can never be pulled.',
     'lp.b4': f => `Before graduation each buy and sell pays a ${f}% fee, and nobody can open a PancakeSwap pool early.`,
-    'lp.browse': 'Browse tokens', 'lp.list': 'Launchpad tokens', 'lp.listS': 'Every token created on the XING launchpad, read straight from BNB Chain.',
+    'lp.browse': 'Browse tokens', 'lp.list': 'Launchpad tokens', 'lp.listS': 'Every token created on the MEI launchpad, read straight from BNB Chain.',
     'lp.tab.new': 'New', 'lp.tab.active': 'Recently traded', 'lp.tab.mcap': 'Market cap', 'lp.tab.soon': 'About to graduate', 'lp.tab.grad': 'On PancakeSwap',
     'lp.mcap': 'Market cap', 'lp.graduated': 'On PancakeSwap', 'lp.progress': p => `Curve ${p}%`,
     'lp.off': 'The launchpad contract isn’t configured on the server yet. Once it is deployed and LAUNCHPAD_ADDRESS is set, on-chain tokens show up here.',
@@ -393,7 +393,7 @@ const EXTRA2 = {
     'cal.past': 'Show past', 'cal.none': 'No upcoming events', 'cal.none1': 'No known upcoming events', 'cal.noWatch': 'Star stocks on the Markets page and their events show up here',
     'cal.src': 'Sources: Eastmoney data centre (A-share report dates and dividends), Nasdaq (US results dates). Dates marked “estimated” are projected from last year or last quarter; the company’s announcement is what counts. No reliable source for Hong Kong yet.',
     'al.btn': '🔔 Alert', 'al.t': n => `Price alert · ${n}`, 'al.now': p => `Now ${p}`, 'al.above': 'Rises to', 'al.below': 'Falls to', 'al.price': 'Price',
-    'al.save': 'Save alert', 'al.ok': 'Alert saved', 'al.note': 'Alerts live in this browser on this device. While a XING page is open they are checked every 20 seconds and you get a browser notification.',
+    'al.save': 'Save alert', 'al.ok': 'Alert saved', 'al.note': 'Alerts live in this browser on this device. While a MEI page is open they are checked every 20 seconds and you get a browser notification.',
     'al.hit': (n, op, p, now) => `${n} ${op.toLowerCase()} ${p} (now ${now})`, 'al.page': 'Price alerts', 'al.lead': 'Get told when a stock rises or falls to your price.',
     'al.cond': 'Condition', 'al.state': 'Status', 'al.fired': 'Triggered', 'al.watching': 'Watching', 'al.rearm': 'Re-arm', 'al.del': 'Delete', 'al.none': 'No alerts yet. Tap 🔔 on the Markets page or a stock page.',
     'c.back': '← Calls', 'c.one': (a, d, n) => `${a} · ${d} · ${n} days`,
@@ -406,6 +406,6 @@ const EXTRA2 = {
 };
 Object.assign(T.zh, EXTRA.zh, EXTRA2.zh);
 Object.assign(T.en, EXTRA.en, EXTRA2.en);
-window.XING_T = T;
-window.XING_DOCS = DOCS;
+window.MEI_T = T;
+window.MEI_DOCS = DOCS;
 })();

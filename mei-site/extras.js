@@ -1,4 +1,4 @@
-/* XING 杏 — news and the earnings / dividend calendar.
+/* MEI 梅 — news and the earnings / dividend calendar.
  *   News:      Google News RSS, per company and language, cached 15 min.
  *   Calendar:  Shanghai / Shenzhen report dates and dividends from Eastmoney's data centre;
  *              US-listed companies (and Hong Kong companies with a US listing) from Nasdaq.
@@ -6,7 +6,7 @@
  */
 'use strict';
 const D = require('./data.js');
-const UA = 'Mozilla/5.0 (compatible; xing-site/1.0)';
+const UA = 'Mozilla/5.0 (compatible; mei-site/1.0)';
 const get = async (u, type = 'json') => {
   const r = await fetch(u, { headers: { 'User-Agent': UA, Accept: '*/*' }, signal: AbortSignal.timeout(15000) });
   if (!r.ok) throw new Error(u + ' -> ' + r.status);

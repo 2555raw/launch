@@ -1,18 +1,18 @@
-/* XING 杏 — the whole front end.
+/* MEI 梅 — the whole front end.
    Views (plain #names): '' home · indexes · index-<id> · markets · trade · calls · launch · create ·
    revenue · holdings · watchlist · mycalls · docs-<page>.
-   Data: the XING server (/api/*) when it is there; otherwise the sample figures in data.js. */
+   Data: the MEI server (/api/*) when it is there; otherwise the sample figures in data.js. */
 (() => {
 'use strict';
 
-const CONFIG = window.XING_CONFIG;
+const CONFIG = window.MEI_CONFIG;
 const X_URL = 'https://x.com/' + CONFIG.xHandle;
-const T = window.XING_T, DOCS = window.XING_DOCS;
-const { STOCKS, SB, INDEXES, LAUNCH_IDS, TICKS } = window.XING_DATA;
+const T = window.MEI_T, DOCS = window.MEI_DOCS;
+const { STOCKS, SB, INDEXES, LAUNCH_IDS, TICKS } = window.MEI_DATA;
 
 /* ------------------------------------------------------------------ i18n */
 let lang = 'zh';
-try { lang = localStorage.getItem('xing.lang') || 'zh'; } catch {}
+try { lang = localStorage.getItem('mei.lang') || 'zh'; } catch {}
 if (!T[lang]) lang = 'zh';
 const t = (k, ...a) => { const v = T[lang][k] ?? T.en[k] ?? k; return typeof v === 'function' ? v(...a) : v; };
 const L = o => (o && typeof o === 'object') ? (o[lang] ?? o.en) : o;
@@ -98,7 +98,7 @@ function paintQuotes() {
 
 /* pixel art in the brand colours */
 const BF_MASK = ['..XXX.........', '.XXXXXX.......', 'XXXXXXXXX.....', 'XXXXXXXXXXX...', '.XXXXXXXXXXXX.', '..XXXXXXXXXXXX', '...XXXXXXXXXXX', '.....XXXXXXXX.', '....XXXXXXXXX.', '..XXXXXXXXXXX.', '.XXXXXXXXXXX..', '.XXXXXXXXX....', '..XXXXXX......', '...XXX........'];
-const BF_PAL = ['#fdf3e3', '#f5d3e8', '#e58fc4', '#f2a649', '#ee8a2f', '#d9671f', '#a9c58a', '#6b9a45', '#3f6b2c'];
+const BF_PAL = ['#ffffff', '#ffe3ee', '#ffb8d2', '#ff86b1', '#ff4f93', '#ff2d6f', '#e0173f', '#b5113a', '#7d0c2a'];
 function butterfly(cv, seed, px) {
   const r = rng(seed), W = BF_MASK[0].length, H = BF_MASK.length, cols = W * 2 + 1;
   cv.width = cols * px; cv.height = H * px;
@@ -135,11 +135,11 @@ const GLYPH = {
 };
 function glyph(k, size = 46) {
   const g = GLYPH[k], h = g.length, w = g[0].length; let r = '';
-  g.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${c === 'R' ? '#d9671f' : '#1d1d1d'}"/>`; }));
+  g.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${c === 'R' ? '#e0173f' : '#1d1d1d'}"/>`; }));
   return `<svg width="${size}" height="${size}" viewBox="-1 -1 ${w + 2} ${h + 2}" shape-rendering="crispEdges">${r}</svg>`;
 }
-const brandMark = `<span class="logo-mark"><span class="br">[</span><i>杏</i><span class="br">]</span></span>`;
-const watch = () => store.get('xing.watch', []);
+const brandMark = `<span class="logo-mark"><span class="br">[</span><i>梅</i><span class="br">]</span></span>`;
+const watch = () => store.get('mei.watch', []);
 const starBtn = key => { const on = watch().includes(key); return `<button class="star ${on ? 'on' : ''}" data-star="${key}" title="${t(on ? 'unstar' : 'star')}" aria-label="${t(on ? 'unstar' : 'star')}">${on ? '★' : '☆'}</button>`; };
 
 /* ------------------------------------------------------------------ shared blocks */
@@ -262,13 +262,13 @@ function viewHome() {
             <div class="dim">&nbsp; + ${INDEXES[1].m.length - 4} …</div>
             <div class="note">${fmt(ixById('cnai')?.lvl)}<small>${t('term.1n')}</small></div>
           </div>
-          <div class="tfoot"><span class="logo">${brandMark} XING</span><span>${t('tri.f1')}</span></div></a>
+          <div class="tfoot"><span class="logo">${brandMark} MEI</span><span>${t('tri.f1')}</span></div></a>
         <a class="tcard" href="#trade"><h3>${t('tri.2')}</h3><p>${t('tri.2s')}</p>
           <div class="term"><div class="th"><span>● ${t('term.buy')}</span><span class="tag">$ADR6</span></div>
             ${adr.m.slice(0, 4).map(id => `<div>USDT <span class="k">→</span> ${SB[id].chain.split(' ')[0]} <span class="r">${(100 / adr.m.length).toFixed(1)}%</span> <span class="dim">~$${fmt(q(id).p)}</span></div>`).join('')}
             <div class="note">${t('term.2n')}<small>${t('term.2s')}</small></div>
           </div>
-          <div class="tfoot"><span class="logo">${brandMark} XING</span><span>${t('tri.f2')}</span></div></a>
+          <div class="tfoot"><span class="logo">${brandMark} MEI</span><span>${t('tri.f2')}</span></div></a>
         <a class="tcard" href="#calls"><h3>${t('tri.3')}</h3><p>${t('tri.3s')}</p>
           <div class="term"><div class="th"><span>✓ ${t('term.rec')}</span><span class="tag">⊕ ${t('term.lock')}</span></div>
             <div><span class="k">${t('term.long')}</span> ${esc(L(INDEXES[0].name))} · 30d</div>
@@ -277,7 +277,7 @@ function viewHome() {
             <div class="dim">────────────</div>
             <div class="note">${t('term.3n')}<small>${t('term.3s')}</small></div>
           </div>
-          <div class="tfoot"><span class="logo">${brandMark} XING</span><span>${t('tri.f3')}</span></div></a>
+          <div class="tfoot"><span class="logo">${brandMark} MEI</span><span>${t('tri.f3')}</span></div></a>
       </div>
     </div>
   </section>
@@ -374,7 +374,7 @@ async function loadIndexDetail(id) {
         <p class="lead">${esc(L(d.desc))}</p></div>
       <div class="ixv"><div class="lv">${fmt(d.lvl)}</div><div class="${cls(d.ret)}">${pct(d.ret)} <span class="dim2">${t('per')[d.per || '1Y']}</span></div>
         <div class="ixb"><button class="btn btn-out" data-follow="${d.id}">${t(following ? 'id.following' : 'id.follow')}</button><button class="btn btn-dark" data-makecall="index:${d.id}">${t('id.call')}</button>${d.inv ? `<button class="btn btn-dark" data-basket="${d.id}">${t('buyBasket')}</button>` : ''}</div>
-        <div class="ixb">${shareBtns('index', d.id, `${L(d.name)} $${d.tk} · ${pct(d.ret)} · XING`)}</div></div>
+        <div class="ixb">${shareBtns('index', d.id, `${L(d.name)} $${d.tk} · ${pct(d.ret)} · MEI`)}</div></div>
     </div>
     <div class="panel">
       <div class="ph"><h2>${t('id.level')}</h2><div class="tabs light">${['3M', '1Y', 'ALL'].map(r => `<button data-range="${r}" class="${det.range === r ? 'on' : ''}">${r === 'ALL' ? t('all2') : t('per')[r]}</button>`).join('')}</div></div>
@@ -389,7 +389,7 @@ async function loadIndexDetail(id) {
         </tbody></table></div></div>
       <div>
         <div class="panel"><h2>${t('id.thesis')}</h2><p class="note2" style="white-space:pre-wrap;margin:12px 0 0;font-size:13px;line-height:1.7">${esc(d.thesis || L(d.desc))}</p>
-          <div class="kv" style="margin-top:16px"><div><span>${t('id.creator')}</span><b class="mono" style="font-size:13px">${d.official ? 'XING' : shortAddr(d.creator)}</b></div><div><span>${t('id.live')}</span><b style="font-size:13px">${day(d.live)}</b></div></div></div>
+          <div class="kv" style="margin-top:16px"><div><span>${t('id.creator')}</span><b class="mono" style="font-size:13px">${d.official ? 'MEI' : shortAddr(d.creator)}</b></div><div><span>${t('id.live')}</span><b style="font-size:13px">${day(d.live)}</b></div></div></div>
         <div class="panel"><h2>${t('id.calls')}</h2>${(d.calls || []).length ? d.calls.map(c => `<div class="mini"><span class="mono">${shortAddr(c.address)}</span><span class="lbl2 ${c.dir}">${t(c.dir)}</span><span class="${cls(c.ret)}">${pct(c.ret)}</span></div>`).join('') : `<p class="note2">${t('c.none')}</p>`}</div>
       </div>
     </div>`;
@@ -586,7 +586,7 @@ function renderWeights() {
 function renderCreatePrev() {
   const n = cr.picks.length, total = Math.round(cr.picks.reduce((a, p) => a + (+p.w || 0), 0) * 100) / 100, short = Math.round((100 - total) * 100) / 100;
   const tradable = cr.picks.filter(p => SB[p.id].chain).length, inv = n >= 2 && tradable === n;
-  const pal = ['#d9671f', '#6b9a45', '#e58fc4', '#f2a649', '#3f6b2c', '#c877ae', '#a9c58a', '#b8561a', '#f5d3e8', '#8db36a'];
+  const pal = ['#e0173f', '#ff3d8b', '#ff86b1', '#9e0f2f', '#ffb8d2', '#c2185b', '#ff5c7a', '#6d0b24', '#ffd6e5', '#f06292'];
   let a0 = -Math.PI / 2, segs = '';
   const R = 60, cx = 71, cy = 71;
   cr.picks.forEach((p, i) => {
@@ -663,7 +663,7 @@ async function fillHoldings() {
   if (S.api && C.launchpad) {
     try {
       const list = await api('/api/launches?trader=' + wallet), E = await loadEthers(), pr = await readProvider();
-      const bals = await Promise.all(list.map(k => new E.Contract(k.token, window.XING_ABI.erc20, pr).balanceOf(wallet).then(v => +E.formatEther(v)).catch(() => 0)));
+      const bals = await Promise.all(list.map(k => new E.Contract(k.token, window.MEI_ABI.erc20, pr).balanceOf(wallet).then(v => +E.formatEther(v)).catch(() => 0)));
       toks = list.map((k, i) => ({ ...k, bal: bals[i] })).filter(k => k.bal > 0 || k.creator === wallet.toLowerCase());
     } catch {}
   }
@@ -859,7 +859,7 @@ async function doLaunch(btn) {
     const ethers = await loadEthers(), p = P();
     const fee = ethers.parseEther(p.createFee), buy = la.buy && +la.buy > 0 ? ethers.parseEther(la.buy) : 0n;
     const min = buy > 0n ? curveBuy(ethers.parseEther(p.initVBNB), ethers.parseEther(p.initVTok), ethers.parseEther(p.curveSupply), buy) * 99n / 100n : 0n;
-    const c = new ethers.Contract(CH().launchpad, window.XING_ABI.launchpad, signer);
+    const c = new ethers.Contract(CH().launchpad, window.MEI_ABI.launchpad, signer);
     const tx = await c.createToken(name, sym, uri, min, { value: fee + buy });
     btn.textContent = t('lp.pending');
     const rc = await tx.wait();
@@ -903,7 +903,7 @@ function renderToken() {
           ${d.desc ? `<p class="lead">${esc(d.desc)}</p>` : ''}<div class="tklinks">${links}${st ? `<a href="#stock-${st.id}" class="tks">${logo(st)}${esc(L(st.name))} ${qc(st.id)}</a>` : ''}</div></div></div>
       <div class="ixv"><div class="lv" style="font-size:38px">${d.mcapUsd != null ? usdShort(d.mcapUsd) : fmt(d.mcap, 2) + ' BNB'}</div><div class="dim2">${t('lp.mcap')} · ${tinyNum(d.price)} BNB</div>
         ${d.c24 != null ? `<div class="${cls(d.c24)}" style="font-size:16px;margin-top:6px">${pct(d.c24)} <span class="dim2">24h</span></div>` : ''}
-        <div class="ixb">${shareBtns('token', d.token, `${d.name} ($${d.symbol}) · XING`)}</div></div>
+        <div class="ixb">${shareBtns('token', d.token, `${d.name} ($${d.symbol}) · MEI`)}</div></div>
     </div>
     <div class="two" style="grid-template-columns:1fr 380px">
       <div>
@@ -944,7 +944,7 @@ async function tokenBalances() {
   const d = tk.data; if (!d || !wallet || !CH().launchpad) return;
   try {
     const ethers = await loadEthers(), pr = await readProvider();
-    const erc = new ethers.Contract(d.token, window.XING_ABI.erc20, pr);
+    const erc = new ethers.Contract(d.token, window.MEI_ABI.erc20, pr);
     const [b, tb] = await Promise.all([pr.getBalance(wallet), erc.balanceOf(wallet)]);
     tk.bal = b; tk.tbal = tb;
     const el = $('#tkBal'); if (el) el.textContent = `${t('balance')} ${tk.side === 'buy' ? fmt(+ethers.formatEther(b), 4) + ' BNB' : fmt(+ethers.formatEther(tb), 0)}`;
@@ -971,13 +971,13 @@ async function doTrade(btn) {
   const done = busy(btn, t('lp.confirm'));
   try {
     const ethers = await loadEthers(), amt = ethers.parseEther(v);
-    const c = new ethers.Contract(CH().launchpad, window.XING_ABI.launchpad, signer);
+    const c = new ethers.Contract(CH().launchpad, window.MEI_ABI.launchpad, signer);
     let tx;
     if (tk.side === 'buy') {
       const [out] = await c.quoteBuy(d.token, amt);
       tx = await c.buy(d.token, out * 98n / 100n, { value: amt });
     } else {
-      const erc = new ethers.Contract(d.token, window.XING_ABI.erc20, signer);
+      const erc = new ethers.Contract(d.token, window.MEI_ABI.erc20, signer);
       if ((await erc.allowance(wallet, CH().launchpad)) < amt) { btn.textContent = t('lp.approve'); await (await erc.approve(CH().launchpad, amt)).wait(); btn.textContent = t('lp.confirm'); }
       const [out] = await c.quoteSell(d.token, amt);
       tx = await c.sell(d.token, amt, out * 98n / 100n);
@@ -998,13 +998,13 @@ async function basketModal(id) {
     <form id="bkForm" class="mform"><label>${t('lp.payBnb')}<input class="fld" name="amt" inputmode="decimal" placeholder="0.0" autocomplete="off"></label>
     <div id="bkQuote" class="note2"></div><button class="big" type="submit">${t('bk.go')} <span class="arr">↗</span></button></form>`);
   const f = $('#bkForm'), ethers = await loadEthers(), C = CH(), idh = ethers.id(id);
-  const rd = new ethers.Contract(C.basketRouter, window.XING_ABI.basket, await readProvider());
+  const rd = new ethers.Contract(C.basketRouter, window.MEI_ABI.basket, await readProvider());
   let syms = null, qt;
   const quote = async () => {
     const v = f.amt.value.trim(); if (!(+v > 0)) { $('#bkQuote').innerHTML = ''; return; }
     try {
       const [b, outs] = await Promise.all([rd.getBasket(idh), rd.quoteBuy(idh, ethers.parseEther(v))]);
-      syms ||= await Promise.all(b.tokens.map(a => new ethers.Contract(a, window.XING_ABI.erc20, rd.runner).symbol().catch(() => shortAddr(a))));
+      syms ||= await Promise.all(b.tokens.map(a => new ethers.Contract(a, window.MEI_ABI.erc20, rd.runner).symbol().catch(() => shortAddr(a))));
       $('#bkQuote').innerHTML = `<table class="tbl compact"><tbody>${outs.map((o, i) => `<tr><td class="mono">${esc(syms[i])}</td><td class="r">${(Number(b.weights[i]) / 100).toFixed(2)}%</td><td class="r">≈ ${fmt(+ethers.formatEther(o), 4)}</td></tr>`).join('')}</tbody></table>`;
     } catch (e) { $('#bkQuote').textContent = txError(e); }
   };
@@ -1014,7 +1014,7 @@ async function basketModal(id) {
     const signer = await chainSigner('basketRouter'); if (!signer) return;
     const btn = f.querySelector('button[type=submit]'), done = busy(btn, t('lp.confirm'));
     try {
-      const c = new ethers.Contract(C.basketRouter, window.XING_ABI.basket, signer), val = ethers.parseEther(v);
+      const c = new ethers.Contract(C.basketRouter, window.MEI_ABI.basket, signer), val = ethers.parseEther(v);
       const outs = await c.quoteBuy(idh, val);
       const tx = await c.buy(idh, outs.map(o => o * 98n / 100n), Math.floor(Date.now() / 1000) + 1200, { value: val });
       btn.textContent = t('lp.pending'); await tx.wait();
@@ -1094,7 +1094,7 @@ async function renderCalendar() {
 }
 
 /* ------------------------------------------------------------------ price alerts */
-const alerts = () => store.get('xing.alerts', []);
+const alerts = () => store.get('mei.alerts', []);
 function alertModal(id) {
   const s = SB[id], p = q(id).p;
   modal(`<h2>${t('al.t', esc(L(s.name)))}</h2><p class="note2">${t('al.now', CUR[s.mkt] + fmt(p))}</p>
@@ -1105,7 +1105,7 @@ function alertModal(id) {
   f.op.forEach?.(r => r.onchange = () => { f.price.value = fmt(p * (f.op.value === 'above' ? 1.05 : 0.95)).replace(/,/g, ''); });
   f.onsubmit = e => {
     e.preventDefault(); const price = +f.price.value; if (!(price > 0)) { f.price.focus(); return; }
-    store.set('xing.alerts', [...alerts(), { k: Math.random().toString(36).slice(2, 9), id, op: f.op.value, price, at: Date.now(), fired: null }]);
+    store.set('mei.alerts', [...alerts(), { k: Math.random().toString(36).slice(2, 9), id, op: f.op.value, price, at: Date.now(), fired: null }]);
     if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
     closeModal(); toast(t('al.ok'));
     if (route === 'alerts') render();
@@ -1120,10 +1120,10 @@ function checkAlerts() {
       a.fired = Date.now(); changed = true;
       const s = SB[a.id], msg = t('al.hit', L(s.name), t(a.op === 'above' ? 'al.above' : 'al.below'), CUR[s.mkt] + fmt(a.price), CUR[s.mkt] + fmt(p));
       toast(msg);
-      try { if ('Notification' in window && Notification.permission === 'granted') new Notification('XING 杏', { body: msg, icon: `assets/tiles/${a.id}.png` }); } catch {}
+      try { if ('Notification' in window && Notification.permission === 'granted') new Notification('MEI 梅', { body: msg, icon: `assets/tiles/${a.id}.png` }); } catch {}
     }
   }
-  if (changed) { store.set('xing.alerts', list); if (route === 'alerts') render(); }
+  if (changed) { store.set('mei.alerts', list); if (route === 'alerts') render(); }
 }
 function viewAlerts() {
   const list = alerts();
@@ -1145,16 +1145,16 @@ async function loadCall(id) {
   if (route !== 'call-' + id || !$('#callBody')) return;
   if (!c) { $('#callBody').innerHTML = `<div class="empty">${t('id.none')}</div>`; return; }
   const [k, aid] = c.asset.split(':'), nm = k === 'stock' ? L(SB[aid]?.name) : L(ixById(aid)?.name);
-  $('#callBody').innerHTML = `${pageHead(`${t(c.dir)} ${esc(nm || aid)}`, t('c.one', shortAddr(c.address), day(c.at), c.days), shareBtns('call', c.id, `${t(c.dir)} ${nm} · ${pct(c.ret)} · XING`))}
+  $('#callBody').innerHTML = `${pageHead(`${t(c.dir)} ${esc(nm || aid)}`, t('c.one', shortAddr(c.address), day(c.at), c.days), shareBtns('call', c.id, `${t(c.dir)} ${nm} · ${pct(c.ret)} · MEI`))}
     <div class="panel flush">${callsTable([c])}</div>`;
 }
 
 /* ------------------------------------------------------------------ theme */
-let theme = store.get('xing.theme', 'dark');
+let theme = store.get('mei.theme', 'dark');
 function applyTheme() {
   document.documentElement.classList.toggle('light', theme === 'light');
   const b = $('#theme'); if (b) { b.textContent = theme === 'light' ? '☾' : '☀'; b.title = t(theme === 'light' ? 'th.dark' : 'th.light'); }
-  $('meta[name=theme-color]')?.setAttribute('content', theme === 'light' ? '#f5f5f5' : '#d9671f');
+  $('meta[name=theme-color]')?.setAttribute('content', theme === 'light' ? '#f5f5f5' : '#e0173f');
 }
 
 /* ------------------------------------------------------------------ router */
@@ -1199,7 +1199,7 @@ function paintPixels() {
 }
 function applyStatic() {
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
-  document.title = lang === 'zh' ? 'XING 杏 — 构建你相信的市场' : 'XING — Build the market you believe in';
+  document.title = lang === 'zh' ? 'MEI 梅 — 构建你相信的市场' : 'MEI — Build the market you believe in';
   $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   $$('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
   $$('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
@@ -1237,7 +1237,7 @@ const toHex = s => '0x' + [...new TextEncoder().encode(s)].map(b => b.toString(1
 async function signedPost(path, action, payload, btn) {
   if (!S.api) { toast(t('srv.fail')); return null; }
   if (!(await connect())) return null;
-  const message = `XING 杏 · ${action}\n${JSON.stringify(payload)}\n${new Date().toISOString()}`;
+  const message = `MEI 梅 · ${action}\n${JSON.stringify(payload)}\n${new Date().toISOString()}`;
   const label = btn?.innerHTML; if (btn) { btn.disabled = true; btn.textContent = t('mc.signing'); }
   try {
     let signature;
@@ -1265,7 +1265,7 @@ document.addEventListener('click', e => {
   if (e.target.id === 'modal') { closeModal(); return; }
   const el = e.target.closest('button, a'); if (!el) return;
   if (el.matches('[data-close]')) { closeModal(); if (el.tagName === 'BUTTON') return; }
-  if (el.matches('[data-lang]')) { lang = el.dataset.lang; try { localStorage.setItem('xing.lang', lang); } catch {} applyStatic(); const y = scrollY; render(); scrollTo(0, y); return; }
+  if (el.matches('[data-lang]')) { lang = el.dataset.lang; try { localStorage.setItem('mei.lang', lang); } catch {} applyStatic(); const y = scrollY; render(); scrollTo(0, y); return; }
   if (el.id === 'wallet' || el.matches('[data-connect]')) { connect(); return; }
   if (el.id === 'burger') { $('.head').classList.toggle('open'); return; }
   if (el.matches('[data-switch]')) { switchToBsc(); return; }
@@ -1274,13 +1274,13 @@ document.addEventListener('click', e => {
   if (el.matches('[data-mk]')) { mk.tab = el.dataset.mk; return; }
   if (el.matches('[data-star]')) {
     e.preventDefault(); const k = el.dataset.star, w = watch(), on = !w.includes(k);
-    store.set('xing.watch', on ? [...w, k] : w.filter(x => x !== k));
+    store.set('mei.watch', on ? [...w, k] : w.filter(x => x !== k));
     if (route === 'watchlist') render(); else el.outerHTML = starBtn(k);
     return;
   }
   if (el.matches('[data-follow]')) {
     const id = el.dataset.follow, k = 'index:' + id, w = watch(), on = !w.includes(k);
-    store.set('xing.watch', on ? [...w, k] : w.filter(x => x !== k));
+    store.set('mei.watch', on ? [...w, k] : w.filter(x => x !== k));
     el.textContent = t(on ? 'id.following' : 'id.follow');
     if (S.api) api('/api/follow', { method: 'POST', body: JSON.stringify({ id, on }) }).catch(() => {});
     return;
@@ -1302,12 +1302,12 @@ document.addEventListener('click', e => {
   }
   if (el.matches('[data-basket]')) { basketModal(el.dataset.basket); return; }
   if (el.matches('[data-alert]')) { alertModal(el.dataset.alert); return; }
-  if (el.matches('[data-aldel]')) { store.set('xing.alerts', alerts().filter(a => a.k !== el.dataset.aldel)); render(); return; }
-  if (el.matches('[data-alrearm]')) { store.set('xing.alerts', alerts().map(a => a.k === el.dataset.alrearm ? { ...a, fired: null } : a)); render(); return; }
+  if (el.matches('[data-aldel]')) { store.set('mei.alerts', alerts().filter(a => a.k !== el.dataset.aldel)); render(); return; }
+  if (el.matches('[data-alrearm]')) { store.set('mei.alerts', alerts().map(a => a.k === el.dataset.alrearm ? { ...a, fired: null } : a)); render(); return; }
   if (el.matches('[data-copy]')) { navigator.clipboard?.writeText(el.dataset.copy).then(() => toast(t('sh.copied')), () => toast(el.dataset.copy)); return; }
   if (el.matches('[data-srange]')) { sk.range = el.dataset.srange; $$('[data-srange]').forEach(b => b.classList.toggle('on', b === el)); drawStock(); return; }
   if (el.matches('[data-catab]')) { ca.tab = el.dataset.catab; $$('[data-catab]').forEach(b => b.classList.toggle('on', b === el)); renderCalendar(); return; }
-  if (el.id === 'theme') { theme = theme === 'light' ? 'dark' : 'light'; store.set('xing.theme', theme); applyTheme(); return; }
+  if (el.id === 'theme') { theme = theme === 'light' ? 'dark' : 'light'; store.set('mei.theme', theme); applyTheme(); return; }
   if (el.matches('[data-ctab]')) { cr.tab = el.dataset.ctab; $$('[data-ctab]').forEach(b => b.classList.toggle('on', b === el)); renderPick(); return; }
   if (el.matches('[data-add]')) {
     const id = el.dataset.add, i = cr.picks.findIndex(p => p.id === id);

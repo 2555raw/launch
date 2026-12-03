@@ -83,7 +83,7 @@ function create({ db, save, DATA_DIR, investable }) {
       if (list.length > 3000) list.splice(0, list.length - 3000);
     } else if (ev.name === 'Graduated') {
       const k = C.tokens[token]; if (!k) return;
-      Object.assign(k, { graduated: true, gradAt: t, real: 0 });
+      Object.assign(k, { graduated: true, gradAt: t, gradRaised: k.real, real: 0 });
     }
   }
   async function poll() {
@@ -172,7 +172,7 @@ function create({ db, save, DATA_DIR, investable }) {
       token: k.token, creator: k.creator, name: k.name, symbol: k.symbol, pair: k.pair, at: k.at, tx: k.tx,
       desc: meta.desc || '', img: meta.img ? '/api/img/' + k.meta.slice(4) : '', x: meta.x || '', tg: meta.tg || '', web: meta.web || '', stock: meta.stock || '',
       price, priceUsd: usd ? price * usd : null, vBNB: k.vBNB, vTok: k.vTok, mcap: price * 1e9, mcapUsd: usd ? price * 1e9 * usd : null,
-      raised: k.real, progress: k.graduated ? 100 : Math.min(100, sold / +P.curveSupply * 100), graduated: k.graduated, gradAt: k.gradAt,
+      raised: k.graduated && k.gradRaised != null ? k.gradRaised : k.real, progress: k.graduated ? 100 : Math.min(100, sold / +P.curveSupply * 100), graduated: k.graduated, gradAt: k.gradAt,
       trades: k.trades, vol: k.vol, holders: k.traders.length, c24: ref ? (price / ref - 1) * 100 : null,
       vol24: list.filter(x => x.t >= dayAgo).reduce((a, x) => a + x.bnb, 0), last: list.length ? list[list.length - 1].t : k.at,
     };

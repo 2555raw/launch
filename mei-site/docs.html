@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MEI 梅 文档</title>
+  <meta name="description" content="MEI 文档：规则与风险、费用、资产类型、合约与发射台规则。">
+  <meta name="theme-color" content="#e0173f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c1c1c'/%3E%3Cpath d='M7 6H5v20h2M25 6h2v20h-2' stroke='%23fff' stroke-width='2' fill='none'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23ff3d8b'/%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23e0173f'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+  <meta property="og:title" content="MEI 梅 文档">
+  <meta property="og:image" content="og.png">
+  <script>try { if (localStorage.getItem('mei.docTheme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}</script>
+  <style>
+    :root {
+      --pink: #ff3d8b; --red: #e0173f; --pink-soft: #ffc2d9; --pink-pale: #fff0f5;
+      --bg: #ffffff; --side: #fbf8f9; --line: #eee6e9; --ink: #1d1d1d; --ink-2: #555; --ink-3: #8a8a8a; --code: #f6f1f3;
+      --sans: "Source Sans 3", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    }
+    html.dark { --bg: #1c1c1c; --side: #212121; --line: rgba(255,255,255,.09); --ink: #f2f2f2; --ink-2: #c4c4c4; --ink-3: #8a8a8a; --code: #2a2a2a; --pink-pale: rgba(255,61,139,.1); }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 80px; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.7 var(--sans); -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    .top { position: sticky; top: 0; z-index: 20; height: 60px; display: flex; align-items: center; gap: 16px; padding: 0 24px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    .top::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, #ff86b1, #ff3d8b 50%, #e0173f); }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: .02em; }
+    .brand .m { color: var(--ink-3); font-weight: 400; } .brand i { font-style: normal; color: var(--pink); }
+    .brand .d { font-weight: 400; color: var(--ink-3); padding-left: 10px; margin-left: 2px; border-left: 1px solid var(--line); }
+    .top .sp { flex: 1; }
+    .search { position: relative; width: 260px; }
+    .search input { width: 100%; height: 36px; border: 1px solid var(--line); background: var(--side); color: var(--ink); border-radius: 8px; padding: 0 12px 0 32px; font: inherit; font-size: 14px; outline: none; }
+    .search input:focus { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(255,61,139,.14); }
+    .search svg { position: absolute; left: 10px; top: 11px; color: var(--ink-3); }
+    .results { position: absolute; top: 42px; left: 0; right: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 12px 30px rgba(0,0,0,.12); max-height: 360px; overflow: auto; }
+    .results a { display: block; padding: 9px 12px; font-size: 14px; border-bottom: 1px solid var(--line); }
+    .results a:hover, .results a.on { background: var(--pink-pale); }
+    .results small { display: block; color: var(--ink-3); font-size: 12px; line-height: 1.4; }
+    .results .none { padding: 12px; color: var(--ink-3); font-size: 14px; }
+    .tbtn { height: 34px; min-width: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .tbtn:hover { border-color: var(--pink); color: var(--pink); }
+    .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .lang button { border: 0; background: transparent; color: var(--ink-2); padding: 0 10px; height: 32px; font: inherit; font-size: 13px; cursor: pointer; }
+    .lang button.on { background: var(--pink); color: #fff; }
+    .back { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .back:hover { background: var(--pink); border-color: var(--pink); color: #fff; }
+    #menu { display: none; }
+
+    .layout { display: grid; grid-template-columns: 270px minmax(0, 1fr) 220px; max-width: 1380px; margin: 0 auto; }
+    .side { position: sticky; top: 60px; height: calc(100vh - 60px); overflow: auto; padding: 28px 18px 40px 24px; border-right: 1px solid var(--line); background: var(--side); }
+    .side h6 { margin: 0 0 8px; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+    .side ul { list-style: none; margin: 0 0 22px; padding: 0; }
+    .side li > a { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 6px; font-size: 15px; color: var(--ink-2); }
+    .side li > a:hover { background: var(--pink-pale); color: var(--ink); }
+    .side li > a.on { background: var(--pink-pale); color: var(--red); font-weight: 600; }
+    html.dark .side li > a.on { color: var(--pink); }
+    .side li > a .n { font-family: var(--mono); font-size: 11px; color: var(--ink-3); width: 18px; }
+    .side .sub { margin: 2px 0 8px 28px; border-left: 1px solid var(--line); }
+    .side .sub a { display: block; padding: 3px 10px; font-size: 13.5px; color: var(--ink-3); }
+    .side .sub a:hover { color: var(--ink); }
+    .side .ext a { font-size: 14px; }
+    .motto { margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--line); font-family: "Noto Serif SC", serif; font-size: 12.5px; letter-spacing: .12em; color: var(--ink-3); line-height: 1.8; }
+
+    main { padding: 40px 56px 80px; min-width: 0; }
+    .crumb { font-size: 13px; color: var(--ink-3); margin-bottom: 10px; }
+    .crumb a:hover { color: var(--pink); }
+    h1 { font-size: 40px; line-height: 1.2; font-weight: 600; margin: 0 0 12px; letter-spacing: -.01em; }
+    .lead { color: var(--ink-2); font-size: 17px; margin: 0 0 28px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+    h2 { font-size: 23px; font-weight: 600; margin: 40px 0 10px; position: relative; }
+    h2 .hash { position: absolute; left: -22px; color: var(--pink); opacity: 0; font-weight: 400; }
+    h2:hover .hash { opacity: 1; }
+    article p { margin: 0 0 14px; color: var(--ink-2); }
+    article p a, article p b { color: var(--ink); }
+    article p a { color: var(--red); text-decoration: underline; text-underline-offset: 3px; }
+    code, .mono { font-family: var(--mono); font-size: .88em; background: var(--code); padding: 2px 6px; border-radius: 4px; word-break: break-all; }
+    .hint { margin: 24px 0; padding: 14px 16px 14px 18px; border-left: 3px solid var(--pink); background: var(--pink-pale); border-radius: 0 8px 8px 0; font-size: 15px; color: var(--ink-2); }
+    .hint b { color: var(--ink); }
+    table.addr { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14px; }
+    table.addr td { padding: 10px 12px; border: 1px solid var(--line); }
+    table.addr td:first-child { width: 150px; color: var(--ink-3); background: var(--side); }
+    .pn { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 56px; }
+    .pn a { border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; transition: border-color .15s, transform .15s; }
+    .pn a:hover { border-color: var(--pink); transform: translateY(-1px); }
+    .pn a small { display: block; font-size: 12px; color: var(--ink-3); }
+    .pn a b { font-weight: 600; }
+    .pn .nx { text-align: right; grid-column: 2; }
+    .meta { margin-top: 36px; font-size: 13px; color: var(--ink-3); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .meta a:hover { color: var(--pink); }
+
+    .toc { position: sticky; top: 60px; height: calc(100vh - 60px); overflow: auto; padding: 40px 20px; }
+    .toc h6 { margin: 0 0 10px; font-size: 12px; color: var(--ink-3); font-weight: 600; letter-spacing: .06em; }
+    .toc a { display: block; font-size: 13.5px; color: var(--ink-3); padding: 4px 0 4px 12px; border-left: 2px solid var(--line); line-height: 1.4; }
+    .toc a:hover { color: var(--ink); }
+    .toc a.on { color: var(--red); border-left-color: var(--pink); }
+    html.dark .toc a.on { color: var(--pink); }
+
+    @media (max-width: 1100px) { .layout { grid-template-columns: 250px minmax(0, 1fr); } .toc { display: none; } }
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      .side { position: fixed; top: 60px; left: 0; width: 280px; z-index: 15; transform: translateX(-100%); transition: transform .2s; box-shadow: 0 0 40px rgba(0,0,0,.2); }
+      body.open .side { transform: none; }
+      #menu { display: inline-flex; }
+      .search { display: none; }
+      .brand .d { display: none; }
+      main { padding: 28px 20px 60px; }
+      h1 { font-size: 30px; }
+      .top { gap: 8px; padding: 0 14px; }
+      .back span { display: none; }
+    }
+  </style>
+</head>
+<body>
+<header class="top">
+  <button class="tbtn" id="menu" aria-label="Menu">☰</button>
+  <a class="brand" href="#"><span class="m">[</span><i>梅</i><span class="m">]</span> MEI <span class="d" data-t="docs"></span></a>
+  <div class="sp"></div>
+  <label class="search">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" autocomplete="off">
+    <div class="results" id="res" hidden></div>
+  </label>
+  <button class="tbtn" id="theme" aria-label="Theme">◐</button>
+  <div class="lang"><button data-lang="zh">中</button><button data-lang="en">EN</button></div>
+  <a class="tbtn back" href="./" id="back">← <span data-t="back"></span></a>
+</header>
+<div class="layout">
+  <aside class="side" id="side"></aside>
+  <main><article id="doc"></article></main>
+  <nav class="toc" id="toc"></nav>
+</div>
+
+<script>window.MEI_CONFIG = { brand: 'MEI', xHandle: 'mei_markets', api: '' };</script>
+<script src="i18n.js"></script>
+<script>
+(function () {
+  'use strict';
+  const DOCS = window.MEI_DOCS, T = window.MEI_T, KEYS = Object.keys(DOCS);
+  const UI = {
+    zh: { docs: '文档', back: '返回 MEI', search: '搜索文档…', guide: '指南', more: '更多', app: '打开 MEI', x: 'X · @', onpage: '本页内容', prev: '上一页', next: '下一页', none: '没有结果',
+      updated: '随网站更新', edit: '有问题？在 X 上联系我们', live: '当前部署', notset: '未配置', lead: n => `MEI 文档 · 第 ${n} 节，共 ${KEYS.length} 节`,
+      warn: '<b>安全提示：</b>只信任本页显示的合约地址。MEI 永远不会私信你索要私钥或助记词。' },
+    en: { docs: 'Docs', back: 'Back to MEI', search: 'Search docs…', guide: 'Guide', more: 'More', app: 'Open MEI', x: 'X · @', onpage: 'On this page', prev: 'Previous', next: 'Next', none: 'No results',
+      updated: 'Updated with the site', edit: 'Questions? Reach us on X', live: 'Current deployment', notset: 'Not configured', lead: n => `MEI docs · section ${n} of ${KEYS.length}`,
+      warn: '<b>Safety:</b> only trust the contract addresses shown on this page. MEI will never DM you for a private key or seed phrase.' },
+  };
+  let lang = 'zh'; try { lang = localStorage.getItem('mei.lang') || 'zh'; } catch (e) {}
+  let chain = null;
+  const $ = s => document.querySelector(s);
+  const u = k => UI[lang][k];
+  const D = k => DOCS[k][lang] || DOCS[k].en;
+  const slug = h => h.toLowerCase().replace(/<[^>]+>/g, '').replace(/[^\w一-鿿]+/g, '-').replace(/^-|-$/g, '');
+  const strip = h => h.replace(/<[^>]+>/g, '');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const H = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return location.hash.slice(1); } };
+  const cur = () => { const k = H().split('/')[0]; return KEYS.includes(k) ? k : KEYS[0]; };
+
+  function side(k) {
+    const X = 'https://x.com/' + window.MEI_CONFIG.xHandle;
+    $('#side').innerHTML = `<h6>${u('guide')}</h6><ul>${KEYS.map((d, i) => `<li><a href="#${d}" class="${d === k ? 'on' : ''}"><span class="n">0${i + 1}</span>${D(d)[0]}</a>
+      ${d === k ? `<div class="sub">${D(d)[1].map(([h]) => `<a href="#${d}/${slug(h)}">${h}</a>`).join('')}</div>` : ''}</li>`).join('')}</ul>
+      <h6>${u('more')}</h6><ul class="ext"><li><a href="./">↗ ${u('app')}</a></li><li><a href="${X}" target="_blank" rel="noopener">↗ ${u('x')}${window.MEI_CONFIG.xHandle}</a></li></ul>
+      <div class="motto">${T[lang].motto || ''}</div>`;
+  }
+
+  function addrTable() {
+    const ex = chain && chain.explorer, a = v => v ? (ex ? `<a href="${ex}/address/${v}" target="_blank" rel="noopener" class="mono">${v}</a>` : `<span class="mono">${v}</span>`) : u('notset');
+    return `<h2 id="contracts/${slug(u('live'))}">${u('live')}</h2><table class="addr">
+      <tr><td>${T[lang]['dc.net']}</td><td>${esc(chain ? chain.name : 'BNB Smart Chain')}${chain && chain.id ? ` · Chain ID ${chain.id}` : ''}</td></tr>
+      <tr><td>${T[lang]['dc.lp']}</td><td>${a(chain && chain.launchpad)}</td></tr>
+      <tr><td>${T[lang]['dc.br']}</td><td>${a(chain && chain.basketRouter)}</td></tr></table>`;
+  }
+
+  function render(scroll) {
+    const k = cur(), i = KEYS.indexOf(k), [title, secs] = D(k);
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.title = `${strip(title)} · MEI ${u('docs')}`;
+    document.querySelectorAll('[data-t]').forEach(el => { el.textContent = u(el.dataset.t); });
+    document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+    $('#q').placeholder = u('search');
+    side(k);
+    const prev = KEYS[i - 1], next = KEYS[i + 1];
+    $('#doc').innerHTML = `<div class="crumb"><a href="#">${u('docs')}</a> / ${title}</div>
+      <h1>${title}</h1><p class="lead">${u('lead')(i + 1)}</p>
+      ${secs.map(([h, p]) => `<h2 id="${k}/${slug(h)}"><a class="hash" href="#${k}/${slug(h)}">#</a>${h}</h2><p>${p}</p>`).join('')}
+      ${k === 'contracts' ? addrTable() + `<div class="hint">${u('warn')}</div>` : ''}
+      <div class="pn">${prev ? `<a href="#${prev}"><small>← ${u('prev')}</small><b>${D(prev)[0]}</b></a>` : ''}${next ? `<a class="nx" href="#${next}"><small>${u('next')} →</small><b>${D(next)[0]}</b></a>` : ''}</div>
+      <div class="meta"><span>${u('updated')}</span><a href="https://x.com/${window.MEI_CONFIG.xHandle}" target="_blank" rel="noopener">${u('edit')} ↗</a></div>`;
+    const hs = [...document.querySelectorAll('#doc h2')];
+    $('#toc').innerHTML = `<h6>${u('onpage')}</h6>` + hs.map(h => `<a href="#${h.id}" data-id="${h.id}">${strip(h.innerHTML).replace(/^#/, '')}</a>`).join('');
+    document.body.classList.remove('open');
+    const target = H().includes('/') && document.getElementById(H());
+    if (target) target.scrollIntoView(); else if (scroll) scrollTo(0, 0);
+    spy();
+  }
+
+  function spy() {
+    const hs = [...document.querySelectorAll('#doc h2')]; let on = hs[0];
+    hs.forEach(h => { if (h.getBoundingClientRect().top < 120) on = h; });
+    document.querySelectorAll('#toc a').forEach(a => a.classList.toggle('on', on && a.dataset.id === on.id));
+  }
+  addEventListener('scroll', spy, { passive: true });
+
+  // search across every section of every page
+  const index = () => KEYS.flatMap(k => D(k)[1].map(([h, p]) => ({ k, h, p: strip(p), t: D(k)[0] })));
+  let sel = 0;
+  function search() {
+    const q = $('#q').value.trim().toLowerCase(), box = $('#res');
+    if (!q) { box.hidden = true; return; }
+    const hits = index().filter(x => (x.h + ' ' + x.p + ' ' + x.t).toLowerCase().includes(q)).slice(0, 8);
+    sel = 0;
+    box.innerHTML = hits.length ? hits.map((x, i) => {
+      const at = x.p.toLowerCase().indexOf(q), snip = at < 0 ? x.p.slice(0, 70) : (at > 20 ? '…' : '') + x.p.slice(Math.max(0, at - 20), at + 60);
+      return `<a href="#${x.k}/${slug(x.h)}" class="${i ? '' : 'on'}">${esc(x.t)} › <b>${esc(x.h)}</b><small>${esc(snip)}…</small></a>`;
+    }).join('') : `<div class="none">${u('none')}</div>`;
+    box.hidden = false;
+  }
+  $('#q').addEventListener('input', search);
+  $('#q').addEventListener('keydown', e => {
+    const as = [...document.querySelectorAll('#res a')];
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + as.length) % (as.length || 1); as.forEach((a, i) => a.classList.toggle('on', i === sel)); }
+    if (e.key === 'Enter' && as[sel]) { location.hash = as[sel].getAttribute('href'); $('#q').value = ''; $('#res').hidden = true; $('#q').blur(); }
+    if (e.key === 'Escape') { $('#res').hidden = true; $('#q').blur(); }
+  });
+  document.addEventListener('keydown', e => { if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && document.activeElement.tagName !== 'INPUT')) { e.preventDefault(); $('#q').focus(); } });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.search')) $('#res').hidden = true;
+    if (e.target.closest('#res a')) { $('#q').value = ''; $('#res').hidden = true; }
+    const b = e.target.closest('[data-lang]');
+    if (b) { lang = b.dataset.lang; try { localStorage.setItem('mei.lang', lang); } catch (err) {} render(); }
+    if (e.target.closest('#theme')) { const d = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('mei.docTheme', d ? 'dark' : 'light'); } catch (err) {} }
+    if (e.target.closest('#menu')) document.body.classList.toggle('open');
+  });
+
+  let last = cur();
+  addEventListener('hashchange', () => { const k = cur(); render(k !== last); last = k; });
+  render(false);
+  fetch((window.MEI_CONFIG.api || '') + '/api/state').then(r => r.ok ? r.json() : null).then(s => { if (s && s.chain) { chain = s.chain; if (cur() === 'contracts') render(false); } }).catch(() => {});
+})();
+</script>
+</body>
+</html>

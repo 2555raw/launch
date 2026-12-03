@@ -280,7 +280,7 @@ function limited(ip, n = 40) {
   arr.push(now); hits.set(ip, arr); return arr.length > n;
 }
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
-const PUBLIC = /^\/(index\.html|styles\.css|app\.js|data\.js|i18n\.js|abi\.js|og\.png|vendor\/ethers\.umd\.min\.js|assets\/(?:logos|tiles)\/[\w-]+\.png)$/;
+const PUBLIC = /^\/(index\.html|docs\.html|styles\.css|app\.js|data\.js|i18n\.js|abi\.js|og\.png|vendor\/ethers\.umd\.min\.js|assets\/(?:logos|tiles)\/[\w-]+\.png)$/;
 
 function send(res, status, body, type = 'application/json; charset=utf-8') {
   res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
@@ -386,7 +386,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 404, { error: 'not found' });
     }
     if (req.method === 'GET' && (p.startsWith('/s/') || p.startsWith('/og/'))) return share(req, res, p);
-    const file = p === '/' ? '/index.html' : p;
+    const file = p === '/' ? '/index.html' : p === '/docs' || p === '/docs/' ? '/docs.html' : p;
     if (!PUBLIC.test(file)) return send(res, 404, 'not found', 'text/plain');
     fs.readFile(path.join(ROOT, file), (e, buf) => {
       if (e) return send(res, 404, 'not found', 'text/plain');

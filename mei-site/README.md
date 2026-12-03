@@ -83,6 +83,7 @@ index.html     header, footer, MEI_CONFIG
 styles.css     brand variables at the top (--pink, --red, …), then every view
 data.js        stock universe, official indexes, symbol mapping (shared with the server)
 i18n.js        zh / en strings and docs
+docs.html      standalone docs site (opens from the footer, also at /docs)
 app.js         routing, views, charts, wallet, launchpad, alerts
 abi.js         contract ABIs (browser + server)
 server.js      static files + API

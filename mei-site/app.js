@@ -72,7 +72,7 @@ async function loadCalls() { if (S.api) { try { S.calls = await api('/api/calls'
 
 /* ------------------------------------------------------------------ visuals */
 function logo(s) {
-  return `<span class="lg img${CONFIG.darkLogos.includes(s.id) ? ' dk' : ''}" title="${esc(L(s.name))}"><img src="assets/logos/${s.id}.png" alt="${esc(L(s.name))}" loading="lazy"></span>`;
+  return `<span class="lg img" title="${esc(L(s.name))}" style="background:${s.color}"><img src="assets/tiles/${s.id}.png" alt="${esc(L(s.name))}" loading="lazy"></span>`;
 }
 function logos(ids, total, show = 6) {
   const more = total - Math.min(show, ids.length);

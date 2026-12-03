@@ -372,7 +372,7 @@ textarea.fld { resize: vertical; min-height: 74px; }
   width: 104px; height: 104px; border-radius: 5px; background: #f2f2f2; border: 1px solid #e8e8e8; display: grid; place-items: center;
   text-align: center; font-size: 11.5px; color: #888; padding: 10px; cursor: pointer; flex: none; overflow: hidden; position: relative;
 }
-.upl small { display: block; font-size: 9.5px; color: #aaa; margin-top: 4px; }
+.upl small { display: block; font-size: 9.5px; color: #888; margin-top: 4px; }
 .upl:hover { border-color: var(--pink); }
 .upl img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
@@ -432,7 +432,7 @@ textarea.fld { resize: vertical; min-height: 74px; }
 .bstats div { padding: 10px 14px; }
 .bstats b { display: block; font-weight: 400; font-size: 15px; color: var(--ink); }
 .pub { margin-top: 14px; }
-.pub .big[disabled] { background: #d4d4d4; cursor: not-allowed; filter: none; }
+.pub .big[disabled] { background: #d4d4d4; color: #666; cursor: not-allowed; filter: none; }
 
 /* ---------- footer ---------- */
 .foot { background: var(--bg-2); border-top: 1px solid var(--line); padding: 68px 0 40px; color: var(--muted); }
@@ -496,12 +496,11 @@ textarea.fld { resize: vertical; min-height: 74px; }
 /* ===================================================================
    Added for the working site: real logos, tables, detail pages, modal
    =================================================================== */
-.lg.img { background: #fff; border: 1px solid #ececec; padding: 1px; }
-.lg.img img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: inherit; }
-.lg.img.dk { background: #151515; border-color: #151515; }
-.strip .lg.img, .chip .lg.img { border-color: #fff; }
+.lg.img { padding: 0; }
+.lg.img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-a.tcard, a.board, a.chip, a.mkt { color: inherit; }
+a.board, a.chip, a.mkt { color: inherit; }
+a.tcard { color: var(--ink); }
 a.tcard:hover { box-shadow: 0 0 0 2px var(--pink-soft); }
 a.mkt:hover .nm { text-decoration: underline; text-decoration-color: rgba(255,255,255,.6); text-underline-offset: 6px; }
 .board { display: block; }
@@ -536,7 +535,7 @@ a.mkt:hover .nm { text-decoration: underline; text-decoration-color: rgba(255,25
 .dim3 { color: var(--ink-3); }
 .panel.flush { padding: 0; overflow: hidden; }
 .ph.pad { padding: 18px 20px 4px; }
-.star { font-size: 17px; color: #bbb; width: 28px; height: 28px; border-radius: 3px; }
+.star { font-size: 17px; color: #999; width: 28px; height: 28px; border-radius: 3px; }
 .star:hover { color: var(--pink); }
 .star.on { color: var(--pink); }
 .ch2 { font-size: 10px; color: var(--red); border: 1px solid var(--pink-soft); border-radius: 2px; padding: 0 4px; white-space: nowrap; }

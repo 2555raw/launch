@@ -270,7 +270,7 @@ function limited(ip, n = 40) {
   arr.push(now); hits.set(ip, arr); return arr.length > n;
 }
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
-const PUBLIC = /^\/(index\.html|styles\.css|app\.js|data\.js|i18n\.js|og\.png|assets\/logos\/[\w-]+\.png)$/;
+const PUBLIC = /^\/(index\.html|styles\.css|app\.js|data\.js|i18n\.js|og\.png|assets\/(?:logos|tiles)\/[\w-]+\.png)$/;
 
 function send(res, status, body, type = 'application/json; charset=utf-8') {
   res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });

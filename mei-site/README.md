@@ -71,7 +71,7 @@ Internal security review: `contracts/AUDIT.md` (no critical/high/medium findings
 
 In `index.html`, `SHAO_CONFIG`:
 
-- `xHandle`: placeholder `shao_markets`; put your real X account.
+- `xHandle`: the X account, `shaobnb_` (x.com/shaobnb_).
 - `api`: leave `''` if the same server serves the page, or the API's URL otherwise.
 
 ## Deploy

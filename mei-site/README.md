@@ -59,9 +59,13 @@ PRIVATE_KEY=0x... TREASURY=0x... npm run deploy:testnet   # BSC testnet first
 PRIVATE_KEY=0x... TREASURY=0x... npm run deploy:bsc       # mainnet
 ```
 
-The deploy script prints the env vars for the server. `scripts/local.js` sets up a full
+Easiest: open `/deploy` on your server (or `deploy.html`), connect MetaMask and deploy from
+your own wallet; the page prints the env vars for Railway and the BscScan verify commands.
+Rebuild it after changing a contract with `npm run build:deploy-page`.
+The CLI deploy script does the same and prints the env vars for the server. `scripts/local.js` sets up a full
 local chain (DEX, launchpad, basket router, test tokens) for `npx hardhat node`.
-**The contracts are not audited. Get an audit before mainnet.**
+Internal security review: `contracts/AUDIT.md` (no critical/high/medium findings, 22 tests).
+**It is not a professional audit. Get one before mainnet.**
 
 ## Before publishing
 
@@ -84,6 +88,7 @@ styles.css     brand variables at the top (--pink, --red, …), then every view
 data.js        stock universe, official indexes, symbol mapping (shared with the server)
 i18n.js        zh / en strings and docs
 docs.html      standalone docs site (opens from the footer, also at /docs)
+deploy.html    deploy the contracts from your wallet (/deploy), generated
 app.js         routing, views, charts, wallet, launchpad, alerts
 abi.js         contract ABIs (browser + server)
 server.js      static files + API

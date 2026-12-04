@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>MEI 梅 · Desplegar contratos</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c1c1c'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23ff3d8b'/%3E%3C/svg%3E">
+  <style>
+    :root { --pink: #ff3d8b; --red: #e0173f; --bg: #1c1c1c; --card: #fff; --ink: #1d1d1d; --ink2: #666; --line: #ececec; --ok: #1f9d5c; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: #f2f2f2; font: 15px/1.6 "Source Sans 3", "Noto Sans SC", system-ui, sans-serif; }
+    header { display: flex; align-items: center; gap: 12px; padding: 18px 28px; border-bottom: 1px solid rgba(255,255,255,.09); position: relative; }
+    header::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, #ff86b1, #ff3d8b, #e0173f); }
+    .logo { font-weight: 700; letter-spacing: .02em; } .logo i { font-style: normal; color: var(--pink); } .logo .b { color: #ddd; font-weight: 400; }
+    header .t { color: #a3a3a3; border-left: 1px solid rgba(255,255,255,.15); padding-left: 12px; }
+    main { max-width: 860px; margin: 0 auto; padding: 36px 20px 80px; }
+    h1 { font-weight: 300; font-size: 40px; margin: 0 0 8px; }
+    .sub { color: #bbb; margin: 0 0 28px; }
+    .card { background: var(--card); color: var(--ink); border-radius: 4px; padding: 22px 24px; margin-bottom: 14px; }
+    .card h2 { font-size: 17px; margin: 0 0 4px; display: flex; gap: 10px; align-items: center; }
+    .card h2 .n { font-family: ui-monospace, Menlo, monospace; color: var(--pink); font-size: 13px; }
+    .card h2 .st { margin-left: auto; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 3px; background: #f3f3f3; color: #888; }
+    .card h2 .st.ok { background: #e6f6ee; color: var(--ok); }
+    .card p.d { color: var(--ink2); font-size: 14px; margin: 0 0 14px; }
+    button { font: inherit; font-weight: 600; font-size: 14px; border: 0; border-radius: 3px; padding: 9px 16px; cursor: pointer; background: var(--ink); color: #fff; }
+    button:hover:not(:disabled) { background: var(--pink); }
+    button.sec { background: #f1f1f1; color: var(--ink); }
+    button.sec.on { background: var(--pink); color: #fff; }
+    button:disabled { opacity: .4; cursor: not-allowed; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    label.f { display: block; font-size: 12.5px; color: var(--ink2); margin: 10px 0 4px; }
+    input[type=text], input[type=number] { width: 100%; font: 13.5px ui-monospace, Menlo, monospace; padding: 9px 10px; border: 1px solid var(--line); background: #fafafa; border-radius: 3px; outline: none; }
+    input:focus { border-color: var(--pink); background: #fff; }
+    .kv { display: grid; grid-template-columns: 170px 1fr; gap: 6px 14px; font-size: 13.5px; margin-top: 10px; }
+    .kv span { color: var(--ink2); } .kv b { font-family: ui-monospace, Menlo, monospace; font-weight: 500; word-break: break-all; }
+    .kv a { color: var(--red); }
+    .warn { background: #fff0f5; border-left: 3px solid var(--pink); padding: 12px 14px; font-size: 14px; color: #5a2236; margin: 12px 0; border-radius: 0 3px 3px 0; }
+    .chk { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; margin: 10px 0; cursor: pointer; }
+    .chk input { margin-top: 4px; accent-color: var(--pink); }
+    pre { background: #1c1c1c; color: #ffc2d9; padding: 14px 16px; border-radius: 3px; font-size: 13px; overflow-x: auto; white-space: pre-wrap; word-break: break-all; margin: 10px 0; }
+    .log { font: 12.5px ui-monospace, Menlo, monospace; color: #888; margin-top: 10px; white-space: pre-wrap; }
+    .log .e { color: var(--red); } .log .g { color: var(--ok); }
+    table.w { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    table.w td { padding: 4px 4px 4px 0; } table.w td:last-child { width: 110px; }
+    .muted { color: var(--ink2); font-size: 13px; }
+    details summary { cursor: pointer; font-size: 13px; color: var(--ink2); margin-top: 10px; }
+  </style>
+</head>
+<body>
+<header><span class="logo"><span class="b">[</span><i>梅</i><span class="b">]</span> MEI</span><span class="t">Desplegar contratos</span></header>
+<main>
+  <h1>Desplegar los contratos</h1>
+  <p class="sub">Los contratos se despliegan desde tu propia cartera (MetaMask, Rabby, Trust…). Tú firmas cada transacción; tu clave privada nunca sale de la cartera ni pasa por ningún servidor.</p>
+
+  <div class="card">
+    <h2><span class="n">01</span>Conectar cartera<span class="st" id="s1">pendiente</span></h2>
+    <p class="d">La cuenta que despliega queda como propietaria (owner) de los contratos: puede cambiar comisiones (con límites fijos) y la dirección de tesorería. Nada más.</p>
+    <button id="connect">Conectar cartera</button>
+    <div class="kv" id="acct" hidden></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">02</span>Red<span class="st" id="s2">pendiente</span></h2>
+    <p class="d">Primero en <b>testnet</b> (BNB de prueba gratis en el faucet de BNB Chain), pruébalo todo, y solo después en mainnet.</p>
+    <div class="row">
+      <button class="sec" data-net="97">BSC Testnet (97)</button>
+      <button class="sec" data-net="56">BSC Mainnet (56)</button>
+    </div>
+    <details><summary>Avanzado: otra red o router</summary>
+      <label class="f">Router PancakeSwap V2 (se rellena solo para 56 y 97)</label>
+      <input type="text" id="router" placeholder="0x…">
+    </details>
+    <div id="mainnetWarn" hidden>
+      <div class="warn"><b>Mainnet = dinero real.</b> Los contratos tienen tests y una revisión interna (ver <code>contracts/AUDIT.md</code>), pero <b>no una auditoría profesional</b>. Si los despliegas sin ella, lo haces bajo tu responsabilidad.</div>
+      <label class="chk"><input type="checkbox" id="ack"> Lo entiendo y quiero desplegar en mainnet.</label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">03</span>Parámetros<span class="st ok">listos</span></h2>
+    <p class="d">Tesorería: dirección que recibe las comisiones. Por defecto tu propia cuenta; mejor una multisig (Safe).</p>
+    <label class="f">Tesorería</label>
+    <input type="text" id="treasury" placeholder="0x…">
+    <div class="kv">
+      <span>Supply por token</span><b>1.000.000.000 (800 M en la curva, 200 M al pool)</b>
+      <span>Reserva virtual inicial</span><b>6 BNB · 1.073.000.000 tokens</b>
+      <span>Graduación</span><b>≈ 17,6 BNB recaudados</b>
+      <span>Comisión de trading</span><b>1 % (máx. 2 %)</b>
+      <span>Comisión de graduación</span><b>2 % (máx. 5 %)</b>
+      <span>Comisión de creación</span><b>0,005 BNB (máx. 0,1)</b>
+      <span>Comisión de cestas</span><b>0,3 % (máx. 1 %)</b>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">04</span>Desplegar MeiLaunchpad<span class="st" id="s4">pendiente</span></h2>
+    <p class="d">Una transacción. Coste aproximado de gas: ~0,01 BNB en mainnet.</p>
+    <button id="dLp" disabled>Desplegar launchpad</button>
+    <div class="kv" id="rLp" hidden></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">05</span>Desplegar MeiBasketRouter<span class="st" id="s5">pendiente</span></h2>
+    <p class="d">Compra y vende todas las acciones tokenizadas de un índice en una transacción.</p>
+    <button id="dBr" disabled>Desplegar router de cestas</button>
+    <div class="kv" id="rBr" hidden></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">06</span>Variables para Railway<span class="st" id="s6">pendiente</span></h2>
+    <p class="d">Cópialas en Railway → tu servicio → Variables, y vuelve a desplegar. La web empezará a leer la cadena sola.</p>
+    <pre id="env">— despliega los contratos primero —</pre>
+    <button class="sec" id="copy" disabled>Copiar</button>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">07</span>Configurar una cesta (opcional)<span class="st" id="s7">opcional</span></h2>
+    <p class="d">Para que «comprar cesta» funcione en un índice invertible, registra las direcciones de sus acciones tokenizadas en BNB Chain y sus pesos (suma 100 %). Comprueba cada dirección en BscScan con el emisor: nunca copies direcciones de fuentes no oficiales.</p>
+    <label class="f">Router de cestas</label><input type="text" id="bkRouter" placeholder="0x… (se rellena al desplegar)">
+    <label class="f">ID del índice</label><input type="text" id="bkId" value="adr6">
+    <table class="w" id="bkRows"></table>
+    <div class="row" style="margin-top:8px"><button class="sec" id="bkAdd">+ token</button><button id="bkSet" disabled>Registrar cesta</button><span class="muted" id="bkSum"></span></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">08</span>Verificar en BscScan<span class="st">recomendado</span></h2>
+    <p class="d">Para que cualquiera pueda leer el código. Necesitas una API key gratuita de BscScan. Desde la carpeta <code>contracts/</code>:</p>
+    <pre id="verify">— despliega los contratos primero —</pre>
+  </div>
+  <div class="log" id="log"></div>
+</main>
+
+<script src="vendor/ethers.umd.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const ART = /*__ARTIFACTS__*/null;
+  const ROUTERS = { 56: '0x10ED43C718714eb63d5aA57B78B54704E256024E', 97: '0xD99D1c33F9fC3444f8101754aBC46c52416550D1' };
+  const NETS = {
+    56: { chainId: '0x38', chainName: 'BNB Smart Chain', nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 }, rpcUrls: ['https://bsc-dataseed.bnbchain.org'], blockExplorerUrls: ['https://bscscan.com'] },
+    97: { chainId: '0x61', chainName: 'BNB Smart Chain Testnet', nativeCurrency: { name: 'tBNB', symbol: 'tBNB', decimals: 18 }, rpcUrls: ['https://data-seed-prebsc-1-s1.bnbchain.org:8545'], blockExplorerUrls: ['https://testnet.bscscan.com'] },
+  };
+  const EXPL = { 56: 'https://bscscan.com', 97: 'https://testnet.bscscan.com' };
+  const E = ethers.parseEther;
+  const P = { initVBNB: E('6'), initVTok: E('1073000000'), curveSupply: E('800000000'), tradeFee: 100, gradFee: 200, createFee: E('0.005'), basketFee: 30 };
+  const $ = s => document.querySelector(s);
+  let provider, signer, account, chainId;
+  const KEY = 'mei.deploy';
+  const store = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const save = (k, v) => { const s = store(); (s[chainId] ||= {})[k] = v; localStorage.setItem(KEY, JSON.stringify(s)); };
+  const saved = () => store()[chainId] || {};
+
+  const log = (m, c = '') => { $('#log').innerHTML += `<div class="${c}">${new Date().toLocaleTimeString()} · ${m.replace(/</g, '&lt;')}</div>`; };
+  const st = (id, txt, ok) => { const el = $('#' + id); el.textContent = txt; el.classList.toggle('ok', !!ok); };
+  const addr = a => EXPL[chainId] ? `<a href="${EXPL[chainId]}/address/${a}" target="_blank" rel="noopener">${a}</a>` : a;
+  const txl = h => EXPL[chainId] ? `<a href="${EXPL[chainId]}/tx/${h}" target="_blank" rel="noopener">${h.slice(0, 18)}…</a>` : h.slice(0, 18) + '…';
+  const err = e => (e && (e.shortMessage || e.reason || (e.info && e.info.error && e.info.error.message) || e.message)) || String(e);
+
+  async function refresh() {
+    if (!window.ethereum) return;
+    provider = new ethers.BrowserProvider(window.ethereum);
+    const accs = await provider.send('eth_accounts', []);
+    if (!accs.length) return;
+    signer = await provider.getSigner(); account = await signer.getAddress();
+    chainId = Number((await provider.getNetwork()).chainId);
+    const bal = await provider.getBalance(account);
+    $('#acct').hidden = false;
+    $('#acct').innerHTML = `<span>Cuenta</span><b>${account}</b><span>Red</span><b>${NETS[chainId] ? NETS[chainId].chainName : 'Chain ' + chainId} (${chainId})</b><span>Saldo</span><b>${(+ethers.formatEther(bal)).toFixed(4)} BNB</b>`;
+    st('s1', 'conectada', true);
+    document.querySelectorAll('[data-net]').forEach(b => b.classList.toggle('on', +b.dataset.net === chainId));
+    if (!$('#treasury').value) $('#treasury').value = account;
+    if (ROUTERS[chainId]) $('#router').value = ROUTERS[chainId];
+    $('#mainnetWarn').hidden = chainId !== 56;
+    st('s2', NETS[chainId] ? NETS[chainId].chainName : 'chain ' + chainId, true);
+    show();
+  }
+
+  function ready() { return signer && /^0x[0-9a-fA-F]{40}$/.test($('#router').value.trim()) && ethers.isAddress($('#treasury').value.trim()) && (chainId !== 56 || $('#ack').checked); }
+
+  function show() {
+    const s = saved();
+    $('#dLp').disabled = !ready() || !!s.launchpad;
+    $('#dBr').disabled = !ready() || !!s.basket;
+    $('#rLp').hidden = !s.launchpad; $('#rBr').hidden = !s.basket;
+    if (s.launchpad) { $('#rLp').innerHTML = `<span>Dirección</span><b>${addr(s.launchpad)}</b><span>Bloque</span><b>${s.block}</b><span>Transacción</span><b>${txl(s.lpTx)}</b>`; st('s4', 'desplegado', true); } else st('s4', 'pendiente');
+    if (s.basket) { $('#rBr').innerHTML = `<span>Dirección</span><b>${addr(s.basket)}</b><span>Transacción</span><b>${txl(s.brTx)}</b>`; st('s5', 'desplegado', true); if (!$('#bkRouter').value) $('#bkRouter').value = s.basket; } else st('s5', 'pendiente');
+    if (s.launchpad || s.basket) {
+      $('#env').textContent = [`CHAIN_ID=${chainId}`, s.launchpad && `LAUNCHPAD_ADDRESS=${s.launchpad}`, s.launchpad && `LAUNCHPAD_BLOCK=${s.block}`, s.basket && `BASKET_ROUTER_ADDRESS=${s.basket}`].filter(Boolean).join('\n');
+      $('#copy').disabled = false; st('s6', s.launchpad && s.basket ? 'listas' : 'parcial', s.launchpad && s.basket);
+      const net = chainId === 56 ? 'bsc' : chainId === 97 ? 'bscTestnet' : 'localhost';
+      $('#verify').textContent = [
+        `export BSCSCAN_KEY=…   # tu API key de BscScan`,
+        s.launchpad && `npx hardhat verify --network ${net} ${s.launchpad} ${s.factory} ${s.wbnb} ${s.treasury} ${P.initVBNB} ${P.initVTok} ${P.curveSupply} ${P.tradeFee} ${P.gradFee} ${P.createFee}`,
+        s.basket && `npx hardhat verify --network ${net} ${s.basket} ${s.router} ${s.treasury} ${P.basketFee}`,
+      ].filter(Boolean).join('\n');
+    }
+    rowsSum();
+  }
+
+  async function deploy(kind) {
+    const btn = kind === 'lp' ? $('#dLp') : $('#dBr');
+    btn.disabled = true; const old = btn.textContent; btn.textContent = 'Firma en tu cartera…';
+    try {
+      const routerAddr = ethers.getAddress($('#router').value.trim()), treasury = ethers.getAddress($('#treasury').value.trim());
+      const router = new ethers.Contract(routerAddr, ['function factory() view returns (address)', 'function WETH() view returns (address)'], provider);
+      const [factory, wbnb] = await Promise.all([router.factory(), router.WETH()]);
+      const a = kind === 'lp' ? ART.launchpad : ART.basket;
+      const F = new ethers.ContractFactory(a.abi, a.bytecode, signer);
+      const args = kind === 'lp' ? [factory, wbnb, treasury, P.initVBNB, P.initVTok, P.curveSupply, P.tradeFee, P.gradFee, P.createFee] : [routerAddr, treasury, P.basketFee];
+      log(`desplegando ${kind === 'lp' ? 'MeiLaunchpad' : 'MeiBasketRouter'}…`);
+      const c = await F.deploy(...args);
+      const tx = c.deploymentTransaction();
+      btn.textContent = 'Esperando confirmación…'; log('tx ' + tx.hash);
+      const rc = await tx.wait();
+      const at = await c.getAddress();
+      if (kind === 'lp') { save('launchpad', at); save('block', rc.blockNumber); save('lpTx', tx.hash); save('factory', factory); save('wbnb', wbnb); }
+      else { save('basket', at); save('brTx', tx.hash); save('router', routerAddr); }
+      save('treasury', treasury);
+      log(`listo: ${at}`, 'g');
+    } catch (e) { log('error: ' + err(e), 'e'); btn.textContent = old; btn.disabled = false; return; }
+    btn.textContent = old; show();
+  }
+
+  // basket rows
+  function addRow(a = '', w = '') {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><input type="text" class="bkA" placeholder="dirección del token 0x…" value="${a}"></td><td><input type="number" class="bkW" placeholder="peso %" min="0" max="100" step="0.01" value="${w}"></td>`;
+    $('#bkRows').appendChild(tr); rowsSum();
+  }
+  function rows() { return [...document.querySelectorAll('#bkRows tr')].map(tr => ({ a: tr.querySelector('.bkA').value.trim(), w: tr.querySelector('.bkW').value })).filter(r => r.a || r.w); }
+  function rowsSum() {
+    const rs = rows(), bps = rs.map(r => Math.round(+r.w * 100)), sum = bps.reduce((x, y) => x + y, 0);
+    const okA = rs.length > 0 && rs.every(r => ethers.isAddress(r.a));
+    $('#bkSum').textContent = rs.length ? `suma ${(sum / 100).toFixed(2)} %` + (sum !== 10000 ? ' (debe ser 100 %)' : '') + (okA ? '' : ' · revisa las direcciones') : '';
+    $('#bkSet').disabled = !(signer && okA && sum === 10000 && ethers.isAddress($('#bkRouter').value.trim()) && $('#bkId').value.trim());
+  }
+  async function setBasket() {
+    const btn = $('#bkSet'); btn.disabled = true;
+    try {
+      const rs = rows(), bps = rs.map(r => Math.round(+r.w * 100));
+      const br = new ethers.Contract($('#bkRouter').value.trim(), ART.basket.abi, signer);
+      log(`registrando cesta ${$('#bkId').value.trim()}…`);
+      const tx = await br.setBasket(ethers.id($('#bkId').value.trim()), rs.map(r => ethers.getAddress(r.a)), rs.map(() => ethers.ZeroAddress), bps, true);
+      log('tx ' + tx.hash); await tx.wait(); log('cesta registrada', 'g'); st('s7', 'registrada', true);
+    } catch (e) { log('error: ' + err(e), 'e'); }
+    rowsSum();
+  }
+
+  $('#connect').onclick = async () => {
+    if (!window.ethereum) { log('No hay cartera en este navegador: instala MetaMask o Rabby.', 'e'); return; }
+    try { await window.ethereum.request({ method: 'eth_requestAccounts' }); await refresh(); } catch (e) { log('error: ' + err(e), 'e'); }
+  };
+  document.querySelectorAll('[data-net]').forEach(b => b.onclick = async () => {
+    if (!window.ethereum) return;
+    const n = NETS[b.dataset.net];
+    try { await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: n.chainId }] }); }
+    catch (e) { if (e.code === 4902) await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [n] }); else log('error: ' + err(e), 'e'); }
+    await refresh();
+  });
+  $('#dLp').onclick = () => deploy('lp');
+  $('#dBr').onclick = () => deploy('br');
+  $('#copy').onclick = () => { navigator.clipboard.writeText($('#env').textContent); $('#copy').textContent = 'Copiado'; setTimeout(() => $('#copy').textContent = 'Copiar', 1500); };
+  ['#treasury', '#router', '#ack'].forEach(s => $(s).addEventListener('input', show));
+  $('#ack').addEventListener('change', show);
+  ['#bkRouter', '#bkId'].forEach(s => $(s).addEventListener('input', rowsSum));
+  $('#bkRows').addEventListener('input', rowsSum);
+  $('#bkAdd').onclick = () => addRow();
+  $('#bkSet').onclick = setBasket;
+  for (let i = 0; i < 3; i++) addRow();
+  if (window.ethereum) { window.ethereum.on && window.ethereum.on('chainChanged', () => location.reload()); window.ethereum.on && window.ethereum.on('accountsChanged', refresh); refresh(); }
+  if (!ART) log('Faltan los artefactos: ejecuta npm run build:deploy-page en contracts/.', 'e');
+})();
+</script>
+</body>
+</html>

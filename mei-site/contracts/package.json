@@ -5,7 +5,8 @@
     "build": "hardhat compile",
     "test": "hardhat test",
     "deploy:testnet": "hardhat run scripts/deploy.js --network bscTestnet",
-    "deploy:bsc": "hardhat run scripts/deploy.js --network bsc"
+    "deploy:bsc": "hardhat run scripts/deploy.js --network bsc",
+    "build:deploy-page": "hardhat compile && node scripts/build-deploy-page.js"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",

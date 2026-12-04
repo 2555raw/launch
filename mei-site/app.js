@@ -1198,7 +1198,7 @@ function paintPixels() {
 }
 function applyStatic() {
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
-  document.title = lang === 'zh' ? 'SHAO 芍 — 构建你相信的市场' : 'SHAO — Build the market you believe in';
+  document.title = lang === 'zh' ? 'SHAO 芍 · 构建你相信的市场' : 'SHAO 芍 · Build the market you believe in';
   $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   $$('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
   $$('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });

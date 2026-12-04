@@ -767,3 +767,13 @@ html.light .tklinks { color: #555; }
 html.light .head.open .nav { background: #fbfaf8; }
 html.light .burger span { background: #333; }
 html.light .isearch input, html.light .tools select { color: #1d1d1d; }
+
+/* Grid children may shrink below their content (wide tables scroll inside .scroll, long names ellipsize) */
+.two > *, .docs > *, .grid3 > *, .tri > *, .hero-in > *, .calls > * { min-width: 0; }
+.doc { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: none; }
+  .ph { flex-wrap: wrap; gap: 6px; }
+}

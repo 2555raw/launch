@@ -69,3 +69,27 @@ cd contracts && npm install
 npx hardhat test                       # 22 tests
 pip install slither-analyzer && slither . --filter-paths "node_modules|src/test" --exclude-informational
 ```
+
+## Servidor y web (revisión del 4 dic 2026)
+
+Qué se probó, en local con nodo Hardhat, contratos SHAO recién desplegados y el servidor real:
+
+- **Flujo completo en el navegador** con cartera de prueba: crear token, comprar 2 BNB, vender 50 %, graduar a PancakeSwap, comprar una cesta, imagen para compartir. Sin errores de consola.
+- **Barrido visual**: 23 rutas × zh/en × oscuro/claro × escritorio/móvil (184 vistas), más `docs.html` y `/deploy`. Sin errores de JavaScript, sin bloqueos de la CSP, sin claves sin traducir.
+- **XSS**: token con nombre `<img src=x onerror=…>`, símbolo `<b>X` y descripción con `<script>`. Se muestran como texto en el listado, la ficha, las posiciones y la página para compartir; no se ejecuta nada.
+- **Rutas**: `../`, `%2e%2e`, `.env`, `/data`, `/contracts`, `/node_modules` → 404.
+- **Metadatos**: solo enlaces `https:`, imágenes jpeg/png/webp de ≤200 KB (SVG rechazado), JSON inválido → 400.
+
+Hallazgos y arreglos:
+
+| # | Nivel | Hallazgo | Estado |
+|---|---|---|---|
+| W-1 | Media | El límite de 40 escrituras/hora por IP se saltaba cambiando `X-Forwarded-For` o `X-Real-IP` en cada petición | Corregido: esas cabeceras solo se usan detrás del proxy de Railway (o con `TRUST_PROXY=1`), y se toma la última entrada que añade el proxy |
+| W-2 | Baja | `ws` (dependencia de ethers) con vulnerabilidad conocida | Corregido: ethers 6.17.0 + `overrides` de `ws` ^8.22.3 → `npm audit` 0 vulnerabilidades |
+| W-3 | Baja | Un cuerpo demasiado grande cortaba la conexión en vez de responder | Corregido: responde 413 |
+| W-4 | Baja | Faltaban cabeceras de seguridad | Añadidas: CSP, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS bajo https |
+| W-5 | Info | El mapa del limitador crecía sin límite | Se purga cada 10 min |
+| W-6 | Info | En móvil, algunas pestañas, tablas y nombres largos desbordaban la pantalla | Corregido en CSS |
+| W-7 | Info | Los enlaces para compartir usan el host de la petición | Poner `PUBLIC_URL=https://shaobnb.xyz` en Railway |
+
+Pendiente en producción: `PUBLIC_URL`, volumen persistente en `/data` con `DATA_DIR=/data`, y un RPC de BSC de pago en `BSC_RPC` para que el indexador no dependa del público.

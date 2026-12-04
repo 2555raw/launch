@@ -279,23 +279,48 @@ function limited(ip, n = 40) {
   const now = Date.now(), arr = (hits.get(ip) || []).filter(t => now - t < 3600e3);
   arr.push(now); hits.set(ip, arr); return arr.length > n;
 }
+// forget IPs with no writes in the last hour, so the table cannot grow without bound
+setInterval(() => { const now = Date.now(); for (const [ip, arr] of hits) if (!arr.some(t => now - t < 3600e3)) hits.delete(ip); }, 600e3).unref();
+// The client can put anything in X-Forwarded-For; the proxy in front (Railway) appends the real address
+// at the end and also sets X-Real-IP. Never trust the first entry.
+// Behind Railway's edge proxy the real client is the LAST X-Forwarded-For entry (the proxy appends it;
+// anything before it is client-supplied). Without a proxy those headers are client-controlled, so
+// they are only trusted on Railway or with TRUST_PROXY=1.
+const TRUST_PROXY = !!(process.env.TRUST_PROXY === '1' || process.env.RAILWAY_ENVIRONMENT);
+function clientIp(req) {
+  if (TRUST_PROXY) {
+    const xff = String(req.headers['x-forwarded-for'] || '').split(',').map(x => x.trim()).filter(Boolean);
+    if (xff.length) return xff[xff.length - 1];
+  }
+  return req.socket.remoteAddress || '';
+}
+const SEC = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+};
+const CSP = ["default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com", "img-src 'self' data: https:", "connect-src 'self' https: wss: http://127.0.0.1:8545 http://localhost:8545",
+  "frame-ancestors 'self'", "base-uri 'self'", "form-action 'self'", "object-src 'none'"].join('; ');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
 const PUBLIC = /^\/(index\.html|docs\.html|deploy\.html|styles\.css|app\.js|data\.js|i18n\.js|abi\.js|og\.png|vendor\/ethers\.umd\.min\.js|assets\/(?:logos|tiles)\/[\w-]+\.png|assets\/brand\/icon(?:-\d+\.png|\.svg))$/;
 
 function send(res, status, body, type = 'application/json; charset=utf-8') {
-  res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
+  res.writeHead(status, { ...SEC, 'Content-Type': type, 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
   res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
 }
 function readBody(req, max = 20000) {
   return new Promise((ok, bad) => {
-    let s = ''; req.on('data', c => { s += c; if (s.length > max) { bad(err(413, 'too large')); req.destroy(); } });
-    req.on('end', () => { try { ok(s ? JSON.parse(s) : {}); } catch { bad(err(400, 'bad json')); } });
+    let s = '', over = false;
+    req.on('data', c => { if (over) return; s += c; if (s.length > max) { over = true; s = ''; bad(err(413, 'too large')); req.pause(); } });
+    req.on('end', () => { if (over) return; try { ok(s ? JSON.parse(s) : {}); } catch { bad(err(400, 'bad json')); } });
   });
 }
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x'), p = url.pathname;
-  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  const ip = clientIp(req);
+  if (req.headers['x-forwarded-proto'] === 'https') res.setHeader('Strict-Transport-Security', 'max-age=31536000');
   try {
     if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Allow-Methods': 'GET,POST' }); return res.end(); }
     if (p === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
@@ -390,7 +415,8 @@ const server = http.createServer(async (req, res) => {
     if (!PUBLIC.test(file)) return send(res, 404, 'not found', 'text/plain');
     fs.readFile(path.join(ROOT, file), (e, buf) => {
       if (e) return send(res, 404, 'not found', 'text/plain');
-      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': file.startsWith('/assets/') ? 'public, max-age=86400' : 'no-cache' });
+      const html = file.endsWith('.html');
+      res.writeHead(200, { ...SEC, ...(html ? { 'Content-Security-Policy': CSP, 'X-Frame-Options': 'SAMEORIGIN' } : {}), 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': file.startsWith('/assets/') ? 'public, max-age=86400' : 'no-cache' });
       res.end(buf);
     });
   } catch (e) {

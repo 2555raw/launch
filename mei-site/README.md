@@ -19,6 +19,7 @@ npm start          # http://localhost:8080
 | `PORT` | `8080` | HTTP port |
 | `DATA_DIR` | `./data` | db.json, token metadata, fonts |
 | `PUBLIC_URL` | from request | base URL used in share links / OG images |
+| `TRUST_PROXY` | on when `RAILWAY_ENVIRONMENT` is set | trust the last `X-Forwarded-For` entry for rate limiting; leave off when no proxy is in front |
 | `CHAIN_ID` | `56` | 56 BSC, 97 BSC testnet, 31337 local |
 | `BSC_RPC` | public RPC | RPC URL for the indexer |
 | `LAUNCHPAD_ADDRESS` | — | ShaoLaunchpad address (from the deploy script) |

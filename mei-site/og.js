@@ -1,4 +1,4 @@
-/* MEI 梅 — share cards. Each index, call and token gets a 1200×630 PNG that X, Telegram
+/* SHAO 芍 — share cards. Each index, call and token gets a 1200×630 PNG that X, Telegram
  * and others show when its link is shared. Drawn as SVG, rendered with resvg.
  * Chinese needs a CJK font: Noto Sans SC is downloaded once into DATA_DIR/fonts. */
 'use strict';
@@ -56,7 +56,7 @@ function create({ DATA_DIR }) {
   </defs>
   <rect width="1200" height="630" fill="#1c1c1c"/><rect width="1200" height="630" fill="url(#g)"/>
   <linearGradient id="tri" x1="0" x2="1"><stop offset="0" stop-color="#e0173f"/><stop offset=".5" stop-color="#ff3d8b"/><stop offset="1" stop-color="#ff3d8b"/></linearGradient><rect x="0" y="0" width="1200" height="6" fill="url(#tri)"/>
-  <text x="70" y="95" font-family="Noto Sans SC" font-size="30" font-weight="700" fill="#fff"><tspan fill="#aaa">[</tspan><tspan fill="#ff3d8b">梅</tspan><tspan fill="#aaa">]</tspan> MEI</text>
+  <text x="70" y="95" font-family="Noto Sans SC" font-size="30" font-weight="700" fill="#fff"><tspan fill="#aaa">[</tspan><tspan fill="#ff3d8b">芍</tspan><tspan fill="#aaa">]</tspan> SHAO</text>
   <text x="1130" y="95" text-anchor="end" font-family="Noto Sans SC" font-size="22" fill="#9a9a9a">${x(card.kicker)}</text>
   ${img}
   <text x="${tx}" y="200" font-family="Noto Sans SC" font-size="${card.title.length > 14 ? 44 : 56}" font-weight="700" fill="#fff">${x(card.title)}</text>

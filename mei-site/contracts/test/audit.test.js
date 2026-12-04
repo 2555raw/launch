@@ -20,15 +20,15 @@ async function fixture() {
   const factory = await deploy(FactoryArt, admin.address);
   const weth = await deploy(WethArt);
   const router = await deploy(RouterArt, await factory.getAddress(), await weth.getAddress());
-  const lp = await (await ethers.getContractFactory('MeiLaunchpad')).deploy(await factory.getAddress(), await weth.getAddress(), treasury.address,
+  const lp = await (await ethers.getContractFactory('ShaoLaunchpad')).deploy(await factory.getAddress(), await weth.getAddress(), treasury.address,
     INIT_VBNB, INIT_VTOK, CURVE, 100, 200, E('0.005'));
   return { lp, factory, weth, router, admin, treasury, users: signers.slice(2, 8) };
 }
 
 async function create(lp, who) {
-  const rc = await (await lp.connect(who).createToken('Plum', 'PLUM', 'mei:abc', 0, { value: E('0.005') })).wait();
+  const rc = await (await lp.connect(who).createToken('Peony', 'PEONY', 'shao:abc', 0, { value: E('0.005') })).wait();
   const ev = rc.logs.map(l => { try { return lp.interface.parseLog(l); } catch { return null; } }).find(e => e && e.name === 'Created');
-  return ethers.getContractAt('MeiToken', ev.args.token);
+  return ethers.getContractAt('ShaoToken', ev.args.token);
 }
 
 async function checkInvariants(lp, toks) {
@@ -49,7 +49,7 @@ async function checkInvariants(lp, toks) {
   expect(await ethers.provider.getBalance(lpAddr)).to.equal(real + (await lp.feesAccrued()));
 }
 
-describe('Audit: MeiLaunchpad', () => {
+describe('Audit: ShaoLaunchpad', () => {
   it('keeps every invariant over 300 random buys and sells, and lets everyone sell back out', async function () {
     this.timeout(300000);
     const { lp, users } = await loadFixture(fixture);
@@ -167,14 +167,14 @@ describe('Audit: MeiLaunchpad', () => {
   });
 });
 
-describe('Audit: MeiBasketRouter', () => {
+describe('Audit: ShaoBasketRouter', () => {
   async function bfix() {
     const { router, weth, admin, treasury, users } = await fixture();
     const T = await ethers.getContractFactory('TestToken');
     const tk = await T.deploy('AAA');
     await tk.approve(await router.getAddress(), E('1000000'));
     await router.addLiquidityETH(await tk.getAddress(), E('100000'), 0, 0, admin.address, 2n ** 40n, { value: E('100') });
-    const br = await (await ethers.getContractFactory('MeiBasketRouter')).deploy(await router.getAddress(), treasury.address, 30);
+    const br = await (await ethers.getContractFactory('ShaoBasketRouter')).deploy(await router.getAddress(), treasury.address, 30);
     const id = ethers.id('one');
     await br.setBasket(id, [await tk.getAddress()], [ethers.ZeroAddress], [10000], true);
     return { br, tk, id, admin, treasury, users, weth };

@@ -13,11 +13,11 @@ async function main() {
   const weth = await deploy(art('@uniswap/v2-periphery/build/WETH9.json'));
   const router = await deploy(art('@uniswap/v2-periphery/build/UniswapV2Router02.json'), await factory.getAddress(), await weth.getAddress());
 
-  const lp = await (await ethers.getContractFactory('MeiLaunchpad')).deploy(await factory.getAddress(), await weth.getAddress(), me.address,
+  const lp = await (await ethers.getContractFactory('ShaoLaunchpad')).deploy(await factory.getAddress(), await weth.getAddress(), me.address,
     E('6'), E('1073000000'), E('800000000'), 100, 200, E('0.005'));
   await lp.waitForDeployment();
   const block = (await lp.deploymentTransaction().wait()).blockNumber;
-  const br = await (await ethers.getContractFactory('MeiBasketRouter')).deploy(await router.getAddress(), me.address, 30);
+  const br = await (await ethers.getContractFactory('ShaoBasketRouter')).deploy(await router.getAddress(), me.address, 30);
   await br.waitForDeployment();
 
   const T = await ethers.getContractFactory('TestToken'), toks = [];

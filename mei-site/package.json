@@ -1,7 +1,7 @@
 {
-  "name": "mei-site",
+  "name": "shao-site",
   "private": true,
-  "description": "MEI 梅 — index site: static front end plus a small data API",
+  "description": "SHAO 芍 — index site: static front end plus a small data API",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

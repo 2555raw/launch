@@ -7,7 +7,7 @@ const art = n => {
   const a = JSON.parse(fs.readFileSync(path.join(__dirname, `../artifacts/src/${n}.sol/${n}.json`), 'utf8'));
   return { abi: a.abi, bytecode: a.bytecode };
 };
-const bundle = { launchpad: art('MeiLaunchpad'), basket: art('MeiBasketRouter') };
+const bundle = { launchpad: art('ShaoLaunchpad'), basket: art('ShaoBasketRouter') };
 const tpl = fs.readFileSync(path.join(__dirname, 'deploy.template.html'), 'utf8');
 const out = tpl.replace('/*__ARTIFACTS__*/null', JSON.stringify(bundle));
 fs.writeFileSync(path.join(__dirname, '../../deploy.html'), out);

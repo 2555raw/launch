@@ -3,11 +3,11 @@ pragma solidity 0.8.24;
 
 import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 
-/// @title Token created on the MEI launchpad.
+/// @title Token created on the SHAO launchpad.
 /// @notice Fixed supply, minted once to the launchpad. No owner, no mint, no tax.
 /// Until the token graduates, nobody but the launchpad can send tokens to its
 /// PancakeSwap pair, so no one can seed that pool at a price of their choosing.
-contract MeiToken is ERC20 {
+contract ShaoToken is ERC20 {
     address public immutable launchpad;
     address public pair;
     string public metaURI;

@@ -1,7 +1,7 @@
-# Revisión de seguridad de los contratos MEI
+# Revisión de seguridad de los contratos SHAO
 
 **Fecha:** 4 de diciembre de 2026
-**Alcance:** `src/MeiLaunchpad.sol`, `src/MeiToken.sol`, `src/MeiBasketRouter.sol` (Solidity 0.8.24, OpenZeppelin 5)
+**Alcance:** `src/ShaoLaunchpad.sol`, `src/ShaoToken.sol`, `src/ShaoBasketRouter.sol` (Solidity 0.8.24, OpenZeppelin 5)
 **Tipo:** revisión interna (lectura manual línea a línea, análisis estático con Slither 81 detectores, pruebas de invariantes con operaciones aleatorias, pruebas de ataque).
 
 > **Esto no es una auditoría profesional.** Una empresa de auditoría (por ejemplo CertiK, Hacken, PeckShield, OpenZeppelin o Code4rena / Sherlock en concurso) revisa con más gente, más tiempo y responde con su reputación. Antes de que los contratos manejen dinero de otros en mainnet, encarga una.
@@ -43,7 +43,7 @@ En `quoteBuy`, cuando una compra agota la curva, la comisión se recalcula sobre
 `receive()` estaba abierto: BNB enviado por error al router se quedaba atrapado. Ahora solo acepta BNB del router de PancakeSwap.
 
 ### I-1 · Info · Faltaban eventos en `setFee` / `setTreasury` del router de cestas — corregido.
-### I-2 · Info · `MeiToken.initPair` no comprobaba la dirección cero — corregido.
+### I-2 · Info · `ShaoToken.initPair` no comprobaba la dirección cero — corregido.
 ### I-3 · Info · Ruido de Slither revisado y descartado
 «Envía ETH a dirección arbitraria» (es el propio usuario o la tesorería), «reentrada benigna» (llamadas a contratos de confianza dentro de funciones `nonReentrant`), «divide antes de multiplicar» (redondea a favor del protocolo, por wei), «llamadas en bucle» (máximo 20 tokens por cesta).
 

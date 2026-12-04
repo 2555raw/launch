@@ -13,11 +13,11 @@ interface IPancakeRouter {
     function swapExactTokensForETHSupportingFeeOnTransferTokens(uint256 amountIn, uint256 amountOutMin, address[] calldata path, address to, uint256 deadline) external;
 }
 
-/// @title MEI basket router
+/// @title SHAO basket router
 /// @notice Buys every token of an index basket in one transaction, split by the
 /// basket's weights, through PancakeSwap. The tokens go straight to the buyer:
 /// the router never holds them. Selling does the reverse.
-contract MeiBasketRouter is Ownable2Step, ReentrancyGuard {
+contract ShaoBasketRouter is Ownable2Step, ReentrancyGuard {
     using SafeERC20 for IERC20;
 
     struct Basket {

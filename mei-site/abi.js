@@ -33,5 +33,5 @@
       'function decimals() view returns (uint8)',
     ],
   };
-  if (typeof module !== 'undefined') module.exports = ABI; else window.MEI_ABI = ABI;
+  if (typeof module !== 'undefined') module.exports = ABI; else window.SHAO_ABI = ABI;
 })();

@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MEI 梅 文档</title>
-  <meta name="description" content="MEI 文档：规则与风险、费用、资产类型、合约与发射台规则。">
+  <title>SHAO 芍 文档</title>
+  <meta name="description" content="SHAO 文档：规则与风险、费用、资产类型、合约与发射台规则。">
   <meta name="theme-color" content="#e0173f">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c1c1c'/%3E%3Cpath d='M7 6H5v20h2M25 6h2v20h-2' stroke='%23fff' stroke-width='2' fill='none'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23ff3d8b'/%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23e0173f'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
-  <meta property="og:title" content="MEI 梅 文档">
+  <meta property="og:title" content="SHAO 芍 文档">
   <meta property="og:image" content="og.png">
-  <script>try { if (localStorage.getItem('mei.docTheme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}</script>
+  <script>try { if (localStorage.getItem('shao.docTheme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}</script>
   <style>
     :root {
       --pink: #ff3d8b; --red: #e0173f; --pink-soft: #ffc2d9; --pink-pale: #fff0f5;
@@ -115,7 +115,7 @@
 <body>
 <header class="top">
   <button class="tbtn" id="menu" aria-label="Menu">☰</button>
-  <a class="brand" href="#"><span class="m">[</span><i>梅</i><span class="m">]</span> MEI <span class="d" data-t="docs"></span></a>
+  <a class="brand" href="#"><span class="m">[</span><i>芍</i><span class="m">]</span> SHAO <span class="d" data-t="docs"></span></a>
   <div class="sp"></div>
   <label class="search">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -132,21 +132,21 @@
   <nav class="toc" id="toc"></nav>
 </div>
 
-<script>window.MEI_CONFIG = { brand: 'MEI', xHandle: 'mei_markets', api: '' };</script>
+<script>window.SHAO_CONFIG = { brand: 'SHAO', xHandle: 'shao_markets', api: '' };</script>
 <script src="i18n.js"></script>
 <script>
 (function () {
   'use strict';
-  const DOCS = window.MEI_DOCS, T = window.MEI_T, KEYS = Object.keys(DOCS);
+  const DOCS = window.SHAO_DOCS, T = window.SHAO_T, KEYS = Object.keys(DOCS);
   const UI = {
-    zh: { docs: '文档', back: '返回 MEI', search: '搜索文档…', guide: '指南', more: '更多', app: '打开 MEI', x: 'X · @', onpage: '本页内容', prev: '上一页', next: '下一页', none: '没有结果',
-      updated: '随网站更新', edit: '有问题？在 X 上联系我们', live: '当前部署', notset: '未配置', lead: n => `MEI 文档 · 第 ${n} 节，共 ${KEYS.length} 节`,
-      warn: '<b>安全提示：</b>只信任本页显示的合约地址。MEI 永远不会私信你索要私钥或助记词。' },
-    en: { docs: 'Docs', back: 'Back to MEI', search: 'Search docs…', guide: 'Guide', more: 'More', app: 'Open MEI', x: 'X · @', onpage: 'On this page', prev: 'Previous', next: 'Next', none: 'No results',
-      updated: 'Updated with the site', edit: 'Questions? Reach us on X', live: 'Current deployment', notset: 'Not configured', lead: n => `MEI docs · section ${n} of ${KEYS.length}`,
-      warn: '<b>Safety:</b> only trust the contract addresses shown on this page. MEI will never DM you for a private key or seed phrase.' },
+    zh: { docs: '文档', back: '返回 SHAO', search: '搜索文档…', guide: '指南', more: '更多', app: '打开 SHAO', x: 'X · @', onpage: '本页内容', prev: '上一页', next: '下一页', none: '没有结果',
+      updated: '随网站更新', edit: '有问题？在 X 上联系我们', live: '当前部署', notset: '未配置', lead: n => `SHAO 文档 · 第 ${n} 节，共 ${KEYS.length} 节`,
+      warn: '<b>安全提示：</b>只信任本页显示的合约地址。SHAO 永远不会私信你索要私钥或助记词。' },
+    en: { docs: 'Docs', back: 'Back to SHAO', search: 'Search docs…', guide: 'Guide', more: 'More', app: 'Open SHAO', x: 'X · @', onpage: 'On this page', prev: 'Previous', next: 'Next', none: 'No results',
+      updated: 'Updated with the site', edit: 'Questions? Reach us on X', live: 'Current deployment', notset: 'Not configured', lead: n => `SHAO docs · section ${n} of ${KEYS.length}`,
+      warn: '<b>Safety:</b> only trust the contract addresses shown on this page. SHAO will never DM you for a private key or seed phrase.' },
   };
-  let lang = 'zh'; try { lang = localStorage.getItem('mei.lang') || 'zh'; } catch (e) {}
+  let lang = 'zh'; try { lang = localStorage.getItem('shao.lang') || 'zh'; } catch (e) {}
   let chain = null;
   const $ = s => document.querySelector(s);
   const u = k => UI[lang][k];
@@ -158,10 +158,10 @@
   const cur = () => { const k = H().split('/')[0]; return KEYS.includes(k) ? k : KEYS[0]; };
 
   function side(k) {
-    const X = 'https://x.com/' + window.MEI_CONFIG.xHandle;
+    const X = 'https://x.com/' + window.SHAO_CONFIG.xHandle;
     $('#side').innerHTML = `<h6>${u('guide')}</h6><ul>${KEYS.map((d, i) => `<li><a href="#${d}" class="${d === k ? 'on' : ''}"><span class="n">0${i + 1}</span>${D(d)[0]}</a>
       ${d === k ? `<div class="sub">${D(d)[1].map(([h]) => `<a href="#${d}/${slug(h)}">${h}</a>`).join('')}</div>` : ''}</li>`).join('')}</ul>
-      <h6>${u('more')}</h6><ul class="ext"><li><a href="./">↗ ${u('app')}</a></li><li><a href="${X}" target="_blank" rel="noopener">↗ ${u('x')}${window.MEI_CONFIG.xHandle}</a></li></ul>`;
+      <h6>${u('more')}</h6><ul class="ext"><li><a href="./">↗ ${u('app')}</a></li><li><a href="${X}" target="_blank" rel="noopener">↗ ${u('x')}${window.SHAO_CONFIG.xHandle}</a></li></ul>`;
   }
 
   function addrTable() {
@@ -175,7 +175,7 @@
   function render(scroll) {
     const k = cur(), i = KEYS.indexOf(k), [title, secs] = D(k);
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
-    document.title = `${strip(title)} · MEI ${u('docs')}`;
+    document.title = `${strip(title)} · SHAO ${u('docs')}`;
     document.querySelectorAll('[data-t]').forEach(el => { el.textContent = u(el.dataset.t); });
     document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
     $('#q').placeholder = u('search');
@@ -186,7 +186,7 @@
       ${secs.map(([h, p]) => `<h2 id="${k}/${slug(h)}"><a class="hash" href="#${k}/${slug(h)}">#</a>${h}</h2><p>${p}</p>`).join('')}
       ${k === 'contracts' ? addrTable() + `<div class="hint">${u('warn')}</div>` : ''}
       <div class="pn">${prev ? `<a href="#${prev}"><small>← ${u('prev')}</small><b>${D(prev)[0]}</b></a>` : ''}${next ? `<a class="nx" href="#${next}"><small>${u('next')} →</small><b>${D(next)[0]}</b></a>` : ''}</div>
-      <div class="meta"><span>${u('updated')}</span><a href="https://x.com/${window.MEI_CONFIG.xHandle}" target="_blank" rel="noopener">${u('edit')} ↗</a></div>`;
+      <div class="meta"><span>${u('updated')}</span><a href="https://x.com/${window.SHAO_CONFIG.xHandle}" target="_blank" rel="noopener">${u('edit')} ↗</a></div>`;
     const hs = [...document.querySelectorAll('#doc h2')];
     $('#toc').innerHTML = `<h6>${u('onpage')}</h6>` + hs.map(h => `<a href="#${h.id}" data-id="${h.id}">${strip(h.innerHTML).replace(/^#/, '')}</a>`).join('');
     document.body.classList.remove('open');
@@ -228,15 +228,15 @@
     if (!e.target.closest('.search')) $('#res').hidden = true;
     if (e.target.closest('#res a')) { $('#q').value = ''; $('#res').hidden = true; }
     const b = e.target.closest('[data-lang]');
-    if (b) { lang = b.dataset.lang; try { localStorage.setItem('mei.lang', lang); } catch (err) {} render(); }
-    if (e.target.closest('#theme')) { const d = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('mei.docTheme', d ? 'dark' : 'light'); } catch (err) {} }
+    if (b) { lang = b.dataset.lang; try { localStorage.setItem('shao.lang', lang); } catch (err) {} render(); }
+    if (e.target.closest('#theme')) { const d = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('shao.docTheme', d ? 'dark' : 'light'); } catch (err) {} }
     if (e.target.closest('#menu')) document.body.classList.toggle('open');
   });
 
   let last = cur();
   addEventListener('hashchange', () => { const k = cur(); render(k !== last); last = k; });
   render(false);
-  fetch((window.MEI_CONFIG.api || '') + '/api/state').then(r => r.ok ? r.json() : null).then(s => { if (s && s.chain) { chain = s.chain; if (cur() === 'contracts') render(false); } }).catch(() => {});
+  fetch((window.SHAO_CONFIG.api || '') + '/api/state').then(r => r.ok ? r.json() : null).then(s => { if (s && s.chain) { chain = s.chain; if (cur() === 'contracts') render(false); } }).catch(() => {});
 })();
 </script>
 </body>

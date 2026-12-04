@@ -1,5 +1,5 @@
 {
-  "name": "mei-contracts",
+  "name": "shao-contracts",
   "private": true,
   "scripts": {
     "build": "hardhat compile",

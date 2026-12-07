@@ -34,6 +34,9 @@ const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? 
 const CUR = { SH: '¥', SZ: '¥', HK: 'HK$', US: '$' };
 const ago = iso => { const d = (Date.now() - Date.parse(iso)) / 864e5; return d < 1 ? (lang === 'zh' ? '今天' : 'today') : lang === 'zh' ? `${Math.floor(d)} 天前` : `${Math.floor(d)}d ago`; };
 const day = iso => iso ? iso.slice(0, 10) : '—';
+// All clock times on the site are shown in China time (Beijing, UTC+8), 24-hour.
+const CN_TZ = 'Asia/Shanghai';
+const cnTime = ms => new Date(ms).toLocaleTimeString('en-GB', { timeZone: CN_TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
 /* ------------------------------------------------------------------ state + data */
 const S = { api: false, quotes: {}, ticks: null, fx: { CNY: 7.1, HKD: 7.8 }, universe: null, indexes: [], calls: [], updated: 0, chain: null };
@@ -408,7 +411,7 @@ const mk = { tab: 'all', q: '' };
 function viewMarkets() {
   const tabs = [['all', t('all')], ['SH', L(MKT_LABEL.SH)], ['SZ', L(MKT_LABEL.SZ)], ['HK', L(MKT_LABEL.HK)], ['US', L(MKT_LABEL.US)], ['chain', t('cr.tradable')]];
   return `<section class="page"><div class="wrap">
-    ${pageHead(t('mk.page'), t('mk.lead'), `<div class="hlinks"><span class="upd" id="upd">${S.api ? t('updated', new Date(S.updated).toLocaleTimeString()) : ''}</span><a class="btn btn-out sm" href="#calendar">${t('cal.t')}</a><a class="btn btn-out sm" href="#alerts">${t('al.page')}</a></div>`)}
+    ${pageHead(t('mk.page'), t('mk.lead'), `<div class="hlinks"><span class="upd" id="upd">${S.api ? t('updated', cnTime(S.updated) + ' ' + t('sb.bj')) : ''}</span><a class="btn btn-out sm" href="#calendar">${t('cal.t')}</a><a class="btn btn-out sm" href="#alerts">${t('al.page')}</a></div>`)}
     <div class="tools"><div class="tabs">${tabs.map(([k, v]) => `<button data-mtab="${k}" class="${mk.tab === k ? 'on' : ''}">${v}</button>`).join('')}</div>
       <label class="isearch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mkQ" placeholder="${esc(t('cr.q'))}" value="${esc(mk.q)}"></label></div>
     <div class="panel flush" id="mkTable"></div>
@@ -750,7 +753,7 @@ const tinyNum = v => {                 // prices of new tokens: 0.0000000561 →
   return `0.0${sub}${Math.round(v * 10 ** (z + 3))}`;
 };
 const usdShort = v => v == null ? '—' : v >= 1e6 ? '$' + fmt(v / 1e6, 2) + 'M' : v >= 1e3 ? '$' + fmt(v / 1e3, 1) + 'K' : '$' + fmt(v, 0);
-const timeShort = ms => { const d = new Date(ms); return d.toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-US', { month: 'short', day: 'numeric' }) + ' ' + d.toTimeString().slice(0, 5); };
+const timeShort = ms => new Date(ms).toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-US', { timeZone: CN_TZ, month: 'short', day: 'numeric' }) + ' ' + cnTime(ms);
 const sinceShort = ms => { const s = (Date.now() - ms) / 1000; return s < 60 ? t('t.s', Math.max(1, Math.floor(s))) : s < 3600 ? t('t.m', Math.floor(s / 60)) : s < 86400 ? t('t.h', Math.floor(s / 3600)) : t('t.d', Math.floor(s / 86400)); };
 
 /* ------------------------------------------------------------------ on-chain plumbing */
@@ -1251,9 +1254,11 @@ function sbLeft() {
   const bnb = S.chain && S.chain.bnbUsd;
   el.innerHTML = (bnb ? `<span class="sb-bnb"><svg width="12" height="12" viewBox="0 0 24 24" fill="#F3BA2F"><polygon points="12,9.2 14.8,12 12,14.8 9.2,12"/><polygon points="12,2 16.6,6.6 14.8,8.4 12,5.6 9.2,8.4 7.4,6.6"/><polygon points="12,22 7.4,17.4 9.2,15.6 12,18.4 14.8,15.6 16.6,17.4"/><polygon points="2,12 4.8,9.2 7.6,12 4.8,14.8"/><polygon points="22,12 19.2,9.2 16.4,12 19.2,14.8"/></svg>BNB <b>$${fmt(bnb, 2)}</b></span><span class="sb-sep"></span>` : '')
     + ['cn', 'hk', 'us'].map(k => { const st = session(k); return `<span class="sb-mk ${st}" title="${t('sb.' + st)}"><i></i>${t('sb.' + k)} <em>${t('sb.' + st)}</em></span>`; }).join('')
-    + (S.updated ? `<span class="sb-sep"></span><span class="sb-upd">${t('sb.upd')} ${new Date(S.updated).toLocaleTimeString(lang === 'zh' ? 'zh-CN' : 'en-US', { hour: '2-digit', minute: '2-digit' })}</span>` : '');
+    + `<span class="sb-sep"></span><span class="sb-clock">${t('sb.bjtime')} <b>${cnTime(Date.now())}</b></span>`
+    + (S.updated ? `<span class="sb-upd">${t('sb.upd')} ${cnTime(S.updated)}</span>` : '');
 }
 setInterval(pingLive, 60000);
+setInterval(sbLeft, 15000);
 
 /* ------------------------------------------------------------------ wallet + signing */
 let wallet = null;
@@ -1431,7 +1436,7 @@ if (window.ethereum?.on) window.ethereum.on('accountsChanged', a => { wallet = a
   setInterval(async () => {          // live quotes every 20 s, painted in place
     if (!S.api || document.hidden) return;
     await loadState(); paintQuotes(); checkAlerts();
-    const u = $('#upd'); if (u) u.textContent = t('updated', new Date(S.updated).toLocaleTimeString());
+    const u = $('#upd'); if (u) u.textContent = t('updated', cnTime(S.updated) + ' ' + t('sb.bj'));
   }, 20000);
 })();
 })();

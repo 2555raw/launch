@@ -860,3 +860,7 @@ html.light .sb-bnb b { color: #222; }
 .foot-merged .sb-left { display: none; }
 @media (max-width: 900px) { .sb-left .sb-mk em, .sb-upd, .sb-left .sb-sep:last-of-type { display: none; } }
 @media (max-width: 600px) { .sb-left { display: none; } }
+
+.sb-clock b { color: #ddd; font-weight: 600; font-variant-numeric: tabular-nums; }
+html.light .sb-clock b { color: #222; }
+@media (max-width: 900px) { .sb-clock { display: none; } }

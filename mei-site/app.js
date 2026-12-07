@@ -1230,11 +1230,13 @@ if (CONFIG.footer !== 'app') {
   const row = document.createElement('div'); row.className = 'foot-row';
   const chainLine = $('.foot .chain'); chainLine.replaceWith(row); row.append(chainLine, $('#sbar'));
 }
-let liveOk = true;
+let liveOk = true, skew = 0; // skew = server clock minus this device's clock
+const nowSrv = () => Math.max(Date.now() + skew, S.updated ? Date.parse(S.updated) || 0 : 0);
 function setLive() { const el = $('#sbLive'); el.classList.toggle('off', !liveOk); el.lastElementChild.textContent = t(liveOk ? 'sb.live' : 'sb.off'); }
 async function pingLive() {
   try {
     const r = await fetch((CONFIG.api || '') + '/api/state', { cache: 'no-store' }); liveOk = r.ok;
+    const d = Date.parse(r.headers.get('date')); if (d) skew = d - Date.now();
     if (r.ok) { const st = await r.json(); S.updated = st.updated; if (st.chain) S.chain = st.chain; }
   } catch { liveOk = false; }
   setLive(); sbLeft();
@@ -1254,11 +1256,12 @@ function sbLeft() {
   const bnb = S.chain && S.chain.bnbUsd;
   el.innerHTML = (bnb ? `<span class="sb-bnb"><svg width="12" height="12" viewBox="0 0 24 24" fill="#F3BA2F"><polygon points="12,9.2 14.8,12 12,14.8 9.2,12"/><polygon points="12,2 16.6,6.6 14.8,8.4 12,5.6 9.2,8.4 7.4,6.6"/><polygon points="12,22 7.4,17.4 9.2,15.6 12,18.4 14.8,15.6 16.6,17.4"/><polygon points="2,12 4.8,9.2 7.6,12 4.8,14.8"/><polygon points="22,12 19.2,9.2 16.4,12 19.2,14.8"/></svg>BNB <b>$${fmt(bnb, 2)}</b></span><span class="sb-sep"></span>` : '')
     + ['cn', 'hk', 'us'].map(k => { const st = session(k); return `<span class="sb-mk ${st}" title="${t('sb.' + st)}"><i></i>${t('sb.' + k)} <em>${t('sb.' + st)}</em></span>`; }).join('')
-    + `<span class="sb-sep"></span><span class="sb-clock">${t('sb.bjtime')} <b>${cnTime(Date.now())}</b></span>`
+    + `<span class="sb-sep"></span><span class="sb-clock">${t('sb.bjtime')} <b>${cnTime(nowSrv())}</b></span>`
     + (S.updated ? `<span class="sb-upd">${t('sb.upd')} ${cnTime(S.updated)}</span>` : '');
 }
 setInterval(pingLive, 60000);
 setInterval(sbLeft, 15000);
+pingLive();
 
 /* ------------------------------------------------------------------ wallet + signing */
 let wallet = null;

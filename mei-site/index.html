@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
-  <meta property="og:title" content="SHAO 芍 — 构建你相信的市场">
+  <meta property="og:title" content="SHAO 芍 · 构建你相信的市场">
   <meta property="og:description" content="沪、深、港与美股上市中概股：实时行情、自定义指数与可验证喊单。">
   <meta property="og:image" content="og.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -94,6 +94,8 @@
           <li><a href="docs.html#assets" target="_blank" rel="noopener" data-i18n="foot.assets"></a></li>
           <li><a href="docs.html#contracts" target="_blank" rel="noopener" data-i18n="foot.contracts"></a></li>
           <li><a href="docs.html#launchpad" target="_blank" rel="noopener" data-i18n="foot.lprules"></a></li>
+          <li class="foot-legal"><a href="docs.html#privacy" target="_blank" rel="noopener" data-i18n="sb.privacy"></a></li>
+          <li class="foot-legal"><a href="docs.html#terms" target="_blank" rel="noopener" data-i18n="sb.terms"></a></li>
         </ul>
       </div>
       <div>
@@ -107,6 +109,7 @@
 </footer>
 
 <div class="sbar" id="sbar">
+  <div class="sb-left" id="sbLeft"></div>
   <span class="sb-live" id="sbLive"><i></i><span data-i18n="sb.live"></span></span>
   <a class="sb-ic" href="#alerts" data-i18n-title="al.page" aria-label="Alerts"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></a>
   <a class="sb-ic" id="sbX" target="_blank" rel="noopener" aria-label="X"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.2 8.2L23 22h-6.6l-5.1-6.7L5.4 22H2.3l7.7-8.8L1.6 2h6.8l4.6 6.1L18.9 2Zm-1.2 18h1.7L7.4 3.9H5.6L17.7 20Z"/></svg></a>
@@ -129,6 +132,7 @@
   window.SHAO_CONFIG = {
     brand: 'SHAO',
     xHandle: 'shaobnb_',            // X account, without @
+    footer: 'app',                  // 'merged' = one footer with the status row inside it; 'app' = fixed bar on create/launch, no big footer there
     email: '',                      // contact email for the status bar (empty = icon hidden)
     api: '',                       // '' = same server that serves this page
   };

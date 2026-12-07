@@ -63,6 +63,7 @@ async function loadState() {
     Object.assign(S, { api: true, quotes: st.quotes, ticks: st.ticks, fx: st.fx, universe: st.universe, updated: st.updated, chain: st.chain || null });
   } catch { S.api = false; }
   $('#demo').hidden = S.api;
+  sbLeft();
 }
 async function loadIndexes() {
   if (S.api) { try { S.indexes = await api('/api/indexes'); return; } catch {} }
@@ -1152,7 +1153,9 @@ async function loadCall(id) {
 let theme = store.get('shao.theme', 'dark');
 function applyTheme() {
   document.documentElement.classList.toggle('light', theme === 'light');
-  const b = $('#theme'); if (b) { b.textContent = theme === 'light' ? '☾' : '☀'; b.title = t(theme === 'light' ? 'th.dark' : 'th.light'); }
+  const b = $('#theme'); if (b) { b.innerHTML = theme === 'light'
+    ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.1A8.5 8.5 0 1 1 9.9 3.5a6.6 6.6 0 0 0 10.6 10.6Z"/></svg>'
+    : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'; b.title = t(theme === 'light' ? 'th.dark' : 'th.light'); }
   $('meta[name=theme-color]')?.setAttribute('content', theme === 'light' ? '#f5f5f5' : '#e0173f');
 }
 
@@ -1164,7 +1167,7 @@ function render() {
   const app = $('#app');
   let after = null;
   clearTimeout(tk.timer);
-  document.body.classList.toggle('has-sbar', raw === 'create' || raw === 'launch');
+  document.body.classList.toggle('has-sbar', CONFIG.footer === 'app' && (raw === 'create' || raw === 'launch'));
   if (raw.startsWith('index-')) { app.innerHTML = viewIndex(); after = () => loadIndexDetail(raw.slice(6)); }
   else if (raw.startsWith('stock-')) { app.innerHTML = viewStock(raw.slice(6)); if (SB[raw.slice(6)]) after = () => loadStock(raw.slice(6)); }
   else if (raw.startsWith('token-')) { app.innerHTML = viewToken(); after = () => loadToken(raw.slice(6)); }
@@ -1213,16 +1216,42 @@ function applyStatic() {
   $('#sbX').href = X_URL; $('#sbX').title = 'X · @' + CONFIG.xHandle;
   if (CONFIG.email) { const m = $('#sbMail'); m.hidden = false; m.href = 'mailto:' + CONFIG.email; m.title = CONFIG.email; }
   $('#sbLang span').textContent = lang === 'zh' ? '中' : 'EN';
-  setLive();
+  setLive(); sbLeft();
   setWalletLabel();
 }
 
 /* ------------------------------------------------------------------ status bar */
+// Option A ('merged'): the status row lives at the bottom of the one big footer, on every page.
+if (CONFIG.footer !== 'app') {
+  document.body.classList.add('foot-merged');
+  const row = document.createElement('div'); row.className = 'foot-row';
+  const chainLine = $('.foot .chain'); chainLine.replaceWith(row); row.append(chainLine, $('#sbar'));
+}
 let liveOk = true;
 function setLive() { const el = $('#sbLive'); el.classList.toggle('off', !liveOk); el.lastElementChild.textContent = t(liveOk ? 'sb.live' : 'sb.off'); }
 async function pingLive() {
-  try { const r = await fetch((CONFIG.api || '') + '/api/state', { cache: 'no-store' }); liveOk = r.ok; } catch { liveOk = false; }
-  setLive();
+  try {
+    const r = await fetch((CONFIG.api || '') + '/api/state', { cache: 'no-store' }); liveOk = r.ok;
+    if (r.ok) { const st = await r.json(); S.updated = st.updated; if (st.chain) S.chain = st.chain; }
+  } catch { liveOk = false; }
+  setLive(); sbLeft();
+}
+// Trading sessions by exchange clock (weekends closed; public holidays are not known here).
+const SESS = { cn: ['Asia/Shanghai', [[570, 690], [780, 900]]], hk: ['Asia/Hong_Kong', [[570, 720], [780, 960]]], us: ['America/New_York', [[570, 960]]] };
+function session(k) {
+  const [tz, spans] = SESS[k];
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  if (parts.weekday === 'Sat' || parts.weekday === 'Sun') return 'closed';
+  const m = +parts.hour * 60 + +parts.minute;
+  if (spans.some(([a, b]) => m >= a && m < b)) return 'open';
+  return spans.length > 1 && m >= spans[0][1] && m < spans[1][0] ? 'lunch' : 'closed';
+}
+function sbLeft() {
+  const el = $('#sbLeft'); if (!el) return;
+  const bnb = S.chain && S.chain.bnbUsd;
+  el.innerHTML = (bnb ? `<span class="sb-bnb"><svg width="12" height="12" viewBox="0 0 24 24" fill="#F3BA2F"><polygon points="12,9.2 14.8,12 12,14.8 9.2,12"/><polygon points="12,2 16.6,6.6 14.8,8.4 12,5.6 9.2,8.4 7.4,6.6"/><polygon points="12,22 7.4,17.4 9.2,15.6 12,18.4 14.8,15.6 16.6,17.4"/><polygon points="2,12 4.8,9.2 7.6,12 4.8,14.8"/><polygon points="22,12 19.2,9.2 16.4,12 19.2,14.8"/></svg>BNB <b>$${fmt(bnb, 2)}</b></span><span class="sb-sep"></span>` : '')
+    + ['cn', 'hk', 'us'].map(k => { const st = session(k); return `<span class="sb-mk ${st}" title="${t('sb.' + st)}"><i></i>${t('sb.' + k)} <em>${t('sb.' + st)}</em></span>`; }).join('')
+    + (S.updated ? `<span class="sb-sep"></span><span class="sb-upd">${t('sb.upd')} ${new Date(S.updated).toLocaleTimeString(lang === 'zh' ? 'zh-CN' : 'en-US', { hour: '2-digit', minute: '2-digit' })}</span>` : '');
 }
 setInterval(pingLive, 60000);
 

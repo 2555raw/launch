@@ -821,3 +821,42 @@ html.light .sb-live { color: #16a34a; }
   .sbar .sb-m, .sbar .sb-sep, .sbar #sbTheme span { display: none; }
   .sbar .sb-b { padding: 0 7px; }
 }
+
+/* ---------- footer option A: status row inside the footer ---------- */
+.foot-merged .foot-legal { display: none; }
+.foot-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 16px; }
+.foot-row .chain { margin-top: 0; }
+.foot-merged .sbar { display: flex !important; position: static; height: auto; padding: 0; background: none; backdrop-filter: none; border: 0; }
+.foot-merged .foot { padding-bottom: 28px; }
+@media (max-width: 600px) {
+  .foot-row { flex-direction: column; align-items: stretch; }
+  .foot-merged .sbar { justify-content: space-between; }
+}
+/* ---------- footer option B: on create/launch the fixed bar replaces the big footer ---------- */
+body.has-sbar .foot { display: none; }
+
+/* ---------- header controls: one height, one text line, one weight ---------- */
+.head-r .hbtn, .head-r .search { line-height: 1; }
+.head-r .hbtn { font-weight: 600; font-size: 13px; }
+.head-r .hbtn svg { flex: none; display: block; }
+.hbtn.theme svg { margin: 0 auto; }
+.head-r .lang { padding: 3px; gap: 2px; }
+.head-r .lang button { height: 24px; min-width: 26px; display: inline-flex; align-items: center; justify-content: center; padding: 0 7px; font-size: 12px; line-height: 1; font-weight: 600; }
+.head-r .kbd { line-height: 1.2; }
+
+/* ---------- status bar, left side: BNB price, exchange sessions, last update ---------- */
+.sb-left { margin-right: auto; display: flex; align-items: center; gap: 12px; white-space: nowrap; min-width: 0; overflow: hidden; }
+.sb-left .sb-sep { margin: 0; }
+.sb-bnb { display: inline-flex; align-items: center; gap: 5px; }
+.sb-bnb svg { flex: none; }
+.sb-bnb b { color: #ddd; font-weight: 600; }
+.sb-mk { display: inline-flex; align-items: center; gap: 5px; }
+.sb-mk i { width: 5px; height: 5px; border-radius: 50%; background: #555; }
+.sb-mk em { font-style: normal; color: #666; }
+.sb-mk.open i { background: #22c55e; } .sb-mk.open em { color: #22c55e; }
+.sb-mk.lunch i { background: #eab308; } .sb-mk.lunch em { color: #eab308; }
+.sb-upd { color: #666; }
+html.light .sb-bnb b { color: #222; }
+.foot-merged .sb-left { display: none; }
+@media (max-width: 900px) { .sb-left .sb-mk em, .sb-upd, .sb-left .sb-sep:last-of-type { display: none; } }
+@media (max-width: 600px) { .sb-left { display: none; } }

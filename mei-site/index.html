@@ -106,6 +106,21 @@
   </div>
 </footer>
 
+<div class="sbar" id="sbar">
+  <span class="sb-live" id="sbLive"><i></i><span data-i18n="sb.live"></span></span>
+  <a class="sb-ic" href="#alerts" data-i18n-title="al.page" aria-label="Alerts"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></a>
+  <a class="sb-ic" id="sbX" target="_blank" rel="noopener" aria-label="X"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.2 8.2L23 22h-6.6l-5.1-6.7L5.4 22H2.3l7.7-8.8L1.6 2h6.8l4.6 6.1L18.9 2Zm-1.2 18h1.7L7.4 3.9H5.6L17.7 20Z"/></svg></a>
+  <a class="sb-ic" id="sbMail" aria-label="Email" hidden><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></a>
+  <a class="sb-ic" href="#create" data-i18n-title="createIndex" aria-label="Create"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg></a>
+  <span class="sb-sep"></span>
+  <a class="sb-l sb-m" href="docs.html#privacy" target="_blank" rel="noopener" data-i18n="sb.privacy"></a>
+  <a class="sb-l sb-m" href="docs.html#terms" target="_blank" rel="noopener" data-i18n="sb.terms"></a>
+  <a class="sb-l" href="docs.html" target="_blank" rel="noopener" data-i18n="sb.docs"></a>
+  <span class="sb-sep"></span>
+  <button class="sb-b" id="sbLang"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg><span></span></button>
+  <button class="sb-b" id="sbTheme"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22a10 10 0 1 1 10-10c0 2.5-2 3-3.5 3H16a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 22Z"/><circle cx="7.5" cy="10.5" r="1.2" fill="currentColor"/><circle cx="12" cy="7" r="1.2" fill="currentColor"/><circle cx="16.5" cy="10.5" r="1.2" fill="currentColor"/></svg><span data-i18n="sb.theme"></span></button>
+</div>
+
 <div class="toast" id="toast"></div>
 <div class="demo" id="demo" hidden></div>
 
@@ -114,6 +129,7 @@
   window.SHAO_CONFIG = {
     brand: 'SHAO',
     xHandle: 'shaobnb_',            // X account, without @
+    email: '',                      // contact email for the status bar (empty = icon hidden)
     api: '',                       // '' = same server that serves this page
   };
 </script>

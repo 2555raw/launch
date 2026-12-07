@@ -1208,8 +1208,22 @@ function applyStatic() {
   $('#xlink').href = X_URL;
   const xf = $('.xfoot'); xf.href = X_URL; xf.textContent = `X · @${CONFIG.xHandle} ↗`;
   $('#demo').textContent = t('demo');
+  $$('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  $('#sbX').href = X_URL; $('#sbX').title = 'X · @' + CONFIG.xHandle;
+  if (CONFIG.email) { const m = $('#sbMail'); m.hidden = false; m.href = 'mailto:' + CONFIG.email; m.title = CONFIG.email; }
+  $('#sbLang span').textContent = lang === 'zh' ? '中' : 'EN';
+  setLive();
   setWalletLabel();
 }
+
+/* ------------------------------------------------------------------ status bar */
+let liveOk = true;
+function setLive() { const el = $('#sbLive'); el.classList.toggle('off', !liveOk); el.lastElementChild.textContent = t(liveOk ? 'sb.live' : 'sb.off'); }
+async function pingLive() {
+  try { const r = await fetch((CONFIG.api || '') + '/api/state', { cache: 'no-store' }); liveOk = r.ok; } catch { liveOk = false; }
+  setLive();
+}
+setInterval(pingLive, 60000);
 
 /* ------------------------------------------------------------------ wallet + signing */
 let wallet = null;
@@ -1306,7 +1320,8 @@ document.addEventListener('click', e => {
   if (el.matches('[data-copy]')) { navigator.clipboard?.writeText(el.dataset.copy).then(() => toast(t('sh.copied')), () => toast(el.dataset.copy)); return; }
   if (el.matches('[data-srange]')) { sk.range = el.dataset.srange; $$('[data-srange]').forEach(b => b.classList.toggle('on', b === el)); drawStock(); return; }
   if (el.matches('[data-catab]')) { ca.tab = el.dataset.catab; $$('[data-catab]').forEach(b => b.classList.toggle('on', b === el)); renderCalendar(); return; }
-  if (el.id === 'theme') { theme = theme === 'light' ? 'dark' : 'light'; store.set('shao.theme', theme); applyTheme(); return; }
+  if (el.id === 'sbLang') { lang = lang === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('shao.lang', lang); } catch {} applyStatic(); const y = scrollY; render(); scrollTo(0, y); return; }
+  if (el.id === 'theme' || el.id === 'sbTheme') { theme = theme === 'light' ? 'dark' : 'light'; store.set('shao.theme', theme); applyTheme(); return; }
   if (el.matches('[data-ctab]')) { cr.tab = el.dataset.ctab; $$('[data-ctab]').forEach(b => b.classList.toggle('on', b === el)); renderPick(); return; }
   if (el.matches('[data-add]')) {
     const id = el.dataset.add, i = cr.picks.findIndex(p => p.id === id);

@@ -1164,6 +1164,7 @@ function render() {
   const app = $('#app');
   let after = null;
   clearTimeout(tk.timer);
+  document.body.classList.toggle('has-sbar', raw === 'create' || raw === 'launch');
   if (raw.startsWith('index-')) { app.innerHTML = viewIndex(); after = () => loadIndexDetail(raw.slice(6)); }
   else if (raw.startsWith('stock-')) { app.innerHTML = viewStock(raw.slice(6)); if (SB[raw.slice(6)]) after = () => loadStock(raw.slice(6)); }
   else if (raw.startsWith('token-')) { app.innerHTML = viewToken(); after = () => loadToken(raw.slice(6)); }

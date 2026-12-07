@@ -779,7 +779,8 @@ html.light .isearch input, html.light .tools select { color: #1d1d1d; }
 }
 
 /* ---------- bottom status bar ---------- */
-body { padding-bottom: 30px; }
+body.has-sbar { padding-bottom: 30px; }
+body:not(.has-sbar) .sbar { display: none; }
 .sbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; height: 30px;
   display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding: 0 12px;
@@ -798,8 +799,8 @@ body { padding-bottom: 30px; }
 .sb-l { padding: 0 5px; }
 .sb-b { padding: 0 8px; border: 1px solid #2e2e2e; border-radius: 4px; background: #161616; color: #ddd !important; font-weight: 600; margin-left: 4px; }
 .sb-b:hover { border-color: var(--pink); }
-.toast { bottom: 44px; }
-.demo { bottom: 42px; }
+.has-sbar .toast { bottom: 44px; }
+.has-sbar .demo { bottom: 42px; }
 html.light .sbar { background: rgba(250,250,250,.94); border-top-color: #e2ded6; color: #777; }
 html.light .sb-ic:hover, html.light .sb-l:hover { color: #111; }
 html.light .sb-sep { background: #ddd8cf; }

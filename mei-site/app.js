@@ -104,7 +104,7 @@ function paintQuotes() {
 
 /* pixel art in the brand colours */
 const BF_MASK = ['..XXX.........', '.XXXXXX.......', 'XXXXXXXXX.....', 'XXXXXXXXXXX...', '.XXXXXXXXXXXX.', '..XXXXXXXXXXXX', '...XXXXXXXXXXX', '.....XXXXXXXX.', '....XXXXXXXXX.', '..XXXXXXXXXXX.', '.XXXXXXXXXXX..', '.XXXXXXXXX....', '..XXXXXX......', '...XXX........'];
-const BF_PAL = ['#ffffff', '#ffe3ee', '#ffb8d2', '#ff86b1', '#ff4f93', '#ff2d6f', '#e0173f', '#b5113a', '#7d0c2a'];
+const BF_PAL = ['#ffffff', '#fff1f6', '#ffdbe8', '#ffc4da', '#f9a9c8', '#ef93b8', '#d9a3e6', '#b7a6ee', '#8e86d8'];
 function butterfly(cv, seed, px) {
   const r = rng(seed), W = BF_MASK[0].length, H = BF_MASK.length, cols = W * 2 + 1;
   cv.width = cols * px; cv.height = H * px;
@@ -185,7 +185,7 @@ function callsTable(list, withWho = true) {
 function viewHome() {
   const heroIx = ['cnai', 'adr6', 'cnchip'].map(ixById).filter(Boolean);
   const ticks = S.ticks || TICKS.map(x => ({ k: x.k, p: x.fb[0], c: x.fb[1] }));
-  const pool = STOCKS.filter((_, i) => i % 2 === 0), pool2 = STOCKS.filter((_, i) => i % 2 === 1);
+  const pool = STOCKS.filter((_, i) => i % 3 === 0), pool2 = STOCKS.filter((_, i) => i % 3 === 1), pool3 = STOCKS.filter((_, i) => i % 3 === 2);
   const chip = s => `<a class="chip" href="#stock-${s.id}">${logo(s)}<div><span class="n">${esc(L(s.name))}</span><span class="c">${codeLabel(s)} · ${L(MKT_LABEL[s.mkt])}</span></div><span class="p">${qc(s.id)}</span></a>`;
   const row = arr => { const h = arr.map(chip).join(''); return h + h; };
   const count = m => STOCKS.filter(s => m.includes(s.mkt)).length;
@@ -209,19 +209,27 @@ function viewHome() {
             <div class="res down">-1.95%<small>${t('board.cur')}</small></div>
           </div>
           <div class="cm">${t('board.cm')}</div>`;
+  const P = (S.chain && S.chain.params) || {};
+  const fee = P.createFee != null ? fmt(+P.createFee, 3) : '0.005';
   return `
   <section class="hero noise">
     <div class="grid-v"></div>
-    ${bfly(11, 9, 'left:calc(50% + 170px);top:150px;width:110px;transform:rotate(-18deg)')}
-    ${bfly(23, 7, 'right:calc(50% - 640px);top:520px;width:96px;transform:rotate(14deg);opacity:.95')}
+    ${bfly(11, 9, 'left:calc(50% + 40px);top:150px;width:110px;transform:rotate(-18deg)')}
+    ${bfly(23, 7, 'right:calc(50% - 640px);top:560px;width:96px;transform:rotate(14deg);opacity:.95')}
     <div class="wrap hero-in">
       <div>
         <a class="pill" href="${X_URL}" target="_blank" rel="noopener"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.2 8.2L23 22h-6.6l-5.1-6.7L5.4 22H2.3l7.7-8.8L1.6 2h6.8l4.6 6.1L18.9 2Z"/></svg>${esc(t('follow'))} <span class="arr">↗</span></a>
-        <h1>${t('hero.t')}</h1>
-        <p class="sub">${t('hero.s')}</p>
-        <div class="ctas"><a class="btn btn-light" href="#indexes">${t('browse')} <span class="arr">↗</span></a><a class="btn btn-ghost" href="#create">${t('createIndex')}</a></div>
+        <h1>${t('hl.t')}</h1>
+        <p class="sub">${t('hl.s')}</p>
+        <div class="ctas"><a class="btn btn-light" href="#launch">${t('st.launch')} <span class="arr">↗</span></a><a class="btn btn-ghost" href="#launch" data-scroll="tkList">${t('hl.browse')}</a></div>
+        <div class="hstats">
+          <div><b id="hlCount">—</b><span>${t('hl.n1')}</span></div>
+          <div><b>${fee} BNB</b><span>${t('hl.n2')}</span></div>
+          <div><b>≈ 17.6 BNB</b><span>${t('hl.n3')}</span></div>
+          <div><b>${t('hl.v4')}</b><span>${t('hl.n4')}</span></div>
+        </div>
       </div>
-      <div class="hero-cards">
+      <div class="hero-cards" id="heroCards">
         ${heroIx.map(ix => `<a class="hcard" href="#index-${ix.id}">
           <div class="t"><span>${esc(L(ix.name))}</span><span class="badge ${ix.inv ? 'inv' : ''}">${ix.inv ? t('investable') : t('tracking')}</span></div>
           <div class="v"><span>${fmt(ix.lvl)}</span><small class="${cls(ix.ret)}">${pct(ix.ret)}</small></div>
@@ -233,10 +241,22 @@ function viewHome() {
     <div class="tick-row"><div class="wrap">${ticks.map(x => `<span>${t(x.k)}<b>${fmt(x.p, x.p < 10 ? 4 : 2)}</b><span class="${cls(x.c)}">${pct(x.c)}</span></span>`).join('')}</div></div>
   </section>
 
+  <section class="sec live">
+    <div class="wrap">
+      <div class="sec-h"><h2>${t('live.t')}</h2><div class="r"><p>${t('live.s')}</p><a class="allbtn" href="#launch">${t('live.all')} ↗</a></div></div>
+      <div id="homeLaunches"><div class="grid3">${'<div class="tkcard sk"></div>'.repeat(3)}</div></div>
+      <div class="steps">
+        ${[1, 2, 3].map(n => `<div class="step"><span class="no">0${n}</span><h3>${t('step.' + n + 't')}</h3><p>${t('step.' + n + 's')}</p></div>`).join('')}
+      </div>
+      <div class="center" style="margin-top:34px"><a class="btn btn-light" href="#launch">${t('st.launch')} <span class="arr">↗</span></a></div>
+    </div>
+  </section>
+
   <section class="strip" id="strip">
     <div class="wrap"><div class="lbl">${lang === 'zh' ? `${STOCKS.length} 家中国公司与 ETF · 实时涨跌` : `${STOCKS.length} CHINESE COMPANIES & ETFS · LIVE MOVES`}</div></div>
     <div class="marq">${row(pool)}</div>
     <div class="marq rev">${row(pool2)}</div>
+    <div class="marq slow">${row(pool3)}</div>
   </section>
 
   <section class="band band-1 noise">
@@ -322,8 +342,8 @@ function viewHome() {
       ${bfly(61, 10, 'left:40px;top:20px;width:160px;transform:rotate(-14deg)')}
       ${bfly(73, 9, 'right:30px;bottom:20px;width:140px;transform:rotate(18deg)')}
       <div class="k">${brandMark} ${t('cta.k')}</div>
-      <h2>${t('cta.t')}</h2>
-      <a class="btn btn-dark" href="#create">${t('start')} →</a>
+      <h2>${t('cta2.t')}</h2>
+      <a class="btn btn-dark" href="#launch">${t('st.launch')} <span class="arr">↗</span></a>
     </div>
   </section>`;
 }
@@ -825,7 +845,143 @@ function shareBtns(kind, id, text) {
   return `<span class="share"><a class="btn btn-out sm" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(link)}">${t('sh.x')}</a><button class="btn btn-out sm" data-copy="${esc(link)}">${t('sh.copy')}</button></span>`;
 }
 
+/* ------------------------------------------------------------------ rules & risks: one in-app page built from the docs */
+function viewRules() {
+  const Z = o => L(o), d = k => DOCS[k] ? (DOCS[k][lang] || DOCS[k].en) : ['', []];
+  const ul = rows => `<ul class="rk-ul">${rows.map(([h, p]) => `<li><b>${h}:</b> ${p}</li>`).join('')}</ul>`;
+  const isRisk = h => /risk|风险/i.test(h);
+  const [rT, rS] = d('rules'), [fT, fS] = d('fees'), [aT, aS] = d('assets'), [cT, cS] = d('contracts'), [lT, lS] = d('launchpad');
+  const risks = rS.filter(([h]) => isRisk(h)).concat(lS.filter(([h]) => isRisk(h)));
+  return `<section class="page dev rk"><div class="wrap dev-w">
+    <h1 class="dev-h">${rT}</h1>
+    <p class="dev-lead">${Z({ zh: 'SHAO 如何计算指数、哪些资产可以买、费用怎么收、发射台和合约做什么，不做什么。', en: 'How SHAO calculates indexes, which assets can be bought, how fees are charged, and what the launchpad and contracts do and don\'t do.' })}</p>
+    <div class="panel dev-p rk-p">
+      <h2 class="rk-h">${aT}</h2>
+      <table class="tbl dev-t rk-t"><thead><tr><th>${Z({ zh: '类型', en: 'Type' })}</th><th>${Z({ zh: '说明', en: 'What it is' })}</th></tr></thead>
+        <tbody>${aS.map(([h, p]) => `<tr><td><b>${h}</b></td><td>${p}</td></tr>`).join('')}</tbody></table>
+
+      <h2 class="rk-h">${Z({ zh: '指数如何计算', en: 'How indexes are calculated' })}</h2>
+      ${ul(rS.filter(([h]) => !isRisk(h)))}
+
+      <h2 class="rk-h">${fT}</h2>
+      <table class="tbl dev-t rk-t"><thead><tr><th>${Z({ zh: '项目', en: 'Item' })}</th><th>${Z({ zh: '说明', en: 'Notes' })}</th></tr></thead>
+        <tbody>${fS.map(([h, p]) => `<tr><td>${h}</td><td>${p}</td></tr>`).join('')}</tbody></table>
+
+      <h2 class="rk-h">${cT}</h2>
+      ${ul(cS.filter((_, i) => i))}
+
+      <h2 class="rk-h">${lT}</h2>
+      ${ul(lS.filter(([h]) => !isRisk(h)))}
+
+      <h2 class="rk-h">${Z({ zh: '风险', en: 'Risks' })}</h2>
+      <ul class="rk-ul">${risks.map(([, p]) => `<li>${p}</li>`).join('')}</ul>
+      <p class="rk-more"><a href="docs.html?lang=${lang}#rules" target="_blank" rel="noopener">${Z({ zh: '完整文档', en: 'Full docs' })} ↗</a></p>
+    </div>
+  </div></section>`;
+}
+
+/* ------------------------------------------------------------------ developers: how to index SHAO launches */
+const TOPIC = {
+  Created: '0x661b5847316aa16ed185a252d324881e882b8bf5548a90ecc39456a45b73adf6',
+  Trade: '0x2c76e7a47fd53e2854856ac3f0a5f3ee40d15cfaa82266357ea9779c486ab9c3',
+  Graduated: '0x487dc7f66c623fb0ff13f9024a3ff9675453d069e075eceb12d9f8d7870e2374',
+  Bought: '0x279c87c41482c54ceac5b8009b631fbd825f4ca5c0d041645d0d4ddf016d6f42',
+  Sold: '0xa60198fe79d8aace02b6fa0435260d0b2e122e65b50b6b55acca4e62a5b8e8af',
+};
+function viewDevelopers() {
+  const c = CH(), ex = c.explorer || 'https://bscscan.com', Z = o => L(o);
+  const addr = a => a ? `<a class="mono" href="${ex}/address/${a}" target="_blank" rel="noopener">${a}</a>` : `<span class="dim2">${Z({ zh: '尚未部署', en: 'Not deployed yet' })}</span>`;
+  const code = s => `<pre class="dcode">${esc(s)}</pre>`;
+  const k = s => `<code class="dk">${esc(s)}</code>`;
+  const base = location.origin;
+  return `<section class="page dev"><div class="wrap dev-w">
+    <h1 class="dev-h">${Z({ zh: '索引 SHAO 发射的代币', en: 'Index SHAO launches' })}</h1>
+    <p class="dev-lead">${Z({ zh: '写给交易终端、钱包和数据服务商。SHAO 发射的每个代币都是 BNB Chain 上的标准 ERC-20，毕业前在联合曲线上交易，毕业后进入 PancakeSwap V2 池。下面的信息足够你带上名称、图片和社交链接收录它们。', en: 'For trading terminals, wallets and data providers. Every token launched on SHAO is a standard ERC-20 on BNB Chain that trades on a bonding curve until it graduates into a PancakeSwap V2 pool. Everything below is enough to list them with name, logo and socials.' })}</p>
+
+    <div class="panel dev-p"><h2>1. ${Z({ zh: '合约', en: 'Contracts' })} <small>(BNB Chain, chainId ${c.id || 56})</small></h2>
+      <table class="tbl dev-t"><tbody>
+        <tr><td>ShaoLaunchpad</td><td class="r">${addr(c.launchpad)}</td></tr>
+        <tr><td>ShaoBasketRouter</td><td class="r">${addr(c.basketRouter)}</td></tr>
+        <tr><td>DEX</td><td class="r">PancakeSwap V2</td></tr>
+      </tbody></table>
+      <p>${Z({ zh: '每次发射都会部署一个新的 ERC-20（18 位小数，固定总量 1,000,000,000）。8 亿在联合曲线上出售，2 亿留给 PancakeSwap。曲线售罄（约 17.6 BNB）时，合约把 BNB 和 2 亿代币注入 PancakeSwap V2 池，LP 代币发送到 0x…dEaD，流动性永远无法撤出。毕业前代币不能转入交易对，防止有人提前开池。', en: 'Each launch deploys a fresh ERC-20 (18 decimals, fixed supply 1,000,000,000). 800M are sold on the bonding curve and 200M are kept for PancakeSwap. When the curve sells out (about 17.6 BNB) the contract adds the BNB and the 200M tokens to a PancakeSwap V2 pool and sends the LP tokens to 0x…dEaD, so liquidity can never be removed. Before graduation the token cannot be sent to its pair, so nobody can open the pool early.' })}</p>
+    </div>
+
+    <div class="panel dev-p"><h2>2. ${Z({ zh: '新代币：Created 事件', en: 'New tokens: the Created event' })}</h2>
+      ${code(`event Created(
+  address indexed token,
+  address indexed creator,
+  string name,
+  string symbol,
+  string metaURI,     // "shao:" + 40 hex: id of the metadata below
+  address pair        // PancakeSwap V2 pair, created at launch, empty until graduation
+)
+topic0 = ${TOPIC.Created}`)}
+      <p>${Z({ zh: '在上面的发射台地址上索引这个事件。毕业前的买卖都是发射台的', en: 'Index this event on the launchpad address above. Before graduation every buy and sell is a launchpad' })} ${k('Trade')} ${Z({ zh: '事件', en: 'event' })} (topic0 ${k(TOPIC.Trade)})${Z({ zh: '；毕业时触发', en: '; graduation emits' })} ${k('Graduated')} (topic0 ${k(TOPIC.Graduated)})${Z({ zh: '，之后的成交就是普通的 PancakeSwap V2', en: ', after which trades are ordinary PancakeSwap V2' })} ${k('Swap')} ${Z({ zh: '事件。', en: 'events on the pair.' })}</p>
+      ${code(`event Trade(address indexed token, address indexed trader, bool isBuy,
+            uint256 bnb, uint256 amount, uint256 vBNB, uint256 vTok, uint256 realBNB)
+event Graduated(address indexed token, address pair, uint256 bnb, uint256 amount, uint256 liquidity)`)}
+      <p>${Z({ zh: '发射台上的只读方法：', en: 'Read-only helpers on the launchpad:' })} ${k('tokenCount()')}, ${k('tokens(i)')}, ${k('curves(token)')}, ${k('quoteBuy(token, bnb)')}, ${k('quoteSell(token, amount)')}.</p>
+    </div>
+
+    <div class="panel dev-p"><h2>3. ${Z({ zh: '元数据 API：名称、图片和社交链接', en: 'Metadata API: name, logo and socials' })}</h2>
+      <p>${Z({ zh: '公开，无需密钥，允许跨域（CORS）。', en: 'Public, no key, CORS open.' })}</p>
+      <table class="tbl dev-t"><tbody>
+        <tr><td>${k('GET /api/launch/<address>')}</td><td>${Z({ zh: '单个代币和它的成交记录。不是 SHAO 代币时返回 404。', en: 'One token and its trades. 404 if it is not a SHAO launch.' })}</td></tr>
+        <tr><td>${k('GET /api/launches')}</td><td>${Z({ zh: '全部代币。', en: 'Every launch.' })}</td></tr>
+        <tr><td>${k('GET /api/state')}</td><td>${Z({ zh: '网络、合约地址、曲线参数和 BNB 价格。', en: 'Network, contract addresses, curve parameters and the BNB price.' })}</td></tr>
+      </tbody></table>
+      <p>${Z({ zh: '基础地址', en: 'Base URL' })} ${k(base)}. ${Z({ zh: '例子：', en: 'Example:' })} <a href="/api/launches" target="_blank" rel="noopener">/api/launches</a>. ${Z({ zh: '图片是 PNG / JPG / WebP，地址长期有效。', en: 'Images are PNG / JPG / WebP on a permanent URL.' })}</p>
+      ${code(`{
+  "token": "0x…",
+  "name": "…",
+  "symbol": "…",
+  "creator": "0x…",
+  "at": 1796053743000,
+  "img": "/api/img/<id>",
+  "desc": "…",
+  "web": "https://…",
+  "x": "https://x.com/…",
+  "tg": "https://t.me/…",
+  "stock": "tencent",        // theme only, implies no link with the company
+  "price": 0.0000000056,     // BNB per token
+  "mcap": 5.6,  "mcapUsd": 2520,
+  "progress": 12.5,          // % of the curve sold
+  "graduated": false,
+  "pair": "0x…"              // PancakeSwap V2 pair (liquidity added at graduation)
+}`)}
+    </div>
+
+    <div class="panel dev-p"><h2>4. ${Z({ zh: '篮子路由', en: 'Basket router' })}</h2>
+      <p>${Z({ zh: '指数篮子通过', en: 'Index baskets are bought and sold in one transaction through' })} ${k('ShaoBasketRouter')}${Z({ zh: ' 一笔交易买入或卖出，按权重换成链上股票代币。事件：', en: ', which swaps into the on-chain stock tokens by weight. Events:' })} ${k('Bought')} (topic0 ${k(TOPIC.Bought)}), ${k('Sold')} (topic0 ${k(TOPIC.Sold)}).</p>
+    </div>
+
+    <div class="panel dev-p"><h2>5. ${Z({ zh: '联系', en: 'Contact' })}</h2>
+      <p>${Z({ zh: '想在你的终端里收录 SHAO 代币，或者需要别的 API？在 X 上私信', en: 'Listing SHAO launches on your terminal, or need something else in the API? Message' })} <a href="${X_URL}" target="_blank" rel="noopener">@${esc(CONFIG.xHandle)}</a>${Z({ zh: '。也可以在', en: ' on X. You can also browse every launch at' })} <a href="#launch">${location.host}/#launch</a>${Z({ zh: ' 浏览所有代币。', en: '.' })}</p>
+    </div>
+  </div></section>`;
+}
+
 /* ------------------------------------------------------------------ launchpad: list */
+// Home: latest launches (real ones only; nothing is shown that is not on chain).
+async function fillHome() {
+  const box = $('#homeLaunches'); if (!box) return;
+  let list = [];
+  if (S.api && CH().launchpad) { try { list = await api('/api/launches'); } catch {} }
+  if (!$('#homeLaunches')) return;
+  $('#hlCount').textContent = CH().launchpad ? String(list.length) : '0';
+  list = [...list].sort((a, b) => b.at - a.at);
+  box.innerHTML = list.length ? `<div class="grid3">${list.slice(0, 6).map(tokenCard).join('')}</div>`
+    : `<div class="live-empty"><span class="pix-dot"></span><p>${CH().launchpad ? t('live.none') : t('live.off')}</p><a class="btn btn-dark sm" href="#launch">${t('st.launch')} ↗</a></div>`;
+  if (list.length) {
+    $('#heroCards').innerHTML = list.slice(0, 3).map(k => `<a class="hcard htk" href="#token-${k.token}">
+      <div class="t"><span class="hti">${k.img ? `<img src="${esc(k.img)}" alt="">` : `<i>${esc(k.symbol.slice(0, 2))}</i>`}</span>
+        <div class="htn"><b>${esc(k.name)}</b>${k.stock && SB[k.stock] ? `<small>${logo(SB[k.stock])}${t('tk.vs')} ${esc(L(SB[k.stock].name))}</small>` : ''}</div><span class="mono dim2">$${esc(k.symbol)}</span></div>
+      <div class="v"><span>${k.mcapUsd != null ? usdShort(k.mcapUsd) : fmt(k.mcap, 2) + ' BNB'}</span><small class="${cls(k.c24 || 0)}">${k.c24 != null ? pct(k.c24) : ''}</small></div>
+      <div class="bar"><i style="width:${k.progress.toFixed(1)}%"></i></div></a>`).join('');
+  }
+}
+
 const lt = { tab: 'new', list: null };
 function tokenCard(k) {
   const img = k.img ? `<img src="${esc(k.img)}" alt="">` : `<span>${esc(k.symbol.slice(0, 2))}</span>`;
@@ -1195,7 +1351,9 @@ function render() {
     case 'mycalls': app.innerHTML = viewMyCalls(); after = fillMyCalls; break;
     case 'calendar': app.innerHTML = viewCalendar(); after = renderCalendar; break;
     case 'alerts': app.innerHTML = viewAlerts(); break;
-    default: app.innerHTML = viewHome();
+    case 'developers': app.innerHTML = viewDevelopers(); break;
+    case 'rules': app.innerHTML = viewRules(); break;
+    default: app.innerHTML = viewHome(); after = fillHome;
   }
   after && after();
   paintPixels();
@@ -1371,6 +1529,7 @@ document.addEventListener('click', e => {
   if (el.matches('[data-copy]')) { navigator.clipboard?.writeText(el.dataset.copy).then(() => toast(t('sh.copied')), () => toast(el.dataset.copy)); return; }
   if (el.matches('[data-srange]')) { sk.range = el.dataset.srange; $$('[data-srange]').forEach(b => b.classList.toggle('on', b === el)); drawStock(); return; }
   if (el.matches('[data-catab]')) { ca.tab = el.dataset.catab; $$('[data-catab]').forEach(b => b.classList.toggle('on', b === el)); renderCalendar(); return; }
+  if (el.dataset.scroll) { const id = el.dataset.scroll; setTimeout(() => { const x = document.getElementById(id); x && x.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300); }
   if (el.id === 'sbLang') { lang = lang === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('shao.lang', lang); } catch {} applyStatic(); const y = scrollY; render(); scrollTo(0, y); return; }
   if (el.id === 'theme' || el.id === 'sbTheme') { theme = theme === 'light' ? 'dark' : 'light'; store.set('shao.theme', theme); applyTheme(); return; }
   if (el.matches('[data-ctab]')) { cr.tab = el.dataset.ctab; $$('[data-ctab]').forEach(b => b.classList.toggle('on', b === el)); renderPick(); return; }

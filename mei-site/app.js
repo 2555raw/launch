@@ -142,7 +142,7 @@ function pixelPanel(cv) {
   const box = cv.getBoundingClientRect(); if (!box.width) return;
   const s = 14, cw = Math.ceil(box.width / s), ch = Math.ceil(box.height / s);
   cv.width = cw * s; cv.height = ch * s;
-  const g = cv.getContext('2d'), r = rng(77), stops = [[255, 214, 230], [255, 140, 182], [255, 61, 139], [224, 23, 63], [158, 15, 47]];
+  const g = cv.getContext('2d'), r = rng(77), stops = [[150, 196, 242], [184, 176, 238], [236, 176, 222], [246, 150, 186], [250, 178, 160], [255, 206, 168]];
   const mix = v => { v = Math.max(0, Math.min(.999, v)); const f = v * (stops.length - 1), i = Math.floor(f), k = f - i, a = stops[i], b = stops[i + 1]; return `rgb(${a.map((x, j) => Math.round(x + (b[j] - x) * k)).join(',')})`; };
   for (let y = 0; y < ch; y++) { const st = Math.floor(r() * 3); for (let x = st; x < cw; x++) { g.fillStyle = mix(x / cw * .55 + y / ch * .45 + (r() - .5) * .22); g.fillRect(x * s, y * s, s, s); } }
 }

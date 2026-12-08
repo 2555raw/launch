@@ -154,7 +154,7 @@ const GLYPH = {
 };
 function glyph(k, size = 46) {
   const g = GLYPH[k], h = g.length, w = g[0].length; let r = '';
-  g.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${c === 'R' ? '#e0173f' : '#1d1d1d'}"/>`; }));
+  g.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${c === 'R' ? '#9b5a96' : '#1d1d1d'}"/>`; }));
   return `<svg width="${size}" height="${size}" viewBox="-1 -1 ${w + 2} ${h + 2}" shape-rendering="crispEdges">${r}</svg>`;
 }
 const brandMark = `<span class="logo-mark"><span class="br">[</span><i>芍</i><span class="br">]</span></span>`;
@@ -629,7 +629,7 @@ function renderWeights() {
 function renderCreatePrev() {
   const n = cr.picks.length, total = Math.round(cr.picks.reduce((a, p) => a + (+p.w || 0), 0) * 100) / 100, short = Math.round((100 - total) * 100) / 100;
   const tradable = cr.picks.filter(p => SB[p.id].chain).length, inv = n >= 2 && tradable === n;
-  const pal = ['#e0173f', '#ff3d8b', '#ff86b1', '#9e0f2f', '#ffb8d2', '#c2185b', '#ff5c7a', '#6d0b24', '#ffd6e5', '#f06292'];
+  const pal = ['#cbb6ef', '#f0b2c8', '#e6b2da', '#9b5a96', '#b7d3f2', '#f6c7a8', '#a993e0', '#e58fb7', '#8fc6d9', '#d7a6e8'];
   let a0 = -Math.PI / 2, segs = '';
   const R = 60, cx = 71, cy = 71;
   cr.picks.forEach((p, i) => {
@@ -1335,7 +1335,7 @@ function applyTheme() {
   const b = $('#theme'); if (b) { b.innerHTML = theme === 'light'
     ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.1A8.5 8.5 0 1 1 9.9 3.5a6.6 6.6 0 0 0 10.6 10.6Z"/></svg>'
     : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'; b.title = t(theme === 'light' ? 'th.dark' : 'th.light'); }
-  $('meta[name=theme-color]')?.setAttribute('content', theme === 'light' ? '#f5f5f5' : '#e0173f');
+  $('meta[name=theme-color]')?.setAttribute('content', theme === 'light' ? '#f5f5f5' : '#1c1c1c');
 }
 
 /* ------------------------------------------------------------------ router */

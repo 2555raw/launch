@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SHAO 芍 文档</title>
   <meta name="description" content="SHAO 文档：规则与风险、费用、资产类型、合约与发射台规则。">
-  <meta name="theme-color" content="#e0173f">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff3d8b'/%3E%3Cstop offset='1' stop-color='%23e0173f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url%28%23g%29'/%3E%3Cpath fill='%23fff' transform='translate%2810.85 48.54%29 scale%280.04298 -0.04298%29' d='M241 519H831V406H241ZM240 594 363 563Q338 497 303.0 433.5Q268 370 228.0 316.0Q188 262 147 221Q135 232 115.5 245.5Q96 259 75.5 272.5Q55 286 39 293Q103 346 156.0 426.5Q209 507 240 594ZM789 519H914Q914 519 913.5 509.0Q913 499 912.0 486.5Q911 474 910 465Q903 347 894.0 261.5Q885 176 874.5 118.5Q864 61 851.0 26.0Q838 -9 821 -27Q797 -55 770.5 -65.0Q744 -75 706 -78Q675 -81 624.5 -80.5Q574 -80 521 -78Q520 -52 507.5 -19.0Q495 14 477 39Q535 35 587.0 33.5Q639 32 663 32Q680 32 692.0 34.5Q704 37 715 46Q728 57 739.0 89.0Q750 121 759.0 176.0Q768 231 775.5 311.5Q783 392 789 500ZM279 303 381 355Q412 321 443.0 281.0Q474 241 499.0 201.0Q524 161 537 127L427 70Q415 102 392.0 143.0Q369 184 339.0 226.0Q309 268 279 303ZM55 769H945V659H55ZM268 850H389V583H268ZM622 850H742V582H622Z'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#1c1c1c">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f0b2c8'/%3E%3Cstop offset='1' stop-color='%23cbb6ef'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url%28%23g%29'/%3E%3Cpath fill='%23fff' transform='translate%2810.85 48.54%29 scale%280.04298 -0.04298%29' d='M241 519H831V406H241ZM240 594 363 563Q338 497 303.0 433.5Q268 370 228.0 316.0Q188 262 147 221Q135 232 115.5 245.5Q96 259 75.5 272.5Q55 286 39 293Q103 346 156.0 426.5Q209 507 240 594ZM789 519H914Q914 519 913.5 509.0Q913 499 912.0 486.5Q911 474 910 465Q903 347 894.0 261.5Q885 176 874.5 118.5Q864 61 851.0 26.0Q838 -9 821 -27Q797 -55 770.5 -65.0Q744 -75 706 -78Q675 -81 624.5 -80.5Q574 -80 521 -78Q520 -52 507.5 -19.0Q495 14 477 39Q535 35 587.0 33.5Q639 32 663 32Q680 32 692.0 34.5Q704 37 715 46Q728 57 739.0 89.0Q750 121 759.0 176.0Q768 231 775.5 311.5Q783 392 789 500ZM279 303 381 355Q412 321 443.0 281.0Q474 241 499.0 201.0Q524 161 537 127L427 70Q415 102 392.0 143.0Q369 184 339.0 226.0Q309 268 279 303ZM55 769H945V659H55ZM268 850H389V583H268ZM622 850H742V582H622Z'/%3E%3C/svg%3E">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/icon-32.png">
   <link rel="apple-touch-icon" href="assets/brand/icon-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,25 +17,25 @@
   <script>try { if (localStorage.getItem('shao.docTheme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}</script>
   <style>
     :root {
-      --pink: #ff3d8b; --red: #e0173f; --pink-soft: #ffc2d9; --pink-pale: #fff0f5;
+      --pink: #c77fb6; --red: #9b5a96; --pink-soft: #ecd0ea; --pink-pale: #faf1f8;
       --bg: #ffffff; --side: #fbf8f9; --line: #eee6e9; --ink: #1d1d1d; --ink-2: #555; --ink-3: #8a8a8a; --code: #f6f1f3;
       --sans: "Source Sans 3", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
       --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
     }
-    html.dark { --bg: #1c1c1c; --side: #212121; --line: rgba(255,255,255,.09); --ink: #f2f2f2; --ink-2: #c4c4c4; --ink-3: #8a8a8a; --code: #2a2a2a; --pink-pale: rgba(255,61,139,.1); }
+    html.dark { --bg: #1c1c1c; --side: #212121; --line: rgba(255,255,255,.09); --ink: #f2f2f2; --ink-2: #c4c4c4; --ink-3: #8a8a8a; --code: #2a2a2a; --pink-pale: rgba(214,160,214,.1); }
     * { box-sizing: border-box; }
     html { scroll-padding-top: 80px; }
     body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.7 var(--sans); -webkit-font-smoothing: antialiased; }
     a { color: inherit; text-decoration: none; }
     .top { position: sticky; top: 0; z-index: 20; height: 60px; display: flex; align-items: center; gap: 16px; padding: 0 24px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-    .top::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, #ff86b1, #ff3d8b 50%, #e0173f); }
+    .top::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, #f0b2c8 0%, #e6b2da 50%, #cbb6ef 100%); }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: .02em; }
     .brand .m { color: var(--ink-3); font-weight: 400; } .brand i { font-style: normal; color: var(--pink); }
     .brand .d { font-weight: 400; color: var(--ink-3); padding-left: 10px; margin-left: 2px; border-left: 1px solid var(--line); }
     .top .sp { flex: 1; }
     .search { position: relative; width: 260px; }
     .search input { width: 100%; height: 36px; border: 1px solid var(--line); background: var(--side); color: var(--ink); border-radius: 8px; padding: 0 12px 0 32px; font: inherit; font-size: 14px; outline: none; }
-    .search input:focus { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(255,61,139,.14); }
+    .search input:focus { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(214,160,214,.14); }
     .search svg { position: absolute; left: 10px; top: 11px; color: var(--ink-3); }
     .results { position: absolute; top: 42px; left: 0; right: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 12px 30px rgba(0,0,0,.12); max-height: 360px; overflow: auto; }
     .results a { display: block; padding: 9px 12px; font-size: 14px; border-bottom: 1px solid var(--line); }
@@ -46,9 +46,9 @@
     .tbtn:hover { border-color: var(--pink); color: var(--pink); }
     .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
     .lang button { border: 0; background: transparent; color: var(--ink-2); padding: 0 10px; height: 32px; font: inherit; font-size: 13px; cursor: pointer; }
-    .lang button.on { background: var(--pink); color: #fff; }
+    .lang button.on { background: var(--pink); color: #2b1d33; }
     .back { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-    .back:hover { background: var(--pink); border-color: var(--pink); color: #fff; }
+    .back:hover { background: var(--pink); border-color: var(--pink); color: #2b1d33; }
     #menu { display: none; }
 
     .layout { display: grid; grid-template-columns: 270px minmax(0, 1fr) 220px; max-width: 1380px; margin: 0 auto; }

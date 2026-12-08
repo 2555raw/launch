@@ -14,6 +14,8 @@ const { STOCKS, SB, INDEXES, LAUNCH_IDS, TICKS } = window.SHAO_DATA;
 let lang = 'zh';
 try { lang = localStorage.getItem('shao.lang') || 'zh'; } catch {}
 if (!T[lang]) lang = 'zh';
+// Another tab (e.g. the docs) changed the language: follow it.
+addEventListener('storage', e => { if (e.key === 'shao.lang' && T[e.newValue] && e.newValue !== lang) { lang = e.newValue; applyStatic(); render(); } });
 const t = (k, ...a) => { const v = T[lang][k] ?? T.en[k] ?? k; return typeof v === 'function' ? v(...a) : v; };
 const L = o => (o && typeof o === 'object') ? (o[lang] ?? o.en) : o;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1170,7 +1172,11 @@ function render() {
   const app = $('#app');
   let after = null;
   clearTimeout(tk.timer);
-  document.body.classList.toggle('has-sbar', CONFIG.footer === 'app' && (raw === 'create' || raw === 'launch'));
+  const studio = raw === 'create' || raw === 'launch';
+  document.body.classList.toggle('has-sbar', CONFIG.footer === 'app' && studio);
+  document.body.classList.toggle('in-studio', studio);
+  if (studio) { $$('#stSw a').forEach(x => x.classList.toggle('on', x.dataset.st === raw)); $('#stExit').href = '#' + (lastPage || ''); stNet(); }
+  else lastPage = raw;
   if (raw.startsWith('index-')) { app.innerHTML = viewIndex(); after = () => loadIndexDetail(raw.slice(6)); }
   else if (raw.startsWith('stock-')) { app.innerHTML = viewStock(raw.slice(6)); if (SB[raw.slice(6)]) after = () => loadStock(raw.slice(6)); }
   else if (raw.startsWith('token-')) { app.innerHTML = viewToken(); after = () => loadToken(raw.slice(6)); }
@@ -1194,7 +1200,7 @@ function render() {
   after && after();
   paintPixels();
   const navKey = raw.startsWith('index-') ? 'indexes' : raw.startsWith('stock-') ? 'markets' : raw.startsWith('token-') ? 'launch' : raw.startsWith('call-') ? 'calls' : NAV_OF[raw];
-  $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.route === navKey));
+  $$('#nav a, #sbNav a').forEach(a => a.classList.toggle('on', a.dataset.route === navKey));
   $('.head').classList.remove('open');
   if (route !== raw) window.scrollTo(0, 0);
   route = raw;
@@ -1211,6 +1217,8 @@ function applyStatic() {
   $$('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   $$('[data-doc]').forEach(el => { el.textContent = (DOCS[el.dataset.doc][lang] || DOCS[el.dataset.doc].en)[0]; });
   $$('.lang button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+  // Docs open in a new tab: pass the language so they open in the one the site is showing.
+  $$('a[href^="docs.html"]').forEach(a => { const [base, hash] = a.getAttribute('href').split('#'); a.setAttribute('href', base.split('?')[0] + '?lang=' + lang + (hash ? '#' + hash : '')); });
   $$('.xhandle').forEach(el => el.textContent = '@' + CONFIG.xHandle);
   $('#xlink').href = X_URL;
   const xf = $('.xfoot'); xf.href = X_URL; xf.textContent = `X · @${CONFIG.xHandle} ↗`;
@@ -1256,8 +1264,7 @@ function sbLeft() {
   const bnb = S.chain && S.chain.bnbUsd;
   el.innerHTML = (bnb ? `<span class="sb-bnb"><svg width="12" height="12" viewBox="0 0 24 24" fill="#F3BA2F"><polygon points="12,9.2 14.8,12 12,14.8 9.2,12"/><polygon points="12,2 16.6,6.6 14.8,8.4 12,5.6 9.2,8.4 7.4,6.6"/><polygon points="12,22 7.4,17.4 9.2,15.6 12,18.4 14.8,15.6 16.6,17.4"/><polygon points="2,12 4.8,9.2 7.6,12 4.8,14.8"/><polygon points="22,12 19.2,9.2 16.4,12 19.2,14.8"/></svg>BNB <b>$${fmt(bnb, 2)}</b></span><span class="sb-sep"></span>` : '')
     + ['cn', 'hk', 'us'].map(k => { const st = session(k); return `<span class="sb-mk ${st}" title="${t('sb.' + st)}"><i></i>${t('sb.' + k)} <em>${t('sb.' + st)}</em></span>`; }).join('')
-    + `<span class="sb-sep"></span><span class="sb-clock">${t('sb.bjtime')} <b>${cnTime(nowSrv())}</b></span>`
-    + (S.updated ? `<span class="sb-upd">${t('sb.upd')} ${cnTime(S.updated)}</span>` : '');
+    + `<span class="sb-sep"></span><span class="sb-clock">${t('sb.bjtime')} <b>${cnTime(nowSrv())}</b></span>`;
 }
 setInterval(pingLive, 60000);
 setInterval(sbLeft, 15000);
@@ -1265,7 +1272,13 @@ pingLive();
 
 /* ------------------------------------------------------------------ wallet + signing */
 let wallet = null;
-function setWalletLabel() { $('#wallet').textContent = wallet ? shortAddr(wallet) : t('connect'); }
+let lastPage = '';
+function setWalletLabel() { const l = wallet ? shortAddr(wallet) : t('connect'); $('#wallet').textContent = l; $('#stWallet').textContent = l; $('#stWallet').classList.toggle('on', !!wallet); }
+function stNet() {
+  const c = S.chain, el = $('#stNet'); if (!el) return;
+  el.lastElementChild.textContent = c ? (c.id === 56 ? 'BNB Chain' : c.id === 97 ? 'BNB Testnet' : c.name) : 'BNB Chain';
+  el.classList.toggle('test', !!c && c.id !== 56);
+}
 async function connect() {
   if (wallet) return true;
   if (!window.ethereum) { toast(t('noWallet')); return false; }

@@ -53,17 +53,24 @@
 
     .layout { display: grid; grid-template-columns: 270px minmax(0, 1fr) 220px; max-width: 1380px; margin: 0 auto; }
     .side { position: sticky; top: 60px; height: calc(100vh - 60px); overflow: auto; padding: 28px 18px 40px 24px; border-right: 1px solid var(--line); background: var(--side); }
-    .side h6 { margin: 0 0 8px; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
-    .side ul { list-style: none; margin: 0 0 22px; padding: 0; }
-    .side li > a { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 6px; font-size: 15px; color: var(--ink-2); }
-    .side li > a:hover { background: var(--pink-pale); color: var(--ink); }
-    .side li > a.on { background: var(--pink-pale); color: var(--red); font-weight: 600; }
-    html.dark .side li > a.on { color: var(--pink); }
-    .side li > a .n { font-family: var(--mono); font-size: 11px; color: var(--ink-3); width: 18px; }
-    .side .sub { margin: 2px 0 8px 28px; border-left: 1px solid var(--line); }
-    .side .sub a { display: block; padding: 3px 10px; font-size: 13.5px; color: var(--ink-3); }
-    .side .sub a:hover { color: var(--ink); }
-    .side .ext a { font-size: 14px; }
+    .side .grp { margin-bottom: 26px; }
+    .side h6 { margin: 0 0 8px; padding-left: 12px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+    .side ul { list-style: none; margin: 0; padding: 0; }
+    .side li > a { position: relative; display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 6px; font-size: 14.5px; color: var(--ink-2); line-height: 1.3; transition: background .12s, color .12s; }
+    .side li > a .ic { flex: none; color: var(--ink-3); transition: color .12s; }
+    .side li > a:hover { background: rgba(0,0,0,.04); color: var(--ink); }
+    .side li > a:hover .ic { color: var(--ink-2); }
+    .side li > a.on { background: rgba(0,0,0,.045); color: var(--ink); font-weight: 600; }
+    .side li > a.on::before { content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 2px; border-radius: 2px; background: var(--pink); }
+    .side li > a.on .ic { color: var(--pink); }
+    html.dark .side li > a:hover { background: rgba(255,255,255,.05); }
+    html.dark .side li > a.on { background: rgba(255,255,255,.06); }
+    .side .sub { margin: 4px 0 8px 19px; padding-left: 13px; border-left: 1px solid var(--line); }
+    .side .sub a { display: block; padding: 5px 10px; margin-left: -14px; border-left: 1px solid transparent; font-size: 13px; color: var(--ink-3); line-height: 1.35; }
+    .side .sub a:hover { color: var(--ink); border-left-color: var(--ink-3); }
+    .side .sub a.on { color: var(--ink); border-left-color: var(--pink); font-weight: 500; }
+    .side .ext li > a { font-size: 14px; }
+    .side .ext .out { margin-left: auto; color: var(--ink-3); opacity: .7; }
     .motto { margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--line); font-family: "Noto Serif SC", serif; font-size: 12.5px; letter-spacing: .12em; color: var(--ink-3); line-height: 1.8; }
 
     main { padding: 40px 56px 80px; min-width: 0; }
@@ -124,7 +131,7 @@
     <input id="q" autocomplete="off">
     <div class="results" id="res" hidden></div>
   </label>
-  <button class="tbtn" id="theme" aria-label="Theme">◐</button>
+  <button class="tbtn" id="theme" aria-label="Theme"></button>
   <div class="lang"><button data-lang="zh">中</button><button data-lang="en">EN</button></div>
   <a class="tbtn back" href="./" id="back">← <span data-t="back"></span></a>
 </header>
@@ -139,16 +146,35 @@
 <script>
 (function () {
   'use strict';
-  const DOCS = window.SHAO_DOCS, T = window.SHAO_T, KEYS = Object.keys(DOCS);
+  const DOCS = window.SHAO_DOCS, T = window.SHAO_T;
+  const GROUPS = [['guide', ['rules', 'fees', 'assets', 'launchpad']], ['dev', ['contracts']], ['legal', ['privacy', 'terms']]]
+    .map(([g, ks]) => [g, ks.filter(k => DOCS[k])]);
+  const KEYS = GROUPS.flatMap(([, ks]) => ks).concat(Object.keys(DOCS).filter(k => !GROUPS.some(([, ks]) => ks.includes(k))));
+  const ICON = {
+    rules: '<path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+    fees: '<path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
+    assets: '<path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
+    launchpad: '<path d="M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9A2.2 2.2 0 0 0 5 15Z"/><path d="M12 15 9 12a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2Z"/>',
+    contracts: '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
+    privacy: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    terms: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+    app: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  };
+  const ico = n => `<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[n] || ''}</svg>`;
+  const XICO = '<svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.2 8.2L23 22h-6.6l-5.1-6.7L5.4 22H2.3l7.7-8.8L1.6 2h6.8l4.6 6.1L18.9 2Zm-1.2 18h1.7L7.4 3.9H5.6L17.7 20Z"/></svg>';
+  const OUT = '<svg class="out" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg>';
   const UI = {
-    zh: { docs: '文档', back: '返回 SHAO', search: '搜索文档…', guide: '指南', more: '更多', app: '打开 SHAO', x: 'X · @', onpage: '本页内容', prev: '上一页', next: '下一页', none: '没有结果',
+    zh: { docs: '文档', back: '返回 SHAO', search: '搜索文档…', guide: '指南', dev: '开发者', legal: '法律', more: '更多', app: '打开 SHAO', x: 'X · @', onpage: '本页内容', prev: '上一页', next: '下一页', none: '没有结果',
       updated: '随网站更新', edit: '有问题？在 X 上联系我们', live: '当前部署', notset: '未配置', lead: n => `SHAO 文档 · 第 ${n} 节，共 ${KEYS.length} 节`,
       warn: '<b>安全提示：</b>只信任本页显示的合约地址。SHAO 永远不会私信你索要私钥或助记词。' },
-    en: { docs: 'Docs', back: 'Back to SHAO', search: 'Search docs…', guide: 'Guide', more: 'More', app: 'Open SHAO', x: 'X · @', onpage: 'On this page', prev: 'Previous', next: 'Next', none: 'No results',
+    en: { docs: 'Docs', back: 'Back to SHAO', search: 'Search docs…', guide: 'Guide', dev: 'Developers', legal: 'Legal', more: 'More', app: 'Open SHAO', x: 'X · @', onpage: 'On this page', prev: 'Previous', next: 'Next', none: 'No results',
       updated: 'Updated with the site', edit: 'Questions? Reach us on X', live: 'Current deployment', notset: 'Not configured', lead: n => `SHAO docs · section ${n} of ${KEYS.length}`,
       warn: '<b>Safety:</b> only trust the contract addresses shown on this page. SHAO will never DM you for a private key or seed phrase.' },
   };
   let lang = 'zh'; try { lang = localStorage.getItem('shao.lang') || 'zh'; } catch (e) {}
+  const qLang = new URLSearchParams(location.search).get('lang');
+  if (qLang === 'zh' || qLang === 'en') { lang = qLang; try { localStorage.setItem('shao.lang', lang); } catch (e) {} }
+  if (lang !== 'zh' && lang !== 'en') lang = 'zh';
   let chain = null;
   const $ = s => document.querySelector(s);
   const u = k => UI[lang][k];
@@ -161,10 +187,14 @@
 
   function side(k) {
     const X = 'https://x.com/' + window.SHAO_CONFIG.xHandle;
-    $('#side').innerHTML = `<h6>${u('guide')}</h6><ul>${KEYS.map((d, i) => `<li><a href="#${d}" class="${d === k ? 'on' : ''}"><span class="n">0${i + 1}</span>${D(d)[0]}</a>
-      ${d === k ? `<div class="sub">${D(d)[1].map(([h]) => `<a href="#${d}/${slug(h)}">${h}</a>`).join('')}</div>` : ''}</li>`).join('')}</ul>
-      <h6>${u('more')}</h6><ul class="ext"><li><a href="./">↗ ${u('app')}</a></li><li><a href="${X}" target="_blank" rel="noopener">↗ ${u('x')}${window.SHAO_CONFIG.xHandle}</a></li></ul>`;
+    const item = d => `<li><a href="#${d}" class="${d === k ? 'on' : ''}">${ico(d)}<span>${D(d)[0]}</span></a>
+      ${d === k ? `<div class="sub">${D(d)[1].map(([h]) => `<a href="#${d}/${slug(h)}" data-sub="${d}/${slug(h)}">${h}</a>`).join('')}</div>` : ''}</li>`;
+    $('#side').innerHTML = GROUPS.filter(([, ks]) => ks.length).map(([g, ks]) => `<div class="grp"><h6>${u(g)}</h6><ul>${ks.map(item).join('')}</ul></div>`).join('')
+      + `<div class="grp ext"><h6>${u('more')}</h6><ul>
+        <li><a href="./">${ico('app')}<span>${u('app')}</span>${OUT}</a></li>
+        <li><a href="${X}" target="_blank" rel="noopener">${XICO}<span>@${window.SHAO_CONFIG.xHandle}</span>${OUT}</a></li></ul></div>`;
   }
+
 
   function addrTable() {
     const ex = chain && chain.explorer, a = v => v ? (ex ? `<a href="${ex}/address/${v}" target="_blank" rel="noopener" class="mono">${v}</a>` : `<span class="mono">${v}</span>`) : u('notset');
@@ -177,6 +207,7 @@
   function render(scroll) {
     const k = cur(), i = KEYS.indexOf(k), [title, secs] = D(k);
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    themeIcon();
     document.title = `${strip(title)} · SHAO ${u('docs')}`;
     document.querySelectorAll('[data-t]').forEach(el => { el.textContent = u(el.dataset.t); });
     document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
@@ -197,10 +228,16 @@
     spy();
   }
 
+  const SUN = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  const MOON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.1A8.5 8.5 0 1 1 9.9 3.5a6.6 6.6 0 0 0 10.6 10.6Z"/></svg>';
+  function themeIcon() { const b = $('#theme'), d = document.documentElement.classList.contains('dark'); b.innerHTML = d ? SUN : MOON; b.title = lang === 'zh' ? (d ? '浅色模式' : '深色模式') : (d ? 'Light mode' : 'Dark mode'); }
+  themeIcon();
+
   function spy() {
     const hs = [...document.querySelectorAll('#doc h2')]; let on = hs[0];
     hs.forEach(h => { if (h.getBoundingClientRect().top < 120) on = h; });
     document.querySelectorAll('#toc a').forEach(a => a.classList.toggle('on', on && a.dataset.id === on.id));
+    document.querySelectorAll('#side .sub a').forEach(a => a.classList.toggle('on', on && a.dataset.sub === on.id));
   }
   addEventListener('scroll', spy, { passive: true });
 
@@ -231,7 +268,7 @@
     if (e.target.closest('#res a')) { $('#q').value = ''; $('#res').hidden = true; }
     const b = e.target.closest('[data-lang]');
     if (b) { lang = b.dataset.lang; try { localStorage.setItem('shao.lang', lang); } catch (err) {} render(); }
-    if (e.target.closest('#theme')) { const d = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('shao.docTheme', d ? 'dark' : 'light'); } catch (err) {} }
+    if (e.target.closest('#theme')) { const d = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('shao.docTheme', d ? 'dark' : 'light'); } catch (err) {} themeIcon(); }
     if (e.target.closest('#menu')) document.body.classList.toggle('open');
   });
 
@@ -239,6 +276,7 @@
   addEventListener('hashchange', () => { const k = cur(); render(k !== last); last = k; });
   render(false);
   fetch((window.SHAO_CONFIG.api || '') + '/api/state').then(r => r.ok ? r.json() : null).then(s => { if (s && s.chain) { chain = s.chain; if (cur() === 'contracts') render(false); } }).catch(() => {});
+  addEventListener('storage', function (e) { if (e.key === 'shao.lang' && (e.newValue === 'zh' || e.newValue === 'en') && e.newValue !== lang) { lang = e.newValue; render(); } });
 })();
 </script>
 </body>

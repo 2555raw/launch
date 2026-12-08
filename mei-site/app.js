@@ -1441,6 +1441,7 @@ function applyStatic() {
   const xf = $('.xfoot'); xf.href = X_URL; xf.textContent = `X · @${CONFIG.xHandle} ↗`;
   $('#demo').textContent = t('demo');
   $$('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  $('#stX').href = X_URL;
   $('#sbX').href = X_URL; $('#sbX').title = 'X · @' + CONFIG.xHandle;
   if (CONFIG.email) { const m = $('#sbMail'); m.hidden = false; m.href = 'mailto:' + CONFIG.email; m.title = CONFIG.email; }
   $('#sbLang span').textContent = lang === 'zh' ? '中' : 'EN';

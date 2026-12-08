@@ -147,10 +147,10 @@ function pixelPanel(cv) {
   for (let y = 0; y < ch; y++) { const st = Math.floor(r() * 3); for (let x = st; x < cw; x++) { g.fillStyle = mix(x / cw * .55 + y / ch * .45 + (r() - .5) * .22); g.fillRect(x * s, y * s, s, s); } }
 }
 const GLYPH = {
-  SH: ['.......R........', '.......X........', '......XXX.......', '.....XXRXX......', '......XXX.......', '.......X........', '....X..X..X.....', '....XXXRXXX.....', '.....XXXXX......', '......XXX.......', '.......X........', '......XXX.......', '.....XX.XX......', '....XX...XX.....', '...XXXXXXXXX....'],
-  SZ: ['..........R.....', '..XX......X.....', '..XX......XX....', '..XX..R...XX.XX.', '..XX..X...XX.XX.', '..XX.XXX..XX.XX.', '..XX.XXX..XX.XX.', '..XX.XXX..XX.XX.', 'R.XX.XXX..XX.XX.', 'X.XX.XXX..XX.XX.', 'X.XX.XXX..XX.XX.', 'X.XX.XXX..XX.XX.', 'X.XX.XXX..XX.XX.', 'XXXXXXXXXXXXXXXX'],
-  HK: ['.......R........', '......XX........', '......XXX.......', '.....X.XX.......', '.....XX.XX......', '....XXX..X......', '....X.XX.XX.....', '....XX.XX.X.....', '...XXXX.XX.X....', '...X.XXX.XX.X...', '...XX.XXX.XXX...', '...XXX.XXX.XX...', '...XXXXXXXXXX...', '..XXXXXXXXXXXX..'],
-  US: ['..R..........R..', '..XX........XX..', '...XX..XX..XX...', '....XXXXXXXX....', '.....XXXXXX.....', '..XXXXXXXXXXXX..', '.XXXXXXRRXXXXXX.', 'XXX..XXXXXX..XXX', '.....XXXXXX.....', '.....XX..XX.....', '....XX....XX....', '....X......X....', '...XX......XX...', '...X........X...'],
+  SH: ['........R........', '........X........', '........X........', '.......XXX.......', '.......XRX.......', '.......XXX.......', '........X........', '........X........', '......XXXXX......', '.....XXXXXXX.....', '.....XXXRXXX.....', '.....XXXXXXX.....', '......XXXXX......', '....X...X...X....', '...X....X....X...', '..X.....X.....X..', 'XXXXXXXXXXXXXXXXX'],
+  SZ: ['........R.......', '........X.......', '.......XXX......', '.......XXX......', '.......X.X......', '......XXXXX.....', '......X.X.X.....', '......XXXXX..XX.', '.XX...X.X.X..XX.', '.XX...XXXXX.XXXX', 'XXXX..X.X.X.X..X', 'X..X..XXXXX.XXXX', 'XXXX.XX.X.X.X..X', 'X..X.XXXXXX.XXXX', 'XXXXXXXXXXXXXXXX'],
+  HK: ['......R.........', '......X...X.....', '.....XX...XX....', '....XXX...XXX...', '...X......X..X..', '..XXXXX..XXXXX..', '.X...XX..X....X.', 'XXXXXXX..XXXXXX.', '......X...X.....', 'XXXXXXXXXXXXXXXX', '.XXXXXXXXXXXXXX.', '..XXXXXXXXXXXX..', '................', '.RR...RR...RR...', 'R..RRR..RRR..RRR'],
+  US: ['..R.............', '.RRR............', '.XXX............', '..X....X.X.X....', '..X.....XXX.....', '..X....XXXXX....', '..XX....XXX.....', '...XXXXXXXXX....', '......XXXXXX....', '......XXXXXXX...', '......XXXXX.XX..', '......XXXXXXX...', '......XXXXXX....', '.....XXXXXXXX...', '....XXXXXXXXXX..', '....X.XXXXXX.X..', '...XXXXXXXXXXXX.'],
 };
 function glyph(k, size = 46) {
   const g = GLYPH[k], h = g.length, w = g[0].length; let r = '';

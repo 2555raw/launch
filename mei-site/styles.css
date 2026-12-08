@@ -948,13 +948,13 @@ html.light .sb-nav a.on::before, html.light .sb-nav a.on::after { color: #111; }
 }
 .band-2 {
   background:
-    radial-gradient(35% 55% at 20% 70%, #b8e3c8 0%, transparent 70%),
-    radial-gradient(40% 60% at 55% 45%, #9fd4c0 0%, transparent 70%),
-    radial-gradient(35% 60% at 85% 75%, #f3d79c 0%, transparent 70%),
-    radial-gradient(40% 50% at 70% 0%, #d7efc9 0%, transparent 70%),
-    linear-gradient(120deg, #8fcaa8, #b6dcb0 55%, #e8cf8e);
+    radial-gradient(45% 60% at 85% 10%, #f0b2c8 0%, transparent 70%),
+    radial-gradient(40% 60% at 25% 20%, #e8b4d6 0%, transparent 70%),
+    radial-gradient(45% 60% at 55% 85%, #cbb6ef 0%, transparent 70%),
+    radial-gradient(35% 50% at 10% 90%, #d8b8e8 0%, transparent 70%),
+    linear-gradient(160deg, #e9b3d4, #ddb5e0 50%, #cfb7ec);
 }
-.band-2 h2, .band-2 .mkt { text-shadow: 0 1px 16px rgba(20,60,40,.18); }
+.band-2 h2, .band-2 .mkt { text-shadow: 0 1px 16px rgba(70,40,100,.22); }
 
 /* hero stats */
 .hstats { display: flex; gap: 34px; margin-top: 34px; color: #fff; }

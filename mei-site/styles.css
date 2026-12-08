@@ -1159,3 +1159,12 @@ html.light { --up: #c62f37; --down: #177a47; }
 .tcard .wh .x { color: #a8a8a8; }
 .logo-mark .br { opacity: 1; }
 .cta .logo-mark i, .calls .logo-mark i, .tkcard .logo-mark i { color: var(--red); }
+
+/* site nav lives in the studio header now */
+.studio .sb-nav a { position: relative; display: inline-flex; align-items: center; height: 30px; padding: 0 12px; color: #bdbdbd; font-size: 13.5px; font-weight: 500; }
+.studio .sb-nav a:hover { color: #fff; }
+.studio .sb-nav a.on { color: var(--pink); font-weight: 600; }
+html.light .studio .sb-nav a { color: #555; }
+html.light .studio .sb-nav a:hover { color: #111; }
+html.light .studio .sb-nav a.on { color: var(--red); }
+#sbLeft { margin-right: auto; }

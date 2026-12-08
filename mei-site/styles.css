@@ -1192,3 +1192,7 @@ html.light .studio .sb-nav a.on { color: var(--red); }
 .tick-row { border-top-color: rgba(255,255,255,.3); }
 .tick-row .up { color: #fff; }
 .tick-row .down { color: #d6ffe9; }
+
+/* hero card avatar: real logos of the first four constituents, 2x2 */
+.hc2 .hc-av { background: #f1f1f1; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px; place-items: stretch; }
+.hc2 .hc-av .lg { width: 100%; height: 100%; border-radius: 4px; }

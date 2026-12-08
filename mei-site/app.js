@@ -242,7 +242,7 @@ function viewHome() {
       </div>
       <div class="hero-cards" id="heroCards">
         ${heroIx.map(ix => `<a class="hcard hc2" href="#index-${ix.id}">
-          <div class="hc-top"><span class="hc-av">${esc(ix.tk.replace(/^CN/, '').slice(0, 4))}</span>
+          <div class="hc-top"><span class="hc-av">${ix.m.slice(0, 4).map(id => logo(SB[id])).join('')}</span>
             <div class="hc-id"><div class="hc-n">${esc(L(ix.name))}</div><div class="hc-s">${t('constituents', ix.n)} · ${ix.inv ? t('investable') : t('tracking')}</div></div>
             <span class="hc-tk">$${esc(ix.tk)}</span></div>
           <div class="hc-b"><span class="hc-v">${fmt(ix.lvl)}</span><span class="hc-r"><b class="${cls(ix.ret)}">${pct(ix.ret)}</b><small>${t('per')[ix.per || '1Y']}${ix.bt ? ' · ' + t('backtest') : ''}</small></span></div>

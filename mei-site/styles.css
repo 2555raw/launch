@@ -1020,3 +1020,74 @@ html.light .dev-lead { color: #555; }
 .rk-ul li::marker { color: #f9a9c8; }
 .rk-more { text-align: right; }
 @media (max-width: 600px) { .rk-p { padding: 4px 16px 20px; } .panel.rk-p h2.rk-h { font-size: 22px; } .rk-t td:first-child { width: auto; padding-bottom: 0; border: 0; } .rk-t thead { display: none; } }
+
+/* ---------- motion ---------- */
+@keyframes pgIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes upIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes cardIn { from { opacity: 0; transform: translateX(26px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes bfFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
+@keyframes shine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+#app.pg-in { animation: pgIn .35s ease-out; }
+.hero-in > div:first-child > * { animation: upIn .7s cubic-bezier(.2,.7,.2,1) both; }
+.hero-in > div:first-child > :nth-child(2) { animation-delay: .08s; }
+.hero-in > div:first-child > :nth-child(3) { animation-delay: .16s; }
+.hero-in > div:first-child > :nth-child(4) { animation-delay: .24s; }
+.hero-in > div:first-child > :nth-child(5) { animation-delay: .32s; }
+.hero-cards > * { animation: cardIn .8s cubic-bezier(.2,.7,.2,1) both; }
+.hero-cards > :nth-child(1) { animation-delay: .2s; }
+.hero-cards > :nth-child(2) { animation-delay: .32s; }
+.hero-cards > :nth-child(3) { animation-delay: .44s; }
+.hero-cards > :nth-child(4) { animation-delay: .56s; }
+.bf { animation: bfFloat 6s ease-in-out infinite; }
+.bf:nth-of-type(2n) { animation-duration: 7.5s; animation-delay: -2s; }
+.bf:nth-of-type(3n) { animation-duration: 8.5s; animation-delay: -4s; }
+.rv { opacity: 0; transform: translateY(22px); transition: opacity .7s cubic-bezier(.2,.7,.2,1) var(--d, 0ms), transform .7s cubic-bezier(.2,.7,.2,1) var(--d, 0ms), box-shadow .2s; }
+.rv.in { opacity: 1; transform: none; }
+.hcard, .tkcard, .step { transition: transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s, border-color .25s; }
+.hcard:hover { transform: translateY(-3px); }
+.tkcard.rv.in:hover, .tkcard:not(.rv):hover { transform: translateY(-3px); }
+.step.rv.in:hover, .step:not(.rv):hover { transform: translateY(-3px); border-color: #f9a9c8; }
+.btn { transition: transform .2s, background .2s, box-shadow .2s; }
+.btn:hover { transform: translateY(-1px); }
+.btn .arr { display: inline-block; transition: transform .2s; }
+.btn:hover .arr, .allbtn:hover, .pill:hover .arr { transform: translate(2px, -2px); }
+.pill .arr { display: inline-block; transition: transform .2s; }
+.tkcard.sk { background: linear-gradient(90deg, var(--card) 30%, rgba(255,255,255,.08) 50%, var(--card) 70%); background-size: 200% 100%; animation: shine 1.4s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  #app.pg-in, .hero-in > div:first-child > *, .hero-cards > *, .bf, .tkcard.sk { animation: none !important; }
+  .rv { opacity: 1; transform: none; transition: none; }
+  .hcard:hover, .tkcard:hover, .step:hover, .btn:hover { transform: none !important; }
+}
+
+/* ---------- feature cards: code window over a pastel pixel field ---------- */
+.tcard .tvis { position: relative; height: 268px; margin: 16px -8px 10px; border-radius: 4px; overflow: hidden; background: #f3dbe6; }
+.tcard .tpix { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.tcard .win { position: absolute; left: 34px; top: 34px; right: -2px; bottom: -2px; background: #161616; border: 1px solid #2c2c2c; border-radius: 6px 0 0 0; color: #e6e6e6; font-family: var(--mono); font-size: 12px; box-shadow: -10px 10px 30px rgba(80,30,60,.18); transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+.tcard:hover .win { transform: translate(-4px, -4px); }
+.tcard .wh { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid #2a2a2a; color: #cfcfcf; }
+.tcard .wh .x { color: #666; }
+.tcard .tg { font-size: 10px; padding: 1px 7px; border-radius: 3px; background: rgba(255,61,139,.16); color: #ff8ab6; border: 1px solid rgba(255,61,139,.35); }
+.tcard .tg.g { background: rgba(127,209,164,.12); color: #8fe0b2; border-color: rgba(127,209,164,.35); }
+.tcard .wb { padding: 8px 0; }
+.tcard .ln { padding: 3px 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.55; }
+.tcard .ln i { display: inline-block; width: 18px; color: #5a5a5a; font-style: normal; }
+.tcard .ln b { color: #fff; font-weight: 600; }
+.tcard .ln.hl { background: rgba(255,196,218,.08); box-shadow: inset 2px 0 0 #f9a9c8; }
+.tcard .ln.hl.g { background: rgba(127,209,164,.10); box-shadow: inset 2px 0 0 #8fe0b2; }
+.tcard .ln.hl.r { background: rgba(255,120,140,.10); box-shadow: inset 2px 0 0 #ff8aa8; }
+.tcard .kw { color: #c9a7ff; }
+.tcard .fn { color: #8ec9ff; }
+.tcard .st { color: #ffc4da; }
+.tcard .nu { color: #ffb98a; }
+.tcard .rd { color: #ff8aa8; }
+.tcard .cm { color: #6c6c6c; }
+.tcard .wn { margin: 10px 12px 0; padding: 10px 12px; border: 1px solid #2e2e2e; border-radius: 6px; background: #1d1d1d; font-family: var(--sans); }
+.tcard .wn b { display: block; color: #fff; font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+.tcard .wn small { display: block; color: #a0a0a0; font-size: 11.5px; line-height: 1.5; white-space: normal; }
+@media (max-width: 600px) { .tcard .win { left: 22px; top: 22px; } }
+
+/* launch / create: preview follows the form, chosen stock row stands out */
+.two > aside.prev { position: sticky; top: 76px; align-self: start; }
+.srow.on { border-color: #1a1a1a; background: #fff; box-shadow: 0 0 0 1px #1a1a1a; }
+.srow { transition: border-color .15s, box-shadow .15s, background .15s; }
+@media (max-width: 900px) { .two > aside.prev { position: static; } }

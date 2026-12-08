@@ -125,6 +125,19 @@ function butterfly(cv, seed, px) {
   g.globalAlpha = 1;
 }
 const bfly = (seed, px, style) => `<canvas class="bf pix" data-bf="${seed}" data-px="${px}" style="${style}"></canvas>`;
+const PIX_PAL = [
+  [[120, 186, 240], [176, 170, 236], [255, 186, 210], [244, 132, 172], [226, 96, 146]],
+  [[150, 214, 232], [200, 184, 240], [255, 176, 204], [240, 120, 164], [214, 88, 140]],
+  [[255, 206, 168], [250, 160, 150], [236, 120, 158], [190, 110, 190], [130, 96, 186]],
+];
+function pixelSoft(cv) {
+  const box = cv.getBoundingClientRect(); if (!box.width) return;
+  const k = +cv.dataset.pix, s = 18, cw = Math.ceil(box.width / s), ch = Math.ceil(box.height / s);
+  cv.width = cw * s; cv.height = ch * s;
+  const g = cv.getContext('2d'), r = rng(31 + k * 17), stops = PIX_PAL[k % PIX_PAL.length];
+  const mix = v => { v = Math.max(0, Math.min(.999, v)); const f = v * (stops.length - 1), i = Math.floor(f), q = f - i, a = stops[i], b = stops[i + 1]; return `rgb(${a.map((x, j) => Math.round(x + (b[j] - x) * q)).join(',')})`; };
+  for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { g.fillStyle = mix(x / cw * .7 + y / ch * .3 + (r() - .5) * .18); g.fillRect(x * s, y * s, s, s); }
+}
 function pixelPanel(cv) {
   const box = cv.getBoundingClientRect(); if (!box.width) return;
   const s = 14, cw = Math.ceil(box.width / s), ch = Math.ceil(box.height / s);
@@ -281,27 +294,32 @@ function viewHome() {
       <div class="sec-h"><h2>${t('tri.t')}</h2><p>${t('tri.s')}</p></div>
       <div class="tri">
         <a class="tcard" href="#indexes"><h3>${t('tri.1')}</h3><p>${t('tri.1s')}</p>
-          <div class="term"><div class="th"><span>$ cn-ai.index</span><span class="dim">●●●</span></div>
-            <div><span class="k">index</span> ${esc(L(INDEXES[1].name))} <span class="dim">($CNAI)</span> <span class="r">●</span></div>
-            ${INDEXES[1].m.slice(0, 4).map(id => `<div>&nbsp; ${esc(L(SB[id].name))} <span class="r">${(100 / INDEXES[1].m.length).toFixed(1)}%</span> <span class="dim">│ ${L(MKT_LABEL[SB[id].mkt])}</span></div>`).join('')}
-            <div class="dim">&nbsp; + ${INDEXES[1].m.length - 4} …</div>
-            <div class="note">${fmt(ixById('cnai')?.lvl)}<small>${t('term.1n')}</small></div>
-          </div>
+          <div class="tvis"><canvas class="tpix" data-pix="0"></canvas>
+            <div class="win"><div class="wh"><span>◇ cn-ai.index</span><span class="x">×</span></div>
+              <div class="wb">
+                <div class="ln"><i>1</i><span class="kw">index</span> <span class="fn">ChinaAI</span>(<span class="st">"CNAI"</span>) {</div>
+                ${INDEXES[1].m.slice(0, 4).map((id, i) => `<div class="ln${i === 2 ? ' hl' : ''}"><i>${i + 2}</i>&nbsp; <b>${esc(L(SB[id].name))}</b> <span class="nu">${(100 / INDEXES[1].m.length).toFixed(1)}%</span> <span class="cm">// ${L(MKT_LABEL[SB[id].mkt])}</span></div>`).join('')}
+                <div class="ln"><i>6</i>} <span class="cm">// Σ = 100%</span></div>
+                <div class="wn"><b>${L({ zh: '以美元计价', en: 'Level in USD' })} · ${fmt(ixById('cnai')?.lvl)}</b><small>${t('term.1n')}</small></div>
+              </div></div></div>
           <div class="tfoot"><span class="logo">${brandMark} SHAO</span><span>${t('tri.f1')}</span></div></a>
         <a class="tcard" href="#trade"><h3>${t('tri.2')}</h3><p>${t('tri.2s')}</p>
-          <div class="term"><div class="th"><span>● ${t('term.buy')}</span><span class="tag">$ADR6</span></div>
-            ${adr.m.slice(0, 4).map(id => `<div>USDT <span class="k">→</span> ${SB[id].chain.split(' ')[0]} <span class="r">${(100 / adr.m.length).toFixed(1)}%</span> <span class="dim">~$${fmt(q(id).p)}</span></div>`).join('')}
-            <div class="note">${t('term.2n')}<small>${t('term.2s')}</small></div>
-          </div>
+          <div class="tvis"><canvas class="tpix" data-pix="1"></canvas>
+            <div class="win"><div class="wh"><span>◇ ${t('term.buy')}</span><span class="tg g">BSC</span></div>
+              <div class="wb">
+                ${adr.m.slice(0, 4).map((id, i) => `<div class="ln${i === 0 ? ' hl g' : ''}"><i>${i + 1}</i><b>USDT</b> <span class="cm">⟶</span> <span class="fn">${SB[id].chain.split(' ')[0]}</span> <span class="nu">${(100 / adr.m.length).toFixed(1)}%</span> <span class="cm">≈$${fmt(q(id).p)}</span></div>`).join('')}
+                <div class="wn"><b>${t('term.2n')}</b><small>${t('term.2s')}</small></div>
+              </div></div></div>
           <div class="tfoot"><span class="logo">${brandMark} SHAO</span><span>${t('tri.f2')}</span></div></a>
         <a class="tcard" href="#calls"><h3>${t('tri.3')}</h3><p>${t('tri.3s')}</p>
-          <div class="term"><div class="th"><span>✓ ${t('term.rec')}</span><span class="tag">⊕ ${t('term.lock')}</span></div>
-            <div><span class="k">${t('term.long')}</span> ${esc(L(INDEXES[0].name))} · 30d</div>
-            <div>${t('term.entry')} <span class="dim">${fmt(ixById('sci6900')?.lvl)}</span></div>
-            <div>${t('term.now')} <span class="r">${t('days', 30)}</span></div>
-            <div class="dim">────────────</div>
-            <div class="note">${t('term.3n')}<small>${t('term.3s')}</small></div>
-          </div>
+          <div class="tvis"><canvas class="tpix" data-pix="2"></canvas>
+            <div class="win"><div class="wh"><span>✓ ${t('term.rec')}</span><span class="tg">⊕ ${t('term.lock')}</span></div>
+              <div class="wb">
+                <div class="ln"><i>›</i><b>${t('term.long')}</b> <span class="fn">${esc(L(INDEXES[0].name))}</span> · 30d</div>
+                <div class="ln"><i>›</i><b>${t('term.entry')}</b> <span class="nu">${fmt(ixById('sci6900')?.lvl)}</span></div>
+                <div class="ln hl r"><i>›</i><b>${t('term.now')}</b> <span class="rd">${t('days', 30)}</span></div>
+                <div class="wn"><b>${t('term.3n')}</b><small>${t('term.3s')}</small></div>
+              </div></div></div>
           <div class="tfoot"><span class="logo">${brandMark} SHAO</span><span>${t('tri.f3')}</span></div></a>
       </div>
     </div>
@@ -1323,6 +1341,45 @@ function applyTheme() {
 /* ------------------------------------------------------------------ router */
 let route = null;
 const NAV_OF = { calendar: 'markets', alerts: 'markets', indexes: 'indexes', create: 'indexes', markets: 'markets', trade: 'trade', calls: 'calls', mycalls: 'calls', launch: 'launch', revenue: 'revenue' };
+/* ------------------------------------------------------------------ motion: page fade, scroll reveal, count-up */
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const REVEAL = '.sec-h, .tkcard, .step, .place-card h2, .place-card .stats > div, .place-card p, .band h2, .band p, .dev-p, .dev-h, .dev-lead, .sec .center, .grid3 > *, .cta-in > *';
+let revObs = null;
+function countUp(el) {
+  const m = el.textContent.trim().match(/^([^\d]*)([\d,]+(?:\.\d+)?)(.*)$/);
+  if (!m || el.dataset.cu) return;
+  el.dataset.cu = 1;
+  const end = parseFloat(m[2].replace(/,/g, '')), dec = (m[2].split('.')[1] || '').length, comma = m[2].includes(','), t0 = performance.now(), dur = 1100;
+  const f = v => { let s = v.toFixed(dec); if (comma) s = Number(s).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }); return m[1] + s + m[3]; };
+  const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = f(end * e); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function motion() {
+  const app = $('#app');
+  app.classList.remove('pg-in'); void app.offsetWidth; app.classList.add('pg-in');
+  if (motion.mo) motion.mo.disconnect();
+  if (revObs) revObs.disconnect();
+  if (RM.matches || !('IntersectionObserver' in window) || document.body.classList.contains('in-studio')) return;
+  if (revObs) revObs.disconnect();
+  revObs = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in'); revObs.unobserve(e.target);
+    e.target.querySelectorAll('.stats b').forEach(countUp);
+    if (e.target.matches('.stats > div')) e.target.querySelectorAll('b').forEach(countUp);
+  }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  const watch = () => app.querySelectorAll(REVEAL).forEach(el => {
+    if (el.classList.contains('rv') || el.closest('.hero')) return;
+    const sib = el.parentElement ? [...el.parentElement.children].filter(c => c.matches(REVEAL)) : [];
+    el.style.setProperty('--d', Math.min(sib.indexOf(el), 6) * 70 + 'ms');
+    el.classList.add('rv'); revObs.observe(el);
+  });
+  watch();
+  // content that arrives later (launch cards, lists) gets the same treatment
+  if (motion.mo) motion.mo.disconnect();
+  motion.mo = new MutationObserver(() => watch());
+  motion.mo.observe(app, { childList: true, subtree: true });
+}
+
 function render() {
   const raw = decodeURIComponent(location.hash.slice(1)).replace(/^\//, '');
   const app = $('#app');
@@ -1357,6 +1414,7 @@ function render() {
   }
   after && after();
   paintPixels();
+  motion();
   const navKey = raw.startsWith('index-') ? 'indexes' : raw.startsWith('stock-') ? 'markets' : raw.startsWith('token-') ? 'launch' : raw.startsWith('call-') ? 'calls' : NAV_OF[raw];
   $$('#nav a, #sbNav a').forEach(a => a.classList.toggle('on', a.dataset.route === navKey));
   $('.head').classList.remove('open');
@@ -1366,6 +1424,7 @@ function render() {
 function paintPixels() {
   $$('canvas[data-bf]').forEach(c => butterfly(c, +c.dataset.bf, +c.dataset.px));
   const cp = $('#callsPix'); if (cp) pixelPanel(cp);
+  $$('canvas[data-pix]').forEach(pixelSoft);
 }
 function applyStatic() {
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';

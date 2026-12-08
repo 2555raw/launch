@@ -1095,3 +1095,69 @@ html.light .dev-lead { color: #555; }
 .st-x { text-decoration: none; transition: border-color .15s, color .15s; }
 .st-x:hover { border-color: #555; color: #fff; }
 html.light .st-x:hover { border-color: #bbb; color: #111; }
+
+/* ================================================================ design fixes */
+/* 1. still stock board instead of a moving logo strip */
+.strip-ctx { color: var(--muted); font-size: 13.5px; line-height: 1.6; max-width: 640px; margin: -10px 0 28px; }
+.sboard { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
+.scol h4 { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: var(--text); display: flex; align-items: baseline; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.scol h4 small { font-weight: 400; color: var(--muted); font-size: 11.5px; }
+.scol .chip { padding: 7px 0; white-space: normal; }
+.scol .chip > div { min-width: 0; }
+.scol .chip .n { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scol .chip .p { margin-left: auto; }
+.scol .more3 { display: inline-block; margin-top: 10px; font-size: 12.5px; color: var(--pink); }
+@media (max-width: 1000px) { .sboard { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .sboard { grid-template-columns: 1fr; } }
+
+/* 2. one hue (pink-mauve) with lightness steps instead of multicolor aurora */
+.band-1 { background: linear-gradient(180deg, #f4d6e5 0%, #e9b9d1 100%); }
+.band-2 { background: linear-gradient(180deg, #efc9dc 0%, #e2aecb 100%); }
+
+/* 3. hero: flat colour, no radial halo */
+.hero { background: #f2d3e3; }
+
+/* 4. dark backgrounds: reading text at 7:1 or more */
+:root { --muted: #bdbdbd; --dim: #b0b0b0; --up: #ff858a; --down: #4fcf8c; }
+.kbd { color: #b0b0b0; }
+.foot .disc { color: #b8b8b8; }
+.foot .chain { color: #b0b0b0; }
+.foot .chain .u { color: #ff858a; }
+.foot .chain .d { color: #4fcf8c; }
+.sbar { color: #b8b8b8; }
+.sbar .sb-nav a { color: #bdbdbd; }
+.tcard .ln i, .tcard .cm { color: #a8a8a8; }
+.tcard .wn small { color: #c8c8c8; }
+
+/* 6. light surfaces: secondary text at 4.5:1 or more */
+:root { --ink-3: #6a6a6a; }
+.hcard, .tcard, .calls, .cta, .panel, .mbox, .tkcard, .icard, .place-card, .step, .modal { --up: #c62f37; --down: #177a47; }
+html.light { --up: #c62f37; --down: #177a47; }
+.badge { color: #5f5f5f; }
+.star, .pk .pl { color: #6a6a6a; }
+.upl small { color: #6a6a6a; }
+.bell { opacity: .8; }
+.rk-t th { color: #5f5f5f; }
+.tfoot .logo-mark i, .panel .logo-mark i { color: var(--red); }
+.hero h1, .hero p.sub, .hstats b, .hstats span, .hero .pill, .tick-row { color: #2b1d33; text-shadow: none; }
+.hero .pill { background: rgba(255,255,255,.55); border-color: rgba(43,29,51,.18); }
+.hero .btn-ghost { color: #2b1d33; background: rgba(255,255,255,.45); border-color: rgba(43,29,51,.25); }
+.tick-row { border-top-color: rgba(43,29,51,.15); }
+.tick-row .up { color: #a3222b; }
+.tick-row .down { color: #135f39; }
+.hstats span { opacity: 1; }
+.band-2 h2, .band-2 .mkt { color: #2b1d33; text-shadow: none; }
+.mkt .nm small, .mkt .ds { opacity: 1; }
+.hcard .hs { font-size: 13.5px; line-height: 1.6; color: #333; margin: 12px 0 8px; }
+.hsrc { font-size: 11.5px; line-height: 1.6; color: #3a2a40; margin: 2px 2px 0; }
+:root { --up: #ff959a; --red: #8e4f8a; }
+.lg.more { color: #5f5f5f; }
+.upl, .upl small { color: #6a6a6a; }
+.lang button, .st-exit, .st-sw a { color: #bdbdbd; }
+.term .th { color: #bdbdbd; }
+.term .note small { color: #bdbdbd; }
+.sb-mk em, .sb-upd { color: #b0b0b0; }
+.live-empty { color: #c4c4c4; }
+.tcard .wh .x { color: #a8a8a8; }
+.logo-mark .br { opacity: 1; }
+.cta .logo-mark i, .calls .logo-mark i, .tkcard .logo-mark i { color: var(--red); }

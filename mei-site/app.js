@@ -198,9 +198,7 @@ function callsTable(list, withWho = true) {
 function viewHome() {
   const heroIx = ['cnai', 'adr6', 'cnchip'].map(ixById).filter(Boolean);
   const ticks = S.ticks || TICKS.map(x => ({ k: x.k, p: x.fb[0], c: x.fb[1] }));
-  const pool = STOCKS.filter((_, i) => i % 3 === 0), pool2 = STOCKS.filter((_, i) => i % 3 === 1), pool3 = STOCKS.filter((_, i) => i % 3 === 2);
   const chip = s => `<a class="chip" href="#stock-${s.id}">${logo(s)}<div><span class="n">${esc(L(s.name))}</span><span class="c">${codeLabel(s)} · ${L(MKT_LABEL[s.mkt])}</span></div><span class="p">${qc(s.id)}</span></a>`;
-  const row = arr => { const h = arr.map(chip).join(''); return h + h; };
   const count = m => STOCKS.filter(s => m.includes(s.mkt)).length;
   const u = S.universe || { ashare: count(['SH', 'SZ']), hk: count(['HK']), us: count(['US']), chain: STOCKS.filter(s => s.chain).length };
   const off = ['cnai', 'cnev', 'cnbot', 'cnchip', 'cnopt', 'hktech6'].map(ixById).filter(Boolean);
@@ -245,10 +243,13 @@ function viewHome() {
       <div class="hero-cards" id="heroCards">
         ${heroIx.map(ix => `<a class="hcard" href="#index-${ix.id}">
           <div class="t"><span>${esc(L(ix.name))}</span><span class="badge ${ix.inv ? 'inv' : ''}">${ix.inv ? t('investable') : t('tracking')}</span></div>
-          <div class="v"><span>${fmt(ix.lvl)}</span><small class="${cls(ix.ret)}">${pct(ix.ret)}</small></div>
+          <p class="hs">${lang === 'zh'
+            ? `现报 ${fmt(ix.lvl)} 点（基期 1,000），近${t('per')[ix.per || '1Y']} <span class="${cls(ix.ret)}">${pct(ix.ret)}</span>${ix.bt ? '，含回测' : ''}。`
+            : `Now at ${fmt(ix.lvl)} (base 1,000), <span class="${cls(ix.ret)}">${pct(ix.ret)}</span> over ${t('per')[ix.per || '1Y']}${ix.bt ? ', partly backtested' : ''}.`}</p>
           <div class="ch">${spark(ix.spark, ix.ret >= 0, 44)}</div>
           ${logos(ix.m, ix.n, 7)}
         </a>`).join('')}
+        <p class="hsrc">${L({ zh: '数据：Yahoo Finance 公开行情，按每日收盘价计算，可能延迟 15 分钟以上。回测部分按当前成分与权重倒推。', en: 'Source: Yahoo Finance public quotes, computed from daily closes; may be 15+ minutes delayed. Backtested periods are rebuilt from today’s constituents and weights.' })}</p>
       </div>
     </div>
     <div class="tick-row"><div class="wrap">${ticks.map(x => `<span>${t(x.k)}<b>${fmt(x.p, x.p < 10 ? 4 : 2)}</b><span class="${cls(x.c)}">${pct(x.c)}</span></span>`).join('')}</div></div>
@@ -267,9 +268,10 @@ function viewHome() {
 
   <section class="strip" id="strip">
     <div class="wrap"><div class="lbl">${lang === 'zh' ? `${STOCKS.length} 家中国公司与 ETF · 实时涨跌` : `${STOCKS.length} CHINESE COMPANIES & ETFS · LIVE MOVES`}</div></div>
-    <div class="marq">${row(pool)}</div>
-    <div class="marq rev">${row(pool2)}</div>
-    <div class="marq slow">${row(pool3)}</div>
+    <div class="wrap">
+      <p class="strip-ctx">${L({ zh: `SHAO 收录的全部股票与 ETF，按交易所分组。涨跌为今日变动，来自 Yahoo Finance 公开行情，可能延迟 15 分钟以上。`, en: `Every stock and ETF SHAO covers, grouped by exchange. Moves are today's change, from Yahoo Finance public quotes, and can be 15+ minutes delayed.` })}</p>
+      <div class="sboard">${['SH', 'SZ', 'HK', 'US'].map(m => { const ls = STOCKS.filter(x => x.mkt === m); return `<div class="scol"><h4>${t('mk.' + m)}<small>${t('stocks', ls.length)}</small></h4>${ls.slice(0, 8).map(chip).join('')}<a class="more3" href="#markets" data-mk="${m}">${L({ zh: `查看全部 ${ls.length} 只`, en: `All ${ls.length}` })} →</a></div>`; }).join('')}</div>
+    </div>
   </section>
 
   <section class="band band-1 noise">
@@ -1484,18 +1486,6 @@ function sbLeft() {
     + ['cn', 'hk', 'us'].map(k => { const st = session(k); return `<span class="sb-mk ${st}" title="${t('sb.' + st)}"><i></i>${t('sb.' + k)} <em>${t('sb.' + st)}</em></span>`; }).join('')
     + `<span class="sb-sep"></span><span class="sb-clock">${t('sb.bjtime')} <b>${cnTime(nowSrv())}</b></span>`;
 }
-/* logo strips: ease to a crawl while the cursor is over them, back to full speed on leave */
-function marqRate(strip, to) {
-  const anims = [...strip.querySelectorAll('.marq')].flatMap(m => m.getAnimations ? m.getAnimations() : []);
-  if (!anims.length) return;
-  cancelAnimationFrame(strip._mq);
-  const from = anims[0].playbackRate, t0 = performance.now(), dur = 600;
-  const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-    anims.forEach(a => { a.playbackRate = from + (to - from) * e; }); if (k < 1) strip._mq = requestAnimationFrame(step); };
-  strip._mq = requestAnimationFrame(step);
-}
-document.addEventListener('mouseover', e => { const s = e.target.closest && e.target.closest('.strip'); if (s && !s.contains(e.relatedTarget)) marqRate(s, 0.12); });
-document.addEventListener('mouseout', e => { const s = e.target.closest && e.target.closest('.strip'); if (s && !s.contains(e.relatedTarget)) marqRate(s, 1); });
 setInterval(pingLive, 60000);
 setInterval(sbLeft, 15000);
 pingLive();

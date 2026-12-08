@@ -1168,3 +1168,20 @@ html.light .studio .sb-nav a { color: #555; }
 html.light .studio .sb-nav a:hover { color: #111; }
 html.light .studio .sb-nav a.on { color: var(--red); }
 #sbLeft { margin-right: auto; }
+
+/* hero cards: compact, like a token card */
+.hero-cards:has(.hc2) { gap: 12px; margin-top: 0; }
+.hcard.hc2 { padding: 18px 20px 16px; }
+.hc2 .hc-top { display: flex; align-items: center; gap: 12px; }
+.hc2 .hc-av { width: 40px; height: 40px; border-radius: 8px; background: #1d1d1d; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; letter-spacing: -.02em; flex: none; }
+.hc2 .hc-id { min-width: 0; flex: 1; }
+.hc2 .hc-n { font-size: 15px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hc2 .hc-s { font-size: 12px; color: var(--ink-3); margin-top: 3px; }
+.hc2 .hc-tk { font-family: var(--mono); font-size: 12px; color: var(--ink-2); align-self: flex-start; margin-top: 2px; }
+.hc2 .hc-b { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 18px; }
+.hc2 .hc-v { font-size: 28px; font-weight: 300; line-height: 1; color: var(--ink); }
+.hc2 .hc-r { text-align: right; line-height: 1.3; }
+.hc2 .hc-r b { font-weight: 500; font-size: 14px; display: block; }
+.hc2 .hc-r small { font-size: 11px; color: var(--ink-3); }
+.hc2 .hc-s { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 900px) { .hero-cards .hcard.hc2 { min-width: 290px; } }

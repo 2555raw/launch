@@ -226,7 +226,7 @@ function viewHome() {
   <section class="hero noise">
     <div class="grid-v"></div>
     ${bfly(11, 9, 'left:calc(50% + 40px);top:150px;width:110px;transform:rotate(-18deg)')}
-    ${bfly(23, 7, 'right:calc(50% - 640px);top:560px;width:96px;transform:rotate(14deg);opacity:.95')}
+    ${bfly(23, 7, 'right:calc(50% - 650px);top:720px;width:96px;transform:rotate(14deg);opacity:.95')}
     <div class="wrap hero-in">
       <div>
         <a class="pill" href="${X_URL}" target="_blank" rel="noopener"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.2 8.2L23 22h-6.6l-5.1-6.7L5.4 22H2.3l7.7-8.8L1.6 2h6.8l4.6 6.1L18.9 2Z"/></svg>${esc(t('follow'))} <span class="arr">↗</span></a>
@@ -241,15 +241,12 @@ function viewHome() {
         </div>
       </div>
       <div class="hero-cards" id="heroCards">
-        ${heroIx.map(ix => `<a class="hcard" href="#index-${ix.id}">
-          <div class="t"><span>${esc(L(ix.name))}</span><span class="badge ${ix.inv ? 'inv' : ''}">${ix.inv ? t('investable') : t('tracking')}</span></div>
-          <p class="hs">${lang === 'zh'
-            ? `现报 ${fmt(ix.lvl)} 点（基期 1,000），近${t('per')[ix.per || '1Y']} <span class="${cls(ix.ret)}">${pct(ix.ret)}</span>${ix.bt ? '，含回测' : ''}。`
-            : `Now at ${fmt(ix.lvl)} (base 1,000), <span class="${cls(ix.ret)}">${pct(ix.ret)}</span> over ${t('per')[ix.per || '1Y']}${ix.bt ? ', partly backtested' : ''}.`}</p>
-          <div class="ch">${spark(ix.spark, ix.ret >= 0, 44)}</div>
-          ${logos(ix.m, ix.n, 7)}
+        ${heroIx.map(ix => `<a class="hcard hc2" href="#index-${ix.id}">
+          <div class="hc-top"><span class="hc-av">${esc(ix.tk.replace(/^CN/, '').slice(0, 4))}</span>
+            <div class="hc-id"><div class="hc-n">${esc(L(ix.name))}</div><div class="hc-s">${t('constituents', ix.n)} · ${ix.inv ? t('investable') : t('tracking')}</div></div>
+            <span class="hc-tk">$${esc(ix.tk)}</span></div>
+          <div class="hc-b"><span class="hc-v">${fmt(ix.lvl)}</span><span class="hc-r"><b class="${cls(ix.ret)}">${pct(ix.ret)}</b><small>${t('per')[ix.per || '1Y']}${ix.bt ? ' · ' + t('backtest') : ''}</small></span></div>
         </a>`).join('')}
-        <p class="hsrc">${L({ zh: '数据：Yahoo Finance 公开行情，按每日收盘价计算，可能延迟 15 分钟以上。回测部分按当前成分与权重倒推。', en: 'Source: Yahoo Finance public quotes, computed from daily closes; may be 15+ minutes delayed. Backtested periods are rebuilt from today’s constituents and weights.' })}</p>
       </div>
     </div>
     <div class="tick-row"><div class="wrap">${ticks.map(x => `<span>${t(x.k)}<b>${fmt(x.p, x.p < 10 ? 4 : 2)}</b><span class="${cls(x.c)}">${pct(x.c)}</span></span>`).join('')}</div></div>

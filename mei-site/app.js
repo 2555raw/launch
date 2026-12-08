@@ -1390,7 +1390,7 @@ function render() {
   const studio = raw === 'create' || raw === 'launch';
   document.body.classList.toggle('has-sbar', CONFIG.footer === 'app' && studio);
   document.body.classList.toggle('in-studio', studio);
-  if (studio) { $$('#stSw a').forEach(x => x.classList.toggle('on', x.dataset.st === raw)); $('#stExit').href = '#' + (lastPage || ''); stNet(); }
+  if (studio) { $$('#stSw a').forEach(x => x.classList.toggle('on', x.dataset.st === raw)); stNet(); }
   else lastPage = raw;
   if (raw.startsWith('index-')) { app.innerHTML = viewIndex(); after = () => loadIndexDetail(raw.slice(6)); }
   else if (raw.startsWith('stock-')) { app.innerHTML = viewStock(raw.slice(6)); if (SB[raw.slice(6)]) after = () => loadStock(raw.slice(6)); }

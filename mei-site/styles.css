@@ -1114,8 +1114,6 @@ html.light .st-x:hover { border-color: #bbb; color: #111; }
 .band-1 { background: linear-gradient(180deg, #f4d6e5 0%, #e9b9d1 100%); }
 .band-2 { background: linear-gradient(180deg, #efc9dc 0%, #e2aecb 100%); }
 
-/* 3. hero: flat colour, no radial halo */
-.hero { background: #f2d3e3; }
 
 /* 4. dark backgrounds: reading text at 7:1 or more */
 :root { --muted: #bdbdbd; --dim: #b0b0b0; --up: #ff858a; --down: #4fcf8c; }

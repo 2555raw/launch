@@ -1424,6 +1424,18 @@ function sbLeft() {
     + ['cn', 'hk', 'us'].map(k => { const st = session(k); return `<span class="sb-mk ${st}" title="${t('sb.' + st)}"><i></i>${t('sb.' + k)} <em>${t('sb.' + st)}</em></span>`; }).join('')
     + `<span class="sb-sep"></span><span class="sb-clock">${t('sb.bjtime')} <b>${cnTime(nowSrv())}</b></span>`;
 }
+/* logo strips: ease to a crawl while the cursor is over them, back to full speed on leave */
+function marqRate(strip, to) {
+  const anims = [...strip.querySelectorAll('.marq')].flatMap(m => m.getAnimations ? m.getAnimations() : []);
+  if (!anims.length) return;
+  cancelAnimationFrame(strip._mq);
+  const from = anims[0].playbackRate, t0 = performance.now(), dur = 600;
+  const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    anims.forEach(a => { a.playbackRate = from + (to - from) * e; }); if (k < 1) strip._mq = requestAnimationFrame(step); };
+  strip._mq = requestAnimationFrame(step);
+}
+document.addEventListener('mouseover', e => { const s = e.target.closest && e.target.closest('.strip'); if (s && !s.contains(e.relatedTarget)) marqRate(s, 0.12); });
+document.addEventListener('mouseout', e => { const s = e.target.closest && e.target.closest('.strip'); if (s && !s.contains(e.relatedTarget)) marqRate(s, 1); });
 setInterval(pingLive, 60000);
 setInterval(sbLeft, 15000);
 pingLive();

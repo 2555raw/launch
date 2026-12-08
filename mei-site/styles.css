@@ -187,7 +187,6 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 .strip .lbl { font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: .08em; margin-bottom: 26px; }
 .marq { display: flex; width: max-content; gap: 44px; animation: marq 80s linear infinite; padding: 10px 0; }
 .marq.rev { animation-direction: reverse; animation-duration: 95s; }
-.strip:hover .marq { animation-play-state: paused; }
 @keyframes marq { to { transform: translateX(-50%); } }
 .chip { display: flex; align-items: center; gap: 10px; font-size: 13px; white-space: nowrap; }
 .chip .lg { width: 30px; height: 30px; --lgf: 9px; }

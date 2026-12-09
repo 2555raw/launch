@@ -1215,3 +1215,28 @@ html.light .studio .sb-nav a.on { color: var(--red); }
 @media (max-width: 900px) { .hero { padding-top: 0; } .hero > .tick-row { margin: 0 0 40px; padding: 14px 0; } }
 @media (max-width: 900px) { .hero > .tick-row { margin-bottom: 110px; } }
 @media (max-width: 900px) { .hero > canvas.bf:nth-of-type(1) { top: 118px !important; } }
+
+/* ================================================================ peony mosaic + bokeh hero (photo-like) */
+.bf.pm { filter: blur(.7px); }
+.hero {
+  background:
+    radial-gradient(30% 40% at 8% 22%, #5f9bd6 0%, transparent 70%),
+    radial-gradient(34% 46% at 30% 70%, #7fb0e2 0%, transparent 72%),
+    radial-gradient(30% 40% at 52% 18%, #e98a98 0%, transparent 70%),
+    radial-gradient(36% 50% at 82% 30%, #ef9aa6 0%, transparent 72%),
+    radial-gradient(30% 44% at 66% 78%, #e57d8e 0%, transparent 72%),
+    radial-gradient(28% 36% at 95% 85%, #f2b3c4 0%, transparent 70%),
+    linear-gradient(110deg, #6c9fd4 0%, #a9a6d8 35%, #e79aa9 60%, #e98896 100%);
+}
+.hero::before {
+  content: ""; position: absolute; inset: -40px; pointer-events: none; z-index: 0; filter: blur(14px); opacity: .9;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255,255,255,.35) 0 34px, transparent 70px),
+    radial-gradient(circle at 46% 64%, rgba(255,214,226,.45) 0 60px, transparent 110px),
+    radial-gradient(circle at 63% 30%, rgba(255,170,180,.5) 0 90px, transparent 160px),
+    radial-gradient(circle at 88% 14%, rgba(255,236,240,.45) 0 46px, transparent 90px),
+    radial-gradient(circle at 92% 62%, rgba(255,196,206,.5) 0 70px, transparent 130px),
+    radial-gradient(circle at 33% 92%, rgba(160,200,245,.45) 0 80px, transparent 140px),
+    radial-gradient(circle at 6% 70%, rgba(140,185,240,.5) 0 60px, transparent 120px),
+    radial-gradient(circle at 75% 92%, rgba(255,226,236,.4) 0 40px, transparent 90px);
+}

@@ -104,53 +104,69 @@ function paintQuotes() {
 
 /* pixel art in the brand colours */
 /* Pixel butterfly: fore and hind wings, dark margin with white spots, veins, an eyespot, body and antennae. */
-const BF_SETS = [
-  ['#a8507f', '#e27fb0', '#f4abcb', '#ffdbe9'],
-  ['#6f5bc0', '#9f8be3', '#c6b8f4', '#ece6ff'],
-  ['#4f82c4', '#86b0e8', '#b6d2f5', '#e1eeff'],
+// Peony (芍药, the 芍 of SHAO) as a soft pixel mosaic: a pink-to-blue gradient that dissolves at the edges and shimmers.
+const PM_N = 26;
+const PM_SETS = [
+  [[255, 214, 228], [240, 120, 156], [110, 168, 226]],
+  [[255, 222, 212], [232, 110, 128], [128, 150, 228]],
+  [[248, 220, 255], [210, 130, 210], [104, 176, 222]],
 ];
-const BF_FORE = [[0, 6], [3, 3], [8, 1], [14, 0], [19, 1], [20.5, 3], [19, 7], [16, 10], [11, 12], [5, 12.5], [0, 11.5]];
-const BF_HIND = [[0, 11.5], [5, 12.5], [11, 13.5], [15, 15.5], [16, 18.5], [14.5, 21], [11, 23], [7, 23.5], [4, 22], [2, 18.5], [0, 15]];
-const BF_DARK = '#33203b';
-function bfIn(x, y, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
-function bfEdge(x, y, P) {
-  let d = 1e9;
-  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
-    const [x1, y1] = P[j], [x2, y2] = P[i]; if (x1 === 0 && x2 === 0) continue; // the side against the body has no margin
-    const dx = x2 - x1, dy = y2 - y1, t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)));
-    d = Math.min(d, Math.hypot(x1 + t * dx - x, y1 + t * dy - y));
+function pmHash(x, y, s) { let h = (x * 374761393 + y * 668265263 + s * 2246822519) >>> 0; h = (h ^ (h >>> 13)) * 1274126177 >>> 0; return (h >>> 8) / 16777216; }
+function pmMask(seed) {                                   // per cell: {a: base alpha, e: edge 0..1, ring} or null
+  const N = PM_N, c = N / 2, out = [], rot = pmHash(1, 2, seed) * 6;
+  const LAY = [{ n: 7, b: 10.5 }, { n: 6, b: 7.6 }, { n: 5, b: 5 }];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const dx = x + .5 - c, dy = y + .5 - (c - 2.5), r = Math.hypot(dx, dy * 1.12), th = Math.atan2(dy, dx);
+    let inside = -1, edge = 9;
+    LAY.forEach((L, k) => { const R = L.b * (.8 + .2 * Math.pow(Math.abs(Math.cos(L.n * (th + rot + k) / 2)), .6)); if (r < R) { inside = k; edge = Math.min(edge, R - r); } else if (k === 0) edge = Math.min(edge, r - R); });
+    let leaf = false;
+    for (const s of [-1, 1]) {                            // two leaves below the bloom
+      const lx = dx - s * 6.5, ly = dy - 10.5, an = s * .5, u = lx * Math.cos(an) + ly * Math.sin(an), v = -lx * Math.sin(an) + ly * Math.cos(an);
+      if ((u * u) / 20 + (v * v) / 3.2 < 1) leaf = true;
+    }
+    const h = pmHash(x, y, seed);
+    if (inside >= 0 || leaf) out.push({ x, y, a: edge < 1 && inside === 0 ? .35 + h * .5 : .78 + h * .22, ring: inside >= 0 && edge < .9 && inside > 0, ctr: r < 1.8, k: inside, h });
+    else if (inside < 0 && edge < 1.8 && h < .3) out.push({ x, y, a: .12 + h * .6, h, dust: 1 });   // loose pixels around the edge
   }
-  return d;
+  return out;
 }
-function butterfly(cv, seed, px) {
-  const r = rng(seed), W = 21, TOP = 5, H = 24 + TOP, cols = W * 2 + 1;
-  cv.width = cols * px; cv.height = H * px;
-  const g = cv.getContext('2d'), set = BF_SETS[seed % BF_SETS.length];
-  const put = (x, y, c, a = 1) => { g.globalAlpha = a; g.fillStyle = c; g.fillRect((W + x) * px, (y + TOP) * px, px, px); if (x) g.fillRect((W - x) * px, (y + TOP) * px, px, px); };
-  const eye = [10.5, 18.2];
-  for (let y = 0; y < 24; y++) for (let x = 1; x <= W; x++) {
-    const cx = x - .5, cy = y + .5, fore = bfIn(cx, cy, BF_FORE), hind = !fore && bfIn(cx, cy, BF_HIND);
-    if (!fore && !hind) continue;
-    const P = fore ? BF_FORE : BF_HIND, d = bfEdge(cx, cy, P), base = fore ? [0, 9] : [0, 13.5];
-    const dist = Math.hypot(cx - base[0], cy - base[1]), ang = Math.atan2(cy - base[1], cx - base[0]);
-    const de = hind ? Math.hypot(cx - eye[0], cy - eye[1]) : 9;
-    let c;
-    if (d < 1.5) c = d > .6 && dist > 7 && (x * 3 + y * 2) % 5 === 0 ? '#ffffff' : BF_DARK;          // margin with white spots
-    else if (de < .8) c = '#ffffff';                                                                 // eyespot
-    else if (de < 1.9) c = BF_DARK;
-    else if (de < 2.6) c = set[3];
-    else if (dist > 3 && Math.abs(Math.sin(ang * (fore ? 5 : 4))) < .13) c = set[0];               // veins
-    else c = set[1 + Math.max(0, Math.min(2, Math.floor(dist / (fore ? 20 : 15) * 2.7 + (r() - .5) * .6)))];
-    put(x, y, c, r() < .05 ? .82 : 1);
+const pmMix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+function peony(cv, seed, px, time = 0) {
+  const N = PM_N;
+  if (!cv._pm) { cv._pm = pmMask(seed); cv.width = N * px; cv.height = N * px; }
+  const g = cv.getContext('2d'), set = PM_SETS[seed % PM_SETS.length];
+  g.clearRect(0, 0, cv.width, cv.height);
+  for (const q of cv._pm) {
+    const t = q.y / (N - 1);
+    let col = t < .55 ? pmMix(set[0], set[1], t / .55) : pmMix(set[1], set[2], (t - .55) / .45);
+    if (q.ctr) col = pmMix(col, [255, 226, 170], .7);
+    if (q.k === 0) col = pmMix(col, [255, 255, 255], .18); else if (q.k === 2) col = col.map(v => v * .88);
+    if (q.ring) col = col.map(v => v * .8);
+    const hl = Math.max(0, 1 - Math.hypot(q.x / N - .32, q.y / N - .28) * 2.6);  // light from the upper left
+    col = pmMix(col, [255, 255, 255], hl * .45);
+    const tw = .82 + .18 * Math.sin(time * 1.7 + q.h * 40);
+    g.globalAlpha = Math.min(1, q.a * tw);
+    g.fillStyle = `rgb(${col.map(Math.round)})`;
+    g.fillRect(q.x * px, q.y * px, px, px);
   }
   g.globalAlpha = 1;
-  const B = (x, y) => put(x, y, BF_DARK);
-  B(0, 3); B(0, 4); B(1, 4);                                              // head
-  for (let y = 5; y <= 12; y++) { B(0, y); B(1, y); }                     // thorax
-  for (let y = 13; y <= 21; y++) B(0, y);                                 // abdomen
-  [[1, 2], [2, 1], [3, 0], [4, -1], [5, -2], [6, -3], [6, -4], [7, -4], [7, -3]].forEach(([x, y]) => B(x, y)); // antennae with clubs
 }
-const bfly = (seed, px, style) => `<canvas class="bf pix" data-bf="${seed}" data-px="${px}" style="${style}"></canvas>`;
+let pmRaf = 0;
+function pmLoop() {
+  cancelAnimationFrame(pmRaf);
+  const cvs = $$('canvas[data-bf]'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  cvs.forEach(c => peony(c, +c.dataset.bf, +c.dataset.px));
+  if (still || !cvs.length) return;
+  let last = 0;
+  const step = n => {
+    pmRaf = requestAnimationFrame(step);
+    if (n - last < 110) return; last = n;                 // ~9 fps is enough for a shimmer
+    const vh = innerHeight;
+    cvs.forEach(c => { if (!c.isConnected) return; const r = c.getBoundingClientRect(); if (r.bottom > 0 && r.top < vh) peony(c, +c.dataset.bf, +c.dataset.px, n / 1000); });
+  };
+  pmRaf = requestAnimationFrame(step);
+}
+const bfly = (seed, px, style) => `<canvas class="bf pix pm" data-bf="${seed}" data-px="${px}" style="${style}"></canvas>`;
 const PIX_PAL = [
   [[120, 186, 240], [176, 170, 236], [255, 186, 210], [244, 132, 172], [226, 96, 146]],
   [[150, 214, 232], [200, 184, 240], [255, 176, 204], [240, 120, 164], [214, 88, 140]],
@@ -251,8 +267,8 @@ function viewHome() {
   return `
   <section class="hero noise">
     <div class="grid-v"></div>
-    ${bfly(11, 9, 'left:calc(50% + 40px);top:150px;width:110px;transform:rotate(-18deg)')}
-    ${bfly(23, 7, 'right:calc(50% - 650px);top:720px;width:96px;transform:rotate(14deg);opacity:.95')}
+    ${bfly(11, 9, 'left:calc(50% + 10px);top:90px;width:180px;transform:rotate(-10deg)')}
+    ${bfly(23, 7, 'right:calc(50% - 660px);top:690px;width:130px;transform:rotate(12deg);opacity:.9')}
     <div class="wrap hero-in">
       <div>
         <a class="pill" href="${X_URL}" target="_blank" rel="noopener"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.2 8.2L23 22h-6.6l-5.1-6.7L5.4 22H2.3l7.7-8.8L1.6 2h6.8l4.6 6.1L18.9 2Z"/></svg>${esc(t('follow'))} <span class="arr">↗</span></a>
@@ -1447,7 +1463,7 @@ function render() {
   route = raw;
 }
 function paintPixels() {
-  $$('canvas[data-bf]').forEach(c => butterfly(c, +c.dataset.bf, +c.dataset.px));
+  pmLoop();
   const cp = $('#callsPix'); if (cp) pixelPanel(cp);
   $$('canvas[data-pix]').forEach(pixelSoft);
 }

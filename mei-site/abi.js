@@ -1,23 +1,45 @@
 /* Contract interfaces, shared by the server (indexer) and the browser (wallet calls). */
 (function () {
   const ABI = {
+    // ShaoStockLaunchpad: tokens paired with tokenized stocks in PancakeSwap V3 1% pools
     launchpad: [
-      'event Created(address indexed token, address indexed creator, string name, string symbol, string metaURI, address pair)',
-      'event Trade(address indexed token, address indexed trader, bool isBuy, uint256 bnb, uint256 amount, uint256 vBNB, uint256 vTok, uint256 realBNB)',
-      'event Graduated(address indexed token, address pair, uint256 bnb, uint256 amount, uint256 liquidity)',
-      'function createToken(string name, string symbol, string metaURI, uint256 minTokensOut) payable returns (address)',
-      'function buy(address token, uint256 minTokensOut) payable',
-      'function sell(address token, uint256 amount, uint256 minBNBOut)',
-      'function quoteBuy(address token, uint256 value) view returns (uint256 tokensOut, uint256 cost, uint256 fee, uint256 refund)',
-      'function quoteSell(address token, uint256 amount) view returns (uint256 out, uint256 fee)',
-      'function curves(address) view returns (address creator, address pair, uint128 vBNB, uint128 vTok, uint128 realBNB, uint128 tokLeft, bool graduated)',
-      'function initVBNB() view returns (uint256)',
-      'function initVTok() view returns (uint256)',
-      'function curveSupply() view returns (uint256)',
-      'function tradeFeeBps() view returns (uint256)',
-      'function gradFeeBps() view returns (uint256)',
-      'function createFee() view returns (uint256)',
-      'function feesAccrued() view returns (uint256)',
+      'event StockSet(address indexed stock, bool enabled, int24 startTick)',
+      'event Launched(address indexed token, address indexed creator, address indexed stock, address pool, uint256 tokenId, int24 floorTick, bool tokenIs0)',
+      'event InitialBuy(address indexed token, address indexed buyer, uint256 bnbIn, uint256 tokensOut)',
+      'event FeesCollected(address indexed token, uint256 tokenToCreator, uint256 stockToCreator, uint256 tokenToTreasury, uint256 stockToTreasury)',
+      'event CreatorChanged(address indexed token, address creator)',
+      'function launch(string name, string symbol, string metaURI, address stock, bytes32 salt, bytes quotePath, uint256 minTokensOut) payable returns (address)',
+      'function collect(address token) returns (uint256, uint256)',
+      'function setCreator(address token, address creator)',
+      'function launches(address) view returns (address creator, address stock, address pool, uint256 tokenId, int24 floorTick, bool tokenIs0)',
+      'function stocks(address) view returns (bool enabled, int24 startTick)',
+      'function launchFee() view returns (uint256)',
+      'function treasury() view returns (address)',
+      'function npm() view returns (address)',
+      'function router() view returns (address)',
+      'function wbnb() view returns (address)',
+      'function tokenCount() view returns (uint256)',
+      'function allTokens(uint256) view returns (address)',
+    ],
+    token: [
+      'function name() view returns (string)',
+      'function symbol() view returns (string)',
+      'function metaURI() view returns (string)',
+      'function stock() view returns (address)',
+    ],
+    pool: [
+      // Uniswap V3 and PancakeSwap V3 (which adds the protocol fees to the event)
+      'event Swap(address indexed sender, address indexed recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick)',
+      'event Swap(address indexed sender, address indexed recipient, int256 amount0, int256 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick, uint128 protocolFeesToken0, uint128 protocolFeesToken1)',
+      'function slot0() view returns (uint160 sqrtPriceX96, int24 tick)',
+    ],
+    router: [
+      'function exactInput((bytes path, address recipient, uint256 deadline, uint256 amountIn, uint256 amountOutMinimum)) payable returns (uint256)',
+      'function multicall(bytes[] data) payable returns (bytes[])',
+      'function unwrapWETH9(uint256 amountMinimum, address recipient) payable',
+    ],
+    quoter: [
+      'function quoteExactInput(bytes path, uint256 amountIn) returns (uint256 amountOut, uint160[] sqrtPriceX96AfterList, uint32[] initializedTicksCrossedList, uint256 gasEstimate)',
     ],
     basket: [
       'function getBasket(bytes32 id) view returns (address[] tokens, address[] bridges, uint16[] weights, bool active)',

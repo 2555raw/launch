@@ -69,8 +69,14 @@
       <button class="sec" data-net="97">BSC Testnet (97)</button>
       <button class="sec" data-net="56">BSC Mainnet (56)</button>
     </div>
-    <details><summary>Avanzado: otra red o router</summary>
-      <label class="f">Router PancakeSwap V2 (se rellena solo para 56 y 97)</label>
+    <details><summary>Avanzado: otras direcciones de PancakeSwap</summary>
+      <label class="f">PancakeSwap V3 NonfungiblePositionManager (se rellena solo para 56 y 97)</label>
+      <input type="text" id="npm" placeholder="0x…">
+      <label class="f">PancakeSwap V3 SwapRouter</label>
+      <input type="text" id="v3router" placeholder="0x…">
+      <label class="f">PancakeSwap V3 QuoterV2 (solo para calcular precios)</label>
+      <input type="text" id="quoter" placeholder="0x…">
+      <label class="f">PancakeSwap V2 Router (solo para el router de cestas)</label>
       <input type="text" id="router" placeholder="0x…">
     </details>
     <div id="mainnetWarn" hidden>
@@ -85,21 +91,33 @@
     <label class="f">Tesorería</label>
     <input type="text" id="treasury" placeholder="0x…">
     <div class="kv">
-      <span>Supply por token</span><b>1.000.000.000 (800 M en la curva, 200 M al pool)</b>
-      <span>Reserva virtual inicial</span><b>6 BNB · 1.073.000.000 tokens</b>
-      <span>Graduación</span><b>≈ 17,6 BNB recaudados</b>
-      <span>Comisión de trading</span><b>1 % (máx. 2 %)</b>
-      <span>Comisión de graduación</span><b>2 % (máx. 5 %)</b>
-      <span>Comisión de creación</span><b>0,005 BNB (máx. 0,1)</b>
+      <span>Supply por token</span><b>1.000.000.000, todo en un pool PancakeSwap V3 al 1 % contra el stock token</b>
+      <span>Liquidez</span><b>posición de un solo lado desde el precio de lanzamiento; el NFT queda en el contrato para siempre</b>
+      <span>Comisiones del pool</span><b>50 % creador · 50 % tesorería (fijo en el contrato)</b>
+      <span>Comisión de lanzamiento</span><b>0,005 BNB (máx. 0,05)</b>
       <span>Comisión de cestas</span><b>0,3 % (máx. 1 %)</b>
     </div>
   </div>
 
   <div class="card">
-    <h2><span class="n">04</span>Desplegar ShaoLaunchpad<span class="st" id="s4">pendiente</span></h2>
-    <p class="d">Una transacción. Coste aproximado de gas: ~0,01 BNB en mainnet.</p>
+    <h2><span class="n">04</span>Desplegar ShaoStockLaunchpad<span class="st" id="s4">pendiente</span></h2>
+    <p class="d">Una transacción. Coste aproximado de gas: ~0,01 BNB en mainnet. Comprobado contra PancakeSwap V3 real con BABAB, PDDB y BILIon (fork de BNB Chain).</p>
     <button id="dLp" disabled>Desplegar launchpad</button>
     <div class="kv" id="rLp" hidden></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">04b</span>Abrir stocks para lanzar<span class="st" id="s4b">pendiente</span></h2>
+    <p class="d">Elige con qué stock tokens se puede emparejar un lanzamiento. El precio de salida (tick) se calcula con el precio actual del stock token en PancakeSwap para la capitalización inicial que pongas. Sin ruta BNB en PancakeSwap no se puede calcular el precio ni comprar con BNB, así que esos quedan desmarcados. Una transacción por stock.</p>
+    <label class="f">Capitalización inicial objetivo (USD)</label>
+    <input type="number" id="fdv" value="5000" min="100" step="100">
+    <div class="row" style="margin-top:10px"><button class="sec" id="stLoad" disabled>Calcular precios</button><button id="stSet" disabled>Abrir los marcados</button></div>
+    <table class="w st" id="stRows"></table>
+    <details><summary>Otro stock token (testnet u otro)</summary>
+      <label class="f">Dirección</label><input type="text" id="stAddr" placeholder="0x…">
+      <label class="f">Tick inicial (múltiplo de 200)</label><input type="number" id="stTick" step="200">
+      <div class="row" style="margin-top:8px"><button class="sec" id="stOne" disabled>Abrir este</button></div>
+    </details>
   </div>
 
   <div class="card">
@@ -138,14 +156,19 @@
 (function () {
   'use strict';
   const ART = /*__ARTIFACTS__*/null;
+  const STOCKS = /*__STOCKS__*/{};
   const ROUTERS = { 56: '0x10ED43C718714eb63d5aA57B78B54704E256024E', 97: '0xD99D1c33F9fC3444f8101754aBC46c52416550D1' };
+  const V3 = {
+    56: { npm: '0x46A15B0b27311cedF172AB29E4f4766fbE7F4364', router: '0x1b81D678ffb9C0263b24A97847620C99d213eB14', quoter: '0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997', usdt: '0x55d398326f99059fF775485246999027B3197955' },
+    97: { npm: '0x427bF5b37357632377eCbEC9de3626C71A5396c1', router: '0x1b81D678ffb9C0263b24A97847620C99d213eB14', quoter: '0xbC203d7f83677c7ed3F7acEc959963E7F4ECC5C2', usdt: '' },
+  };
   const NETS = {
     56: { chainId: '0x38', chainName: 'BNB Smart Chain', nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 }, rpcUrls: ['https://bsc-dataseed.bnbchain.org'], blockExplorerUrls: ['https://bscscan.com'] },
     97: { chainId: '0x61', chainName: 'BNB Smart Chain Testnet', nativeCurrency: { name: 'tBNB', symbol: 'tBNB', decimals: 18 }, rpcUrls: ['https://data-seed-prebsc-1-s1.bnbchain.org:8545'], blockExplorerUrls: ['https://testnet.bscscan.com'] },
   };
   const EXPL = { 56: 'https://bscscan.com', 97: 'https://testnet.bscscan.com' };
   const E = ethers.parseEther;
-  const P = { initVBNB: E('6'), initVTok: E('1073000000'), curveSupply: E('800000000'), tradeFee: 100, gradFee: 200, createFee: E('0.005'), basketFee: 30 };
+  const P = { launchFee: E('0.005'), basketFee: 30 };
   const $ = s => document.querySelector(s);
   let provider, signer, account, chainId;
   const KEY = 'shao.deploy';
@@ -173,27 +196,34 @@
     document.querySelectorAll('[data-net]').forEach(b => b.classList.toggle('on', +b.dataset.net === chainId));
     if (!$('#treasury').value) $('#treasury').value = account;
     if (ROUTERS[chainId]) $('#router').value = ROUTERS[chainId];
+    if (V3[chainId]) { $('#npm').value = V3[chainId].npm; $('#v3router').value = V3[chainId].router; $('#quoter').value = V3[chainId].quoter; }
     $('#mainnetWarn').hidden = chainId !== 56;
     st('s2', NETS[chainId] ? NETS[chainId].chainName : 'chain ' + chainId, true);
     show();
   }
 
-  function ready() { return signer && /^0x[0-9a-fA-F]{40}$/.test($('#router').value.trim()) && ethers.isAddress($('#treasury').value.trim()) && (chainId !== 56 || $('#ack').checked); }
+  const isA = id => ethers.isAddress($(id).value.trim());
+  function ready() { return signer && isA('#treasury') && (chainId !== 56 || $('#ack').checked); }
+  function readyLp() { return ready() && isA('#npm') && isA('#v3router'); }
+  function readyBr() { return ready() && isA('#router'); }
 
   function show() {
     const s = saved();
-    $('#dLp').disabled = !ready() || !!s.launchpad;
-    $('#dBr').disabled = !ready() || !!s.basket;
+    $('#dLp').disabled = !readyLp() || !!s.launchpad;
+    $('#dBr').disabled = !readyBr() || !!s.basket;
+    $('#stLoad').disabled = !(signer && s.launchpad && isA('#quoter'));
+    $('#stOne').disabled = !(signer && s.launchpad);
+    $('#stSet').disabled = !(signer && s.launchpad && stRows.some(r => r.on && r.tick != null));
     $('#rLp').hidden = !s.launchpad; $('#rBr').hidden = !s.basket;
     if (s.launchpad) { $('#rLp').innerHTML = `<span>Dirección</span><b>${addr(s.launchpad)}</b><span>Bloque</span><b>${s.block}</b><span>Transacción</span><b>${txl(s.lpTx)}</b>`; st('s4', 'desplegado', true); } else st('s4', 'pendiente');
     if (s.basket) { $('#rBr').innerHTML = `<span>Dirección</span><b>${addr(s.basket)}</b><span>Transacción</span><b>${txl(s.brTx)}</b>`; st('s5', 'desplegado', true); if (!$('#bkRouter').value) $('#bkRouter').value = s.basket; } else st('s5', 'pendiente');
     if (s.launchpad || s.basket) {
-      $('#env').textContent = [`CHAIN_ID=${chainId}`, s.launchpad && `LAUNCHPAD_ADDRESS=${s.launchpad}`, s.launchpad && `LAUNCHPAD_BLOCK=${s.block}`, s.basket && `BASKET_ROUTER_ADDRESS=${s.basket}`].filter(Boolean).join('\n');
+      $('#env').textContent = [`CHAIN_ID=${chainId}`, s.launchpad && `LAUNCHPAD_ADDRESS=${s.launchpad}`, s.launchpad && `LAUNCHPAD_BLOCK=${s.block}`, s.basket && `BASKET_ROUTER_ADDRESS=${s.basket}`, chainId !== 56 && chainId !== 97 && isA('#quoter') && `QUOTER_ADDRESS=${$('#quoter').value.trim()}`].filter(Boolean).join('\n');
       $('#copy').disabled = false; st('s6', s.launchpad && s.basket ? 'listas' : 'parcial', s.launchpad && s.basket);
       const net = chainId === 56 ? 'bsc' : chainId === 97 ? 'bscTestnet' : 'localhost';
       $('#verify').textContent = [
         `export BSCSCAN_KEY=…   # tu API key de BscScan`,
-        s.launchpad && `npx hardhat verify --network ${net} ${s.launchpad} ${s.factory} ${s.wbnb} ${s.treasury} ${P.initVBNB} ${P.initVTok} ${P.curveSupply} ${P.tradeFee} ${P.gradFee} ${P.createFee}`,
+        s.launchpad && `npx hardhat verify --network ${net} ${s.launchpad} ${s.npm} ${s.v3router} ${s.treasury} ${P.launchFee}`,
         s.basket && `npx hardhat verify --network ${net} ${s.basket} ${s.router} ${s.treasury} ${P.basketFee}`,
       ].filter(Boolean).join('\n');
     }
@@ -204,24 +234,83 @@
     const btn = kind === 'lp' ? $('#dLp') : $('#dBr');
     btn.disabled = true; const old = btn.textContent; btn.textContent = 'Firma en tu cartera…';
     try {
-      const routerAddr = ethers.getAddress($('#router').value.trim()), treasury = ethers.getAddress($('#treasury').value.trim());
-      const router = new ethers.Contract(routerAddr, ['function factory() view returns (address)', 'function WETH() view returns (address)'], provider);
-      const [factory, wbnb] = await Promise.all([router.factory(), router.WETH()]);
-      const a = kind === 'lp' ? ART.launchpad : ART.basket;
+      const treasury = ethers.getAddress($('#treasury').value.trim());
+      let a, args, routerAddr, npm, v3router;
+      if (kind === 'lp') {
+        npm = ethers.getAddress($('#npm').value.trim()); v3router = ethers.getAddress($('#v3router').value.trim());
+        // sanity check: a V3 position manager whose factory has the 1% tier with tick spacing 200
+        const pm = new ethers.Contract(npm, ['function factory() view returns (address)'], provider);
+        const f = new ethers.Contract(await pm.factory(), ['function feeAmountTickSpacing(uint24) view returns (int24)'], provider);
+        if (Number(await f.feeAmountTickSpacing(10000)) !== 200) throw new Error('ese position manager no tiene el pool del 1 % con tick spacing 200');
+        a = ART.launchpad; args = [npm, v3router, treasury, P.launchFee];
+      } else {
+        routerAddr = ethers.getAddress($('#router').value.trim());
+        a = ART.basket; args = [routerAddr, treasury, P.basketFee];
+      }
       const F = new ethers.ContractFactory(a.abi, a.bytecode, signer);
-      const args = kind === 'lp' ? [factory, wbnb, treasury, P.initVBNB, P.initVTok, P.curveSupply, P.tradeFee, P.gradFee, P.createFee] : [routerAddr, treasury, P.basketFee];
-      log(`desplegando ${kind === 'lp' ? 'ShaoLaunchpad' : 'ShaoBasketRouter'}…`);
+      log(`desplegando ${kind === 'lp' ? 'ShaoStockLaunchpad' : 'ShaoBasketRouter'}…`);
       const c = await F.deploy(...args);
       const tx = c.deploymentTransaction();
       btn.textContent = 'Esperando confirmación…'; log('tx ' + tx.hash);
       const rc = await tx.wait();
       const at = await c.getAddress();
-      if (kind === 'lp') { save('launchpad', at); save('block', rc.blockNumber); save('lpTx', tx.hash); save('factory', factory); save('wbnb', wbnb); }
+      if (kind === 'lp') { save('launchpad', at); save('block', rc.blockNumber); save('lpTx', tx.hash); save('npm', npm); save('v3router', v3router); }
       else { save('basket', at); save('brTx', tx.hash); save('router', routerAddr); }
       save('treasury', treasury);
       log(`listo: ${at}`, 'g');
     } catch (e) { log('error: ' + err(e), 'e'); btn.textContent = old; btn.disabled = false; return; }
     btn.textContent = old; show();
+  }
+
+  // stocks open for launches
+  let stRows = [];
+  const pathOf = (tokens, fees) => ethers.solidityPacked(['address', ...fees.flatMap(() => ['uint24', 'address'])], [tokens[0], ...fees.flatMap((f, i) => [f, tokens[i + 1]])]);
+  async function bestOut(q, from, to, amt, usdt) {
+    const cands = [];
+    for (const f of [2500, 500, 100, 10000, 3000]) { cands.push([[from, to], [f]]); if (usdt && to !== usdt && from !== usdt) cands.push([[from, usdt, to], [100, f]]); }
+    let best = 0n;
+    for (const [tk, fs] of cands) { try { const [o] = await q.quoteExactInput.staticCall(pathOf(tk, fs), amt); if (o > best) best = o; } catch (e) { /* no pool */ } }
+    return best;
+  }
+  function drawStocks() {
+    $('#stRows').innerHTML = `<tr><td></td><td class="muted">stock</td><td class="muted">precio</td><td class="muted">tick</td><td class="muted">en el contrato</td></tr>` + stRows.map((r, i) =>
+      `<tr><td><input type="checkbox" data-st="${i}" ${r.on ? 'checked' : ''} ${r.tick == null ? 'disabled' : ''}></td><td><b>${r.sym}</b> <span class="muted">${r.issuer} · ${r.addr.slice(0, 8)}…</span></td><td>${r.usd ? '$' + r.usd.toFixed(2) : '<span class="muted">sin ruta</span>'}</td><td>${r.tick ?? '—'}</td><td>${r.cur ? (r.cur.enabled ? 'abierto · ' + r.cur.tick : 'cerrado') : '—'}</td></tr>`).join('');
+    show();
+  }
+  async function loadStocks() {
+    const s = saved(), btn = $('#stLoad'); btn.disabled = true; btn.textContent = 'Calculando…';
+    try {
+      const q = new ethers.Contract($('#quoter').value.trim(), ['function quoteExactInput(bytes path, uint256 amountIn) returns (uint256 amountOut, uint160[], uint32[], uint256)'], provider);
+      const lp = new ethers.Contract(s.launchpad, ART.launchpad.abi, provider);
+      const wbnb = await lp.wbnb(), usdt = (V3[chainId] || {}).usdt;
+      const bnbUsd = usdt ? +ethers.formatEther(await bestOut(q, wbnb, usdt, E('0.1'), null)) * 10 : null;
+      const fdv = +$('#fdv').value || 5000;
+      stRows = [];
+      for (const [id, st] of Object.entries(STOCKS)) {
+        const addr = ethers.getAddress(st.addr), out = await bestOut(q, wbnb, addr, E('0.1'), usdt);
+        const perBnb = +ethers.formatEther(out) * 10, usd = perBnb && bnbUsd ? bnbUsd / perBnb : null;
+        // price of one launched token in stock tokens = (fdv / 1e9) / usd; tick = log base 1.0001, down to a multiple of 200
+        const tick = usd ? Math.floor(Math.log(fdv / 1e9 / usd) / Math.log(1.0001) / 200) * 200 : null;
+        const c = await lp.stocks(addr);
+        stRows.push({ id, sym: st.sym, issuer: st.issuer, addr, usd, tick, on: tick != null, cur: c.enabled || Number(c.startTick) ? { enabled: c.enabled, tick: Number(c.startTick) } : null });
+        drawStocks();
+      }
+      log(`precios calculados (BNB ≈ $${bnbUsd ? bnbUsd.toFixed(0) : '?'}, capitalización inicial $${fdv})`, 'g');
+    } catch (e) { log('error: ' + err(e), 'e'); }
+    btn.textContent = 'Calcular precios'; show();
+  }
+  async function setStock(addr, tick) {
+    const lp = new ethers.Contract(saved().launchpad, ART.launchpad.abi, signer);
+    log(`abriendo ${addr} con tick ${tick}…`);
+    const tx = await lp.setStock(addr, true, tick); log('tx ' + tx.hash); await tx.wait();
+  }
+  async function setStocks() {
+    const btn = $('#stSet'); btn.disabled = true;
+    try {
+      for (const r of stRows.filter(r => r.on && r.tick != null)) { await setStock(r.addr, r.tick); r.cur = { enabled: true, tick: r.tick }; drawStocks(); }
+      log('stocks abiertos', 'g'); st('s4b', 'abiertos', true);
+    } catch (e) { log('error: ' + err(e), 'e'); }
+    show();
   }
 
   // basket rows
@@ -261,9 +350,13 @@
     await refresh();
   });
   $('#dLp').onclick = () => deploy('lp');
+  $('#stLoad').onclick = loadStocks;
+  $('#stSet').onclick = setStocks;
+  $('#stRows').addEventListener('change', e => { const i = e.target.dataset.st; if (i != null) { stRows[+i].on = e.target.checked; show(); } });
+  $('#stOne').onclick = async () => { try { await setStock(ethers.getAddress($('#stAddr').value.trim()), Math.round(+$('#stTick').value / 200) * 200); log('stock abierto', 'g'); } catch (e) { log('error: ' + err(e), 'e'); } };
   $('#dBr').onclick = () => deploy('br');
   $('#copy').onclick = () => { navigator.clipboard.writeText($('#env').textContent); $('#copy').textContent = 'Copiado'; setTimeout(() => $('#copy').textContent = 'Copiar', 1500); };
-  ['#treasury', '#router', '#ack'].forEach(s => $(s).addEventListener('input', show));
+  ['#treasury', '#router', '#npm', '#v3router', '#quoter', '#ack'].forEach(s => $(s).addEventListener('input', show));
   $('#ack').addEventListener('change', show);
   ['#bkRouter', '#bkId'].forEach(s => $(s).addEventListener('input', rowsSum));
   $('#bkRows').addEventListener('input', rowsSum);

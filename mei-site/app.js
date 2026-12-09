@@ -8,7 +8,7 @@
 const CONFIG = window.SHAO_CONFIG;
 const X_URL = 'https://x.com/' + CONFIG.xHandle;
 const T = window.SHAO_T, DOCS = window.SHAO_DOCS;
-const { STOCKS, SB, INDEXES, LAUNCH_IDS, TICKS } = window.SHAO_DATA;
+const { STOCKS, SB, INDEXES, LAUNCH_IDS, CHAIN_STOCKS, TICKS } = window.SHAO_DATA;
 
 /* ------------------------------------------------------------------ i18n */
 let lang = 'zh';
@@ -249,7 +249,7 @@ function viewHome() {
           </div>
           <div class="cm">${t('board.cm')}</div>`;
   const P = (S.chain && S.chain.params) || {};
-  const fee = P.createFee != null ? fmt(+P.createFee, 3) : '0.005';
+  const fee = P.launchFee != null ? fmt(+P.launchFee, 3) : '0.005';
   return `
   <section class="hero noise">
     <div class="grid-v"></div>
@@ -262,7 +262,7 @@ function viewHome() {
         <div class="hstats">
           <div><b id="hlCount">—</b><span>${t('hl.n1')}</span></div>
           <div><b>${fee} BNB</b><span>${t('hl.n2')}</span></div>
-          <div><b>≈ 17.6 BNB</b><span>${t('hl.n3')}</span></div>
+          <div><b>50%</b><span>${t('hl.n3')}</span></div>
           <div><b>${t('hl.v4')}</b><span>${t('hl.n4')}</span></div>
         </div>
       </div>
@@ -561,7 +561,7 @@ function viewLaunch() {
     <div class="two">
       <div>
         <div class="panel"><div class="ph"><h2>${t('la.1')}</h2><span class="hint">${t('la.1h')}</span></div>
-          <div id="laList">${LAUNCH_IDS.map(id => { const s = SB[id]; return `<button class="srow ${la.sel === id ? 'on' : ''}" data-pick="${id}">${logo(s)}<div><div class="nm">${esc(L(s.name))}</div><div class="cd">${codeLabel(s)} · ${L(MKT_LABEL[s.mkt])}</div></div><div class="pr"><div>${qp(id)}</div><div>${qc(id)}</div></div></button>`; }).join('')}</div>
+          <div id="laList">${LAUNCH_IDS.map(id => { const s = SB[id], cs = CHAIN_STOCKS[id], on = stockOpen(id); return `<button class="srow ${la.sel === id ? 'on' : ''} ${on ? '' : 'off'}" data-pick="${id}" ${on ? '' : 'disabled'}>${logo(s)}<div><div class="nm">${esc(L(s.name))}</div><div class="cd">${codeLabel(s)} · <span class="mono">${esc(cs.sym)}</span> <span class="dim3">${esc(cs.issuer)}</span>${on ? '' : ` · <span class="dim3">${t('la.closed')}</span>`}</div></div><div class="pr"><div>${qp(id)}</div><div>${qc(id)}</div></div></button>`; }).join('')}</div>
         </div>
         <div class="panel"><div class="ph"><h2>${t('la.2')}</h2></div>
           <div class="tokrow">
@@ -590,22 +590,22 @@ function viewLaunch() {
     </div>
     <div id="tkSec" class="tksec"><div class="page-h" style="margin-top:56px"><div><h1 style="font-size:40px">${t('lp.list')}</h1><p class="lead">${t('lp.listS')}</p></div></div>
       <div class="tkstk" id="tkStk"></div>
-      <div class="tools"><div class="tabs">${['new', 'active', 'mcap', 'soon', 'grad'].map(k => `<button data-ltab="${k}" class="${lt.tab === k ? 'on' : ''}">${t('lp.tab.' + k)}</button>`).join('')}</div></div>
+      <div class="tools"><div class="tabs">${['new', 'active', 'mcap', 'vol'].map(k => `<button data-ltab="${k}" class="${lt.tab === k ? 'on' : ''}">${t('lp.tab.' + k)}</button>`).join('')}</div></div>
       <div id="tkList"><div class="empty">${t('loading')}</div></div></div>
   </div></section>`;
 }
 function renderLaunchDyn() {
-  const s = la.sel && SB[la.sel], p = P(), bnbUsd = CH().bnbUsd;
+  const s = la.sel && SB[la.sel], cs = la.sel ? cstock(la.sel) : null, sym2 = la.sel ? CHAIN_STOCKS[la.sel].sym : '—';
   $('#laPay').textContent = `${t('pay')} BNB`;
-  const est = la.buy && +la.buy > 0 && p ? (() => { const inn = +la.buy * (1 - p.tradeFeeBps / 10000); return Math.min(+p.curveSupply, +p.initVTok * inn / (+p.initVBNB + inn)); })() : null;
-  $('#laGet').innerHTML = est != null ? t('lp.firstBuy', fmt(est, 0), (est / 1e7).toFixed(2)) : t('la.get2');
+  const est = la.buy && +la.buy > 0 && cs && cs.perBnb ? freshOut(+la.buy * cs.perBnb, cs.floor) : null;
+  $('#laGet').innerHTML = est != null ? t('lp.firstBuy', fmt(est, 0), (est / 1e7).toFixed(2)) : (cs && !cs.route ? t('la.noRoute', esc(sym2)) : t('la.get2'));
   const nm = la.name.trim() || t('untitled'), sym = la.tk.trim() || 'SYMBOL';
-  const mc = startMcap(), fee = p ? p.createFee : '0.005', gt = gradTarget();
+  const mcUsd = cs && cs.usd && cs.floor ? cs.floor * 1e9 * cs.usd : null;
   $('#laPrev').innerHTML = `<h2>${t('pv.t')}</h2>
-    <div class="pt"><div class="q ${la.img ? 'has' : ''}">${la.img ? `<img src="${la.img}" alt="">` : '?'}</div><div><div style="font-size:15px">${esc(nm)}</div><div class="mono" style="font-size:11px;color:var(--ink-2)">$${esc(sym)} / BNB${s ? ` · ${esc(L(s.name))}` : ''}</div></div></div>
-    <div class="kv"><div><span>${t('supply')}</span><b>1B</b></div><div><span>${t('mcap')}</span><b>${mc == null ? '—' : bnbUsd ? usdShort(mc * bnbUsd) : fmt(mc, 2) + ' BNB'}</b></div><div><span>${t('fee')}</span><b>${fee} BNB</b></div><div><span>${t('lp.gradAt')}</span><b>${gt == null ? '≈ 17.6' : fmt(gt, 1)} BNB</b></div></div>
-    <ul><li>${t('lp.b1')}</li><li>${t('lp.b2', gt == null ? '17.6' : fmt(gt, 1))}</li><li>${t('lp.b3')}</li><li>${t('lp.b4', p ? p.tradeFeeBps / 100 : 1)}</li></ul>
-    <button class="big" id="laGo">${wallet ? t('launchBtn') : t('connect')} <span class="arr">↗</span></button>`;
+    <div class="pt"><div class="q ${la.img ? 'has' : ''}">${la.img ? `<img src="${la.img}" alt="">` : '?'}</div><div><div style="font-size:15px">${esc(nm)}</div><div class="mono" style="font-size:11px;color:var(--ink-2)">$${esc(sym)} / ${esc(sym2)}${s ? ` · ${esc(L(s.name))}` : ''}</div></div></div>
+    <div class="kv"><div><span>${t('supply')}</span><b>1B</b></div><div><span>${t('mcap')}</span><b>${mcUsd ? usdShort(mcUsd) : '—'}</b></div><div><span>${t('fee')}</span><b>${launchFee()} BNB</b></div><div><span>${t('share')}</span><b>50%</b></div></div>
+    <ul><li>${t('lp.b1', esc(sym2))}</li><li>${t('lp.b2')}</li><li>${t('lp.b3')}</li><li>${t('lp.b4')}</li></ul>
+    <button class="big" id="laGo" ${wallet && !la.sel ? 'disabled' : ''}>${!wallet ? t('connect') : la.sel ? t('launchBtn') : t('la.pick')} <span class="arr">↗</span></button>`;
 }
 
 /* ------------------------------------------------------------------ create index */
@@ -700,11 +700,10 @@ async function runBacktest() {
 function viewRevenue() {
   const p = P();
   return `<section class="page"><div class="wrap">${pageHead(t('rv.t'), t('rv.lead'))}${needServer()}
-    <div class="statgrid">${['rv.indexes', 'rv.calls', 'rv.addrs', 'rv.launches', 'rv.grad', 'rv.vol', 'rv.collected'].map(k => `<div class="panel"><span>${t(k)}</span><b data-st="${k}">—</b></div>`).join('')}</div>
+    <div class="statgrid">${['rv.indexes', 'rv.calls', 'rv.addrs', 'rv.launches', 'rv.vol', 'rv.collected'].map(k => `<div class="panel"><span>${t(k)}</span><b data-st="${k}">—</b></div>`).join('')}</div>
     <div class="panel flush"><div class="ph pad"><h2>${t('rv.fees')}</h2></div><div class="scroll"><table class="tbl"><thead><tr><th>${t('rv.item')}</th><th>${t('rv.fee')}</th><th>${t('rv.who')}</th></tr></thead><tbody>
-      <tr><td>${t('rv.f1')}</td><td>${p ? p.createFee : '0.005'} BNB</td><td>${t('rv.w1')}</td></tr>
-      <tr><td>${t('rv.f6')}</td><td>${p ? p.tradeFeeBps / 100 : 1}%</td><td>${t('rv.w1')}</td></tr>
-      <tr><td>${t('rv.f7')}</td><td>${p ? p.gradFeeBps / 100 : 2}%</td><td>${t('rv.w1')}</td></tr>
+      <tr><td>${t('rv.f1')}</td><td>${launchFee()} BNB</td><td>${t('rv.w1')}</td></tr>
+      <tr><td>${t('rv.f6')}</td><td>1%</td><td>${t('rv.w2')}</td></tr>
       <tr><td>${t('rv.f2')}</td><td>0.3%</td><td>${t('rv.w1')}</td></tr>
       <tr><td>${t('rv.f3')}</td><td>${t('free')}</td><td>${t('rv.w3')}</td></tr>
       <tr><td>${t('rv.f4')}</td><td>${t('free')}</td><td>${t('rv.w3')}</td></tr>
@@ -714,7 +713,7 @@ async function fillRevenue() {
   if (!S.api) return;
   try {
     const s = await api('/api/stats'), u = v => s.bnbUsd ? ` <small class="dim2">${usdShort(v * s.bnbUsd)}</small>` : '';
-    const v = { 'rv.indexes': s.indexes, 'rv.calls': s.calls, 'rv.addrs': s.addresses, 'rv.launches': s.launches, 'rv.grad': s.graduated, 'rv.vol': fmt(s.volBNB, 2) + ' BNB' + u(s.volBNB), 'rv.collected': fmt(s.feesBNB, 3) + ' BNB' + u(s.feesBNB) };
+    const v = { 'rv.indexes': s.indexes, 'rv.calls': s.calls, 'rv.addrs': s.addresses, 'rv.launches': s.launches, 'rv.vol': usdShort(s.volUsd || 0), 'rv.collected': fmt(s.launchFeesBNB || 0, 3) + ' BNB' + u(s.launchFeesBNB || 0) };
     $$('[data-st]').forEach(el => el.innerHTML = v[el.dataset.st]);
   } catch {}
 }
@@ -745,9 +744,9 @@ async function fillHoldings() {
       <div class="panel"><span>${t('h.myidx')}</span><b>${myIx.length}</b></div>
       <div class="panel"><span>${t('h.mycalls')}</span><b>${mine.length}</b></div>
     </div>
-    <h2 class="h2">${t('h.toks')}</h2>${toks.length ? `<div class="panel flush"><div class="scroll"><table class="tbl"><thead><tr><th>${t('col.name')}</th><th class="r">${t('h.amount')}</th><th class="r">${t('h.value')}</th><th class="r">${t('lp.progressK')}</th></tr></thead><tbody>
+    <h2 class="h2">${t('h.toks')}</h2>${toks.length ? `<div class="panel flush"><div class="scroll"><table class="tbl"><thead><tr><th>${t('col.name')}</th><th class="r">${t('h.amount')}</th><th class="r">${t('h.value')}</th><th class="r">${t('lp.aboveK')}</th></tr></thead><tbody>
       ${toks.map(k => `<tr><td><a class="as" href="#token-${k.token}"><span class="tkimg sm">${k.img ? `<img src="${esc(k.img)}" alt="">` : `<span>${esc(k.symbol.slice(0, 2))}</span>`}</span><div><div>${esc(k.name)}</div><div class="sub mono">$${esc(k.symbol)}${k.creator === wallet.toLowerCase() ? ' · ' + t('h.created') : ''}</div></div></a></td>
-        <td class="r">${fmt(k.bal, 0)}</td><td class="r">${fmt(k.bal * k.price, 4)} BNB${k.priceUsd ? `<div class="sub">${usdShort(k.bal * k.priceUsd)}</div>` : ''}</td><td class="r">${k.graduated ? t('lp.graduated') : k.progress.toFixed(1) + '%'}</td></tr>`).join('')}
+        <td class="r">${fmt(k.bal, 0)}</td><td class="r">${k.priceUsd ? usdShort(k.bal * k.priceUsd) : fmt(k.bal * k.price, 4) + ' ' + esc(k.stockSym)}</td><td class="r"><span class="${cls(k.aboveFloor)}">${pct(k.aboveFloor)}</span></td></tr>`).join('')}
       </tbody></table></div></div>` : `<div class="empty">${C.launchpad ? t('h.noToks') : t('lp.off')}</div>`}
     <h2 class="h2">${t('h.myidx')}</h2><div class="grid3">${myIx.map(indexCard).join('') || `<div class="empty">${t('h.none')}</div>`}</div>
     <h2 class="h2">${t('h.mycalls')}</h2><div class="panel flush">${callsTable(mine, false)}</div>`;
@@ -861,7 +860,7 @@ async function readProvider() {
 function txError(e) {
   if (e?.code === 'ACTION_REJECTED' || e?.code === 4001 || e?.info?.error?.code === 4001) return t('rejected');
   const name = e?.revert?.name || e?.reason;
-  const map = { Slippage: 'err.slip', AlreadyGraduated: 'err.grad', BadParams: 'err.params', PoolLocked: 'err.pool', Inactive: 'err.basket' };
+  const map = { Slippage: 'err.slip', 'Too little received': 'err.slip', PoolExists: 'err.poolx', BadStock: 'err.stock', FeeTooLow: 'err.fee', Inactive: 'err.basket' };
   if (name && map[name]) return t(map[name]);
   if (e?.code === 'INSUFFICIENT_FUNDS' || /insufficient funds/i.test(e?.message || '')) return t('err.funds');
   return (e?.shortMessage || e?.message || String(e)).slice(0, 140);
@@ -871,16 +870,30 @@ const explorerAddr = a => CH().explorer ? `${CH().explorer}/address/${a}` : null
 const linkOr = (href, text) => href ? `<a href="${href}" target="_blank" rel="noopener">${text}</a>` : text;
 function busy(btn, label) { if (!btn) return () => {}; const old = btn.innerHTML; btn.disabled = true; btn.textContent = label; return () => { btn.disabled = false; btn.innerHTML = old; }; }
 
-/* curve maths, the same as the contract (bigint) */
+/* launchpad maths: every launch is one PancakeSwap V3 position holding the whole supply, from the
+   launch price (the floor) up. Bought tokens come out of it like a constant-product pool whose
+   virtual stock reserve is SUPPLY x floor price; the pool fee is 1%. */
 const P = () => CH().params;
-function curveBuy(vB, vT, left, value) {
-  const fee = value * BigInt(P().tradeFeeBps) / 10000n; let cost = value - fee;
-  let out = vT * cost / (vB + cost);
-  if (out >= left) { out = left; }
-  return out;
+const launchFee = () => P() ? P().launchFee : '0.005';
+const cstock = id => (CH().stocks || []).find(s => s.id === id) || null;
+const cstockAt = a => (CH().stocks || []).find(s => s.addr.toLowerCase() === String(a).toLowerCase()) || null;
+const stockOpen = id => !CH().launchpad || !!(cstock(id) || {}).enabled;
+const freshOut = (stockIn, floor) => { const v = 1e9 * floor, x = stockIn * 0.99; return 1e9 * x / (v + x); };
+function encPath(E, tokens, fees) {
+  const types = ['address'], vals = [tokens[0]];
+  fees.forEach((f, i) => { types.push('uint24', 'address'); vals.push(f, tokens[i + 1]); });
+  return E.solidityPacked(types, vals);
 }
-const gradTarget = () => { const p = P(); if (!p) return null; const a = +p.initVBNB, b = +p.initVTok, c = +p.curveSupply; return a * b / (b - c) - a; };
-const startMcap = () => { const p = P(); return p ? +p.initVBNB / +p.initVTok * 1e9 : null; };
+// BNB -> stock -> token (buy) and token -> stock -> BNB (sell) through PancakeSwap V3
+function tokenPaths(E, d) {
+  const cs = cstockAt(d.stockAddr); if (!cs || !cs.route) return null;
+  const tk = [...cs.route.tokens, d.token], fs = [...cs.route.fees, 10000];
+  return { buy: encPath(E, tk, fs), sell: encPath(E, [...tk].reverse(), [...fs].reverse()) };
+}
+async function quoteV3(path, amt) {
+  const E = await loadEthers(), q = new E.Contract(CH().quoter, window.SHAO_ABI.quoter, await readProvider());
+  const [out] = await q.quoteExactInput.staticCall(path, amt); return out;
+}
 
 /* ------------------------------------------------------------------ share */
 function shareBtns(kind, id, text) {
@@ -926,9 +939,10 @@ function viewRules() {
 
 /* ------------------------------------------------------------------ developers: how to index SHAO launches */
 const TOPIC = {
-  Created: '0x661b5847316aa16ed185a252d324881e882b8bf5548a90ecc39456a45b73adf6',
-  Trade: '0x2c76e7a47fd53e2854856ac3f0a5f3ee40d15cfaa82266357ea9779c486ab9c3',
-  Graduated: '0x487dc7f66c623fb0ff13f9024a3ff9675453d069e075eceb12d9f8d7870e2374',
+  Launched: '0x33cedcd0a860279a2f636af5a732149bad9a0dcf305a5b17c0da91f8d4a79b7a',
+  FeesCollected: '0x7169048ac0fa5092b61a37205ccfd5269382afea33491901921d313ebb0d6b8c',
+  StockSet: '0x3d5f97d6e9a63c5193ee73cc14675c97aa2d089d323891e58c2a0e4fb1a89be4',
+  Swap: '0x19b47279256b2a23a1665c810c8d55a1758940ee09377d4f8d26497a3577dc83',
   Bought: '0x279c87c41482c54ceac5b8009b631fbd825f4ca5c0d041645d0d4ddf016d6f42',
   Sold: '0xa60198fe79d8aace02b6fa0435260d0b2e122e65b50b6b55acca4e62a5b8e8af',
 };
@@ -940,32 +954,30 @@ function viewDevelopers() {
   const base = location.origin;
   return `<section class="page dev"><div class="wrap dev-w">
     <h1 class="dev-h">${Z({ zh: '索引 SHAO 发射的代币', en: 'Index SHAO launches' })}</h1>
-    <p class="dev-lead">${Z({ zh: '写给交易终端、钱包和数据服务商。SHAO 发射的每个代币都是 BNB Chain 上的标准 ERC-20，毕业前在联合曲线上交易，毕业后进入 PancakeSwap V2 池。下面的信息足够你带上名称、图片和社交链接收录它们。', en: 'For trading terminals, wallets and data providers. Every token launched on SHAO is a standard ERC-20 on BNB Chain that trades on a bonding curve until it graduates into a PancakeSwap V2 pool. Everything below is enough to list them with name, logo and socials.' })}</p>
+    <p class="dev-lead">${Z({ zh: '写给交易终端、钱包和数据服务商。SHAO 发射的每个代币都是 BNB Chain 上的标准 ERC-20，从第一笔成交起就在一个 PancakeSwap V3 池里交易，对手币是一只链上股票代币。下面的信息足够你带上名称、图片和社交链接收录它们。', en: 'For trading terminals, wallets and data providers. Every token launched on SHAO is a standard ERC-20 on BNB Chain that trades from its first block in a PancakeSwap V3 pool against an on-chain stock token. Everything below is enough to list them with name, logo and socials.' })}</p>
 
     <div class="panel dev-p"><h2>1. ${Z({ zh: '合约', en: 'Contracts' })} <small>(BNB Chain, chainId ${c.id || 56})</small></h2>
       <table class="tbl dev-t"><tbody>
-        <tr><td>ShaoLaunchpad</td><td class="r">${addr(c.launchpad)}</td></tr>
+        <tr><td>ShaoStockLaunchpad</td><td class="r">${addr(c.launchpad)}</td></tr>
         <tr><td>ShaoBasketRouter</td><td class="r">${addr(c.basketRouter)}</td></tr>
-        <tr><td>DEX</td><td class="r">PancakeSwap V2</td></tr>
+        <tr><td>DEX</td><td class="r">PancakeSwap V3 · 1% (tick spacing 200)</td></tr>
       </tbody></table>
-      <p>${Z({ zh: '每次发射都会部署一个新的 ERC-20（18 位小数，固定总量 1,000,000,000）。8 亿在联合曲线上出售，2 亿留给 PancakeSwap。曲线售罄（约 17.6 BNB）时，合约把 BNB 和 2 亿代币注入 PancakeSwap V2 池，LP 代币发送到 0x…dEaD，流动性永远无法撤出。毕业前代币不能转入交易对，防止有人提前开池。', en: 'Each launch deploys a fresh ERC-20 (18 decimals, fixed supply 1,000,000,000). 800M are sold on the bonding curve and 200M are kept for PancakeSwap. When the curve sells out (about 17.6 BNB) the contract adds the BNB and the 200M tokens to a PancakeSwap V2 pool and sends the LP tokens to 0x…dEaD, so liquidity can never be removed. Before graduation the token cannot be sent to its pair, so nobody can open the pool early.' })}</p>
+      <p>${Z({ zh: '每次发射部署一个新的 ERC-20（18 位小数，固定总量 1,000,000,000，没有 owner、增发或税）。合约新建一个 代币/股票代币 1% 池，把全部供应放进一个单边仓位：下限是发射价，上限是价格区间顶端。仓位 NFT 由发射台合约持有，合约没有任何转出、减少或销毁它的函数。', en: 'Each launch deploys a fresh ERC-20 (18 decimals, fixed supply 1,000,000,000, no owner, no mint, no tax). The contract creates a new 1% TOKEN/STOCK pool and puts the whole supply into one single-sided position from the launch price to the top of the range. The launchpad contract holds the position NFT and has no function that moves, shrinks or burns it.' })}</p>
     </div>
 
-    <div class="panel dev-p"><h2>2. ${Z({ zh: '新代币：Created 事件', en: 'New tokens: the Created event' })}</h2>
-      ${code(`event Created(
+    <div class="panel dev-p"><h2>2. ${Z({ zh: '新代币：Launched 事件', en: 'New tokens: the Launched event' })}</h2>
+      ${code(`event Launched(
   address indexed token,
   address indexed creator,
-  string name,
-  string symbol,
-  string metaURI,     // "shao:" + 40 hex: id of the metadata below
-  address pair        // PancakeSwap V2 pair, created at launch, empty until graduation
+  address indexed stock,   // tokenized stock the token is paired with
+  address pool,            // PancakeSwap V3 pool, fee 10000
+  uint256 tokenId,         // position NFT, held by the launchpad forever
+  int24 floorTick,         // launch price, as stock per token: 1.0001^floorTick
+  bool tokenIs0            // token is token0 of the pool
 )
-topic0 = ${TOPIC.Created}`)}
-      <p>${Z({ zh: '在上面的发射台地址上索引这个事件。毕业前的买卖都是发射台的', en: 'Index this event on the launchpad address above. Before graduation every buy and sell is a launchpad' })} ${k('Trade')} ${Z({ zh: '事件', en: 'event' })} (topic0 ${k(TOPIC.Trade)})${Z({ zh: '；毕业时触发', en: '; graduation emits' })} ${k('Graduated')} (topic0 ${k(TOPIC.Graduated)})${Z({ zh: '，之后的成交就是普通的 PancakeSwap V2', en: ', after which trades are ordinary PancakeSwap V2' })} ${k('Swap')} ${Z({ zh: '事件。', en: 'events on the pair.' })}</p>
-      ${code(`event Trade(address indexed token, address indexed trader, bool isBuy,
-            uint256 bnb, uint256 amount, uint256 vBNB, uint256 vTok, uint256 realBNB)
-event Graduated(address indexed token, address pair, uint256 bnb, uint256 amount, uint256 liquidity)`)}
-      <p>${Z({ zh: '发射台上的只读方法：', en: 'Read-only helpers on the launchpad:' })} ${k('tokenCount()')}, ${k('tokens(i)')}, ${k('curves(token)')}, ${k('quoteBuy(token, bnb)')}, ${k('quoteSell(token, amount)')}.</p>
+topic0 = ${TOPIC.Launched}`)}
+      <p>${Z({ zh: '名称、代码和元数据 id 存在代币合约上：', en: 'Name, symbol and the metadata id live on the token contract:' })} ${k('name()')}, ${k('symbol()')}, ${k('metaURI()')} ${Z({ zh: '（"shao:" + 40 位十六进制）、', en: '("shao:" + 40 hex), ' })}${k('stock()')}. ${Z({ zh: '成交就是池子上的 PancakeSwap V3', en: 'Trades are the PancakeSwap V3' })} ${k('Swap')} ${Z({ zh: '事件', en: 'events on the pool' })} (topic0 ${k(TOPIC.Swap)})${Z({ zh: '。手续费领取会触发', en: '. Fee collection emits' })} ${k('FeesCollected')} (topic0 ${k(TOPIC.FeesCollected)}).</p>
+      <p>${Z({ zh: '发射台上的只读方法：', en: 'Read-only helpers on the launchpad:' })} ${k('tokenCount()')}, ${k('allTokens(i)')}, ${k('launches(token)')}, ${k('stocks(stock)')}, ${k('launchFee()')}.</p>
     </div>
 
     <div class="panel dev-p"><h2>3. ${Z({ zh: '元数据 API：名称、图片和社交链接', en: 'Metadata API: name, logo and socials' })}</h2>
@@ -973,7 +985,7 @@ event Graduated(address indexed token, address pair, uint256 bnb, uint256 amount
       <table class="tbl dev-t"><tbody>
         <tr><td>${k('GET /api/launch/<address>')}</td><td>${Z({ zh: '单个代币和它的成交记录。不是 SHAO 代币时返回 404。', en: 'One token and its trades. 404 if it is not a SHAO launch.' })}</td></tr>
         <tr><td>${k('GET /api/launches')}</td><td>${Z({ zh: '全部代币。', en: 'Every launch.' })}</td></tr>
-        <tr><td>${k('GET /api/state')}</td><td>${Z({ zh: '网络、合约地址、曲线参数和 BNB 价格。', en: 'Network, contract addresses, curve parameters and the BNB price.' })}</td></tr>
+        <tr><td>${k('GET /api/state')}</td><td>${Z({ zh: '网络、合约地址、开放的股票代币及其路由、BNB 价格。', en: 'Network, contract addresses, the stock tokens open for launches with their routes, and the BNB price.' })}</td></tr>
       </tbody></table>
       <p>${Z({ zh: '基础地址', en: 'Base URL' })} ${k(base)}. ${Z({ zh: '例子：', en: 'Example:' })} <a href="/api/launches" target="_blank" rel="noopener">/api/launches</a>. ${Z({ zh: '图片是 PNG / JPG / WebP，地址长期有效。', en: 'Images are PNG / JPG / WebP on a permanent URL.' })}</p>
       ${code(`{
@@ -987,12 +999,13 @@ event Graduated(address indexed token, address pair, uint256 bnb, uint256 amount
   "web": "https://…",
   "x": "https://x.com/…",
   "tg": "https://t.me/…",
-  "stock": "tencent",        // theme only, implies no link with the company
-  "price": 0.0000000056,     // BNB per token
-  "mcap": 5.6,  "mcapUsd": 2520,
-  "progress": 12.5,          // % of the curve sold
-  "graduated": false,
-  "pair": "0x…"              // PancakeSwap V2 pair (liquidity added at graduation)
+  "stock": "alibaba",        // site id of the paired stock
+  "stockSym": "BABAB",       "stockAddr": "0x…",
+  "pool": "0x…",             // PancakeSwap V3 pool (1%)
+  "price": 0.000000041,      // stock tokens per token
+  "floor": 0.000000041,      // launch price; no liquidity of this launch below it
+  "aboveFloor": 0,           // % above the floor
+  "priceUsd": 0.0000052,     "mcapUsd": 5200
 }`)}
     </div>
 
@@ -1021,8 +1034,8 @@ async function fillHome() {
     $('#heroCards').innerHTML = list.slice(0, 3).map(k => `<a class="hcard htk" href="#token-${k.token}">
       <div class="t"><span class="hti">${k.img ? `<img src="${esc(k.img)}" alt="">` : `<i>${esc(k.symbol.slice(0, 2))}</i>`}</span>
         <div class="htn"><b>${esc(k.name)}</b>${k.stock && SB[k.stock] ? `<small>${logo(SB[k.stock])}${t('tk.vs')} ${esc(L(SB[k.stock].name))}</small>` : ''}</div><span class="mono dim2">$${esc(k.symbol)}</span></div>
-      <div class="v"><span>${k.mcapUsd != null ? usdShort(k.mcapUsd) : fmt(k.mcap, 2) + ' BNB'}</span><small class="${cls(k.c24 || 0)}">${k.c24 != null ? pct(k.c24) : ''}</small></div>
-      <div class="bar"><i style="width:${k.progress.toFixed(1)}%"></i></div></a>`).join('');
+      <div class="v"><span>${k.mcapUsd != null ? usdShort(k.mcapUsd) : fmt(k.mcap, 2) + ' ' + esc(k.stockSym)}</span><small class="${cls(k.c24 || 0)}">${k.c24 != null ? pct(k.c24) : ''}</small></div>
+      <div class="tkfl">${t('lp.above', pct(k.aboveFloor))}</div></a>`).join('');
   }
 }
 
@@ -1033,9 +1046,8 @@ function tokenCard(k) {
     <div class="tkimg">${img}</div>
     <div class="tkb"><div class="tkn"><b>${esc(k.name)}</b><span class="mono">$${esc(k.symbol)}</span></div>
       <div class="tkd">${esc(k.desc || '').slice(0, 90)}</div>
-      <div class="tkm"><span>${t('lp.mcap')} <b>${k.mcapUsd != null ? usdShort(k.mcapUsd) : fmt(k.mcap, 2) + ' BNB'}</b></span>${k.c24 != null ? `<span class="${cls(k.c24)}">${pct(k.c24)}</span>` : ''}<span class="dim3">${sinceShort(k.at)}</span></div>
-      <div class="bar"><i style="width:${k.progress.toFixed(1)}%"></i></div>
-      <div class="tkf"><span>${k.graduated ? `<span class="badge inv">${t('lp.graduated')}</span>` : t('lp.progress', k.progress.toFixed(1))}</span>${k.stock && SB[k.stock] ? `<span class="tks">${logo(SB[k.stock])}${esc(L(SB[k.stock].name))}</span>` : ''}</div></div>
+      <div class="tkm"><span>${t('lp.mcap')} <b>${k.mcapUsd != null ? usdShort(k.mcapUsd) : fmt(k.mcap, 2) + ' ' + esc(k.stockSym)}</b></span>${k.c24 != null ? `<span class="${cls(k.c24)}">${pct(k.c24)}</span>` : ''}<span class="dim3">${sinceShort(k.at)}</span></div>
+      <div class="tkf"><span>${t('lp.above', `<b class="${cls(k.aboveFloor)}">${pct(k.aboveFloor)}</b>`)}</span>${k.stock && SB[k.stock] ? `<span class="tks">${logo(SB[k.stock])}<span class="mono">${esc(k.stockSym || L(SB[k.stock].name))}</span></span>` : ''}</div></div>
   </a>`;
 }
 async function renderTokenList() {
@@ -1049,36 +1061,43 @@ async function renderTokenList() {
   if (lt.tab === 'new') L2.sort((a, b) => b.at - a.at);
   if (lt.tab === 'active') L2.sort((a, b) => b.last - a.last);
   if (lt.tab === 'mcap') L2.sort((a, b) => b.mcap - a.mcap);
-  if (lt.tab === 'soon') L2.splice(0, L2.length, ...L2.filter(k => !k.graduated).sort((a, b) => b.progress - a.progress));
-  if (lt.tab === 'grad') L2.splice(0, L2.length, ...L2.filter(k => k.graduated).sort((a, b) => b.gradAt - a.gradAt));
+  if (lt.tab === 'vol') L2.sort((a, b) => (b.volUsd || 0) - (a.volUsd || 0));
   box.innerHTML = L2.length ? `<div class="grid3">${L2.slice(0, 60).map(tokenCard).join('')}</div>` : `<div class="panel center"><p class="note2">${t('lp.none')}</p></div>`;
 }
 
-// Stocks a token can be themed on, with how many launches each has (every token trades against BNB).
+// Stock tokens a launch can be paired with, and how many launches trade against each.
 function renderStockGrid(list) {
   const box = $('#tkStk'); if (!box) return;
   const n = id => list.filter(k => k.stock === id).length, tk = c => L({ zh: `${c} 个代币`, en: `${c} token${c === 1 ? '' : 's'}` });
   box.innerHTML = `<button class="stk all ${lt.stock ? '' : 'on'}" data-lstk=""><span class="nm">${L({ zh: '全部', en: 'All' })}</span><span class="cn">${tk(list.length)}</span></button>`
-    + LAUNCH_IDS.map(id => { const s = SB[id]; return `<button class="stk ${lt.stock === id ? 'on' : ''}" data-lstk="${id}">${logo(s)}<div class="tx"><div class="r1"><span class="nm">${esc(L(s.name))}</span>${qc(id)}</div><div class="cn">${esc(s.code)} · ${tk(n(id))}</div></div></button>`; }).join('');
+    + LAUNCH_IDS.map(id => { const s = SB[id]; return `<button class="stk ${lt.stock === id ? 'on' : ''}" data-lstk="${id}">${logo(s)}<div class="tx"><div class="r1"><span class="nm">${esc(L(s.name))}</span>${qc(id)}</div><div class="cn"><span class="mono">${esc(CHAIN_STOCKS[id].sym)}</span> · ${tk(n(id))}</div></div></button>`; }).join('');
 }
 
 /* ------------------------------------------------------------------ launchpad: create */
 async function doLaunch(btn) {
   const name = la.name.trim(), sym = la.tk.trim();
   if (!name || !sym) { $('#laName')?.focus(); toast(t('lp.needName')); return; }
+  const cs = la.sel && cstock(la.sel);
+  if (!cs || !cs.enabled) { toast(t('la.pick')); return; }
   const signer = await chainSigner('launchpad'); if (!signer) return;
   const done = busy(btn, t('lp.uploading'));
   try {
-    const { uri } = await api('/api/meta', { method: 'POST', body: JSON.stringify({ desc: la.desc, img: la.img, x: la.x, tg: la.tg, web: la.web, stock: la.sel || '' }) });
+    const { uri } = await api('/api/meta', { method: 'POST', body: JSON.stringify({ desc: la.desc, img: la.img, x: la.x, tg: la.tg, web: la.web, stock: la.sel }) });
     btn.textContent = t('lp.confirm');
-    const ethers = await loadEthers(), p = P();
-    const fee = ethers.parseEther(p.createFee), buy = la.buy && +la.buy > 0 ? ethers.parseEther(la.buy) : 0n;
-    const min = buy > 0n ? curveBuy(ethers.parseEther(p.initVBNB), ethers.parseEther(p.initVTok), ethers.parseEther(p.curveSupply), buy) * 99n / 100n : 0n;
+    const ethers = await loadEthers();
+    const fee = ethers.parseEther(launchFee()), buy = la.buy && +la.buy > 0 ? ethers.parseEther(la.buy) : 0n;
+    let path = '0x', min = 0n;
+    if (buy > 0n) {
+      if (!cs.route) { toast(t('la.noRoute', esc(cs.sym))); return; }
+      path = encPath(ethers, cs.route.tokens, cs.route.fees);
+      const stockOut = +ethers.formatEther(await quoteV3(path, buy));
+      min = ethers.parseEther(String(Math.floor(freshOut(stockOut, cs.floor) * 0.95)));
+    }
     const c = new ethers.Contract(CH().launchpad, window.SHAO_ABI.launchpad, signer);
-    const tx = await c.createToken(name, sym, uri, min, { value: fee + buy });
+    const tx = await c.launch(name, sym, uri, cs.addr, ethers.hexlify(ethers.randomBytes(32)), path, min, { value: fee + buy });
     btn.textContent = t('lp.pending');
     const rc = await tx.wait();
-    const ev = rc.logs.map(l => { try { return c.interface.parseLog(l); } catch { return null; } }).find(x => x && x.name === 'Created');
+    const ev = rc.logs.map(l => { try { return c.interface.parseLog(l); } catch { return null; } }).find(x => x && x.name === 'Launched');
     toast(t('lp.ok', sym));
     Object.assign(la, { name: '', tk: '', desc: '', x: '', tg: '', web: '', img: '', buy: '' });
     if (ev) { await new Promise(r => setTimeout(r, 1500)); location.hash = 'token-' + ev.args.token; }
@@ -1100,7 +1119,7 @@ async function loadToken(addr, quiet) {
   let d = null; try { d = await api('/api/launch/' + addr); } catch {}
   if (route !== 'token-' + addr) return;
   if (!d) { if (!quiet) $('#tkBody').innerHTML = `<div class="empty">${t('lp.notfound')}</div>`; return; }
-  const changed = !tk.data || tk.addr !== addr || tk.data.trades.length !== d.trades.length || tk.data.graduated !== d.graduated;
+  const changed = !tk.data || tk.addr !== addr || tk.data.trades.length !== d.trades.length || tk.data.fees.stock !== d.fees.stock;
   tk.addr = addr; tk.data = d;
   if (!quiet || changed) { renderToken(); tokenBalances(); }
   tk.timer = setTimeout(() => route === 'token-' + addr && !document.hidden && loadToken(addr, true), 5000);
@@ -1109,52 +1128,61 @@ function renderToken() {
   const d = tk.data, C = CH(), body = $('#tkBody'); if (!body || !d) return;
   const keepAmt = $('#tkAmt')?.value || '';
   const links = [['web', d.web], ['X', d.x], ['Telegram', d.tg]].filter(x => x[1]).map(([k, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${k === 'web' ? t('lp.site') : k} ↗</a>`).join('');
-  const st = d.stock && SB[d.stock];
+  const st = d.stock && SB[d.stock], ss = esc(d.stockSym || 'STOCK'), routed = !!(cstockAt(d.stockAddr) || {}).route;
+  const pv = v => `${tinyNum(v)} ${ss}`;
   body.innerHTML = `
     <div class="ixh">
       <div class="tkhead"><div class="tkimg big">${d.img ? `<img src="${esc(d.img)}" alt="">` : `<span>${esc(d.symbol.slice(0, 2))}</span>`}</div>
-        <div><h1>${esc(d.name)} <span class="mono dim2" style="font-size:18px">$${esc(d.symbol)}</span></h1>
+        <div><h1>${esc(d.name)} <span class="mono dim2" style="font-size:18px">$${esc(d.symbol)} / ${ss}</span></h1>
           <div class="tk mono">${linkOr(explorerAddr(d.token), shortAddr(d.token))} · ${t('lp.by')} ${linkOr(explorerAddr(d.creator), shortAddr(d.creator))} · ${sinceShort(d.at)}</div>
           ${d.desc ? `<p class="lead">${esc(d.desc)}</p>` : ''}<div class="tklinks">${links}${st ? `<a href="#stock-${st.id}" class="tks">${logo(st)}${esc(L(st.name))} ${qc(st.id)}</a>` : ''}</div></div></div>
-      <div class="ixv"><div class="lv" style="font-size:38px">${d.mcapUsd != null ? usdShort(d.mcapUsd) : fmt(d.mcap, 2) + ' BNB'}</div><div class="dim2">${t('lp.mcap')} · ${tinyNum(d.price)} BNB</div>
+      <div class="ixv"><div class="lv" style="font-size:38px">${d.mcapUsd != null ? usdShort(d.mcapUsd) : fmt(d.mcap, 2) + ' ' + ss}</div><div class="dim2">${t('lp.mcap')} · ${pv(d.price)}</div>
         ${d.c24 != null ? `<div class="${cls(d.c24)}" style="font-size:16px;margin-top:6px">${pct(d.c24)} <span class="dim2">24h</span></div>` : ''}
         <div class="ixb">${shareBtns('token', d.token, `${d.name} ($${d.symbol}) · SHAO`)}</div></div>
     </div>
     <div class="two" style="grid-template-columns:1fr 380px">
       <div>
-        <div class="panel"><div class="ph"><h2>${t('lp.chart')}</h2><span class="hint">${t('lp.chartH')}</span></div><div class="fig" id="tkChart"></div></div>
+        <div class="panel"><div class="ph"><h2>${t('lp.chart', ss)}</h2><span class="hint">${t('lp.chartH')}</span></div><div class="fig" id="tkChart"></div></div>
         <div class="panel flush"><div class="ph pad"><h2>${t('lp.trades')}</h2><span class="hint">${t('lp.tradesN', d.trades.length)}</span></div>
-          <div class="scroll"><table class="tbl compact"><thead><tr><th>${t('lp.time')}</th><th>${t('lp.side')}</th><th class="r">BNB</th><th class="r">${esc(d.symbol)}</th><th class="r">${t('col.price')}</th><th>${t('lp.who')}</th></tr></thead><tbody>
-          ${d.trades.slice(-60).reverse().map(x => `<tr><td>${linkOr(explorerTx(x.tx), sinceShort(x.t))}</td><td><span class="lbl2 ${x.buy ? 'long' : 'short'}">${t(x.buy ? 'lp.buy' : 'lp.sell')}</span></td><td class="r">${fmt(x.bnb, 4)}</td><td class="r">${fmt(x.amt, 0)}</td><td class="r mono">${tinyNum(x.p)}</td><td class="mono">${shortAddr(x.who)}</td></tr>`).join('') || `<tr><td colspan="6" class="empty">—</td></tr>`}
+          <div class="scroll"><table class="tbl compact"><thead><tr><th>${t('lp.time')}</th><th>${t('lp.side')}</th><th class="r">${ss}</th><th class="r">${esc(d.symbol)}</th><th class="r">${t('col.price')}</th><th>${t('lp.who')}</th></tr></thead><tbody>
+          ${d.trades.slice(-60).reverse().map(x => `<tr><td>${linkOr(explorerTx(x.tx), sinceShort(x.t))}</td><td><span class="lbl2 ${x.buy ? 'long' : 'short'}">${t(x.buy ? 'lp.buy' : 'lp.sell')}</span></td><td class="r">${fmt(x.stock, 4)}</td><td class="r">${fmt(x.amt, 0)}</td><td class="r mono">${tinyNum(x.p)}</td><td class="mono">${shortAddr(x.who)}</td></tr>`).join('') || `<tr><td colspan="6" class="empty">—</td></tr>`}
           </tbody></table></div></div>
       </div>
       <div>
         <div class="panel trade">
-          ${d.graduated ? `<h2>${t('lp.onDex')}</h2><p class="note2">${t('lp.onDexS')}</p>${C.dex ? `<a class="big" target="_blank" rel="noopener" href="${C.dex}${d.token}">${t('lp.goDex')} <span class="arr">↗</span></a>` : ''}`
-          : `<div class="seg"><label><input type="radio" name="tkSide" value="buy" ${tk.side === 'buy' ? 'checked' : ''}><span>${t('lp.buy')}</span></label><label><input type="radio" name="tkSide" value="sell" ${tk.side === 'sell' ? 'checked' : ''}><span>${t('lp.sell')}</span></label></div>
+          ${routed ? `<div class="seg"><label><input type="radio" name="tkSide" value="buy" ${tk.side === 'buy' ? 'checked' : ''}><span>${t('lp.buy')}</span></label><label><input type="radio" name="tkSide" value="sell" ${tk.side === 'sell' ? 'checked' : ''}><span>${t('lp.sell')}</span></label></div>
           <div class="f-lbl" style="margin-top:14px"><span>${tk.side === 'buy' ? t('lp.payBnb') : t('lp.sellAmt', esc(d.symbol))}</span><span id="tkBal">${t('balance')} —</span></div>
           <input class="fld" id="tkAmt" inputmode="decimal" placeholder="0.0" style="font-size:20px;padding:14px" value="${esc(keepAmt)}">
           <div class="quick">${(tk.side === 'buy' ? ['0.1', '0.5', '1'] : ['25%', '50%', '100%']).map(v => `<button data-quick="${v}">${v}${tk.side === 'buy' ? ' BNB' : ''}</button>`).join('')}</div>
           <p class="note2" id="tkQuote" style="margin:12px 0"></p>
           <button class="big" id="tkGo">${wallet ? t(tk.side === 'buy' ? 'lp.buyBtn' : 'lp.sellBtn', esc(d.symbol)) : t('connect')} <span class="arr">↗</span></button>
-          <p class="note2" style="margin:10px 0 0;font-size:11.5px">${t('lp.slip')}</p>`}
+          <p class="note2" style="margin:10px 0 0;font-size:11.5px">${t('lp.slip', ss)}</p>`
+          : `<h2>${t('lp.onDex')}</h2><p class="note2">${t('lp.noRouteS', ss)}</p>`}
+          ${C.dex ? `<p class="note2" style="margin:10px 0 0;font-size:11.5px"><a target="_blank" rel="noopener" href="${C.dex}${d.token}&inputCurrency=${d.stockAddr}">${t('lp.goDex')} ↗</a></p>` : ''}
         </div>
-        <div class="panel"><h2>${t('lp.curve')}</h2>
-          <div class="bar big"><i style="width:${d.progress.toFixed(2)}%"></i></div>
-          <div class="kv" style="margin-top:14px">
-            <div><span>${t('lp.progressK')}</span><b>${d.progress.toFixed(1)}%</b></div>
-            <div><span>${t('lp.raised')}</span><b>${fmt(d.raised, 3)} / ${fmt(gradTarget(), 1)} BNB</b></div>
+        <div class="panel"><h2>${t('lp.panel')}</h2>
+          <div class="kv">
+            <div><span>${t('lp.floorK')}</span><b>${pv(d.floor)}${d.floorUsd ? `<small class="dim3"> ≈ ${usdTiny(d.floorUsd)}</small>` : ''}</b></div>
+            <div><span>${t('lp.nowK')}</span><b>${pv(d.price)}</b></div>
+            <div><span>${t('lp.aboveK')}</span><b class="${cls(d.aboveFloor)}">${pct(d.aboveFloor)}</b></div>
+            <div><span>${t('lp.lockK')}</span><b>${t('lp.locked')}</b></div>
+            <div><span>${t('lp.pairK')}</span><b>${linkOr(explorerAddr(d.pool), shortAddr(d.pool))}</b></div>
+            <div><span>${t('lp.posK')}</span><b>#${esc(d.positionId)}</b></div>
             <div><span>${t('lp.holders')}</span><b>${d.holders}</b></div>
-            <div><span>${t('lp.vol')}</span><b>${fmt(d.vol, 2)} BNB</b></div>
+            <div><span>${t('lp.vol')}</span><b>${d.volUsd != null ? usdShort(d.volUsd) : fmt(d.vol, 2) + ' ' + ss}</b></div>
+            <div><span>${t('lp.feesK')}</span><b>${fmt(d.fees.stock, 4)} ${ss}${d.fees.token ? ` + ${fmt(d.fees.token, 0)} ${esc(d.symbol)}` : ''}</b></div>
           </div>
-          <p class="note2" style="margin:12px 0 0;font-size:12px;line-height:1.6">${d.graduated ? t('lp.gradDone', day(new Date(d.gradAt).toISOString())) : t('lp.gradS', fmt(gradTarget(), 1))}</p>
+          <p class="note2" style="margin:12px 0;font-size:12px;line-height:1.6">${t('lp.floorS', ss)}</p>
+          <button class="btn btn-out sm" id="tkCollect">${t('lp.collect')}</button>
+          <p class="note2" style="margin:8px 0 0;font-size:11.5px">${t('lp.collectS')}</p>
         </div>
       </div>
     </div>`;
-  const pts = d.trades.length ? [[d.at, +P().initVBNB / +P().initVTok], ...d.trades.map(x => [x.t, x.p])] : [];
+  const pts = d.trades.length ? [[d.at, d.floor], ...d.trades.map(x => [x.t, x.p])] : [];
   lineChart($('#tkChart'), pts, { fv: tinyNum, fx: (ms, full) => full ? timeShort(ms) : timeShort(ms).split(' ')[0] });
   tokenQuote();
 }
+const usdTiny = v => v >= 0.01 ? '$' + fmt(v, 4) : '$' + tinyNum(v);
 async function tokenBalances() {
   const d = tk.data; if (!d || !wallet || !CH().launchpad) return;
   try {
@@ -1165,18 +1193,20 @@ async function tokenBalances() {
     const el = $('#tkBal'); if (el) el.textContent = `${t('balance')} ${tk.side === 'buy' ? fmt(+ethers.formatEther(b), 4) + ' BNB' : fmt(+ethers.formatEther(tb), 0)}`;
   } catch {}
 }
+let tkQt, tkQn = 0;
 function tokenQuote() {
-  const el = $('#tkQuote'), d = tk.data; if (!el || !d || d.graduated) return;
-  const v = +$('#tkAmt').value.trim(), fee = P().tradeFeeBps / 10000;
-  if (!(v > 0)) { el.textContent = t('lp.price', tinyNum(d.price)); return; }
-  if (tk.side === 'buy') {
-    const left = +P().curveSupply * (1 - d.progress / 100), inn = v * (1 - fee);
-    const out = Math.min(left, d.vTok * inn / (d.vBNB + inn));
-    el.innerHTML = t('lp.getTok', fmt(out, 0), esc(d.symbol));
-  } else {
-    const gross = Math.min(d.raised, d.vBNB * v / (d.vTok + v));
-    el.innerHTML = t('lp.getBnb', fmt(gross * (1 - fee), 5));
-  }
+  const el = $('#tkQuote'), d = tk.data; if (!el || !d) return;
+  const v = $('#tkAmt').value.trim();
+  if (!(+v > 0)) { el.textContent = t('lp.price', tinyNum(d.price), esc(d.stockSym)); return; }
+  clearTimeout(tkQt); const n = ++tkQn;
+  tkQt = setTimeout(async () => {
+    try {
+      const E = await loadEthers(), ps = tokenPaths(E, d); if (!ps) return;
+      const out = +E.formatEther(await quoteV3(tk.side === 'buy' ? ps.buy : ps.sell, E.parseEther(v)));
+      if (n !== tkQn || !$('#tkQuote')) return;
+      $('#tkQuote').innerHTML = tk.side === 'buy' ? t('lp.getTok', fmt(out, 0), esc(d.symbol)) : t('lp.getBnb', fmt(out, 5));
+    } catch (e) { if (n === tkQn && $('#tkQuote')) $('#tkQuote').textContent = txError(e); }
+  }, 300);
 }
 async function doTrade(btn) {
   const d = tk.data; if (!d) return;
@@ -1185,22 +1215,35 @@ async function doTrade(btn) {
   const signer = await chainSigner('launchpad'); if (!signer) return;
   const done = busy(btn, t('lp.confirm'));
   try {
-    const ethers = await loadEthers(), amt = ethers.parseEther(v);
-    const c = new ethers.Contract(CH().launchpad, window.SHAO_ABI.launchpad, signer);
+    const ethers = await loadEthers(), amt = ethers.parseEther(v), ps = tokenPaths(ethers, d), R = P().router;
+    const r = new ethers.Contract(R, window.SHAO_ABI.router, signer), dl = Math.floor(Date.now() / 1000) + 1200;
     let tx;
     if (tk.side === 'buy') {
-      const [out] = await c.quoteBuy(d.token, amt);
-      tx = await c.buy(d.token, out * 98n / 100n, { value: amt });
+      const out = await quoteV3(ps.buy, amt);
+      tx = await r.exactInput({ path: ps.buy, recipient: wallet, deadline: dl, amountIn: amt, amountOutMinimum: out * 97n / 100n }, { value: amt });
     } else {
       const erc = new ethers.Contract(d.token, window.SHAO_ABI.erc20, signer);
-      if ((await erc.allowance(wallet, CH().launchpad)) < amt) { btn.textContent = t('lp.approve'); await (await erc.approve(CH().launchpad, amt)).wait(); btn.textContent = t('lp.confirm'); }
-      const [out] = await c.quoteSell(d.token, amt);
-      tx = await c.sell(d.token, amt, out * 98n / 100n);
+      if ((await erc.allowance(wallet, R)) < amt) { btn.textContent = t('lp.approve'); await (await erc.approve(R, amt)).wait(); btn.textContent = t('lp.confirm'); }
+      const min = (await quoteV3(ps.sell, amt)) * 97n / 100n;
+      tx = await r.multicall([
+        r.interface.encodeFunctionData('exactInput', [{ path: ps.sell, recipient: R, deadline: dl, amountIn: amt, amountOutMinimum: min }]),
+        r.interface.encodeFunctionData('unwrapWETH9', [min, wallet])]);
     }
     btn.textContent = t('lp.pending');
     await tx.wait();
     toast(t('lp.done')); $('#tkAmt').value = '';
     setTimeout(() => loadToken(d.token, true), 1200); tokenBalances();
+  } catch (e) { toast(txError(e)); }
+  finally { done(); }
+}
+async function doCollect(btn) {
+  const d = tk.data; if (!d) return;
+  const signer = await chainSigner('launchpad'); if (!signer) return;
+  const done = busy(btn, t('lp.confirm'));
+  try {
+    const E = await loadEthers(), c = new E.Contract(CH().launchpad, window.SHAO_ABI.launchpad, signer);
+    const tx = await c.collect(d.token); btn.textContent = t('lp.pending'); await tx.wait();
+    toast(t('lp.collected')); setTimeout(() => loadToken(d.token, true), 1200);
   } catch (e) { toast(txError(e)); }
   finally { done(); }
 }
@@ -1613,6 +1656,7 @@ document.addEventListener('click', e => {
   if (el.matches('[data-ltab]')) { lt.tab = el.dataset.ltab; $$('[data-ltab]').forEach(b => b.classList.toggle('on', b === el)); renderTokenList(); return; }
   if (el.matches('[data-jump]')) { e.preventDefault(); $('#' + el.dataset.jump)?.scrollIntoView({ behavior: 'smooth' }); return; }
   if (el.id === 'tkGo') { doTrade(el); return; }
+  if (el.id === 'tkCollect') { doCollect(el); return; }
   if (el.matches('[data-quick]')) {
     const v = el.dataset.quick;
     if (v.endsWith('%')) { if (tk.tbal != null) loadEthers().then(E => { $('#tkAmt').value = E.formatEther(tk.tbal * BigInt(parseInt(v)) / 100n); tokenQuote(); }); }

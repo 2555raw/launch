@@ -54,7 +54,7 @@ const S = [
   ['sunny','Sunny Optical','舜宇光学','2382','HK','#005eb8','舜宇',null,64.30,1.10,'ai'],
   ['wuxibio','WuXi Biologics','药明生物','2269','HK','#0072bc','WXB',null,22.40,2.85,'mixed'],
   ['trip','Trip.com','携程集团','9961','HK','#287dfa','Trip',null,512.00,0.62,'consumer'],
-  ['pdd','PDD Holdings','拼多多','PDD','US','#e02e24','PDD','PDDon (Ondo)',118.60,-1.20,'consumer'],
+  ['pdd','PDD Holdings','拼多多','PDD','US','#e02e24','PDD','PDDB (bStocks)',118.60,-1.20,'consumer'],
   ['baba','Alibaba ADR','阿里巴巴 ADR','BABA','US','#ff6a00','阿里','BABAon (Ondo)',152.40,-1.60,'tech'],
   ['jdus','JD.com ADR','京东 ADR','JD','US','#e1251b','JD','JDon (Ondo)',33.10,-2.80,'tech'],
   ['bidu','Baidu ADR','百度 ADR','BIDU','US','#2932e1','百度','BIDUon (Ondo)',116.20,0.30,'ai'],
@@ -105,7 +105,21 @@ const INDEXES = [
     m: ['baba','pdd','jdus','bidu','lius','bilius'], n: 6, mk: ['US'], sector: 'mixed', inv: true, fol: 1260, made: 1, lvl: 823.48 },
 ];
 
-const LAUNCH_IDS = ['alibaba','jd','baidu','liauto','bili','tencent','minimax','zhipu'];
+const LAUNCH_IDS = ['alibaba','pdd','bili','jd','baidu','liauto','tencent','minimax','zhipu'];
+// Tokenized stocks on BNB Chain a launch can be paired with. Addresses checked on chain (name,
+// symbol, 18 decimals, contract code) on 2026-12-09. Whether a stock is open for launches is
+// decided by the launchpad contract (setStock), not by this list.
+const CHAIN_STOCKS = {
+  alibaba: { sym: 'BABAB', issuer: 'bStocks', addr: '0x4ef9d3062c7f6eba4aae4990c5036598c6eff4ec' },
+  pdd: { sym: 'PDDB', issuer: 'bStocks', addr: '0x95b0409679b55c31772daa2fb4bee7b125b77521' },
+  bili: { sym: 'BILIon', issuer: 'Ondo', addr: '0x91fc7371d6de682a1e8cfcb4eb7da693312a03a4' },
+  jd: { sym: 'JDon', issuer: 'Ondo', addr: '0xe92be960ae64f6a914ca77014cac9e56de7f36c1' },
+  baidu: { sym: 'BIDUon', issuer: 'Ondo', addr: '0x467e59ce5d5fe01686d4a80dd1e1dae13549aa6c' },
+  liauto: { sym: 'LIon', issuer: 'Ondo', addr: '0x9810beac9af3c30d14cfb61cdd557e160f60fd50' },
+  tencent: { sym: 'TENCENTB', issuer: 'bStocks', addr: '0x05296f8ede17a56ff900213b5a973f280f94a599' },
+  minimax: { sym: 'MINIMAXB', issuer: 'bStocks', addr: '0xe5f1ac04227347fb57542e627c117c1e61b787ea' },
+  zhipu: { sym: 'ZHIPUB', issuer: 'bStocks', addr: '0xf4cb91b103f688bac64a97c9eb78253ac20b93a9' },
+};
 const yahoo = s => ({ SH: s.code + '.SS', SZ: s.code + '.SZ', HK: s.code + '.HK', US: s.code }[s.mkt]);
 const tencent = s => ({ SH: 'sh' + s.code, SZ: 'sz' + s.code, HK: 'hk' + s.code.padStart(5, '0'), US: 'us' + s.code }[s.mkt]);
 const CCY = { SH: 'CNY', SZ: 'CNY', HK: 'HKD', US: 'USD' };
@@ -118,6 +132,6 @@ const TICKS = [
   { k: 'tick.cnh', yh: 'CNH=X', fb: [7.086, 0.02] },
 ];
 INDEXES.forEach(ix => { ix.official = true; ix.w = ix.m.map(() => +(100 / ix.m.length).toFixed(4)); });
-const D = { STOCKS, SB, INDEXES, LAUNCH_IDS, yahoo, tencent, CCY, TICKS };
+const D = { STOCKS, SB, INDEXES, LAUNCH_IDS, CHAIN_STOCKS, yahoo, tencent, CCY, TICKS };
 if (typeof module !== 'undefined' && module.exports) module.exports = D; else root.SHAO_DATA = D;
 })(typeof window !== 'undefined' ? window : globalThis);

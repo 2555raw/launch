@@ -7,8 +7,9 @@ const art = n => {
   const a = JSON.parse(fs.readFileSync(path.join(__dirname, `../artifacts/src/${n}.sol/${n}.json`), 'utf8'));
   return { abi: a.abi, bytecode: a.bytecode };
 };
-const bundle = { launchpad: art('ShaoLaunchpad'), basket: art('ShaoBasketRouter') };
+const bundle = { launchpad: art('ShaoStockLaunchpad'), basket: art('ShaoBasketRouter') };
+const { CHAIN_STOCKS } = require('../../data.js');
 const tpl = fs.readFileSync(path.join(__dirname, 'deploy.template.html'), 'utf8');
-const out = tpl.replace('/*__ARTIFACTS__*/null', JSON.stringify(bundle));
+const out = tpl.replace('/*__ARTIFACTS__*/null', JSON.stringify(bundle)).replace('/*__STOCKS__*/{}', JSON.stringify(CHAIN_STOCKS));
 fs.writeFileSync(path.join(__dirname, '../../deploy.html'), out);
 console.log('wrote deploy.html', (out.length / 1024).toFixed(0) + ' KB');

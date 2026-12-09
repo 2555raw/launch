@@ -1305,3 +1305,8 @@ body.ck-open { overflow: hidden; }
 @media (max-width: 600px) { .ck-bg { padding-top: 8vh; } .ck-foot { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ck-bg, .ck { animation: none; } }
 @media (max-width: 760px) { .cta .bf.pm { display: none; } }
+
+/* launchpad v3: stocks not open for launches, floor line on hero cards */
+.srow.off { opacity: .5; cursor: not-allowed; }
+.srow.off:hover { border-color: transparent; }
+.hcard .tkfl { font-size: 13px; margin-top: 6px; opacity: .85; }

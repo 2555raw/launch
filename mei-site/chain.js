@@ -1,21 +1,26 @@
 /* SHAO 芍 — BNB Chain side of the server.
- * Follows the launchpad's events (tokens created, trades, graduations) into the database,
- * keeps token metadata (image, description, links) that is too big to put on chain,
- * and knows the BNB price. Does nothing when LAUNCHPAD_ADDRESS is not set.
+ * Follows the stock-paired launchpad (ShaoStockLaunchpad) and the PancakeSwap V3 pools it creates:
+ * launches, swaps and fee collections go into the database. Keeps token metadata (image,
+ * description, links) that is too big to put on chain, and knows the BNB and stock-token prices.
+ * Does nothing when LAUNCHPAD_ADDRESS is not set.
  *
- * Env: CHAIN_ID (56 | 97 | 31337), BSC_RPC, LAUNCHPAD_ADDRESS, LAUNCHPAD_BLOCK, BASKET_ROUTER_ADDRESS, LOG_CHUNK
+ * Env: CHAIN_ID (56 | 97 | 31337), BSC_RPC, LAUNCHPAD_ADDRESS, LAUNCHPAD_BLOCK, BASKET_ROUTER_ADDRESS,
+ *      QUOTER_ADDRESS, USDT_ADDRESS, LOG_CHUNK
  */
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { JsonRpcProvider, Contract, Interface, formatEther, id: keccakId, getAddress } = require('ethers');
+const { JsonRpcProvider, Contract, Interface, formatEther, parseEther, id: keccakId, getAddress, solidityPacked } = require('ethers');
 const ABI = require('./abi.js');
+const { CHAIN_STOCKS } = require('./data.js');
 
 const NETS = {
-  56: { name: 'BNB Chain', rpc: 'https://bsc-dataseed.bnbchain.org', explorer: 'https://bscscan.com', dex: 'https://pancakeswap.finance/swap?chain=bsc&outputCurrency=' },
-  97: { name: 'BNB Chain Testnet', rpc: 'https://data-seed-prebsc-1-s1.bnbchain.org:8545', explorer: 'https://testnet.bscscan.com', dex: 'https://pancakeswap.finance/swap?chain=bscTestnet&outputCurrency=' },
-  31337: { name: 'Local', rpc: 'http://127.0.0.1:8545', explorer: '', dex: '' },
+  56: { name: 'BNB Chain', rpc: 'https://bsc-dataseed.bnbchain.org', explorer: 'https://bscscan.com', dex: 'https://pancakeswap.finance/swap?chain=bsc&outputCurrency=',
+    quoter: '0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997', usdt: '0x55d398326f99059fF775485246999027B3197955' },
+  97: { name: 'BNB Chain Testnet', rpc: 'https://data-seed-prebsc-1-s1.bnbchain.org:8545', explorer: 'https://testnet.bscscan.com', dex: 'https://pancakeswap.finance/swap?chain=bscTestnet&outputCurrency=',
+    quoter: '0xbC203d7f83677c7ed3F7acEc959963E7F4ECC5C2', usdt: '' },
+  31337: { name: 'Local', rpc: 'http://127.0.0.1:8545', explorer: '', dex: '', quoter: '', usdt: '' },
 };
 const CHAIN_ID = +process.env.CHAIN_ID || 56;
 const NET = { ...(NETS[CHAIN_ID] || NETS[56]), id: CHAIN_ID };
@@ -23,19 +28,27 @@ if (process.env.BSC_RPC) NET.rpc = process.env.BSC_RPC;
 const addr = v => { try { return v ? getAddress(v) : null; } catch { return null; } };
 const LP = addr(process.env.LAUNCHPAD_ADDRESS);
 const BR = addr(process.env.BASKET_ROUTER_ADDRESS);
+const QUOTER = addr(process.env.QUOTER_ADDRESS) || addr(NET.quoter);
+const USDT = addr(process.env.USDT_ADDRESS) || addr(NET.usdt);
 const CHUNK = +process.env.LOG_CHUNK || 2000;
+const SITE_ID = Object.fromEntries(Object.entries(CHAIN_STOCKS).map(([id, s]) => [s.addr.toLowerCase(), id]));
+const Q96 = 2 ** 96;
+const tickPrice = t => Math.pow(1.0001, t);     // stock per token at a tick (both have 18 decimals)
 
 function create({ db, save, DATA_DIR, investable }) {
   const META_DIR = path.join(DATA_DIR, 'meta');
   fs.mkdirSync(META_DIR, { recursive: true });
   const provider = (LP || BR) ? new JsonRpcProvider(NET.rpc, CHAIN_ID, { staticNetwork: true, batchMaxCount: 20 }) : null;
   const iface = new Interface(ABI.launchpad);
+  const poolIface = new Interface(ABI.pool);
+  const SWAP_TOPICS = []; poolIface.forEachEvent(e => SWAP_TOPICS.push(e.topicHash));
   const lp = LP ? new Contract(LP, ABI.launchpad, provider) : null;
   const br = BR ? new Contract(BR, ABI.basket, provider) : null;
+  const quoter = QUOTER && provider ? new Contract(QUOTER, ABI.quoter, provider) : null;
 
-  // reset the chain data if the launchpad changed (new deploy, other network)
-  if (!db.chain || db.chain.lp !== LP || db.chain.net !== CHAIN_ID) {
-    db.chain = { lp: LP, net: CHAIN_ID, last: (+process.env.LAUNCHPAD_BLOCK || 1) - 1, tokens: {}, trades: {}, params: null };
+  // reset the chain data if the launchpad changed (new deploy, other network, other contract kind)
+  if (!db.chain || db.chain.lp !== LP || db.chain.net !== CHAIN_ID || db.chain.kind !== 'v3') {
+    db.chain = { kind: 'v3', lp: LP, net: CHAIN_ID, last: (+process.env.LAUNCHPAD_BLOCK || 1) - 1, tokens: {}, trades: {}, stocks: {}, params: null };
   }
   const C = db.chain;
   const status = { ok: !!LP, synced: false, error: null, head: 0 };
@@ -43,48 +56,71 @@ function create({ db, save, DATA_DIR, investable }) {
 
   /* ---------------------------------------------------------------- params */
   async function loadParams() {
-    if (C.params || !lp) return;
-    const [initVBNB, initVTok, curveSupply, tradeFeeBps, gradFeeBps, createFee] = await Promise.all(
-      ['initVBNB', 'initVTok', 'curveSupply', 'tradeFeeBps', 'gradFeeBps', 'createFee'].map(f => lp[f]()));
-    C.params = { initVBNB: formatEther(initVBNB), initVTok: formatEther(initVTok), curveSupply: formatEther(curveSupply),
-      tradeFeeBps: Number(tradeFeeBps), gradFeeBps: Number(gradFeeBps), createFee: formatEther(createFee) };
-    save();
-  }
-  async function refreshFees() {   // fees can change, the curve shape cannot
-    if (!lp || !C.params) return;
-    try {
-      const [t, g, c] = await Promise.all([lp.tradeFeeBps(), lp.gradFeeBps(), lp.createFee()]);
-      Object.assign(C.params, { tradeFeeBps: Number(t), gradFeeBps: Number(g), createFee: formatEther(c) });
-    } catch { /* keep the last values */ }
+    if (!lp) return;
+    if (!C.params) {
+      const [npm, router, wbnb] = await Promise.all([lp.npm(), lp.router(), lp.wbnb()]);
+      C.params = { npm, router, wbnb, launchFee: '0.005', treasury: null };
+    }
+    if (!C.params.at || Date.now() - C.params.at > 600e3) {
+      try {
+        const [f, tr] = await Promise.all([lp.launchFee(), lp.treasury()]);
+        Object.assign(C.params, { launchFee: formatEther(f), treasury: tr, at: Date.now() });
+      } catch { /* keep the last values */ }
+    }
   }
 
   /* ---------------------------------------------------------------- indexer */
-  const blockTime = new Map();
+  const blockTime = new Map(), txFrom = new Map();
   async function timeOf(n) {
     if (!blockTime.has(n)) { const b = await provider.getBlock(n); blockTime.set(n, b.timestamp * 1000); if (blockTime.size > 5000) blockTime.delete(blockTime.keys().next().value); }
     return blockTime.get(n);
   }
+  async function fromOf(h) {
+    if (!txFrom.has(h)) { const tx = await provider.getTransaction(h); txFrom.set(h, tx ? tx.from.toLowerCase() : ''); if (txFrom.size > 5000) txFrom.delete(txFrom.keys().next().value); }
+    return txFrom.get(h);
+  }
   const num = v => +formatEther(v);
-  function apply(ev, log, t) {
-    const a = ev.args, token = getAddress(a.token);
-    if (ev.name === 'Created') {
-      const P = C.params;
-      C.tokens[token] = { token, creator: a.creator.toLowerCase(), name: a.name, symbol: a.symbol, meta: a.metaURI, pair: a.pair,
-        at: t, block: log.blockNumber, tx: log.transactionHash, vBNB: +P.initVBNB, vTok: +P.initVTok, real: 0, graduated: false, gradAt: null,
-        trades: 0, vol: 0, traders: [] };
+  const abs = v => (v < 0n ? -v : v);
+  for (const [id, st] of Object.entries(C.alias || {})) SITE_ID[st.toLowerCase()] = id;
+  const poolOf = {};    // pool -> token
+  for (const k of Object.values(C.tokens)) poolOf[k.pool.toLowerCase()] = k.token;
+
+  async function applyLp(ev, log, t) {
+    const a = ev.args;
+    if (ev.name === 'StockSet') {
+      const st = getAddress(a.stock);
+      C.stocks[st] = { enabled: a.enabled, startTick: Number(a.startTick) };
+      // off mainnet, stand-in stock tokens are matched to the site's stocks by symbol
+      if (CHAIN_ID !== 56 && !SITE_ID[st.toLowerCase()]) {
+        try { const sym = await new Contract(st, ABI.token, provider).symbol(); const id = Object.keys(CHAIN_STOCKS).find(k => CHAIN_STOCKS[k].sym === sym); if (id) { (C.alias ||= {})[id] = st; SITE_ID[st.toLowerCase()] = id; } } catch { /* not an ERC-20 */ }
+      }
+    } else if (ev.name === 'Launched') {
+      const token = getAddress(a.token), tk = new Contract(token, ABI.token, provider);
+      const [name, symbol, meta] = await Promise.all([tk.name(), tk.symbol(), tk.metaURI()]);
+      C.tokens[token] = { token, creator: a.creator.toLowerCase(), name, symbol, meta, stock: getAddress(a.stock), pool: getAddress(a.pool),
+        tokenId: String(a.tokenId), floorTick: Number(a.floorTick), tokenIs0: a.tokenIs0, price: tickPrice(Number(a.floorTick)),
+        at: t, block: log.blockNumber, tx: log.transactionHash, trades: 0, vol: 0, traders: [], fees: { token: 0, stock: 0 } };
       C.trades[token] = [];
-    } else if (ev.name === 'Trade') {
-      const k = C.tokens[token]; if (!k) return;
-      Object.assign(k, { vBNB: num(a.vBNB), vTok: num(a.vTok), real: num(a.realBNB) });
-      k.trades++; k.vol += num(a.bnb);
-      const who = a.trader.toLowerCase(); if (!k.traders.includes(who) && k.traders.length < 5000) k.traders.push(who);
-      const list = C.trades[token];
-      list.push({ t, buy: a.isBuy, bnb: num(a.bnb), amt: num(a.amount), p: k.vBNB / k.vTok, who, tx: log.transactionHash });
-      if (list.length > 3000) list.splice(0, list.length - 3000);
-    } else if (ev.name === 'Graduated') {
-      const k = C.tokens[token]; if (!k) return;
-      Object.assign(k, { graduated: true, gradAt: t, gradRaised: k.real, real: 0 });
+      poolOf[a.pool.toLowerCase()] = token;
+    } else if (ev.name === 'FeesCollected') {
+      const k = C.tokens[getAddress(a.token)]; if (!k) return;
+      k.fees.token += num(a.tokenToCreator); k.fees.stock += num(a.stockToCreator);
+    } else if (ev.name === 'CreatorChanged') {
+      const k = C.tokens[getAddress(a.token)]; if (k) k.creator = a.creator.toLowerCase();
     }
+  }
+  async function applySwap(ev, log, t) {
+    const token = poolOf[log.address.toLowerCase()]; const k = token && C.tokens[token]; if (!k) return;
+    const a = ev.args;
+    const dTok = k.tokenIs0 ? a.amount0 : a.amount1, dStock = k.tokenIs0 ? a.amount1 : a.amount0;
+    const r = Number(a.sqrtPriceX96) / Q96, p = r * r;
+    k.price = k.tokenIs0 ? p : 1 / p;
+    const stockAmt = num(abs(dStock)), who = await fromOf(log.transactionHash);
+    k.trades++; k.vol += stockAmt;
+    if (who && !k.traders.includes(who) && k.traders.length < 5000) k.traders.push(who);
+    const list = C.trades[token];
+    list.push({ t, buy: dTok < 0n, stock: stockAmt, amt: num(abs(dTok)), p: k.price, who, tx: log.transactionHash });
+    if (list.length > 3000) list.splice(0, list.length - 3000);
   }
   async function poll() {
     if (!lp) return;
@@ -96,10 +132,20 @@ function create({ db, save, DATA_DIR, investable }) {
         const logs = await provider.getLogs({ address: LP, fromBlock: from, toBlock: to });
         for (const log of logs) {
           let ev; try { ev = iface.parseLog(log); } catch { continue; }
-          if (ev) apply(ev, log, await timeOf(log.blockNumber));
+          if (ev) await applyLp(ev, log, await timeOf(log.blockNumber));
+        }
+        const pools = Object.keys(poolOf);
+        let swaps = [];
+        for (let j = 0; j < pools.length; j += 200) {   // RPCs cap the address list
+          swaps = swaps.concat(await provider.getLogs({ address: pools.slice(j, j + 200).map(getAddress), topics: [SWAP_TOPICS], fromBlock: from, toBlock: to }));
+        }
+        swaps.sort((x, y) => x.blockNumber - y.blockNumber || x.index - y.index);
+        for (const log of swaps) {
+          let ev; try { ev = poolIface.parseLog(log); } catch { continue; }
+          if (ev) await applySwap(ev, log, await timeOf(log.blockNumber));
         }
         C.last = to;
-        if (logs.length) save();
+        if (logs.length || swaps.length) save();
       }
       status.synced = C.last >= head; status.error = null;
       if (!status.synced) save();
@@ -116,7 +162,7 @@ function create({ db, save, DATA_DIR, investable }) {
     baskets = next;
   }
 
-  /* ---------------------------------------------------------------- BNB price */
+  /* ---------------------------------------------------------------- prices */
   let bnb = { usd: null, at: 0 };
   async function bnbUsd() {
     if (Date.now() - bnb.at < 60000) return bnb.usd;
@@ -130,6 +176,31 @@ function create({ db, save, DATA_DIR, investable }) {
       try { const r = await fetch(u, { signal: AbortSignal.timeout(8000) }); if (r.ok) { const v = pick(await r.json()); if (v > 0) { bnb.usd = v; break; } } } catch { /* next */ }
     }
     return bnb.usd;
+  }
+
+  // Best PancakeSwap V3 route from WBNB to each stock token (and its USD price), found with the quoter.
+  const routes = {};  // stock -> { tokens, fees, usd, perBnb, at }
+  async function route(stock) {
+    const r = routes[stock];
+    if (r && Date.now() - r.at < 120e3) return r;
+    if (!quoter || !C.params) return r || null;
+    const W = C.params.wbnb, one = parseEther('1'), cands = [];
+    for (const f of [2500, 500, 100, 10000, 3000]) {
+      cands.push({ tokens: [W, stock], fees: [f] });
+      if (USDT) cands.push({ tokens: [W, USDT, stock], fees: [100, f] });
+    }
+    let best = null;
+    for (const c of cands) {
+      try {
+        const path = solidityPacked(c.fees.flatMap((f, i) => i ? ['uint24', 'address'] : ['address', 'uint24', 'address']), c.fees.flatMap((f, i) => i ? [f, c.tokens[i + 1]] : [c.tokens[0], f, c.tokens[1]]));
+        const [out] = await quoter.quoteExactInput.staticCall(path, one / 10n);
+        if (!best || out > best.out) best = { ...c, out };
+      } catch { /* no pool on this route */ }
+    }
+    const usd = await bnbUsd();
+    routes[stock] = best ? { tokens: best.tokens, fees: best.fees, perBnb: num(best.out) * 10, usd: usd ? usd / (num(best.out) * 10) : null, at: Date.now() }
+      : { tokens: null, fees: null, perBnb: null, usd: null, at: Date.now() };
+    return routes[stock];
   }
 
   /* ---------------------------------------------------------------- metadata */
@@ -163,47 +234,65 @@ function create({ db, save, DATA_DIR, investable }) {
 
   /* ---------------------------------------------------------------- views */
   function view(k, usd) {
-    const P = C.params, sold = +P.initVTok - k.vTok, price = k.vBNB / k.vTok;
     const meta = getMeta(k.meta) || {};
+    const r = routes[k.stock] || {}, sUsd = r.usd || null;
     const list = C.trades[k.token] || [], dayAgo = Date.now() - 864e5;
+    const floor = tickPrice(k.floorTick);
     const old = list.find(x => x.t >= dayAgo), before = list.filter(x => x.t < dayAgo).pop();
-    const ref = before ? before.p : (old ? +P.initVBNB / +P.initVTok : null);
+    const ref = before ? before.p : (old ? floor : null);
+    const id = SITE_ID[k.stock.toLowerCase()] || meta.stock || '';
     return {
-      token: k.token, creator: k.creator, name: k.name, symbol: k.symbol, pair: k.pair, at: k.at, tx: k.tx,
-      desc: meta.desc || '', img: meta.img ? '/api/img/' + k.meta.slice(5) : '', x: meta.x || '', tg: meta.tg || '', web: meta.web || '', stock: meta.stock || '',
-      price, priceUsd: usd ? price * usd : null, vBNB: k.vBNB, vTok: k.vTok, mcap: price * 1e9, mcapUsd: usd ? price * 1e9 * usd : null,
-      raised: k.graduated && k.gradRaised != null ? k.gradRaised : k.real, progress: k.graduated ? 100 : Math.min(100, sold / +P.curveSupply * 100), graduated: k.graduated, gradAt: k.gradAt,
-      trades: k.trades, vol: k.vol, holders: k.traders.length, c24: ref ? (price / ref - 1) * 100 : null,
-      vol24: list.filter(x => x.t >= dayAgo).reduce((a, x) => a + x.bnb, 0), last: list.length ? list[list.length - 1].t : k.at,
+      token: k.token, creator: k.creator, name: k.name, symbol: k.symbol, at: k.at, tx: k.tx,
+      desc: meta.desc || '', img: meta.img ? '/api/img/' + k.meta.slice(5) : '', x: meta.x || '', tg: meta.tg || '', web: meta.web || '',
+      stock: id, stockAddr: k.stock, stockSym: (CHAIN_STOCKS[id] || {}).sym || '', pool: k.pool, positionId: k.tokenId, tokenIs0: k.tokenIs0,
+      price: k.price, floor, aboveFloor: (k.price / floor - 1) * 100, priceUsd: sUsd ? k.price * sUsd : null, floorUsd: sUsd ? floor * sUsd : null,
+      mcap: k.price * 1e9, mcapUsd: sUsd ? k.price * 1e9 * sUsd : null, priceBnb: r.perBnb ? k.price / r.perBnb : null,
+      trades: k.trades, vol: k.vol, volUsd: sUsd ? k.vol * sUsd : null, holders: k.traders.length, c24: ref ? (k.price / ref - 1) * 100 : null,
+      vol24: list.filter(x => x.t >= dayAgo).reduce((a, x) => a + x.stock, 0), last: list.length ? list[list.length - 1].t : k.at,
+      fees: k.fees, feesUsd: sUsd ? k.fees.stock * sUsd + k.fees.token * k.price * sUsd : null,
     };
   }
+  async function warm(ks) { await Promise.all([...new Set(ks.map(k => k.stock))].map(s => route(s).catch(() => null))); }
   async function launches(trader) {
     const usd = await bnbUsd(), t = (trader || '').toLowerCase();
-    return Object.values(C.tokens).filter(k => !t || k.traders.includes(t) || k.creator === t).map(k => view(k, usd));
+    const ks = Object.values(C.tokens).filter(k => !t || k.traders.includes(t) || k.creator === t);
+    await warm(ks);
+    return ks.map(k => view(k, usd));
   }
   async function launch(token) {
     const a = addr(token); const k = a && C.tokens[a]; if (!k) return null;
+    await warm([k]);
     return { ...view(k, await bnbUsd()), trades: (C.trades[a] || []).slice(-1000) };
+  }
+  async function stockList() {
+    // every stock the site knows, with the contract's allow-list state and a WBNB route when one exists
+    const out = [];
+    for (const [id, s] of Object.entries(CHAIN_STOCKS)) {
+      const a = getAddress((C.alias && C.alias[id]) || s.addr), st = C.stocks[a];
+      const r = st && st.enabled ? await route(a).catch(() => null) : null;
+      out.push({ id, sym: s.sym, issuer: s.issuer, addr: a, enabled: !!(st && st.enabled), startTick: st ? st.startTick : null,
+        floor: st ? tickPrice(st.startTick) : null, route: r && r.tokens ? { tokens: r.tokens, fees: r.fees } : null, usd: r ? r.usd : null, perBnb: r ? r.perBnb : null });
+    }
+    return out;
   }
   async function info() {
     return {
       id: NET.id, name: NET.name, rpc: (NETS[NET.id] || NETS[56]).rpc, explorer: NET.explorer, dex: NET.dex,
-      launchpad: LP, basketRouter: BR, params: C.params, synced: status.synced, error: status.error,
-      baskets: Object.keys(baskets), bnbUsd: await bnbUsd(),
+      launchpad: LP, basketRouter: BR, quoter: QUOTER, params: C.params, synced: status.synced, error: status.error,
+      stocks: LP ? await stockList() : [], baskets: Object.keys(baskets), bnbUsd: await bnbUsd(),
     };
   }
   function stats() {
     const ks = Object.values(C.tokens), P = C.params;
-    if (!P) return { launches: 0, graduated: 0, volBNB: 0, feesBNB: 0 };
-    const vol = ks.reduce((a, k) => a + k.vol, 0);
-    return { launches: ks.length, graduated: ks.filter(k => k.graduated).length, volBNB: vol,
-      feesBNB: ks.length * +P.createFee + vol * P.tradeFeeBps / 10000 };
+    if (!P) return { launches: 0, volUsd: 0, feesUsd: 0, launchFeesBNB: 0 };
+    const vs = ks.map(k => view(k, null));
+    return { launches: ks.length, volUsd: vs.reduce((a, v) => a + (v.volUsd || 0), 0), feesUsd: vs.reduce((a, v) => a + (v.volUsd || 0), 0) * 0.01,
+      launchFeesBNB: ks.length * +P.launchFee };
   }
 
   function start() {
     if (lp) loop();
     if (br) { loadBaskets(); setInterval(loadBaskets, 600e3).unref(); }
-    if (lp) setInterval(refreshFees, 600e3).unref();
   }
   return { start, info, launches, launch, putMeta, getMeta, image, stats, bnbUsd, NET };
 }

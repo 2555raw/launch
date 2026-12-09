@@ -360,9 +360,9 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'GET' && p === '/api/stats') {
         const cs = chain.stats();
         return send(res, 200, {
-          indexes: db.indexes.length, calls: db.calls.length, launches: cs.launches, graduated: cs.graduated, volBNB: cs.volBNB,
+          indexes: db.indexes.length, calls: db.calls.length, launches: cs.launches, volUsd: cs.volUsd,
           addresses: new Set(db.calls.map(c => c.address).concat(db.indexes.map(i => i.creator))).size,
-          feesBNB: cs.feesBNB, bnbUsd: await chain.bnbUsd(),
+          feesUsd: cs.feesUsd, launchFeesBNB: cs.launchFeesBNB, bnbUsd: await chain.bnbUsd(),
         });
       }
       if (req.method === 'GET' && p.startsWith('/api/stock/')) {
@@ -451,9 +451,9 @@ async function shareCard(kind, id) {
     const k = await chain.launch(id); if (!k) return null;
     const pts = k.trades.map(t => t.p);
     return { title: `${k.name} ($${k.symbol})`, desc: k.desc || `${k.name} on the SHAO launchpad`, target: '/#token-' + k.token,
-      card: { kicker: '发射台 · LAUNCHPAD', title: k.name, sub: `$${k.symbol} · ${k.graduated ? '已上 PancakeSwap' : `进度 ${k.progress.toFixed(1)}%`}`,
-        big: k.mcapUsd ? '$' + fmtN(k.mcapUsd, 0) : fmtN(k.mcap, 2) + ' BNB', change: k.c24, changeLabel: '24h', spark: pts.length > 1 ? pts : null,
-        img: k.img ? chain.image(k.img.slice(9)) : null, rows: [['持有人', String(k.holders)], ['成交', String(k.trades)], ['成交额', fmtN(k.vol, 2) + ' BNB']] } };
+      card: { kicker: '发射台 · LAUNCHPAD', title: k.name, sub: `$${k.symbol} / ${k.stockSym || '—'} · 高于底价 ${k.aboveFloor >= 0 ? '+' : ''}${k.aboveFloor.toFixed(1)}%`,
+        big: k.mcapUsd ? '$' + fmtN(k.mcapUsd, 0) : fmtN(k.mcap, 2) + ' ' + (k.stockSym || ''), change: k.c24, changeLabel: '24h', spark: pts.length > 1 ? pts : null,
+        img: k.img ? chain.image(k.img.slice(9)) : null, rows: [['持有人', String(k.holders)], ['成交', String(k.trades)], ['成交额', k.volUsd != null ? '$' + fmtN(k.volUsd, 0) : fmtN(k.vol, 2) + ' ' + (k.stockSym || '')]] } };
   }
   return null;
 }

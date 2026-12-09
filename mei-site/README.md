@@ -1,6 +1,6 @@
 # SHAO 芍
 
-Custom stock indexes, live quotes, verifiable calls and a bonding-curve token launchpad
+Custom stock indexes, live quotes, verifiable calls and a stock-paired token launchpad
 for Shanghai, Shenzhen, Hong Kong and US-listed Chinese stocks, on BNB Chain, in pink and
 red (芍 = peony). Chinese by default, English one click away.
 
@@ -22,7 +22,8 @@ npm start          # http://localhost:8080
 | `TRUST_PROXY` | on when `RAILWAY_ENVIRONMENT` is set | trust the last `X-Forwarded-For` entry for rate limiting; leave off when no proxy is in front |
 | `CHAIN_ID` | `56` | 56 BSC, 97 BSC testnet, 31337 local |
 | `BSC_RPC` | public RPC | RPC URL for the indexer |
-| `LAUNCHPAD_ADDRESS` | — | ShaoLaunchpad address (from the deploy script) |
+| `LAUNCHPAD_ADDRESS` | — | ShaoStockLaunchpad address (from /deploy or the deploy script) |
+| `QUOTER_ADDRESS` | PancakeSwap QuoterV2 on 56 / 97 | quoter used for prices and routes (only needed off BSC) |
 | `LAUNCHPAD_BLOCK` | `0` | deploy block, where indexing starts |
 | `BASKET_ROUTER_ADDRESS` | — | ShaoBasketRouter address |
 
@@ -46,8 +47,12 @@ deployed yet; everything else works.
 Signed requests use `personal_sign`, are valid for 10 minutes and cannot be replayed.
 Limits: 40 writes per IP per hour, 5 calls and 5 indexes per address per day.
 
-- **Launchpad**: create a token (1B supply, 800M on a bonding curve), buy and sell on
-  the curve; at ~17.6 BNB raised it graduates to a PancakeSwap V2 pool with the LP burnt.
+- **Launchpad** (`ShaoStockLaunchpad`): every token is paired with an on-chain stock token
+  (BABAB, PDDB, BILIon…) in a new 1% PancakeSwap V3 pool. The whole 1B supply sits in one
+  single-sided position from the launch price up, held by the contract forever (no withdraw
+  function), so the price can't trade below launch; pool fees are paid 50/50 to the creator and
+  the treasury by a public `collect()`. Buys and sells go BNB → stock token → token through the
+  PancakeSwap V3 router.
 - **Basket buy**: one transaction buys every tokenized stock of an investable index.
 - **News** per company, **earnings/dividend calendar**, **price alerts** (browser
   notifications), **light mode**, **share images** for X (`/s/index|call|token/:id`).

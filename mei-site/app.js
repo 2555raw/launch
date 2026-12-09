@@ -1647,16 +1647,54 @@ document.addEventListener('click', e => {
       .then(ix => { if (!ix) return; S.indexes.push(ix); toast(t('pubOk')); Object.assign(cr, { name: '', tk: '', sum: '', th: '', picks: [] }); location.hash = 'index-' + ix.id; });
   }
 });
+
+/* ------------------------------------------------------------------ search palette (click the header search or press ⌘K) */
+const ck = { q: '', i: 0, rows: [] };
+function cmdkRows(q) {
+  const lv = q.trim().toLowerCase(), has = (...xs) => !lv || xs.some(x => (x || '').toLowerCase().includes(lv));
+  const st = STOCKS.filter(s => has(s.name.en, s.name.zh, s.code, s.id)).map(s => ({ href: '#stock-' + s.id, ic: logo(s), nm: L(s.name), sub: `${codeLabel(s)} · ${L(MKT_LABEL[s.mkt])}`, k: L({ zh: '股票', en: 'Stock' }) }));
+  const ix = S.indexes.filter(i => has(i.name.en, i.name.zh, i.tk, i.id)).map(i => ({ href: '#index-' + i.id, ic: SB[i.m[0]] ? logo(SB[i.m[0]]) : '', nm: L(i.name), sub: `$${i.tk} · ${t('constituents', i.m.length)}`, k: L({ zh: '指数', en: 'Index' }) }));
+  return lv ? [...st, ...ix].slice(0, 60) : [...st.slice(0, 12), ...ix];
+}
+function cmdkRender() {
+  const box = $('#ckList'); if (!box) return;
+  ck.rows = cmdkRows(ck.q); ck.i = Math.min(ck.i, Math.max(0, ck.rows.length - 1));
+  box.innerHTML = ck.rows.length ? ck.rows.map((r, n) => `<a class="ck-row ${n === ck.i ? 'on' : ''}" href="${r.href}" data-ck="${n}">${r.ic}<div class="ck-tx"><div class="ck-nm">${esc(r.nm)}</div><div class="ck-sub">${esc(r.sub)}</div></div><span class="ck-k">${r.k}</span></a>`).join('')
+    : `<div class="ck-none">${L({ zh: '没有找到结果', en: 'No results' })}</div>`;
+}
+function cmdkMove(d) {
+  if (!ck.rows.length) return;
+  ck.i = (ck.i + d + ck.rows.length) % ck.rows.length;
+  $$('#ckList .ck-row').forEach((r, n) => r.classList.toggle('on', n === ck.i));
+  $(`#ckList [data-ck="${ck.i}"]`)?.scrollIntoView({ block: 'nearest' });
+}
+function cmdkOpen() {
+  if ($('#cmdk')) { $('#ckQ').focus(); return; }
+  ck.q = ''; ck.i = 0;
+  const el = document.createElement('div'); el.id = 'cmdk'; el.className = 'ck-bg';
+  el.innerHTML = `<div class="ck" role="dialog" aria-modal="true" aria-label="${esc(t('search'))}">
+    <input id="ckQ" class="ck-q" autocomplete="off" spellcheck="false" placeholder="${esc(L({ zh: '搜索股票、代码或指数（腾讯、600519、BABA、中国 AI）', en: 'Search a stock, code or index (Tencent, 600519, BABA, China AI)' }))}">
+    <div class="ck-list" id="ckList"></div>
+    <div class="ck-foot"><span><kbd>↑↓</kbd> ${L({ zh: '选择', en: 'select' })}</span><span><kbd>↵</kbd> ${L({ zh: '打开', en: 'open' })}</span><span><kbd>esc</kbd> ${L({ zh: '关闭', en: 'close' })}</span></div></div>`;
+  document.body.appendChild(el); document.body.classList.add('ck-open');
+  cmdkRender(); $('#ckQ').focus();
+  el.addEventListener('mousedown', e => { if (e.target === el) cmdkClose(); });
+  el.addEventListener('mousemove', e => { const r = e.target.closest('[data-ck]'); if (r && +r.dataset.ck !== ck.i) { ck.i = +r.dataset.ck; $$('#ckList .ck-row').forEach((x, n) => x.classList.toggle('on', n === ck.i)); } });
+  el.addEventListener('click', e => { if (e.target.closest('[data-ck]')) cmdkClose(); });
+  $('#ckQ').addEventListener('input', e => { ck.q = e.target.value; ck.i = 0; cmdkRender(); $('#ckList').scrollTop = 0; });
+  $('#ckQ').addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); cmdkMove(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); cmdkMove(-1); }
+    else if (e.key === 'Enter') { e.preventDefault(); const r = ck.rows[ck.i]; if (r) { cmdkClose(); location.hash = r.href.slice(1); } }
+  });
+}
+document.addEventListener('focusin', e => { if (e.target.id === 'gsearch') { e.target.blur(); cmdkOpen(); } });
+document.addEventListener('mousedown', e => { if (e.target.closest('label.search')) { e.preventDefault(); cmdkOpen(); } });
+function cmdkClose() { $('#cmdk')?.remove(); document.body.classList.remove('ck-open'); }
+
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeModal();
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('#gsearch').focus(); }
-  if (e.key === 'Enter' && e.target.id === 'gsearch') {
-    const v = e.target.value.trim(), lv = v.toLowerCase(); ex.q = v; ex.tab = 'trending';
-    const hitStock = STOCKS.some(s => [s.name.en, s.name.zh, s.code].some(x => x.toLowerCase().includes(lv)));
-    const hitIx = S.indexes.some(i => [i.name.en, i.name.zh, i.tk].some(x => (x || '').toLowerCase().includes(lv)));
-    if (!hitIx && hitStock) { mk.q = v; mk.tab = 'all'; if (route === 'markets') { $('#mkQ').value = v; renderMarkets(); } else location.hash = 'markets'; }
-    else if (route === 'indexes') { $('#exQ').value = v; renderExplorerGrid(); } else location.hash = 'indexes';
-  }
+  if (e.key === 'Escape') { closeModal(); cmdkClose(); }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); cmdkOpen(); }
 });
 document.addEventListener('input', e => {
   const el = e.target, id = el.id;

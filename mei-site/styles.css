@@ -1280,3 +1280,27 @@ html.light .hbtn.create { background: #1d1d1d; color: #fff; border-color: #1d1d1
 html.light .hbtn.create:hover, html.light .hbtn.wallet:hover { background: #3a3a3a; border-color: #3a3a3a; color: #fff; }
 /* peonies in the white band: static */
 .bf.pm { filter: blur(.7px); animation: none !important; }
+
+/* search palette: floating panel over a translucent backdrop */
+label.search, label.search input { cursor: pointer; }
+.ck-bg { position: fixed; inset: 0; z-index: 200; display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px; background: rgba(24,18,30,.38); backdrop-filter: blur(8px) saturate(1.1); -webkit-backdrop-filter: blur(8px) saturate(1.1); animation: ckBg .15s ease-out; }
+.ck { width: min(680px, 100%); max-height: 72vh; display: flex; flex-direction: column; background: #fff; color: #1d1d1d; border-radius: 16px; box-shadow: 0 24px 70px rgba(20,10,30,.35), 0 0 0 1px rgba(0,0,0,.04); overflow: hidden; animation: ckIn .18s cubic-bezier(.2,.7,.2,1); }
+.ck-q { border: 0; outline: 0; font: inherit; font-size: 17px; padding: 22px 24px; border-bottom: 1px solid #ecebe8; color: #1d1d1d; background: transparent; }
+.ck-q::placeholder { color: #8a8a8a; }
+.ck-list { overflow-y: auto; padding: 8px; flex: 1; overscroll-behavior: contain; }
+.ck-row { display: flex; align-items: center; gap: 14px; padding: 11px 12px; border-radius: 10px; color: inherit; text-decoration: none; }
+.ck-row.on { background: #f3f2ef; }
+.ck-row .lg { width: 34px; height: 34px; flex: none; border-radius: 8px; overflow: hidden; }
+.ck-row .lg img { width: 100%; height: 100%; }
+.ck-tx { flex: 1; min-width: 0; }
+.ck-nm { font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ck-sub { font-family: var(--mono, ui-monospace, monospace); font-size: 12.5px; color: #6a6a6a; margin-top: 3px; }
+.ck-k { font-size: 12.5px; color: #6a6a6a; flex: none; }
+.ck-none { padding: 34px 12px; text-align: center; color: #6a6a6a; font-size: 14px; }
+.ck-foot { display: flex; gap: 20px; padding: 12px 20px; border-top: 1px solid #ecebe8; font-size: 12px; color: #8a8a8a; }
+.ck-foot kbd { font: inherit; margin-right: 4px; }
+body.ck-open { overflow: hidden; }
+@keyframes ckBg { from { opacity: 0; } }
+@keyframes ckIn { from { opacity: 0; transform: translateY(8px) scale(.985); } }
+@media (max-width: 600px) { .ck-bg { padding-top: 8vh; } .ck-foot { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ck-bg, .ck { animation: none; } }

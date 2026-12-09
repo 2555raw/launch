@@ -1,0 +1,2 @@
+/* Static stand-in for the <number-flow-react> counters of the original. */
+.number-flow { display: inline-block; font-variant-numeric: tabular-nums; }

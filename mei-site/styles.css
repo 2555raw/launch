@@ -1275,3 +1275,6 @@ html.light .nav a.on, html.light .studio .sb-nav a.on { color: #111; background:
 html.light .nav a.live, html.light .sb-nav a.live { color: #111; }
 html.light .hbtn.create { background: #1d1d1d; color: #fff; border-color: #1d1d1d; }
 @media (prefers-reduced-motion: reduce) { .nav a.live i, .sb-nav a.live i { animation: none; } }
+/* white header buttons: no pink on hover, just a slight grey */
+.hbtn.create:hover, .hbtn.wallet:hover, .studio .hbtn.wallet:hover { background: #e6e6e6; border-color: #e6e6e6; color: #111; }
+html.light .hbtn.create:hover, html.light .hbtn.wallet:hover { background: #3a3a3a; border-color: #3a3a3a; color: #fff; }

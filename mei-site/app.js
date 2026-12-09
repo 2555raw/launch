@@ -535,6 +535,7 @@ function viewLaunch() {
       <aside class="panel prev" id="laPrev"></aside>
     </div>
     <div id="tkSec" class="tksec"><div class="page-h" style="margin-top:56px"><div><h1 style="font-size:40px">${t('lp.list')}</h1><p class="lead">${t('lp.listS')}</p></div></div>
+      <div class="tkstk" id="tkStk"></div>
       <div class="tools"><div class="tabs">${['new', 'active', 'mcap', 'soon', 'grad'].map(k => `<button data-ltab="${k}" class="${lt.tab === k ? 'on' : ''}">${t('lp.tab.' + k)}</button>`).join('')}</div></div>
       <div id="tkList"><div class="empty">${t('loading')}</div></div></div>
   </div></section>`;
@@ -971,7 +972,7 @@ async function fillHome() {
   }
 }
 
-const lt = { tab: 'new', list: null };
+const lt = { tab: 'new', list: null, stock: '' };
 function tokenCard(k) {
   const img = k.img ? `<img src="${esc(k.img)}" alt="">` : `<span>${esc(k.symbol.slice(0, 2))}</span>`;
   return `<a class="tkcard" href="#token-${k.token}">
@@ -985,16 +986,26 @@ function tokenCard(k) {
 }
 async function renderTokenList() {
   const box = $('#tkList'); if (!box) return;
-  if (!S.api || !CH().launchpad) { box.innerHTML = `<div class="panel center"><p class="note2">${t('lp.off')}</p></div>`; return; }
-  try { lt.list = await api('/api/launches'); } catch { lt.list = lt.list || []; }
+  const live = S.api && CH().launchpad;
+  if (live) { try { lt.list = await api('/api/launches'); } catch { lt.list = lt.list || []; } }
   if (!$('#tkList')) return;
-  const L2 = [...lt.list];
+  renderStockGrid(live ? lt.list || [] : []);
+  if (!live) { box.innerHTML = `<div class="panel center"><p class="note2">${t('lp.off')}</p></div>`; return; }
+  const L2 = lt.stock ? lt.list.filter(k => k.stock === lt.stock) : [...lt.list];
   if (lt.tab === 'new') L2.sort((a, b) => b.at - a.at);
   if (lt.tab === 'active') L2.sort((a, b) => b.last - a.last);
   if (lt.tab === 'mcap') L2.sort((a, b) => b.mcap - a.mcap);
   if (lt.tab === 'soon') L2.splice(0, L2.length, ...L2.filter(k => !k.graduated).sort((a, b) => b.progress - a.progress));
   if (lt.tab === 'grad') L2.splice(0, L2.length, ...L2.filter(k => k.graduated).sort((a, b) => b.gradAt - a.gradAt));
   box.innerHTML = L2.length ? `<div class="grid3">${L2.slice(0, 60).map(tokenCard).join('')}</div>` : `<div class="panel center"><p class="note2">${t('lp.none')}</p></div>`;
+}
+
+// Stocks a token can be themed on, with how many launches each has (every token trades against BNB).
+function renderStockGrid(list) {
+  const box = $('#tkStk'); if (!box) return;
+  const n = id => list.filter(k => k.stock === id).length, tk = c => L({ zh: `${c} 个代币`, en: `${c} token${c === 1 ? '' : 's'}` });
+  box.innerHTML = `<button class="stk all ${lt.stock ? '' : 'on'}" data-lstk=""><span class="nm">${L({ zh: '全部', en: 'All' })}</span><span class="cn">${tk(list.length)}</span></button>`
+    + LAUNCH_IDS.map(id => { const s = SB[id]; return `<button class="stk ${lt.stock === id ? 'on' : ''}" data-lstk="${id}">${logo(s)}<div class="tx"><div class="r1"><span class="nm">${esc(L(s.name))}</span>${qc(id)}</div><div class="cn">${esc(s.code)} · ${tk(n(id))}</div></div></button>`; }).join('');
 }
 
 /* ------------------------------------------------------------------ launchpad: create */
@@ -1450,7 +1461,7 @@ function session(k) {
 function sbLeft() {
   const el = $('#sbLeft'); if (!el) return;
   const bnb = S.chain && S.chain.bnbUsd;
-  el.innerHTML = (bnb ? `<span class="sb-bnb"><svg width="12" height="12" viewBox="0 0 24 24" fill="#F3BA2F"><polygon points="12,9.2 14.8,12 12,14.8 9.2,12"/><polygon points="12,2 16.6,6.6 14.8,8.4 12,5.6 9.2,8.4 7.4,6.6"/><polygon points="12,22 7.4,17.4 9.2,15.6 12,18.4 14.8,15.6 16.6,17.4"/><polygon points="2,12 4.8,9.2 7.6,12 4.8,14.8"/><polygon points="22,12 19.2,9.2 16.4,12 19.2,14.8"/></svg>BNB <b>$${fmt(bnb, 2)}</b></span><span class="sb-sep"></span>` : '')
+  el.innerHTML = (bnb ? `<span class="sb-bnb"><svg width="14" height="14" viewBox="0 0 126.61 126.61" fill="#F3BA2F" aria-label="BNB"><path d="m38.73 53.2 24.59-24.58 24.6 24.6 14.3-14.31-38.9-38.91-38.9 38.9z"/><path d="m0 63.31 14.3-14.31 14.31 14.31-14.31 14.3z"/><path d="m38.73 73.41 24.59 24.59 24.6-24.6 14.31 14.29-38.9 38.91-38.91-38.88z"/><path d="m98 63.31 14.3-14.31 14.31 14.3-14.31 14.32z"/><path d="m77.83 63.3-14.51-14.52-10.73 10.73-1.24 1.23-2.54 2.54 14.51 14.5 14.51-14.47z"/></svg>BNB <b>$${fmt(bnb, 2)}</b></span><span class="sb-sep"></span>` : '')
     + ['cn', 'hk', 'us'].map(k => { const st = session(k); return `<span class="sb-mk ${st}" title="${t('sb.' + st)}"><i></i>${t('sb.' + k)} <em>${t('sb.' + st)}</em></span>`; }).join('')
     + `<span class="sb-sep"></span><span class="sb-clock">${t('sb.bjtime')} <b>${cnTime(nowSrv())}</b></span>`;
 }
@@ -1543,6 +1554,7 @@ document.addEventListener('click', e => {
   if (el.matches('[data-ctab2]')) { cl.tab = el.dataset.ctab2; $$('[data-ctab2]').forEach(b => b.classList.toggle('on', b === el)); renderCalls(); return; }
   if (el.id === 'laGo') { if (!wallet) connect(); else if (!la.name.trim() || !la.tk.trim()) $('#laName').focus(); else doLaunch(el); return; }
   if (el.matches('[data-pick]')) { la.sel = la.sel === el.dataset.pick ? '' : el.dataset.pick; $$('[data-pick]').forEach(b => b.classList.toggle('on', b.dataset.pick === la.sel)); renderLaunchDyn(); return; }
+  if (el.matches('[data-lstk]')) { lt.stock = el.dataset.lstk; renderTokenList(); return; }
   if (el.matches('[data-ltab]')) { lt.tab = el.dataset.ltab; $$('[data-ltab]').forEach(b => b.classList.toggle('on', b === el)); renderTokenList(); return; }
   if (el.matches('[data-jump]')) { e.preventDefault(); $('#' + el.dataset.jump)?.scrollIntoView({ behavior: 'smooth' }); return; }
   if (el.id === 'tkGo') { doTrade(el); return; }

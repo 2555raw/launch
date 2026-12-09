@@ -1196,3 +1196,22 @@ html.light .studio .sb-nav a.on { color: var(--red); }
 /* hero card avatar: real logos of the first four constituents, 2x2 */
 .hc2 .hc-av { background: #f1f1f1; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px; place-items: stretch; }
 .hc2 .hc-av .lg { width: 100%; height: 100%; border-radius: 4px; }
+/* hero fills the first screen so the index row is visible on arrival */
+.hero { display: flex; flex-direction: column; min-height: calc(100svh - 57px); padding-top: clamp(28px, 7vh, 150px); }
+.hero > .hero-in { flex: 1; align-content: center; align-items: center; padding-bottom: 24px; }
+.hero > .tick-row { margin-top: auto; }
+@media (max-height: 820px) and (min-width: 901px) {
+  .hero h1 { font-size: clamp(48px, 8.2vh, 72px); margin: 14px 0 20px; }
+  .hero p.sub { margin-bottom: 18px; }
+  .hstats { margin-top: 22px; }
+  .hcard.hc2 { padding: 14px 18px 12px; }
+  .hc2 .hc-b { margin-top: 12px; }
+  .hero-cards:has(.hc2) { gap: 10px; }
+}
+@media (max-width: 900px) {
+  .hero { min-height: 0; }
+  .hero > .tick-row { order: -1; margin: -8px 0 28px; border-top: 0; border-bottom: 1px solid rgba(255,255,255,.3); overflow-x: auto; scrollbar-width: none; }
+}
+@media (max-width: 900px) { .hero { padding-top: 0; } .hero > .tick-row { margin: 0 0 40px; padding: 14px 0; } }
+@media (max-width: 900px) { .hero > .tick-row { margin-bottom: 110px; } }
+@media (max-width: 900px) { .hero > canvas.bf:nth-of-type(1) { top: 118px !important; } }

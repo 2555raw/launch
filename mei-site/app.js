@@ -104,69 +104,6 @@ function paintQuotes() {
 
 /* pixel art in the brand colours */
 /* Pixel butterfly: fore and hind wings, dark margin with white spots, veins, an eyespot, body and antennae. */
-// Peony (芍药, the 芍 of SHAO) as a soft pixel mosaic: a pink-to-blue gradient that dissolves at the edges and shimmers.
-const PM_N = 26;
-const PM_SETS = [
-  [[255, 214, 228], [240, 120, 156], [110, 168, 226]],
-  [[255, 222, 212], [232, 110, 128], [128, 150, 228]],
-  [[248, 220, 255], [210, 130, 210], [104, 176, 222]],
-];
-function pmHash(x, y, s) { let h = (x * 374761393 + y * 668265263 + s * 2246822519) >>> 0; h = (h ^ (h >>> 13)) * 1274126177 >>> 0; return (h >>> 8) / 16777216; }
-function pmMask(seed) {                                   // per cell: {a: base alpha, e: edge 0..1, ring} or null
-  const N = PM_N, c = N / 2, out = [], rot = pmHash(1, 2, seed) * 6;
-  const LAY = [{ n: 7, b: 10.5 }, { n: 6, b: 7.6 }, { n: 5, b: 5 }];
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const dx = x + .5 - c, dy = y + .5 - (c - 2.5), r = Math.hypot(dx, dy * 1.12), th = Math.atan2(dy, dx);
-    let inside = -1, edge = 9;
-    LAY.forEach((L, k) => { const R = L.b * (.8 + .2 * Math.pow(Math.abs(Math.cos(L.n * (th + rot + k) / 2)), .6)); if (r < R) { inside = k; edge = Math.min(edge, R - r); } else if (k === 0) edge = Math.min(edge, r - R); });
-    let leaf = false;
-    for (const s of [-1, 1]) {                            // two leaves below the bloom
-      const lx = dx - s * 6.5, ly = dy - 10.5, an = s * .5, u = lx * Math.cos(an) + ly * Math.sin(an), v = -lx * Math.sin(an) + ly * Math.cos(an);
-      if ((u * u) / 20 + (v * v) / 3.2 < 1) leaf = true;
-    }
-    const h = pmHash(x, y, seed);
-    if (inside >= 0 || leaf) out.push({ x, y, a: edge < 1 && inside === 0 ? .35 + h * .5 : .78 + h * .22, ring: inside >= 0 && edge < .9 && inside > 0, ctr: r < 1.8, k: inside, h });
-    else if (inside < 0 && edge < 1.8 && h < .3) out.push({ x, y, a: .12 + h * .6, h, dust: 1 });   // loose pixels around the edge
-  }
-  return out;
-}
-const pmMix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-function peony(cv, seed, px, time = 0) {
-  const N = PM_N;
-  if (!cv._pm) { cv._pm = pmMask(seed); cv.width = N * px; cv.height = N * px; }
-  const g = cv.getContext('2d'), set = PM_SETS[seed % PM_SETS.length];
-  g.clearRect(0, 0, cv.width, cv.height);
-  for (const q of cv._pm) {
-    const t = q.y / (N - 1);
-    let col = t < .55 ? pmMix(set[0], set[1], t / .55) : pmMix(set[1], set[2], (t - .55) / .45);
-    if (q.ctr) col = pmMix(col, [255, 226, 170], .7);
-    if (q.k === 0) col = pmMix(col, [255, 255, 255], .18); else if (q.k === 2) col = col.map(v => v * .88);
-    if (q.ring) col = col.map(v => v * .8);
-    const hl = Math.max(0, 1 - Math.hypot(q.x / N - .32, q.y / N - .28) * 2.6);  // light from the upper left
-    col = pmMix(col, [255, 255, 255], hl * .45);
-    const tw = .82 + .18 * Math.sin(time * 1.7 + q.h * 40);
-    g.globalAlpha = Math.min(1, q.a * tw);
-    g.fillStyle = `rgb(${col.map(Math.round)})`;
-    g.fillRect(q.x * px, q.y * px, px, px);
-  }
-  g.globalAlpha = 1;
-}
-let pmRaf = 0;
-function pmLoop() {
-  cancelAnimationFrame(pmRaf);
-  const cvs = $$('canvas[data-bf]'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  cvs.forEach(c => peony(c, +c.dataset.bf, +c.dataset.px));
-  if (still || !cvs.length) return;
-  let last = 0;
-  const step = n => {
-    pmRaf = requestAnimationFrame(step);
-    if (n - last < 110) return; last = n;                 // ~9 fps is enough for a shimmer
-    const vh = innerHeight;
-    cvs.forEach(c => { if (!c.isConnected) return; const r = c.getBoundingClientRect(); if (r.bottom > 0 && r.top < vh) peony(c, +c.dataset.bf, +c.dataset.px, n / 1000); });
-  };
-  pmRaf = requestAnimationFrame(step);
-}
-const bfly = (seed, px, style) => `<canvas class="bf pix pm" data-bf="${seed}" data-px="${px}" style="${style}"></canvas>`;
 const PIX_PAL = [
   [[120, 186, 240], [176, 170, 236], [255, 186, 210], [244, 132, 172], [226, 96, 146]],
   [[150, 214, 232], [200, 184, 240], [255, 176, 204], [240, 120, 164], [214, 88, 140]],
@@ -267,8 +204,6 @@ function viewHome() {
   return `
   <section class="hero noise">
     <div class="grid-v"></div>
-    ${bfly(11, 9, 'left:calc(50% + 10px);top:90px;width:180px;transform:rotate(-10deg)')}
-    ${bfly(23, 7, 'right:calc(50% - 660px);top:690px;width:130px;transform:rotate(12deg);opacity:.9')}
     <div class="wrap hero-in">
       <div>
         <a class="pill" href="${X_URL}" target="_blank" rel="noopener"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.2 8.2L23 22h-6.6l-5.1-6.7L5.4 22H2.3l7.7-8.8L1.6 2h6.8l4.6 6.1L18.9 2Z"/></svg>${esc(t('follow'))} <span class="arr">↗</span></a>
@@ -315,9 +250,6 @@ function viewHome() {
 
   <section class="band band-1 noise">
     <div class="place-card">
-      ${bfly(31, 10, 'right:60px;top:30px;width:150px;transform:rotate(16deg)')}
-      ${bfly(47, 8, 'right:150px;top:170px;width:110px;transform:rotate(-12deg)')}
-      ${bfly(5, 9, 'right:40px;top:300px;width:130px;transform:rotate(8deg)')}
       <h2>${t('place.t')}</h2>
       <div class="stats">
         <div><b>${u.ashare}</b><span>${t('place.s1')}</span></div>
@@ -398,8 +330,6 @@ function viewHome() {
 
   <section class="wrap" style="padding:60px 0 100px">
     <div class="cta">
-      ${bfly(61, 10, 'left:40px;top:20px;width:160px;transform:rotate(-14deg)')}
-      ${bfly(73, 9, 'right:30px;bottom:20px;width:140px;transform:rotate(18deg)')}
       <div class="k">${brandMark} ${t('cta.k')}</div>
       <h2>${t('cta2.t')}</h2>
       <a class="btn btn-dark" href="#launch">${t('st.launch')} <span class="arr">↗</span></a>
@@ -1463,7 +1393,6 @@ function render() {
   route = raw;
 }
 function paintPixels() {
-  pmLoop();
   const cp = $('#callsPix'); if (cp) pixelPanel(cp);
   $$('canvas[data-pix]').forEach(pixelSoft);
 }

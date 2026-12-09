@@ -1217,7 +1217,6 @@ html.light .studio .sb-nav a.on { color: var(--red); }
 @media (max-width: 900px) { .hero > canvas.bf:nth-of-type(1) { top: 118px !important; } }
 
 /* ================================================================ peony mosaic + bokeh hero (photo-like) */
-.bf.pm { filter: blur(.7px); }
 .hero {
   background:
     radial-gradient(30% 40% at 8% 22%, #5f9bd6 0%, transparent 70%),

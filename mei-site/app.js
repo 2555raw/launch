@@ -103,26 +103,52 @@ function paintQuotes() {
 }
 
 /* pixel art in the brand colours */
-const BF_MASK = ['..XXX.........', '.XXXXXX.......', 'XXXXXXXXX.....', 'XXXXXXXXXXX...', '.XXXXXXXXXXXX.', '..XXXXXXXXXXXX', '...XXXXXXXXXXX', '.....XXXXXXXX.', '....XXXXXXXXX.', '..XXXXXXXXXXX.', '.XXXXXXXXXXX..', '.XXXXXXXXX....', '..XXXXXX......', '...XXX........'];
-const BF_PAL = ['#ffffff', '#fff1f6', '#ffdbe8', '#ffc4da', '#f9a9c8', '#ef93b8', '#d9a3e6', '#b7a6ee', '#8e86d8'];
-function butterfly(cv, seed, px) {
-  const r = rng(seed), W = BF_MASK[0].length, H = BF_MASK.length, cols = W * 2 + 1;
-  cv.width = cols * px; cv.height = H * px;
-  const g = cv.getContext('2d'), shift = r() * 0.4 - 0.1;
-  const edge = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => (BF_MASK[y + dy] || '')[x + dx] !== 'X');
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    if (BF_MASK[y][x] !== 'X') continue;
-    for (const side of [0, 1]) {
-      if (edge(x, y) && r() < 0.28) continue;
-      const tt = Math.min(.999, Math.max(0, (W - x) / W * .65 + (y / H) * .35 + shift + (r() - .5) * .45));
-      g.fillStyle = BF_PAL[Math.floor(tt * BF_PAL.length)]; g.globalAlpha = r() < .12 ? .55 : 1;
-      g.fillRect((side ? W + 1 + (W - 1 - x) : x) * px, y * px, px, px);
-    }
+/* Pixel butterfly: fore and hind wings, dark margin with white spots, veins, an eyespot, body and antennae. */
+const BF_SETS = [
+  ['#a8507f', '#e27fb0', '#f4abcb', '#ffdbe9'],
+  ['#6f5bc0', '#9f8be3', '#c6b8f4', '#ece6ff'],
+  ['#4f82c4', '#86b0e8', '#b6d2f5', '#e1eeff'],
+];
+const BF_FORE = [[0, 6], [3, 3], [8, 1], [14, 0], [19, 1], [20.5, 3], [19, 7], [16, 10], [11, 12], [5, 12.5], [0, 11.5]];
+const BF_HIND = [[0, 11.5], [5, 12.5], [11, 13.5], [15, 15.5], [16, 18.5], [14.5, 21], [11, 23], [7, 23.5], [4, 22], [2, 18.5], [0, 15]];
+const BF_DARK = '#33203b';
+function bfIn(x, y, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+function bfEdge(x, y, P) {
+  let d = 1e9;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const [x1, y1] = P[j], [x2, y2] = P[i]; if (x1 === 0 && x2 === 0) continue; // the side against the body has no margin
+    const dx = x2 - x1, dy = y2 - y1, t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)));
+    d = Math.min(d, Math.hypot(x1 + t * dx - x, y1 + t * dy - y));
   }
-  g.globalAlpha = 1; g.fillStyle = '#4a0a1c';
-  for (let y = 3; y < 12; y++) g.fillRect(W * px, y * px, px, px);
-  for (let i = 0; i < 6; i++) { g.fillStyle = BF_PAL[2 + Math.floor(r() * 5)]; g.globalAlpha = .7; g.fillRect(Math.floor(r() * cols) * px, Math.floor(r() * H) * px, px, px); }
+  return d;
+}
+function butterfly(cv, seed, px) {
+  const r = rng(seed), W = 21, TOP = 5, H = 24 + TOP, cols = W * 2 + 1;
+  cv.width = cols * px; cv.height = H * px;
+  const g = cv.getContext('2d'), set = BF_SETS[seed % BF_SETS.length];
+  const put = (x, y, c, a = 1) => { g.globalAlpha = a; g.fillStyle = c; g.fillRect((W + x) * px, (y + TOP) * px, px, px); if (x) g.fillRect((W - x) * px, (y + TOP) * px, px, px); };
+  const eye = [10.5, 18.2];
+  for (let y = 0; y < 24; y++) for (let x = 1; x <= W; x++) {
+    const cx = x - .5, cy = y + .5, fore = bfIn(cx, cy, BF_FORE), hind = !fore && bfIn(cx, cy, BF_HIND);
+    if (!fore && !hind) continue;
+    const P = fore ? BF_FORE : BF_HIND, d = bfEdge(cx, cy, P), base = fore ? [0, 9] : [0, 13.5];
+    const dist = Math.hypot(cx - base[0], cy - base[1]), ang = Math.atan2(cy - base[1], cx - base[0]);
+    const de = hind ? Math.hypot(cx - eye[0], cy - eye[1]) : 9;
+    let c;
+    if (d < 1.5) c = d > .6 && dist > 7 && (x * 3 + y * 2) % 5 === 0 ? '#ffffff' : BF_DARK;          // margin with white spots
+    else if (de < .8) c = '#ffffff';                                                                 // eyespot
+    else if (de < 1.9) c = BF_DARK;
+    else if (de < 2.6) c = set[3];
+    else if (dist > 3 && Math.abs(Math.sin(ang * (fore ? 5 : 4))) < .13) c = set[0];               // veins
+    else c = set[1 + Math.max(0, Math.min(2, Math.floor(dist / (fore ? 20 : 15) * 2.7 + (r() - .5) * .6)))];
+    put(x, y, c, r() < .05 ? .82 : 1);
+  }
   g.globalAlpha = 1;
+  const B = (x, y) => put(x, y, BF_DARK);
+  B(0, 3); B(0, 4); B(1, 4);                                              // head
+  for (let y = 5; y <= 12; y++) { B(0, y); B(1, y); }                     // thorax
+  for (let y = 13; y <= 21; y++) B(0, y);                                 // abdomen
+  [[1, 2], [2, 1], [3, 0], [4, -1], [5, -2], [6, -3], [6, -4], [7, -4], [7, -3]].forEach(([x, y]) => B(x, y)); // antennae with clubs
 }
 const bfly = (seed, px, style) => `<canvas class="bf pix" data-bf="${seed}" data-px="${px}" style="${style}"></canvas>`;
 const PIX_PAL = [

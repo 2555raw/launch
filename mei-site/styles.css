@@ -1265,16 +1265,18 @@ html.light .tkstk .stk.on { background: #1d1d1d; color: #fff; }
 .nav a:hover, .studio .sb-nav a:hover { color: #fff; background: rgba(255,255,255,.05); }
 .nav a.on, .studio .sb-nav a.on { color: #fff; font-weight: 600; background: #2f2f2f; }
 .nav a.on::before, .nav a.on::after, .sb-nav a.on::before, .sb-nav a.on::after { content: none; }
-.nav a.live, .sb-nav a.live { display: inline-flex; align-items: center; gap: 7px; color: #fff; font-weight: 600; }
-.nav a.live i, .sb-nav a.live i { width: 6px; height: 6px; border-radius: 50%; background: #f06a9e; box-shadow: 0 0 0 3px rgba(240,106,158,.18); animation: liveDot 2s ease-in-out infinite; }
+.nav a.nav-live, .sb-nav a.nav-live { display: inline-flex; align-items: center; gap: 7px; color: #fff; font-weight: 600; }
+.nav a.nav-live i, .sb-nav a.nav-live i { width: 6px; height: 6px; border-radius: 50%; background: #f06a9e; box-shadow: 0 0 0 3px rgba(240,106,158,.18); animation: liveDot 2s ease-in-out infinite; }
 @keyframes liveDot { 50% { box-shadow: 0 0 0 5px rgba(240,106,158,.05); } }
 .hbtn.create { background: #fff; color: #111; border-color: #fff; font-weight: 500; }
 .hbtn.create:hover { background: var(--pink); border-color: var(--pink); color: #2b1d33; }
 html.light .nav a, html.light .studio .sb-nav a { color: #555; }
 html.light .nav a.on, html.light .studio .sb-nav a.on { color: #111; background: #ece8e1; }
-html.light .nav a.live, html.light .sb-nav a.live { color: #111; }
+html.light .nav a.nav-live, html.light .sb-nav a.nav-live { color: #111; }
 html.light .hbtn.create { background: #1d1d1d; color: #fff; border-color: #1d1d1d; }
-@media (prefers-reduced-motion: reduce) { .nav a.live i, .sb-nav a.live i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .nav a.nav-live i, .sb-nav a.nav-live i { animation: none; } }
 /* white header buttons: no pink on hover, just a slight grey */
 .hbtn.create:hover, .hbtn.wallet:hover, .studio .hbtn.wallet:hover { background: #e6e6e6; border-color: #e6e6e6; color: #111; }
 html.light .hbtn.create:hover, html.light .hbtn.wallet:hover { background: #3a3a3a; border-color: #3a3a3a; color: #fff; }
+/* peonies in the white band: static */
+.bf.pm { filter: blur(.7px); animation: none !important; }

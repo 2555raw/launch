@@ -382,6 +382,8 @@ function viewHome() {
 
   <section class="wrap" style="padding:60px 0 100px">
     <div class="cta">
+      ${bfly(61, 10, 'left:60px;top:40px;width:170px;transform:rotate(-12deg)')}
+      ${bfly(73, 9, 'right:60px;bottom:40px;width:150px;transform:rotate(14deg)')}
       <div class="k">${brandMark} ${t('cta.k')}</div>
       <h2>${t('cta2.t')}</h2>
       <a class="btn btn-dark" href="#launch">${t('st.launch')} <span class="arr">↗</span></a>

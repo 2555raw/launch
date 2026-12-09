@@ -1304,3 +1304,4 @@ body.ck-open { overflow: hidden; }
 @keyframes ckIn { from { opacity: 0; transform: translateY(8px) scale(.985); } }
 @media (max-width: 600px) { .ck-bg { padding-top: 8vh; } .ck-foot { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ck-bg, .ck { animation: none; } }
+@media (max-width: 760px) { .cta .bf.pm { display: none; } }

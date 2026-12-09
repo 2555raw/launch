@@ -1239,3 +1239,5 @@ html.light .studio .sb-nav a.on { color: var(--red); }
     radial-gradient(circle at 6% 70%, rgba(140,185,240,.5) 0 60px, transparent 120px),
     radial-gradient(circle at 75% 92%, rgba(255,226,236,.4) 0 40px, transparent 90px);
 }
+/* 芍 in the bracket mark: same pink as the header logo everywhere */
+.tfoot .logo-mark i, .panel .logo-mark i, .cta .logo-mark i, .calls .logo-mark i, .tkcard .logo-mark i { color: var(--pink); }

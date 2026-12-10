@@ -37,6 +37,7 @@
       'function exactInput((bytes path, address recipient, uint256 deadline, uint256 amountIn, uint256 amountOutMinimum)) payable returns (uint256)',
       'function multicall(bytes[] data) payable returns (bytes[])',
       'function unwrapWETH9(uint256 amountMinimum, address recipient) payable',
+      'function refundETH() payable',
     ],
     // Uniswap V3 SwapRouter02 (no deadline field) and PancakeSwap V2: where some stock tokens trade
     uniRouter: [

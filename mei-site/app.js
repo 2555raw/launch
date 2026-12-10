@@ -501,7 +501,7 @@ function viewTrade() {
     <h2 class="h2">${t('tr.tok')}</h2>
     <div class="panel flush"><div class="scroll"><table class="tbl"><thead><tr><th>${t('col.name')}</th><th>${t('col.chain')}</th><th>${t('issuer')}</th><th class="r">${t('col.price')}</th><th class="r">${t('col.usd')}</th><th class="r">${t('col.chg')}</th><th></th></tr></thead><tbody>
     ${toks.map(s => `<tr><td><div class="as">${logo(s)}<div><div><a href="#stock-${s.id}">${esc(L(s.name))}</a></div><div class="sub">${codeLabel(s)} · ${L(MKT_LABEL[s.mkt])}</div></div></div></td><td class="mono">${esc(s.chain.split(' ')[0])}</td><td>${esc(s.chain.split(' ')[1].replace(/[()]/g, ''))}</td>
-      <td class="r">${qp(s.id)}</td><td class="r dim3" data-qu="${s.id}">$${fmt(usd(s.id, q(s.id).p))}</td><td class="r">${qc(s.id)}</td><td class="r"><button class="btn btn-dark sm" data-nc>${t('tr.btn')}</button></td></tr>`).join('')}
+      <td class="r">${qp(s.id)}</td><td class="r dim3" data-qu="${s.id}">$${fmt(usd(s.id, q(s.id).p))}</td><td class="r">${qc(s.id)}</td><td class="r">${chainOf(s.id) && bnbBuyable(chainOf(s.id).id) ? `<button class="btn btn-dark sm" data-swap="${chainOf(s.id).id}">${t('tr.btn')}</button>` : `<span class="dim3" style="font-size:12px">${t('tr.noMkt')}</span>`}</td></tr>`).join('')}
     </tbody></table></div></div>
   </div></section>`;
 }
@@ -827,6 +827,36 @@ function tvChart(LW, el, pts, { split = 0, fv = v => fmt(v), fx = x => x } = {})
   if (split > 0) { line(data.slice(0, split + 1), true); line(data.slice(split), false); }
   else line(data, split < 0);
   chart.timeScale().fitContent();
+  el._lwc = chart;
+  drawTools(LW, el, chart, main);
+}
+/* Daily candles with volume underneath, from the listing's own exchange data (Hong Kong stocks: real HKD prices).
+   Red up, green down, as on Chinese markets. Volume sits in its own band so it never covers the candles. */
+function candleChart(LW, el, rows, { fv = v => fmt(v) } = {}) {
+  if (el._ro) { el._ro.disconnect(); el._ro = null; }
+  if (el._lwc) { el._lwc.remove(); el._lwc = null; }
+  el.innerHTML = '';
+  const cs = getComputedStyle(el), css = k => cs.getPropertyValue(k).trim(), grid = 'rgba(128,128,128,.13)';
+  const upC = css('--up') || '#e0464e', dnC = css('--down') || '#1a7f4b';
+  const chart = LW.createChart(el, {
+    autoSize: true,
+    layout: { background: { type: 'solid', color: 'rgba(0,0,0,0)' }, textColor: cs.color || '#555', fontSize: 11, fontFamily: cs.fontFamily, attributionLogo: true },
+    grid: { vertLines: { color: grid }, horzLines: { color: grid } },
+    rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.08, bottom: 0.24 } },
+    timeScale: { borderVisible: false, fixRightEdge: true, rightOffset: 3, barSpacing: 7 },
+    crosshair: { mode: 0, vertLine: { labelBackgroundColor: '#2b1d33' }, horzLine: { labelBackgroundColor: '#2b1d33' } },
+    localization: { priceFormatter: fv },
+    handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true }, handleScroll: true,
+  });
+  const lows = rows.map(r => r[3]).filter(v => v > 0);
+  const pf = { type: 'custom', formatter: fv, minMove: 10 ** Math.min(-2, Math.floor(Math.log10(Math.min(...lows) || 1)) - 3) };
+  const main = chart.addSeries(LW.CandlestickSeries, { upColor: upC, downColor: dnC, borderUpColor: upC, borderDownColor: dnC, wickUpColor: upC, wickDownColor: dnC, priceFormat: pf, priceLineStyle: 2 });
+  main.setData(rows.map(([time, open, high, low, close]) => ({ time, open, high, low, close })));
+  const vol = chart.addSeries(LW.HistogramSeries, { priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
+  chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 }, visible: false });
+  vol.setData(rows.map(([time, o, , , c, v]) => ({ time, value: v, color: (c >= o ? upC : dnC) + '66' })));
+  // open on the last six months; drag or scroll for the rest of the year
+  const n = rows.length; chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - 126), to: n + 2 });
   el._lwc = chart;
   drawTools(LW, el, chart, main);
 }
@@ -1564,33 +1594,123 @@ async function doCollect(btn) {
 }
 
 /* ------------------------------------------------------------------ index basket */
+/* ------------------------------------------------------------------ trade: stock tokens for BNB, straight from the wallet
+   Each stock token is bought where its BNB market is: PancakeSwap V3 (one swap), Uniswap V3 or PancakeSwap V2.
+   Nothing goes through a SHAO contract and the site takes no fee. Tokens with no BNB market can't be bought here. */
+const chainOf = sbId => { const sym = (SB[sbId]?.chain || '').split(' ')[0]; return (CH().stocks || []).find(c => c.sym === sym) || null; };
+const hasMkt = cs => !!(cs && (cs.route || cs.ext));
+const venue = cs => cs.route ? 'PancakeSwap V3' : EXT[cs.ext.kind].name;
+const pcsPath = (E, cs, sell) => sell ? encPath(E, [...cs.route.tokens].reverse(), [...cs.route.fees].reverse()) : encPath(E, cs.route.tokens, cs.route.fees);
+const DEAD2 = '0x0000000000000000000000000000000000000002';
+async function swapQuote(cs, amt, sell) {
+  const E = await loadEthers();
+  return cs.route ? quoteV3(pcsPath(E, cs, sell), amt) : extQuote(cs.ext, amt, sell);
+}
+// BNB -> stock token (sell = false) or stock token -> BNB (sell = true); returns once mined
+async function swapStock(cs, amt, sell, signer, btn) {
+  const E = await loadEthers(), dl = Math.floor(Date.now() / 1000) + 1200;
+  const min = (await swapQuote(cs, amt, sell)) * 97n / 100n;
+  const spender = cs.route ? P().router : EXT[cs.ext.kind].router;
+  if (sell) {
+    const erc = new E.Contract(cs.addr, window.SHAO_ABI.erc20, signer);
+    if ((await erc.allowance(wallet, spender)) < amt) { btn.textContent = t('lp.approve'); await (await erc.approve(spender, amt)).wait(); }
+  }
+  btn.textContent = t('lp.confirm');
+  let tx;
+  if (cs.route) {
+    const r = new E.Contract(P().router, window.SHAO_ABI.router, signer), path = pcsPath(E, cs, sell);
+    tx = sell ? await r.multicall([r.interface.encodeFunctionData('exactInput', [{ path, recipient: P().router, deadline: dl, amountIn: amt, amountOutMinimum: min }]),
+      r.interface.encodeFunctionData('unwrapWETH9', [min, wallet])])
+      : await r.exactInput({ path, recipient: wallet, deadline: dl, amountIn: amt, amountOutMinimum: min }, { value: amt });
+  } else if (cs.ext.kind === 'v2') {
+    const v = new E.Contract(EXT.v2.router, window.SHAO_ABI.v2Router, signer);
+    tx = sell ? await v.swapExactTokensForETH(amt, min, [...cs.ext.tokens].reverse(), wallet, dl) : await v.swapExactETHForTokens(min, cs.ext.tokens, wallet, dl, { value: amt });
+  } else {
+    const u = new E.Contract(EXT.uni.router, window.SHAO_ABI.uniRouter, signer);
+    tx = sell ? await u.multicall([u.interface.encodeFunctionData('exactInput', [{ path: encPath(E, [...cs.ext.tokens].reverse(), [...cs.ext.fees].reverse()), recipient: DEAD2, amountIn: amt, amountOutMinimum: min }]),
+      u.interface.encodeFunctionData('unwrapWETH9', [min, wallet])])
+      : await u.exactInput({ path: encPath(E, cs.ext.tokens, cs.ext.fees), recipient: wallet, amountIn: amt, amountOutMinimum: min }, { value: amt });
+  }
+  btn.textContent = t('lp.pending'); return tx.wait();
+}
+async function swapModal(cid) {
+  const cs = cstock(cid); if (!S.api || !hasMkt(cs)) { ncModal(); return; }
+  const sb = STOCKS.find(s => (s.chain || '').split(' ')[0] === cs.sym), name = sb ? L(sb.name) : cs.sym;
+  let side = 'buy', qt;
+  modal(`<h2>${t('sw.t', esc(name), esc(cs.sym))}</h2><p class="note2">${t('sw.s', venue(cs))}</p>
+    <form id="swForm" class="mform"><div class="seg"><label><input type="radio" name="side" value="buy" checked><span>${t('buy')}</span></label><label><input type="radio" name="side" value="sell"><span>${t('sell')}</span></label></div>
+    <label><span id="swLbl">${t('lp.payBnb')}</span><input class="fld" name="amt" inputmode="decimal" placeholder="0.0" autocomplete="off"></label>
+    <div class="note2" id="swBal"></div><div id="swQuote" class="note2"></div>
+    <button class="big" type="submit">${t('tr.btn')} <span class="arr">↗</span></button>
+    <p class="note2" style="font-size:11.5px">${t('sw.risk', esc(cs.issuer || ''))} <a href="https://bscscan.com/token/${esc(cs.addr)}" target="_blank" rel="noopener">BscScan ↗</a></p></form>`);
+  const f = $('#swForm'), E = await loadEthers();
+  const bal = async () => {
+    if (!wallet) { $('#swBal').textContent = ''; return; }
+    try { const pr = await readProvider(), b = side === 'buy' ? await pr.getBalance(wallet) : await new E.Contract(cs.addr, window.SHAO_ABI.erc20, pr).balanceOf(wallet);
+      $('#swBal').innerHTML = `${t('balance')} <b>${fmt(+E.formatEther(b), 4)}</b> ${side === 'buy' ? 'BNB' : esc(cs.sym)}`; } catch {}
+  };
+  const quote = async () => {
+    const v = f.amt.value.trim(); if (!(+v > 0)) { $('#swQuote').innerHTML = ''; return; }
+    try { const out = await swapQuote(cs, E.parseEther(v), side === 'sell');
+      $('#swQuote').innerHTML = `≈ <b>${fmt(+E.formatEther(out), 4)}</b> ${side === 'buy' ? esc(cs.sym) : 'BNB'} · ${t('sw.slip')}`; }
+    catch (e) { $('#swQuote').textContent = txError(e); }
+  };
+  f.side.forEach(r => r.onchange = () => { side = f.side.value; $('#swLbl').textContent = side === 'buy' ? t('lp.payBnb') : t('lp.sellAmt', cs.sym); bal(); quote(); });
+  f.amt.oninput = () => { clearTimeout(qt); qt = setTimeout(quote, 350); };
+  bal();
+  f.onsubmit = async e => {
+    e.preventDefault(); const v = f.amt.value.trim(); if (!(+v > 0)) { f.amt.focus(); return; }
+    const signer = await chainSigner('launchpad'); if (!signer) return;
+    const btn = f.querySelector('button[type=submit]'), done = busy(btn, t('lp.confirm'));
+    try { await swapStock(cs, E.parseEther(v), side === 'sell', signer, btn); closeModal(); toast(t('lp.done')); }
+    catch (err) { toast(txError(err)); }
+    finally { done(); }
+  };
+}
+
+/* ------------------------------------------------------------------ index basket
+   Buys each constituent that has a BNB market, split by index weight: the PancakeSwap V3 legs in one
+   transaction, each Uniswap / PancakeSwap V2 leg in its own. Constituents with no BNB market are listed and skipped. */
 async function basketModal(id) {
-  const ix = ixById(id);
-  if (!S.api || !CH().basketRouter || !(CH().baskets || []).includes(id)) { ncModal(); return; }
-  modal(`<h2>${t('bk.t', esc(L(ix.name)))}</h2><p class="note2">${t('bk.s')}</p>
+  const ix = ixById(id); if (!S.api || !ix) { ncModal(); return; }
+  const w = ix.w || ix.m.map(() => 100 / ix.m.length);
+  const all = ix.m.map((m, i) => ({ sb: SB[m], cs: chainOf(m), w: +w[i] }));
+  const legs = all.filter(l => hasMkt(l.cs)), skip = all.filter(l => !hasMkt(l.cs)), wsum = legs.reduce((a, l) => a + l.w, 0);
+  if (!legs.length) { modal(`<h2>${t('bk.t', esc(L(ix.name)))}</h2><p class="note2">${t('bk.none')}</p>`); return; }
+  const txs = (legs.some(l => l.cs.route) ? 1 : 0) + legs.filter(l => !l.cs.route).length;
+  modal(`<h2>${t('bk.t', esc(L(ix.name)))}</h2><p class="note2">${t('bk.s2', legs.length, all.length, txs)}</p>
+    ${skip.length ? `<p class="note2" style="color:var(--warn,#b7791f)">${t('bk.skip', skip.map(l => esc(L(l.sb.name))).join('、'))}</p>` : ''}
     <form id="bkForm" class="mform"><label>${t('lp.payBnb')}<input class="fld" name="amt" inputmode="decimal" placeholder="0.0" autocomplete="off"></label>
     <div id="bkQuote" class="note2"></div><button class="big" type="submit">${t('bk.go')} <span class="arr">↗</span></button></form>`);
-  const f = $('#bkForm'), ethers = await loadEthers(), C = CH(), idh = ethers.id(id);
-  const rd = new ethers.Contract(C.basketRouter, window.SHAO_ABI.basket, await readProvider());
-  let syms = null, qt;
+  const f = $('#bkForm'), E = await loadEthers();
+  const split = total => { let left = total; return legs.map((l, i) => { const a = i === legs.length - 1 ? left : total * BigInt(Math.round(l.w / wsum * 1e6)) / 1000000n; left -= a; return a; }); };
+  let qt;
   const quote = async () => {
     const v = f.amt.value.trim(); if (!(+v > 0)) { $('#bkQuote').innerHTML = ''; return; }
     try {
-      const [b, outs] = await Promise.all([rd.getBasket(idh), rd.quoteBuy(idh, ethers.parseEther(v))]);
-      syms ||= await Promise.all(b.tokens.map(a => new ethers.Contract(a, window.SHAO_ABI.erc20, rd.runner).symbol().catch(() => shortAddr(a))));
-      $('#bkQuote').innerHTML = `<table class="tbl compact"><tbody>${outs.map((o, i) => `<tr><td class="mono">${esc(syms[i])}</td><td class="r">${(Number(b.weights[i]) / 100).toFixed(2)}%</td><td class="r">≈ ${fmt(+ethers.formatEther(o), 4)}</td></tr>`).join('')}</tbody></table>`;
+      const parts = split(E.parseEther(v)), outs = await Promise.all(legs.map((l, i) => swapQuote(l.cs, parts[i], false)));
+      $('#bkQuote').innerHTML = `<table class="tbl compact"><tbody>${legs.map((l, i) => `<tr><td>${esc(L(l.sb.name))} <span class="mono dim2">${esc(l.cs.sym)}</span></td><td class="r">${(l.w / wsum * 100).toFixed(1)}%</td><td class="r">≈ ${fmt(+E.formatEther(outs[i]), 4)}</td><td class="r dim2">${venue(l.cs)}</td></tr>`).join('')}</tbody></table>`;
     } catch (e) { $('#bkQuote').textContent = txError(e); }
   };
   f.amt.oninput = () => { clearTimeout(qt); qt = setTimeout(quote, 350); };
   f.onsubmit = async e => {
-    e.preventDefault(); const v = f.amt.value.trim(); if (!(+v > 0)) return;
-    const signer = await chainSigner('basketRouter'); if (!signer) return;
+    e.preventDefault(); const v = f.amt.value.trim(); if (!(+v > 0)) { f.amt.focus(); return; }
+    const signer = await chainSigner('launchpad'); if (!signer) return;
     const btn = f.querySelector('button[type=submit]'), done = busy(btn, t('lp.confirm'));
     try {
-      const c = new ethers.Contract(C.basketRouter, window.SHAO_ABI.basket, signer), val = ethers.parseEther(v);
-      const outs = await c.quoteBuy(idh, val);
-      const tx = await c.buy(idh, outs.map(o => o * 98n / 100n), Math.floor(Date.now() / 1000) + 1200, { value: val });
-      btn.textContent = t('lp.pending'); await tx.wait();
+      const parts = split(E.parseEther(v)), dl = Math.floor(Date.now() / 1000) + 1200;
+      const pcs = legs.map((l, i) => [l, parts[i]]).filter(([l]) => l.cs.route), ext = legs.map((l, i) => [l, parts[i]]).filter(([l]) => !l.cs.route);
+      let n = 0;
+      if (pcs.length) {
+        n++; if (txs > 1) btn.textContent = t('lp.step', n, txs);
+        const r = new E.Contract(P().router, window.SHAO_ABI.router, signer);
+        const calls = await Promise.all(pcs.map(async ([l, a]) => { const path = pcsPath(E, l.cs, false), min = (await quoteV3(path, a)) * 97n / 100n;
+          return r.interface.encodeFunctionData('exactInput', [{ path, recipient: wallet, deadline: dl, amountIn: a, amountOutMinimum: min }]); }));
+        calls.push(r.interface.encodeFunctionData('refundETH', []));
+        const value = pcs.reduce((s, [, a]) => s + a, 0n);
+        const tx = await r.multicall(calls, { value }); btn.textContent = t('lp.pending'); await tx.wait();
+      }
+      for (const [l, a] of ext) { n++; await swapStock(l.cs, a, false, signer, btn); if (txs > 1) btn.textContent = t('lp.step', n, txs); }
       closeModal(); toast(t('bk.ok'));
     } catch (err) { toast(txError(err)); }
     finally { done(); }
@@ -1606,7 +1726,7 @@ const viewStock = id => { const s = SB[id]; if (!s) return `<section class="page
       <div class="ixv"><div class="lv">${qp(id)}</div><div>${qc(id)} <span class="dim2" data-qu="${id}">$${fmt(usd(id, q(id).p))}</span></div>
         <div class="ixb">${starBtn('stock:' + id)}<button class="btn btn-out" data-alert="${id}">${t('al.btn')}</button><button class="btn btn-dark" data-makecall="stock:${id}">${t('id.call')}</button></div></div>
     </div>
-    <div class="panel"><div class="ph"><h2>${t('st.chart')}</h2><div class="tabs light">${[['PRO', L({ zh: '专业图表', en: 'Pro chart' })], ['3M', t('per')['3M']], ['1Y', t('per')['1Y']]].filter(([r]) => r !== 'PRO' || hasPro(id)).map(([r, l]) => `<button data-srange="${r}" class="${sk.range === r ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+    <div class="panel"><div class="ph"><h2>${t('st.chart')}</h2><div class="tabs light">${[['PRO', L(s.mkt === 'HK' ? { zh: 'K线图', en: 'Candles' } : { zh: '专业图表', en: 'Pro chart' })], ['3M', t('per')['3M']], ['1Y', t('per')['1Y']]].filter(([r]) => r !== 'PRO' || hasPro(id)).map(([r, l]) => `<button data-srange="${r}" class="${sk.range === r ? 'on' : ''}">${l}</button>`).join('')}</div></div>
       <div class="fig ${sk.range === 'PRO' && hasPro(id) ? 'pro' : ''}" id="stChart"></div><p class="note2" id="stProNote" style="margin:8px 0 0;font-size:11.5px" hidden>${L({ zh: `专业图表显示该公司在美国交易的 ADR（${esc(TV_HK[id] || '')}，美元计价），TradingView 嵌入图表不提供港股数据。`, en: `The pro chart shows the company's US-traded ADR (${esc(TV_HK[id] || '')}, in USD): TradingView's embedded chart has no Hong Kong data.` })}</p><div class="legend" id="stLegend"></div></div>
     <div class="two" style="grid-template-columns:1fr 380px">
       <div class="panel"><div class="ph"><h2>${t('st.news')}</h2><span class="hint">Google News</span></div><div id="stNews"><p class="note2">${t('loading')}</p></div></div>
@@ -1640,7 +1760,7 @@ async function loadStock(id) {
 // TradingView's embedded chart has no Hong Kong data, so HK listings use their US ADR / OTC line (in USD), where one exists.
 const TV_HK = { tencent: 'OTC:TCEHY', alibaba: 'BABA', meituan: 'OTC:MPNGY', xiaomi: 'OTC:XIACY', jd: 'JD', baidu: 'BIDU', liauto: 'LI', nio: 'NIO', xpeng: 'XPEV', hkex: 'OTC:HKXCY', bili: 'BILI', trip: 'TCOM' };
 const tvSymbol = s => s.mkt === 'SH' ? 'SSE:' + s.code : s.mkt === 'SZ' ? 'SZSE:' + s.code : s.mkt === 'HK' ? TV_HK[s.id] || null : s.code;
-const hasPro = id => !!(SB[id] && tvSymbol(SB[id]));
+const hasPro = id => !!(SB[id] && (SB[id].mkt === 'HK' || tvSymbol(SB[id])));
 function proChart(el, s) {
   if (el._lwc) { el._lwc.remove(); el._lwc = null; }
   if (el._ro) { el._ro.disconnect(); el._ro = null; }
@@ -1655,7 +1775,15 @@ function drawStock() {
   const pro = sk.range === 'PRO' && hasPro(sk.id), range = sk.range === 'PRO' && !pro ? '1Y' : sk.range;   // no pro chart for this listing: show 1Y
   $$('[data-srange]').forEach(b => b.classList.toggle('on', b.dataset.srange === range));
   el.classList.toggle('pro', pro);
-  const nt = $('#stProNote'); if (nt) nt.hidden = !(pro && SB[sk.id].mkt === 'HK');
+  const nt = $('#stProNote'); if (nt) nt.hidden = true;
+  if (pro && SB[sk.id].mkt === 'HK') {
+    // Hong Kong: TradingView's embed only has the thin US OTC line, so draw real HKEX daily candles ourselves
+    el.classList.remove('pro'); el.classList.add('kline');
+    const rows = d.ohlc || [], cur = CUR[SB[sk.id].mkt];
+    if (rows.length < 2) { el.classList.remove('kline'); return lineChart(el, d.series, { fv: v => cur + fmt(v) }); }
+    return loadLwc().then(LW => candleChart(LW, el, rows, { fv: v => cur + fmt(v) }), () => lineChart(el, d.series, { fv: v => cur + fmt(v) }));
+  }
+  el.classList.remove('kline');
   if (pro) return proChart(el, SB[sk.id]);
   let pts = d.series;
   if (range === '3M' && pts.length) { const cut = new Date(Date.parse(pts[pts.length - 1][0]) - 91 * 864e5).toISOString().slice(0, 10); pts = pts.filter(p => p[0] >= cut); }
@@ -2000,6 +2128,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (el.matches('[data-basket]')) { basketModal(el.dataset.basket); return; }
+  if (el.matches('[data-swap]')) { swapModal(el.dataset.swap); return; }
   if (el.matches('[data-alert]')) { alertModal(el.dataset.alert); return; }
   if (el.matches('[data-aldel]')) { store.set('shao.alerts', alerts().filter(a => a.k !== el.dataset.aldel)); render(); return; }
   if (el.matches('[data-alrearm]')) { store.set('shao.alerts', alerts().map(a => a.k === el.dataset.alrearm ? { ...a, fired: null } : a)); render(); return; }

@@ -94,10 +94,13 @@ async function loadQuotes() {
 
 async function history(sym) {
   const j = await get(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=2y&interval=1d`);
-  const r = j.chart.result[0], ts = r.timestamp || [], cl = r.indicators.quote[0].close || [];
-  const off = r.meta.gmtoffset || 0, dates = [], close = [];
-  ts.forEach((t, i) => { if (cl[i] != null) { dates.push(new Date((t + off) * 1000).toISOString().slice(0, 10)); close.push(cl[i]); } });
-  return { dates, close };
+  const r = j.chart.result[0], ts = r.timestamp || [], qt = r.indicators.quote[0], cl = qt.close || [];
+  const off = r.meta.gmtoffset || 0, dates = [], close = [], bars = [];
+  ts.forEach((t, i) => { if (cl[i] != null) { dates.push(new Date((t + off) * 1000).toISOString().slice(0, 10)); close.push(cl[i]);
+    // daily candle: open, high, low, close, volume (a missing field falls back to the close)
+    const o = qt.open?.[i] ?? cl[i], h = qt.high?.[i] ?? Math.max(o, cl[i]), l = qt.low?.[i] ?? Math.min(o, cl[i]);
+    bars.push([o, Math.max(h, o, cl[i]), Math.min(l, o, cl[i]), cl[i], qt.volume?.[i] || 0]); } });
+  return { dates, close, bars };
 }
 async function loadHistory(force) {
   if (!force && Date.now() - histAt < 6 * 3600e3) return;
@@ -377,8 +380,9 @@ const server = http.createServer(async (req, res) => {
         const today = new Date().toISOString().slice(0, 10);
         if (q && pts.length && pts[pts.length - 1][0] < today) pts.push([today, q.p]);
         const closes = pts.map(x => x[1]);
+        const ohlc = h && h.bars ? h.dates.map((d, i) => [d, ...h.bars[i]]).filter(x => x[0] >= cut) : [];
         return send(res, 200, {
-          id, quote: q || null, usd: q ? priceUSD(id, q.p, liveFx()) : null, series: pts,
+          id, quote: q || null, usd: q ? priceUSD(id, q.p, liveFx()) : null, series: pts, ohlc,
           hi52: closes.length ? Math.max(...closes) : null, lo52: closes.length ? Math.min(...closes) : null,
           r1y: closes.length > 1 ? (closes[closes.length - 1] / closes[0] - 1) * 100 : null,
           events: (await extras.calendar()).filter(e => e.id === id),

@@ -1347,3 +1347,12 @@ body.ck-open { overflow: hidden; }
 .hc2 .hc-av.one .lg { border-radius: 8px; }
 .fig.pro { height: 560px; }
 @media (max-width: 760px) { .fig.pro { height: 440px; } }
+/* chart drawing toolbar: a TradingView-style column on the left */
+.fig:has(.drawbar) { padding-left: 44px; }
+.fig .drawbar { position: absolute; left: 0; top: 0; bottom: 0; width: 38px; z-index: 5; display: flex; flex-direction: column; gap: 6px; align-items: center; padding-top: 6px; border-right: 1px solid rgba(128,128,128,.18); }
+.fig .drawbar button { width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: #555; cursor: pointer; }
+.fig .drawbar button:hover { background: rgba(208,73,158,.1); color: #d0499e; }
+.fig .drawbar button.on { background: #d0499e; color: #fff; }
+.fig .drawbar .dhint { position: absolute; left: 46px; top: 8px; white-space: nowrap; font-size: 11.5px; color: #8a6a80; background: rgba(255,255,255,.9); padding: 2px 6px; border-radius: 4px; }
+.fig .drawbar .dhint:empty { display: none; }
+.fig.drawing { cursor: crosshair; }

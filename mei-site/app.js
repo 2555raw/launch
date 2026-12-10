@@ -821,12 +821,59 @@ function tvChart(LW, el, pts, { split = 0, fv = v => fmt(v), fx = x => x } = {})
   const fill = (a) => col.startsWith('#') && col.length === 7 ? col + a : col;
   chart.addSeries(LW.AreaSeries, { lineVisible: false, topColor: fill('40'), bottomColor: fill('05'), lineColor: col, priceFormat: pf,
     crosshairMarkerVisible: false, lastValueVisible: false, priceLineVisible: false }).setData(data);
-  const line = (d, dashed) => chart.addSeries(LW.LineSeries, { color: col, lineWidth: 2, lineStyle: dashed ? 2 : 0, priceFormat: pf,
-    crosshairMarkerRadius: 4, lastValueVisible: !dashed || split < 0, priceLineVisible: !dashed || split < 0, priceLineStyle: 2 }).setData(d);
+  let main = null;
+  const line = (d, dashed) => { main = chart.addSeries(LW.LineSeries, { color: col, lineWidth: 2, lineStyle: dashed ? 2 : 0, priceFormat: pf,
+    crosshairMarkerRadius: 4, lastValueVisible: !dashed || split < 0, priceLineVisible: !dashed || split < 0, priceLineStyle: 2 }); main.setData(d); };
   if (split > 0) { line(data.slice(0, split + 1), true); line(data.slice(split), false); }
   else line(data, split < 0);
   chart.timeScale().fitContent();
   el._lwc = chart;
+  drawTools(LW, el, chart, main);
+}
+/* Drawing on the chart: trend lines and horizontal lines, kept in this browser per page. */
+const DRAW_PINK = '#d0499e';
+function drawTools(LW, el, chart, main) {
+  const key = 'shao.draw.' + (location.hash || '#') + '.' + el.id, saved = store.get(key, []);
+  const lineOpts = { color: DRAW_PINK, lineWidth: 2, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false, priceScaleId: 'right', autoscaleInfoProvider: () => null };
+  const objs = [];
+  const tkey = tm => typeof tm === 'object' ? tm.year * 1e4 + tm.month * 100 + tm.day : typeof tm === 'string' ? +tm.replace(/-/g, '') : tm;
+  const addTrend = (a, b) => { const pts = [a, b].sort((x, y) => tkey(x.time) - tkey(y.time)); if (tkey(pts[0].time) === tkey(pts[1].time)) return null;
+    const sr = chart.addSeries(LW.LineSeries, lineOpts); sr.setData(pts); objs.push({ kill: () => chart.removeSeries(sr) }); return sr; };
+  const addH = price => { const pl = main.createPriceLine({ price, color: DRAW_PINK, lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: '' }); objs.push({ kill: () => main.removePriceLine(pl) }); };
+  for (const d of saved) { try { d.t === 'h' ? addH(d.v) : addTrend(d.a, d.b); } catch {} }
+  const bar = document.createElement('div'); bar.className = 'drawbar';
+  bar.innerHTML = `<button data-dt="trend" title="${L({ zh: '趋势线', en: 'Trend line' })}"><svg viewBox="0 0 20 20" width="16" height="16"><path d="M3 16L17 4" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="3" cy="16" r="2" fill="currentColor"/><circle cx="17" cy="4" r="2" fill="currentColor"/></svg></button>`
+    + `<button data-dt="h" title="${L({ zh: '水平线', en: 'Horizontal line' })}"><svg viewBox="0 0 20 20" width="16" height="16"><path d="M2 10H18" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10" r="2" fill="currentColor"/></svg></button>`
+    + `<button data-dt="clear" title="${L({ zh: '清除', en: 'Clear' })}"><svg viewBox="0 0 20 20" width="16" height="16"><path d="M5 6h10M8 6V4h4v2M6.5 6l1 10h5l1-10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>`
+    + `<span class="dhint"></span>`;
+  el.appendChild(bar);
+  let mode = null, first = null, temp = null;
+  const hint = bar.querySelector('.dhint');
+  const setMode = m => { mode = m; first = null; if (temp) { chart.removeSeries(temp); temp = null; }
+    bar.querySelectorAll('[data-dt]').forEach(b => b.classList.toggle('on', b.dataset.dt === m));
+    hint.textContent = m === 'trend' ? L({ zh: '点击两个点', en: 'Click two points' }) : m === 'h' ? L({ zh: '点击一个价格', en: 'Click a price' }) : '';
+    el.classList.toggle('drawing', !!m); };
+  const save = d => { const all = store.get(key, []); all.push(d); store.set(key, all); };
+  bar.onclick = e => { const b = e.target.closest('[data-dt]'); if (!b) return; e.stopPropagation();
+    if (b.dataset.dt === 'clear') { objs.splice(0).forEach(o => { try { o.kill(); } catch {} }); store.set(key, []); setMode(null); return; }
+    setMode(mode === b.dataset.dt ? null : b.dataset.dt); };
+  const at = p => { if (!p.point || p.time == null) return null; const v = main.coordinateToPrice(p.point.y); return v == null ? null : { time: p.time, value: v }; };
+  chart.subscribeClick(p => {
+    if (!mode) return; const q = at(p); if (!q) return;
+    if (mode === 'h') { addH(q.value); save({ t: 'h', v: q.value }); setMode(null); return; }
+    if (!first) { first = q; hint.textContent = L({ zh: '再点击第二个点', en: 'Now the second point' }); return; }
+    if (temp) { chart.removeSeries(temp); temp = null; }
+    if (addTrend(first, q)) save({ t: 'l', a: first, b: q });
+    setMode(null);
+  });
+  let raf = 0, lastQ = null;   // preview of the second point, redrawn once per frame (setData inside the crosshair callback would re-enter it)
+  chart.subscribeCrosshairMove(p => {
+    if (mode !== 'trend' || !first) return; const q = at(p); if (!q || tkey(q.time) === tkey(first.time)) return;
+    lastQ = q; if (raf) return;
+    raf = requestAnimationFrame(() => { raf = 0; if (mode !== 'trend' || !first || !lastQ) return;
+      if (!temp) temp = chart.addSeries(LW.LineSeries, { ...lineOpts, lineStyle: 2 });
+      temp.setData([first, lastQ].sort((x, y) => tkey(x.time) - tkey(y.time))); });
+  });
 }
 function svgChart(el, pts, { split = 0, fv = v => fmt(v), fx = x => x } = {}) {
   const draw = () => {

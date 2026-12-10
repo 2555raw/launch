@@ -129,7 +129,7 @@ Las tarjetas `/s/...` construyen su URL a partir de la cabecera `X-Forwarded-Hos
 - La página `/#verify` lee los contratos desde el navegador del visitante, no desde nuestro servidor.
 - `/deploy` es pública, pero solo sirve para que alguien despliegue **su propia** copia con su wallet. No da ningún permiso sobre tus contratos.
 
-### S-7 · INFO · Falta el código verificado en BscScan
+### S-7 · INFO · Falta el código verificado en BscScan · **CORREGIDO**: los dos contratos están verificados en BscScan
 Sin código verificado, nadie puede leer el contrato en BscScan. Es lo siguiente que más confianza daría. Necesitas una API key de Etherscan (gratis) y yo lo verifico.
 
 ---

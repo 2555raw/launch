@@ -957,7 +957,7 @@ function viewRules() {
 // The contracts this site is built on. The server's config wins when it is set; these are the mainnet deploys.
 const VERIFY_DEFAULT = { id: 56, launchpad: '0x51b0e11BE529383D714ebC567BBF50c9FbF1B712', block: 138558365, basketRouter: '0x55c67c9797e5268fBE98E511Ff1d94fDC87660C6' };
 const VERIFY_RPC = { 56: ['https://bsc-rpc.publicnode.com', 'https://bsc-dataseed.bnbchain.org'], 97: ['https://bsc-testnet-rpc.publicnode.com'] };
-const SRC_VERIFIED = true;    // launchpad source verified on BscScan (Dec 2026)
+const SRC_VERIFIED = true;    // launchpad and basket router sources verified on BscScan (Dec 2026)
 const vf = { data: null, err: null, busy: false };
 function vfConf() {
   const c = CH(), id = c.id || VERIFY_DEFAULT.id;
@@ -1036,7 +1036,7 @@ function fillVerify() {
         <tr><td>${Z({ zh: '发射费', en: 'Launch fee' })}</td><td class="r">${d.fee} BNB <small class="dim2">(${Z({ zh: '合约上限 0.05', en: 'contract cap 0.05' })})</small></td></tr>
         <tr><td>${Z({ zh: '流动性仓位管理器', en: 'Position manager' })}</td><td class="r">${A(d.npm)}<br><small>${ok(!!nameOf(d.npm))} ${nameOf(d.npm) || Z({ zh: '不是 PancakeSwap 官方地址', en: 'not the official PancakeSwap address' })}</small></td></tr>
         <tr><td>${Z({ zh: '交易路由', en: 'Swap router' })}</td><td class="r">${A(d.router)}<br><small>${ok(!!nameOf(d.router))} ${nameOf(d.router) || Z({ zh: '不是 PancakeSwap 官方地址', en: 'not the official PancakeSwap address' })}</small></td></tr>
-        ${d.basket ? `<tr><td>ShaoBasketRouter</td><td class="r">${A(d.basket.addr)}${d.basket.feeBps != null ? `<br><small>${Z({ zh: '篮子费', en: 'Basket fee' })} ${(d.basket.feeBps / 100).toFixed(2)}% · ${Z({ zh: '上限 1%', en: 'cap 1%' })}</small>` : ''}</td></tr>` : ''}
+        ${d.basket ? `<tr><td>ShaoBasketRouter</td><td class="r">${A(d.basket.addr)}${d.basket.feeBps != null ? `<br><small>${Z({ zh: '篮子费', en: 'Basket fee' })} ${(d.basket.feeBps / 100).toFixed(2)}% · ${Z({ zh: '上限 1%', en: 'cap 1%' })}</small>` : ''}${SRC_VERIFIED ? `<br><small>${ok(true)} <a class="vf-a" href="${ex}/address/${d.basket.addr}#code" target="_blank" rel="noopener">${Z({ zh: 'BscScan 源码已验证', en: 'Source verified on BscScan' })}</a></small>` : ''}</td></tr>` : ''}
       </tbody></table>
     </div>
 

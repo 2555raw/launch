@@ -1345,3 +1345,5 @@ body.ck-open { overflow: hidden; }
 .srow .nobnb { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; font-size: 10.5px; background: #fff4e0; color: #8a5a00; border: 1px solid #f0d9a8; white-space: nowrap; }
 .hc2 .hc-av.one { grid-template-columns: 1fr; padding: 0; background: none; overflow: hidden; }
 .hc2 .hc-av.one .lg { border-radius: 8px; }
+.fig.pro { height: 560px; }
+@media (max-width: 760px) { .fig.pro { height: 440px; } }

@@ -1551,7 +1551,7 @@ async function basketModal(id) {
 }
 
 /* ------------------------------------------------------------------ stock page */
-const sk = { id: null, data: null, range: '1Y' };
+const sk = { id: null, data: null, range: 'PRO' };
 const viewStock = id => { const s = SB[id]; if (!s) return `<section class="page"><div class="wrap"><div class="empty">${t('id.none')}</div></div></section>`;
   return `<section class="page"><div class="wrap"><a class="back" href="#markets">${t('st.back')}</a>
     <div class="ixh">
@@ -1559,8 +1559,8 @@ const viewStock = id => { const s = SB[id]; if (!s) return `<section class="page
       <div class="ixv"><div class="lv">${qp(id)}</div><div>${qc(id)} <span class="dim2" data-qu="${id}">$${fmt(usd(id, q(id).p))}</span></div>
         <div class="ixb">${starBtn('stock:' + id)}<button class="btn btn-out" data-alert="${id}">${t('al.btn')}</button><button class="btn btn-dark" data-makecall="stock:${id}">${t('id.call')}</button></div></div>
     </div>
-    <div class="panel"><div class="ph"><h2>${t('st.chart')}</h2><div class="tabs light">${['3M', '1Y'].map(r => `<button data-srange="${r}" class="${sk.range === r ? 'on' : ''}">${t('per')[r]}</button>`).join('')}</div></div>
-      <div class="fig" id="stChart"></div><div class="legend" id="stLegend"></div></div>
+    <div class="panel"><div class="ph"><h2>${t('st.chart')}</h2><div class="tabs light">${[['PRO', L({ zh: '专业图表', en: 'Pro chart' })], ['3M', t('per')['3M']], ['1Y', t('per')['1Y']]].map(([r, l]) => `<button data-srange="${r}" class="${sk.range === r ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+      <div class="fig ${sk.range === 'PRO' ? 'pro' : ''}" id="stChart"></div><div class="legend" id="stLegend"></div></div>
     <div class="two" style="grid-template-columns:1fr 380px">
       <div class="panel"><div class="ph"><h2>${t('st.news')}</h2><span class="hint">Google News</span></div><div id="stNews"><p class="note2">${t('loading')}</p></div></div>
       <div>
@@ -1588,8 +1588,22 @@ async function loadStock(id) {
   if (route !== 'stock-' + id) return;
   $('#stNews').innerHTML = news.length ? `<ul class="news">${news.map(n => `<li><a href="${esc(n.link)}" target="_blank" rel="noopener nofollow">${esc(n.title)}</a><span>${esc(n.source)}${n.at ? ' · ' + sinceShort(n.at) : ''}</span></li>`).join('')}</ul>` : `<p class="note2">${S.api ? t('st.noNews') : t('srv.fail')}</p>`;
 }
+/* "Pro chart": TradingView's own advanced chart (candles, drawing tools, indicators), embedded as their widget.
+   It shows TradingView's data for the listing; the simple 3M / 1Y charts use the site's own quotes. */
+const tvSymbol = s => s.mkt === 'SH' ? 'SSE:' + s.code : s.mkt === 'SZ' ? 'SZSE:' + s.code : s.mkt === 'HK' ? 'HKEX:' + (+s.code) : s.code;
+function proChart(el, s) {
+  if (el._lwc) { el._lwc.remove(); el._lwc = null; }
+  if (el._ro) { el._ro.disconnect(); el._ro = null; }
+  el._n = (el._n || 0) + 1;
+  // TradingView's chart page, framed directly (no third-party script runs on this page)
+  const qs = new URLSearchParams({ symbol: tvSymbol(s), interval: 'D', hidesidetoolbar: '0', symboledit: '0', saveimage: '1', toolbarbg: 'f1f3f6',
+    theme: 'light', style: '1', timezone: 'Asia/Shanghai', withdateranges: '1', locale: lang === 'zh' ? 'zh_CN' : 'en', utm_source: 'shaobnb.xyz' });
+  el.innerHTML = `<iframe src="https://s.tradingview.com/widgetembed/?${qs}" title="TradingView" style="width:100%;height:100%;border:0;display:block" allowfullscreen></iframe>`;
+}
 function drawStock() {
   const el = $('#stChart'), d = sk.data; if (!el || !d) return;
+  el.classList.toggle('pro', sk.range === 'PRO');
+  if (sk.range === 'PRO') return proChart(el, SB[sk.id]);
   let pts = d.series;
   if (sk.range === '3M' && pts.length) { const cut = new Date(Date.parse(pts[pts.length - 1][0]) - 91 * 864e5).toISOString().slice(0, 10); pts = pts.filter(p => p[0] >= cut); }
   const cur = CUR[SB[sk.id].mkt];

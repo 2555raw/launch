@@ -562,7 +562,7 @@ function viewLaunch() {
     <div class="two">
       <div>
         <div class="panel"><div class="ph"><h2>${t('la.1')}</h2><span class="hint">${t('la.1h')}</span></div>
-          <div id="laList">${LAUNCH_IDS.map(id => { const s = SB[id], cs = CHAIN_STOCKS[id], on = stockOpen(id); return `<button class="srow ${la.sel === id ? 'on' : ''} ${on ? '' : 'off'}" data-pick="${id}" ${on ? '' : 'disabled'}>${logo(s)}<div><div class="nm">${esc(L(s.name))}</div><div class="cd">${codeLabel(s)} · <span class="mono">${esc(cs.sym)}</span> <span class="dim3">${esc(cs.issuer)}</span>${on ? '' : ` · <span class="dim3">${t('la.closed')}</span>`}</div></div><div class="pr"><div>${qp(id)}</div><div>${qc(id)}</div></div></button>`; }).join('')}</div>
+          <div id="laList">${LIDS().map(id => { const s = SB[id], cs = CHAIN_STOCKS[id], on = stockOpen(id); return `<button class="srow ${la.sel === id ? 'on' : ''} ${on ? '' : 'off'}" data-pick="${id}" ${on ? '' : 'disabled'}>${logo(s)}<div><div class="nm">${esc(L(s.name))}</div><div class="cd">${codeLabel(s)} · <span class="mono">${esc(cs.sym)}</span> <span class="dim3">${esc(cs.issuer)}</span>${on ? '' : ` · <span class="dim3">${t('la.closed')}</span>`}</div></div><div class="pr"><div>${qp(id)}</div><div>${qc(id)}</div></div></button>`; }).join('')}</div>
         </div>
         <div class="panel"><div class="ph"><h2>${t('la.2')}</h2></div>
           <div class="tokrow">
@@ -894,6 +894,10 @@ const launchFee = () => P() ? P().launchFee : '0.005';
 const cstock = id => (CH().stocks || []).find(s => s.id === id) || null;
 const cstockAt = a => (CH().stocks || []).find(s => s.addr.toLowerCase() === String(a).toLowerCase()) || null;
 const stockOpen = id => !CH().launchpad || !!(cstock(id) || {}).enabled;
+// stocks shown for launching: open on the contract and buyable with BNB somewhere (PancakeSwap, Uniswap or PancakeSwap V2);
+// a stock token with no BNB market anywhere would give a token nobody can buy with BNB. The list updates itself when a market appears.
+const launchable = id => { if (!CH().launchpad || !(CH().stocks || []).length) return true; const c = cstock(id); return !!(c && c.enabled && (c.route || c.ext)); };
+const LIDS = () => LAUNCH_IDS.filter(launchable);
 const freshOut = (stockIn, floor) => { const v = 1e9 * floor, x = stockIn * 0.99; return 1e9 * x / (v + x); };
 function encPath(E, tokens, fees) {
   const types = ['address'], vals = [tokens[0]];
@@ -1053,7 +1057,6 @@ function fillVerify() {
         <tr><td>ShaoStockLaunchpad</td><td class="r">${A(d.lp)}</td></tr>
         <tr><td>${Z({ zh: '已部署字节码', en: 'Deployed bytecode' })}</td><td class="r">${ok(d.codeSize > 0)} ${fmt(d.codeSize, 0)} bytes</td></tr>
         <tr><td>${Z({ zh: 'BscScan 源码验证', en: 'Source verified on BscScan' })}</td><td class="r">${SRC_VERIFIED ? `${ok(true)} <a href="${ex}/address/${d.lp}#code" target="_blank" rel="noopener">${Z({ zh: '查看源码', en: 'Read the code' })}</a>` : `<span class="vf-wait">${Z({ zh: '进行中', en: 'In progress' })}</span>`}</td></tr>
-        <tr><td>${Z({ zh: '第三方审计', en: 'Third-party audit' })}</td><td class="r"><span class="vf-wait">${Z({ zh: '尚未审计', en: 'Not audited yet' })}</span></td></tr>
         <tr><td>${Z({ zh: '管理员 (owner)', en: 'Admin (owner)' })}</td><td class="r">${A(d.owner)}${d.pending && d.pending !== zero ? `<br><small>${Z({ zh: '待接收：', en: 'Pending: ' })}${A(d.pending)}</small>` : ''}</td></tr>
         <tr><td>${Z({ zh: '金库', en: 'Treasury' })}</td><td class="r">${A(d.treasury)}</td></tr>
         <tr><td>${Z({ zh: '发射费', en: 'Launch fee' })}</td><td class="r">${d.fee} BNB <small class="dim2">(${Z({ zh: '合约上限 0.05', en: 'contract cap 0.05' })})</small></td></tr>
@@ -1245,7 +1248,7 @@ function renderStockGrid(list) {
   const box = $('#tkStk'); if (!box) return;
   const n = id => list.filter(k => k.stock === id).length, tk = c => L({ zh: `${c} 个代币`, en: `${c} token${c === 1 ? '' : 's'}` });
   box.innerHTML = `<button class="stk all ${lt.stock ? '' : 'on'}" data-lstk=""><span class="nm">${L({ zh: '全部', en: 'All' })}</span><span class="cn">${tk(list.length)}</span></button>`
-    + LAUNCH_IDS.map(id => { const s = SB[id]; return `<button class="stk ${lt.stock === id ? 'on' : ''}" data-lstk="${id}">${logo(s)}<div class="tx"><div class="r1"><span class="nm">${esc(L(s.name))}</span>${qc(id)}</div><div class="cn"><span class="mono">${esc(CHAIN_STOCKS[id].sym)}</span> · ${tk(n(id))}</div></div></button>`; }).join('');
+    + LAUNCH_IDS.filter(id => launchable(id) || n(id)).map(id => { const s = SB[id]; return `<button class="stk ${lt.stock === id ? 'on' : ''}" data-lstk="${id}">${logo(s)}<div class="tx"><div class="r1"><span class="nm">${esc(L(s.name))}</span>${qc(id)}</div><div class="cn"><span class="mono">${esc(CHAIN_STOCKS[id].sym)}</span> · ${tk(n(id))}</div></div></button>`; }).join('');
 }
 
 /* ------------------------------------------------------------------ launchpad: create */

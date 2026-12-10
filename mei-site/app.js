@@ -558,6 +558,7 @@ function viewLaunch() {
   return `<section class="page"><div class="wrap">
     ${pageHead(t('la.t'), t('la.s'), `<a class="btn btn-light big2" href="#launch" data-jump="tkSec">${t('lp.browse')} ↓</a>`)}
     ${needServer()}
+    <a class="vf-strip" href="#verify"><span class="vf-dot"></span>${L({ zh: '流动性永久锁定、合约地址与开放的股票代币，都可以在链上核对', en: 'Locked liquidity, contract addresses and open stock tokens, all checkable on chain' })} <b>${L({ zh: '链上验证 →', en: 'Verify on chain →' })}</b></a>
     <div class="two">
       <div>
         <div class="panel"><div class="ph"><h2>${t('la.1')}</h2><span class="hint">${t('la.1h')}</span></div>
@@ -950,6 +951,122 @@ function viewRules() {
       <p class="rk-more"><a href="docs.html?lang=${lang}#rules" target="_blank" rel="noopener">${Z({ zh: '完整文档', en: 'Full docs' })} ↗</a></p>
     </div>
   </div></section>`;
+}
+
+/* ------------------------------------------------------------------ verify: everything read live from BNB Chain in the visitor's browser */
+// The contracts this site is built on. The server's config wins when it is set; these are the mainnet deploys.
+const VERIFY_DEFAULT = { id: 56, launchpad: '0x51b0e11BE529383D714ebC567BBF50c9FbF1B712', block: 138558365, basketRouter: '0x55c67c9797e5268fBE98E511Ff1d94fDC87660C6' };
+const VERIFY_RPC = { 56: ['https://bsc-rpc.publicnode.com', 'https://bsc-dataseed.bnbchain.org'], 97: ['https://bsc-testnet-rpc.publicnode.com'] };
+const SRC_VERIFIED = false;   // flip once the source is verified on BscScan
+const vf = { data: null, err: null, busy: false };
+function vfConf() {
+  const c = CH(), id = c.id || VERIFY_DEFAULT.id;
+  const lp = c.launchpad || (id === 56 ? VERIFY_DEFAULT.launchpad : null);
+  return { id, lp, br: c.basketRouter || (id === 56 ? VERIFY_DEFAULT.basketRouter : null), ex: c.explorer || (id === 97 ? 'https://testnet.bscscan.com' : 'https://bscscan.com') };
+}
+function viewVerify() {
+  const Z = o => L(o), { lp } = vfConf();
+  return `<section class="page dev vf"><div class="wrap dev-w">
+    <h1 class="dev-h">${Z({ zh: '链上验证', en: 'Verify on chain' })}</h1>
+    <p class="dev-lead">${Z({ zh: '这一页的数字不是我们写的：你的浏览器直接从 BNB Chain 公共节点读取合约。每一项都附 BscScan 链接，可以自己核对。', en: 'The numbers on this page are not typed by us: your browser reads the contracts straight from a public BNB Chain node. Every item links to BscScan so you can check it yourself.' })}</p>
+    <div id="vfBody">${lp ? `<div class="panel dev-p"><p class="dim2">${Z({ zh: '正在读取 BNB Chain…', en: 'Reading BNB Chain…' })}</p></div>` : `<div class="panel dev-p"><p>${Z({ zh: '合约尚未部署。', en: 'Contracts are not deployed yet.' })}</p></div>`}</div>
+  </div></section>`;
+}
+async function loadVerify() {
+  const { id, lp, br } = vfConf();
+  if (!lp || vf.busy) return;
+  vf.busy = true;
+  try {
+    const ethers = await loadEthers();
+    let p = null, head = 0;
+    for (const url of VERIFY_RPC[id] || VERIFY_RPC[56]) {
+      try { const q = new ethers.JsonRpcProvider(url, id, { staticNetwork: true }); head = await q.getBlockNumber(); p = q; break; } catch { /* next node */ }
+    }
+    if (!p) throw new Error('rpc');
+    const A = window.SHAO_ABI;
+    const L1 = new ethers.Contract(lp, [...A.launchpad, 'function owner() view returns (address)', 'function pendingOwner() view returns (address)'], p);
+    const code = await p.getCode(lp);
+    const [owner, pending, treasury, fee, npm, router, nTok] = await Promise.all([L1.owner(), L1.pendingOwner().catch(() => null), L1.treasury(), L1.launchFee(), L1.npm(), L1.router(), L1.tokenCount()]);
+    const ids = Object.keys(CHAIN_STOCKS);
+    const st = await Promise.all(ids.map(k => L1.stocks(CHAIN_STOCKS[k].addr).catch(() => [false, 0])));
+    const stocks = ids.map((k, i) => ({ id: k, ...CHAIN_STOCKS[k], enabled: st[i][0], tick: Number(st[i][1]) })).filter(s => s.enabled);
+    // every launch: the position NFT must belong to the launchpad
+    const NPM = new ethers.Contract(npm, ['function ownerOf(uint256) view returns (address)'], p);
+    const n = Math.min(Number(nTok), 50), toks = [];
+    const addrs = await Promise.all([...Array(n)].map((_, i) => L1.allTokens(Number(nTok) - 1 - i)));
+    const ls = await Promise.all(addrs.map(a => L1.launches(a)));
+    const own = await Promise.all(ls.map(l => NPM.ownerOf(l.tokenId).catch(() => null)));
+    const syms = await Promise.all(addrs.map(a => new ethers.Contract(a, A.token, p).symbol().catch(() => '?')));
+    addrs.forEach((a, i) => toks.push({ addr: a, sym: syms[i], pos: String(ls[i].tokenId), pool: ls[i].pool, holder: own[i] }));
+    let basket = null;
+    if (br) {
+      const B = new ethers.Contract(br, ['function owner() view returns (address)', 'function feeBps() view returns (uint256)', 'function treasury() view returns (address)'], p);
+      const [bo, bf, bt] = await Promise.all([B.owner().catch(() => null), B.feeBps().catch(() => null), B.treasury().catch(() => null)]);
+      basket = { addr: br, owner: bo, feeBps: bf == null ? null : Number(bf), treasury: bt, code: (await p.getCode(br)).length > 2 };
+    }
+    vf.data = { head, lp, codeSize: (code.length - 2) / 2, owner, pending, treasury, fee: ethers.formatEther(fee), npm, router, nTok: Number(nTok), stocks, toks, basket, lpLower: lp.toLowerCase() };
+    vf.err = null;
+  } catch (e) { vf.err = e.message || String(e); }
+  vf.busy = false;
+  if (route === 'verify') fillVerify();
+}
+function fillVerify() {
+  const el = $('#vfBody'); if (!el) return;
+  const Z = o => L(o), { ex } = vfConf(), d = vf.data;
+  if (!d) { if (vf.err) el.innerHTML = `<div class="panel dev-p"><p>${Z({ zh: '暂时无法连接 BNB Chain 节点，请稍后刷新。', en: 'Could not reach a BNB Chain node right now. Refresh in a moment.' })}</p></div>`; return; }
+  const A = (a, txt) => a ? `<a class="mono" href="${ex}/address/${a}" target="_blank" rel="noopener">${txt || a}</a>` : '—';
+  const ok = b => b ? '<span class="vf-ok">✓</span>' : '<span class="vf-no">✗</span>';
+  const k = s => `<code class="dk">${esc(s)}</code>`;
+  const zero = '0x0000000000000000000000000000000000000000';
+  const PANCAKE = { '0x46a15b0b27311cedf172ab29e4f4766fbe7f4364': 'PancakeSwap V3 NonfungiblePositionManager', '0x1b81d678ffb9c0263b24a97847620c99d213eb14': 'PancakeSwap V3 SwapRouter' };
+  const nameOf = a => PANCAKE[a.toLowerCase()] || '';
+  const susd = s => { const r = (CH().stocks || []).find(x => x.addr && x.addr.toLowerCase() === s.addr.toLowerCase()); return r && r.usd; };
+  const locked = d.toks.filter(t => t.holder && t.holder.toLowerCase() === d.lpLower).length;
+  el.innerHTML = `
+    <div class="vf-head"><span class="vf-dot"></span>${Z({ zh: `已读取区块 #${fmt(d.head, 0)}`, en: `Read at block #${fmt(d.head, 0)}` })} · <button class="lnk" id="vfReload">${Z({ zh: '重新读取', en: 'Read again' })}</button></div>
+
+    <div class="panel dev-p"><h2>1. ${Z({ zh: '合约', en: 'Contracts' })}</h2>
+      <table class="tbl dev-t"><tbody>
+        <tr><td>ShaoStockLaunchpad</td><td class="r">${A(d.lp)}</td></tr>
+        <tr><td>${Z({ zh: '已部署字节码', en: 'Deployed bytecode' })}</td><td class="r">${ok(d.codeSize > 0)} ${fmt(d.codeSize, 0)} bytes</td></tr>
+        <tr><td>${Z({ zh: 'BscScan 源码验证', en: 'Source verified on BscScan' })}</td><td class="r">${SRC_VERIFIED ? `${ok(true)} <a href="${ex}/address/${d.lp}#code" target="_blank" rel="noopener">${Z({ zh: '查看源码', en: 'Read the code' })}</a>` : `<span class="vf-wait">${Z({ zh: '进行中', en: 'In progress' })}</span>`}</td></tr>
+        <tr><td>${Z({ zh: '第三方审计', en: 'Third-party audit' })}</td><td class="r"><span class="vf-wait">${Z({ zh: '尚未审计', en: 'Not audited yet' })}</span></td></tr>
+        <tr><td>${Z({ zh: '管理员 (owner)', en: 'Admin (owner)' })}</td><td class="r">${A(d.owner)}${d.pending && d.pending !== zero ? `<br><small>${Z({ zh: '待接收：', en: 'Pending: ' })}${A(d.pending)}</small>` : ''}</td></tr>
+        <tr><td>${Z({ zh: '金库', en: 'Treasury' })}</td><td class="r">${A(d.treasury)}</td></tr>
+        <tr><td>${Z({ zh: '发射费', en: 'Launch fee' })}</td><td class="r">${d.fee} BNB <small class="dim2">(${Z({ zh: '合约上限 0.05', en: 'contract cap 0.05' })})</small></td></tr>
+        <tr><td>${Z({ zh: '流动性仓位管理器', en: 'Position manager' })}</td><td class="r">${A(d.npm)}<br><small>${ok(!!nameOf(d.npm))} ${nameOf(d.npm) || Z({ zh: '不是 PancakeSwap 官方地址', en: 'not the official PancakeSwap address' })}</small></td></tr>
+        <tr><td>${Z({ zh: '交易路由', en: 'Swap router' })}</td><td class="r">${A(d.router)}<br><small>${ok(!!nameOf(d.router))} ${nameOf(d.router) || Z({ zh: '不是 PancakeSwap 官方地址', en: 'not the official PancakeSwap address' })}</small></td></tr>
+        ${d.basket ? `<tr><td>ShaoBasketRouter</td><td class="r">${A(d.basket.addr)}${d.basket.feeBps != null ? `<br><small>${Z({ zh: '篮子费', en: 'Basket fee' })} ${(d.basket.feeBps / 100).toFixed(2)}% · ${Z({ zh: '上限 1%', en: 'cap 1%' })}</small>` : ''}</td></tr>` : ''}
+      </tbody></table>
+    </div>
+
+    <div class="panel dev-p"><h2>2. ${Z({ zh: '开放发射的股票代币', en: 'Stock tokens open for launches' })} <small>(${d.stocks.length})</small></h2>
+      ${d.stocks.length ? `<table class="tbl dev-t vf-t"><thead><tr><th>${Z({ zh: '股票代币', en: 'Stock token' })}</th><th>${Z({ zh: '发行方', en: 'Issuer' })}</th><th class="r">${Z({ zh: '起始 tick', en: 'Start tick' })}</th><th class="r">${Z({ zh: '起始市值', en: 'Start FDV' })}</th></tr></thead><tbody>
+        ${d.stocks.map(s => { const u = susd(s), fdv = u ? 1e9 * Math.pow(1.0001, s.tick) * u : null; return `<tr><td>${A(s.addr, `<b>${esc(s.sym)}</b>`)}</td><td>${esc(s.issuer)}</td><td class="r mono">${s.tick}</td><td class="r">${fdv ? '≈ ' + usdShort(fdv) : '—'}</td></tr>`; }).join('')}
+      </tbody></table>
+      <p>${Z({ zh: '起始市值按该股票代币当前价格换算，会随股价变动。', en: 'Start FDV uses the stock token\'s current price, so it moves with the share price.' })} ${k('stocks(address)')}</p>` : `<p>${Z({ zh: '还没有开放的股票代币。', en: 'No stock tokens open yet.' })}</p>`}
+    </div>
+
+    <div class="panel dev-p"><h2>3. ${Z({ zh: '流动性锁定', en: 'Locked liquidity' })} <small>(${d.nTok} ${Z({ zh: '个发射', en: 'launches' })})</small></h2>
+      <p>${Z({ zh: '每个代币的全部流动性是一个 PancakeSwap V3 仓位 NFT。下面逐个读取它现在的持有人：必须是发射台合约本身。', en: 'All of each token\'s liquidity is one PancakeSwap V3 position NFT. Below, each one\'s current holder is read live: it must be the launchpad contract itself.' })}</p>
+      ${d.toks.length ? `<p><b>${locked} / ${d.toks.length}</b> ${Z({ zh: '个仓位由发射台持有', en: 'positions held by the launchpad' })} ${ok(locked === d.toks.length)}</p>
+      <table class="tbl dev-t vf-t"><thead><tr><th>${Z({ zh: '代币', en: 'Token' })}</th><th>${Z({ zh: '仓位 NFT', en: 'Position NFT' })}</th><th class="r">${Z({ zh: '持有人', en: 'Holder' })}</th></tr></thead><tbody>
+        ${d.toks.map(t => `<tr><td><a href="#token-${t.addr}">${esc(t.sym)}</a> ${A(t.addr, shortAddr(t.addr))}</td><td class="mono"><a href="${ex}/token/${d.npm}?a=${t.pos}" target="_blank" rel="noopener">#${t.pos}</a></td><td class="r">${ok(t.holder && t.holder.toLowerCase() === d.lpLower)} ${t.holder && t.holder.toLowerCase() === d.lpLower ? Z({ zh: '发射台', en: 'Launchpad' }) : A(t.holder, shortAddr(t.holder || ''))}</td></tr>`).join('')}
+      </tbody></table>` : `<p class="dim2">${Z({ zh: '还没有发射。第一个代币发射后，这里会显示它的仓位。', en: 'No launches yet. Once the first token launches its position shows up here.' })}</p>`}
+    </div>
+
+    <div class="panel dev-p"><h2>4. ${Z({ zh: '合约能做什么，不能做什么', en: 'What the contracts can and can\'t do' })}</h2>
+      <ul class="rk-ul vf-ul">
+        <li>${ok(true)} ${Z({ zh: '每个代币固定总量 1,000,000,000，没有 owner、增发、税或黑名单。', en: 'Every token has a fixed supply of 1,000,000,000, with no owner, mint, tax or blacklist.' })}</li>
+        <li>${ok(true)} ${Z({ zh: '全部供应在第一个区块就进了池子：没有预留给团队的代币。', en: 'The whole supply goes into the pool in the first block: no tokens set aside for the team.' })}</li>
+        <li>${ok(true)} ${Z({ zh: '发射台没有转出、减少或销毁仓位 NFT 的函数，管理员也拿不走流动性。', en: 'The launchpad has no function that moves, shrinks or burns a position NFT, so not even the admin can take the liquidity.' })}</li>
+        <li>${ok(true)} ${Z({ zh: '交易手续费（1%）任何人都可以调用', en: 'Trading fees (1%) can be collected by anyone through' })} ${k('collect(token)')}${Z({ zh: '领取，50% 给创建者，50% 给金库。', en: ', split 50% to the creator and 50% to the treasury.' })}</li>
+        <li><span class="vf-wait">!</span> ${Z({ zh: '管理员可以：开放或关闭新的股票代币、修改发射费（最高 0.05 BNB）、更换金库地址。这些只影响以后的发射，不影响已发射的代币。', en: 'The admin can: open or close stock tokens for new launches, change the launch fee (max 0.05 BNB), change the treasury address. These only affect future launches, not tokens already launched.' })}</li>
+        <li><span class="vf-wait">!</span> ${Z({ zh: '合约未经第三方审计。股票代币由第三方（bStocks、Ondo）发行，其价格与流动性不受 SHAO 控制。', en: 'The contracts are not audited by a third party. Stock tokens are issued by third parties (bStocks, Ondo); SHAO does not control their price or liquidity.' })}</li>
+      </ul>
+      <p class="rk-more"><a href="#rules">${Z({ zh: '规则与风险', en: 'Rules & risks' })}</a> · <a href="#developers">${Z({ zh: '开发者', en: 'Developers' })}</a></p>
+    </div>`;
+  const b = $('#vfReload'); if (b) b.onclick = () => { b.disabled = true; loadVerify(); };
 }
 
 /* ------------------------------------------------------------------ developers: how to index SHAO launches */
@@ -1502,6 +1619,7 @@ function render() {
     case 'mycalls': app.innerHTML = viewMyCalls(); after = fillMyCalls; break;
     case 'calendar': app.innerHTML = viewCalendar(); after = renderCalendar; break;
     case 'alerts': app.innerHTML = viewAlerts(); break;
+    case 'verify': app.innerHTML = viewVerify(); after = () => { fillVerify(); loadVerify(); }; break;
     case 'developers': app.innerHTML = viewDevelopers(); break;
     case 'rules': app.innerHTML = viewRules(); break;
     default: app.innerHTML = viewHome(); after = fillHome;

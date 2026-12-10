@@ -24,6 +24,8 @@ const NETS = {
 };
 const CHAIN_ID = +process.env.CHAIN_ID || 56;
 const NET = { ...(NETS[CHAIN_ID] || NETS[56]), id: CHAIN_ID };
+// bsc-dataseed drops eth_getLogs, so mainnet reads go to a node that serves logs; wallets still get the official RPC
+if (CHAIN_ID === 56) NET.rpc = 'https://bsc-rpc.publicnode.com';
 if (process.env.BSC_RPC) NET.rpc = process.env.BSC_RPC;
 const addr = v => { try { return v ? getAddress(v) : null; } catch { return null; } };
 const LP = addr(process.env.LAUNCHPAD_ADDRESS);

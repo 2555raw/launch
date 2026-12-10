@@ -1310,3 +1310,19 @@ body.ck-open { overflow: hidden; }
 .srow.off { opacity: .5; cursor: not-allowed; }
 .srow.off:hover { border-color: transparent; }
 .hcard .tkfl { font-size: 13px; margin-top: 6px; opacity: .85; }
+
+/* verify page */
+.vf-head { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2); margin: 0 0 14px; }
+.vf-head .lnk { background: none; border: 0; padding: 0; color: #9b5a96; cursor: pointer; font: inherit; text-decoration: underline; }
+.vf-dot { width: 8px; height: 8px; border-radius: 50%; background: #1f9d55; box-shadow: 0 0 0 3px rgba(31,157,85,.18); flex: none; display: inline-block; }
+.vf-ok { color: #1f9d55; font-weight: 600; }
+.vf-no { color: #d0342c; font-weight: 600; }
+.vf-wait { color: #b7791f; font-weight: 600; }
+.vf .dev-t td.r { word-break: break-all; }
+.vf .dev-t small { font-size: 11.5px; color: var(--ink-2); }
+.vf-t th { font-size: 11px; font-weight: 500; color: var(--ink-2); text-align: left; padding: 6px 8px; }
+.vf-t th.r { text-align: right; }
+.vf-ul li { margin: 8px 0; line-height: 1.7; }
+.vf-strip { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border: 1px solid var(--card-line); border-radius: 3px; padding: 10px 14px; margin: 0 0 16px; font-size: 13px; color: var(--ink-2); text-decoration: none; background: var(--card, #fff); }
+.vf-strip b { color: #9b5a96; font-weight: 500; margin-left: auto; }
+.vf-strip:hover { border-color: #9b5a96; }

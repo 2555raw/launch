@@ -855,8 +855,9 @@ function candleChart(LW, el, rows, { fv = v => fmt(v) } = {}) {
   const vol = chart.addSeries(LW.HistogramSeries, { priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
   chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 }, visible: false });
   vol.setData(rows.map(([time, o, , , c, v]) => ({ time, value: v, color: (c >= o ? upC : dnC) + '66' })));
-  // open on the last six months; drag or scroll for the rest of the year
-  const n = rows.length; chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - 126), to: n + 2 });
+  // open on as many recent days as fit (six months on desktop); drag or scroll for the rest of the year
+  const n = rows.length, k = Math.max(40, Math.min(126, Math.floor((el.clientWidth - 110) / 6)));   // about 6 px per candle
+  chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - k), to: n + 2 });
   el._lwc = chart;
   drawTools(LW, el, chart, main);
 }

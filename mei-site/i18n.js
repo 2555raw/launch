@@ -466,8 +466,8 @@ const EXTRA2 = {
 /* launchpad v3: tokens paired with on-chain stock tokens in PancakeSwap V3 */
 const EXTRA3 = {
   zh: {
-    'hl.t': '链上发射台，<br>与中国股票配对。',
-    'hl.s': '选一只中国股票，发行你的代币。它直接和这只股票的链上代币（阿里、腾讯、拼多多……）配对交易。全部 10 亿枚进入 PancakeSwap 池子，流动性永久锁定，手续费的一半归你。',
+    'hl.t': '发射与中国公司<br>配对的代币。',
+    'hl.s': '每个代币都和一只链上股票代币（阿里、拼多多、B 站……）组成 PancakeSwap V3 交易对。10 亿枚全部放进池子、永久锁定，发射价以下没有发射流动性，仓位手续费的一半归你。',
     'hl.n2': '发射费', 'hl.n3': '手续费归创建者', 'hl.n4': '流动性锁定', 'hl.v4': '永久',
     'step.1t': '选一只股票代币', 'step.1s': '你的代币会和它配对交易，比如 BABAB（阿里巴巴）或 PDDB（拼多多）。只能选发射台合约开放的股票。',
     'step.2t': '起名，发射', 'step.2s': '名称、代码、图片和链接。总量 10 亿全部进入 代币/股票 池；首笔买入和发射在同一笔交易里，没人能排在你前面。',
@@ -505,8 +505,8 @@ const EXTRA3 = {
     'rv.vol': '发射池成交额（按当前股票代币价格折算美元）', 'rv.collected': '已收发射费',
   },
   en: {
-    'hl.t': 'On-chain launchpad<br>paired with Chinese stocks.',
-    'hl.s': 'Pick a Chinese stock, launch your token. It trades directly against that stock’s on-chain token (Alibaba, Tencent, PDD…). All 1B go into a PancakeSwap pool, liquidity is locked forever, and half of the fees are yours.',
+    'hl.t': 'Launch tokens paired<br>with China stocks.',
+    'hl.s': 'Every token trades against an on-chain stock token (Alibaba, PDD, Bilibili…) in a PancakeSwap V3 pool. The whole 1B supply goes into the pool and is locked forever, there is no launch liquidity below the launch price, and half of the position’s fees are yours.',
     'hl.n2': 'Launch fee', 'hl.n3': 'Of fees to the creator', 'hl.n4': 'Liquidity locked', 'hl.v4': 'Forever',
     'step.1t': 'Pick a stock token', 'step.1s': 'Your token will trade against it, for example BABAB (Alibaba) or PDDB (PDD). Only stocks the launchpad contract has opened can be picked.',
     'step.2t': 'Name it, launch', 'step.2s': 'Name, ticker, image and links. All 1B tokens go into the TOKEN/STOCK pool; your first buy runs in the launch transaction, so nobody gets in before you.',

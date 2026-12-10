@@ -830,97 +830,6 @@ function tvChart(LW, el, pts, { split = 0, fv = v => fmt(v), fx = x => x } = {})
   el._lwc = chart;
   drawTools(LW, el, chart, main);
 }
-/* Daily candles with volume underneath, from the listing's own exchange data (Hong Kong stocks: real HKD prices).
-   Red up, green down, as on Chinese markets. Volume sits in its own band so it never covers the candles. */
-function candleChart(LW, el, rows, { fv = v => fmt(v), trades = [], k = 1 } = {}) {
-  if (el._ro) { el._ro.disconnect(); el._ro = null; }
-  if (el._lwc) { el._lwc.remove(); el._lwc = null; }
-  el.innerHTML = '';
-  const cs = getComputedStyle(el), css = k => cs.getPropertyValue(k).trim(), grid = 'rgba(128,128,128,.13)';
-  const upC = css('--up') || '#e0464e', dnC = css('--down') || '#1a7f4b';
-  const chart = LW.createChart(el, {
-    autoSize: true,
-    layout: { background: { type: 'solid', color: 'rgba(0,0,0,0)' }, textColor: cs.color || '#555', fontSize: 11, fontFamily: cs.fontFamily, attributionLogo: true },
-    grid: { vertLines: { color: grid }, horzLines: { color: grid } },
-    rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.08, bottom: 0.24 } },
-    timeScale: { borderVisible: false, fixRightEdge: true, rightOffset: 3, barSpacing: 7 },
-    crosshair: { mode: 0, vertLine: { labelBackgroundColor: '#2b1d33' }, horzLine: { labelBackgroundColor: '#2b1d33' } },
-    localization: { priceFormatter: fv },
-    handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true }, handleScroll: true,
-  });
-  const lows = rows.map(r => r[3]).filter(v => v > 0);
-  const pf = { type: 'custom', formatter: fv, minMove: 10 ** Math.min(-2, Math.floor(Math.log10(Math.min(...lows) || 1)) - 3) };
-  const main = chart.addSeries(LW.CandlestickSeries, { upColor: upC, downColor: dnC, borderUpColor: upC, borderDownColor: dnC, wickUpColor: upC, wickDownColor: dnC, priceFormat: pf, priceLineStyle: 2 });
-  main.setData(rows.map(([time, open, high, low, close]) => ({ time, open, high, low, close })));
-  const vol = chart.addSeries(LW.HistogramSeries, { priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
-  chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 }, visible: false });
-  vol.setData(rows.map(([time, o, , , c, v]) => ({ time, value: v, color: (c >= o ? upC : dnC) + '66' })));
-  // open on as many recent days as fit (six months on desktop); drag or scroll for the rest of the year
-  const n = rows.length, nv = Math.max(40, Math.min(126, Math.floor((el.clientWidth - 110) / 6)));   // about 6 px per candle
-  chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - nv), to: n + 2 });
-  // your trades: a round green B (buy) or red S (sell) badge at the price and day you traded
-  if (trades.length) {
-    const dates = rows.map(r => r[0]), bar = ms => { const d = new Date(ms + 8 * 3600e3).toISOString().slice(0, 10); let b = dates[0]; for (const x of dates) { if (x <= d) b = x; else break; } return b; };
-    const lay = document.createElement('div'); lay.className = 'tmarks'; el.appendChild(lay);
-    const pts = trades.filter(x => x.usd).map(x => ({ ...x, time: bar(x.at), price: x.usd * k }));
-    lay.innerHTML = pts.map(x => `<span class="tm ${x.side}" title="${esc(`${x.side === 'buy' ? t('buy') : t('sell')} · ${fv(x.price)} · ${new Date(x.at).toLocaleString()}`)}">${x.side === 'buy' ? 'B' : 'S'}</span>`).join('');
-    const place = () => { const cv = el.querySelector('.tv-lightweight-charts'), off = cv?.offsetLeft || 0, top = cv?.offsetTop || 0;
-      [...lay.children].forEach((n, i) => { const x = chart.timeScale().timeToCoordinate(pts[i].time), y = main.priceToCoordinate(pts[i].price);
-        n.style.display = x == null || y == null ? 'none' : ''; if (x != null && y != null) n.style.transform = `translate(${x + off - 11}px, ${y + top - 11}px)`; }); };
-    let raf = 0; const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(place); };
-    chart.timeScale().subscribeVisibleLogicalRangeChange(later); chart.timeScale().subscribeSizeChange(later); chart.subscribeCrosshairMove(later);
-    el.addEventListener('wheel', later, { passive: true }); later(); setTimeout(place, 300);
-    const lastBuy = [...pts].reverse().find(x => x.side === 'buy');
-    if (lastBuy) main.createPriceLine({ price: lastBuy.price, color: '#16a34a', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: L({ zh: '买入价', en: 'Entry' }) });
-  }
-  el._lwc = chart;
-  drawTools(LW, el, chart, main);
-}
-/* Drawing on the chart: trend lines and horizontal lines, kept in this browser per page. */
-const DRAW_PINK = '#d0499e';
-function drawTools(LW, el, chart, main) {
-  const key = 'shao.draw.' + (location.hash || '#') + '.' + el.id, saved = store.get(key, []);
-  const lineOpts = { color: DRAW_PINK, lineWidth: 2, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false, priceScaleId: 'right', autoscaleInfoProvider: () => null };
-  const objs = [];
-  const tkey = tm => typeof tm === 'object' ? tm.year * 1e4 + tm.month * 100 + tm.day : typeof tm === 'string' ? +tm.replace(/-/g, '') : tm;
-  const addTrend = (a, b) => { const pts = [a, b].sort((x, y) => tkey(x.time) - tkey(y.time)); if (tkey(pts[0].time) === tkey(pts[1].time)) return null;
-    const sr = chart.addSeries(LW.LineSeries, lineOpts); sr.setData(pts); objs.push({ kill: () => chart.removeSeries(sr) }); return sr; };
-  const addH = price => { const pl = main.createPriceLine({ price, color: DRAW_PINK, lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: '' }); objs.push({ kill: () => main.removePriceLine(pl) }); };
-  for (const d of saved) { try { d.t === 'h' ? addH(d.v) : addTrend(d.a, d.b); } catch {} }
-  const bar = document.createElement('div'); bar.className = 'drawbar';
-  bar.innerHTML = `<button data-dt="trend" title="${L({ zh: '趋势线', en: 'Trend line' })}"><svg viewBox="0 0 20 20" width="16" height="16"><path d="M3 16L17 4" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="3" cy="16" r="2" fill="currentColor"/><circle cx="17" cy="4" r="2" fill="currentColor"/></svg></button>`
-    + `<button data-dt="h" title="${L({ zh: '水平线', en: 'Horizontal line' })}"><svg viewBox="0 0 20 20" width="16" height="16"><path d="M2 10H18" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10" r="2" fill="currentColor"/></svg></button>`
-    + `<button data-dt="clear" title="${L({ zh: '清除', en: 'Clear' })}"><svg viewBox="0 0 20 20" width="16" height="16"><path d="M5 6h10M8 6V4h4v2M6.5 6l1 10h5l1-10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>`
-    + `<span class="dhint"></span>`;
-  el.appendChild(bar);
-  let mode = null, first = null, temp = null;
-  const hint = bar.querySelector('.dhint');
-  const setMode = m => { mode = m; first = null; if (temp) { chart.removeSeries(temp); temp = null; }
-    bar.querySelectorAll('[data-dt]').forEach(b => b.classList.toggle('on', b.dataset.dt === m));
-    hint.textContent = m === 'trend' ? L({ zh: '点击两个点', en: 'Click two points' }) : m === 'h' ? L({ zh: '点击一个价格', en: 'Click a price' }) : '';
-    el.classList.toggle('drawing', !!m); };
-  const save = d => { const all = store.get(key, []); all.push(d); store.set(key, all); };
-  bar.onclick = e => { const b = e.target.closest('[data-dt]'); if (!b) return; e.stopPropagation();
-    if (b.dataset.dt === 'clear') { objs.splice(0).forEach(o => { try { o.kill(); } catch {} }); store.set(key, []); setMode(null); return; }
-    setMode(mode === b.dataset.dt ? null : b.dataset.dt); };
-  const at = p => { if (!p.point || p.time == null) return null; const v = main.coordinateToPrice(p.point.y); return v == null ? null : { time: p.time, value: v }; };
-  chart.subscribeClick(p => {
-    if (!mode) return; const q = at(p); if (!q) return;
-    if (mode === 'h') { addH(q.value); save({ t: 'h', v: q.value }); setMode(null); return; }
-    if (!first) { first = q; hint.textContent = L({ zh: '再点击第二个点', en: 'Now the second point' }); return; }
-    if (temp) { chart.removeSeries(temp); temp = null; }
-    if (addTrend(first, q)) save({ t: 'l', a: first, b: q });
-    setMode(null);
-  });
-  let raf = 0, lastQ = null;   // preview of the second point, redrawn once per frame (setData inside the crosshair callback would re-enter it)
-  chart.subscribeCrosshairMove(p => {
-    if (mode !== 'trend' || !first) return; const q = at(p); if (!q || tkey(q.time) === tkey(first.time)) return;
-    lastQ = q; if (raf) return;
-    raf = requestAnimationFrame(() => { raf = 0; if (mode !== 'trend' || !first || !lastQ) return;
-      if (!temp) temp = chart.addSeries(LW.LineSeries, { ...lineOpts, lineStyle: 2 });
-      temp.setData([first, lastQ].sort((x, y) => tkey(x.time) - tkey(y.time))); });
-  });
-}
 function svgChart(el, pts, { split = 0, fv = v => fmt(v), fx = x => x } = {}) {
   const draw = () => {
     const W = el.clientWidth, H = el.clientHeight; if (!W) return;
@@ -1753,7 +1662,7 @@ async function basketModal(id) {
 }
 
 /* ------------------------------------------------------------------ stock page */
-const sk = { id: null, data: null, range: 'PRO' };
+const sk = { id: null, data: null, tf: store.get('shao.tf', '1d') };
 const viewStock = id => { const s = SB[id]; if (!s) return `<section class="page"><div class="wrap"><div class="empty">${t('id.none')}</div></div></section>`;
   return `<section class="page"><div class="wrap"><a class="back" href="#markets">${t('st.back')}</a>
     <div class="ixh">
@@ -1761,8 +1670,8 @@ const viewStock = id => { const s = SB[id]; if (!s) return `<section class="page
       <div class="ixv"><div class="lv">${qp(id)}</div><div>${qc(id)} <span class="dim2" data-qu="${id}">$${fmt(usd(id, q(id).p))}</span></div>
         <div class="ixb">${starBtn('stock:' + id)}<button class="btn btn-out" data-alert="${id}">${t('al.btn')}</button><button class="btn btn-dark" data-makecall="stock:${id}">${t('id.call')}</button>${hasMkt(chainOf(id)) ? `<button class="btn btn-dark" data-swap="${chainOf(id).id}">${t('sw.btn', esc(chainOf(id).sym))}</button>` : ''}</div></div>
     </div>
-    <div class="panel"><div class="ph"><h2>${t('st.chart')}</h2><div class="tabs light">${[['PRO', L(s.mkt === 'HK' || hasMkt(chainOf(id)) ? { zh: 'K线图', en: 'Candles' } : { zh: '专业图表', en: 'Pro chart' })], ['3M', t('per')['3M']], ['1Y', t('per')['1Y']]].filter(([r]) => r !== 'PRO' || hasPro(id)).map(([r, l]) => `<button data-srange="${r}" class="${sk.range === r ? 'on' : ''}">${l}</button>`).join('')}</div></div>
-      <div class="fig ${sk.range === 'PRO' && hasPro(id) ? 'pro' : ''}" id="stChart"></div><p class="note2" id="stProNote" style="margin:8px 0 0;font-size:11.5px" hidden>${L({ zh: `专业图表显示该公司在美国交易的 ADR（${esc(TV_HK[id] || '')}，美元计价），TradingView 嵌入图表不提供港股数据。`, en: `The pro chart shows the company's US-traded ADR (${esc(TV_HK[id] || '')}, in USD): TradingView's embedded chart has no Hong Kong data.` })}</p><div class="legend" id="stLegend"></div></div>
+    <div class="panel"><div class="ph kph"><h2>${t('st.chart')}</h2>${kbar()}</div>
+      <div class="fig kline" id="stChart"></div><div class="legend" id="stLegend"></div></div>
     <div class="two" style="grid-template-columns:1fr 380px">
       <div class="panel"><div class="ph"><h2>${t('st.news')}</h2><span class="hint">Google News</span></div><div id="stNews"><p class="note2">${t('loading')}</p></div></div>
       <div>
@@ -1790,42 +1699,211 @@ async function loadStock(id) {
   if (route !== 'stock-' + id) return;
   $('#stNews').innerHTML = news.length ? `<ul class="news">${news.map(n => `<li><a href="${esc(n.link)}" target="_blank" rel="noopener nofollow">${esc(n.title)}</a><span>${esc(n.source)}${n.at ? ' · ' + sinceShort(n.at) : ''}</span></li>`).join('')}</ul>` : `<p class="note2">${S.api ? t('st.noNews') : t('srv.fail')}</p>`;
 }
-/* "Pro chart": TradingView's own advanced chart (candles, drawing tools, indicators), embedded as their widget.
-   It shows TradingView's data for the listing; the simple 3M / 1Y charts use the site's own quotes. */
-// TradingView's embedded chart has no Hong Kong data, so HK listings use their US ADR / OTC line (in USD), where one exists.
-const TV_HK = { tencent: 'OTC:TCEHY', alibaba: 'BABA', meituan: 'OTC:MPNGY', xiaomi: 'OTC:XIACY', jd: 'JD', baidu: 'BIDU', liauto: 'LI', nio: 'NIO', xpeng: 'XPEV', hkex: 'OTC:HKXCY', bili: 'BILI', trip: 'TCOM' };
-const tvSymbol = s => s.mkt === 'SH' ? 'SSE:' + s.code : s.mkt === 'SZ' ? 'SZSE:' + s.code : s.mkt === 'HK' ? TV_HK[s.id] || null : s.code;
-const hasPro = id => !!(SB[id] && (SB[id].mkt === 'HK' || hasMkt(chainOf(id)) || tvSymbol(SB[id])));
-function proChart(el, s) {
-  if (el._lwc) { el._lwc.remove(); el._lwc = null; }
-  if (el._ro) { el._ro.disconnect(); el._ro = null; }
-  el._n = (el._n || 0) + 1;
-  // TradingView's chart page, framed directly (no third-party script runs on this page)
-  const qs = new URLSearchParams({ symbol: tvSymbol(s), interval: 'D', hide_side_toolbar: '0', symboledit: '0', saveimage: '1', toolbarbg: 'f1f3f6',
-    theme: 'light', style: '1', timezone: 'Asia/Shanghai', withdateranges: '1', locale: lang === 'zh' ? 'zh_CN' : 'en', utm_source: 'shaobnb.xyz' });
-  el.innerHTML = `<iframe src="https://s.tradingview.com/widgetembed/?${qs}" title="TradingView" style="width:100%;height:100%;border:0;display:block" allowfullscreen></iframe>`;
+/* Candle chart for stock pages: any timeframe, indicators, drawings and your own trades (green B, red S).
+   Candles come from the listing's exchange (Hong Kong in HK$, Shanghai / Shenzhen in ¥, US in $), times on the exchange's clock.
+   Red up, green down, as on Chinese markets. */
+const TFS = [['1m', '1分', '1m'], ['5m', '5分', '5m'], ['15m', '15分', '15m'], ['30m', '30分', '30m'], ['1h', '1小时', '1H'], ['4h', '4小时', '4H'], ['1d', '日线', '1D'], ['1w', '周线', '1W']];
+const INDS = [['vol', '成交量', 'Volume'], ['ma20', 'MA 20', 'MA 20'], ['ma50', 'MA 50', 'MA 50'], ['ma200', 'MA 200', 'MA 200'], ['ema20', 'EMA 20', 'EMA 20'], ['boll', '布林带 (20, 2)', 'Bollinger (20, 2)'], ['rsi', 'RSI 14', 'RSI 14']];
+const IND_COL = { ma20: '#f59e0b', ma50: '#3b82f6', ma200: '#8b5cf6', ema20: '#0ea5e9', boll: '#9ca3af', rsi: '#d0499e' };
+const indOn = () => store.get('shao.ind', ['vol', 'ma20']);
+const sma = (v, n) => v.map((_, i) => i < n - 1 ? null : v.slice(i - n + 1, i + 1).reduce((a, b) => a + b, 0) / n);
+const ema = (v, n) => { const k = 2 / (n + 1); let e = null; return v.map((x, i) => (e = i === 0 ? x : x * k + e * (1 - k), i < n - 1 ? null : e)); };
+function rsi(v, n = 14) {
+  let g = 0, l = 0; return v.map((x, i) => { if (i === 0) return null; const d = x - v[i - 1], up = Math.max(d, 0), dn = Math.max(-d, 0);
+    if (i <= n) { g += up / n; l += dn / n; return i < n ? null : 100 - 100 / (1 + g / (l || 1e-9)); }
+    g = (g * (n - 1) + up) / n; l = (l * (n - 1) + dn) / n; return 100 - 100 / (1 + g / (l || 1e-9)); });
 }
-function drawStock() {
-  const el = $('#stChart'), d = sk.data; if (!el || !d) return;
-  const pro = sk.range === 'PRO' && hasPro(sk.id), range = sk.range === 'PRO' && !pro ? '1Y' : sk.range;   // no pro chart for this listing: show 1Y
-  $$('[data-srange]').forEach(b => b.classList.toggle('on', b.dataset.srange === range));
-  el.classList.toggle('pro', pro);
-  const nt = $('#stProNote'); if (nt) nt.hidden = true;
-  const cs = chainOf(sk.id), tradable = hasMkt(cs);
-  if (pro && (SB[sk.id].mkt === 'HK' || tradable)) {
-    // Hong Kong: TradingView's embed only has the thin US OTC line, so draw real HKEX daily candles ourselves
-    el.classList.remove('pro'); el.classList.add('kline');
-    const rows = d.ohlc || [], cur = CUR[SB[sk.id].mkt];
-    if (rows.length < 2) { el.classList.remove('kline'); return lineChart(el, d.series, { fv: v => cur + fmt(v) }); }
-    const k = q(sk.id).p / (usd(sk.id, q(sk.id).p) || q(sk.id).p);   // USD -> this listing's currency
-    return loadLwc().then(LW => candleChart(LW, el, rows, { fv: v => cur + fmt(v), trades: cs ? myTrades(cs.sym) : [], k }), () => lineChart(el, d.series, { fv: v => cur + fmt(v) }));
+const kbar = () => `<div class="kbar"><div class="tfs">${TFS.map(([k, zh, en]) => `<button data-tf="${k}" class="${sk.tf === k ? 'on' : ''}">${lang === 'zh' ? zh : en}</button>`).join('')}</div>
+  <div class="indw"><button class="kbtn" data-indm>${L({ zh: '指标', en: 'Indicators' })} ▾</button><div class="indm" hidden>${INDS.map(([k, zh, en]) => `<label><input type="checkbox" data-ind="${k}" ${indOn().includes(k) ? 'checked' : ''}> ${lang === 'zh' ? zh : en}</label>`).join('')}</div></div></div>`;
+function kChart(LW, el, c, { fv = v => fmt(v), trades = [], k = 1 } = {}) {
+  if (el._ro) { el._ro.disconnect(); el._ro = null; }
+  if (el._lwc) { el._lwc.remove(); el._lwc = null; }
+  clearInterval(el._live);
+  el.innerHTML = '';
+  const cs = getComputedStyle(el), css = n => cs.getPropertyValue(n).trim(), grid = 'rgba(128,128,128,.13)';
+  const upC = css('--up') || '#e0464e', dnC = css('--down') || '#1a7f4b', intraday = !['1d', '1w'].includes(c.tf), on = indOn();
+  const rows = c.bars, closes = rows.map(r => r[4]), times = rows.map(r => r[0]);
+  const chart = LW.createChart(el, {
+    autoSize: true,
+    layout: { background: { type: 'solid', color: 'rgba(0,0,0,0)' }, textColor: cs.color || '#555', fontSize: 11, fontFamily: cs.fontFamily, attributionLogo: true, panes: { separatorColor: 'rgba(128,128,128,.25)' } },
+    grid: { vertLines: { color: grid }, horzLines: { color: grid } },
+    rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.08, bottom: on.includes('vol') ? 0.24 : 0.06 } },
+    timeScale: { borderVisible: false, rightOffset: 4, barSpacing: 7, timeVisible: intraday, secondsVisible: false },
+    crosshair: { mode: 0, vertLine: { labelBackgroundColor: '#2b1d33' }, horzLine: { labelBackgroundColor: '#2b1d33' } },
+    localization: { locale: lang === 'zh' ? 'zh-CN' : 'en-US' },
+    handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true }, handleScroll: true,
+  });
+  const lows = rows.map(r => r[3]).filter(v => v > 0);
+  const pf = { type: 'custom', formatter: fv, minMove: 10 ** Math.min(-2, Math.floor(Math.log10(Math.min(...lows) || 1)) - 3) };
+  const main = chart.addSeries(LW.CandlestickSeries, { upColor: upC, downColor: dnC, borderUpColor: upC, borderDownColor: dnC, wickUpColor: upC, wickDownColor: dnC, priceFormat: pf, priceLineStyle: 2 });
+  main.setData(rows.map(([time, open, high, low, close]) => ({ time, open, high, low, close })));
+  let vol = null;
+  if (on.includes('vol')) {
+    vol = chart.addSeries(LW.HistogramSeries, { priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
+    chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 }, visible: false });
+    vol.setData(rows.map(([time, o, , , cl, v]) => ({ time, value: v, color: (cl >= o ? upC : dnC) + '66' })));
   }
-  el.classList.remove('kline');
-  if (pro) return proChart(el, SB[sk.id]);
-  let pts = d.series;
-  if (range === '3M' && pts.length) { const cut = new Date(Date.parse(pts[pts.length - 1][0]) - 91 * 864e5).toISOString().slice(0, 10); pts = pts.filter(p => p[0] >= cut); }
-  const cur = CUR[SB[sk.id].mkt];
-  lineChart(el, pts, { fv: v => cur + fmt(v) });
+  const lineOf = (vals, color, extra = {}, pane = 0) => { const sr = chart.addSeries(LW.LineSeries, { color, lineWidth: 1.5, priceFormat: pf, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false, ...extra }, pane);
+    sr.setData(vals.map((v, i) => v == null ? { time: times[i] } : { time: times[i], value: v })); return sr; };
+  for (const [key, n] of [['ma20', 20], ['ma50', 50], ['ma200', 200]]) if (on.includes(key)) lineOf(sma(closes, n), IND_COL[key]);
+  if (on.includes('ema20')) lineOf(ema(closes, 20), IND_COL.ema20);
+  if (on.includes('boll')) { const m = sma(closes, 20), sd = closes.map((_, i) => i < 19 ? null : Math.sqrt(closes.slice(i - 19, i + 1).reduce((a, x) => a + (x - m[i]) ** 2, 0) / 20));
+    lineOf(m, IND_COL.boll, { lineStyle: 2 }); lineOf(m.map((x, i) => x == null ? null : x + 2 * sd[i]), IND_COL.boll); lineOf(m.map((x, i) => x == null ? null : x - 2 * sd[i]), IND_COL.boll); }
+  if (on.includes('rsi')) {
+    const r = lineOf(rsi(closes), IND_COL.rsi, { priceFormat: { type: 'price', precision: 1, minMove: 0.1 }, lastValueVisible: true }, 1);
+    r.createPriceLine({ price: 70, color: 'rgba(128,128,128,.5)', lineStyle: 2, lineWidth: 1, axisLabelVisible: false });
+    r.createPriceLine({ price: 30, color: 'rgba(128,128,128,.5)', lineStyle: 2, lineWidth: 1, axisLabelVisible: false });
+    try { chart.panes()[1].setHeight(90); } catch {}
+  }
+  // open / high / low / close of the candle under the cursor, top left like TradingView
+  const lg = document.createElement('div'); lg.className = 'klegend'; el.appendChild(lg);
+  const showLg = r => { if (!r) { lg.innerHTML = ''; return; } const [, o, h, l, cl] = r, ch = (cl / o - 1) * 100, cc = cl >= o ? 'up' : 'down';
+    lg.innerHTML = `O <b class="${cc}">${fv(o)}</b> H <b class="${cc}">${fv(h)}</b> L <b class="${cc}">${fv(l)}</b> C <b class="${cc}">${fv(cl)}</b> <b class="${cc}">${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%</b>`; };
+  showLg(rows[rows.length - 1]);
+  chart.subscribeCrosshairMove(p => { const i = p.time == null ? -1 : times.indexOf(p.time); showLg(i >= 0 ? rows[i] : rows[rows.length - 1]); });
+  // first view: as many recent candles as fit at about 6 px each
+  const n = rows.length, nv = Math.max(40, Math.min(160, Math.floor((el.clientWidth - 110) / 6)));
+  chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - nv), to: n + 3 });
+  // your trades: a round green B (buy) or red S (sell) badge at the price and candle you traded
+  const pts = trades.filter(x => x.usd).map(x => { const at = Math.floor(x.at / 1000) + (c.off || 0); let b = null; for (const tm of times) { if (tm <= at) b = tm; else break; }
+    return b == null ? null : { ...x, time: b, price: x.usd * k }; }).filter(Boolean);
+  if (pts.length) {
+    const lay = document.createElement('div'); lay.className = 'tmarks'; el.appendChild(lay);
+    lay.innerHTML = pts.map(x => `<span class="tm ${x.side}" title="${esc(`${x.side === 'buy' ? t('buy') : t('sell')} · ${fv(x.price)} · ${new Date(x.at).toLocaleString()}`)}">${x.side === 'buy' ? 'B' : 'S'}</span>`).join('');
+    const place = () => { const cv = el.querySelector('.tv-lightweight-charts'), ox = cv?.offsetLeft || 0, oy = cv?.offsetTop || 0;
+      [...lay.children].forEach((nd, i) => { const x = chart.timeScale().timeToCoordinate(pts[i].time), y = main.priceToCoordinate(pts[i].price);
+        nd.style.display = x == null || y == null ? 'none' : ''; if (x != null && y != null) nd.style.transform = `translate(${x + ox - 11}px, ${y + oy - 11}px)`; }); };
+    let raf = 0; const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(place); };
+    chart.timeScale().subscribeVisibleLogicalRangeChange(later); chart.timeScale().subscribeSizeChange(later); chart.subscribeCrosshairMove(later);
+    el.addEventListener('wheel', later, { passive: true }); later(); setTimeout(place, 300);
+    const buys = pts.filter(x => x.side === 'buy'), sells = pts.filter(x => x.side === 'sell'), avg = a => a.reduce((s, x) => s + x.price, 0) / a.length;
+    if (buys.length) main.createPriceLine({ price: avg(buys), color: '#16a34a', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: L({ zh: '平均买入价', en: 'Avg. entry' }) });
+    if (sells.length) main.createPriceLine({ price: avg(sells), color: '#dc2626', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: L({ zh: '平均卖出价', en: 'Avg. exit' }) });
+  }
+  el._lwc = chart;
+  drawTools(LW, el, chart, main);
+  // short timeframes keep moving: fetch the newest candles every 30 s
+  if (intraday) el._live = setInterval(async () => {
+    if (!document.body.contains(el) || el._lwc !== chart) { clearInterval(el._live); return; }
+    try { const f = await api(`/api/candles/${sk.id}?tf=${c.tf}`), last = times[times.length - 1];
+      for (const r of f.bars) if (r[0] >= last) { main.update({ time: r[0], open: r[1], high: r[2], low: r[3], close: r[4] });
+        if (vol) vol.update({ time: r[0], value: r[5], color: (r[4] >= r[1] ? upC : dnC) + '66' });
+        if (r[0] > last) { times.push(r[0]); rows.push(r); } else rows[rows.length - 1] = r; }
+    } catch {}
+  }, 30000);
+}
+async function drawStock() {
+  const el = $('#stChart'); if (!el || !sk.data) return;
+  const id = sk.id, tf = sk.tf, s = SB[id], cur = CUR[s.mkt], fv = v => cur + fmt(v);
+  $$('[data-tf]').forEach(b => b.classList.toggle('on', b.dataset.tf === tf));
+  el.classList.add('kline');
+  let c = null;
+  if (S.api) { try { c = await api(`/api/candles/${id}?tf=${tf}`); } catch {} }
+  if (route !== 'stock-' + id || sk.tf !== tf) return;
+  if (!c || c.bars.length < 2) {   // no candles (offline or no data for this timeframe): the daily closing line
+    if (!c && tf !== '1d' && S.api) { el.innerHTML = `<div class="empty" style="height:100%;display:grid;place-items:center">${t('chart.none')}</div>`; return; }
+    return lineChart(el, sk.data.series, { fv });
+  }
+  const cs = chainOf(id), k = q(id).p / (usd(id, q(id).p) || q(id).p);   // USD -> this listing's currency
+  try { const LW = await loadLwc(); if (route !== 'stock-' + id || sk.tf !== tf) return; kChart(LW, el, c, { fv, trades: cs ? myTrades(cs.sym) : [], k }); }
+  catch { lineChart(el, sk.data.series, { fv }); }
+}
+
+/* Drawing on a chart: trend line, ray, horizontal and vertical lines, rectangle, Fibonacci retracement and text,
+   kept in this browser per page. Drawn in an SVG layer over the chart, so they follow zoom and scroll and
+   stay put when the timeframe changes (points are stored as time and price). */
+const DRAW_PINK = '#d0499e';
+const DTOOLS = [
+  ['trend', '趋势线', 'Trend line', '<path d="M3 16L17 4" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="3" cy="16" r="2" fill="currentColor"/><circle cx="17" cy="4" r="2" fill="currentColor"/>', 2],
+  ['ray', '射线', 'Ray', '<path d="M3 15L19 5" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="3" cy="15" r="2" fill="currentColor"/>', 2],
+  ['h', '水平线', 'Horizontal line', '<path d="M2 10H18" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10" r="2" fill="currentColor"/>', 1],
+  ['v', '垂直线', 'Vertical line', '<path d="M10 2V18" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10" r="2" fill="currentColor"/>', 1],
+  ['rect', '矩形', 'Rectangle', '<rect x="3" y="5" width="14" height="10" stroke="currentColor" stroke-width="1.6" fill="currentColor" fill-opacity=".15"/>', 2],
+  ['fib', '斐波那契回撤', 'Fib retracement', '<path d="M2 4H18M2 8H18M2 12H18M2 16H18" stroke="currentColor" stroke-width="1.4"/>', 2],
+  ['text', '文字', 'Text', '<path d="M4 4H16M10 4V17" stroke="currentColor" stroke-width="1.8" fill="none"/>', 1],
+];
+const FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+const tnum = tm => typeof tm === 'number' ? tm : typeof tm === 'string' ? Date.parse(tm + 'T00:00:00Z') / 1000 : tm && tm.year ? Date.UTC(tm.year, tm.month - 1, tm.day) / 1000 : NaN;
+function drawTools(LW, el, chart, main) {
+  const key = 'shao.draw.' + (location.hash || '#') + '.' + el.id;
+  // older saves: {t:'l', a:{time,value}, b} and {t:'h', v}
+  let items = store.get(key, []).map(d => d.t === 'l' ? { t: 'trend', a: { t: tnum(d.a.time), p: d.a.value }, b: { t: tnum(d.b.time), p: d.b.value } } : d.t === 'h' && d.v != null ? { t: 'h', a: { p: d.v } } : d).filter(d => d && d.t);
+  const times = main.data().map(d => tnum(d.time)), N = times.length;
+  const step = N > 1 ? (times[N - 1] - times[0]) / (N - 1) : 86400;
+  const toLogical = tm => { if (!N) return null; if (tm <= times[0]) return (tm - times[0]) / (times[1] - times[0] || step);
+    if (tm >= times[N - 1]) return N - 1 + (tm - times[N - 1]) / (times[N - 1] - times[N - 2] || step);
+    let lo = 0, hi = N - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (times[m] <= tm) lo = m; else hi = m; }
+    return lo + (tm - times[lo]) / ((times[hi] - times[lo]) || 1); };
+  const toTime = lg => { if (lg <= 0) return times[0] + lg * (times[1] - times[0] || step); if (lg >= N - 1) return times[N - 1] + (lg - N + 1) * (times[N - 1] - times[N - 2] || step);
+    const i = Math.floor(lg); return times[i] + (lg - i) * (times[i + 1] - times[i]); };
+  const X = tm => chart.timeScale().logicalToCoordinate(toLogical(tm)), Y = p => main.priceToCoordinate(p);
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'dlayer'); el.appendChild(svg);
+  const hlines = new Map();   // horizontal lines are price lines, so the price shows on the axis
+  const bar = document.createElement('div'); bar.className = 'drawbar';
+  bar.innerHTML = DTOOLS.map(([k, zh, en, icon]) => `<button data-dt="${k}" title="${lang === 'zh' ? zh : en}"><svg viewBox="0 0 20 20" width="16" height="16">${icon}</svg></button>`).join('')
+    + `<span class="dsep"></span><button data-dt="undo" title="${L({ zh: '撤销', en: 'Undo' })}"><svg viewBox="0 0 20 20" width="16" height="16"><path d="M7 5L3 9l4 4M3 9h9a5 5 0 010 10h-2" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>`
+    + `<button data-dt="clear" title="${L({ zh: '全部清除', en: 'Clear all' })}"><svg viewBox="0 0 20 20" width="16" height="16"><path d="M5 6h10M8 6V4h4v2M6.5 6l1 10h5l1-10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button><span class="dhint"></span>`;
+  el.appendChild(bar);
+  const hint = bar.querySelector('.dhint');
+  let mode = null, first = null, hover = null;
+  const save = () => store.set(key, items);
+  const syncH = () => { for (const [d, pl] of hlines) if (!items.includes(d)) { try { main.removePriceLine(pl); } catch {} hlines.delete(d); }
+    for (const d of items) if (d.t === 'h' && !hlines.has(d)) hlines.set(d, main.createPriceLine({ price: d.a.p, color: DRAW_PINK, lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: '' })); };
+  const el2 = (tag, at) => { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); return n; };
+  const render = () => {
+    const cv = el.querySelector('.tv-lightweight-charts'); if (!cv) return;
+    let ps; try { ps = chart.paneSize(0); } catch { ps = { width: chart.timeScale().width(), height: cv.clientHeight - 30 }; }
+    svg.style.left = cv.offsetLeft + 'px'; svg.style.top = cv.offsetTop + 'px'; svg.setAttribute('width', ps.width); svg.setAttribute('height', ps.height);
+    svg.replaceChildren();
+    const W = ps.width, st = { stroke: DRAW_PINK, 'stroke-width': 2, fill: 'none' };
+    const list = first && hover && mode ? [...items, { t: mode, a: first, b: hover, tmp: 1 }] : items;
+    for (const d of list) {
+      const xa = d.a && d.a.t != null ? X(d.a.t) : null, ya = d.a ? Y(d.a.p) : null, xb = d.b ? X(d.b.t) : null, yb = d.b ? Y(d.b.p) : null;
+      const dash = d.tmp ? { 'stroke-dasharray': '5 4' } : {};
+      if (d.t === 'trend' && xa != null && xb != null && ya != null && yb != null) svg.append(el2('line', { x1: xa, y1: ya, x2: xb, y2: yb, ...st, ...dash }));
+      else if (d.t === 'ray' && xa != null && xb != null && ya != null && yb != null) { const dx = xb - xa || 1e-6, kx = (dx > 0 ? W - xa : -xa) / dx;
+        svg.append(el2('line', { x1: xa, y1: ya, x2: xa + dx * kx, y2: ya + (yb - ya) * kx, ...st, ...dash })); }
+      else if (d.t === 'v' && xa != null) svg.append(el2('line', { x1: xa, y1: 0, x2: xa, y2: ps.height, ...st }));
+      else if (d.t === 'rect' && xa != null && xb != null && ya != null && yb != null) svg.append(el2('rect', { x: Math.min(xa, xb), y: Math.min(ya, yb), width: Math.abs(xb - xa), height: Math.abs(yb - ya), stroke: DRAW_PINK, 'stroke-width': 1.5, fill: DRAW_PINK, 'fill-opacity': .12, ...dash }));
+      else if (d.t === 'fib' && xa != null && xb != null) {
+        const x0 = Math.min(xa, xb); for (const f of FIB) { const p = d.b.p + (d.a.p - d.b.p) * f, y = Y(p); if (y == null) continue;
+          svg.append(el2('line', { x1: x0, y1: y, x2: W, y2: y, stroke: DRAW_PINK, 'stroke-width': 1, 'stroke-opacity': f === 0 || f === 1 ? 1 : .7, ...dash }));
+          const tx = el2('text', { x: x0 + 4, y: y - 3, fill: DRAW_PINK, 'font-size': 10.5 }); tx.textContent = `${f} (${fmt(p)})`; svg.append(tx); } }
+      else if (d.t === 'text' && xa != null && ya != null) { const tx = el2('text', { x: xa, y: ya, fill: DRAW_PINK, 'font-size': 13, 'font-weight': 600 }); tx.textContent = d.s || ''; svg.append(tx); }
+      if (d.tmp && xa != null && ya != null) svg.append(el2('circle', { cx: xa, cy: ya, r: 3, fill: DRAW_PINK }));
+    }
+  };
+  let raf = 0; const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); };
+  chart.timeScale().subscribeVisibleLogicalRangeChange(later); chart.timeScale().subscribeSizeChange(later);
+  el.addEventListener('wheel', later, { passive: true }); el.addEventListener('pointermove', later, { passive: true });
+  const need = m => (DTOOLS.find(x => x[0] === m) || [])[4] || 0;
+  const setMode = m => { mode = m; first = null; hover = null;
+    bar.querySelectorAll('[data-dt]').forEach(b => b.classList.toggle('on', b.dataset.dt === m));
+    hint.textContent = !m ? '' : need(m) === 2 ? L({ zh: '点击两个点', en: 'Click two points' }) : m === 'h' ? L({ zh: '点击一个价格', en: 'Click a price' }) : L({ zh: '点击一个位置', en: 'Click a spot' });
+    el.classList.toggle('drawing', !!m); later(); };
+  bar.onclick = e => { const b = e.target.closest('[data-dt]'); if (!b) return; e.stopPropagation();
+    const k = b.dataset.dt;
+    if (k === 'clear') { items = []; save(); syncH(); setMode(null); return; }
+    if (k === 'undo') { items.pop(); save(); syncH(); setMode(null); return; }
+    setMode(mode === k ? null : k); };
+  const at = p => { if (!p.point) return null; const lg = chart.timeScale().coordinateToLogical(p.point.x), v = main.coordinateToPrice(p.point.y);
+    return lg == null || v == null || !N ? null : { t: toTime(lg), p: v }; };
+  // clicks are read from the pointer itself: the chart's own click event drops a quick second click
+  const onClick = p => {
+    if (!mode) return; const q = at(p); if (!q) return;
+    if (need(mode) === 1) { let d = { t: mode, a: q };
+      if (mode === 'text') { const s = prompt(L({ zh: '输入文字', en: 'Text' })); if (!s) { setMode(null); return; } d.s = s.slice(0, 80); }
+      items.push(d); save(); syncH(); setMode(null); return; }
+    if (!first) { first = q; hint.textContent = L({ zh: '再点击第二个点', en: 'Now the second point' }); return; }
+    items.push({ t: mode, a: first, b: q }); save(); setMode(null);
+  };
+  let down = null;
+  const pt = e => { const r = svg.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  el.addEventListener('pointerdown', e => { down = mode && !e.target.closest('.drawbar') ? { x: e.clientX, y: e.clientY } : null; });
+  el.addEventListener('pointerup', e => { if (!down || !mode) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null;
+    const q = pt(e); if (moved > 6 || q.x < 0 || q.y < 0 || q.x > +svg.getAttribute('width') || q.y > +svg.getAttribute('height')) return; onClick({ point: q }); });
+  chart.subscribeCrosshairMove(p => { if (mode && first) { const q = at(p); if (q) hover = q; } later(); });
+  syncH(); later(); setTimeout(render, 250);
 }
 
 /* ------------------------------------------------------------------ calendar */
@@ -2170,7 +2248,8 @@ document.addEventListener('click', e => {
   if (el.matches('[data-aldel]')) { store.set('shao.alerts', alerts().filter(a => a.k !== el.dataset.aldel)); render(); return; }
   if (el.matches('[data-alrearm]')) { store.set('shao.alerts', alerts().map(a => a.k === el.dataset.alrearm ? { ...a, fired: null } : a)); render(); return; }
   if (el.matches('[data-copy]')) { navigator.clipboard?.writeText(el.dataset.copy).then(() => toast(t('sh.copied')), () => toast(el.dataset.copy)); return; }
-  if (el.matches('[data-srange]')) { sk.range = el.dataset.srange; $$('[data-srange]').forEach(b => b.classList.toggle('on', b === el)); drawStock(); return; }
+  if (el.matches('[data-tf]')) { sk.tf = el.dataset.tf; store.set('shao.tf', sk.tf); drawStock(); return; }
+  if (el.matches('[data-indm]')) { const m = el.nextElementSibling; m.hidden = !m.hidden; return; }
   if (el.matches('[data-catab]')) { ca.tab = el.dataset.catab; $$('[data-catab]').forEach(b => b.classList.toggle('on', b === el)); renderCalendar(); return; }
   if (el.dataset.scroll) { const id = el.dataset.scroll; setTimeout(() => { const x = document.getElementById(id); x && x.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300); }
   if (el.id === 'sbLang') { lang = lang === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('shao.lang', lang); } catch {} applyStatic(); const y = scrollY; render(); scrollTo(0, y); return; }
@@ -2268,6 +2347,7 @@ document.addEventListener('change', e => {
   if (id === 'exMkt') { ex.mkt = e.target.value; renderExplorerGrid(); }
   if (id === 'crSector') cr.sector = e.target.value;
   if (id === 'caPast') { ca.past = e.target.checked; renderCalendar(); }
+  if (e.target.dataset.ind) { const k = e.target.dataset.ind, on = indOn().filter(x => x !== k); if (e.target.checked) on.push(k); store.set('shao.ind', on); drawStock(); }
   if (e.target.name === 'tkSide') { tk.side = e.target.value; renderToken(); tokenBalances(); }
   if (e.target.name === 'tkPay') { tk.pay = e.target.value; renderToken(); tokenBalances(); }
   if (id === 'laImg' && e.target.files[0]) {

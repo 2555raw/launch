@@ -1369,3 +1369,23 @@ body.ck-open { overflow: hidden; }
 .fig .tm { position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 system-ui, sans-serif; color: #fff; pointer-events: auto; cursor: default; box-shadow: 0 0 0 2px rgba(255,255,255,.85), 0 1px 4px rgba(0,0,0,.3); }
 .fig .tm.buy { background: #16a34a; }
 .fig .tm.sell { background: #dc2626; }
+
+/* stock candle chart: timeframes, indicators, legend, drawings */
+.kph { flex-wrap: wrap; gap: 10px; }
+.kbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.kbar .tfs { display: flex; gap: 2px; background: rgba(128,128,128,.09); border-radius: 8px; padding: 3px; flex-wrap: wrap; }
+.kbar .tfs button, .kbar .kbtn { border: 0; background: transparent; font: inherit; font-size: 12px; padding: 5px 9px; border-radius: 6px; cursor: pointer; color: inherit; opacity: .75; }
+.kbar .tfs button.on { background: #fff; color: #d0499e; opacity: 1; box-shadow: 0 1px 3px rgba(0,0,0,.12); font-weight: 600; }
+.kbar .kbtn { background: rgba(128,128,128,.09); opacity: 1; padding: 8px 12px; }
+.kbar .indw { position: relative; }
+.kbar .indm { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; background: #fff; color: #222; border: 1px solid rgba(0,0,0,.1); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.15); padding: 8px; min-width: 190px; }
+.kbar .indm label { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 6px; font-size: 13px; cursor: pointer; }
+.kbar .indm label:hover { background: #fbe9f3; }
+.fig.kline .klegend { position: absolute; left: 52px; top: 6px; z-index: 4; font-size: 11.5px; pointer-events: none; color: #777; white-space: nowrap; }
+.fig.kline .klegend b { font-weight: 600; margin-right: 6px; }
+.fig.kline .klegend b.up { color: var(--up, #e0464e); }
+.fig.kline .klegend b.down { color: var(--down, #1a7f4b); }
+.fig .dlayer { position: absolute; pointer-events: none; z-index: 2; overflow: hidden; }
+.fig .drawbar .dsep { width: 22px; height: 1px; background: rgba(128,128,128,.3); margin: 2px 0; }
+.fig .drawbar { overflow-y: auto; }
+@media (max-width: 720px) { .fig.kline .klegend { left: 46px; font-size: 10.5px; } .kbar .tfs button { padding: 5px 7px; } }

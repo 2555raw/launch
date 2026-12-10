@@ -102,6 +102,29 @@ async function history(sym) {
     bars.push([o, Math.max(h, o, cl[i]), Math.min(l, o, cl[i]), cl[i], qt.volume?.[i] || 0]); } });
   return { dates, close, bars };
 }
+/* Candles at any timeframe, straight from Yahoo, cached briefly. Times are shifted to the exchange's clock. */
+const TF = { '1m': ['1m', '5d'], '5m': ['5m', '1mo'], '15m': ['15m', '1mo'], '30m': ['30m', '1mo'], '1h': ['60m', '6mo'], '4h': ['60m', '1y', 4], '1d': ['1d', '2y'], '1w': ['1wk', '10y'] };
+const candleCache = new Map();
+async function candles(id, tf) {
+  const key = id + '|' + tf, c = candleCache.get(key), ttl = tf === '1d' || tf === '1w' ? 600e3 : 30e3;
+  if (c && Date.now() - c.at < ttl) return c.v;
+  const [iv, range, group] = TF[tf], sym = D.yahoo(D.SB[id]);
+  const j = await get(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=${range}&interval=${iv}`);
+  const r = j.chart.result[0], ts = r.timestamp || [], qt = r.indicators.quote[0], off = r.meta.gmtoffset || 0;
+  let bars = [];
+  ts.forEach((t, i) => { const cl = qt.close?.[i]; if (cl == null) return;
+    const o = qt.open?.[i] ?? cl, h = Math.max(qt.high?.[i] ?? cl, o, cl), l = Math.min(qt.low?.[i] ?? cl, o, cl);
+    bars.push([iv === '1d' || iv === '1wk' ? Math.floor((t + off) / 86400) * 86400 : t + off, o, h, l, cl, qt.volume?.[i] || 0]); });
+  if (group) {   // 4-hour candles from hourly ones, per trading day
+    const out = []; let cur = null;
+    for (const b of bars) { const day = Math.floor(b[0] / 86400), slot = day * 1e3 + Math.floor((b[0] % 86400) / (group * 3600));
+      if (!cur || cur.slot !== slot) { cur = { slot, b: [...b] }; out.push(cur); }
+      else { cur.b[2] = Math.max(cur.b[2], b[2]); cur.b[3] = Math.min(cur.b[3], b[3]); cur.b[4] = b[4]; cur.b[5] += b[5]; } }
+    bars = out.map(x => x.b);
+  }
+  const seen = new Set(); bars = bars.filter(b => !seen.has(b[0]) && seen.add(b[0]));
+  const v = { tf, off, bars }; candleCache.set(key, { at: Date.now(), v }); return v;
+}
 async function loadHistory(force) {
   if (!force && Date.now() - histAt < 6 * 3600e3) return;
   if (histLoading) return histLoading;
@@ -372,6 +395,11 @@ const server = http.createServer(async (req, res) => {
           addresses: new Set(db.calls.map(c => c.address).concat(db.indexes.map(i => i.creator))).size,
           feesUsd: cs.feesUsd, launchFeesBNB: cs.launchFeesBNB, bnbUsd: await chain.bnbUsd(),
         });
+      }
+      if (req.method === 'GET' && p.startsWith('/api/candles/')) {
+        const id = decodeURIComponent(p.slice(13)), tf = url.searchParams.get('tf') || '1d';
+        if (!D.SB[id] || !TF[tf]) return send(res, 404, { error: 'not found' });
+        try { return send(res, 200, await candles(id, tf)); } catch (e) { return send(res, 502, { error: 'no data' }); }
       }
       if (req.method === 'GET' && p.startsWith('/api/stock/')) {
         const id = decodeURIComponent(p.slice(11)), s = D.SB[id]; if (!s) return send(res, 404, { error: 'not found' });

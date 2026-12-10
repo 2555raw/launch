@@ -1559,8 +1559,8 @@ const viewStock = id => { const s = SB[id]; if (!s) return `<section class="page
       <div class="ixv"><div class="lv">${qp(id)}</div><div>${qc(id)} <span class="dim2" data-qu="${id}">$${fmt(usd(id, q(id).p))}</span></div>
         <div class="ixb">${starBtn('stock:' + id)}<button class="btn btn-out" data-alert="${id}">${t('al.btn')}</button><button class="btn btn-dark" data-makecall="stock:${id}">${t('id.call')}</button></div></div>
     </div>
-    <div class="panel"><div class="ph"><h2>${t('st.chart')}</h2><div class="tabs light">${[['PRO', L({ zh: '专业图表', en: 'Pro chart' })], ['3M', t('per')['3M']], ['1Y', t('per')['1Y']]].map(([r, l]) => `<button data-srange="${r}" class="${sk.range === r ? 'on' : ''}">${l}</button>`).join('')}</div></div>
-      <div class="fig ${sk.range === 'PRO' ? 'pro' : ''}" id="stChart"></div><div class="legend" id="stLegend"></div></div>
+    <div class="panel"><div class="ph"><h2>${t('st.chart')}</h2><div class="tabs light">${[['PRO', L({ zh: '专业图表', en: 'Pro chart' })], ['3M', t('per')['3M']], ['1Y', t('per')['1Y']]].filter(([r]) => r !== 'PRO' || hasPro(id)).map(([r, l]) => `<button data-srange="${r}" class="${sk.range === r ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+      <div class="fig ${sk.range === 'PRO' && hasPro(id) ? 'pro' : ''}" id="stChart"></div><p class="note2" id="stProNote" style="margin:8px 0 0;font-size:11.5px" hidden>${L({ zh: `专业图表显示该公司在美国交易的 ADR（${esc(TV_HK[id] || '')}，美元计价），TradingView 嵌入图表不提供港股数据。`, en: `The pro chart shows the company's US-traded ADR (${esc(TV_HK[id] || '')}, in USD): TradingView's embedded chart has no Hong Kong data.` })}</p><div class="legend" id="stLegend"></div></div>
     <div class="two" style="grid-template-columns:1fr 380px">
       <div class="panel"><div class="ph"><h2>${t('st.news')}</h2><span class="hint">Google News</span></div><div id="stNews"><p class="note2">${t('loading')}</p></div></div>
       <div>
@@ -1590,22 +1590,28 @@ async function loadStock(id) {
 }
 /* "Pro chart": TradingView's own advanced chart (candles, drawing tools, indicators), embedded as their widget.
    It shows TradingView's data for the listing; the simple 3M / 1Y charts use the site's own quotes. */
-const tvSymbol = s => s.mkt === 'SH' ? 'SSE:' + s.code : s.mkt === 'SZ' ? 'SZSE:' + s.code : s.mkt === 'HK' ? 'HKEX:' + (+s.code) : s.code;
+// TradingView's embedded chart has no Hong Kong data, so HK listings use their US ADR / OTC line (in USD), where one exists.
+const TV_HK = { tencent: 'OTC:TCEHY', alibaba: 'BABA', meituan: 'OTC:MPNGY', xiaomi: 'OTC:XIACY', jd: 'JD', baidu: 'BIDU', liauto: 'LI', nio: 'NIO', xpeng: 'XPEV', hkex: 'OTC:HKXCY', bili: 'BILI', trip: 'TCOM' };
+const tvSymbol = s => s.mkt === 'SH' ? 'SSE:' + s.code : s.mkt === 'SZ' ? 'SZSE:' + s.code : s.mkt === 'HK' ? TV_HK[s.id] || null : s.code;
+const hasPro = id => !!(SB[id] && tvSymbol(SB[id]));
 function proChart(el, s) {
   if (el._lwc) { el._lwc.remove(); el._lwc = null; }
   if (el._ro) { el._ro.disconnect(); el._ro = null; }
   el._n = (el._n || 0) + 1;
   // TradingView's chart page, framed directly (no third-party script runs on this page)
-  const qs = new URLSearchParams({ symbol: tvSymbol(s), interval: 'D', hidesidetoolbar: '0', symboledit: '0', saveimage: '1', toolbarbg: 'f1f3f6',
+  const qs = new URLSearchParams({ symbol: tvSymbol(s), interval: 'D', hide_side_toolbar: '0', symboledit: '0', saveimage: '1', toolbarbg: 'f1f3f6',
     theme: 'light', style: '1', timezone: 'Asia/Shanghai', withdateranges: '1', locale: lang === 'zh' ? 'zh_CN' : 'en', utm_source: 'shaobnb.xyz' });
   el.innerHTML = `<iframe src="https://s.tradingview.com/widgetembed/?${qs}" title="TradingView" style="width:100%;height:100%;border:0;display:block" allowfullscreen></iframe>`;
 }
 function drawStock() {
   const el = $('#stChart'), d = sk.data; if (!el || !d) return;
-  el.classList.toggle('pro', sk.range === 'PRO');
-  if (sk.range === 'PRO') return proChart(el, SB[sk.id]);
+  const pro = sk.range === 'PRO' && hasPro(sk.id), range = sk.range === 'PRO' && !pro ? '1Y' : sk.range;   // no pro chart for this listing: show 1Y
+  $$('[data-srange]').forEach(b => b.classList.toggle('on', b.dataset.srange === range));
+  el.classList.toggle('pro', pro);
+  const nt = $('#stProNote'); if (nt) nt.hidden = !(pro && SB[sk.id].mkt === 'HK');
+  if (pro) return proChart(el, SB[sk.id]);
   let pts = d.series;
-  if (sk.range === '3M' && pts.length) { const cut = new Date(Date.parse(pts[pts.length - 1][0]) - 91 * 864e5).toISOString().slice(0, 10); pts = pts.filter(p => p[0] >= cut); }
+  if (range === '3M' && pts.length) { const cut = new Date(Date.parse(pts[pts.length - 1][0]) - 91 * 864e5).toISOString().slice(0, 10); pts = pts.filter(p => p[0] >= cut); }
   const cur = CUR[SB[sk.id].mkt];
   lineChart(el, pts, { fv: v => cur + fmt(v) });
 }

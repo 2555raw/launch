@@ -38,6 +38,9 @@ const UA = 'Mozilla/5.0 (compatible; shao-site/1.0)';
 fs.mkdirSync(DATA_DIR, { recursive: true });
 let db = { indexes: [], calls: [], follows: {}, launches: [], sigs: [] };
 try { db = Object.assign(db, JSON.parse(fs.readFileSync(DB_FILE, 'utf8'))); } catch { /* first run */ }
+// test entries made by the site owner while checking production (removed once, on start)
+const TEST_CALLS = new Set(['p76vndbv']);
+if (db.calls.some(c => TEST_CALLS.has(c.id))) { db.calls = db.calls.filter(c => !TEST_CALLS.has(c.id)); fs.writeFileSync(DB_FILE, JSON.stringify(db)); }
 let saving = null;
 function save() {
   clearTimeout(saving);

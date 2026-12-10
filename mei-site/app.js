@@ -182,7 +182,7 @@ const GLYPH = {
 };
 function glyph(k, size = 46) {
   const g = GLYPH[k], h = g.length, w = g[0].length; let r = '';
-  g.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${c === 'R' ? '#9b5a96' : '#1d1d1d'}"/>`; }));
+  g.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${c === 'R' ? '#d0499e' : '#1d1d1d'}"/>`; }));
   return `<svg width="${size}" height="${size}" viewBox="-1 -1 ${w + 2} ${h + 2}" shape-rendering="crispEdges">${r}</svg>`;
 }
 const brandMark = `<span class="logo-mark"><span class="br">[</span><i>芍</i><span class="br">]</span></span>`;

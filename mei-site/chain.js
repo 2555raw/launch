@@ -288,7 +288,7 @@ function create({ db, save, DATA_DIR, investable }) {
     const ks = Object.values(C.tokens), P = C.params;
     if (!P) return { launches: 0, volUsd: 0, feesUsd: 0, launchFeesBNB: 0 };
     const vs = ks.map(k => view(k, null));
-    return { launches: ks.length, volUsd: vs.reduce((a, v) => a + (v.volUsd || 0), 0), feesUsd: vs.reduce((a, v) => a + (v.volUsd || 0), 0) * 0.01,
+    return { launches: ks.length, volUsd: vs.reduce((a, v) => a + (v.volUsd || 0), 0), feesUsd: vs.reduce((a, v) => a + (v.volUsd || 0), 0) * 0.0068,   // 1% pool fee less PancakeSwap's 32% protocol share
       launchFeesBNB: ks.length * +P.launchFee };
   }
 

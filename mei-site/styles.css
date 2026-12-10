@@ -1359,3 +1359,13 @@ body.ck-open { overflow: hidden; }
 
 .fig.kline { height: 520px; }
 @media (max-width: 720px) { .fig.kline { height: 420px; } }
+
+.pcts { display: flex; gap: 6px; margin: 6px 0 2px; }
+.pcts button { flex: 1; padding: 7px 0; border: 1px solid var(--line, #ddd); background: transparent; border-radius: 8px; font: inherit; font-size: 12.5px; cursor: pointer; color: inherit; }
+.pcts button:hover { border-color: #d0499e; }
+.pcts button.on { background: #fbe9f3; border-color: #d0499e; color: #b0307e; }
+
+.fig .tmarks { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
+.fig .tm { position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 system-ui, sans-serif; color: #fff; pointer-events: auto; cursor: default; box-shadow: 0 0 0 2px rgba(255,255,255,.85), 0 1px 4px rgba(0,0,0,.3); }
+.fig .tm.buy { background: #16a34a; }
+.fig .tm.sell { background: #dc2626; }

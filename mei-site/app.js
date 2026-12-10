@@ -832,7 +832,7 @@ function tvChart(LW, el, pts, { split = 0, fv = v => fmt(v), fx = x => x } = {})
 }
 /* Daily candles with volume underneath, from the listing's own exchange data (Hong Kong stocks: real HKD prices).
    Red up, green down, as on Chinese markets. Volume sits in its own band so it never covers the candles. */
-function candleChart(LW, el, rows, { fv = v => fmt(v) } = {}) {
+function candleChart(LW, el, rows, { fv = v => fmt(v), trades = [], k = 1 } = {}) {
   if (el._ro) { el._ro.disconnect(); el._ro = null; }
   if (el._lwc) { el._lwc.remove(); el._lwc = null; }
   el.innerHTML = '';
@@ -856,8 +856,23 @@ function candleChart(LW, el, rows, { fv = v => fmt(v) } = {}) {
   chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 }, visible: false });
   vol.setData(rows.map(([time, o, , , c, v]) => ({ time, value: v, color: (c >= o ? upC : dnC) + '66' })));
   // open on as many recent days as fit (six months on desktop); drag or scroll for the rest of the year
-  const n = rows.length, k = Math.max(40, Math.min(126, Math.floor((el.clientWidth - 110) / 6)));   // about 6 px per candle
-  chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - k), to: n + 2 });
+  const n = rows.length, nv = Math.max(40, Math.min(126, Math.floor((el.clientWidth - 110) / 6)));   // about 6 px per candle
+  chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - nv), to: n + 2 });
+  // your trades: a round green B (buy) or red S (sell) badge at the price and day you traded
+  if (trades.length) {
+    const dates = rows.map(r => r[0]), bar = ms => { const d = new Date(ms + 8 * 3600e3).toISOString().slice(0, 10); let b = dates[0]; for (const x of dates) { if (x <= d) b = x; else break; } return b; };
+    const lay = document.createElement('div'); lay.className = 'tmarks'; el.appendChild(lay);
+    const pts = trades.filter(x => x.usd).map(x => ({ ...x, time: bar(x.at), price: x.usd * k }));
+    lay.innerHTML = pts.map(x => `<span class="tm ${x.side}" title="${esc(`${x.side === 'buy' ? t('buy') : t('sell')} · ${fv(x.price)} · ${new Date(x.at).toLocaleString()}`)}">${x.side === 'buy' ? 'B' : 'S'}</span>`).join('');
+    const place = () => { const cv = el.querySelector('.tv-lightweight-charts'), off = cv?.offsetLeft || 0, top = cv?.offsetTop || 0;
+      [...lay.children].forEach((n, i) => { const x = chart.timeScale().timeToCoordinate(pts[i].time), y = main.priceToCoordinate(pts[i].price);
+        n.style.display = x == null || y == null ? 'none' : ''; if (x != null && y != null) n.style.transform = `translate(${x + off - 11}px, ${y + top - 11}px)`; }); };
+    let raf = 0; const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(place); };
+    chart.timeScale().subscribeVisibleLogicalRangeChange(later); chart.timeScale().subscribeSizeChange(later); chart.subscribeCrosshairMove(later);
+    el.addEventListener('wheel', later, { passive: true }); later(); setTimeout(place, 300);
+    const lastBuy = [...pts].reverse().find(x => x.side === 'buy');
+    if (lastBuy) main.createPriceLine({ price: lastBuy.price, color: '#16a34a', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: L({ zh: '买入价', en: 'Entry' }) });
+  }
   el._lwc = chart;
   drawTools(LW, el, chart, main);
 }
@@ -1603,6 +1618,13 @@ const hasMkt = cs => !!(cs && (cs.route || cs.ext));
 const venue = cs => cs.route ? 'PancakeSwap V3' : EXT[cs.ext.kind].name;
 const pcsPath = (E, cs, sell) => sell ? encPath(E, [...cs.route.tokens].reverse(), [...cs.route.fees].reverse()) : encPath(E, cs.route.tokens, cs.route.fees);
 const DEAD2 = '0x0000000000000000000000000000000000000002';
+/* Trades made here, kept in this browser per wallet, so the chart can mark each buy (green) and sell (red). */
+const TRADES_KEY = 'shao.trades';
+function logTrade(cs, side, amt) {
+  // the share's price in USD when you traded, so the marker sits on the candle's own scale
+  const sb = STOCKS.find(x => (x.chain || '').split(' ')[0] === cs.sym), px = sb && q(sb.id).p ? usd(sb.id, q(sb.id).p) : null;
+  const l = store.get(TRADES_KEY, []); l.push({ w: (wallet || '').toLowerCase(), sym: cs.sym, side, usd: px, at: Date.now(), amt }); store.set(TRADES_KEY, l.slice(-500)); }
+const myTrades = sym => store.get(TRADES_KEY, []).filter(x => x.sym === sym && (!wallet || x.w === wallet.toLowerCase()));
 async function swapQuote(cs, amt, sell) {
   const E = await loadEthers();
   return cs.route ? quoteV3(pcsPath(E, cs, sell), amt) : extQuote(cs.ext, amt, sell);
@@ -1632,7 +1654,8 @@ async function swapStock(cs, amt, sell, signer, btn) {
       u.interface.encodeFunctionData('unwrapWETH9', [min, wallet])])
       : await u.exactInput({ path: encPath(E, cs.ext.tokens, cs.ext.fees), recipient: wallet, amountIn: amt, amountOutMinimum: min }, { value: amt });
   }
-  btn.textContent = t('lp.pending'); return tx.wait();
+  btn.textContent = t('lp.pending'); const rc = await tx.wait();
+  logTrade(cs, sell ? 'sell' : 'buy', +(await loadEthers()).formatEther(amt)); return rc;
 }
 async function swapModal(cid) {
   const cs = cstock(cid); if (!S.api || !hasMkt(cs)) { ncModal(); return; }
@@ -1641,14 +1664,15 @@ async function swapModal(cid) {
   modal(`<h2>${t('sw.t', esc(name), esc(cs.sym))}</h2><p class="note2">${t('sw.s', venue(cs))}</p>
     <form id="swForm" class="mform"><div class="seg"><label><input type="radio" name="side" value="buy" checked><span>${t('buy')}</span></label><label><input type="radio" name="side" value="sell"><span>${t('sell')}</span></label></div>
     <label><span id="swLbl">${t('lp.payBnb')}</span><input class="fld" name="amt" inputmode="decimal" placeholder="0.0" autocomplete="off"></label>
-    <div class="note2" id="swBal"></div><div id="swQuote" class="note2"></div>
+    <div class="note2" id="swBal"></div><div class="pcts" id="swPct">${[10, 25, 50, 100].map(n => `<button type="button" data-pct="${n}">${n === 100 ? t('sw.max') : n + '%'}</button>`).join('')}</div><div id="swQuote" class="note2"></div>
     <button class="big" type="submit">${t('tr.btn')} <span class="arr">↗</span></button>
     <p class="note2" style="font-size:11.5px">${t('sw.risk', esc(cs.issuer || ''))} <a href="https://bscscan.com/token/${esc(cs.addr)}" target="_blank" rel="noopener">BscScan ↗</a></p></form>`);
   const f = $('#swForm'), E = await loadEthers();
+  let held = null, exact = null;   // wallet balance (wei) and the exact amount a % button picked
   const bal = async () => {
-    if (!wallet) { $('#swBal').textContent = ''; return; }
+    held = null; if (!wallet) { $('#swBal').textContent = ''; return; }
     try { const pr = await readProvider(), b = side === 'buy' ? await pr.getBalance(wallet) : await new E.Contract(cs.addr, window.SHAO_ABI.erc20, pr).balanceOf(wallet);
-      $('#swBal').innerHTML = `${t('balance')} <b>${fmt(+E.formatEther(b), 4)}</b> ${side === 'buy' ? 'BNB' : esc(cs.sym)}`; } catch {}
+      held = b; $('#swBal').innerHTML = `${t('balance')} <b>${fmt(+E.formatEther(b), 4)}</b> ${side === 'buy' ? 'BNB' : esc(cs.sym)}`; } catch {}
   };
   const quote = async () => {
     const v = f.amt.value.trim(); if (!(+v > 0)) { $('#swQuote').innerHTML = ''; return; }
@@ -1656,14 +1680,24 @@ async function swapModal(cid) {
       $('#swQuote').innerHTML = `≈ <b>${fmt(+E.formatEther(out), 4)}</b> ${side === 'buy' ? esc(cs.sym) : 'BNB'} · ${t('sw.slip')}`; }
     catch (e) { $('#swQuote').textContent = txError(e); }
   };
-  f.side.forEach(r => r.onchange = () => { side = f.side.value; $('#swLbl').textContent = side === 'buy' ? t('lp.payBnb') : t('lp.sellAmt', cs.sym); bal(); quote(); });
-  f.amt.oninput = () => { clearTimeout(qt); qt = setTimeout(quote, 350); };
+  f.side.forEach(r => r.onchange = () => { side = f.side.value; exact = null; f.amt.value = ''; $$('#swPct [data-pct]').forEach(x => x.classList.remove('on')); $('#swLbl').textContent = side === 'buy' ? t('lp.payBnb') : t('lp.sellAmt', cs.sym); bal(); quote(); });
+  f.amt.oninput = () => { exact = null; clearTimeout(qt); qt = setTimeout(quote, 350); };
+  // 10 / 25 / 50 / 100% of the balance; buying with 100% keeps a little BNB back for gas
+  $('#swPct').onclick = async ev => {
+    const bt = ev.target.closest('[data-pct]'); if (!bt) return;
+    if (!wallet) { await connect(); await bal(); }
+    if (held == null) await bal(); if (held == null) return;
+    const gas = side === 'buy' ? E.parseEther('0.002') : 0n, base = held > gas ? held - gas : 0n;
+    exact = base * BigInt(bt.dataset.pct) / 100n;
+    f.amt.value = (+E.formatEther(exact)).toFixed(6).replace(/\.?0+$/, '') || '0';
+    $$('#swPct [data-pct]').forEach(x => x.classList.toggle('on', x === bt)); quote();
+  };
   bal();
   f.onsubmit = async e => {
     e.preventDefault(); const v = f.amt.value.trim(); if (!(+v > 0)) { f.amt.focus(); return; }
     const signer = await chainSigner('launchpad'); if (!signer) return;
     const btn = f.querySelector('button[type=submit]'), done = busy(btn, t('lp.confirm'));
-    try { await swapStock(cs, E.parseEther(v), side === 'sell', signer, btn); closeModal(); toast(t('lp.done')); }
+    try { await swapStock(cs, exact != null && exact > 0n ? exact : E.parseEther(v), side === 'sell', signer, btn); closeModal(); toast(t('lp.done')); if (route.startsWith('stock-')) drawStock(); }
     catch (err) { toast(txError(err)); }
     finally { done(); }
   };
@@ -1709,7 +1743,7 @@ async function basketModal(id) {
           return r.interface.encodeFunctionData('exactInput', [{ path, recipient: wallet, deadline: dl, amountIn: a, amountOutMinimum: min }]); }));
         calls.push(r.interface.encodeFunctionData('refundETH', []));
         const value = pcs.reduce((s, [, a]) => s + a, 0n);
-        const tx = await r.multicall(calls, { value }); btn.textContent = t('lp.pending'); await tx.wait();
+        const tx = await r.multicall(calls, { value }); btn.textContent = t('lp.pending'); await tx.wait(); pcs.forEach(([l, a]) => logTrade(l.cs, 'buy', +E.formatEther(a)));
       }
       for (const [l, a] of ext) { n++; await swapStock(l.cs, a, false, signer, btn); if (txs > 1) btn.textContent = t('lp.step', n, txs); }
       closeModal(); toast(t('bk.ok'));
@@ -1727,7 +1761,7 @@ const viewStock = id => { const s = SB[id]; if (!s) return `<section class="page
       <div class="ixv"><div class="lv">${qp(id)}</div><div>${qc(id)} <span class="dim2" data-qu="${id}">$${fmt(usd(id, q(id).p))}</span></div>
         <div class="ixb">${starBtn('stock:' + id)}<button class="btn btn-out" data-alert="${id}">${t('al.btn')}</button><button class="btn btn-dark" data-makecall="stock:${id}">${t('id.call')}</button>${hasMkt(chainOf(id)) ? `<button class="btn btn-dark" data-swap="${chainOf(id).id}">${t('sw.btn', esc(chainOf(id).sym))}</button>` : ''}</div></div>
     </div>
-    <div class="panel"><div class="ph"><h2>${t('st.chart')}</h2><div class="tabs light">${[['PRO', L(s.mkt === 'HK' ? { zh: 'K线图', en: 'Candles' } : { zh: '专业图表', en: 'Pro chart' })], ['3M', t('per')['3M']], ['1Y', t('per')['1Y']]].filter(([r]) => r !== 'PRO' || hasPro(id)).map(([r, l]) => `<button data-srange="${r}" class="${sk.range === r ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+    <div class="panel"><div class="ph"><h2>${t('st.chart')}</h2><div class="tabs light">${[['PRO', L(s.mkt === 'HK' || hasMkt(chainOf(id)) ? { zh: 'K线图', en: 'Candles' } : { zh: '专业图表', en: 'Pro chart' })], ['3M', t('per')['3M']], ['1Y', t('per')['1Y']]].filter(([r]) => r !== 'PRO' || hasPro(id)).map(([r, l]) => `<button data-srange="${r}" class="${sk.range === r ? 'on' : ''}">${l}</button>`).join('')}</div></div>
       <div class="fig ${sk.range === 'PRO' && hasPro(id) ? 'pro' : ''}" id="stChart"></div><p class="note2" id="stProNote" style="margin:8px 0 0;font-size:11.5px" hidden>${L({ zh: `专业图表显示该公司在美国交易的 ADR（${esc(TV_HK[id] || '')}，美元计价），TradingView 嵌入图表不提供港股数据。`, en: `The pro chart shows the company's US-traded ADR (${esc(TV_HK[id] || '')}, in USD): TradingView's embedded chart has no Hong Kong data.` })}</p><div class="legend" id="stLegend"></div></div>
     <div class="two" style="grid-template-columns:1fr 380px">
       <div class="panel"><div class="ph"><h2>${t('st.news')}</h2><span class="hint">Google News</span></div><div id="stNews"><p class="note2">${t('loading')}</p></div></div>
@@ -1761,7 +1795,7 @@ async function loadStock(id) {
 // TradingView's embedded chart has no Hong Kong data, so HK listings use their US ADR / OTC line (in USD), where one exists.
 const TV_HK = { tencent: 'OTC:TCEHY', alibaba: 'BABA', meituan: 'OTC:MPNGY', xiaomi: 'OTC:XIACY', jd: 'JD', baidu: 'BIDU', liauto: 'LI', nio: 'NIO', xpeng: 'XPEV', hkex: 'OTC:HKXCY', bili: 'BILI', trip: 'TCOM' };
 const tvSymbol = s => s.mkt === 'SH' ? 'SSE:' + s.code : s.mkt === 'SZ' ? 'SZSE:' + s.code : s.mkt === 'HK' ? TV_HK[s.id] || null : s.code;
-const hasPro = id => !!(SB[id] && (SB[id].mkt === 'HK' || tvSymbol(SB[id])));
+const hasPro = id => !!(SB[id] && (SB[id].mkt === 'HK' || hasMkt(chainOf(id)) || tvSymbol(SB[id])));
 function proChart(el, s) {
   if (el._lwc) { el._lwc.remove(); el._lwc = null; }
   if (el._ro) { el._ro.disconnect(); el._ro = null; }
@@ -1777,12 +1811,14 @@ function drawStock() {
   $$('[data-srange]').forEach(b => b.classList.toggle('on', b.dataset.srange === range));
   el.classList.toggle('pro', pro);
   const nt = $('#stProNote'); if (nt) nt.hidden = true;
-  if (pro && SB[sk.id].mkt === 'HK') {
+  const cs = chainOf(sk.id), tradable = hasMkt(cs);
+  if (pro && (SB[sk.id].mkt === 'HK' || tradable)) {
     // Hong Kong: TradingView's embed only has the thin US OTC line, so draw real HKEX daily candles ourselves
     el.classList.remove('pro'); el.classList.add('kline');
     const rows = d.ohlc || [], cur = CUR[SB[sk.id].mkt];
     if (rows.length < 2) { el.classList.remove('kline'); return lineChart(el, d.series, { fv: v => cur + fmt(v) }); }
-    return loadLwc().then(LW => candleChart(LW, el, rows, { fv: v => cur + fmt(v) }), () => lineChart(el, d.series, { fv: v => cur + fmt(v) }));
+    const k = q(sk.id).p / (usd(sk.id, q(sk.id).p) || q(sk.id).p);   // USD -> this listing's currency
+    return loadLwc().then(LW => candleChart(LW, el, rows, { fv: v => cur + fmt(v), trades: cs ? myTrades(cs.sym) : [], k }), () => lineChart(el, d.series, { fv: v => cur + fmt(v) }));
   }
   el.classList.remove('kline');
   if (pro) return proChart(el, SB[sk.id]);

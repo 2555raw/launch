@@ -288,7 +288,7 @@
   }
   function drawStocks() {
     $('#stRows').innerHTML = `<tr><td></td><td class="muted">stock</td><td class="muted">precio</td><td class="muted">tick</td><td class="muted">en el contrato</td></tr>` + stRows.map((r, i) =>
-      `<tr><td><input type="checkbox" data-st="${i}" ${r.on ? 'checked' : ''} ${r.tick == null ? 'disabled' : ''}></td><td><b>${r.sym}</b> <span class="muted">${r.issuer} · ${r.addr.slice(0, 8)}…</span></td><td>${r.usd ? '$' + r.usd.toFixed(2) : '<span class="muted">sin ruta</span>'}</td><td>${r.tick ?? '—'}</td><td>${r.cur ? (r.cur.enabled ? 'abierto · ' + r.cur.tick : 'cerrado') : '—'}</td></tr>`).join('');
+      `<tr><td><input type="checkbox" data-st="${i}" ${r.on ? 'checked' : ''} ${r.tick == null ? 'disabled' : ''}></td><td><b>${r.sym}</b> <span class="muted">${r.issuer} · ${r.addr.slice(0, 8)}…</span></td><td>${r.usd ? '$' + r.usd.toFixed(2) + ' <span class="muted">' + r.src + '</span>' : '<span class="muted">sin precio</span>'}</td><td>${r.tick ?? '—'}</td><td>${r.cur ? (r.cur.enabled ? 'abierto · ' + r.cur.tick : 'cerrado') : '—'}</td></tr>`).join('');
     show();
   }
   async function loadStocks() {
@@ -302,14 +302,19 @@
       const wbnb = await lp.wbnb(), usdt = (V3[chainId] || {}).usdt;
       const bnbUsd = usdt ? +ethers.formatEther(await bestOut(q, wbnb, usdt, E('0.1'), null)) * 10 : null;
       const fdv = +$('#fdv').value || 5000;
+      // fallback: the site's own price (Uniswap / PancakeSwap V2 market, or the real share price) for stock tokens with no PancakeSwap V3 route
+      let site = {};
+      try { const j = await (await fetch('/api/state')).json(); for (const x of (j.chain && j.chain.stocks) || []) site[x.addr.toLowerCase()] = x; } catch {}
       stRows = [];
       for (const [id, st] of Object.entries(STOCKS)) {
         const addr = ethers.getAddress(st.addr), out = await bestOut(q, wbnb, addr, E('0.1'), usdt);
-        const perBnb = +ethers.formatEther(out) * 10, usd = perBnb && bnbUsd ? bnbUsd / perBnb : null;
+        const perBnb = +ethers.formatEther(out) * 10, pcs = perBnb && bnbUsd ? bnbUsd / perBnb : null, sx = site[addr.toLowerCase()] || {};
+        // the site's price is preferred when it disagrees strongly with a thin PancakeSwap pool
+        const usd = sx.usd && (!pcs || Math.abs(pcs / sx.usd - 1) > 0.25) ? sx.usd : pcs, src = usd === pcs ? 'PancakeSwap' : ({ uni: 'Uniswap', v2: 'PancakeSwap V2', ref: 'cotización real', pcs: 'PancakeSwap' })[sx.src] || 'web';
         // price of one launched token in stock tokens = (fdv / 1e9) / usd; tick = log base 1.0001, down to a multiple of 200
         const tick = usd ? Math.floor(Math.log(fdv / 1e9 / usd) / Math.log(1.0001) / 200) * 200 : null;
         const c = await lp.stocks(addr);
-        stRows.push({ id, sym: st.sym, issuer: st.issuer, addr, usd, tick, on: tick != null, cur: c.enabled || Number(c.startTick) ? { enabled: c.enabled, tick: Number(c.startTick) } : null });
+        stRows.push({ id, sym: st.sym, issuer: st.issuer, addr, usd, src, tick, on: tick != null && !c.enabled, cur: c.enabled || Number(c.startTick) ? { enabled: c.enabled, tick: Number(c.startTick) } : null });
         drawStocks();
       }
       log(`precios calculados (BNB ≈ $${bnbUsd ? bnbUsd.toFixed(0) : '?'}, capitalización inicial $${fdv})`, 'g');

@@ -37,7 +37,7 @@ const SITE_ID = Object.fromEntries(Object.entries(CHAIN_STOCKS).map(([id, s]) =>
 const Q96 = 2 ** 96;
 const tickPrice = t => Math.pow(1.0001, t);     // stock per token at a tick (both have 18 decimals)
 
-function create({ db, save, DATA_DIR, investable }) {
+function create({ db, save, DATA_DIR, investable, refUsd = () => null }) {
   const META_DIR = path.join(DATA_DIR, 'meta');
   fs.mkdirSync(META_DIR, { recursive: true });
   const provider = (LP || BR) ? new JsonRpcProvider(NET.rpc, CHAIN_ID, { staticNetwork: true, batchMaxCount: 20 }) : null;
@@ -181,27 +181,50 @@ function create({ db, save, DATA_DIR, investable }) {
   }
 
   // Best PancakeSwap V3 route from WBNB to each stock token (and its USD price), found with the quoter.
-  const routes = {};  // stock -> { tokens, fees, usd, perBnb, at }
-  async function route(stock) {
-    const r = routes[stock];
-    if (r && Date.now() - r.at < 120e3) return r;
-    if (!quoter || !C.params) return r || null;
-    const W = C.params.wbnb, one = parseEther('1'), cands = [];
+  // A stock token can be bought with BNB in one PancakeSwap V3 swap (`tokens`/`fees`), or only on
+  // another venue (`ext`: Uniswap V3 or PancakeSwap V2), or not at all; then the launch still pairs
+  // with it and trades are paid in the stock token. A pool whose price is far from the share price
+  // (empty or broken pools) does not count as a route.
+  const UNI = CHAIN_ID === 56 ? { quoter: '0x78D78E420Da98ad378D7799bE8f4AF69033EB077' } : null;
+  const V2 = CHAIN_ID === 56 ? '0x10ED43C718714eb63d5aA57B78B54704E256024E' : null;
+  const uniQuoter = UNI && provider ? new Contract(UNI.quoter, ABI.quoter, provider) : null;
+  const v2 = V2 && provider ? new Contract(V2, ['function getAmountsOut(uint256, address[]) view returns (uint256[])'], provider) : null;
+  const refOf = stock => { const id = SITE_ID[stock.toLowerCase()]; return id && CHAIN_STOCKS[id].ref ? refUsd(CHAIN_STOCKS[id].ref) : null; };
+  const routes = {};  // stock -> { tokens, fees, perBnb, ext, usd, src, at }
+  const pathOf = (tokens, fees) => solidityPacked(fees.flatMap((f, i) => i ? ['uint24', 'address'] : ['address', 'uint24', 'address']), fees.flatMap((f, i) => i ? [f, tokens[i + 1]] : [tokens[0], f, tokens[1]]));
+  async function bestV3(q, W, stock) {
+    const cands = [];
     for (const f of [2500, 500, 100, 10000, 3000]) {
       cands.push({ tokens: [W, stock], fees: [f] });
-      if (USDT) cands.push({ tokens: [W, USDT, stock], fees: [100, f] });
+      if (USDT) for (const f0 of [100, 500]) cands.push({ tokens: [W, USDT, stock], fees: [f0, f] });
     }
-    let best = null;
-    for (const c of cands) {
-      try {
-        const path = solidityPacked(c.fees.flatMap((f, i) => i ? ['uint24', 'address'] : ['address', 'uint24', 'address']), c.fees.flatMap((f, i) => i ? [f, c.tokens[i + 1]] : [c.tokens[0], f, c.tokens[1]]));
-        const [out] = await quoter.quoteExactInput.staticCall(path, one / 10n);
-        if (!best || out > best.out) best = { ...c, out };
-      } catch { /* no pool on this route */ }
+    const outs = await Promise.all(cands.map(c => q.quoteExactInput.staticCall(pathOf(c.tokens, c.fees), parseEther('0.1')).then(r => r[0], () => 0n)));
+    let best = null; outs.forEach((o, i) => { if (o > 0n && (!best || o > best.out)) best = { ...cands[i], out: o }; });
+    return best;
+  }
+  async function route(stock) {
+    const r = routes[stock];
+    if (r && Date.now() - r.at < (r.tokens ? 120e3 : 300e3)) return r;
+    if (!quoter || !C.params) return r || null;
+    const W = C.params.wbnb, usd = await bnbUsd(), ref = refOf(stock);
+    // a route is only kept if 0.1 BNB buys within 25% of the share price
+    const sane = out => { if (!out) return false; const px = usd ? usd / (num(out) * 10) : null; return !ref || !px || Math.abs(px / ref - 1) < 0.25; };
+    const pcs = await bestV3(quoter, W, stock).catch(() => null);
+    let ext = null;
+    if (!(pcs && sane(pcs.out))) {
+      const uni = uniQuoter ? await bestV3(uniQuoter, W, stock).catch(() => null) : null;
+      if (uni && sane(uni.out)) ext = { kind: 'uni', tokens: uni.tokens, fees: uni.fees, out: uni.out };
+      if (!ext && v2) for (const path of [[W, stock], ...(USDT ? [[W, USDT, stock]] : [])]) {
+        try { const a = await v2.getAmountsOut(parseEther('0.1'), path); const out = a[a.length - 1]; if (sane(out) && (!ext || out > ext.out)) ext = { kind: 'v2', tokens: path, fees: null, out }; } catch { /* no pair */ }
+      }
     }
-    const usd = await bnbUsd();
-    routes[stock] = best ? { tokens: best.tokens, fees: best.fees, perBnb: num(best.out) * 10, usd: usd ? usd / (num(best.out) * 10) : null, at: Date.now() }
-      : { tokens: null, fees: null, perBnb: null, usd: null, at: Date.now() };
+    const ok = pcs && sane(pcs.out), best = ok ? pcs.out : ext ? ext.out : null;
+    const perBnb = best ? num(best) * 10 : null;
+    routes[stock] = {
+      tokens: ok ? pcs.tokens : null, fees: ok ? pcs.fees : null,
+      ext: ext ? { kind: ext.kind, tokens: ext.tokens, fees: ext.fees } : null,
+      perBnb, usd: perBnb && usd ? usd / perBnb : ref, src: ok ? 'pcs' : ext ? ext.kind : ref ? 'ref' : null, at: Date.now(),
+    };
     return routes[stock];
   }
 
@@ -271,9 +294,10 @@ function create({ db, save, DATA_DIR, investable }) {
     const out = [];
     for (const [id, s] of Object.entries(CHAIN_STOCKS)) {
       const a = getAddress((C.alias && C.alias[id]) || s.addr), st = C.stocks[a];
-      const r = st && st.enabled ? await route(a).catch(() => null) : null;
+      const r = await route(a).catch(() => null);
       out.push({ id, sym: s.sym, issuer: s.issuer, addr: a, enabled: !!(st && st.enabled), startTick: st ? st.startTick : null,
-        floor: st ? tickPrice(st.startTick) : null, route: r && r.tokens ? { tokens: r.tokens, fees: r.fees } : null, usd: r ? r.usd : null, perBnb: r ? r.perBnb : null });
+        floor: st ? tickPrice(st.startTick) : null, route: r && r.tokens ? { tokens: r.tokens, fees: r.fees } : null, ext: r ? r.ext : null,
+        usd: r ? r.usd : refOf(a), src: r ? r.src : (refOf(a) ? 'ref' : null), perBnb: r ? r.perBnb : null });
     }
     return out;
   }

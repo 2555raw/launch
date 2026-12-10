@@ -910,6 +910,29 @@ async function quoteV3(path, amt) {
   const E = await loadEthers(), q = new E.Contract(CH().quoter, window.SHAO_ABI.quoter, await readProvider());
   const [out] = await q.quoteExactInput.staticCall(path, amt); return out;
 }
+/* Stock tokens that only trade on another venue (Uniswap V3, PancakeSwap V2) are bought there first,
+   then swapped for the launched token on PancakeSwap: two transactions. Stock tokens with no market
+   at all are paid directly. */
+const EXT = { uni: { router: '0xB971eF87ede563556b2ED4b1C0b0019111Dd85d2', quoter: '0x78D78E420Da98ad378D7799bE8f4AF69033EB077', name: 'Uniswap' },
+  v2: { router: '0x10ED43C718714eb63d5aA57B78B54704E256024E', name: 'PancakeSwap V2' } };
+const stkPaths = (E, d) => ({ buy: encPath(E, [d.stockAddr, d.token], [10000]), sell: encPath(E, [d.token, d.stockAddr], [10000]) });
+async function extQuote(x, amt, sell) {
+  const E = await loadEthers(), pr = await readProvider(), tk = sell ? [...x.tokens].reverse() : x.tokens;
+  if (x.kind === 'v2') { const a = await new E.Contract(EXT.v2.router, window.SHAO_ABI.v2Router, pr).getAmountsOut(amt, tk); return a[a.length - 1]; }
+  const fs = sell ? [...x.fees].reverse() : x.fees;
+  const [out] = await new E.Contract(EXT.uni.quoter, window.SHAO_ABI.quoter, pr).quoteExactInput.staticCall(encPath(E, tk, fs), amt); return out;
+}
+// how a trade on this token is paid: 'bnb' (one PancakeSwap swap), 'ext' (two steps), 'stk' (in the stock token)
+function payModes(d) { const cs = cstockAt(d.stockAddr) || {}; return [cs.route ? 'bnb' : cs.ext ? 'ext' : null, 'stk'].filter(Boolean); }
+function payMode(d) { const m = payModes(d); if (!m.includes(tk.pay)) tk.pay = m[0]; return tk.pay; }
+async function tradeQuote(E, d, amt) {
+  const m = payMode(d), cs = cstockAt(d.stockAddr) || {}, buy = tk.side === 'buy';
+  if (m === 'bnb') { const ps = tokenPaths(E, d); return quoteV3(buy ? ps.buy : ps.sell, amt); }
+  const sp = stkPaths(E, d);
+  if (m === 'stk') return quoteV3(buy ? sp.buy : sp.sell, amt);
+  if (buy) return quoteV3(sp.buy, await extQuote(cs.ext, amt, false));
+  return extQuote(cs.ext, await quoteV3(sp.sell, amt), true);
+}
 
 /* ------------------------------------------------------------------ share */
 function shareBtns(kind, id, text) {
@@ -1280,7 +1303,7 @@ function renderToken() {
   const d = tk.data, C = CH(), body = $('#tkBody'); if (!body || !d) return;
   const keepAmt = $('#tkAmt')?.value || '';
   const links = [['web', d.web], ['X', d.x], ['Telegram', d.tg]].filter(x => x[1]).map(([k, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${k === 'web' ? t('lp.site') : k} ↗</a>`).join('');
-  const st = d.stock && SB[d.stock], ss = esc(d.stockSym || 'STOCK'), routed = !!(cstockAt(d.stockAddr) || {}).route;
+  const st = d.stock && SB[d.stock], ss = esc(d.stockSym || 'STOCK'), cs0 = cstockAt(d.stockAddr) || {}, modes = payModes(d), pm = payMode(d);
   const pv = v => `${tinyNum(v)} ${ss}`;
   body.innerHTML = `
     <div class="ixh">
@@ -1302,14 +1325,14 @@ function renderToken() {
       </div>
       <div>
         <div class="panel trade">
-          ${routed ? `<div class="seg"><label><input type="radio" name="tkSide" value="buy" ${tk.side === 'buy' ? 'checked' : ''}><span>${t('lp.buy')}</span></label><label><input type="radio" name="tkSide" value="sell" ${tk.side === 'sell' ? 'checked' : ''}><span>${t('lp.sell')}</span></label></div>
-          <div class="f-lbl" style="margin-top:14px"><span>${tk.side === 'buy' ? t('lp.payBnb') : t('lp.sellAmt', esc(d.symbol))}</span><span id="tkBal">${t('balance')} —</span></div>
+          <div class="seg"><label><input type="radio" name="tkSide" value="buy" ${tk.side === 'buy' ? 'checked' : ''}><span>${t('lp.buy')}</span></label><label><input type="radio" name="tkSide" value="sell" ${tk.side === 'sell' ? 'checked' : ''}><span>${t('lp.sell')}</span></label></div>
+          ${modes.length > 1 ? `<div class="seg pay"><label><input type="radio" name="tkPay" value="${modes[0]}" ${pm !== 'stk' ? 'checked' : ''}><span>BNB</span></label><label><input type="radio" name="tkPay" value="stk" ${pm === 'stk' ? 'checked' : ''}><span>${ss}</span></label></div>` : ''}
+          <div class="f-lbl" style="margin-top:14px"><span>${tk.side === 'buy' ? (pm === 'stk' ? t('lp.payStk', ss) : t('lp.payBnb')) : t('lp.sellAmt', esc(d.symbol))}</span><span id="tkBal">${t('balance')} —</span></div>
           <input class="fld" id="tkAmt" inputmode="decimal" placeholder="0.0" style="font-size:20px;padding:14px" value="${esc(keepAmt)}">
-          <div class="quick">${(tk.side === 'buy' ? ['0.1', '0.5', '1'] : ['25%', '50%', '100%']).map(v => `<button data-quick="${v}">${v}${tk.side === 'buy' ? ' BNB' : ''}</button>`).join('')}</div>
+          <div class="quick">${(tk.side === 'buy' ? ['0.1', '0.5', '1'] : ['25%', '50%', '100%']).map(v => `<button data-quick="${v}">${v}${tk.side === 'buy' ? ' ' + (pm === 'stk' ? ss : 'BNB') : ''}</button>`).join('')}</div>
           <p class="note2" id="tkQuote" style="margin:12px 0"></p>
           <button class="big" id="tkGo">${wallet ? t(tk.side === 'buy' ? 'lp.buyBtn' : 'lp.sellBtn', esc(d.symbol)) : t('connect')} <span class="arr">↗</span></button>
-          <p class="note2" style="margin:10px 0 0;font-size:11.5px">${t('lp.slip', ss)}</p>`
-          : `<h2>${t('lp.onDex')}</h2><p class="note2">${t('lp.noRouteS', ss)}</p>`}
+          <p class="note2" style="margin:10px 0 0;font-size:11.5px">${pm === 'bnb' ? t('lp.slip', ss) : pm === 'ext' ? t('lp.slipExt', ss, EXT[cs0.ext.kind].name) : modes.length > 1 ? t('lp.slipStk', ss) : t('lp.noMkt', ss)}</p>
           ${C.dex ? `<p class="note2" style="margin:10px 0 0;font-size:11.5px"><a target="_blank" rel="noopener" href="${C.dex}${d.token}&inputCurrency=${d.stockAddr}">${t('lp.goDex')} ↗</a></p>` : ''}
         </div>
         <div class="panel"><h2>${t('lp.panel')}</h2>
@@ -1340,9 +1363,11 @@ async function tokenBalances() {
   try {
     const ethers = await loadEthers(), pr = await readProvider();
     const erc = new ethers.Contract(d.token, window.SHAO_ABI.erc20, pr);
-    const [b, tb] = await Promise.all([pr.getBalance(wallet), erc.balanceOf(wallet)]);
-    tk.bal = b; tk.tbal = tb;
-    const el = $('#tkBal'); if (el) el.textContent = `${t('balance')} ${tk.side === 'buy' ? fmt(+ethers.formatEther(b), 4) + ' BNB' : fmt(+ethers.formatEther(tb), 0)}`;
+    const stk = new ethers.Contract(d.stockAddr, window.SHAO_ABI.erc20, pr);
+    const [b, tb, sb] = await Promise.all([pr.getBalance(wallet), erc.balanceOf(wallet), stk.balanceOf(wallet)]);
+    tk.bal = b; tk.tbal = tb; tk.sbal = sb;
+    const stkPay = payMode(d) === 'stk';
+    const el = $('#tkBal'); if (el) el.textContent = `${t('balance')} ${tk.side === 'buy' ? (stkPay ? fmt(+ethers.formatEther(sb), 4) + ' ' + d.stockSym : fmt(+ethers.formatEther(b), 4) + ' BNB') : fmt(+ethers.formatEther(tb), 0)}`;
   } catch {}
 }
 let tkQt, tkQn = 0;
@@ -1353,10 +1378,10 @@ function tokenQuote() {
   clearTimeout(tkQt); const n = ++tkQn;
   tkQt = setTimeout(async () => {
     try {
-      const E = await loadEthers(), ps = tokenPaths(E, d); if (!ps) return;
-      const out = +E.formatEther(await quoteV3(tk.side === 'buy' ? ps.buy : ps.sell, E.parseEther(v)));
+      const E = await loadEthers();
+      const out = +E.formatEther(await tradeQuote(E, d, E.parseEther(v)));
       if (n !== tkQn || !$('#tkQuote')) return;
-      $('#tkQuote').innerHTML = tk.side === 'buy' ? t('lp.getTok', fmt(out, 0), esc(d.symbol)) : t('lp.getBnb', fmt(out, 5));
+      $('#tkQuote').innerHTML = tk.side === 'buy' ? t('lp.getTok', fmt(out, 0), esc(d.symbol)) : payMode(d) === 'stk' ? t('lp.getStk', fmt(out, 5), esc(d.stockSym)) : t('lp.getBnb', fmt(out, 5));
     } catch (e) { if (n === tkQn && $('#tkQuote')) $('#tkQuote').textContent = txError(e); }
   }, 300);
 }
@@ -1367,22 +1392,60 @@ async function doTrade(btn) {
   const signer = await chainSigner('launchpad'); if (!signer) return;
   const done = busy(btn, t('lp.confirm'));
   try {
-    const ethers = await loadEthers(), amt = ethers.parseEther(v), ps = tokenPaths(ethers, d), R = P().router;
+    const ethers = await loadEthers(), amt = ethers.parseEther(v), R = P().router, m = payMode(d), cs = cstockAt(d.stockAddr) || {};
     const r = new ethers.Contract(R, window.SHAO_ABI.router, signer), dl = Math.floor(Date.now() / 1000) + 1200;
-    let tx;
-    if (tk.side === 'buy') {
-      const out = await quoteV3(ps.buy, amt);
-      tx = await r.exactInput({ path: ps.buy, recipient: wallet, deadline: dl, amountIn: amt, amountOutMinimum: out * 97n / 100n }, { value: amt });
+    const erc = a => new ethers.Contract(a, window.SHAO_ABI.erc20, signer);
+    const approve = async (token, spender, need) => { if ((await erc(token).allowance(wallet, spender)) < need) { btn.textContent = t('lp.approve'); await (await erc(token).approve(spender, need)).wait(); btn.textContent = t('lp.confirm'); } };
+    const step = (i, n) => { if (n > 1) btn.textContent = t('lp.step', i, n); };
+    // stock token -> launched token (or back) on PancakeSwap V3, paid and received in the stock token
+    const stkSwap = async (path, amountIn) => {
+      const min = (await quoteV3(path, amountIn)) * 97n / 100n;
+      return (await r.exactInput({ path, recipient: wallet, deadline: dl, amountIn, amountOutMinimum: min })).wait();
+    };
+    const sp = stkPaths(ethers, d);
+    if (m === 'bnb') {
+      const ps = tokenPaths(ethers, d);
+      let tx;
+      if (tk.side === 'buy') {
+        const out = await quoteV3(ps.buy, amt);
+        tx = await r.exactInput({ path: ps.buy, recipient: wallet, deadline: dl, amountIn: amt, amountOutMinimum: out * 97n / 100n }, { value: amt });
+      } else {
+        await approve(d.token, R, amt);
+        const min = (await quoteV3(ps.sell, amt)) * 97n / 100n;
+        tx = await r.multicall([
+          r.interface.encodeFunctionData('exactInput', [{ path: ps.sell, recipient: R, deadline: dl, amountIn: amt, amountOutMinimum: min }]),
+          r.interface.encodeFunctionData('unwrapWETH9', [min, wallet])]);
+      }
+      btn.textContent = t('lp.pending'); await tx.wait();
+    } else if (m === 'stk') {
+      if (tk.side === 'buy') { await approve(d.stockAddr, R, amt); btn.textContent = t('lp.pending'); await stkSwap(sp.buy, amt); }
+      else { await approve(d.token, R, amt); btn.textContent = t('lp.pending'); await stkSwap(sp.sell, amt); }
     } else {
-      const erc = new ethers.Contract(d.token, window.SHAO_ABI.erc20, signer);
-      if ((await erc.allowance(wallet, R)) < amt) { btn.textContent = t('lp.approve'); await (await erc.approve(R, amt)).wait(); btn.textContent = t('lp.confirm'); }
-      const min = (await quoteV3(ps.sell, amt)) * 97n / 100n;
-      tx = await r.multicall([
-        r.interface.encodeFunctionData('exactInput', [{ path: ps.sell, recipient: R, deadline: dl, amountIn: amt, amountOutMinimum: min }]),
-        r.interface.encodeFunctionData('unwrapWETH9', [min, wallet])]);
+      // two steps: BNB -> stock token on the other venue, then stock token -> launched token here (and the reverse to sell)
+      const x = cs.ext, X = EXT[x.kind], stk = erc(d.stockAddr);
+      if (tk.side === 'buy') {
+        step(1, 2);
+        const before = await stk.balanceOf(wallet), min1 = (await extQuote(x, amt, false)) * 97n / 100n;
+        if (x.kind === 'v2') await (await new ethers.Contract(X.router, window.SHAO_ABI.v2Router, signer).swapExactETHForTokens(min1, x.tokens, wallet, dl, { value: amt })).wait();
+        else await (await new ethers.Contract(X.router, window.SHAO_ABI.uniRouter, signer).exactInput({ path: encPath(ethers, x.tokens, x.fees), recipient: wallet, amountIn: amt, amountOutMinimum: min1 }, { value: amt })).wait();
+        const got = (await stk.balanceOf(wallet)) - before;
+        step(2, 2); await approve(d.stockAddr, R, got); btn.textContent = t('lp.step', 2, 2); await stkSwap(sp.buy, got);
+      } else {
+        step(1, 2);
+        await approve(d.token, R, amt);
+        const before = await stk.balanceOf(wallet); await stkSwap(sp.sell, amt);
+        const got = (await stk.balanceOf(wallet)) - before;
+        step(2, 2); await approve(d.stockAddr, X.router, got); btn.textContent = t('lp.step', 2, 2);
+        const min2 = (await extQuote(x, got, true)) * 97n / 100n, tks = [...x.tokens].reverse();
+        if (x.kind === 'v2') await (await new ethers.Contract(X.router, window.SHAO_ABI.v2Router, signer).swapExactTokensForETH(got, min2, tks, wallet, dl)).wait();
+        else {
+          const u = new ethers.Contract(X.router, window.SHAO_ABI.uniRouter, signer);
+          await (await u.multicall([
+            u.interface.encodeFunctionData('exactInput', [{ path: encPath(ethers, tks, [...x.fees].reverse()), recipient: '0x0000000000000000000000000000000000000002', amountIn: got, amountOutMinimum: min2 }]),
+            u.interface.encodeFunctionData('unwrapWETH9', [min2, wallet])])).wait();
+        }
+      }
     }
-    btn.textContent = t('lp.pending');
-    await tx.wait();
     toast(t('lp.done')); $('#tkAmt').value = '';
     setTimeout(() => loadToken(d.token, true), 1200); tokenBalances();
   } catch (e) { toast(txError(e)); }
@@ -1920,6 +1983,7 @@ document.addEventListener('change', e => {
   if (id === 'crSector') cr.sector = e.target.value;
   if (id === 'caPast') { ca.past = e.target.checked; renderCalendar(); }
   if (e.target.name === 'tkSide') { tk.side = e.target.value; renderToken(); tokenBalances(); }
+  if (e.target.name === 'tkPay') { tk.pay = e.target.value; renderToken(); tokenBalances(); }
   if (id === 'laImg' && e.target.files[0]) {
     const img = new Image(), url = URL.createObjectURL(e.target.files[0]);
     img.onload = () => { const c = document.createElement('canvas'), z = 256, m = Math.min(img.width, img.height); c.width = c.height = z; c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, z, z); la.img = c.toDataURL('image/jpeg', .85); URL.revokeObjectURL(url); $('#upl').innerHTML = `<img src="${la.img}" alt=""><input type="file" accept="image/*" id="laImg" hidden>`; renderLaunchDyn(); };

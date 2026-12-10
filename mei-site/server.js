@@ -48,7 +48,9 @@ function save() {
   }, 200);
 }
 
-const chain = require('./chain.js').create({ db, save, DATA_DIR, investable: () => D.INDEXES.filter(ix => ix.m.every(id => D.SB[id].chain)).map(ix => ix.id) });
+// USD price of one share of a listing (what an on-chain stock token tracks), from the live quotes
+const refUsd = id => { const q = quotes[id]; return q && D.SB[id] ? priceUSD(id, q.p, liveFx()) : null; };
+const chain = require('./chain.js').create({ db, save, DATA_DIR, refUsd, investable: () => D.INDEXES.filter(ix => ix.m.every(id => D.SB[id].chain)).map(ix => ix.id) });
 const og = require('./og.js').create({ DATA_DIR });
 
 /* ------------------------------------------------------------------ market data */

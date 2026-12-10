@@ -43,7 +43,7 @@ const S = [
   ['baidu','Baidu','百度集团','9888','HK','#2932e1','百度','BIDUon (Ondo)',64.00,0.39,'ai'],
   ['kuaishou','Kuaishou','快手','1024','HK','#ff4906','快手',null,52.80,-1.75,'tech'],
   ['liauto','Li Auto','理想汽车','2015','HK','#111111','LI','LIon (Ondo)',47.18,-3.75,'ev'],
-  ['nio','NIO','蔚来','9866','HK','#111111','NIO',null,28.40,-4.10,'ev'],
+  ['nio','NIO','蔚来','9866','HK','#111111','NIO','NIOon (Ondo)',28.40,-4.10,'ev'],
   ['xpeng','XPeng','小鹏汽车','9868','HK','#111111','XP',null,62.30,-2.90,'ev'],
   ['hkex','HKEX','香港交易所','0388','HK','#003a70','HKEX',null,352.80,-0.85,'financials'],
   ['ubtech','UBTech Robotics','优必选','9880','HK','#222222','UBT',null,98.00,-4.60,'robotics'],
@@ -60,11 +60,12 @@ const S = [
   ['bidu','Baidu ADR','百度 ADR','BIDU','US','#2932e1','百度','BIDUon (Ondo)',116.20,0.30,'ai'],
   ['lius','Li Auto ADR','理想汽车 ADR','LI','US','#111111','LI','LIon (Ondo)',24.30,-3.50,'ev'],
   ['bilius','Bilibili ADR','哔哩哔哩 ADR','BILI','US','#00a1d6','B站','BILIon (Ondo)',23.70,-2.10,'tech'],
-  ['tcom','Trip.com ADR','携程 ADR','TCOM','US','#287dfa','Trip',null,66.10,0.48,'consumer'],
+  ['tcom','Trip.com ADR','携程 ADR','TCOM','US','#287dfa','Trip','TCOMon (Ondo)',66.10,0.48,'consumer'],
   ['vips','Vipshop','唯品会','VIPS','US','#f10180','VIP',null,17.40,-0.95,'consumer'],
   ['ymm','Full Truck Alliance','满帮集团','YMM','US','#ff7a00','满帮',null,11.20,0.72,'tech'],
   ['qfin','Qfin','奇富科技','QFIN','US','#6a3df0','奇富',null,32.10,-1.15,'financials'],
-  ['futu','Futu','富途控股','FUTU','US','#0b6cff','FUTU',null,96.40,1.85,'financials'],
+  ['futu','Futu','富途控股','FUTU','US','#0b6cff','FUTU','FUTUon (Ondo)',96.40,1.85,'financials'],
+  ['ntes','NetEase','网易','NTES','US','#d6001c','网易','NTESon (Ondo)',128.00,0.50,'tech'],
   ['hsai','Hesai','禾赛科技','HSAI','US','#1d1d1d','禾赛',null,21.60,3.20,'robotics'],
   ['mchi','MSCI China ETF','MSCI 中国 ETF','MCHI','US','#1d1d1d','ETF',null,58.90,-0.82,'mixed'],
   ['kweb','China Internet ETF','中概互联 ETF','KWEB','US','#6b2fa0','KWEB',null,35.88,-1.37,'tech'],
@@ -105,20 +106,27 @@ const INDEXES = [
     m: ['baba','pdd','jdus','bidu','lius','bilius'], n: 6, mk: ['US'], sector: 'mixed', inv: true, fol: 1260, made: 1, lvl: 823.48 },
 ];
 
-const LAUNCH_IDS = ['alibaba','pdd','bili','jd','baidu','liauto','tencent','minimax','zhipu'];
+const LAUNCH_IDS = ['alibaba','pdd','bili','tencent','futu','jd','baidu','liauto','nio','ntes','tcom','minimax','zhipu'];
 // Tokenized stocks on BNB Chain a launch can be paired with. Addresses checked on chain (name,
 // symbol, 18 decimals, contract code) on 2026-12-09. Whether a stock is open for launches is
 // decided by the launchpad contract (setStock), not by this list.
+// On-chain stock tokens a launch can pair with. Addresses: Ondo's official token list
+// (github.com/ondoprotocol/ondo-global-markets-token-list) and bStocks. `ref` is the listing whose
+// share price one token tracks (Ondo tokens track the US ADR; bStocks the ADR or the HK share).
 const CHAIN_STOCKS = {
-  alibaba: { sym: 'BABAB', issuer: 'bStocks', addr: '0x4ef9d3062c7f6eba4aae4990c5036598c6eff4ec' },
-  pdd: { sym: 'PDDB', issuer: 'bStocks', addr: '0x95b0409679b55c31772daa2fb4bee7b125b77521' },
-  bili: { sym: 'BILIon', issuer: 'Ondo', addr: '0x91fc7371d6de682a1e8cfcb4eb7da693312a03a4' },
-  jd: { sym: 'JDon', issuer: 'Ondo', addr: '0xe92be960ae64f6a914ca77014cac9e56de7f36c1' },
-  baidu: { sym: 'BIDUon', issuer: 'Ondo', addr: '0x467e59ce5d5fe01686d4a80dd1e1dae13549aa6c' },
-  liauto: { sym: 'LIon', issuer: 'Ondo', addr: '0x9810beac9af3c30d14cfb61cdd557e160f60fd50' },
-  tencent: { sym: 'TENCENTB', issuer: 'bStocks', addr: '0x05296f8ede17a56ff900213b5a973f280f94a599' },
-  minimax: { sym: 'MINIMAXB', issuer: 'bStocks', addr: '0xe5f1ac04227347fb57542e627c117c1e61b787ea' },
-  zhipu: { sym: 'ZHIPUB', issuer: 'bStocks', addr: '0xf4cb91b103f688bac64a97c9eb78253ac20b93a9' },
+  alibaba: { sym: 'BABAB', issuer: 'bStocks', addr: '0x4ef9d3062c7f6eba4aae4990c5036598c6eff4ec', ref: 'baba' },
+  pdd: { sym: 'PDDB', issuer: 'bStocks', addr: '0x95b0409679b55c31772daa2fb4bee7b125b77521', ref: 'pdd' },
+  bili: { sym: 'BILIon', issuer: 'Ondo', addr: '0x91fc7371d6de682a1e8cfcb4eb7da693312a03a4', ref: 'bili' },
+  tencent: { sym: 'TENCENTB', issuer: 'bStocks', addr: '0x05296f8ede17a56ff900213b5a973f280f94a599', ref: 'tencent' },
+  futu: { sym: 'FUTUon', issuer: 'Ondo', addr: '0x5acf40056ed51c8bbcd1b125ef803581ac89a627', ref: 'futu' },
+  jd: { sym: 'JDon', issuer: 'Ondo', addr: '0xe92be960ae64f6a914ca77014cac9e56de7f36c1', ref: 'jdus' },
+  baidu: { sym: 'BIDUon', issuer: 'Ondo', addr: '0x467e59ce5d5fe01686d4a80dd1e1dae13549aa6c', ref: 'bidu' },
+  liauto: { sym: 'LIon', issuer: 'Ondo', addr: '0x9810beac9af3c30d14cfb61cdd557e160f60fd50', ref: 'lius' },
+  nio: { sym: 'NIOon', issuer: 'Ondo', addr: '0xc6f9edbee6042a237d72493bbda3ee2c3c62f708', ref: 'nio' },
+  ntes: { sym: 'NTESon', issuer: 'Ondo', addr: '0x282973969118f9fe39bf2ff3d8dd1efee82ccb11', ref: 'ntes' },
+  tcom: { sym: 'TCOMon', issuer: 'Ondo', addr: '0x6459303f58244ff1e7a42b90aa3782dfb6ca6969', ref: 'tcom' },
+  minimax: { sym: 'MINIMAXB', issuer: 'bStocks', addr: '0xe5f1ac04227347fb57542e627c117c1e61b787ea', ref: 'minimax' },
+  zhipu: { sym: 'ZHIPUB', issuer: 'bStocks', addr: '0xf4cb91b103f688bac64a97c9eb78253ac20b93a9', ref: 'zhipu' },
 };
 const yahoo = s => ({ SH: s.code + '.SS', SZ: s.code + '.SZ', HK: s.code + '.HK', US: s.code }[s.mkt]);
 const tencent = s => ({ SH: 'sh' + s.code, SZ: 'sz' + s.code, HK: 'hk' + s.code.padStart(5, '0'), US: 'us' + s.code }[s.mkt]);

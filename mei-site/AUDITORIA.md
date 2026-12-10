@@ -101,7 +101,7 @@ Comprobado en el código y en los tests:
 
 ## Servidor y web
 
-### S-1 · MEDIA · Comprobar que Railway tiene un volumen en `/data`
+### S-1 · MEDIA · Comprobar que Railway tiene un volumen en `/data` · **CORREGIDO**: volumen en `/data` y `DATA_DIR=/data`; un archivo de prueba sobrevivió a dos redespliegues
 Las imágenes y descripciones de los tokens, los índices publicados y los «喊单» se guardan en `DATA_DIR`. En tus variables de Railway no aparece `DATA_DIR`. Si el servicio **no tiene un volumen**, todo eso se borra en cada despliegue, y los tokens lanzados se quedan sin imagen.
 **Arreglo:**
 1. En Railway → servicio → **Settings → Volumes**, añade un volumen montado en `/data`.

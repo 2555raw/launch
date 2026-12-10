@@ -957,7 +957,7 @@ function viewRules() {
 // The contracts this site is built on. The server's config wins when it is set; these are the mainnet deploys.
 const VERIFY_DEFAULT = { id: 56, launchpad: '0x51b0e11BE529383D714ebC567BBF50c9FbF1B712', block: 138558365, basketRouter: '0x55c67c9797e5268fBE98E511Ff1d94fDC87660C6' };
 const VERIFY_RPC = { 56: ['https://bsc-rpc.publicnode.com', 'https://bsc-dataseed.bnbchain.org'], 97: ['https://bsc-testnet-rpc.publicnode.com'] };
-const SRC_VERIFIED = false;   // flip once the source is verified on BscScan
+const SRC_VERIFIED = true;    // launchpad source verified on BscScan (Dec 2026)
 const vf = { data: null, err: null, busy: false };
 function vfConf() {
   const c = CH(), id = c.id || VERIFY_DEFAULT.id;

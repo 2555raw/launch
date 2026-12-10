@@ -224,7 +224,6 @@ function callsTable(list, withWho = true) {
 
 /* ------------------------------------------------------------------ home */
 function viewHome() {
-  const heroIx = ['cnai', 'adr6', 'cnchip'].map(ixById).filter(Boolean);
   const ticks = S.ticks || TICKS.map(x => ({ k: x.k, p: x.fb[0], c: x.fb[1] }));
   const chip = s => `<a class="chip" href="#stock-${s.id}">${logo(s)}<div><span class="n">${esc(L(s.name))}</span><span class="c">${codeLabel(s)} · ${L(MKT_LABEL[s.mkt])}</span></div><span class="p">${qc(s.id)}</span></a>`;
   const count = m => STOCKS.filter(s => m.includes(s.mkt)).length;
@@ -267,11 +266,11 @@ function viewHome() {
         </div>
       </div>
       <div class="hero-cards" id="heroCards">
-        ${heroIx.map(ix => `<a class="hcard hc2" href="#index-${ix.id}">
-          <div class="hc-top"><span class="hc-av">${ix.m.slice(0, 4).map(id => logo(SB[id])).join('')}</span>
-            <div class="hc-id"><div class="hc-n">${esc(L(ix.name))}</div><div class="hc-s">${t('constituents', ix.n)} · ${ix.inv ? t('investable') : t('tracking')}</div></div>
-            <span class="hc-tk">$${esc(ix.tk)}</span></div>
-          <div class="hc-b"><span class="hc-v">${fmt(ix.lvl)}</span><span class="hc-r"><b class="${cls(ix.ret)}">${pct(ix.ret)}</b><small>${t('per')[ix.per || '1Y']}${ix.bt ? ' · ' + t('backtest') : ''}</small></span></div>
+        ${['alibaba', 'tencent', 'pdd'].filter(id => SB[id] && CHAIN_STOCKS[id]).map(id => `<a class="hcard hc2" href="#launch">
+          <div class="hc-top"><span class="hc-av one">${logo(SB[id])}</span>
+            <div class="hc-id"><div class="hc-n">${esc(L(SB[id].name))}</div><div class="hc-s">${L({ zh: '配对代币', en: 'Pair with' })} <span class="mono">${esc(CHAIN_STOCKS[id].sym)}</span> · ${esc(CHAIN_STOCKS[id].issuer)}</div></div>
+            <span class="hc-tk">${L({ zh: '发射 →', en: 'Launch →' })}</span></div>
+          <div class="hc-b"><span class="hc-v">${qp(id)}</span><span class="hc-r"><b>${qc(id)}</b><small>${L({ zh: '今日', en: 'today' })}</small></span></div>
         </a>`).join('')}
       </div>
     </div>
@@ -1776,7 +1775,7 @@ function paintPixels() {
 }
 function applyStatic() {
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
-  document.title = lang === 'zh' ? 'SHAO 芍 · 构建你相信的市场' : 'SHAO 芍 · Build the market you believe in';
+  document.title = lang === 'zh' ? 'SHAO 芍 · 链上发射台，与中国股票配对' : 'SHAO 芍 · On-chain launchpad paired with Chinese stocks';
   $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   $$('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
   $$('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });

@@ -1340,3 +1340,6 @@ body.ck-open { overflow: hidden; }
 @keyframes vfFlash { 0% { background: rgba(31,157,85,.3); } 100% { background: transparent; } }
 @media (prefers-reduced-motion: reduce) { .vf-pulse, .vf-flash { animation: none; } }
 @media (max-width: 600px) { .vf-addr { justify-content: flex-start; } }
+
+/* launch list: stock token with no BNB market anywhere */
+.srow .nobnb { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; font-size: 10.5px; background: #fff4e0; color: #8a5a00; border: 1px solid #f0d9a8; white-space: nowrap; }

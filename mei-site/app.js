@@ -562,7 +562,7 @@ function viewLaunch() {
     <div class="two">
       <div>
         <div class="panel"><div class="ph"><h2>${t('la.1')}</h2><span class="hint">${t('la.1h')}</span></div>
-          <div id="laList">${LIDS().map(id => { const s = SB[id], cs = CHAIN_STOCKS[id], on = stockOpen(id); return `<button class="srow ${la.sel === id ? 'on' : ''} ${on ? '' : 'off'}" data-pick="${id}" ${on ? '' : 'disabled'}>${logo(s)}<div><div class="nm">${esc(L(s.name))}</div><div class="cd">${codeLabel(s)} · <span class="mono">${esc(cs.sym)}</span> <span class="dim3">${esc(cs.issuer)}</span>${on ? '' : ` · <span class="dim3">${t('la.closed')}</span>`}</div></div><div class="pr"><div>${qp(id)}</div><div>${qc(id)}</div></div></button>`; }).join('')}</div>
+          <div id="laList">${LIDS().map(id => { const s = SB[id], cs = CHAIN_STOCKS[id], on = stockOpen(id); return `<button class="srow ${la.sel === id ? 'on' : ''} ${on ? '' : 'off'}" data-pick="${id}" ${on ? '' : 'disabled'}>${logo(s)}<div><div class="nm">${esc(L(s.name))}</div><div class="cd">${codeLabel(s)} · <span class="mono">${esc(cs.sym)}</span> <span class="dim3">${esc(cs.issuer)}</span>${on ? '' : ` · <span class="dim3">${t('la.closed')}</span>`}${on && !bnbBuyable(id) ? `<span class="nobnb">${t('la.noBnb', esc(cs.sym))}</span>` : ''}</div></div><div class="pr"><div>${qp(id)}</div><div>${qc(id)}</div></div></button>`; }).join('')}</div>
         </div>
         <div class="panel"><div class="ph"><h2>${t('la.2')}</h2></div>
           <div class="tokrow">
@@ -943,9 +943,10 @@ const launchFee = () => P() ? P().launchFee : '0.005';
 const cstock = id => (CH().stocks || []).find(s => s.id === id) || null;
 const cstockAt = a => (CH().stocks || []).find(s => s.addr.toLowerCase() === String(a).toLowerCase()) || null;
 const stockOpen = id => !CH().launchpad || !!(cstock(id) || {}).enabled;
-// stocks shown for launching: open on the contract and buyable with BNB somewhere (PancakeSwap, Uniswap or PancakeSwap V2);
-// a stock token with no BNB market anywhere would give a token nobody can buy with BNB. The list updates itself when a market appears.
-const launchable = id => { if (!CH().launchpad || !(CH().stocks || []).length) return true; const c = cstock(id); return !!(c && c.enabled && (c.route || c.ext)); };
+// stocks shown for launching: every one opened on the contract. Those with no BNB market anywhere are marked:
+// their tokens are bought with the stock token itself. The mark goes away by itself when a market appears.
+const launchable = id => { if (!CH().launchpad || !(CH().stocks || []).length) return true; const c = cstock(id); return !!(c && c.enabled); };
+const bnbBuyable = id => { const c = cstock(id); return !c || !!(c.route || c.ext); };
 const LIDS = () => LAUNCH_IDS.filter(launchable);
 const freshOut = (stockIn, floor) => { const v = 1e9 * floor, x = stockIn * 0.99; return 1e9 * x / (v + x); };
 function encPath(E, tokens, fees) {

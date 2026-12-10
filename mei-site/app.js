@@ -779,7 +779,56 @@ function viewDocs(k) {
 
 /* ------------------------------------------------------------------ generic line chart */
 // pts: [[label, value]]; split: index where the solid line starts (0 = all solid, -1 = all dashed)
-function lineChart(el, pts, { split = 0, fv = v => fmt(v), fx = x => x } = {}) {
+/* Charts use TradingView Lightweight Charts (Apache-2.0, vendor/lightweight-charts.js), loaded on first use;
+   the plain SVG chart below stays as the fallback if the library can't load. */
+let lwcP = null;
+const loadLwc = () => lwcP ||= new Promise((ok, bad) => {
+  if (window.LightweightCharts) return ok(window.LightweightCharts);
+  const s = document.createElement('script'); s.src = 'vendor/lightweight-charts.js';
+  s.onload = () => ok(window.LightweightCharts); s.onerror = () => { lwcP = null; bad(new Error('lwc')); };
+  document.head.appendChild(s);
+});
+function lineChart(el, pts, o = {}) {
+  if (pts.length < 2) { if (el._lwc) { el._lwc.remove(); el._lwc = null; } return svgChart(el, pts, o); }
+  const n = (el._n = (el._n || 0) + 1);
+  loadLwc().then(LW => { if (n === el._n && el.isConnected) tvChart(LW, el, pts, o); }, () => svgChart(el, pts, o));
+}
+function tvChart(LW, el, pts, { split = 0, fv = v => fmt(v), fx = x => x } = {}) {
+  if (el._ro) { el._ro.disconnect(); el._ro = null; }
+  if (el._lwc) { el._lwc.remove(); el._lwc = null; }
+  el.innerHTML = '';
+  const cs = getComputedStyle(el), css = k => cs.getPropertyValue(k).trim();
+  const ms = typeof pts[0][0] === 'number';
+  // times must be unique and increasing: ms timestamps become seconds, nudged forward when two trades share one
+  let last = -Infinity;
+  const data = pts.map(([x, v]) => { let tm = x; if (ms) { tm = Math.max(Math.floor(x / 1000), last + 1); last = tm; } return { time: tm, value: v }; });
+  const back = new Map(data.map((d, i) => [String(d.time), pts[i][0]]));
+  const key = tm => typeof tm === 'object' ? `${tm.year}-${String(tm.month).padStart(2, '0')}-${String(tm.day).padStart(2, '0')}` : String(tm);
+  const label = (tm, full) => { const x = back.get(key(tm)); return x != null ? fx(x, full) : ms ? fx(tm * 1000, full) : key(tm); };
+  const vals = pts.map(p => p[1]), up = vals[vals.length - 1] >= vals[0];
+  const col = css(up ? '--up' : '--down') || (up ? '#e0464e' : '#1a7f4b'), txt = cs.color || '#555', grid = 'rgba(128,128,128,.13)';
+  const chart = LW.createChart(el, {
+    autoSize: true,
+    layout: { background: { type: 'solid', color: 'rgba(0,0,0,0)' }, textColor: txt, fontSize: 11, fontFamily: cs.fontFamily, attributionLogo: true },
+    grid: { vertLines: { color: grid }, horzLines: { color: grid } },
+    rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.12, bottom: 0.08 } },
+    timeScale: { borderVisible: false, fixLeftEdge: true, fixRightEdge: true, timeVisible: ms, secondsVisible: false, tickMarkFormatter: tm => label(tm, false) },
+    crosshair: { mode: 0, vertLine: { labelBackgroundColor: '#2b1d33' }, horzLine: { labelBackgroundColor: '#2b1d33' } },
+    localization: { timeFormatter: tm => label(tm, true), priceFormatter: fv },
+    handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true }, handleScroll: true,
+  });
+  const pf = { type: 'custom', formatter: fv, minMove: 10 ** Math.min(-2, Math.floor(Math.log10(Math.min(...vals.filter(v => v > 0)) || 1)) - 3) };   // must be a power of ten
+  const fill = (a) => col.startsWith('#') && col.length === 7 ? col + a : col;
+  chart.addSeries(LW.AreaSeries, { lineVisible: false, topColor: fill('40'), bottomColor: fill('05'), lineColor: col, priceFormat: pf,
+    crosshairMarkerVisible: false, lastValueVisible: false, priceLineVisible: false }).setData(data);
+  const line = (d, dashed) => chart.addSeries(LW.LineSeries, { color: col, lineWidth: 2, lineStyle: dashed ? 2 : 0, priceFormat: pf,
+    crosshairMarkerRadius: 4, lastValueVisible: !dashed || split < 0, priceLineVisible: !dashed || split < 0, priceLineStyle: 2 }).setData(d);
+  if (split > 0) { line(data.slice(0, split + 1), true); line(data.slice(split), false); }
+  else line(data, split < 0);
+  chart.timeScale().fitContent();
+  el._lwc = chart;
+}
+function svgChart(el, pts, { split = 0, fv = v => fmt(v), fx = x => x } = {}) {
   const draw = () => {
     const W = el.clientWidth, H = el.clientHeight; if (!W) return;
     if (pts.length < 2) { el.innerHTML = `<div class="empty" style="height:100%;display:grid;place-items:center">${t('chart.none')}</div>`; return; }

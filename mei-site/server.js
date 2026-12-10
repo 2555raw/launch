@@ -308,7 +308,7 @@ const CSP = ["default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-s
   "font-src 'self' https://fonts.gstatic.com", "img-src 'self' data: https:", "connect-src 'self' https: wss: http://127.0.0.1:8545 http://localhost:8545",
   "frame-ancestors 'self'", "base-uri 'self'", "form-action 'self'", "object-src 'none'"].join('; ');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
-const PUBLIC = /^\/(index\.html|docs\.html|deploy\.html|styles\.css|app\.js|data\.js|i18n\.js|abi\.js|og\.png|vendor\/ethers\.umd\.min\.js|assets\/(?:logos|tiles)\/[\w-]+\.png|assets\/brand\/icon(?:-\d+\.png|\.svg))$/;
+const PUBLIC = /^\/(index\.html|docs\.html|deploy\.html|styles\.css|app\.js|data\.js|i18n\.js|abi\.js|og\.png|vendor\/(?:ethers\.umd\.min|lightweight-charts)\.js|assets\/(?:logos|tiles)\/[\w-]+\.png|assets\/brand\/icon(?:-\d+\.png|\.svg))$/;
 
 function send(res, status, body, type = 'application/json; charset=utf-8') {
   res.writeHead(status, { ...SEC, 'Content-Type': type, 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });

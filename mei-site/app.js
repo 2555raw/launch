@@ -562,7 +562,7 @@ function viewLaunch() {
     <div class="two">
       <div>
         <div class="panel"><div class="ph"><h2>${t('la.1')}</h2><span class="hint">${t('la.1h')}</span></div>
-          <div id="laList">${LIDS().map(id => { const s = SB[id], cs = CHAIN_STOCKS[id], on = stockOpen(id); return `<button class="srow ${la.sel === id ? 'on' : ''} ${on ? '' : 'off'}" data-pick="${id}" ${on ? '' : 'disabled'}>${logo(s)}<div><div class="nm">${esc(L(s.name))}</div><div class="cd">${codeLabel(s)} · <span class="mono">${esc(cs.sym)}</span> <span class="dim3">${esc(cs.issuer)}</span>${on ? '' : ` · <span class="dim3">${t('la.closed')}</span>`}${on && !bnbBuyable(id) ? `<span class="nobnb">${t('la.noBnb', esc(cs.sym))}</span>` : ''}</div></div><div class="pr"><div>${qp(id)}</div><div>${qc(id)}</div></div></button>`; }).join('')}</div>
+          <div id="laList">${LIDS().map(id => { const s = SB[id], cs = CHAIN_STOCKS[id], on = stockOpen(id); return `<button class="srow ${la.sel === id ? 'on' : ''} ${on ? '' : 'off'}" data-pick="${id}" ${on ? '' : 'disabled'}>${logo(s)}<div><div class="nm">${esc(L(s.name))}</div><div class="cd">${codeLabel(s)} · <span class="mono">${esc(cs.sym)}</span> <span class="dim3">${esc(cs.issuer)}</span>${on ? '' : ` · <span class="dim3">${t('la.closed')}</span>`}</div></div><div class="pr"><div>${qp(id)}</div><div>${qc(id)}</div></div></button>`; }).join('')}</div>
         </div>
         <div class="panel"><div class="ph"><h2>${t('la.2')}</h2></div>
           <div class="tokrow">

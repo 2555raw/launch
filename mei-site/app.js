@@ -724,8 +724,8 @@ async function fillHoldings() {
   if (!wallet) { b.innerHTML = connectPanel(); return; }
   const C = CH(), want = C.id ? '0x' + C.id.toString(16) : '0x38', netName = C.name || 'BNB Smart Chain';
   let chain = null, bal = null, toks = [];
-  try { chain = await window.ethereum.request({ method: 'eth_chainId' }); } catch {}
-  try { if (C.rpc) { const pr = await readProvider(), E = await loadEthers(); bal = +E.formatEther(await pr.getBalance(wallet)); } else if (chain === want) bal = parseInt(await window.ethereum.request({ method: 'eth_getBalance', params: [wallet, 'latest'] }), 16) / 1e18; } catch {}
+  try { chain = await eth().request({ method: 'eth_chainId' }); } catch {}
+  try { if (C.rpc) { const pr = await readProvider(), E = await loadEthers(); bal = +E.formatEther(await pr.getBalance(wallet)); } else if (chain === want) bal = parseInt(await eth().request({ method: 'eth_getBalance', params: [wallet, 'latest'] }), 16) / 1e18; } catch {}
   let mine = [];
   if (S.api) { try { mine = await api('/api/calls?address=' + wallet); } catch {} }
   if (S.api && C.launchpad) {
@@ -829,6 +829,21 @@ const loadEthers = () => ethersP ||= new Promise((ok, bad) => {
   s.onload = () => ok(window.ethers); s.onerror = () => { ethersP = null; bad(new Error('ethers')); };
   document.head.appendChild(s);
 });
+/* Wallet choice: MetaMask first. Several extensions (Phantom among them) inject window.ethereum,
+   and Phantom has no BNB Chain, so the provider is picked explicitly (EIP-6963, then the legacy list). */
+const EIP6963 = [];
+window.addEventListener('eip6963:announceProvider', e => { const d = e.detail; if (d && d.info && !EIP6963.some(x => x.info.uuid === d.info.uuid)) EIP6963.push(d); });
+window.dispatchEvent(new Event('eip6963:requestProvider'));
+function eth() {
+  const mm = EIP6963.find(p => /^io\.metamask/.test(p.info.rdns));
+  if (mm) return mm.provider;
+  const w = window.ethereum;
+  const list = w ? (Array.isArray(w.providers) && w.providers.length ? w.providers : [w]) : [];
+  return list.find(p => p.isMetaMask && !p.isPhantom && !p.isRabby && !p.isBraveWallet)
+    || list.find(p => !p.isPhantom)
+    || (EIP6963.find(p => !/phantom/i.test(p.info.rdns)) || {}).provider
+    || w || (EIP6963[0] || {}).provider || null;
+}
 const CH = () => S.chain || {};
 const KNOWN_NETS = {
   56: { chainName: 'BNB Smart Chain', rpcUrls: ['https://bsc-dataseed.bnbchain.org'], blockExplorerUrls: ['https://bscscan.com'] },
@@ -836,13 +851,13 @@ const KNOWN_NETS = {
 };
 async function ensureChain() {
   const C = CH(), want = '0x' + C.id.toString(16);
-  const cur = await window.ethereum.request({ method: 'eth_chainId' });
+  const cur = await eth().request({ method: 'eth_chainId' });
   if (cur === want) return true;
-  try { await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: want }] }); return true; }
+  try { await eth().request({ method: 'wallet_switchEthereumChain', params: [{ chainId: want }] }); return true; }
   catch (e) {
     if (e.code !== 4902 && e?.data?.originalError?.code !== 4902) { toast(t('net.switch', C.name)); return false; }
     const base = KNOWN_NETS[C.id] || { chainName: C.name, rpcUrls: [C.rpc], blockExplorerUrls: C.explorer ? [C.explorer] : null };
-    try { await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [{ chainId: want, nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 }, ...base }] }); return true; }
+    try { await eth().request({ method: 'wallet_addEthereumChain', params: [{ chainId: want, nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 }, ...base }] }); return true; }
     catch { toast(t('net.switch', C.name)); return false; }
   }
 }
@@ -851,7 +866,7 @@ async function chainSigner(need = 'launchpad') {
   if (!(await connect())) return null;
   if (!(await ensureChain())) return null;
   const ethers = await loadEthers();
-  return new ethers.BrowserProvider(window.ethereum).getSigner();
+  return new ethers.BrowserProvider(eth()).getSigner();
 }
 async function readProvider() {
   const ethers = await loadEthers();
@@ -1578,9 +1593,9 @@ function stNet() {
 }
 async function connect() {
   if (wallet) return true;
-  if (!window.ethereum) { toast(t('noWallet')); return false; }
+  if (!eth()) { toast(t('noWallet')); return false; }
   try {
-    const [a] = await window.ethereum.request({ method: 'eth_requestAccounts' });
+    const [a] = await eth().request({ method: 'eth_requestAccounts' });
     wallet = a; setWalletLabel(); toast(t('connected'));
     if (['launch', 'holdings', 'mycalls'].includes(route) || route.startsWith('token-')) { render(); }
     return true;
@@ -1589,8 +1604,8 @@ async function connect() {
 async function switchToBsc() {
   if (CH().id) await ensureChain();
   else {
-    try { await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x38' }] }); }
-    catch (e) { if (e.code === 4902) { try { await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [{ chainId: '0x38', chainName: 'BNB Smart Chain', nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 }, rpcUrls: ['https://bsc-dataseed.bnbchain.org'], blockExplorerUrls: ['https://bscscan.com'] }] }); } catch {} } }
+    try { await eth().request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x38' }] }); }
+    catch (e) { if (e.code === 4902) { try { await eth().request({ method: 'wallet_addEthereumChain', params: [{ chainId: '0x38', chainName: 'BNB Smart Chain', nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 }, rpcUrls: ['https://bsc-dataseed.bnbchain.org'], blockExplorerUrls: ['https://bscscan.com'] }] }); } catch {} } }
   }
   fillHoldings();
 }
@@ -1602,7 +1617,7 @@ async function signedPost(path, action, payload, btn) {
   const label = btn?.innerHTML; if (btn) { btn.disabled = true; btn.textContent = t('mc.signing'); }
   try {
     let signature;
-    try { signature = await window.ethereum.request({ method: 'personal_sign', params: [toHex(message), wallet] }); }
+    try { signature = await eth().request({ method: 'personal_sign', params: [toHex(message), wallet] }); }
     catch { toast(t('sign.fail')); return null; }
     return await api(path, { method: 'POST', body: JSON.stringify({ message, signature }) });
   } catch (e) { toast(e.message); return null; }
@@ -1775,7 +1790,7 @@ document.addEventListener('change', e => {
 });
 window.addEventListener('hashchange', render);
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const cp = $('#callsPix'); if (cp) pixelPanel(cp); }, 150); });
-if (window.ethereum?.on) window.ethereum.on('accountsChanged', a => { wallet = a[0] || null; setWalletLabel(); if (['launch', 'holdings', 'mycalls'].includes(route)) render(); });
+if (eth()?.on) eth().on('accountsChanged', a => { wallet = a[0] || null; setWalletLabel(); if (['launch', 'holdings', 'mycalls'].includes(route)) render(); });
 
 /* ------------------------------------------------------------------ start */
 (async () => {

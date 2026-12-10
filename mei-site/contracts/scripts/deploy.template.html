@@ -155,6 +155,21 @@
 <script>
 (function () {
   'use strict';
+  /* Wallet choice: MetaMask first. Several extensions (Phantom among them) inject window.ethereum,
+     and Phantom has no BNB Chain, so the provider is picked explicitly (EIP-6963, then the legacy list). */
+  const EIP6963 = [];
+  window.addEventListener('eip6963:announceProvider', e => { const d = e.detail; if (d && d.info && !EIP6963.some(x => x.info.uuid === d.info.uuid)) EIP6963.push(d); });
+  window.dispatchEvent(new Event('eip6963:requestProvider'));
+  function eth() {
+    const mm = EIP6963.find(p => /^io\.metamask/.test(p.info.rdns));
+    if (mm) return mm.provider;
+    const w = window.ethereum;
+    const list = w ? (Array.isArray(w.providers) && w.providers.length ? w.providers : [w]) : [];
+    return list.find(p => p.isMetaMask && !p.isPhantom && !p.isRabby && !p.isBraveWallet)
+      || list.find(p => !p.isPhantom)
+      || (EIP6963.find(p => !/phantom/i.test(p.info.rdns)) || {}).provider
+      || w || (EIP6963[0] || {}).provider || null;
+  }
   const ART = /*__ARTIFACTS__*/null;
   const STOCKS = /*__STOCKS__*/{};
   const ROUTERS = { 56: '0x10ED43C718714eb63d5aA57B78B54704E256024E', 97: '0xD99D1c33F9fC3444f8101754aBC46c52416550D1' };
@@ -183,8 +198,8 @@
   const err = e => (e && (e.shortMessage || e.reason || (e.info && e.info.error && e.info.error.message) || e.message)) || String(e);
 
   async function refresh() {
-    if (!window.ethereum) return;
-    provider = new ethers.BrowserProvider(window.ethereum);
+    if (!eth()) return;
+    provider = new ethers.BrowserProvider(eth());
     const accs = await provider.send('eth_accounts', []);
     if (!accs.length) return;
     signer = await provider.getSigner(); account = await signer.getAddress();
@@ -268,9 +283,8 @@
   async function bestOut(q, from, to, amt, usdt) {
     const cands = [];
     for (const f of [2500, 500, 100, 10000, 3000]) { cands.push([[from, to], [f]]); if (usdt && to !== usdt && from !== usdt) cands.push([[from, usdt, to], [100, f]]); }
-    let best = 0n;
-    for (const [tk, fs] of cands) { try { const [o] = await q.quoteExactInput.staticCall(pathOf(tk, fs), amt); if (o > best) best = o; } catch (e) { /* no pool */ } }
-    return best;
+    const outs = await Promise.all(cands.map(([tk, fs]) => q.quoteExactInput.staticCall(pathOf(tk, fs), amt).then(r => r[0], () => 0n)));
+    return outs.reduce((m, o) => (o > m ? o : m), 0n);
   }
   function drawStocks() {
     $('#stRows').innerHTML = `<tr><td></td><td class="muted">stock</td><td class="muted">precio</td><td class="muted">tick</td><td class="muted">en el contrato</td></tr>` + stRows.map((r, i) =>
@@ -280,7 +294,10 @@
   async function loadStocks() {
     const s = saved(), btn = $('#stLoad'); btn.disabled = true; btn.textContent = 'Calculando…';
     try {
-      const q = new ethers.Contract($('#quoter').value.trim(), ['function quoteExactInput(bytes path, uint256 amountIn) returns (uint256 amountOut, uint160[], uint32[], uint256)'], provider);
+      // prices are read from a public node (the wallet's own node can rate-limit dozens of quotes)
+      const READ = { 56: 'https://bsc-dataseed.bnbchain.org', 97: 'https://bsc-testnet-rpc.publicnode.com' };
+      const qp = READ[chainId] ? new ethers.JsonRpcProvider(READ[chainId], chainId, { staticNetwork: true }) : provider;
+      const q = new ethers.Contract($('#quoter').value.trim(), ['function quoteExactInput(bytes path, uint256 amountIn) returns (uint256 amountOut, uint160[], uint32[], uint256)'], qp);
       const lp = new ethers.Contract(s.launchpad, ART.launchpad.abi, provider);
       const wbnb = await lp.wbnb(), usdt = (V3[chainId] || {}).usdt;
       const bnbUsd = usdt ? +ethers.formatEther(await bestOut(q, wbnb, usdt, E('0.1'), null)) * 10 : null;
@@ -339,14 +356,14 @@
   }
 
   $('#connect').onclick = async () => {
-    if (!window.ethereum) { log('No hay cartera en este navegador: instala MetaMask o Rabby.', 'e'); return; }
-    try { await window.ethereum.request({ method: 'eth_requestAccounts' }); await refresh(); } catch (e) { log('error: ' + err(e), 'e'); }
+    if (!eth()) { log('No hay cartera en este navegador: instala MetaMask o Rabby.', 'e'); return; }
+    try { await eth().request({ method: 'eth_requestAccounts' }); await refresh(); } catch (e) { log('error: ' + err(e), 'e'); }
   };
   document.querySelectorAll('[data-net]').forEach(b => b.onclick = async () => {
-    if (!window.ethereum) return;
+    if (!eth()) return;
     const n = NETS[b.dataset.net];
-    try { await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: n.chainId }] }); }
-    catch (e) { if (e.code === 4902) await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [n] }); else log('error: ' + err(e), 'e'); }
+    try { await eth().request({ method: 'wallet_switchEthereumChain', params: [{ chainId: n.chainId }] }); }
+    catch (e) { if (e.code === 4902) await eth().request({ method: 'wallet_addEthereumChain', params: [n] }); else log('error: ' + err(e), 'e'); }
     await refresh();
   });
   $('#dLp').onclick = () => deploy('lp');
@@ -363,7 +380,7 @@
   $('#bkAdd').onclick = () => addRow();
   $('#bkSet').onclick = setBasket;
   for (let i = 0; i < 3; i++) addRow();
-  if (window.ethereum) { window.ethereum.on && window.ethereum.on('chainChanged', () => location.reload()); window.ethereum.on && window.ethereum.on('accountsChanged', refresh); refresh(); }
+  if (eth()) { eth().on && eth().on('chainChanged', () => location.reload()); eth().on && eth().on('accountsChanged', refresh); refresh(); }
   if (!ART) log('Faltan los artefactos: ejecuta npm run build:deploy-page en contracts/.', 'e');
 })();
 </script>

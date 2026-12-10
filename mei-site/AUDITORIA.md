@@ -116,7 +116,7 @@ Cualquiera puede subir imágenes de hasta unos 270 KB, con un límite de 40 al d
 ### S-4 · BAJA · Contadores manipulables
 «Seguir» un índice no pide firma: se puede inflar dentro del límite por IP. Los «喊单» requieren firma, pero las wallets son gratis, así que la clasificación se puede llenar de cuentas falsas.
 
-### S-5 · BAJA · Enlaces para compartir sin `PUBLIC_URL`
+### S-5 · BAJA · Enlaces para compartir sin `PUBLIC_URL` · **CORREGIDO**: `PUBLIC_URL=https://shaobnb.xyz` puesto en Railway
 Las tarjetas `/s/...` construyen su URL a partir de la cabecera `X-Forwarded-Host`. Railway la pone bien, pero lo más seguro es fijar `PUBLIC_URL=https://shaobnb.xyz` en Railway.
 
 ### S-6 · INFO · Lo que está bien

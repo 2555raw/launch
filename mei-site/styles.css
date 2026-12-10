@@ -8,7 +8,7 @@
   --pink: #e9acd2;        /* pastel pink */
   --pink-soft: #ecd0ea;
   --pink-pale: #faf1f8;
-  --red: #d0499e;         /* logo pink, deepened only enough to read on white */
+  --red: #e9acd2;         /* logo pink */
   --red-deep: #6f4277;
   --green: #1fbf75;
   --orange-soft: #f0b2c8;
@@ -1148,7 +1148,7 @@ html.light { --up: #c62f37; --down: #177a47; }
 .mkt .nm small, .mkt .ds { opacity: 1; }
 .hcard .hs { font-size: 13.5px; line-height: 1.6; color: #333; margin: 12px 0 8px; }
 .hsrc { font-size: 11.5px; line-height: 1.6; color: #3a2a40; margin: 2px 2px 0; }
-:root { --up: #ff959a; --red: #d0499e; }
+:root { --up: #ff959a; --red: #e9acd2; }
 .lg.more { color: #5f5f5f; }
 .upl, .upl small { color: #6a6a6a; }
 .lang button, .st-exit, .st-sw a { color: #bdbdbd; }

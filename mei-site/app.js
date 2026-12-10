@@ -1005,7 +1005,7 @@ async function loadVerify() {
       basket = { addr: br, owner: bo, feeBps: bf == null ? null : Number(bf), treasury: bt, code: (await p.getCode(br)).length > 2 };
     }
     vf.data = { head, lp, codeSize: (code.length - 2) / 2, owner, pending, treasury, fee: ethers.formatEther(fee), npm, router, nTok: Number(nTok), stocks, toks, basket, lpLower: lp.toLowerCase() };
-    vf.err = null;
+    vf.err = null; vf.at = Date.now(); vf.full = vf.full || Date.now();
   } catch (e) { vf.err = e.message || String(e); }
   vf.busy = false;
   if (route === 'verify') fillVerify();
@@ -1014,7 +1014,7 @@ function fillVerify() {
   const el = $('#vfBody'); if (!el) return;
   const Z = o => L(o), { ex } = vfConf(), d = vf.data;
   if (!d) { if (vf.err) el.innerHTML = `<div class="panel dev-p"><p>${Z({ zh: '暂时无法连接 BNB Chain 节点，请稍后刷新。', en: 'Could not reach a BNB Chain node right now. Refresh in a moment.' })}</p></div>`; return; }
-  const A = (a, txt) => a ? `<a class="mono" href="${ex}/address/${a}" target="_blank" rel="noopener">${txt || a}</a>` : '—';
+  const A = (a, txt) => a ? `<span class="vf-addr"><a class="vf-a mono" href="${ex}/address/${a}" target="_blank" rel="noopener" title="BscScan">${txt || a}<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17 17 7M8 7h9v9"/></svg></a>${txt ? '' : `<button class="vf-cp" data-cp="${a}" title="copy">${Z({ zh: '复制', en: 'Copy' })}</button>`}</span>` : '—';
   const ok = b => b ? '<span class="vf-ok">✓</span>' : '<span class="vf-no">✗</span>';
   const k = s => `<code class="dk">${esc(s)}</code>`;
   const zero = '0x0000000000000000000000000000000000000000';
@@ -1023,7 +1023,7 @@ function fillVerify() {
   const susd = s => { const r = (CH().stocks || []).find(x => x.addr && x.addr.toLowerCase() === s.addr.toLowerCase()); return r && r.usd; };
   const locked = d.toks.filter(t => t.holder && t.holder.toLowerCase() === d.lpLower).length;
   el.innerHTML = `
-    <div class="vf-head"><span class="vf-dot"></span>${Z({ zh: `已读取区块 #${fmt(d.head, 0)}`, en: `Read at block #${fmt(d.head, 0)}` })} · <button class="lnk" id="vfReload">${Z({ zh: '重新读取', en: 'Read again' })}</button></div>
+    <div class="vf-head"><span class="vf-live"><span class="vf-dot vf-pulse"></span>LIVE</span> <span>BNB Chain · ${Z({ zh: '区块', en: 'block' })} <a class="vf-a mono" id="vfBlock" href="${ex}/block/${d.head}" target="_blank" rel="noopener">#${fmt(d.head, 0)}</a></span> <span class="dim2" id="vfAgo"></span> · <button class="lnk" id="vfReload">${Z({ zh: '重新读取', en: 'Read again' })}</button></div>
 
     <div class="panel dev-p"><h2>1. ${Z({ zh: '合约', en: 'Contracts' })}</h2>
       <table class="tbl dev-t"><tbody>
@@ -1067,7 +1067,27 @@ function fillVerify() {
       <p class="rk-more"><a href="#rules">${Z({ zh: '规则与风险', en: 'Rules & risks' })}</a> · <a href="#developers">${Z({ zh: '开发者', en: 'Developers' })}</a></p>
     </div>`;
   const b = $('#vfReload'); if (b) b.onclick = () => { b.disabled = true; loadVerify(); };
+  el.querySelectorAll('[data-cp]').forEach(x => x.onclick = () => { navigator.clipboard?.writeText(x.dataset.cp).catch(() => {}); const o = x.textContent; x.textContent = '✓'; setTimeout(() => { x.textContent = o; }, 1200); });
+  vfTick();
 }
+// the block number keeps moving while the page is open; the full read repeats every minute
+function vfTick() {
+  clearTimeout(vf.timer);
+  if (route !== 'verify' || !vf.data) return;
+  vf.timer = setTimeout(async () => {
+    if (route !== 'verify') return;
+    if (document.hidden) return vfTick();
+    try {
+      if (Date.now() - (vf.full || 0) > 60e3) { vf.full = Date.now(); await loadVerify(); return; }
+      const r = await fetch((VERIFY_RPC[vfConf().id] || VERIFY_RPC[56])[0], { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber","params":[]}' });
+      const n = parseInt((await r.json()).result, 16), a = $('#vfBlock');
+      if (n && a) { vf.data.head = n; a.textContent = '#' + fmt(n, 0); a.href = vfConf().ex + '/block/' + n; a.classList.remove('vf-flash'); void a.offsetWidth; a.classList.add('vf-flash'); vf.at = Date.now(); }
+    } catch { /* try again next tick */ }
+    vfTick();
+  }, 3000);
+  const ago = $('#vfAgo'); if (ago) ago.textContent = vf.at ? Z0({ zh: `${Math.max(0, Math.round((Date.now() - vf.at) / 1000))} 秒前更新`, en: `updated ${Math.max(0, Math.round((Date.now() - vf.at) / 1000))}s ago` }) : '';
+}
+const Z0 = o => L(o);
 
 /* ------------------------------------------------------------------ developers: how to index SHAO launches */
 const TOPIC = {

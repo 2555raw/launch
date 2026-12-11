@@ -2454,9 +2454,11 @@ document.addEventListener('change', e => {
   if (e.target.name === 'tkSide') { tk.side = e.target.value; renderToken(); tokenBalances(); }
   if (e.target.name === 'tkPay') { tk.pay = e.target.value; renderToken(); tokenBalances(); }
   if (id === 'laImg' && e.target.files[0]) {
-    const img = new Image(), url = URL.createObjectURL(e.target.files[0]);
-    img.onload = () => { const c = document.createElement('canvas'), z = 256, m = Math.min(img.width, img.height); c.width = c.height = z; c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, z, z); la.img = c.toDataURL('image/jpeg', .85); URL.revokeObjectURL(url); $('#upl').innerHTML = `<img src="${la.img}" alt=""><input type="file" accept="image/*" id="laImg" hidden>`; renderLaunchDyn(); };
-    img.src = url;
+    // read as a data: URL (the page's security policy blocks blob: images), crop to a square, shrink to 256 px
+    const img = new Image(), rd = new FileReader();
+    img.onload = () => { const c = document.createElement('canvas'), z = 256, m = Math.min(img.width, img.height); c.width = c.height = z; c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, z, z); la.img = c.toDataURL('image/jpeg', .85); $('#upl').innerHTML = `<img src="${la.img}" alt=""><input type="file" accept="image/*" id="laImg" hidden>`; renderLaunchDyn(); };
+    img.onerror = () => toast(L({ zh: '无法读取这张图片，请换成 JPG 或 PNG', en: 'Could not read this image; try a JPG or PNG' }), 'err');
+    rd.onload = () => { img.src = rd.result; }; rd.readAsDataURL(e.target.files[0]);
   }
 });
 window.addEventListener('hashchange', render);

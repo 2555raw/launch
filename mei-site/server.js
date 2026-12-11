@@ -401,6 +401,18 @@ const server = http.createServer(async (req, res) => {
           chain: await chain.info(),
         });
       }
+      /* pool watch: for every stock token, is there still a market, and how far is the pool price
+         (a ~0.1 BNB buy) from the real share price? Read daily by a scheduled check. */
+      if (req.method === 'GET' && p === '/api/pools') {
+        const st = (await chain.info()).stocks || [], WARN = 15;
+        const rows = st.map(c => {
+          const cs = require('./data.js').CHAIN_STOCKS[c.id], ref = cs?.ref ? refUsd(cs.ref) : null, live = c.src && c.src !== 'ref';
+          const dev = live && ref && c.usd ? +((c.usd / ref - 1) * 100).toFixed(1) : null;
+          const flags = []; if (!live) flags.push('no_market'); if (dev != null && Math.abs(dev) > WARN) flags.push('price_off');
+          return { id: c.id, sym: c.sym, venue: live ? c.src : null, poolUsd: live ? +c.usd.toFixed(4) : null, shareUsd: ref ? +ref.toFixed(4) : null, devPct: dev, flags };
+        });
+        return send(res, 200, { at: new Date().toISOString(), warnPct: WARN, ok: rows.filter(r => !r.flags.length).length, total: rows.length, alerts: rows.filter(r => r.flags.length), rows });
+      }
       if (req.method === 'GET' && p === '/api/indexes') return send(res, 200, allIndexes().map(summary));
       if (req.method === 'GET' && p.startsWith('/api/index/')) {
         const ix = allIndexes().find(i => i.id === decodeURIComponent(p.slice(11)));

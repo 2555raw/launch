@@ -77,7 +77,7 @@ export default function AssetsPage() {
           <Pill>Assets</Pill>
         </Box>
         <Typography component="h1" sx={{ ...t.type.h2, color: t.color.text, m: 0 }}>
-          Explore <Box component="span" sx={{ color: t.color.accent }}>Tokenized Real-World Assets</Box>
+          Explore <Box component="span" sx={{ color: t.color.mark }}>Tokenized Real-World Assets</Box>
         </Typography>
         <Typography sx={{ ...t.type.lead, color: t.color.textMuted, mt: 3, maxWidth: 680, mx: 'auto' }}>
           <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{assets.length} assets</Box> from <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{issuers.length} issuers</Box>. Stocks, ETFs, commodities, private credit and treasuries. One place.

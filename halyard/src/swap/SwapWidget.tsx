@@ -273,7 +273,7 @@ export function SwapWidget() {
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: 12, color: phase === 'done' ? t.color.green : t.color.textMuted }}>
             {phase === 'done' ? 'Transfer confirmed.' : 'Transaction submitted, waiting for confirmation…'}
             {explorer && (
-              <Box component="a" href={`${explorer}/tx/${txHash}`} target="_blank" rel="noopener noreferrer" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, color: t.color.text, textDecoration: 'none', '&:hover': { color: t.color.accent } }}>
+              <Box component="a" href={`${explorer}/tx/${txHash}`} target="_blank" rel="noopener noreferrer" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, color: t.color.text, textDecoration: 'none', '&:hover': { color: t.color.mark } }}>
                 View <ExternalIcon size={12} />
               </Box>
             )}

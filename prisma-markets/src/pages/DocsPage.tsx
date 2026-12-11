@@ -3,11 +3,97 @@ import { Avatar, Box, Typography } from '@mui/material'
 import { useLocation } from 'react-router-dom'
 import { BRAND, t, z } from '../theme/tokens'
 import { In, Vg } from '../theme/styles'
-import { BETA_NOTES, DOC_SECTIONS, type DocBlock } from '../data/docs'
+import { BETA_NOTES, DOC_SECTIONS, type DocBlock, type DocSection } from '../data/docs'
 import { ISSUER_INFO, ISSUER_LOGOS, chainLogo, useChains, useTools } from '../lib/api'
 import { ChevronDownIcon } from '../components/icons'
 import { Page, PageHero } from './common'
 import { scrollToId } from '../navData'
+
+// The sidebar shows a handful of groups; only the group being read is open. Sub-sections stay in
+// the page but not in the sidebar. Sections no group names fall into "More", so none is lost.
+const GROUPS: { title: string; ids: string[] }[] = [
+  { title: 'Get started', ids: ['overview', 'fees', 'safety', 'faq'] },
+  { title: 'Trade', ids: ['swap-and-bridge', 'private-swaps', 'tracking-a-transfer', 'supported-chains', 'auto-invest', 'orders', 'agent'] },
+  { title: 'Invest', ids: ['tokenized-baskets', 'verdex-index', 'vaults', 'strategies', 'private-markets', 'phase-4'] },
+  { title: 'Earn and lend', ids: ['tokenized-pools', 'verdex-pools', 'asset-yield', 'launchpad', 'lend-and-borrow', 'verdex-lend', 'leverage'] },
+  { title: 'Automation', ids: ['auto-invest-without-you', 'orders-without-you', 'vaults-without-you', 'agent-without-you', 'copy-a-wallet'] },
+  { title: 'Developers', ids: ['api', 'audit'] },
+]
+
+// Each top-level section with the sub-sections that follow it in the source.
+const FAMILIES = (() => {
+  const out: { head: DocSection; subs: DocSection[] }[] = []
+  for (const s of DOC_SECTIONS) {
+    if (s.sub && out.length) out[out.length - 1].subs.push(s)
+    else out.push({ head: s, subs: [] })
+  }
+  return out
+})()
+const NAV = (() => {
+  const byId = new Map(FAMILIES.map((f) => [f.head.id, f]))
+  const used = new Set<string>()
+  const groups = GROUPS.map((g) => ({ title: g.title, families: g.ids.flatMap((id) => { const f = byId.get(id); if (!f) return []; used.add(id); return [f] }) }))
+  const rest = FAMILIES.filter((f) => !used.has(f.head.id))
+  if (rest.length) groups.push({ title: 'More', families: rest })
+  return groups.filter((g) => g.families.length)
+})()
+const ORDERED = NAV.flatMap((g) => g.families.flatMap((f) => [f.head, ...f.subs]))
+const GROUP_OF = new Map(NAV.flatMap((g) => g.families.flatMap((f) => [f.head, ...f.subs].map((s) => [s.id, g.title] as const))))
+const HEAD_OF = new Map(FAMILIES.flatMap((f) => [f.head, ...f.subs].map((s) => [s.id, f.head.id] as const)))
+
+function DocsNav({ active }: { active: string }) {
+  const activeGroup = GROUP_OF.get(active) ?? NAV[0].title
+  const activeHead = HEAD_OF.get(active) ?? active
+  const [open, setOpen] = useState<string | null>(activeGroup)
+  const [seen, setSeen] = useState(activeGroup)
+  if (seen !== activeGroup) {
+    setSeen(activeGroup)
+    setOpen(activeGroup)
+  }
+  return (
+    <Box component="nav" aria-label="Docs" sx={{ position: { md: 'sticky' }, top: t.layout.navHeight.md + 24, display: 'grid', gap: 0.25 }}>
+      {NAV.map((g) => {
+        const on = open === g.title
+        return (
+          <Box key={g.title}>
+            <Box component="button" type="button" aria-expanded={on} onClick={() => setOpen(on ? null : g.title)} sx={{ all: 'unset', cursor: 'pointer', boxSizing: 'border-box', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', py: 1, fontSize: 14, fontWeight: 500, color: on || activeGroup === g.title ? t.color.text : t.color.textSoft, '&:hover': { color: t.color.text }, '&:focus-visible': { outline: `2px solid ${t.color.mark}`, outlineOffset: 2, borderRadius: '4px' } }}>
+              {g.title}
+              <Box component="span" sx={{ display: 'flex', color: t.color.textLabel, transform: on ? 'rotate(180deg)' : 'none', transition: `transform ${t.motion.base}` }}>
+                <ChevronDownIcon size={14} />
+              </Box>
+            </Box>
+            {on && (
+              <Box sx={{ display: 'grid', gap: 0.25, pb: 1, pl: 1.5, borderLeft: `1px solid ${t.color.border}`, ml: 0.25 }}>
+                {g.families.map(({ head }) => {
+                  const current = head.id === activeHead
+                  return (
+                    <Box key={head.id} component="a" href={`#${head.id}`} aria-current={current ? 'location' : undefined} onClick={(e: React.MouseEvent) => { e.preventDefault(); scrollToId(head.id) }} sx={{ fontSize: 13.5, lineHeight: '18px', py: 0.6, color: current ? t.color.mark : t.color.textLabel, textDecoration: 'none', transition: `color ${t.motion.base}`, '&:hover': { color: t.color.text } }}>
+                      {head.title}
+                    </Box>
+                  )
+                })}
+              </Box>
+            )}
+          </Box>
+        )
+      })}
+    </Box>
+  )
+}
+
+function useActiveSection() {
+  const [active, setActive] = useState(ORDERED[0]?.id ?? '')
+  useEffect(() => {
+    const els = ORDERED.map((s) => document.getElementById(s.id)).filter((e): e is HTMLElement => Boolean(e))
+    const io = new IntersectionObserver((entries) => {
+      const seen = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+      if (seen[0]) setActive(seen[0].target.id)
+    }, { rootMargin: '-90px 0px -65% 0px' })
+    els.forEach((e) => io.observe(e))
+    return () => io.disconnect()
+  }, [])
+  return active
+}
 
 function Block({ b }: { b: DocBlock }) {
   const { data: chains } = useChains()
@@ -116,6 +202,7 @@ function Block({ b }: { b: DocBlock }) {
 
 export default function DocsPage() {
   const { hash } = useLocation()
+  const active = useActiveSection()
   useEffect(() => {
     if (hash) scrollToId(hash.slice(1))
   }, [hash])
@@ -138,15 +225,9 @@ export default function DocsPage() {
         </Box>
       </Box>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '220px minmax(0,1fr)' }, gap: { xs: 4, md: 8 }, alignItems: 'start' }}>
-        <Box component="nav" sx={{ position: { md: 'sticky' }, top: t.layout.navHeight.md + 24, display: 'grid', gap: 0.5 }}>
-          {DOC_SECTIONS.map((s) => (
-            <Box key={s.id} component="a" href={`#${s.id}`} onClick={(e: React.MouseEvent) => { e.preventDefault(); scrollToId(s.id) }} sx={{ fontSize: 14, lineHeight: '18.2px', py: 0.75, pl: s.sub ? 2 : 0, color: s.sub ? t.color.textLabel : t.color.textSoft, textDecoration: 'none', transition: `color ${t.motion.base}`, '&:hover': { color: t.color.text } }}>
-              {s.title}
-            </Box>
-          ))}
-        </Box>
+        <DocsNav active={active} />
         <Box sx={{ display: 'grid', gap: 6, minWidth: 0 }}>
-          {DOC_SECTIONS.map((s) => (
+          {ORDERED.map((s) => (
             <Box key={s.id} id={s.id} sx={{ scrollMarginTop: 96 }}>
               <Typography component={s.sub ? 'h3' : 'h2'} sx={{ ...(s.sub ? t.type.h3 : t.type.pageTitle), color: t.color.text, mb: 2.5 }}>
                 {s.title}

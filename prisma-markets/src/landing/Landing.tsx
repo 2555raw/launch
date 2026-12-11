@@ -5,6 +5,7 @@ import { t } from '../theme/tokens'
 import { useStore, actions } from '../store'
 import { Hero } from './Hero'
 import { Features } from './Features'
+import { CtaPanel } from './CtaPanel'
 import { SwapIntro } from './SwapIntro'
 import { SwapWidget } from '../swap/SwapWidget'
 
@@ -35,6 +36,7 @@ export function Landing() {
         <Box className="welcome-screen-container">
           <Hero />
           <Features />
+          <CtaPanel />
         </Box>
       </Fade>
       <Box sx={{ display: closed ? 'flex' : 'none', justifyContent: 'center', alignItems: 'flex-start', pt: '28px', px: { xs: 1, sm: 3 }, minHeight: { xs: 'calc(100dvh - 100px)', sm: 'calc(100dvh - 108px)', md: 'calc(100dvh - 116px)' } }}>

@@ -16,7 +16,8 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7",
-    "sonner": "^2.0.8"
+    "sonner": "^2.0.8",
+    "viem": "^2.58.13"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",

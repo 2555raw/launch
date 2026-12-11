@@ -15,10 +15,12 @@ import HowItWorks from "../sections/new/HowItWorks";
 import Collections from "../sections/new/Collections";
 import Compare from "../sections/new/Compare";
 import StylesCarousel from "../sections/new/StylesCarousel";
+import Trade from "../sections/new/Trade";
 
 /** Sections in page order; a dashed rule is drawn between each. */
 const SECTIONS: { key: string; node: ReactNode }[] = [
   { key: "hero", node: <><Hero /><Partners /></> },
+  { key: "trade", node: <Trade /> },
   { key: "showcase", node: <Showcase /> },
   { key: "numbers", node: <Numbers /> },
   { key: "features", node: <Features /> },

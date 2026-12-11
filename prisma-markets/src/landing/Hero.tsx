@@ -1,11 +1,11 @@
 import { Box, Button, Typography } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
-import { BRAND, t } from '../theme/tokens'
+import { BRAND, fonts, t } from '../theme/tokens'
 import { Bt, Lt } from '../theme/styles'
 import { Reveal } from '../components/motion'
 import { ArrowRightIcon } from '../components/icons'
 import { Container, Marquee } from '../components/ui'
-import { ISSUER_LOGOS } from '../lib/api'
+import { ISSUER_LOGOS, useAssets } from '../lib/api'
 import { StampPress } from './StampPress'
 import { actions } from '../store'
 
@@ -30,9 +30,13 @@ export function Partners({ label = 'Integration partners:' }: { label?: string }
 // Split hero: headline, lead and actions on the left; the stamping press animation on the right.
 export function Hero() {
   const navigate = useNavigate()
+  const assets = useAssets()
+  const counts = assets.data ? `${assets.data.assets.length} assets from ${assets.data.issuers.length} issuers` : 'Stocks, ETFs, commodities, treasuries'
   return (
     <Box component="section" sx={{ position: 'relative', overflow: 'hidden', minHeight: { md: 'calc(100vh - 85px)' }, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', pt: { xs: 6, md: 8 } }}>
       <Box aria-hidden sx={{ position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none' }}>
+        <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, height: '2px', background: `linear-gradient(90deg, rgba(19,70,231,0) 0%, ${t.color.accent} 20%, ${t.color.mark} 50%, ${t.color.accent} 80%, rgba(19,70,231,0) 100%)` }} />
+        <Box sx={{ position: 'absolute', left: 0, right: 0, top: 24, borderTop: `1px dashed ${t.color.border}` }} />
         <Box sx={{ position: 'absolute', inset: 0, background: `radial-gradient(60% 55% at 72% 45%, rgba(19,70,231,.16), rgba(6,6,6,0) 70%)` }} />
         <Box sx={{ position: 'absolute', top: 0, bottom: 0, left: { xs: 12, md: 'calc(50% - 600px)' }, borderLeft: `1px dashed ${t.color.border}` }} />
         <Box sx={{ position: 'absolute', top: 0, bottom: 0, right: { xs: 12, md: 'calc(50% - 600px)' }, borderLeft: `1px dashed ${t.color.border}` }} />
@@ -42,17 +46,17 @@ export function Hero() {
           <Reveal onMount y={12}>
             <Box component="button" type="button" onClick={() => navigate('/assets')} sx={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 1, pl: 0.5, pr: 1.25, py: 0.5, borderRadius: '999px', border: `1px solid ${t.color.border}`, background: 'rgba(255,255,255,.03)', fontSize: 13, color: t.color.textSoft, transition: 'border-color .2s', '&:hover': { borderColor: t.color.borderStrong }, '&:focus-visible': { outline: `2px solid ${t.color.mark}`, outlineOffset: 2 } }}>
               <Box component="span" sx={{ px: 1, py: 0.25, borderRadius: '999px', background: t.color.accent, color: t.color.onAccent, fontSize: 12, fontWeight: 600 }}>{BRAND.name}</Box>
-              Stocks, ETFs, commodities, treasuries
+              <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{counts}</Box>
               <ArrowRightIcon size={12} />
             </Box>
           </Reveal>
           <Reveal onMount delay={0.06} y={20}>
-            <Typography component="h1" sx={{ ...t.type.h1, fontSize: { xs: 44, sm: 56, md: 66 }, lineHeight: 1.04, color: t.color.text, mt: 3, maxWidth: 620 }}>
+            <Typography component="h1" sx={{ fontFamily: fonts.sans, fontWeight: 400, fontSize: { xs: 42, sm: 54, md: 64 }, lineHeight: 1.05, letterSpacing: '-0.045em', color: t.color.text, mt: 3, mb: 0, maxWidth: 620 }}>
               Every tokenized asset. One marketplace.
             </Typography>
           </Reveal>
           <Reveal onMount delay={0.12} y={16}>
-            <Typography sx={{ ...t.type.heroLead, color: t.color.textSoft, mt: { xs: 2.5, md: 3 }, maxWidth: 540 }}>Buy, sell, lend, borrow and discover tokenized stocks, ETFs, commodities and any other token across 50+ chains, from your own wallet.</Typography>
+            <Typography sx={{ ...t.type.heroLead, color: t.color.textMuted, mt: { xs: 2.5, md: 3 }, maxWidth: 520 }}>Buy, sell, lend, borrow and discover tokenized stocks, ETFs, commodities and any other token across 50+ chains, from your own wallet.</Typography>
           </Reveal>
           <Reveal onMount delay={0.18} y={12}>
             <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', justifyContent: { xs: 'center', md: 'flex-start' }, mt: 4 }}>

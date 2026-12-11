@@ -7,15 +7,15 @@ import { useNavSelect } from './Nav'
 import { isStandalone, openInstallSheet } from '../lib/pwa'
 import { Wordmark } from './Logo'
 
-function group(label: string) {
-  return NAV_GROUPS.find((g) => g.label === label)?.items.filter((i) => !i.soon) ?? []
-}
+// A short, curated footer: the main destinations only. The full map lives in the nav menus.
+const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items).filter((i) => !i.soon)
+const pick = (...labels: string[]) => labels.map((l) => ALL_ITEMS.find((i) => i.label === l)).filter((i): i is NavItem => Boolean(i))
 
 const columns: { title: string; items: NavItem[] }[] = [
-  { title: 'Markets', items: group('Markets') },
-  { title: 'Baskets', items: [...group('Baskets'), ...group('Earn')] },
-  { title: 'Lend and Trade', items: [...group('Lend and Borrow'), ...group('Trade')] },
-  { title: 'Docs', items: group('Docs') },
+  { title: 'Markets', items: pick('All assets', 'Watchlist', 'Private Markets', 'Issuers') },
+  { title: 'Invest', items: pick('Index', 'Vaults', 'Strategies', 'Stock Pools') },
+  { title: 'Trade', items: pick('Swap and Bridge', 'Auto-Invest', 'Orders', 'Stock Lend') },
+  { title: 'Resources', items: pick('Overview', 'Fees', 'Safety', 'FAQ') },
 ]
 
 function Column({ title, children }: { title: string; children: React.ReactNode }) {
@@ -44,13 +44,6 @@ export function Footer() {
           <Box sx={{ gridColumn: { xs: '1 / -1', md: 'auto' } }}>
             <Wordmark size={22} />
             <Typography sx={{ ...t.type.small, color: t.color.textMuted, mt: 2, maxWidth: 220 }}>Unified marketplace for everything tokenized, across 50+ chains.</Typography>
-            <Typography sx={{ ...t.type.caption, color: t.color.textLabel, mt: 2.5, maxWidth: 240, lineHeight: 1.5 }}>
-              Built on the open-source{' '}
-              <Box component="a" href="https://github.com/useverdex/verdex" target="_blank" rel="noopener noreferrer" sx={{ color: t.color.mark, textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
-                Verdex
-              </Box>{' '}
-              codebase (MIT). Some features run on contracts Verdex deployed.
-            </Typography>
           </Box>
           {columns.map((c) => (
             <Column key={c.title} title={c.title}>

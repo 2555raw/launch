@@ -170,6 +170,7 @@ function Tower({ x, y, w, z0, z1 }: { x: number; y: number; w: number; z0: numbe
       {[[x, y + w], [x + w, y + w], [x + w, y]].map(([px, py]) => <Line key={`${px}-${py}`} a={[px, py, z0]} b={[px, py, z1]} />)}
       <Line a={[x, y, z1]} b={[x + w, y, z1]} />
       <Line a={[x, y, z1]} b={[x, y + w, z1]} />
+      {([[x, y + w], [x + w, y + w], [x + w, y]] as const).map(([px, py]) => <Line key={`apex-${px}-${py}`} a={[px, py, z1]} b={[x + w / 2, y + w / 2, z1 + 1.1]} />)}
       {lines.map(([a, b], i) => <Line key={i} a={a} b={b} width={0.8} />)}
     </g>
   )
@@ -203,7 +204,7 @@ function useClock(enabled: boolean) {
 // ---------- scene ----------
 
 const VIEW = (() => {
-  const corners: V3[] = [[-7.6, 0.4, 0.4], [-7.6, 3.6, FLOOR], [3.6, 9.4, FLOOR], [13.2, 2.4, FLOOR], [13.6, 5.2, FLOOR], [11.1, 4.9, 8.4], [-7.6, 0.4, 0.4], [9.2, 3.4, 7.7]]
+  const corners: V3[] = [[-7.6, 0.4, 0.4], [-7.6, 3.6, FLOOR], [3.6, 9.4, FLOOR], [13.2, 2.4, FLOOR], [13.6, 5.2, FLOOR], [11.1, 4.9, 8.8], [-7.6, 0.4, 0.4], [9.2, 3.7, 8.7]]
   const xs = corners.map((c) => iso(c)[0])
   const ys = corners.map((c) => iso(c)[1])
   const pad = 10
@@ -240,15 +241,15 @@ export function LaunchMachine() {
 
   // Central press
   const H = 1.35 // top of the housing
-  const RELIEF = 0.85
+  const RELIEF = 0.95
   const markTop = H + RELIEF * (1 - R_DEPTH * sink)
 
   // Rocket
   const RC: [number, number] = [11.1, 4.6]
-  const BODY_R = 0.66
-  const NECK_R = 0.5
-  const BODY_TOP = 4.1
-  const NECK_TOP = 4.9
+  const BODY_R = 0.7
+  const NECK_R = 0.52
+  const BODY_TOP = 4.9
+  const NECK_TOP = 5.9
   const coneZ = NECK_TOP + lift
   const rodAt = (a: number): V3 => [RC[0] + Math.cos(a) * NECK_R * 0.8, RC[1] + Math.sin(a) * NECK_R * 0.8, NECK_TOP]
   const rods = [Math.PI * 0.75, Math.PI * 0.25, -Math.PI * 0.25 + Math.PI * 0.5].map(rodAt)
@@ -256,33 +257,33 @@ export function LaunchMachine() {
 
   // Pipes from the front block round to the rocket's pad
   const pipe = (o: number) => {
-    const a = iso([3.55, 7.2 + o, -1.6])
-    const c1 = iso([5.2, 11.2 + o, -2.6])
-    const c2 = iso([10.2, 9.4 + o, -2.2])
-    const b = iso([10.6 + o * 0.4, 6.1 + o * 0.6, -0.9])
+    const a = iso([3.45, 5.1, -1.0 - o])
+    const c1 = iso([3.6, 9.0 + o, -2.0 - o])
+    const c2 = iso([8.0, 7.4 + o, -2.2])
+    const b = iso([8.6, 4.4 + o * 0.5, -1.6 - o * 0.4])
     return `M${f(a[0])} ${f(a[1])} C${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${f(b[0])} ${f(b[1])}`
   }
 
   // Monitor waveform on the front block
   const wave: V3[] = []
-  for (let i = 0; i <= 10; i++) wave.push([1.75 + i * 0.16, 7.35 + (i % 2 ? -0.18 : 0.18) * (i % 3 === 0 ? 0.4 : 1), -0.34])
+  for (let i = 0; i <= 10; i++) wave.push([1.15 + i * 0.165, 4.82 + (i % 2 ? -0.2 : 0.2) * (i % 3 === 0 ? 0.4 : 1), -0.09])
 
   return (
     <Box ref={ref} aria-hidden sx={{ width: '100%', maxWidth: 760, mx: 'auto', WebkitMaskImage: 'linear-gradient(to bottom, #000 55%, transparent 88%)', maskImage: 'linear-gradient(to bottom, #000 55%, transparent 88%)' }}>
       <svg viewBox={`${f(VIEW.minX)} ${f(VIEW.minY)} ${f(VIEW.w)} ${f(VIEW.h)}`} width="100%" style={{ display: 'block', overflow: 'visible' }}>
         <defs>
           <linearGradient id="lm-face-l" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#151515" />
-            <stop offset="0.6" stopColor="#090909" />
+            <stop offset="0" stopColor="#101010" />
+            <stop offset="0.5" stopColor="#080808" />
             <stop offset="1" stopColor="#050505" />
           </linearGradient>
           <linearGradient id="lm-face-r" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#0d0d0d" />
+            <stop offset="0" stopColor="#0b0b0b" />
             <stop offset="1" stopColor="#050505" />
           </linearGradient>
           <linearGradient id="lm-edge" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#fff" stopOpacity="0.8" />
-            <stop offset="0.7" stopColor="#fff" stopOpacity="0.25" />
+            <stop offset="0.45" stopColor="#fff" stopOpacity="0.22" />
             <stop offset="1" stopColor="#fff" stopOpacity="0" />
           </linearGradient>
         </defs>
@@ -295,44 +296,44 @@ export function LaunchMachine() {
 
         {/* Central building, plinth, housing and the mark */}
         <Column at={[0, 0, 0]} size={[4.2, 4.2, 0]} />
-        <Box3 at={[0.4, 0.4, 0]} size={[3.4, 3.4, 0.25]} />
-        <Box3 at={[0.85, 0.85, 0.25]} size={[2.5, 2.5, H - 0.25]} />
-        <Poly p={[[3.35, 1.75, 0.25], [3.35, 2.45, 0.25], [3.35, 2.45, 0.85], [3.35, 1.75, 0.85]]} />
-        <Mark3D cx={2.1} cy={2.1} size={2.35} z0={H} z1={markTop} />
+        <Box3 at={[0.25, 0.25, 0]} size={[3.7, 3.7, 0.25]} />
+        <Box3 at={[0.55, 0.55, 0.25]} size={[3.1, 3.1, H - 0.25]} />
+        <Poly p={[[3.65, 1.7, 0.25], [3.65, 2.5, 0.25], [3.65, 2.5, 0.9], [3.65, 1.7, 0.9]]} />
+        <Mark3D cx={2.1} cy={2.1} size={2.75} z0={H} z1={markTop} />
 
         {/* Out belt towards the tower */}
         <Belt x0={4.2} x1={9.6} y0={1.6} y1={2.4} z={0.25} />
 
-        {/* Front block: READY tile, monitor and the LAUNCH key */}
-        <Column at={[0.3, 6.3, -0.45]} size={[3.4, 1.6, 0]} />
-        <Box3 at={[0.55, 6.55, -0.45]} size={[0.9, 1.1, 0.1]} top={BLUE} stroke={BLUE_LIGHT} />
-        <Poly p={[[0.7, 6.75, -0.34], [1.3, 6.75, -0.34], [1.3, 7.45, -0.34], [0.7, 7.45, -0.34]]} fill="none" stroke="rgba(255,255,255,.7)" width={0.8} />
-        <Box3 at={[1.6, 6.6, -0.45]} size={[1.75, 1.0, 0.08]} />
+        {/* Front block against the press building: READY tile and monitor; the LAUNCH key on its own column */}
+        <Column at={[0, 4.2, -0.15]} size={[3.0, 1.2, 0]} />
+        <Box3 at={[0.15, 4.35, -0.15]} size={[0.75, 0.9, 0.08]} top={BLUE} stroke={BLUE_LIGHT} />
+        <Poly p={[[0.27, 4.47, -0.07], [0.78, 4.47, -0.07], [0.78, 5.13, -0.07], [0.27, 5.13, -0.07]]} fill="none" stroke="rgba(255,255,255,.75)" width={0.8} />
+        <Box3 at={[1.05, 4.4, -0.15]} size={[1.85, 0.85, 0.06]} />
         <polyline points={pts(wave)} fill="none" stroke={BLUE_LIGHT} strokeWidth={1} strokeLinejoin="round" />
-        <Box3 at={[2.95, 7.95, -1.25]} size={[0.75, 0.75, 0.0]} />
-        <Box3 at={[3.0, 7.95, -0.45]} size={[0.7, 0.7, 0.22]} top={BLUE} left="#0f37c4" right="#0b2fa8" stroke={BLUE_LIGHT} />
+        <Column at={[3.05, 4.25, -0.15]} size={[0.85, 0.85, 0]} />
+        <Box3 at={[3.12, 4.32, -0.15]} size={[0.7, 0.7, 0.2]} top={BLUE} left="#0f37c4" right="#0b2fa8" stroke={BLUE_LIGHT} />
 
         {/* Pipes */}
         <path d={pipe(0)} fill="none" stroke={LINE} strokeWidth={1} />
-        <path d={pipe(0.55)} fill="none" stroke={LINE} strokeWidth={1} />
+        <path d={pipe(0.3)} fill="none" stroke={LINE} strokeWidth={1} />
 
         {/* Tower and its arms */}
-        <Tower x={8.6} y={3.2} w={1.0} z0={FLOOR} z1={7.4} />
+        <Tower x={8.6} y={3.2} w={1.0} z0={FLOOR} z1={7.6} />
         <Box3 at={[9.6, 3.95, 1.5]} size={[1.0, 0.3, 0.2]} />
-        <Box3 at={[9.6, 3.95, 4.3]} size={[1.05, 0.3, 0.2]} />
+        <Box3 at={[9.6, 3.95, 5.2]} size={[1.05, 0.3, 0.2]} />
 
         {/* Rocket: pad, body, boosters, neck, rods and the nose cone */}
         <Cylinder cx={RC[0]} cy={RC[1]} r={1.35} z0={FLOOR} z1={0} fill="url(#lm-face-l)" />
         <Cylinder cx={RC[0]} cy={RC[1]} r={BODY_R} z0={0} z1={BODY_TOP} />
-        {[0.6, 1.0, 3.5].map((z) => <path key={z} d={band(RC[0], RC[1], z, BODY_R)} fill="none" stroke={LINE} />)}
-        {[-0.45, 0, 0.45].map((o) => {
-          const [x, y] = iso([RC[0] + o * 0.7, RC[1] - o * 0.7 + BODY_R * 0.62, 2.6])
-          return <rect key={o} x={f(x - 3.2)} y={f(y - 6)} width="6.4" height="12" rx="2.4" fill={BLUE_LIGHT} stroke={LINE} strokeWidth={0.8} />
+        {[0.6, 1.0, 3.2, 3.6, 4.3].map((z) => <path key={z} d={band(RC[0], RC[1], z, BODY_R)} fill="none" stroke={LINE} />)}
+        {[-0.3, 0, 0.3].map((o) => {
+          const [x, y] = iso([RC[0] + o * 1.0 + 0.35, RC[1] - o * 1.0 + 0.35, 3.0])
+          return <rect key={o} x={f(x - 4.5)} y={f(y - 8)} width="9" height="16" rx="3.2" fill={BLUE_LIGHT} stroke={LINE} strokeWidth={0.8} />
         })}
         {([[-0.62, 0.62], [0.62, 0.62]] as const).map(([dx, dy]) => (
           <g key={dx}>
-            <Cylinder cx={RC[0] + dx + 0.18} cy={RC[1] + dy + 0.18} r={0.25} z0={0} z1={1.5} />
-            <NoseCone cx={RC[0] + dx + 0.18} cy={RC[1] + dy + 0.18} z0={1.5} r={0.25} h={0.55} />
+            <Cylinder cx={RC[0] + dx + 0.18} cy={RC[1] + dy + 0.18} r={0.27} z0={0} z1={2.1} />
+            <NoseCone cx={RC[0] + dx + 0.18} cy={RC[1] + dy + 0.18} z0={2.1} r={0.27} h={0.8} />
           </g>
         ))}
         <Cylinder cx={RC[0]} cy={RC[1]} r={NECK_R} z0={BODY_TOP} z1={NECK_TOP} />
@@ -340,7 +341,7 @@ export function LaunchMachine() {
           {rods.map((r, i) => <Line key={i} a={r} b={[r[0], r[1], r[2] + lift]} width={1} />)}
           <ellipse cx={f(nx)} cy={f(ny)} rx={f(RX * NECK_R)} ry={f(RY * NECK_R)} fill="none" stroke={LINE} />
         </g>
-        <NoseCone cx={RC[0]} cy={RC[1]} z0={coneZ} r={NECK_R} h={2.5} />
+        <NoseCone cx={RC[0]} cy={RC[1]} z0={coneZ} r={NECK_R} h={2.6} />
       </svg>
     </Box>
   )

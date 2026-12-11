@@ -478,7 +478,7 @@ async function drawIxChart() {
   const live = d.official && d.live ? Date.parse(d.live + 'T00:00:00Z') / 1000 : 0;
   if (!c || c.bars.length < 2) {   // offline: the level line, backtest dashed
     const pts = d.series, k = d.official ? pts.findIndex(p => p[0] >= d.live) : 0; el.classList.remove('kline'); return lineChart(el, pts, { split: k, fv }); }
-  try { const LW = await loadLwc(); if (det.data !== d || det.tf !== tf) return; kChart(LW, el, c, { fv, fadeBefore: live }); }
+  try { const LW = await loadLwc(); if (det.data !== d || det.tf !== tf) return; kChart(LW, el, c, { fv, fadeBefore: live, wm: '$' + d.tk }); }
   catch { lineChart(el, d.series, { fv }); }
 }
 
@@ -1772,9 +1772,25 @@ function rsi(v, n = 14) {
     if (i <= n) { g += up / n; l += dn / n; return i < n ? null : 100 - 100 / (1 + g / (l || 1e-9)); }
     g = (g * (n - 1) + up) / n; l = (l * (n - 1) + dn) / n; return 100 - 100 / (1 + g / (l || 1e-9)); });
 }
+/* chart types, like TradingView's: candles, hollow candles, Heikin Ashi, bars, line, area */
+const CTYPES = [['candle', '蜡烛图', 'Candles'], ['hollow', '空心蜡烛', 'Hollow candles'], ['ha', '平均K线 (Heikin Ashi)', 'Heikin Ashi'], ['bar', '美国线', 'Bars'], ['line', '折线', 'Line'], ['area', '面积图', 'Area']];
+const ctype = () => { const v = store.get('shao.ctype', 'candle'); return CTYPES.some(c => c[0] === v) ? v : 'candle'; };
+const svgI = d => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">${d}</svg>`;
+const CT_ICON = {
+  candle: svgI('<path d="M8 3v3M8 16v5M16 3v5M16 17v4"/><rect x="5.5" y="6" width="5" height="10" fill="currentColor"/><rect x="13.5" y="8" width="5" height="9"/>'),
+  hollow: svgI('<path d="M8 3v3M8 16v5M16 3v5M16 17v4"/><rect x="5.5" y="6" width="5" height="10"/><rect x="13.5" y="8" width="5" height="9"/>'),
+  ha: svgI('<path d="M8 4v16M16 4v16"/><rect x="5.5" y="7" width="5" height="8" fill="currentColor"/><rect x="13.5" y="9" width="5" height="7" fill="currentColor" opacity=".45"/>'),
+  bar: svgI('<path d="M8 4v15M5 8h3M8 15h3M16 6v14M13 10h3M16 17h3"/>'),
+  line: svgI('<path d="M3 17l5-6 4 3 8-9"/>'),
+  area: svgI('<path d="M3 17l5-6 4 3 8-9v15H3z" fill="currentColor" opacity=".35"/><path d="M3 17l5-6 4 3 8-9"/>'),
+};
+const heikin = rs => { const out = []; rs.forEach(([t0, o, h, l, c, v], i) => { const hc = (o + h + l + c) / 4, ho = i ? (out[i - 1][1] + out[i - 1][4]) / 2 : (o + c) / 2;
+  out.push([t0, ho, Math.max(h, ho, hc), Math.min(l, ho, hc), hc, v]); }); return out; };
 const kbar = (cur = sk.tf, list = TFS, attr = 'tf') => `<div class="kbar"><div class="tfs">${list.map(([k, zh, en]) => `<button data-${attr}="${k}" class="${cur === k ? 'on' : ''}">${lang === 'zh' ? zh : en}</button>`).join('')}</div>
-  <div class="indw"><button class="kbtn" data-indm>${L({ zh: '指标', en: 'Indicators' })} ▾</button><div class="indm" hidden>${INDS.map(([k, zh, en]) => `<label><input type="checkbox" data-ind="${k}" ${indOn().includes(k) ? 'checked' : ''}> ${lang === 'zh' ? zh : en}</label>`).join('')}</div></div></div>`;
-function kChart(LW, el, c, { fv = v => fmt(v), trades = [], k = 1, fadeBefore = 0 } = {}) {
+  <div class="indw"><button class="kbtn" data-indm title="${L({ zh: '图表类型', en: 'Chart type' })}">${CT_ICON[ctype()]}</button><div class="indm ctm" hidden>${CTYPES.map(([k, zh, en]) => `<button data-ct="${k}" class="${ctype() === k ? 'on' : ''}">${CT_ICON[k]}<span>${lang === 'zh' ? zh : en}</span></button>`).join('')}</div></div>
+  <div class="indw"><button class="kbtn" data-indm>${L({ zh: '指标', en: 'Indicators' })} ▾</button><div class="indm" hidden>${INDS.map(([k, zh, en]) => `<label><input type="checkbox" data-ind="${k}" ${indOn().includes(k) ? 'checked' : ''}> ${lang === 'zh' ? zh : en}</label>`).join('')}</div></div>
+  <div class="kicons"><button class="kbtn ${store.get('shao.log', false) ? 'on' : ''}" data-klog title="${L({ zh: '对数坐标', en: 'Log scale' })}">log</button><button class="kbtn" data-kshot title="${L({ zh: '保存图片', en: 'Save image' })}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button class="kbtn" data-kfull title="${L({ zh: '全屏', en: 'Full screen' })}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div>`;
+function kChart(LW, el, c, { fv = v => fmt(v), trades = [], k = 1, fadeBefore = 0, wm = '' } = {}) {
   if (el._ro) { el._ro.disconnect(); el._ro = null; }
   if (el._lwc) { el._lwc.remove(); el._lwc = null; }
   clearInterval(el._live);
@@ -1795,10 +1811,19 @@ function kChart(LW, el, c, { fv = v => fmt(v), trades = [], k = 1, fadeBefore = 
   });
   const lows = rows.map(r => r[3]).filter(v => v > 0);
   const pf = { type: 'custom', formatter: fv, minMove: 10 ** Math.min(-2, Math.floor(Math.log10(Math.min(...lows) || 1)) - 3) };
-  const main = chart.addSeries(LW.CandlestickSeries, { upColor: upC, downColor: dnC, borderUpColor: upC, borderDownColor: dnC, wickUpColor: upC, wickDownColor: dnC, priceFormat: pf, priceLineStyle: 2 });
+  const ct = ctype(), ohlc = !['line', 'area'].includes(ct), BLUE = '#2962ff';
+  const main = ct === 'line' ? chart.addSeries(LW.LineSeries, { color: BLUE, lineWidth: 2, priceFormat: pf, priceLineStyle: 2 })
+    : ct === 'area' ? chart.addSeries(LW.AreaSeries, { lineColor: BLUE, topColor: 'rgba(41,98,255,.32)', bottomColor: 'rgba(41,98,255,0)', lineWidth: 2, priceFormat: pf, priceLineStyle: 2 })
+    : ct === 'bar' ? chart.addSeries(LW.BarSeries, { upColor: upC, downColor: dnC, thinBars: false, priceFormat: pf, priceLineStyle: 2 })
+    : chart.addSeries(LW.CandlestickSeries, { upColor: ct === 'hollow' ? 'rgba(0,0,0,0)' : upC, downColor: dnC, borderUpColor: upC, borderDownColor: dnC, wickUpColor: upC, wickDownColor: dnC, priceFormat: pf, priceLineStyle: 2 });
   // backtest candles (before an index went live) are drawn faded
-  main.setData(rows.map(([time, open, high, low, close]) => { const b = { time, open, high, low, close };
-    if (time < fadeBefore) { const col = (close >= open ? upC : dnC) + '59'; b.color = col; b.wickColor = col; b.borderColor = col; } return b; }));
+  const shape = rs => (ct === 'ha' ? heikin(rs) : rs).map(([time, open, high, low, close]) => { if (!ohlc) return { time, value: close };
+    const b = { time, open, high, low, close };
+    if (time < fadeBefore) { const col = (close >= open ? upC : dnC) + '59'; b.color = ct === 'hollow' && close >= open ? 'rgba(0,0,0,0)' : col; b.wickColor = col; b.borderColor = col; } return b; });
+  main.setData(shape(rows));
+  if (store.get('shao.log', false)) chart.priceScale('right').applyOptions({ mode: 1 });
+  // the symbol, faint, behind the candles
+  if (wm && LW.createTextWatermark) try { LW.createTextWatermark(chart.panes()[0], { horzAlign: 'center', vertAlign: 'center', lines: [{ text: wm, color: 'rgba(255,255,255,.045)', fontSize: 64, fontStyle: '600' }] }); } catch {}
   let vol = null;
   if (on.includes('vol') && hasVol) {
     vol = chart.addSeries(LW.HistogramSeries, { priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
@@ -1852,9 +1877,10 @@ function kChart(LW, el, c, { fv = v => fmt(v), trades = [], k = 1, fadeBefore = 
   if (intraday) el._live = setInterval(async () => {
     if (!document.body.contains(el) || el._lwc !== chart) { clearInterval(el._live); return; }
     try { const f = await api(`/api/candles/${sk.id}?tf=${c.tf}`), last = times[times.length - 1];
-      for (const r of f.bars) if (r[0] >= last) { main.update({ time: r[0], open: r[1], high: r[2], low: r[3], close: r[4] });
+      for (const r of f.bars) if (r[0] >= last) {
         if (vol) vol.update({ time: r[0], value: r[5], color: (r[4] >= r[1] ? upC : dnC) + '66' });
-        if (r[0] > last) { times.push(r[0]); rows.push(r); } else rows[rows.length - 1] = r; }
+        if (r[0] > times[times.length - 1]) { times.push(r[0]); rows.push(r); } else rows[rows.length - 1] = r; }
+      const sh = shape(rows.slice(-2)); main.update(ct === 'ha' ? shape(rows).pop() : sh[sh.length - 1]);
     } catch {}
   }, 30000);
 }
@@ -1871,7 +1897,7 @@ async function drawStock() {
     return lineChart(el, sk.data.series, { fv });
   }
   const cs = chainOf(id), k = q(id).p / (usd(id, q(id).p) || q(id).p);   // USD -> this listing's currency
-  try { const LW = await loadLwc(); if (route !== 'stock-' + id || sk.tf !== tf) return; kChart(LW, el, c, { fv, trades: cs ? myTrades(cs.sym) : [], k }); }
+  try { const LW = await loadLwc(); if (route !== 'stock-' + id || sk.tf !== tf) return; kChart(LW, el, c, { fv, trades: cs ? myTrades(cs.sym) : [], k, wm: s.code }); }
   catch { lineChart(el, sk.data.series, { fv }); }
 }
 
@@ -2317,7 +2343,16 @@ document.addEventListener('click', e => {
   if (el.matches('[data-alrearm]')) { store.set('shao.alerts', alerts().map(a => a.k === el.dataset.alrearm ? { ...a, fired: null } : a)); render(); return; }
   if (el.matches('[data-copy]')) { navigator.clipboard?.writeText(el.dataset.copy).then(() => toast(t('sh.copied')), () => toast(el.dataset.copy)); return; }
   if (el.matches('[data-tf]')) { sk.tf = el.dataset.tf; store.set('shao.tf', sk.tf); drawStock(); return; }
-  if (el.matches('[data-indm]')) { const m = el.nextElementSibling; m.hidden = !m.hidden; return; }
+  if (el.matches('[data-indm]')) { const m = el.nextElementSibling, was = m.hidden; $$('.kbar .indm').forEach(x => { x.hidden = true; }); m.hidden = !was; return; }
+  if (el.matches('[data-ct]')) { store.set('shao.ctype', el.dataset.ct); const bar = el.closest('.kbar'); bar.querySelector('.ctm').hidden = true;
+    bar.querySelector('.ctm').previousElementSibling.innerHTML = CT_ICON[el.dataset.ct]; bar.querySelectorAll('[data-ct]').forEach(b => b.classList.toggle('on', b === el));
+    route.startsWith('index-') ? drawIxChart() : drawStock(); return; }
+  if (el.matches('[data-klog]')) { const on = !store.get('shao.log', false); store.set('shao.log', on); el.classList.toggle('on', on);
+    const ch = el.closest('.kpanel')?.querySelector('.kline')?._lwc; if (ch) ch.priceScale('right').applyOptions({ mode: on ? 1 : 0 }); return; }
+  if (el.matches('[data-kshot]')) { const ch = el.closest('.kpanel')?.querySelector('.kline')?._lwc; if (!ch) return;
+    const a = document.createElement('a'); a.download = `shao-${route}-${new Date().toISOString().slice(0, 10)}.png`; a.href = ch.takeScreenshot().toDataURL('image/png'); a.click(); return; }
+  if (el.matches('[data-kfull]')) { const pn = el.closest('.kpanel'); if (!pn) return;
+    if (document.fullscreenElement) document.exitFullscreen(); else if (pn.requestFullscreen) pn.requestFullscreen().catch(() => pn.classList.toggle('kmax')); else pn.classList.toggle('kmax'); return; }
   if (el.matches('[data-catab]')) { ca.tab = el.dataset.catab; $$('[data-catab]').forEach(b => b.classList.toggle('on', b === el)); renderCalendar(); return; }
   if (el.dataset.scroll) { const id = el.dataset.scroll; setTimeout(() => { const x = document.getElementById(id); x && x.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300); }
   if (el.id === 'sbLang') { lang = lang === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('shao.lang', lang); } catch {} applyStatic(); const y = scrollY; render(); scrollTo(0, y); return; }

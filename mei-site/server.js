@@ -165,16 +165,16 @@ function ixCandles(ix, tf) {
   for (const d of cal) {
     for (const cc of ['CNY', 'HKD']) if (fxm[cc].has(d)) lastFx[cc] = fxm[cc].get(d);
     if (!lastFx.CNY || !lastFx.HKD) continue;
-    const agg = [0, 0, 0, 0]; let ok = true;
+    const agg = [0, 0, 0, 0]; let ok = true, real = 0;
     m.forEach((id, i) => {
-      const b = bars[i].get(d), prev = lastC[i] ?? first[i];
+      const b = bars[i].get(d), prev = lastC[i] ?? first[i]; if (b) real++;
       const ohlc = b ? [b[0], b[1], b[2], b[3]] : prev != null ? [prev, prev, prev, prev] : null;
       if (!ohlc) { ok = false; return; }
       if (base[i] == null) base[i] = priceUSD(id, prev ?? ohlc[3], lastFx);
       ohlc.forEach((v, j) => { agg[j] += (w[i] / W) * priceUSD(id, v, lastFx) / base[i]; });
       lastC[i] = ohlc[3];
     });
-    if (!ok) continue;
+    if (!ok || !real) continue;   // a day no constituent traded (holiday, or today before the open)
     const [o, h, l, cl] = agg.map(v => +(v * 1000).toFixed(2));
     out.push([Math.floor(Date.parse(d + 'T00:00:00Z') / 1000), o, Math.max(h, o, cl), Math.min(l, o, cl), cl, 0]);
   }

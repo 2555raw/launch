@@ -1415,3 +1415,19 @@ body.ck-open { overflow: hidden; }
 /* index card: buy the tradable part of the basket */
 .badge.buyb { background: #e8f6ef; color: #087a5b; border: 1px solid #bfe6d4; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; }
 .badge.buyb:hover { background: #089981; color: #fff; border-color: #089981; }
+
+/* chart toolbar: chart type, log scale, image, full screen */
+.kbar .kicons { display: flex; gap: 2px; background: rgba(128,128,128,.09); border-radius: 8px; padding: 3px; }
+.kbar .kicons .kbtn { background: transparent; padding: 5px 8px; display: grid; place-items: center; font-size: 11.5px; font-weight: 600; }
+.kbar .kbtn svg { display: block; }
+.kbar .indw > .kbtn:has(svg) { padding: 6px 9px; display: grid; place-items: center; }
+.kbar .ctm { min-width: 210px; }
+.kbar .ctm button { display: flex; gap: 10px; align-items: center; width: 100%; border: 0; background: transparent; color: inherit; font: inherit; font-size: 13px; padding: 7px 9px; border-radius: 6px; cursor: pointer; text-align: left; }
+.kbar .ctm button.on { color: #ff8fd0; }
+.kpanel .kbar .kicons { background: #1e222d; }
+.kpanel .kbar .kicons .kbtn:hover, .kpanel .kbar .ctm button:hover { background: #2a2e39; }
+.kpanel .kbar .kicons .kbtn.on { background: #2a2e39; color: #ff8fd0; }
+.panel.kpanel:fullscreen { padding: 14px 18px; overflow: auto; border-radius: 0; }
+.panel.kpanel:fullscreen .fig.kline { height: calc(100vh - 120px); }
+.panel.kpanel.kmax { position: fixed; inset: 0; z-index: 900; margin: 0; border-radius: 0; overflow: auto; }
+.panel.kpanel.kmax .fig.kline { height: calc(100vh - 120px); }

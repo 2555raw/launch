@@ -1771,8 +1771,12 @@ function kChart(LW, el, c, { fv = v => fmt(v), trades = [], k = 1 } = {}) {
     const lay = document.createElement('div'); lay.className = 'tmarks'; el.appendChild(lay);
     lay.innerHTML = pts.map(x => `<span class="tm ${x.side}" title="${esc(`${x.side === 'buy' ? t('buy') : t('sell')} · ${fv(x.price)} · ${new Date(x.at).toLocaleString()}`)}">${x.side === 'buy' ? 'B' : 'S'}</span>`).join('');
     const place = () => { const cv = el.querySelector('.tv-lightweight-charts'), ox = cv?.offsetLeft || 0, oy = cv?.offsetTop || 0;
+      // several trades on one candle stack up: buys downward, sells upward, so none hides another
+      const seen = {};
       [...lay.children].forEach((nd, i) => { const x = chart.timeScale().timeToCoordinate(pts[i].time), y = main.priceToCoordinate(pts[i].price);
-        nd.style.display = x == null || y == null ? 'none' : ''; if (x != null && y != null) nd.style.transform = `translate(${x + ox - 11}px, ${y + oy - 11}px)`; }); };
+        nd.style.display = x == null || y == null ? 'none' : ''; if (x == null || y == null) return;
+        const k = pts[i].time + pts[i].side, n = seen[k] = (seen[k] ?? -1) + 1, dy = (pts[i].side === 'buy' ? 1 : -1) * (n * 24 + 12);
+        nd.style.transform = `translate(${x + ox - 11}px, ${y + oy - 11 + dy}px)`; }); };
     let raf = 0; const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(place); };
     chart.timeScale().subscribeVisibleLogicalRangeChange(later); chart.timeScale().subscribeSizeChange(later); chart.subscribeCrosshairMove(later);
     el.addEventListener('wheel', later, { passive: true }); later(); setTimeout(place, 300);

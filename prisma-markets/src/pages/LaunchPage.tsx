@@ -193,7 +193,7 @@ function Composer({ lp, wallet, chain, onLaunched }: { lp: Launchpad; wallet: Ct
             </Box>
           )}
         </Box>
-        <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 1.5 }}>Paid to your wallet in {quote.symbol} by the Pons hook, on the curve and in the pool after graduation. VERDEX runs at 2%.</Typography>
+        <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 1.5 }}>Paid to your wallet in {quote.symbol} by the Pons hook, on the curve and in the pool after graduation.</Typography>
       </Box>
 
       <Box sx={{ mt: 3, display: 'grid', gap: 1.25 }}>
@@ -336,7 +336,7 @@ export default function LaunchPage() {
             Priced in a stock.
           </>
         }
-        lead="Anyone can launch a token on Robinhood Chain from here, quoted in ETH, USDG or a tokenized stock like NVDA, TSLA or SPY. Fixed supply, a bonding curve from the first block, and a Uniswap v4 pool with locked liquidity once the curve fills. You name the creator fee and the Pons hook pays it to you on every trade, forever. The same verified Pons contracts that created Verdex’s VERDEX token."
+        lead="Anyone can launch a token on Robinhood Chain from here, quoted in ETH, USDG or a tokenized stock like NVDA, TSLA or SPY. Fixed supply, a bonding curve from the first block, and a Uniswap v4 pool with locked liquidity once the curve fills. You name the creator fee and the Pons hook pays it to you on every trade, forever. The same verified Pons contracts that created the token named in the contract."
         action={
           <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
             <Button onClick={() => (account ? document.getElementById('launch-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) : openWalletMenu())} sx={{ ...Bt, gap: 1 }}>
@@ -397,7 +397,7 @@ export default function LaunchPage() {
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0,1fr))' }, gap: 2.5, mt: 4 }}>
           <Step n={1} icon={<RocketIcon size={20} />} title="Name it, price it, launch it" text="A name, a symbol, a logo link, the asset it is priced in and your creator fee. One transaction mints the fixed supply, opens the bonding curve and makes your first buy before anyone else can, exempt from the snipe tax." />
           <Step n={2} icon={<TrendIcon size={20} />} title="The curve, then the pool" text="Buyers pay in the quote asset along a bonding curve. When it has raised the threshold, the launch graduates by itself into a Uniswap v4 pool whose liquidity is locked by the Pons locker. Nobody can pull it, you included." />
-          <Step n={3} icon={<SparkIcon size={20} />} title="Fees, forever" text="The Pons hook charges your creator fee on every trade, on the curve and in the pool, and pays it to your wallet in the quote asset. VERDEX runs on exactly this: 2% on every swap, swept hourly, listed on its page." />
+          <Step n={3} icon={<SparkIcon size={20} />} title="Fees, forever" text="The Pons hook charges your creator fee on every trade, on the curve and in the pool, and pays it to your wallet in the quote asset." />
         </Box>
       </Box>
 
@@ -411,7 +411,7 @@ export default function LaunchPage() {
           </Box>
           <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text, mt: 2.5 }}>Pons's contracts. Your token. Our front door.</Typography>
           <Typography sx={{ ...t.type.body, color: t.color.textMuted, mt: 2 }}>
-            {BRAND.name} adds no contract and takes no fee here. The page talks to the Pons V2 launch factory at {shortAddr(PONS.factory)} and its router at {shortAddr(PONS.router)}, both verified on the explorer and both the contracts that created VERDEX on 28 September. A token launched here shows up on Pons, and the other way round.
+            {BRAND.name} adds no contract and takes no fee here. The page talks to the Pons V2 launch factory at {shortAddr(PONS.factory)} and its router at {shortAddr(PONS.router)}, both verified on the explorer. A token launched here shows up on Pons, and the other way round.
           </Typography>
         </Box>
         <Box sx={{ display: 'grid', gap: 1.5 }}>

@@ -90,7 +90,7 @@ export default function StockPage() {
           </Box>
         </Panel>
         <Panel sx={{ p: 3 }}>
-          <Typography sx={{ fontSize: 16, fontWeight: 500 }}>In Verdex indexes</Typography>
+          <Typography sx={{ fontSize: 16, fontWeight: 500 }}>In featured indexes</Typography>
           <Box sx={{ display: 'grid', gap: 0.75, mt: 2 }}>
             {holdingIt.map((x) => { const c = x.components.find((k) => stock && k.token.toLowerCase() === stock.address.toLowerCase()); return <Box key={x.address} component={Link} to={`/index${ic.key === 'base' ? '?chain=base' : ''}`} sx={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: t.color.text, textDecoration: 'none', p: 1.25, borderRadius: t.radius.input, background: t.color.raised }}><span>{x.name}</span><span style={{ color: t.color.textMuted }}>{c ? `${(c.weight * 100).toFixed(1)}%` : ''}</span></Box> })}
             {idx.data && !holdingIt.length && <Typography sx={{ fontSize: 13, color: t.color.textMuted }}>No index on {ic.name} holds it yet. You will be able to make one.</Typography>}

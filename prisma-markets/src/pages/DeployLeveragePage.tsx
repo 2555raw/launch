@@ -50,15 +50,15 @@ export default function DeployLeveragePage() {
   )
   return (
     <Page maxWidth={860}>
-      <PageHero label="Deploy" title="Verdex Leverage contract" lead="Two steps from the connected wallet: the contract, pointed at the configured Lend, then the open-interest caps for every Lend market in one transaction. The wallet that deploys becomes the owner, which only means it keeps the caps, the fee and the treasury address. The contract holds nothing; every position lives in Lend, in an account that belongs to its wallet." />
+      <PageHero label="Deploy" title="Leverage contract" lead="Two steps from the connected wallet: the contract, pointed at the configured Lend, then the open-interest caps for every Lend market in one transaction. The wallet that deploys becomes the owner, which only means it keeps the caps, the fee and the treasury address. The contract holds nothing; every position lives in Lend, in an account that belongs to its wallet." />
       <Panel sx={{ p: { xs: 3, md: 4 }, mt: 4, display: 'grid', gap: 2 }}>
         <Typography sx={{ fontSize: 16, fontWeight: 500 }}>1. The contract</Typography>
         <Box sx={{ fontSize: 13, color: t.color.textMuted, display: 'grid', gap: 0.5 }}>
           <span>Bytecode: {(BYTECODE.length - 2) / 2} bytes, keccak {keccak256(BYTECODE).slice(0, 18)}…</span>
-          <span>Constructor: Lend {LEND_ADDRESS || '(not configured, deploy Lend first)'}, USDG, VERDEX, treasury {TREASURY}, fee {DEFAULT_FEE_BPS} bps (waived for VERDEX holders)</span>
+          <span>Constructor: Lend {LEND_ADDRESS || '(not configured, deploy Lend first)'}, USDG, the fee-exempt token, treasury {TREASURY}, fee {DEFAULT_FEE_BPS} bps (waived for holders of the fee-exempt token)</span>
           <span>Currently configured: {LEVERAGE_ADDRESS || 'none'}</span>
         </Box>
-        <Button onClick={() => (account ? void doDeploy() : openWalletMenu())} disabled={!!account && (busy(dx) || !isAddress(LEND) || LEND === '0x0000000000000000000000000000000000000000')} sx={{ ...Bt, height: 44, width: 'fit-content' }}>{!account ? 'Connect wallet' : busy(dx) ? PHASE_LABEL[dx.phase] : 'Deploy Verdex Leverage'}</Button>
+        <Button onClick={() => (account ? void doDeploy() : openWalletMenu())} disabled={!!account && (busy(dx) || !isAddress(LEND) || LEND === '0x0000000000000000000000000000000000000000')} sx={{ ...Bt, height: 44, width: 'fit-content' }}>{!account ? 'Connect wallet' : busy(dx) ? PHASE_LABEL[dx.phase] : 'Deploy the Leverage contract'}</Button>
         <TxLine x={dx} />
       </Panel>
       <Panel sx={{ p: { xs: 3, md: 4 }, mt: 2.5, display: 'grid', gap: 2 }}>

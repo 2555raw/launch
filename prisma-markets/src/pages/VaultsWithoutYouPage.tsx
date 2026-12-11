@@ -270,7 +270,7 @@ export default function VaultsWithoutYouPage() {
 
       <Stats items={[{ label: 'Vaults', value: totals.data ? totals.data.vaults : DEPLOYED ? '…' : '0' }, { label: 'Active', value: totals.data ? totals.data.active : DEPLOYED ? '…' : '0' }, { label: 'Rebalances', value: totals.data ? totals.data.runs : DEPLOYED ? '…' : '0' }, { label: `${BRAND.name} fee`, value: '0%' }]} />
       <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>
-        Read from the Verdex Vaults contract on {vc.ic.name}{DEPLOYED ? <>, <Box component="a" href={`${vc.ic.explorer}/address/${vc.contract}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{vc.contract.slice(0, 6)}…{vc.contract.slice(-4)}</Box></> : ''}. Weights are valued at the stocks' pool prices; the executor checks every vault every ten minutes.
+        Read from the Vaults contract on {vc.ic.name}{DEPLOYED ? <>, <Box component="a" href={`${vc.ic.explorer}/address/${vc.contract}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{vc.contract.slice(0, 6)}…{vc.contract.slice(-4)}</Box></> : ''}. Weights are valued at the stocks' pool prices; the executor checks every vault every ten minutes.
       </Typography>
 
       {!DEPLOYED && (
@@ -307,7 +307,7 @@ export default function VaultsWithoutYouPage() {
         <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text }}>How it works</Typography>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0,1fr))' }, gap: 2.5, mt: 4 }}>
           <Step n={1} icon={<LockIcon size={20} />} title="Approve what you hold" text="For each stock in the vault you approve the contract for exactly your balance: the most a rebalance can ever sell of it. Buy more later and approve again from the card. Revoke and the vault stops, whatever anyone does." />
-          <Step n={2} icon={<RefreshIcon size={20} />} title="Drift past the line" text={`The executor (Verdex's, on the default contracts) values your holdings at the pools' spot prices every ten minutes. When any weight is further from its target than your threshold, and the interval has passed, it runs the vault: sells the overweight stocks to ${vc.quote.symbol}, takes a ten-cent tip, buys the underweight ones, sends it all to you. One transaction.`} />
+          <Step n={2} icon={<RefreshIcon size={20} />} title="Drift past the line" text={`The default executor values your holdings at the pools' spot prices every ten minutes. When any weight is further from its target than your threshold, and the interval has passed, it runs the vault: sells the overweight stocks to ${vc.quote.symbol}, takes a ten-cent tip, buys the underweight ones, sends it all to you. One transaction.`} />
           <Step n={3} icon={<ShieldIcon size={20} />} title="A floor on every leg" text="Each sale and each buy must return at least the pool's spot less 1%, read in the same transaction. A pool that moved makes the run wait, not fill badly. The contract holds nothing between runs and no admin can touch a vault." />
         </Box>
       </Box>
@@ -324,7 +324,6 @@ export default function VaultsWithoutYouPage() {
           </Typography>
           <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mt: 2 }}>
             {DEPLOYED && <Box component="a" href={`${vc.ic.explorer}/address/${vc.contract}`} target="_blank" rel="noopener noreferrer" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: 13, color: t.color.text, textDecoration: 'none' }}>Contract on the explorer <ExternalIcon size={12} /></Box>}
-            <Box component="a" href="https://github.com/useverdex/verdex/blob/main/contracts/VerdexVaults.sol" target="_blank" rel="noopener noreferrer" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: 13, color: t.color.text, textDecoration: 'none' }}>Source <ExternalIcon size={12} /></Box>
             <Box component={Link} to="/docs#vaults-without-you" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: 13, color: t.color.text, textDecoration: 'none' }}>Docs</Box>
           </Box>
         </Box>

@@ -1,5 +1,5 @@
 // Orders without you: limit and stop orders that live in a contract on Robinhood Chain and fill while the
-// owner is away. The contract (contracts/VerdexOrders.sol) keeps the order's price level as the pool's own
+// owner is away. The contract keeps the order's price level as the pool's own
 // sqrtPriceX96; when the pool is at or past it, an executor fills the order from the owner's allowance,
 // sends the proceeds to the owner and takes a small USDG tip. This module converts dollar levels to the
 // pool's terms, reads orders and builds the transactions.
@@ -38,7 +38,7 @@ export const abi = parseAbi([
 ])
 export const BYTECODE = artifact.bytecode as `0x${string}`
 export const EXPLORER = 'https://robin.etherscan.io'
-// The Base contract (contracts/VerdexOrdersCL.sol) is the same with Slipstream's tick spacing in place of the fee tier.
+// The Base contract is the same with Slipstream's tick spacing in place of the fee tier.
 export const abiCL = parseAbi([
   'constructor(address factory_, address usdg_, address executor_)',
   'function place(address tokenIn,address tokenOut,int24 tickSpacing,uint96 amountIn,uint96 tip,uint160 trigger,bool whenAtOrBelow,uint16 maxSlippageBps,uint40 expiresAt) returns (uint256)',

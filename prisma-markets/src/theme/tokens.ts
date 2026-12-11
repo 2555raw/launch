@@ -115,6 +115,6 @@ export const BRAND = {
   wordmark: 'PRISMA',
 } as const
 
-// The Verdex token on Robinhood Chain. Prisma has no token; the Verdex contracts it uses read this
+// The Verdex token on Robinhood Chain. Prisma has no token; the Third-party contracts it uses read this
 // one to waive their own router fees, so the pages that show those fees need its address.
 export const VERDEX_TOKEN_ADDRESS = '0x96f455a90a80dcf0c2df6703ea4ba3bedf286e43'

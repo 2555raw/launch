@@ -51,7 +51,7 @@ export default function DeployLendPage() {
   const fmtUnits = (v: bigint, d: number) => (Number(v) / 10 ** d).toLocaleString('en-US', { maximumFractionDigits: 2 })
   return (
     <Page maxWidth={860}>
-      <PageHero label="Deploy" title="Verdex Lend contract" lead="Two steps from the connected wallet: the contract, then the launch markets, two per stock. A long market lends USDG against the stock; a short market lends the stock against USDG, which is what Leverage borrows for a short. The wallet that deploys becomes the owner, which only means it keeps caps and parameters. There is no function that moves funds to the owner. The reserve share of interest goes to Verdex's treasury." />
+      <PageHero label="Deploy" title="Lend contract" lead="Two steps from the connected wallet: the contract, then the launch markets, two per stock. A long market lends USDG against the stock; a short market lends the stock against USDG, which is what Leverage borrows for a short. The wallet that deploys becomes the owner, which only means it keeps caps and parameters. There is no function that moves funds to the owner. The reserve share of interest goes to the contract’s treasury." />
       <Panel sx={{ p: { xs: 3, md: 4 }, mt: 4, display: 'grid', gap: 2 }}>
         <Typography sx={{ fontSize: 16, fontWeight: 500 }}>1. The contract</Typography>
         <Box sx={{ fontSize: 13, color: t.color.textMuted, display: 'grid', gap: 0.5 }}>
@@ -59,7 +59,7 @@ export default function DeployLendPage() {
           <span>Constructor: treasury {TREASURY}</span>
           <span>Currently configured: {LEND_ADDRESS || 'none'}</span>
         </Box>
-        <Button onClick={() => (account ? void doDeploy() : openWalletMenu())} disabled={!!account && busy(dx)} sx={{ ...Bt, height: 44, width: 'fit-content' }}>{!account ? 'Connect wallet' : busy(dx) ? PHASE_LABEL[dx.phase] : 'Deploy Verdex Lend'}</Button>
+        <Button onClick={() => (account ? void doDeploy() : openWalletMenu())} disabled={!!account && busy(dx)} sx={{ ...Bt, height: 44, width: 'fit-content' }}>{!account ? 'Connect wallet' : busy(dx) ? PHASE_LABEL[dx.phase] : 'Deploy the Lend contract'}</Button>
         <TxLine x={dx} />
       </Panel>
       <Panel sx={{ p: { xs: 3, md: 4 }, mt: 2.5, display: 'grid', gap: 2 }}>

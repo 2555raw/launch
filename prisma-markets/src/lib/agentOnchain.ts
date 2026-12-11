@@ -1,5 +1,5 @@
 // Agent without you: a budget and rules for the agent, kept by a contract on Robinhood Chain while the owner is
-// away. A mandate (contracts/VerdexAgent.sol) names the stocks the agent may trade, the rule it follows, how much
+// away. A mandate names the stocks the agent may trade, the rule it follows, how much
 // USDG it may spend in all, per trade and per day, the least time between two trades on the same stock, a floor,
 // an expiry and a tip. The executor applies the rule to each stock's move on the day and trades inside the limits;
 // the contract refuses anything outside them. This module reads mandates and builds the transactions.

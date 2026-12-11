@@ -69,7 +69,7 @@ export default function DeployIndexPage() {
   )
   return (
     <Page maxWidth={860}>
-      <PageHero label={`Deploy on ${ic.name}`} title="Verdex Index contracts" lead={`Three steps from the connected wallet on ${ic.name}: the factory, the router against ${ic.dexName}'s pools in ${q}, and the launch indexes with units from today's pool prices. The wallet that deploys becomes the owner of the router (fee and treasury) and of each index it creates (the supply cap).`} />
+      <PageHero label={`Deploy on ${ic.name}`} title="Index contracts" lead={`Three steps from the connected wallet on ${ic.name}: the factory, the router against ${ic.dexName}'s pools in ${q}, and the launch indexes with units from today's pool prices. The wallet that deploys becomes the owner of the router (fee and treasury) and of each index it creates (the supply cap).`} />
       <Box sx={{ display: 'flex', gap: 1, mt: 3 }}>
         {INDEX_CHAINS.map((c) => <Button key={c.key} component={Link} to={c.key === 'robinhood' ? '/deploy/index' : `/deploy/index/${c.key}`} sx={{ ...(c.key === ic.key ? Bt : Lt), backdropFilter: 'none', height: 34, px: 1.75 }}>{c.name}</Button>)}
       </Box>
@@ -85,8 +85,8 @@ export default function DeployIndexPage() {
       <Panel sx={{ p: { xs: 3, md: 4 }, mt: 2.5, display: 'grid', gap: 2 }}>
         <Typography sx={{ fontSize: 16, fontWeight: 500 }}>2. Router</Typography>
         <Box sx={{ fontSize: 13, color: t.color.textMuted, display: 'grid', gap: 0.5 }}>
-          <span>Bytecode: {(routerBytecode.length - 2) / 2} bytes, keccak {keccak256(routerBytecode).slice(0, 18)}… ({ic.dex === 'slipstream' ? 'VerdexIndexRouterCL, Aerodrome Slipstream pools keyed by tick spacing' : 'VerdexIndexRouter, Uniswap v3 pools'})</span>
-          <span>Constructor: {ic.dexName} factory {ic.dexFactory}, {q} {ic.quote.address}, {ic.verdex === '0x0000000000000000000000000000000000000000' ? 'no VERDEX on this chain (fee never waived)' : 'VERDEX (fee waived for holders)'}, the treasury below, fee {DEFAULT_FEE_BPS} bps</span>
+          <span>Bytecode: {(routerBytecode.length - 2) / 2} bytes, keccak {keccak256(routerBytecode).slice(0, 18)}… ({ic.dex === 'slipstream' ? 'Slipstream router, Aerodrome Slipstream pools keyed by tick spacing' : 'Uniswap v3 router'})</span>
+          <span>Constructor: {ic.dexName} factory {ic.dexFactory}, {q} {ic.quote.address}, {ic.verdex === '0x0000000000000000000000000000000000000000' ? 'no fee-exempt token on this chain (fee never waived)' : 'the fee-exempt token'}, the treasury below, fee {DEFAULT_FEE_BPS} bps</span>
           <span>Currently configured: {ic.routerAddress || 'none'}</span>
         </Box>
         <Field label={ic.key === 'base' ? 'Treasury address (receives the fee in USDC; an EOA is fine until a treasury exists on Base)' : 'Treasury address (receives the fee)'} value={treasury} onChange={setTreasury} placeholder="0x…" />

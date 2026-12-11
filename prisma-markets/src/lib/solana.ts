@@ -31,10 +31,10 @@ export type SolStock = { mint: string; symbol: string; ticker: string; name: str
 export type Basket = { symbol: string; name: string; blurb: string; tickers: string[] }
 // Only stocks with a deep enough market on Solana today (the chips beyond NVDA and RDDT are thin or unpriced there).
 export const BASKETS: Basket[] = [
-  { name: 'Verdex Magnificent Seven', symbol: 'VX7', tickers: ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA', 'META', 'TSLA'], blurb: 'The seven, equal weight.' },
-  { name: 'Verdex AI Infrastructure', symbol: 'VXAI', tickers: ['NVDA', 'MSFT', 'GOOGL', 'AMZN', 'META'], blurb: 'The chip and the clouds that rent it.' },
-  { name: 'Verdex Frontier', symbol: 'VXFRONT', tickers: ['SPCX', 'CRCL', 'MSTR', 'PLTR'], blurb: 'SpaceX, Circle, Strategy, Palantir.' },
-  { name: 'Verdex Index Funds', symbol: 'VXETF', tickers: ['SPY', 'QQQ'], blurb: 'The S&P 500 and the Nasdaq 100, half each.' },
+  { name: 'Magnificent Seven', symbol: 'VX7', tickers: ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA', 'META', 'TSLA'], blurb: 'The seven, equal weight.' },
+  { name: 'AI Infrastructure', symbol: 'VXAI', tickers: ['NVDA', 'MSFT', 'GOOGL', 'AMZN', 'META'], blurb: 'The chip and the clouds that rent it.' },
+  { name: 'Frontier', symbol: 'VXFRONT', tickers: ['SPCX', 'CRCL', 'MSTR', 'PLTR'], blurb: 'SpaceX, Circle, Strategy, Palantir.' },
+  { name: 'Index Funds', symbol: 'VXETF', tickers: ['SPY', 'QQQ'], blurb: 'The S&P 500 and the Nasdaq 100, half each.' },
 ]
 // The xStocks on Solana, from the asset list the site already has.
 export function solStocks(assets: Asset[]): SolStock[] {

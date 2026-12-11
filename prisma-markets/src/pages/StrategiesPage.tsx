@@ -7,10 +7,10 @@ import { chainLogo, useAssets, useChains, type Asset } from '../lib/api'
 import { describeError, type ChainX } from '../lib/lifi'
 import { askNotifications } from '../lib/autoInvest'
 import { RULES, useVaults, type Vault } from '../lib/vaults'
-import { REPO, current, decodeShare, encodeShare, followShare, followStrategy, pendingUpdate, shareUrl, useStrategies, versionOf, weightsToAssets, type Share, type Strategy } from '../lib/strategies'
+import { current, decodeShare, encodeShare, followShare, followStrategy, pendingUpdate, shareUrl, useStrategies, versionOf, weightsToAssets, type Share, type Strategy } from '../lib/strategies'
 import { useWallet } from '../components/wallet/WalletProvider'
 import { AllocBar, AllocLegend } from '../components/alloc'
-import { CheckIcon, CopyIcon, ExternalIcon, LockIcon, RefreshIcon, UsersIcon } from '../components/icons'
+import { CheckIcon, CopyIcon, LockIcon, RefreshIcon, UsersIcon } from '../components/icons'
 import { MarkIcon } from '../components/Logo'
 import { Page, PageHero, Panel } from './common'
 
@@ -282,9 +282,6 @@ export default function StrategiesPage() {
           </Typography>
         </Box>
         <Box sx={{ display: 'grid', gap: 1 }}>
-          <Box component="a" href={REPO} target="_blank" rel="noopener noreferrer" sx={{ ...Bt, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 1, textDecoration: 'none', height: 44, px: '18px', fontSize: 14 }}>
-            Open the repository <ExternalIcon size={13} />
-          </Box>
           <Typography sx={{ fontSize: 12, color: t.color.textLabel, textAlign: 'center' }}>Strategies never hold funds. A manager publishes weights; only the follower's wallet moves money.</Typography>
         </Box>
       </Panel>

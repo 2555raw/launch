@@ -177,7 +177,7 @@ function Composer({ indexes, index, side, setIndex, setSide, wallet, chain, feeB
           </>
         )}
         <Row k="Price floor" v={`${DEFAULT_SLIPPAGE_BPS / 100}% from spot, on every leg`} />
-        <Row k="Router fee (Verdex contract)" v={holder ? 'None, you hold VERDEX' : `${(feeBps / 100).toFixed(2)}% in ${q.symbol}`} />
+        <Row k="Router fee (third-party contract)" v={holder ? 'None, you hold the fee-exempt token' : `${(feeBps / 100).toFixed(2)}% in ${q.symbol}`} />
       </Box>
       {short && <Typography sx={{ fontSize: 12, color: t.color.red, mt: 1.5 }}>Your wallet holds {fmtUsdg(usdg)} {q.symbol} on {index?.chain.name}; this buy needs up to {fmtUsdg(maxIn)}.</Typography>}
       {quote.isError && <Typography sx={{ fontSize: 12, color: t.color.red, mt: 1.5 }}>Could not read the pools. Try again in a moment.</Typography>}
@@ -234,7 +234,7 @@ export default function IndexPage() {
         label="Index"
         badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>{DEPLOYED ? 'Live' : 'Contracts not deployed'}</Box>}
         title={<>A basket<br />becomes a token.</>}
-        lead={`An index is one ERC-20 backed by a fixed number of units of each stock behind it, held by a contract on ${ic.name}. Buy it with ${q} and one transaction buys every stock and issues your shares; sell it and the same happens in reverse. Or redeem it for the stocks themselves, any time. The contract holds the stocks and nothing else. No issuer, no manager${ic.key === 'robinhood' ? '. Verdex’s router waives its fee for VERDEX holders' : ''}.`}
+        lead={`An index is one ERC-20 backed by a fixed number of units of each stock behind it, held by a contract on ${ic.name}. Buy it with ${q} and one transaction buys every stock and issues your shares; sell it and the same happens in reverse. Or redeem it for the stocks themselves, any time. The contract holds the stocks and nothing else. No issuer, no manager${ic.key === 'robinhood' ? '. The router waives its fee for holders of the token named in its contract' : ''}.`}
         action={
           <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
             <Button onClick={() => (account ? document.getElementById('index-composer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) : openWalletMenu())} sx={{ ...Bt, gap: 1 }}>
@@ -264,7 +264,7 @@ export default function IndexPage() {
       </Box>
       <Stats items={[{ label: 'Indexes', value: indexes.data ? list.length : DEPLOYED ? '…' : '0' }, { label: 'Held in them', value: indexes.data ? fmtCompact(tvl) : DEPLOYED ? '…' : '$0' }, { label: 'Yours', value: account ? (w.data ? fmtUsd(mine, 0) : '…') : '-' }, { label: 'Router fee', value: holder ? '0%' : `${(feeBps / 100).toFixed(2)}%` }]} />
       <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>
-        Read from the Verdex Index contracts on {ic.name}{DEPLOYED ? <>, factory <Box component="a" href={`${ic.explorer}/address/${ic.factory}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{ic.factory.slice(0, 6)}…{ic.factory.slice(-4)}</Box> and router <Box component="a" href={`${ic.explorer}/address/${ic.router}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{ic.router.slice(0, 6)}…{ic.router.slice(-4)}</Box></> : ''}. Prices come from each stock's deepest {q} pool on {ic.dexName}, as you look.{ic.key === 'base' ? ' The stocks on Base are Coinbase\'s tokenized shares.' : ''}
+        Read from the Index contracts on {ic.name}{DEPLOYED ? <>, factory <Box component="a" href={`${ic.explorer}/address/${ic.factory}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{ic.factory.slice(0, 6)}…{ic.factory.slice(-4)}</Box> and router <Box component="a" href={`${ic.explorer}/address/${ic.router}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{ic.router.slice(0, 6)}…{ic.router.slice(-4)}</Box></> : ''}. Prices come from each stock's deepest {q} pool on {ic.dexName}, as you look.{ic.key === 'base' ? ' The stocks on Base are Coinbase\'s tokenized shares.' : ''}
       </Typography>
 
       {!DEPLOYED && (
@@ -313,7 +313,7 @@ export default function IndexPage() {
           </Typography>
         </Box>
         <Box sx={{ display: 'grid', gap: 1.5 }}>
-          {[[<ShieldIcon key="a" size={16} />, 'The index holds only the stocks behind the shares. There is no function to send them elsewhere.'], [<WalletIcon key="b" size={16} />, `The router keeps no balance. ${q} in, shares out, in one transaction; what is left over is refunded.`], [<CheckIcon key="c" size={16} />, ic.key === 'robinhood' ? 'The router is a Verdex contract: it charges 0.25% on buys and sells, nothing for wallets holding Verdex’s VERDEX token. Redeeming in kind is free for everyone.' : 'The fee on Base is 0.25% and goes to Verdex’s treasury wallet. Redeeming in kind is free for everyone.']].map(([icon, text], i) => (
+          {[[<ShieldIcon key="a" size={16} />, 'The index holds only the stocks behind the shares. There is no function to send them elsewhere.'], [<WalletIcon key="b" size={16} />, `The router keeps no balance. ${q} in, shares out, in one transaction; what is left over is refunded.`], [<CheckIcon key="c" size={16} />, ic.key === 'robinhood' ? 'The router is a third-party contract: it charges 0.25% on buys and sells, nothing for wallets holding the token named in the contract. Redeeming in kind is free for everyone.' : 'The fee on Base is 0.25% and goes to the treasury wallet. Redeeming in kind is free for everyone.']].map(([icon, text], i) => (
             <Box key={i} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', p: 2, borderRadius: t.radius.panel, background: t.color.raised }}>
               <Box sx={{ color: t.color.mark, mt: 0.25 }}>{icon}</Box>
               <Typography sx={{ fontSize: 14, color: t.color.textSoft }}>{text}</Typography>

@@ -4,7 +4,7 @@
   "strategies": [
     {
       "id": "ai-infrastructure",
-      "manager": { "name": "Verdex Research", "handle": "useverdex", "about": "Allocations published by the Verdex team in its open-source repository, shown here as written. Not advice." },
+      "manager": { "name": "Research desk", "about": "Allocations published in an open-source repository, shown here as written. Not advice." },
       "name": "AI Infrastructure",
       "tagline": "The chips, the fabs and the clouds that rent them.",
       "about": "Overweight the companies that sell capacity into the AI build-out rather than the ones that buy it. NVIDIA, Broadcom and TSMC anchor the book; memory, equipment and the neoclouds fill it out.",
@@ -18,7 +18,7 @@
     },
     {
       "id": "compounders",
-      "manager": { "name": "Verdex Research", "handle": "useverdex", "about": "Allocations published by the Verdex team in its open-source repository, shown here as written. Not advice." },
+      "manager": { "name": "Research desk", "about": "Allocations published in an open-source repository, shown here as written. Not advice." },
       "name": "Compounders",
       "tagline": "Six businesses that raise prices and keep the customer.",
       "about": "Pricing power and recurring revenue: Costco, Microsoft, Eli Lilly, ASML, Intuit and CrowdStrike, equal weight. Rebalanced quarterly so the winners fund the laggards.",
@@ -31,7 +31,7 @@
     },
     {
       "id": "quantum-space",
-      "manager": { "name": "Verdex Research", "handle": "useverdex", "about": "Allocations published by the Verdex team in its open-source repository, shown here as written. Not advice." },
+      "manager": { "name": "Research desk", "about": "Allocations published in an open-source repository, shown here as written. Not advice." },
       "name": "Quantum and Space",
       "tagline": "The two frontiers, sized for their volatility.",
       "about": "SpaceX, Rocket Lab and AST SpaceMobile on one side; IonQ, Rigetti and D-Wave on the other. High dispersion, so the drift rule is wide and the schedule is monthly.",
@@ -45,7 +45,7 @@
     },
     {
       "id": "rates-hedge",
-      "manager": { "name": "Verdex Research", "handle": "useverdex", "about": "Allocations published by the Verdex team in its open-source repository, shown here as written. Not advice." },
+      "manager": { "name": "Research desk", "about": "Allocations published in an open-source repository, shown here as written. Not advice." },
       "name": "Rates Hedge",
       "tagline": "Half in T-bills, the rest in the index and silver.",
       "about": "For cash that should not sit idle: half in 0-3 month Treasuries, thirty percent in the S&P 500, twenty in silver. Quarterly rebalance, tight threshold.",
@@ -58,7 +58,7 @@
     },
     {
       "id": "semis-only",
-      "manager": { "name": "Verdex Research", "handle": "useverdex", "about": "Allocations published by the Verdex team in its open-source repository, shown here as written. Not advice." },
+      "manager": { "name": "Research desk", "about": "Allocations published in an open-source repository, shown here as written. Not advice." },
       "name": "Semis Only",
       "tagline": "The whole chip stack, nothing else.",
       "about": "Design, foundry, memory, equipment and networking in one book: NVIDIA, Broadcom, AMD, TSMC, Micron, Qualcomm, Intel and Applied Materials.",
@@ -71,7 +71,7 @@
     },
     {
       "id": "global-growth",
-      "manager": { "name": "Verdex Research", "handle": "useverdex", "about": "Allocations published by the Verdex team in its open-source repository, shown here as written. Not advice." },
+      "manager": { "name": "Research desk", "about": "Allocations published in an open-source repository, shown here as written. Not advice." },
       "name": "Global Growth",
       "tagline": "Growth outside the S&P 500.",
       "about": "Alibaba, Futu, Nu, Shopify and TSMC: five growth names listed outside the US large-cap index, monthly rebalance.",

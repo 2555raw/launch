@@ -1,5 +1,5 @@
 // Auto-Invest without you: recurring buys that run from a contract on Robinhood Chain while the owner
-// is away. The contract (contracts/VerdexAutoInvest.sol) pulls one buy's worth from the owner's USDG
+// is away. The contract pulls one buy's worth from the owner's USDG
 // allowance when a buy is due, swaps it in the Uniswap v3 pool the plan names, sends the stock to the
 // owner and a small tip to whoever ran it. It holds nothing between buys. This module reads plans, builds
 // the transactions and chooses the pool; the page shows them.
@@ -39,7 +39,7 @@ export const abi = parseAbi([
 ])
 export const BYTECODE = artifact.bytecode as `0x${string}`
 export const EXPLORER = 'https://robin.etherscan.io'
-// The Base contract (contracts/VerdexAutoInvestCL.sol): Slipstream's tick spacing in place of the fee tier.
+// The Base contract: Slipstream's tick spacing in place of the fee tier.
 export const abiCL = parseAbi([
   'function createPlan(address tokenIn,address tokenOut,int24 tickSpacing,uint96 amountIn,uint96 tip,uint32 interval,uint40 firstAt,uint32 buys,uint16 maxSlippageBps) returns (uint256)',
   'function plans(uint256) view returns (address owner,address tokenIn,address tokenOut,int24 tickSpacing,uint32 interval,uint40 nextAt,uint32 buysLeft,uint32 buysDone,uint16 maxSlippageBps,bool paused,uint96 amountIn,uint96 tip,uint128 spent,uint128 received)',

@@ -1,4 +1,4 @@
-// Yield on idle USDG: the USDG sitting in a wallet, supplied in one tap to the Verdex Lend market paying the most,
+// Yield on idle USDG: the USDG sitting in a wallet, supplied in one tap to the Lend market paying the most,
 // withdrawable any time the market has it available. Rates float with each market's use; nothing is promised.
 import { useMemo, useState } from 'react'
 import { Avatar, Box, Button, InputBase, Typography } from '@mui/material'
@@ -52,7 +52,7 @@ export default function IdlePage() {
       <Page>
         <PageHero label="Yield on idle USDG" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>New</Box>}
           title={<>Idle USDG,<br />put to work.</>}
-          lead="The USDG waiting in your wallet between trades can earn while it waits. One tap supplies it to the Verdex Lend market paying lenders the most right now, where borrowers pay interest against their stocks. Take it back whenever the market has it available. The rate moves with how much is borrowed; it is never fixed and never promised." />
+          lead="The USDG waiting in your wallet between trades can earn while it waits. One tap supplies it to the Lend market paying lenders the most right now, where borrowers pay interest against their stocks. Take it back whenever the market has it available. The rate moves with how much is borrowed; it is never fixed and never promised." />
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) minmax(0,1fr)' }, gap: 2.5, mt: 4, alignItems: 'start' }}>
           <Panel sx={{ p: { xs: 2.5, md: 3 } }}>
             <Typography sx={{ ...t.type.overline, color: t.color.textLabel }}>Idle in your wallet</Typography>

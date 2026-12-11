@@ -1,5 +1,5 @@
 // Make your own index: pick stocks and weights, name it, backtest it, and deploy it from your wallet through the same
-// factory as the Verdex indexes. The page turns weights into fixed units at today's pool prices (one share worth one
+// factory as the featured indexes. The page turns weights into fixed units at today's pool prices (one share worth one
 // dollar at creation); the factory checks the components and deploys the ERC-20.
 import { useMemo, useState } from 'react'
 import { Avatar, Box, Button, InputBase, Typography } from '@mui/material'
@@ -21,8 +21,8 @@ import { Page, PageHero, Panel } from './common'
 
 type Tx = { phase: Phase; hash?: string; error?: string }
 const Label = ({ children }: { children: React.ReactNode }) => <Typography sx={{ ...t.type.overline, color: t.color.textLabel, mb: 1.25 }}>{children}</Typography>
-const nameProblem = (n: string) => (n.trim().length < 3 ? 'At least 3 characters.' : n.length > 40 ? 'At most 40 characters.' : /^\s*verdex/i.test(n) ? 'Names starting with Verdex are kept for Verdex’s own indexes.' : null)
-const symbolProblem = (s: string) => (!/^[A-Z0-9]{2,8}$/.test(s) ? '2 to 8 letters or digits.' : /^VX/.test(s) ? 'Tickers starting with VX are kept for Verdex’s own indexes.' : null)
+const nameProblem = (n: string) => (n.trim().length < 3 ? 'At least 3 characters.' : n.length > 40 ? 'At most 40 characters.' : /^\s*verdex/i.test(n) ? 'This name prefix is reserved by the index factory.' : null)
+const symbolProblem = (s: string) => (!/^[A-Z0-9]{2,8}$/.test(s) ? '2 to 8 letters or digits.' : /^VX/.test(s) ? 'Tickers starting with VX are reserved by the index factory.' : null)
 
 export default function IndexCreatePage() {
   const wallet = useWallet()
@@ -62,7 +62,7 @@ export default function IndexCreatePage() {
     <Page>
       <PageHero label="Make your own index" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>New</Box>}
         title={<>Your stocks. Your ticker.<br />Your index.</>}
-        lead={`Up to 20 tokenized stocks at your weights, as a real ERC-20 on ${ic.name} backed by the stocks themselves. Anyone can buy it, sell it or redeem it for the stocks through the same router as the Verdex indexes. The units are fixed at creation and nobody can change them, including you. You pay the gas; there is nothing else to pay.`}
+        lead={`Up to 20 tokenized stocks at your weights, as a real ERC-20 on ${ic.name} backed by the stocks themselves. Anyone can buy it, sell it or redeem it for the stocks through the same router as the featured indexes. The units are fixed at creation and nobody can change them, including you. You pay the gas; there is nothing else to pay.`}
         action={<Button component={Link} to="/index/community" sx={{ ...Lt, height: 44, px: 2.5 }}>Community indexes</Button>} />
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 3 }}>
         {INDEX_CHAINS.filter((c) => c.deployed && (c.key === 'robinhood' || baseOpen)).map((c) => <Box key={c.key} component="button" type="button" onClick={() => { setParams(c.key === 'robinhood' ? {} : { chain: c.key }); setPicked([]) }} aria-pressed={c.key === ic.key} sx={{ all: 'unset', cursor: 'pointer', ...Vg, ml: 0, ...(c.key === ic.key && { background: t.color.accent, color: t.color.onAccent }) }}>{c.name}</Box>)}
@@ -102,12 +102,12 @@ export default function IndexCreatePage() {
           <Box sx={{ mt: 2 }}><Label>Ticker</Label></Box>
           <InputBase value={symbol} onChange={(e) => setSymbol(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8))} placeholder="ROCKET" inputProps={{ 'aria-label': 'Index ticker' }} sx={{ width: '100%', height: 44, px: 1.5, borderRadius: t.radius.input, background: t.color.hover, fontSize: 15 }} />
           <Box sx={{ mt: 2.5, display: 'grid', gap: 1, fontSize: 13 }}>
-            {[['One share at creation', '$1.00 of the basket'], ['Most shares ever', '1,000,000'], ['Units', 'fixed forever, set from today’s prices'], ['You pay', 'the gas, nothing else'], ['Router fee on trades (Verdex contract)', '0.25%, none for VERDEX holders']].map(([k, v]) => <Box key={k} sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}><Typography sx={{ fontSize: 13, color: t.color.textMuted }}>{k}</Typography><Typography sx={{ fontSize: 13, textAlign: 'right' }}>{v}</Typography></Box>)}
+            {[['One share at creation', '$1.00 of the basket'], ['Most shares ever', '1,000,000'], ['Units', 'fixed forever, set from today’s prices'], ['You pay', 'the gas, nothing else'], ['Router fee on trades (third-party contract)', '0.25%, none for holders of the fee-exempt token']].map(([k, v]) => <Box key={k} sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}><Typography sx={{ fontSize: 13, color: t.color.textMuted }}>{k}</Typography><Typography sx={{ fontSize: 13, textAlign: 'right' }}>{v}</Typography></Box>)}
           </Box>
           {problem && (name || symbol || picked.length > 0) && <Typography sx={{ fontSize: 12, color: t.color.red, mt: 2 }}>{problem}</Typography>}
           <Button fullWidth disabled={!!wallet.account && (!!problem || busy)} onClick={() => (wallet.account ? void go() : wallet.openWalletMenu())} sx={{ ...Bt, height: 48, mt: 2.5 }}>{!wallet.account ? 'Connect wallet' : busy ? PHASE_LABEL[tx.phase] : `Deploy ${symbol || 'the index'} on ${ic.name}`}</Button>
           {tx.phase === 'failed' && <Typography sx={{ fontSize: 12, color: t.color.red, mt: 1 }}>{tx.error}</Typography>}
-          <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 2 }}>The index contract is the same verified code as the Verdex indexes, and unaudited. It holds the stocks and nothing else. Your index is listed with your wallet as its creator.</Typography>
+          <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 2 }}>The index contract is the same verified code as the featured indexes, and unaudited. It holds the stocks and nothing else. Your index is listed with your wallet as its creator.</Typography>
         </Panel>
       </Box>
     </Page>

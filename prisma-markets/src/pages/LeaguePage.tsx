@@ -40,13 +40,13 @@ export default function LeaguePage() {
     <EarlyGate path="/league">
       <Page>
         <PageHero label="Index league" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>Live</Box>} title={<>Every index,<br />ranked.</>}
-          lead="Every index on Robinhood Chain and Base, Verdex's own and the community's, ranked by how one share moved over the last 7 or 30 days: its fixed units valued at each stock's daily close in its own pool. What it holds and who made it are next to every row. Nothing is promoted; Verdex's indexes sit in the same table. Past moves are not a promise."
+          lead="Every index on Robinhood Chain and Base, the featured ones and the community’s, ranked by how one share moved over the last 7 or 30 days: its fixed units valued at each stock's daily close in its own pool. What it holds and who made it are next to every row. Nothing is promoted; the featured indexes sit in the same table. Past moves are not a promise."
           action={<Button component={Link} to="/index/create" sx={{ ...Bt, height: 44, px: 2.5 }}>Make your own</Button>} />
         <Stats items={[{ label: 'Indexes', value: rh.data && base.data ? all.length : '…' }, { label: 'Community', value: rh.data && base.data ? all.filter((x) => !isOfficial(x.address)).length : '…' }, { label: 'Held in them', value: rh.data && base.data ? fmtCompact(all.reduce((s, x) => s + x.tvlUsd, 0)) : '…' }, { label: 'Pools read', value: legs.length ? `${ready} of ${legs.length}` : '…' }]} />
         <Box sx={{ display: 'flex', gap: 1, mt: 4, flexWrap: 'wrap' }}>
           {([7, 30] as const).map((w) => <Box key={w} component="button" type="button" onClick={() => setWin(w)} aria-pressed={win === w} sx={{ all: 'unset', cursor: 'pointer', ...Vg, ml: 0, ...(win === w && { background: t.color.accent, color: t.color.onAccent }) }}>{w} days</Box>)}
           <Box sx={{ width: 12 }} />
-          {(['all', 'community', 'verdex'] as const).map((k) => <Box key={k} component="button" type="button" onClick={() => setWho(k)} aria-pressed={who === k} sx={{ all: 'unset', cursor: 'pointer', ...Vg, ml: 0, ...(who === k && { background: t.color.accent, color: t.color.onAccent }) }}>{k === 'all' ? 'All' : k === 'community' ? 'Community' : 'Verdex'}</Box>)}
+          {(['all', 'community', 'verdex'] as const).map((k) => <Box key={k} component="button" type="button" onClick={() => setWho(k)} aria-pressed={who === k} sx={{ all: 'unset', cursor: 'pointer', ...Vg, ml: 0, ...(who === k && { background: t.color.accent, color: t.color.onAccent }) }}>{k === 'all' ? 'All' : k === 'community' ? 'Community' : 'Featured'}</Box>)}
         </Box>
         <Panel sx={{ mt: 2, p: { xs: 1.5, md: 2 } }}>
           {rows.map((r, i) => (
@@ -54,7 +54,7 @@ export default function LeaguePage() {
               <Typography sx={{ fontSize: 15, fontWeight: 600, color: i < 3 && r.ret !== undefined ? t.color.mark : t.color.textLabel }}>#{i + 1}</Typography>
               <Box sx={{ minWidth: 0 }}>
                 <Typography sx={{ fontSize: 14, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.x.name} <Box component="span" sx={{ color: t.color.textMuted, fontWeight: 400 }}>{r.x.symbol}</Box></Typography>
-                <Typography sx={{ fontSize: 12, color: t.color.textLabel }}>{r.x.chain.name} · {r.official ? 'Verdex' : `by ${short(r.x.owner)}`}</Typography>
+                <Typography sx={{ fontSize: 12, color: t.color.textLabel }}>{r.x.chain.name} · {r.official ? 'Featured' : `by ${short(r.x.owner)}`}</Typography>
               </Box>
               <Typography sx={{ fontSize: 12, color: t.color.textMuted, display: { xs: 'none', md: 'block' } }}>{r.x.components.slice().sort((a, b) => b.weight - a.weight).slice(0, 6).map((c) => c.stock?.ticker).join(' · ')}{r.x.components.length > 6 ? ` +${r.x.components.length - 6}` : ''}</Typography>
               <Typography sx={{ fontSize: 13, color: t.color.textMuted, display: { xs: 'none', md: 'block' } }}>{fmtCompact(r.x.tvlUsd)} held</Typography>

@@ -23,7 +23,7 @@ const VaultsPage = lazy(() => import('./pages/VaultsPage'))
 const StrategiesPage = lazy(() => import('./pages/StrategiesPage'))
 const OrdersPage = lazy(() => import('./pages/OrdersPage'))
 const AgentPage = lazy(() => import('./pages/AgentPage'))
-const VerdexPoolsPage = lazy(() => import('./pages/VerdexPoolsPage'))
+const StockPoolsPage = lazy(() => import('./pages/StockPoolsPage'))
 const AssetYieldPage = lazy(() => import('./pages/AssetYieldPage'))
 const LaunchPage = lazy(() => import('./pages/LaunchPage'))
 const PrivateMarketsPage = lazy(() => import('./pages/PrivateMarketsPage'))
@@ -54,7 +54,7 @@ const IndexAutoInvestPage = lazy(() => import('./pages/IndexAutoInvestPage'))
 const LeaguePage = lazy(() => import('./pages/LeaguePage'))
 import { AlertWatcher } from './components/AlertWatcher'
 const CopyPage = lazy(() => import('./pages/CopyPage'))
-const VerdexLendPage = lazy(() => import('./pages/VerdexLendPage'))
+const LendMarketsPage = lazy(() => import('./pages/LendMarketsPage'))
 const DeployLendPage = lazy(() => import('./pages/DeployLendPage'))
 const LeveragePage = lazy(() => import('./pages/LeveragePage'))
 const DeployLeveragePage = lazy(() => import('./pages/DeployLeveragePage'))
@@ -166,7 +166,7 @@ export default function App() {
             <Route path="/rwa-baskets" element={<BasketsPage />} />
             <Route path="/rwa-baskets/discover" element={<DiscoverPage />} />
             <Route path="/rwa-pools" element={<PoolsPage />} />
-            <Route path="/pools" element={<EarlyGate path="/pools"><VerdexPoolsPage /></EarlyGate>} />
+            <Route path="/pools" element={<EarlyGate path="/pools"><StockPoolsPage /></EarlyGate>} />
             <Route path="/yield" element={<EarlyGate path="/yield"><AssetYieldPage /></EarlyGate>} />
             <Route path="/launch" element={<EarlyGate path="/launch"><LaunchPage /></EarlyGate>} />
             <Route path="/private-markets" element={<EarlyGate path="/private-markets"><PrivateMarketsPage /></EarlyGate>} />
@@ -200,7 +200,7 @@ export default function App() {
             <Route path="/agent/without-you" element={<EarlyGate path="/agent/without-you"><AgentWithoutYouPage /></EarlyGate>} />
             <Route path="/deploy/agent" element={<DeployAgentPage />} />
             <Route path="/copy" element={<EarlyGate path="/copy"><CopyPage /></EarlyGate>} />
-            <Route path="/lend/markets" element={<EarlyGate path="/lend/markets"><VerdexLendPage /></EarlyGate>} />
+            <Route path="/lend/markets" element={<EarlyGate path="/lend/markets"><LendMarketsPage /></EarlyGate>} />
             <Route path="/deploy/lend" element={<DeployLendPage />} />
             <Route path="/leverage" element={<EarlyGate path="/leverage"><LeveragePage /></EarlyGate>} />
             <Route path="/deploy/leverage" element={<DeployLeveragePage />} />

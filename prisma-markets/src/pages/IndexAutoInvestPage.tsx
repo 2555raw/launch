@@ -74,7 +74,7 @@ export default function IndexAutoInvestPage() {
               {!wallet.account && <Typography sx={{ fontSize: 13, color: t.color.textMuted }}>Connect to see your plans.</Typography>}
             </Box>
             {wallet.account && (allowance.data ?? 0n) > 0n && <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, mt: 2.5, p: 1.5, borderRadius: t.radius.input, background: t.color.hover }}><Typography sx={{ fontSize: 13 }}>The contract may pull up to {$(allowance.data ?? 0n)} USDG.</Typography><Button onClick={() => void act(() => revoke(ctx(() => {})))} sx={{ ...Lt, backdropFilter: 'none', height: 30, px: 1.5, color: t.color.red }}>Revoke</Button></Box>}
-            <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 2.5 }}>contracts/VerdexIndexPlans.sol, verified, unaudited. The admin keeps only the executor list. <Box component="a" href={`https://robin.etherscan.io/address/${PLANS}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text, display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>Contract <ExternalIcon size={11} /></Box></Typography>
+            <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 2.5 }}>Verified, unaudited. The admin keeps only the executor list. <Box component="a" href={`https://robin.etherscan.io/address/${PLANS}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text, display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>Contract <ExternalIcon size={11} /></Box></Typography>
           </Panel>
           <Panel sx={{ p: { xs: 2.5, md: 3 } }}>
             <Label>Index</Label>

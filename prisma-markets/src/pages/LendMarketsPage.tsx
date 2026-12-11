@@ -224,7 +224,7 @@ function Composer({ markets, market, mode, setMarket, setMode, wallet, chain, lo
   )
 }
 
-export default function VerdexLendPage() {
+export default function LendMarketsPage() {
   const wallet = useWallet()
   const { account, openWalletMenu } = wallet
   const { data: chains } = useChains()
@@ -252,7 +252,7 @@ export default function VerdexLendPage() {
   return (
     <Page>
       <PageHero
-        label="Verdex Lend"
+        label="Lend markets"
         badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>{DEPLOYED ? 'Live' : 'Contract not deployed'}</Box>}
         title={<>Borrow against<br />your stocks.</>}
         lead={`The first money market for tokenized stocks on Robinhood Chain. Supply USDG and earn what borrowers pay, or lock NVDA, TSLA or any listed stock and borrow USDG against it without selling. Or lend the stock itself and earn what the shorts pay to borrow it. One market per pair, isolated: its own loan-to-value, its own caps, nothing spills over. The contract holds the stocks and the USDG and can send them to nobody but the people they belong to.`}
@@ -270,7 +270,7 @@ export default function VerdexLendPage() {
 
       <Stats items={[{ label: 'Markets', value: markets.data ? list.length : DEPLOYED ? '…' : '0' }, { label: 'Supplied', value: markets.data ? fmtCompact(supplied) : DEPLOYED ? '…' : '$0' }, { label: 'Borrowed', value: markets.data ? fmtCompact(borrowed) : DEPLOYED ? '…' : '$0' }, { label: 'Yours', value: account ? (w.data ? fmtUsd(mine, 0) : '…') : '-' }]} />
       <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 1.5 }}>
-        Read from the Verdex Lend contract on Robinhood Chain{DEPLOYED && <>, <Box component="a" href={explorerAddress(LEND)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.textMuted }}>{LEND.slice(0, 6)}…{LEND.slice(-4)}</Box></>}. Collateral locked: {fmtCompact(collateralUsd)}. Prices come from each stock's deepest USDG pool on Uniswap v3.
+        Read from the Lend contract on Robinhood Chain{DEPLOYED && <>, <Box component="a" href={explorerAddress(LEND)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.textMuted }}>{LEND.slice(0, 6)}…{LEND.slice(-4)}</Box></>}. Collateral locked: {fmtCompact(collateralUsd)}. Prices come from each stock's deepest USDG pool on Uniswap v3.
       </Typography>
 
       {!DEPLOYED && (
@@ -301,7 +301,7 @@ export default function VerdexLendPage() {
       <Box sx={{ mt: { xs: 8, md: 12 } }}>
         <Typography sx={{ ...t.type.h3, mb: 3 }}>How it works</Typography>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' }, gap: 2 }}>
-          <Step n={1} icon={<WalletIcon size={16} />} title="Supply USDG, or a stock" text="What you supply joins the market's pool and earns the interest borrowers pay, minus a 10% share kept by Verdex's treasury. Withdraw whenever it is not lent out. Stock markets are what the shorts borrow from." />
+          <Step n={1} icon={<WalletIcon size={16} />} title="Supply USDG, or a stock" text="What you supply joins the market's pool and earns the interest borrowers pay, minus a 10% share kept by the contract’s treasury. Withdraw whenever it is not lent out. Stock markets are what the shorts borrow from." />
           <Step n={2} icon={<LockIcon size={16} />} title="Lock a stock" text="Add NVDA or any listed stock as collateral. It stays yours, in the contract, and comes back when you take it out. Nothing is sold." />
           <Step n={3} icon={<HandCoinIcon size={16} />} title="Borrow USDG" text="Up to the loan-to-value of your collateral at the pool price, the lower of spot and a 30-minute average. Interest accrues by the second; repay any part, any time." />
           <Step n={4} icon={<ShieldIcon size={16} />} title="Stay above the line" text="If debt crosses the liquidation threshold of the collateral value, anyone can repay part of it and take collateral worth that plus a 5% bonus. Keep the health above 1." />

@@ -323,7 +323,7 @@ function PositionCard({ p, chain, onChanged }: { p: Position; chain: ChainX | un
   )
 }
 
-export default function VerdexPoolsPage() {
+export default function StockPoolsPage() {
   const { account, openWalletMenu } = useWallet()
   const { data: assets } = useAssets()
   const { data: chains } = useChains()

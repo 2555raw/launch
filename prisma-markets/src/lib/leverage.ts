@@ -1,4 +1,4 @@
-// Verdex Leverage: two-times long and short on tokenized stocks, built on Verdex Lend. A long borrows USDG
+// Verdex Leverage: two-times long and short on tokenized stocks, built on the Lend contract. A long borrows USDG
 // against the stock it buys; a short borrows the stock against USDG and sells it. One swap each, the pool
 // paid inside the callback, every position its own Lend position in a per-wallet account contract.
 import { useQuery } from '@tanstack/react-query'

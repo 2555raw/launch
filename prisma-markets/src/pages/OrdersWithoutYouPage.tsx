@@ -257,7 +257,7 @@ export default function OrdersWithoutYouPage() {
 
       <Stats items={[{ label: 'Orders placed', value: totals.data ? totals.data.orders : DEPLOYED ? '…' : '0' }, { label: 'Open', value: totals.data ? totals.data.open : DEPLOYED ? '…' : '0' }, { label: 'Filled', value: totals.data ? totals.data.filled : DEPLOYED ? '…' : '0' }, { label: `${BRAND.name} fee`, value: '0%' }]} />
       <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>
-        Read from the Verdex Orders contract on {oc.ic.name}{DEPLOYED ? <>, <Box component="a" href={`${oc.ic.explorer}/address/${oc.contract}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{oc.contract.slice(0, 6)}…{oc.contract.slice(-4)}</Box></> : ''}. Levels are kept as the pool's own price; the executor checks every order every ten minutes.
+        Read from the Orders contract on {oc.ic.name}{DEPLOYED ? <>, <Box component="a" href={`${oc.ic.explorer}/address/${oc.contract}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{oc.contract.slice(0, 6)}…{oc.contract.slice(-4)}</Box></> : ''}. Levels are kept as the pool's own price; the executor checks every order every ten minutes.
       </Typography>
 
       {!DEPLOYED && (
@@ -296,7 +296,7 @@ export default function OrdersWithoutYouPage() {
         <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text }}>How it works</Typography>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0,1fr))' }, gap: 2.5, mt: 4 }}>
           <Step n={1} icon={<LockIcon size={20} />} title="An exact allowance" text={`You approve the contract for exactly what the order may pull: the ${oc.quote.symbol} of a buy plus the tip, or the shares of a sell. Never unlimited. Revoke it and every order stops, whatever anyone does.`} />
-          <Step n={2} icon={<TargetIcon size={20} />} title="The pool crosses your level" text={`The executor (Verdex's, on the default contracts) checks every order every ten minutes against the stock's own ${oc.ic.dexName} pool. At or past your level, it fills the order: one swap in that pool, proceeds to your wallet, a few cents of ${oc.quote.symbol} to the executor. You can fill a triggered order yourself too.`} />
+          <Step n={2} icon={<TargetIcon size={20} />} title="The pool crosses your level" text={`The default executor checks every order every ten minutes against the stock's own ${oc.ic.dexName} pool. At or past your level, it fills the order: one swap in that pool, proceeds to your wallet, a few cents of ${oc.quote.symbol} to the executor. You can fill a triggered order yourself too.`} />
           <Step n={3} icon={<ShieldIcon size={20} />} title="A floor, read at fill time" text="Every fill must return at least the pool's spot price less 1%, read in the same transaction. A manipulated pool makes the fill wait, not fill badly. The contract holds nothing between orders and no admin can touch one." />
         </Box>
       </Box>
@@ -313,7 +313,6 @@ export default function OrdersWithoutYouPage() {
           </Typography>
           <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mt: 2 }}>
             {DEPLOYED && <Box component="a" href={`${oc.ic.explorer}/address/${oc.contract}`} target="_blank" rel="noopener noreferrer" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: 13, color: t.color.text, textDecoration: 'none' }}>Contract on the explorer <ExternalIcon size={12} /></Box>}
-            <Box component="a" href={`https://github.com/useverdex/verdex/blob/main/contracts/${oc.source}`} target="_blank" rel="noopener noreferrer" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: 13, color: t.color.text, textDecoration: 'none' }}>Source <ExternalIcon size={12} /></Box>
             <Box component={Link} to="/docs#orders-without-you" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: 13, color: t.color.text, textDecoration: 'none' }}>Docs</Box>
           </Box>
         </Box>

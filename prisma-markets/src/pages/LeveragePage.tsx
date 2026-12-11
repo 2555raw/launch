@@ -1,4 +1,4 @@
-// Leverage: two-times long and short on tokenized stocks, built on Verdex Lend. The page lists the stocks
+// Leverage: two-times long and short on tokenized stocks, built on the Lend contract. The page lists the stocks
 // with a long and a short market, your open positions with their health and liquidation price, and a
 // composer that shows the whole position before you sign.
 import { useEffect, useMemo, useState } from 'react'
@@ -169,7 +169,7 @@ function Composer({ pairs, pair, side, setPair, setSide, wallet, chain, usdg, al
         <InputBase value={margin} onChange={(e) => setMargin(e.target.value.replace(/[^0-9.]/g, ''))} inputProps={{ inputMode: 'decimal', 'aria-label': 'Margin' }} sx={{ flex: 1, fontSize: 15, fontWeight: 500 }} />
         <Box component="button" type="button" onClick={() => setMargin(formatUnits(usdg, 6))} sx={{ all: 'unset', cursor: 'pointer', fontSize: 12, fontWeight: 500, color: t.color.mark }}>Max</Box>
       </Box>
-      <Typography sx={{ fontSize: 12, color: short ? t.color.red : t.color.textMuted, mt: 0.75 }}>Wallet: {fmtUsdg(usdg)} USDG{plan && plan.fee > 0n ? ` · fee ${fmtUsdg(plan.fee)}` : holder ? ' · no fee for VERDEX holders' : ''}</Typography>
+      <Typography sx={{ fontSize: 12, color: short ? t.color.red : t.color.textMuted, mt: 0.75 }}>Wallet: {fmtUsdg(usdg)} USDG{plan && plan.fee > 0n ? ` · fee ${fmtUsdg(plan.fee)}` : holder ? ' · no fee for holders of the fee-exempt token' : ''}</Typography>
       <Label>Leverage</Label>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 2 }}>{levs.map((l) => <Choice key={l} on={lev === l} onClick={() => setLev(l)}>{l}x</Choice>)}</Box>
       {pair && plan && (
@@ -180,7 +180,7 @@ function Composer({ pairs, pair, side, setPair, setSide, wallet, chain, usdg, al
           <Row k="Health at open" v={plan.health === Infinity ? '∞' : plan.health.toFixed(2)} accent={plan.health >= 1.2} />
           <Row k={`Liquidation if ${pair.stock.ticker} is ${side === 'long' ? 'below' : 'above'}`} v={fmtUsd(plan.liqPrice)} red />
           <Row k="Interest" v={pct(side === 'long' ? pair.long.borrowApr : pair.short?.borrowApr ?? 0) + ' a year, on what is borrowed'} />
-          <Row k="Contract fee (Verdex)" v={plan.fee > 0n ? fmtUsdg(plan.fee) : 'none'} />
+          <Row k="Contract fee" v={plan.fee > 0n ? fmtUsdg(plan.fee) : 'none'} />
           {noLiquidity && <Typography sx={{ fontSize: 12, color: t.color.red }}>Not enough {side === 'long' ? 'USDG' : pair.stock.ticker} supplied in the Lend market for this size.</Typography>}
           {overCap && <Typography sx={{ fontSize: 12, color: t.color.red }}>Over this market's open-interest cap. Room left: {fmtUsdg(capRoom, 0)}.</Typography>}
         </Box>
@@ -190,7 +190,7 @@ function Composer({ pairs, pair, side, setPair, setSide, wallet, chain, usdg, al
       </Button>
       {tx.phase === 'failed' && <Typography sx={{ fontSize: 12, color: t.color.red, mt: 1 }}>{tx.error}</Typography>}
       {tx.phase === 'done' && tx.hash && chain && <Typography sx={{ fontSize: 12, color: t.color.mark, mt: 1 }}>Done. <Box component="a" href={explorerTx(chain, ROBINHOOD, tx.hash)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>Transaction</Box></Typography>}
-      <Typography sx={{ fontSize: 11, color: t.color.textLabel, mt: 1.5, lineHeight: 1.5 }}>Unaudited. One swap in the stock's Uniswap v3 pool, paid inside the callback; the position lives in Verdex Lend under an account that is yours. A position under its liquidation line can be liquidated by anyone, with the market's bonus taken from it. Leverage multiplies a move both ways.</Typography>
+      <Typography sx={{ fontSize: 11, color: t.color.textLabel, mt: 1.5, lineHeight: 1.5 }}>Unaudited. One swap in the stock's Uniswap v3 pool, paid inside the callback; the position lives in the Lend contract under an account that is yours. A position under its liquidation line can be liquidated by anyone, with the market's bonus taken from it. Leverage multiplies a move both ways.</Typography>
     </Panel>
   )
 }
@@ -253,7 +253,7 @@ export default function LeveragePage() {
         label="Leverage"
         badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>{DEPLOYED ? 'Live' : 'Contract not deployed'}</Box>}
         title={<>Two times.<br />Long or short.</>}
-        lead={`Leverage on tokenized stocks, onchain, around the clock, built on Verdex Lend. A long buys the stock with your margin plus borrowed USDG and locks it; a short borrows the stock, sells it and locks the USDG next to your margin. One transaction each way. Every position is its own Lend position in an account that is yours: its own health, its own liquidation line, nothing shared with anyone.`}
+        lead={`Leverage on tokenized stocks, onchain, around the clock, built on the Lend contract. A long buys the stock with your margin plus borrowed USDG and locks it; a short borrows the stock, sells it and locks the USDG next to your margin. One transaction each way. Every position is its own Lend position in an account that is yours: its own health, its own liquidation line, nothing shared with anyone.`}
         action={
           <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
             <Button onClick={() => (account ? document.getElementById('lev-composer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) : openWalletMenu())} sx={{ ...Bt, gap: 1 }}>
@@ -268,14 +268,14 @@ export default function LeveragePage() {
 
       <Stats items={[{ label: 'Stocks', value: markets.data ? pairs.length : DEPLOYED ? '…' : '0' }, { label: 'Open interest', value: caps.data ? fmtCompact(totalOi) : DEPLOYED ? '…' : '$0' }, { label: 'Your positions', value: account ? (w.data ? myPositions.length : '…') : '-' }, { label: 'Your equity', value: account ? (w.data ? fmtUsd(myEquity, 0) : '…') : '-' }]} />
       <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 1.5 }}>
-        Read from the Verdex Leverage and Lend contracts on Robinhood Chain{DEPLOYED && <>, <Box component="a" href={explorerAddress(LEVERAGE)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.textMuted }}>{LEVERAGE.slice(0, 6)}…{LEVERAGE.slice(-4)}</Box></>}. Prices come from each stock's deepest USDG pool on Uniswap v3.
+        Read from the Leverage and Lend contracts on Robinhood Chain{DEPLOYED && <>, <Box component="a" href={explorerAddress(LEVERAGE)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.textMuted }}>{LEVERAGE.slice(0, 6)}…{LEVERAGE.slice(-4)}</Box></>}. Prices come from each stock's deepest USDG pool on Uniswap v3.
       </Typography>
       {err && <Typography sx={{ fontSize: 12, color: t.color.red, mt: 1 }}>{err}</Typography>}
 
       {!DEPLOYED && (
         <Panel sx={{ mt: 5, p: { xs: 3, md: 4 } }}>
           <Typography sx={{ fontSize: 16, fontWeight: 500, mb: 1 }}>Contract not deployed</Typography>
-          <Typography sx={{ fontSize: 14, color: t.color.textMuted, lineHeight: 1.6 }}>The source is in the repository under contracts/VerdexLeverage.sol. When the deployment lands, this page reads it.</Typography>
+          <Typography sx={{ fontSize: 14, color: t.color.textMuted, lineHeight: 1.6 }}>The contract is not deployed yet. When it is, this page reads it.</Typography>
         </Panel>
       )}
 

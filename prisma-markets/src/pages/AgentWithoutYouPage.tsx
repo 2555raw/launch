@@ -341,7 +341,7 @@ export default function AgentWithoutYouPage() {
 
       <Stats items={[{ label: 'Mandates', value: totals.data ? totals.data.mandates : DEPLOYED ? '…' : '0' }, { label: 'Active', value: totals.data ? totals.data.active : DEPLOYED ? '…' : '0' }, { label: 'Trades', value: totals.data ? totals.data.trades : DEPLOYED ? '…' : '0' }, { label: `${BRAND.name} fee`, value: '0%' }]} />
       <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>
-        Read from the Verdex Agent contract on Robinhood Chain{DEPLOYED ? <>, <Box component="a" href={explorerAddress(CONTRACT)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{CONTRACT.slice(0, 6)}…{CONTRACT.slice(-4)}</Box></> : ''}. The limits live in the contract; the executor checks every mandate every ten minutes.
+        Read from the Agent contract on Robinhood Chain{DEPLOYED ? <>, <Box component="a" href={explorerAddress(CONTRACT)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{CONTRACT.slice(0, 6)}…{CONTRACT.slice(-4)}</Box></> : ''}. The limits live in the contract; the executor checks every mandate every ten minutes.
       </Typography>
 
       {!DEPLOYED && (
@@ -379,7 +379,7 @@ export default function AgentWithoutYouPage() {
         <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text }}>How it works</Typography>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0,1fr))' }, gap: 2.5, mt: 4 }}>
           <Step n={1} icon={<LockIcon size={20} />} title="You set the limits" text="The stocks, the rule and its size, the USDG per trade, per day and in all, the least time between two trades on the same stock, the floor and the expiry go into the contract. You approve USDG for the budget plus the tips, or each stock for what you hold. Revoke and the mandate stops, whatever anyone does." />
-          <Step n={2} icon={<SparkIcon size={20} />} title="The agent works inside them" text={`The executor (Verdex's, on the default contracts) reads each stock's move on the day, or in the last hour, every ten minutes and applies your rule. When it fires, the agent calls the contract: the USDG leaves your wallet, the stock lands in it, the executor takes a ten-cent tip. One trade per stock per cooldown, never more than the caps.`} />
+          <Step n={2} icon={<SparkIcon size={20} />} title="The agent works inside them" text={`The default executor reads each stock's move on the day, or in the last hour, every ten minutes and applies your rule. When it fires, the agent calls the contract: the USDG leaves your wallet, the stock lands in it, the executor takes a ten-cent tip. One trade per stock per cooldown, never more than the caps.`} />
           <Step n={3} icon={<ShieldIcon size={20} />} title="The contract refuses the rest" text="Every trade must fit the budget, the per-trade and per-day caps, the cooldown and the expiry, and return at least the pool's spot less 1%, read in the same transaction. A trade outside the limits reverts. The contract holds nothing between trades and no admin can touch a mandate." />
         </Box>
       </Box>
@@ -396,7 +396,6 @@ export default function AgentWithoutYouPage() {
           </Typography>
           <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mt: 2 }}>
             {DEPLOYED && <Box component="a" href={explorerAddress(CONTRACT)} target="_blank" rel="noopener noreferrer" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: 13, color: t.color.text, textDecoration: 'none' }}>Contract on the explorer <ExternalIcon size={12} /></Box>}
-            <Box component="a" href="https://github.com/useverdex/verdex/blob/main/contracts/VerdexAgent.sol" target="_blank" rel="noopener noreferrer" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: 13, color: t.color.text, textDecoration: 'none' }}>Source <ExternalIcon size={12} /></Box>
             <Box component={Link} to="/docs#agent-without-you" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: 13, color: t.color.text, textDecoration: 'none' }}>Docs</Box>
           </Box>
         </Box>

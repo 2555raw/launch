@@ -28,7 +28,7 @@ export default function IndexViewPage() {
       <Box sx={{ pt: { xs: 4, md: 7 } }}>
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
           <Box sx={{ ...Vg, ml: 0 }}>{ic.name}</Box>
-          <Box sx={{ ...Vg, ml: 0, ...(official ? { background: 'rgba(90,138,245,.16)', color: t.color.mark } : {}) }}>{official ? 'Verdex index' : 'Community index'}</Box>
+          <Box sx={{ ...Vg, ml: 0, ...(official ? { background: 'rgba(90,138,245,.16)', color: t.color.mark } : {}) }}>{official ? 'Featured index' : 'Community index'}</Box>
         </Box>
         <Typography component="h1" sx={{ ...t.type.h2, color: t.color.text, mt: 2 }}>{x?.name ?? 'Reading the index…'} <Box component="span" sx={{ color: t.color.textMuted }}>{x?.symbol}</Box></Typography>
         <Typography sx={{ fontSize: 14, color: t.color.textMuted, mt: 1 }}>
@@ -40,7 +40,7 @@ export default function IndexViewPage() {
           <Box component="a" href={`${ic.explorer}/address/${address}`} target="_blank" rel="noopener noreferrer" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: 13, color: t.color.text, textDecoration: 'none', ml: 1 }}>Contract <ExternalIcon size={12} /></Box>
         </Box>
       </Box>
-      {!official && <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 2 }}>Made by its creator with the open factory, not by Verdex. Its units are fixed and nobody can change them; check what is in it before you buy.</Typography>}
+      {!official && <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 2 }}>Made by its creator with the open factory. Its units are fixed and nobody can change them; check what is in it before you buy.</Typography>}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '2fr 3fr' }, gap: 2.5, mt: 4 }}>
         <Panel sx={{ p: 3 }}>
           <Typography sx={{ fontSize: 16, fontWeight: 500 }}>What one share holds</Typography>

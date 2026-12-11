@@ -195,7 +195,7 @@ export default function SolanaPage() {
         action={
           <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
             <Button onClick={() => (owner ? document.getElementById('sol-composer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) : connect())} sx={{ ...Bt, gap: 1 }}><PieIcon size={15} /> {owner ? 'Buy a basket' : 'Connect a Solana wallet'}</Button>
-            <Button component={Link} to="/index" sx={{ ...Lt, backdropFilter: 'none', gap: 1 }}><LayersIcon size={14} /> Verdex Index, on Robinhood Chain and Base</Button>
+            <Button component={Link} to="/index" sx={{ ...Lt, backdropFilter: 'none', gap: 1 }}><LayersIcon size={14} /> Index, on Robinhood Chain and Base</Button>
           </Box>
         }
       />
@@ -247,7 +247,7 @@ export default function SolanaPage() {
         <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text }}>How it works</Typography>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0,1fr))' }, gap: 2.5, mt: 4 }}>
           <Step n={1} icon={<PieIcon size={20} />} title="A basket, leg by leg" text="Equal USDC per stock. For every leg the page asks Jupiter for its best route across Solana's pools and gets back a ready transaction. Seven stocks, seven transactions, one signature prompt." />
-          <Step n={2} icon={<LayersIcon size={20} />} title="The stocks, not a wrapper" text="On Solana the basket is the stocks themselves in your wallet: NVDAx, TSLAx and the rest, Backed's xStocks. No index token yet, nothing held by Verdex. Sell any share of them the same way, into USDC." />
+          <Step n={2} icon={<LayersIcon size={20} />} title="The stocks, not a wrapper" text="On Solana the basket is the stocks themselves in your wallet: NVDAx, TSLAx and the rest, Backed's xStocks. No index token yet, nothing held by an index. Sell any share of them the same way, into USDC." />
           <Step n={3} icon={<LockIcon size={20} />} title="A floor on every leg" text="Each leg carries Jupiter's quote less one percent as its floor; a leg that would move its pool more than one percent is refused before you sign. If a later leg fails after the earlier ones landed, the page shows you exactly which did." />
         </Box>
       </Box>

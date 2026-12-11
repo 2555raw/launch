@@ -1,5 +1,5 @@
 // Vaults without you: target weights over tokenized stocks kept by a contract on Robinhood Chain while the
-// owner is away. The contract (contracts/VerdexVaults.sol) values the owner's holdings at the pools' spot
+// owner is away. The contract values the owner's holdings at the pools' spot
 // prices; when any weight has drifted past the threshold and the interval has passed, the executor sells the
 // overweight stocks for USDG, buys the underweight ones with the proceeds and sends everything to the owner,
 // all inside one transaction with a floor on every leg. This module reads vaults and builds the transactions.
@@ -37,7 +37,7 @@ export const abi = parseAbi([
 ])
 export const BYTECODE = artifact.bytecode as `0x${string}`
 export const EXPLORER = 'https://robin.etherscan.io'
-// The Base contract (contracts/VerdexVaultsCL.sol): Slipstream's tick spacing in place of the fee tier.
+// The Base contract: Slipstream's tick spacing in place of the fee tier.
 export const abiCL = parseAbi([
   'function create(address[] tokens,int24[] tickSpacings,uint16[] targets,uint16 thresholdBps,uint32 interval,uint16 maxSlippageBps,uint96 tip) returns (uint256)',
   'function legs(uint256 id) view returns ((address token,int24 tickSpacing,uint16 targetBps)[])',

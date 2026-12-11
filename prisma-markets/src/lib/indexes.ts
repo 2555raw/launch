@@ -1,5 +1,5 @@
 // Verdex Index: baskets of tokenized stocks as one ERC-20 each. An index holds a fixed number of units of
-// every component per share (contracts/VerdexIndex.sol); the router (contracts/VerdexIndexRouter.sol) buys
+// every component per share; the router buys
 // those units with USDG in the stocks' Uniswap v3 pools and issues the shares in one transaction, or
 // redeems and sells them back. This module reads the indexes, prices them from the pools, builds the
 // transactions and holds the templates the deploy page creates from.
@@ -70,16 +70,16 @@ const ONE = 10n ** 18n
 // The indexes Verdex creates at launch: equal value per component, one share worth one USDG at creation.
 export type Template = { name: string; symbol: string; tickers: string[]; blurb: string }
 export const TEMPLATES: Template[] = [
-  { name: 'Verdex Magnificent Seven', symbol: 'VX7', tickers: ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA', 'META', 'TSLA'], blurb: 'The seven, equal weight at creation.' },
-  { name: 'Verdex AI Infrastructure', symbol: 'VXAI', tickers: ['NVDA', 'MU', 'AMD', 'TSM', 'INTC', 'MSFT', 'GOOGL', 'AMZN'], blurb: 'The chips, the memory, the foundry and the clouds that rent them.' },
-  { name: 'Verdex Semis', symbol: 'VXSEMI', tickers: ['NVDA', 'MU', 'AMD', 'TSM', 'INTC'], blurb: 'The chip stack and nothing else.' },
-  { name: 'Verdex Frontier', symbol: 'VXFRONT', tickers: ['SPCX', 'CRCL', 'MSTR', 'PLTR', 'RDDT'], blurb: 'SpaceX, Circle, Strategy, Palantir, Reddit.' },
+  { name: 'Magnificent Seven', symbol: 'VX7', tickers: ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA', 'META', 'TSLA'], blurb: 'The seven, equal weight at creation.' },
+  { name: 'AI Infrastructure', symbol: 'VXAI', tickers: ['NVDA', 'MU', 'AMD', 'TSM', 'INTC', 'MSFT', 'GOOGL', 'AMZN'], blurb: 'The chips, the memory, the foundry and the clouds that rent them.' },
+  { name: 'Semis', symbol: 'VXSEMI', tickers: ['NVDA', 'MU', 'AMD', 'TSM', 'INTC'], blurb: 'The chip stack and nothing else.' },
+  { name: 'Frontier', symbol: 'VXFRONT', tickers: ['SPCX', 'CRCL', 'MSTR', 'PLTR', 'RDDT'], blurb: 'SpaceX, Circle, Strategy, Palantir, Reddit.' },
 ]
 // On Base the stocks are Coinbase's, quoted in USDC in Aerodrome pools; fewer names, the same idea.
 export const BASE_TEMPLATES: Template[] = [
-  { name: 'Verdex Magnificent Seven', symbol: 'VX7', tickers: ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA', 'META', 'TSLA'], blurb: 'The seven, equal weight at creation.' },
-  { name: 'Verdex Frontier', symbol: 'VXFRONT', tickers: ['SPCX', 'MSTR', 'PLTR', 'TSLA'], blurb: 'SpaceX, Strategy, Palantir, Tesla.' },
-  { name: 'Verdex AI Infrastructure', symbol: 'VXAI', tickers: ['NVDA', 'MSFT', 'GOOGL', 'AMZN', 'META', 'SNDK'], blurb: 'The chips, the clouds that rent them and the memory they fill.' },
+  { name: 'Magnificent Seven', symbol: 'VX7', tickers: ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA', 'META', 'TSLA'], blurb: 'The seven, equal weight at creation.' },
+  { name: 'Frontier', symbol: 'VXFRONT', tickers: ['SPCX', 'MSTR', 'PLTR', 'TSLA'], blurb: 'SpaceX, Strategy, Palantir, Tesla.' },
+  { name: 'AI Infrastructure', symbol: 'VXAI', tickers: ['NVDA', 'MSFT', 'GOOGL', 'AMZN', 'META', 'SNDK'], blurb: 'The chips, the clouds that rent them and the memory they fill.' },
 ]
 export const templatesFor = (ic: IndexChain) => (ic.key === 'base' ? BASE_TEMPLATES : TEMPLATES)
 // The indexes Verdex made. Anything else from the factories is a community index, shown with its creator.
@@ -168,7 +168,7 @@ export async function readIndexes(ic: IndexChain, assets: Asset[], pools: Pool[]
     const totalSupply = at<bigint>(2, 0n)
     return {
       address,
-      name: at<string>(0, 'Index'),
+      name: at<string>(0, 'Index').replace(/^Verdex\s+/i, ''),
       symbol: at<string>(1, '?'),
       totalSupply,
       maxSupply: at<bigint>(3, 0n),

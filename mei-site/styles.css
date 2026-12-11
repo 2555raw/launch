@@ -1411,3 +1411,7 @@ body.ck-open { overflow: hidden; }
 .kpanel .legend { color: #868993; }
 .kpanel .legend b { color: #d1d4dc; }
 .kpanel .fig .tm { box-shadow: 0 0 0 2px #0f1117, 0 1px 4px rgba(0,0,0,.5); }
+
+/* index card: buy the tradable part of the basket */
+.badge.buyb { background: #e8f6ef; color: #087a5b; border: 1px solid #bfe6d4; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; }
+.badge.buyb:hover { background: #089981; color: #fff; border-color: #089981; }

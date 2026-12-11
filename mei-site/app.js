@@ -190,6 +190,9 @@ const watch = () => store.get('shao.watch', []);
 const starBtn = key => { const on = watch().includes(key); return `<button class="star ${on ? 'on' : ''}" data-star="${key}" title="${t(on ? 'unstar' : 'star')}" aria-label="${t(on ? 'unstar' : 'star')}">${on ? '★' : '☆'}</button>`; };
 
 /* ------------------------------------------------------------------ shared blocks */
+/* how many constituents can be bought on-chain right now, and the recent move used for "Trending" */
+const buyN = ix => ix.m.filter(id => hasMkt(chainOf(id))).length;
+const trend = ix => { const sp = ix.spark || []; if (sp.length < 4) return 0; const a = sp[Math.max(0, sp.length - 1 - Math.ceil(sp.length / 12))]; return a ? sp[sp.length - 1] / a - 1 : 0; };
 function indexCard(ix) {
   const issuer = ix.official ? t('official') : shortAddr(ix.creator);
   const per = t('per')[ix.per || '1Y'] + (ix.bt ? ' · ' + t('backtest') : '');
@@ -200,7 +203,7 @@ function indexCard(ix) {
     </div>
     <div class="desc">${esc(L(ix.desc))}</div>
     <div class="ch">${spark(ix.spark, ix.ret >= 0, 56, ix.bt ? ix.sparkLive : 0)}</div>
-    <div class="row">${logos(ix.m, ix.n)}<span class="badge ${ix.inv ? 'inv' : ''}">${ix.inv ? t('investable') : t('tracking')}</span></div>
+    <div class="row">${logos(ix.m, ix.n)}${(() => { const b = buyN(ix); return b ? `<button class="badge buyb" data-basket="${ix.id}" title="${esc(t('ix.buyT', b, ix.m.length))}">${t('ix.buy', b, ix.m.length)}</button>` : `<span class="badge">${t('tracking')}</span>`; })()}</div>
     <div class="ft"><span>${ix.mk.map(m => L(MKT_LABEL[m])).join(' · ')}<span class="cnt">${t('constituents', ix.n)}</span></span><span class="v">${t('view')} →</span></div>
   </a>`;
 }
@@ -411,15 +414,17 @@ function renderExplorerGrid() {
   let list = S.indexes.filter(ix =>
     (ex.sector === 'all' || ix.sector === ex.sector) && (ex.mkt === 'all' || ix.mk.includes(ex.mkt)) &&
     (!qq || [ix.name.en, ix.name.zh, ix.tk, ix.desc.en, ix.desc.zh].some(v => (v || '').toLowerCase().includes(qq)) || ix.m.some(id => [SB[id].name.en, SB[id].name.zh, SB[id].code].some(v => v.toLowerCase().includes(qq)))));
-  if (ex.tab === 'followed') list = [...list].sort((a, b) => b.fol - a.fol);
+  // trending: biggest move over roughly the last month, either way; follows and calls break ties
+  if (ex.tab === 'trending') list = [...list].sort((a, b) => Math.abs(trend(b)) - Math.abs(trend(a)) || b.fol - a.fol);
+  if (ex.tab === 'followed') list = [...list].sort((a, b) => b.fol - a.fol || Math.abs(trend(b)) - Math.abs(trend(a)));
   if (ex.tab === 'returns') list = [...list].sort((a, b) => b.ret - a.ret);
-  if (ex.tab === 'investable') list = list.filter(i => i.inv);
-  if (ex.tab === 'newest') list = [...list].sort((a, b) => b.made - a.made);
+  if (ex.tab === 'investable') list = list.filter(i => buyN(i) > 0).sort((a, b) => buyN(b) / b.m.length - buyN(a) / a.m.length);
+  if (ex.tab === 'newest') list = [...list].sort((a, b) => b.made - a.made || (a.official ? 1 : 0) - (b.official ? 1 : 0));
   $('#exGrid').innerHTML = list.length ? list.map(indexCard).join('') : `<div class="empty">${t('ex.none')}</div>`;
 }
 
 /* ------------------------------------------------------------------ index detail */
-const det = { range: '1Y', data: null };
+const det = { range: '1Y', data: null, tf: '1d' };
 const viewIndex = () => `<section class="page"><div class="wrap"><a class="back" href="#indexes">${t('id.back')}</a><div id="ixBody"><div class="empty">${t('loading')}</div></div></div></section>`;
 async function loadIndexDetail(id) {
   let d = null;
@@ -441,13 +446,13 @@ async function loadIndexDetail(id) {
       <div><h1>${esc(L(d.name))}</h1><div class="tk mono">$${esc(d.tk)} · ${d.official ? t('official') : shortAddr(d.creator)} · ${d.mk.map(m => L(MKT_LABEL[m])).join(' · ')}</div>
         <p class="lead">${esc(L(d.desc))}</p></div>
       <div class="ixv"><div class="lv">${fmt(d.lvl)}</div><div class="${cls(d.ret)}">${pct(d.ret)} <span class="dim2">${t('per')[d.per || '1Y']}</span></div>
-        <div class="ixb"><button class="btn btn-out" data-follow="${d.id}">${t(following ? 'id.following' : 'id.follow')}</button><button class="btn btn-dark" data-makecall="index:${d.id}">${t('id.call')}</button>${d.inv ? `<button class="btn btn-dark" data-basket="${d.id}">${t('buyBasket')}</button>` : ''}</div>
+        <div class="ixb"><button class="btn btn-out" data-follow="${d.id}">${t(following ? 'id.following' : 'id.follow')}</button><button class="btn btn-dark" data-makecall="index:${d.id}">${t('id.call')}</button>${buyN(d) ? `<button class="btn btn-dark" data-basket="${d.id}">${d.inv ? t('buyBasket') : t('ix.buy', buyN(d), d.m.length)}</button>` : ''}</div>
         <div class="ixb">${shareBtns('index', d.id, `${L(d.name)} $${d.tk} · ${pct(d.ret)} · SHAO`)}</div></div>
     </div>
-    <div class="panel">
-      <div class="ph"><h2>${t('id.level')}</h2><div class="tabs light">${['3M', '1Y', 'ALL'].map(r => `<button data-range="${r}" class="${det.range === r ? 'on' : ''}">${r === 'ALL' ? t('all2') : t('per')[r]}</button>`).join('')}</div></div>
-      <div class="fig" id="ixChart"></div>
-      <div class="legend">${d.official ? `<span><i class="ln"></i>${t('id.bt')}</span>` : ''}<span>${t('id.live')} ${day(d.live)}</span><span>3M <b class="${cls(d.r3m)}">${pct(d.r3m)}</b></span><span>1Y <b class="${cls(d.r1y)}">${pct(d.r1y)}</b></span><span>${t('followers', d.fol || 0)}</span></div>
+    <div class="panel kpanel">
+      <div class="ph kph"><h2>${t('id.level')}</h2>${kbar(det.tf, [['1d', '日线', '1D'], ['1w', '周线', '1W']], 'itf')}</div>
+      <div class="fig kline" id="ixChart"></div>
+      <div class="legend">${d.official ? `<span>${t('id.bt2')}</span>` : ''}<span>${t('id.live')} ${day(d.live)}</span><span>3M <b class="${cls(d.r3m)}">${pct(d.r3m)}</b></span><span>1Y <b class="${cls(d.r1y)}">${pct(d.r1y)}</b></span><span>${t('followers', d.fol || 0)}</span></div>
     </div>
     <div class="two" style="grid-template-columns:1fr 360px">
       <div class="panel"><div class="ph"><h2>${t('id.cons')}</h2><span class="hint">${t('constituents', d.cons.length)}</span></div>
@@ -463,12 +468,18 @@ async function loadIndexDetail(id) {
     </div>`;
   drawIxChart();
 }
-function drawIxChart() {
+async function drawIxChart() {
   const el = $('#ixChart'), d = det.data; if (!el || !d) return;
-  let pts = d.series;
-  if (det.range !== 'ALL') { const days = det.range === '3M' ? 91 : 365, cut = new Date(Date.parse(pts[pts.length - 1][0]) - days * 864e5).toISOString().slice(0, 10); pts = pts.filter(p => p[0] >= cut); }
-  const k = d.official ? pts.findIndex(p => p[0] >= d.live) : 0;       // -1: all of it is backtest
-  lineChart(el, pts, { split: k, fv: v => fmt(v, 0) });
+  const id = d.id, tf = det.tf, fv = v => fmt(v, 2);
+  $$('[data-itf]').forEach(b => b.classList.toggle('on', b.dataset.itf === tf));
+  let c = null;
+  if (S.api) { try { c = await api(`/api/index-candles/${encodeURIComponent(id)}?tf=${tf}`); } catch {} }
+  if (det.data !== d || det.tf !== tf || !$('#ixChart')) return;
+  const live = d.official && d.live ? Date.parse(d.live + 'T00:00:00Z') / 1000 : 0;
+  if (!c || c.bars.length < 2) {   // offline: the level line, backtest dashed
+    const pts = d.series, k = d.official ? pts.findIndex(p => p[0] >= d.live) : 0; el.classList.remove('kline'); return lineChart(el, pts, { split: k, fv }); }
+  try { const LW = await loadLwc(); if (det.data !== d || det.tf !== tf) return; kChart(LW, el, c, { fv, fadeBefore: live }); }
+  catch { lineChart(el, d.series, { fv }); }
 }
 
 /* ------------------------------------------------------------------ markets */
@@ -1761,9 +1772,9 @@ function rsi(v, n = 14) {
     if (i <= n) { g += up / n; l += dn / n; return i < n ? null : 100 - 100 / (1 + g / (l || 1e-9)); }
     g = (g * (n - 1) + up) / n; l = (l * (n - 1) + dn) / n; return 100 - 100 / (1 + g / (l || 1e-9)); });
 }
-const kbar = () => `<div class="kbar"><div class="tfs">${TFS.map(([k, zh, en]) => `<button data-tf="${k}" class="${sk.tf === k ? 'on' : ''}">${lang === 'zh' ? zh : en}</button>`).join('')}</div>
+const kbar = (cur = sk.tf, list = TFS, attr = 'tf') => `<div class="kbar"><div class="tfs">${list.map(([k, zh, en]) => `<button data-${attr}="${k}" class="${cur === k ? 'on' : ''}">${lang === 'zh' ? zh : en}</button>`).join('')}</div>
   <div class="indw"><button class="kbtn" data-indm>${L({ zh: '指标', en: 'Indicators' })} ▾</button><div class="indm" hidden>${INDS.map(([k, zh, en]) => `<label><input type="checkbox" data-ind="${k}" ${indOn().includes(k) ? 'checked' : ''}> ${lang === 'zh' ? zh : en}</label>`).join('')}</div></div></div>`;
-function kChart(LW, el, c, { fv = v => fmt(v), trades = [], k = 1 } = {}) {
+function kChart(LW, el, c, { fv = v => fmt(v), trades = [], k = 1, fadeBefore = 0 } = {}) {
   if (el._ro) { el._ro.disconnect(); el._ro = null; }
   if (el._lwc) { el._lwc.remove(); el._lwc = null; }
   clearInterval(el._live);
@@ -1771,12 +1782,12 @@ function kChart(LW, el, c, { fv = v => fmt(v), trades = [], k = 1 } = {}) {
   // dark, like TradingView, for contrast; green up and red down, as on TradingView and crypto charts
   const cs = getComputedStyle(el), grid = 'rgba(255,255,255,.06)';
   const upC = '#089981', dnC = '#f23645', intraday = !['1d', '1w'].includes(c.tf), on = indOn();
-  const rows = c.bars, closes = rows.map(r => r[4]), times = rows.map(r => r[0]);
+  const rows = c.bars, closes = rows.map(r => r[4]), times = rows.map(r => r[0]), hasVol = rows.some(r => r[5] > 0);
   const chart = LW.createChart(el, {
     autoSize: true,
     layout: { background: { type: 'solid', color: '#0f1117' }, textColor: '#b2b5be', fontSize: 11, fontFamily: cs.fontFamily, attributionLogo: true, panes: { separatorColor: 'rgba(255,255,255,.12)' } },
     grid: { vertLines: { color: grid }, horzLines: { color: grid } },
-    rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.08, bottom: on.includes('vol') ? 0.24 : 0.06 } },
+    rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.08, bottom: on.includes('vol') && hasVol ? 0.24 : 0.06 } },
     timeScale: { borderVisible: false, rightOffset: 4, barSpacing: 10, minBarSpacing: 3, timeVisible: intraday, secondsVisible: false },
     crosshair: { mode: 0, vertLine: { color: 'rgba(255,255,255,.35)', labelBackgroundColor: '#363a45' }, horzLine: { color: 'rgba(255,255,255,.35)', labelBackgroundColor: '#363a45' } },
     localization: { locale: lang === 'zh' ? 'zh-CN' : 'en-US' },
@@ -1785,9 +1796,11 @@ function kChart(LW, el, c, { fv = v => fmt(v), trades = [], k = 1 } = {}) {
   const lows = rows.map(r => r[3]).filter(v => v > 0);
   const pf = { type: 'custom', formatter: fv, minMove: 10 ** Math.min(-2, Math.floor(Math.log10(Math.min(...lows) || 1)) - 3) };
   const main = chart.addSeries(LW.CandlestickSeries, { upColor: upC, downColor: dnC, borderUpColor: upC, borderDownColor: dnC, wickUpColor: upC, wickDownColor: dnC, priceFormat: pf, priceLineStyle: 2 });
-  main.setData(rows.map(([time, open, high, low, close]) => ({ time, open, high, low, close })));
+  // backtest candles (before an index went live) are drawn faded
+  main.setData(rows.map(([time, open, high, low, close]) => { const b = { time, open, high, low, close };
+    if (time < fadeBefore) { const col = (close >= open ? upC : dnC) + '59'; b.color = col; b.wickColor = col; b.borderColor = col; } return b; }));
   let vol = null;
-  if (on.includes('vol')) {
+  if (on.includes('vol') && hasVol) {
     vol = chart.addSeries(LW.HistogramSeries, { priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
     chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 }, visible: false });
     vol.setData(rows.map(([time, o, , , cl, v]) => ({ time, value: v, color: (cl >= o ? upC : dnC) + '55' })));
@@ -2176,7 +2189,7 @@ async function pingLive() {
     const d = Date.parse(r.headers.get('date')); if (d) skew = d - Date.now();
     if (r.ok) { const st = await r.json(), had = (S.chain?.stocks || []).length; S.updated = st.updated; if (st.chain) S.chain = st.chain;
       // the stock-token list arrived after this page was drawn: draw it again so its buy / sell buttons and trade badges show
-      if (!had && (S.chain?.stocks || []).length && (route === 'trade' || route.startsWith('stock-') || route.startsWith('index-'))) render(); }
+      if (!had && (S.chain?.stocks || []).length && (route === 'trade' || route === 'indexes' || route === 'home' || route.startsWith('stock-') || route.startsWith('index-'))) render(); }
   } catch { liveOk = false; }
   setLive(); sbLeft();
 }
@@ -2280,7 +2293,7 @@ document.addEventListener('click', e => {
     if (S.api) api('/api/follow', { method: 'POST', body: JSON.stringify({ id, on }) }).catch(() => {});
     return;
   }
-  if (el.matches('[data-range]')) { det.range = el.dataset.range; $$('[data-range]').forEach(b => b.classList.toggle('on', b === el)); drawIxChart(); return; }
+  if (el.matches('[data-itf]')) { det.tf = el.dataset.itf; drawIxChart(); return; }
   if (el.matches('[data-tab]')) { ex.tab = el.dataset.tab; $$('[data-tab]').forEach(b => b.classList.toggle('on', b === el)); renderExplorerGrid(); return; }
   if (el.matches('[data-mtab]')) { mk.tab = el.dataset.mtab; $$('[data-mtab]').forEach(b => b.classList.toggle('on', b === el)); renderMarkets(); return; }
   if (el.matches('[data-ctab2]')) { cl.tab = el.dataset.ctab2; $$('[data-ctab2]').forEach(b => b.classList.toggle('on', b === el)); renderCalls(); return; }
@@ -2297,7 +2310,7 @@ document.addEventListener('click', e => {
     else { $('#tkAmt').value = v; tokenQuote(); }
     return;
   }
-  if (el.matches('[data-basket]')) { basketModal(el.dataset.basket); return; }
+  if (el.matches('[data-basket]')) { e.preventDefault(); basketModal(el.dataset.basket); return; }
   if (el.matches('[data-swap]')) { swapModal(el.dataset.swap); return; }
   if (el.matches('[data-alert]')) { alertModal(el.dataset.alert); return; }
   if (el.matches('[data-aldel]')) { store.set('shao.alerts', alerts().filter(a => a.k !== el.dataset.aldel)); render(); return; }
@@ -2402,7 +2415,7 @@ document.addEventListener('change', e => {
   if (id === 'exMkt') { ex.mkt = e.target.value; renderExplorerGrid(); }
   if (id === 'crSector') cr.sector = e.target.value;
   if (id === 'caPast') { ca.past = e.target.checked; renderCalendar(); }
-  if (e.target.dataset.ind) { const k = e.target.dataset.ind, on = indOn().filter(x => x !== k); if (e.target.checked) on.push(k); store.set('shao.ind', on); drawStock(); }
+  if (e.target.dataset.ind) { const k = e.target.dataset.ind, on = indOn().filter(x => x !== k); if (e.target.checked) on.push(k); store.set('shao.ind', on); route.startsWith('index-') ? drawIxChart() : drawStock(); }
   if (e.target.name === 'tkSide') { tk.side = e.target.value; renderToken(); tokenBalances(); }
   if (e.target.name === 'tkPay') { tk.pay = e.target.value; renderToken(); tokenBalances(); }
   if (id === 'laImg' && e.target.files[0]) {

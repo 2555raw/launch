@@ -151,6 +151,40 @@ function priceUSD(id, local, fx) { const c = D.CCY[D.SB[id].mkt]; return c === '
 function liveFx() { return { CNY: ticks['CNH=X']?.p || last(hist.CNY) || 7.1, HKD: last(hist.HKD) || 7.8 }; }
 function last(h) { return h && h.close.length ? h.close[h.close.length - 1] : null; }
 
+/* Daily (or weekly) candles of an index: each constituent's open / high / low / close, in USD and rebased
+   exactly like the level, weighted and summed. The high and low are the weighted sums of the constituents'
+   highs and lows (they need not happen at the same moment), kept around the open and close. */
+const ixCandleCache = new Map();
+function ixCandles(ix, tf) {
+  const key = ix.id + '|' + tf + '|' + histAt; const c = ixCandleCache.get(key); if (c) return c;
+  const cal = calendar(), m = ix.m, w = ix.w, W = w.reduce((a, b) => a + b, 0);
+  const fxm = { CNY: ff(hist.CNY), HKD: ff(hist.HKD) }, lastFx = { CNY: null, HKD: null };
+  const bars = m.map(id => { const h = hist[id], mp = new Map(); h?.dates.forEach((d, i) => h.bars && mp.set(d, h.bars[i])); return mp; });
+  const first = m.map(id => { const h = hist[id]; if (!h) return null; const i = h.dates.findIndex(d => d >= BASE_DATE); return i >= 0 ? h.close[i] : null; });
+  const lastC = m.map(() => null), base = m.map(() => null); let out = [];
+  for (const d of cal) {
+    for (const cc of ['CNY', 'HKD']) if (fxm[cc].has(d)) lastFx[cc] = fxm[cc].get(d);
+    if (!lastFx.CNY || !lastFx.HKD) continue;
+    const agg = [0, 0, 0, 0]; let ok = true;
+    m.forEach((id, i) => {
+      const b = bars[i].get(d), prev = lastC[i] ?? first[i];
+      const ohlc = b ? [b[0], b[1], b[2], b[3]] : prev != null ? [prev, prev, prev, prev] : null;
+      if (!ohlc) { ok = false; return; }
+      if (base[i] == null) base[i] = priceUSD(id, prev ?? ohlc[3], lastFx);
+      ohlc.forEach((v, j) => { agg[j] += (w[i] / W) * priceUSD(id, v, lastFx) / base[i]; });
+      lastC[i] = ohlc[3];
+    });
+    if (!ok) continue;
+    const [o, h, l, cl] = agg.map(v => +(v * 1000).toFixed(2));
+    out.push([Math.floor(Date.parse(d + 'T00:00:00Z') / 1000), o, Math.max(h, o, cl), Math.min(l, o, cl), cl, 0]);
+  }
+  if (tf === '1w') {   // weeks starting Monday
+    const wk = []; for (const b of out) { const day = new Date(b[0] * 1000).getUTCDay(), start = b[0] - ((day + 6) % 7) * 86400, last = wk[wk.length - 1];
+      if (!last || last[0] !== start) wk.push([start, b[1], b[2], b[3], b[4], 0]); else { last[2] = Math.max(last[2], b[2]); last[3] = Math.min(last[3], b[3]); last[4] = b[4]; } }
+    out = wk;
+  }
+  const v = { tf, off: 0, bars: out }; ixCandleCache.set(key, v); return v;
+}
 /* [[date, level], …] for any constituents and weights, plus a live point for today */
 function series(m, w) {
   const key = m.join(',') + '|' + w.join(',');
@@ -395,6 +429,11 @@ const server = http.createServer(async (req, res) => {
           addresses: new Set(db.calls.map(c => c.address).concat(db.indexes.map(i => i.creator))).size,
           feesUsd: cs.feesUsd, launchFeesBNB: cs.launchFeesBNB, bnbUsd: await chain.bnbUsd(),
         });
+      }
+      if (req.method === 'GET' && p.startsWith('/api/index-candles/')) {
+        const ix = allIndexes().find(i => i.id === decodeURIComponent(p.slice(19))), tf = url.searchParams.get('tf') === '1w' ? '1w' : '1d';
+        if (!ix) return send(res, 404, { error: 'not found' });
+        return send(res, 200, ixCandles(ix, tf));
       }
       if (req.method === 'GET' && p.startsWith('/api/candles/')) {
         const id = decodeURIComponent(p.slice(13)), tf = url.searchParams.get('tf') || '1d';

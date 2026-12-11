@@ -2125,7 +2125,9 @@ async function pingLive() {
   try {
     const r = await fetch((CONFIG.api || '') + '/api/state', { cache: 'no-store' }); liveOk = r.ok;
     const d = Date.parse(r.headers.get('date')); if (d) skew = d - Date.now();
-    if (r.ok) { const st = await r.json(); S.updated = st.updated; if (st.chain) S.chain = st.chain; }
+    if (r.ok) { const st = await r.json(), had = (S.chain?.stocks || []).length; S.updated = st.updated; if (st.chain) S.chain = st.chain;
+      // the stock-token list arrived after this page was drawn: draw it again so its buy / sell buttons and trade badges show
+      if (!had && (S.chain?.stocks || []).length && (route === 'trade' || route.startsWith('stock-') || route.startsWith('index-'))) render(); }
   } catch { liveOk = false; }
   setLive(); sbLeft();
 }

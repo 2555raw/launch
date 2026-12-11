@@ -192,13 +192,17 @@ function create({ db, save, DATA_DIR, investable, refUsd = () => null }) {
   const V2 = CHAIN_ID === 56 ? '0x10ED43C718714eb63d5aA57B78B54704E256024E' : null;
   const uniQuoter = UNI && provider ? new Contract(UNI.quoter, ABI.quoter, provider) : null;
   // Uniswap v4: some stock tokens trade only in v4 pools against USDT (no hooks). Pool keys were read on-chain
-  // from the pool ids (PositionManager.poolKeys, checked against keccak256 of the key); the deepest pool per token.
+  // from the pool ids (PositionManager.poolKeys, checked against keccak256 of the key); the deepest pool per token
+  // without hooks (pools with unknown hook contracts are left out).
   // Bought BNB -> USDT on Uniswap V3, then USDT -> stock in the v4 pool, in one Universal Router transaction.
   const V4 = CHAIN_ID === 56 ? { quoter: '0x9f75dd27d6664c475b90e105573e550ff69437b0' } : null;
   const V4_POOLS = CHAIN_ID === 56 ? {
     '0xE92bE960aE64F6a914Ca77014CaC9E56DE7f36C1': ['0x55d398326f99059fF775485246999027B3197955', '0xE92bE960aE64F6a914Ca77014CaC9E56DE7f36C1', 49980, 500],   // JDon
     '0x467e59ce5D5fe01686D4A80dd1E1DAE13549AA6c': ['0x467e59ce5D5fe01686D4A80dd1E1DAE13549AA6c', '0x55d398326f99059fF775485246999027B3197955', 49980, 500],   // BIDUon
     '0x6459303F58244Ff1E7A42b90aA3782Dfb6Ca6969': ['0x55d398326f99059fF775485246999027B3197955', '0x6459303F58244Ff1E7A42b90aA3782Dfb6Ca6969', 70000, 700],   // TCOMon
+    '0x9810beac9af3C30d14cFB61cDd557E160f60FD50': ['0x55d398326f99059fF775485246999027B3197955', '0x9810beac9af3C30d14cFB61cDd557E160f60FD50', 50000, 500],   // LIon
+    '0xC6f9eDbeE6042a237D72493bBdA3eE2c3c62F708': ['0x55d398326f99059fF775485246999027B3197955', '0xC6f9eDbeE6042a237D72493bBdA3eE2c3c62F708', 49000, 490],   // NIOon
+    '0x282973969118F9fe39bf2FF3D8DD1EFEE82CCb11': ['0x282973969118F9fe39bf2FF3D8DD1EFEE82CCb11', '0x55d398326f99059fF775485246999027B3197955', 50000, 500],   // NTESon
   } : {};
   const v4q = V4 && provider ? new Contract(V4.quoter, ['function quoteExactInputSingle(((address currency0, address currency1, uint24 fee, int24 tickSpacing, address hooks) poolKey, bool zeroForOne, uint128 exactAmount, bytes hookData) params) returns (uint256 amountOut, uint256 gasEstimate)'], provider) : null;
   async function bestV4(W, stock) {

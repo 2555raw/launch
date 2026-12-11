@@ -1629,7 +1629,12 @@ async function swapModal(cid) {
   const quote = async () => {
     const v = f.amt.value.trim(); if (!(+v > 0)) { $('#swQuote').innerHTML = ''; return; }
     try { const out = await swapQuote(cs, E.parseEther(v), side === 'sell');
-      $('#swQuote').innerHTML = `≈ <b>${fmt(+E.formatEther(out), 4)}</b> ${side === 'buy' ? esc(cs.sym) : 'BNB'} · ${t('sw.slip')}`; }
+      // how far this fill is from the real share price (small pools and pool fees make it worse)
+      const bnb = S.chain?.bnbUsd, share = sb && q(sb.id).p ? usd(sb.id, q(sb.id).p) : null, a = +v, o = +E.formatEther(out);
+      const px = bnb && o > 0 ? (side === 'buy' ? a * bnb / o : o * bnb / a) : null, dev = px && share ? (px / share - 1) * 100 : null;
+      const bad = dev != null && (side === 'buy' ? dev > 5 : dev < -5);
+      $('#swQuote').innerHTML = `≈ <b>${fmt(o, 4)}</b> ${side === 'buy' ? esc(cs.sym) : 'BNB'} · ${t('sw.slip')}`
+        + (bad ? `<div style="color:#c2410c;margin-top:6px">${t(side === 'buy' ? 'sw.over' : 'sw.under', Math.abs(dev).toFixed(1))}</div>` : ''); }
     catch (e) { $('#swQuote').textContent = txError(e); }
   };
   f.side.forEach(r => r.onchange = () => { side = f.side.value; exact = null; f.amt.value = ''; $$('#swPct [data-pct]').forEach(x => x.classList.remove('on')); $('#swLbl').textContent = side === 'buy' ? t('lp.payBnb') : t('lp.sellAmt', cs.sym); bal(); quote(); });

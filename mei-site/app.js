@@ -1763,16 +1763,16 @@ function kChart(LW, el, c, { fv = v => fmt(v), trades = [], k = 1 } = {}) {
   if (el._lwc) { el._lwc.remove(); el._lwc = null; }
   clearInterval(el._live);
   el.innerHTML = '';
-  // dark, like TradingView, for contrast; red up and green down as on Chinese markets
+  // dark, like TradingView, for contrast; green up and red down, as on TradingView and crypto charts
   const cs = getComputedStyle(el), grid = 'rgba(255,255,255,.06)';
-  const upC = '#f23645', dnC = '#089981', intraday = !['1d', '1w'].includes(c.tf), on = indOn();
+  const upC = '#089981', dnC = '#f23645', intraday = !['1d', '1w'].includes(c.tf), on = indOn();
   const rows = c.bars, closes = rows.map(r => r[4]), times = rows.map(r => r[0]);
   const chart = LW.createChart(el, {
     autoSize: true,
     layout: { background: { type: 'solid', color: '#0f1117' }, textColor: '#b2b5be', fontSize: 11, fontFamily: cs.fontFamily, attributionLogo: true, panes: { separatorColor: 'rgba(255,255,255,.12)' } },
     grid: { vertLines: { color: grid }, horzLines: { color: grid } },
     rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.08, bottom: on.includes('vol') ? 0.24 : 0.06 } },
-    timeScale: { borderVisible: false, rightOffset: 4, barSpacing: 7, timeVisible: intraday, secondsVisible: false },
+    timeScale: { borderVisible: false, rightOffset: 4, barSpacing: 10, minBarSpacing: 3, timeVisible: intraday, secondsVisible: false },
     crosshair: { mode: 0, vertLine: { color: 'rgba(255,255,255,.35)', labelBackgroundColor: '#363a45' }, horzLine: { color: 'rgba(255,255,255,.35)', labelBackgroundColor: '#363a45' } },
     localization: { locale: lang === 'zh' ? 'zh-CN' : 'en-US' },
     handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true }, handleScroll: true,
@@ -1806,7 +1806,7 @@ function kChart(LW, el, c, { fv = v => fmt(v), trades = [], k = 1 } = {}) {
   showLg(rows[rows.length - 1]);
   chart.subscribeCrosshairMove(p => { const i = p.time == null ? -1 : times.indexOf(p.time); showLg(i >= 0 ? rows[i] : rows[rows.length - 1]); });
   // first view: as many recent candles as fit at about 6 px each
-  const n = rows.length, nv = Math.max(40, Math.min(160, Math.floor((el.clientWidth - 110) / 6)));
+  const n = rows.length, nv = Math.max(30, Math.min(110, Math.floor((el.clientWidth - 110) / 9)));   // about 9 px per candle
   chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - nv), to: n + 3 });
   // your trades: a round green B (buy) or red S (sell) badge at the price and candle you traded
   const pts = trades.filter(x => x.usd).map(x => { const at = Math.floor(x.at / 1000) + (c.off || 0); let b = null; for (const tm of times) { if (tm <= at) b = tm; else break; }

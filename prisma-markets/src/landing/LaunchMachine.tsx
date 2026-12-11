@@ -156,6 +156,16 @@ function NoseCone({ cx, cy, z0, r, h }: { cx: number; cy: number; z0: number; r:
   )
 }
 
+// Text printed flat on a top face, running along +x.
+function Label({ at, text, size }: { at: V3; text: string; size: number }) {
+  const [x, y] = iso(at)
+  return (
+    <text transform={`translate(${f(x)} ${f(y)}) matrix(${f(C30)} 0.5 ${f(-C30)} 0.5 0 0)`} textAnchor="middle" dominantBaseline="central" fontSize={size} fontWeight={700} letterSpacing="0.06em" fill="#fff" style={{ fontFamily: 'Geist, system-ui, sans-serif' }}>
+      {text}
+    </text>
+  )
+}
+
 // A lattice tower: four corner posts with X bracing on the two visible faces.
 function Tower({ x, y, w, z0, z1 }: { x: number; y: number; w: number; z0: number; z1: number }) {
   const step = 1.05
@@ -240,8 +250,8 @@ export function LaunchMachine() {
   const lift = pulse(p, 0.14, 0.43, 0.62, 0.91) * TIP_LIFT
 
   // Central press
-  const H = 1.35 // top of the housing
-  const RELIEF = 0.95
+  const H = 1.0 // top of the housing
+  const RELIEF = 1.2
   const markTop = H + RELIEF * (1 - R_DEPTH * sink)
 
   // Rocket
@@ -270,7 +280,7 @@ export function LaunchMachine() {
 
   return (
     <Box ref={ref} aria-hidden sx={{ width: '100%', maxWidth: 760, mx: 'auto', WebkitMaskImage: 'linear-gradient(to bottom, #000 55%, transparent 88%)', maskImage: 'linear-gradient(to bottom, #000 55%, transparent 88%)' }}>
-      <svg viewBox={`${f(VIEW.minX)} ${f(VIEW.minY)} ${f(VIEW.w)} ${f(VIEW.h)}`} width="100%" style={{ display: 'block', overflow: 'visible' }}>
+      <svg viewBox={`${f(VIEW.minX)} ${f(VIEW.minY)} ${f(VIEW.w)} ${f(VIEW.h)}`} width="100%" style={{ display: 'block', overflow: 'visible', filter: 'drop-shadow(0 0 5px rgba(255,255,255,.14))' }}>
         <defs>
           <linearGradient id="lm-face-l" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#101010" />
@@ -293,13 +303,19 @@ export function LaunchMachine() {
         <Poly p={[[-7.0, 1.0, 0.25], [-5.0, 1.0, 0.25], [-5.0, 3.0, 0.25], [-7.0, 3.0, 0.25]]} />
         {([[-7.3, 0.7], [-4.7, 0.7], [-4.7, 3.3], [-7.3, 3.3]] as const).map(([x, y]) => { const [cx, cy] = iso([x, y, 0.25]); return <ellipse key={`${x}${y}`} cx={f(cx)} cy={f(cy)} rx={f(RX * 0.07)} ry={f(RY * 0.07)} fill="none" stroke={LINE} /> })}
         <Belt x0={-4.5} x1={0.4} y0={1.6} y1={2.4} z={0.25} />
+        {(() => { const [x, y] = iso([-0.45, 2.0, 0.27]); return (
+          <g>
+            <ellipse cx={f(x)} cy={f(y)} rx={f(RX * 0.3)} ry={f(RY * 0.3)} fill={FILL} stroke={LINE} />
+            <path d={`M${f(x - RX * 0.17)} ${f(y)} q${f(RX * 0.08)} ${f(-RY * 0.2)} ${f(RX * 0.17)} 0 t${f(RX * 0.17)} 0`} fill="none" stroke={LINE} strokeWidth={0.9} />
+          </g>
+        ) })()}
 
         {/* Central building, plinth, housing and the mark */}
         <Column at={[0, 0, 0]} size={[4.2, 4.2, 0]} />
         <Box3 at={[0.25, 0.25, 0]} size={[3.7, 3.7, 0.25]} />
         <Box3 at={[0.55, 0.55, 0.25]} size={[3.1, 3.1, H - 0.25]} />
         <Poly p={[[3.65, 1.7, 0.25], [3.65, 2.5, 0.25], [3.65, 2.5, 0.9], [3.65, 1.7, 0.9]]} />
-        <Mark3D cx={2.1} cy={2.1} size={2.75} z0={H} z1={markTop} />
+        <Mark3D cx={2.1} cy={2.1} size={2.95} z0={H} z1={markTop} />
 
         {/* Out belt towards the tower */}
         <Belt x0={4.2} x1={9.6} y0={1.6} y1={2.4} z={0.25} />
@@ -307,15 +323,21 @@ export function LaunchMachine() {
         {/* Front block against the press building: READY tile and monitor; the LAUNCH key on its own column */}
         <Column at={[0, 4.2, -0.15]} size={[3.0, 1.2, 0]} />
         <Box3 at={[0.15, 4.35, -0.15]} size={[0.75, 0.9, 0.08]} top={BLUE} stroke={BLUE_LIGHT} />
+        <Label at={[0.53, 4.8, -0.07]} text="READY" size={6.5} />
         <Poly p={[[0.27, 4.47, -0.07], [0.78, 4.47, -0.07], [0.78, 5.13, -0.07], [0.27, 5.13, -0.07]]} fill="none" stroke="rgba(255,255,255,.75)" width={0.8} />
         <Box3 at={[1.05, 4.4, -0.15]} size={[1.85, 0.85, 0.06]} />
         <polyline points={pts(wave)} fill="none" stroke={BLUE_LIGHT} strokeWidth={1} strokeLinejoin="round" />
         <Column at={[3.05, 4.25, -0.15]} size={[0.85, 0.85, 0]} />
         <Box3 at={[3.12, 4.32, -0.15]} size={[0.7, 0.7, 0.2]} top={BLUE} left="#0f37c4" right="#0b2fa8" stroke={BLUE_LIGHT} />
+        <Label at={[3.47, 4.67, 0.05]} text="LAUNCH" size={5} />
 
         {/* Pipes */}
-        <path d={pipe(0)} fill="none" stroke={LINE} strokeWidth={1} />
-        <path d={pipe(0.3)} fill="none" stroke={LINE} strokeWidth={1} />
+        {[0, 0.3].map((o) => (
+          <g key={o}>
+            <path d={pipe(o)} fill="none" stroke={LINE} strokeWidth={6} strokeLinecap="round" />
+            <path d={pipe(o)} fill="none" stroke={FILL} strokeWidth={4} strokeLinecap="round" />
+          </g>
+        ))}
 
         {/* Tower and its arms */}
         <Tower x={8.6} y={3.2} w={1.0} z0={FLOOR} z1={7.6} />

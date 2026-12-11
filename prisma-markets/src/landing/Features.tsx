@@ -234,9 +234,11 @@ function MarketsSection() {
       <Box sx={{ display: 'grid', gap: '16px', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '2fr 1fr' } }}>
         <Reveal y={20}>
           <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: t.radius.card, minHeight: { xs: 340, md: 400 }, p: { xs: 2.5, md: 3 }, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
-            <Box component="img" src={pub('/wallstreet.webp')} alt="" loading="lazy" sx={{ ...cover, filter: 'grayscale(1) contrast(1.05)' }} />
-            <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: t.color.green, mixBlendMode: 'color', opacity: 0.85 }} />
-            <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(6,6,6,.1) 0%, rgba(6,6,6,.35) 50%, rgba(6,6,6,.92) 100%)' }} />
+            <Box component="img" src={pub('/wallstreet.webp')} alt="" loading="lazy" sx={{ ...cover, filter: 'grayscale(1) brightness(1.55) contrast(1.1)' }} />
+            {/* Always in the brand blue: the photo is lifted, then recoloured in the accent. */}
+            <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: t.color.accent, mixBlendMode: 'color' }} />
+            <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'rgba(19,70,231,.22)', mixBlendMode: 'screen' }} />
+            <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(6,6,6,0) 45%, rgba(6,6,6,.55) 75%, rgba(6,6,6,.88) 100%)' }} />
             <Box sx={{ position: 'relative' }}>
               <Typography sx={{ ...t.type.stat, color: t.color.text }}>{assetCount ? <CountUp value={`${assetCount}+`} /> : '-'}</Typography>
               <Typography sx={{ ...t.type.body, color: t.color.text, mt: 1.5 }}>Tokenized assets</Typography>

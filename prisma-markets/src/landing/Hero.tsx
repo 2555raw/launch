@@ -6,7 +6,7 @@ import { Reveal } from '../components/motion'
 import { ArrowRightIcon } from '../components/icons'
 import { Container, Marquee } from '../components/ui'
 import { ISSUER_LOGOS, useAssets } from '../lib/api'
-import { StampPress } from './StampPress'
+import { LaunchMachine } from './LaunchMachine'
 import { actions } from '../store'
 
 const PARTNERS = ['Reserve', 'xStocks', 'bStocks', 'Ondo', 'Robinhood', 'Coinbase', 'Backed', 'Tether', 'Paxos', 'Maple', 'USD.AI', 'Ethena', 'Theo', 'Kamino'].map((n) => ({ name: n, logo: ISSUER_LOGOS[n] }))
@@ -37,7 +37,6 @@ export function Hero() {
       <Box aria-hidden sx={{ position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none' }}>
         <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, height: '2px', background: `linear-gradient(90deg, rgba(19,70,231,0) 0%, ${t.color.accent} 20%, ${t.color.mark} 50%, ${t.color.accent} 80%, rgba(19,70,231,0) 100%)` }} />
         <Box sx={{ position: 'absolute', left: 0, right: 0, top: 24, borderTop: `1px dashed ${t.color.border}` }} />
-        <Box sx={{ position: 'absolute', inset: 0, background: `radial-gradient(60% 55% at 72% 45%, rgba(19,70,231,.16), rgba(6,6,6,0) 70%)` }} />
         <Box sx={{ position: 'absolute', top: 0, bottom: 0, left: { xs: 12, md: 'calc(50% - 600px)' }, borderLeft: `1px dashed ${t.color.border}` }} />
         <Box sx={{ position: 'absolute', top: 0, bottom: 0, right: { xs: 12, md: 'calc(50% - 600px)' }, borderLeft: `1px dashed ${t.color.border}` }} />
       </Box>
@@ -73,7 +72,7 @@ export function Hero() {
           </Reveal>
         </Box>
         <Reveal onMount delay={0.2} y={20}>
-          <StampPress />
+          <LaunchMachine />
         </Reveal>
       </Container>
       <Box sx={{ position: 'relative', zIndex: 1, mt: { xs: 6, md: 6 }, pb: { xs: 3, md: 4 }, maxWidth: 1200, mx: 'auto', width: '100%' }}>

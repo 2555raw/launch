@@ -1,4 +1,4 @@
-// Design tokens for Halyard: near-black surfaces, Satoshi display type, Geist UI type, and the
+// Design tokens for Halyard: near-black surfaces, LT Remark display type, Geist UI type, and the
 // project blue (#5A8AF5 on dark, #1346E7 as its deep tone) as the one accent.
 export const t = {
   color: {
@@ -26,6 +26,8 @@ export const t = {
     accent: '#1346E7',
     accentHover: '#2A5BF0',
     onAccent: '#FFFFFF',
+    button: '#FFFFFF',
+    onButton: '#000000',
     cream: '#F2F5FF',
     green: '#5A8AF5',
     // The project blue, used for accents, active states and highlights on the dark surfaces.
@@ -40,12 +42,12 @@ export const t = {
     red: '#F87171',
   },
   type: {
-    display: { fontFamily: 'Satoshi, Geist, sans-serif', fontSize: { xs: 90, sm: 130, md: 170 }, lineHeight: 0.95, fontWeight: 500, letterSpacing: '-0.035em' },
-    h1: { fontFamily: 'Satoshi, Geist, sans-serif', fontSize: { xs: 44, sm: 54, md: 68 }, lineHeight: 1.1, fontWeight: 500, letterSpacing: '-0.035em' },
-    h2: { fontFamily: 'Satoshi, Geist, sans-serif', fontSize: { xs: 40, sm: 46, md: 52 }, lineHeight: 1.225, fontWeight: 500, letterSpacing: '-0.035em' },
-    pageTitle: { fontFamily: 'Satoshi, Geist, sans-serif', fontSize: { xs: 40, sm: 46, md: 52 }, lineHeight: 1.225, fontWeight: 500, letterSpacing: '-0.035em' },
-    h3: { fontFamily: 'Satoshi, Geist, sans-serif', fontSize: { xs: 34, sm: 40, md: 46 }, lineHeight: 1.1, fontWeight: 500, letterSpacing: '-0.035em' },
-    h4: { fontFamily: 'Satoshi, Geist, sans-serif', fontSize: { xs: 26, md: 28 }, lineHeight: 1.2, fontWeight: 500, letterSpacing: '-0.035em' },
+    display: { fontFamily: '"LT Remark", Georgia, serif', fontSize: { xs: 90, sm: 130, md: 170 }, lineHeight: 0.95, fontWeight: 400, letterSpacing: '-0.015em' },
+    h1: { fontFamily: '"LT Remark", Georgia, serif', fontSize: { xs: 44, sm: 54, md: 68 }, lineHeight: 1.1, fontWeight: 400, letterSpacing: '-0.015em' },
+    h2: { fontFamily: '"LT Remark", Georgia, serif', fontSize: { xs: 40, sm: 46, md: 52 }, lineHeight: 1.225, fontWeight: 400, letterSpacing: 0 },
+    pageTitle: { fontFamily: '"LT Remark", Georgia, serif', fontSize: { xs: 40, sm: 46, md: 52 }, lineHeight: 1.225, fontWeight: 400, letterSpacing: 0 },
+    h3: { fontFamily: '"LT Remark", Georgia, serif', fontSize: { xs: 34, sm: 40, md: 46 }, lineHeight: 1.1, fontWeight: 400, letterSpacing: 0 },
+    h4: { fontFamily: '"LT Remark", Georgia, serif', fontSize: { xs: 26, md: 28 }, lineHeight: 1.2, fontWeight: 400, letterSpacing: '-0.015em' },
     cardTitle: { fontSize: 22, lineHeight: 1.4, fontWeight: 500, letterSpacing: '-0.04em' },
     heroLead: { fontSize: { xs: 16, md: 18 }, lineHeight: 1.5, fontWeight: 500, letterSpacing: '-0.04em' },
     lead: { fontSize: { xs: 16, md: 18 }, lineHeight: 1.5, fontWeight: 500, letterSpacing: '-0.04em' },
@@ -54,7 +56,7 @@ export const t = {
     label: { fontSize: 14, lineHeight: 1.5, fontWeight: 500, letterSpacing: '-0.04em' },
     caption: { fontSize: 12, lineHeight: 1.2, fontWeight: 500, letterSpacing: '-0.04em' },
     overline: { fontSize: 12, lineHeight: 1.2, fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' },
-    stat: { fontFamily: 'Satoshi, Geist, sans-serif', fontSize: { xs: 52, md: 70 }, lineHeight: 1, fontWeight: 500, letterSpacing: '-0.035em' },
+    stat: { fontFamily: '"LT Remark", Georgia, serif', fontSize: { xs: 52, md: 70 }, lineHeight: 1, fontWeight: 400, letterSpacing: '-0.05em' },
   },
   radius: { button: '12px', input: '10px', chip: '6px', pill: '8px', panel: '10px', card: '14px' },
   icon: { inline: 14, list: 18, row: 20, tile: 48 },
@@ -93,7 +95,7 @@ export const nt = {
 
 export const fonts = {
   sans: 'Geist, -apple-system, system-ui, "Segoe UI", sans-serif',
-  serif: 'Satoshi, Geist, -apple-system, system-ui, sans-serif',
+  serif: '"LT Remark", Georgia, "Times New Roman", serif',
   mono: 'Geist, -apple-system, system-ui, "Segoe UI", sans-serif',
   code: 'ui-monospace, SFMono-Regular, Menlo, monospace',
 } as const

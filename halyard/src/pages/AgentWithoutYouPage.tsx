@@ -341,7 +341,7 @@ export default function AgentWithoutYouPage() {
 
       <Stats items={[{ label: 'Mandates', value: totals.data ? totals.data.mandates : DEPLOYED ? '…' : '0' }, { label: 'Active', value: totals.data ? totals.data.active : DEPLOYED ? '…' : '0' }, { label: 'Trades', value: totals.data ? totals.data.trades : DEPLOYED ? '…' : '0' }, { label: `${BRAND.name} fee`, value: '0%' }]} />
       <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>
-        Read from the {BRAND.name} Agent contract on Robinhood Chain{DEPLOYED ? <>, <Box component="a" href={explorerAddress(CONTRACT)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{CONTRACT.slice(0, 6)}…{CONTRACT.slice(-4)}</Box></> : ''}. The limits live in the contract; the executor checks every mandate every ten minutes.
+        Read from the Verdex Agent contract on Robinhood Chain{DEPLOYED ? <>, <Box component="a" href={explorerAddress(CONTRACT)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{CONTRACT.slice(0, 6)}…{CONTRACT.slice(-4)}</Box></> : ''}. The limits live in the contract; the executor checks every mandate every ten minutes.
       </Typography>
 
       {!DEPLOYED && (

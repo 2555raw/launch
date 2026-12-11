@@ -5,7 +5,7 @@ import { Avatar, Box, Button, InputBase, Typography } from '@mui/material'
 import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { parseUnits } from 'viem'
-import { BRAND, t, z } from '../theme/tokens'
+import { t, z } from '../theme/tokens'
 import { Bt, Lt, Vg } from '../theme/styles'
 import { CHAIN_NAME_LOGOS, fmtCompact, fmtUsd, useAssets, useChains } from '../lib/api'
 import { describeError, explorerTx, type ChainX } from '../lib/lifi'
@@ -234,7 +234,7 @@ export default function IndexPage() {
         label="Index"
         badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>{DEPLOYED ? 'Live' : 'Contracts not deployed'}</Box>}
         title={<>A basket<br />becomes a token.</>}
-        lead={`An index is one ERC-20 backed by a fixed number of units of each stock behind it, held by a contract on ${ic.name}. Buy it with ${q} and one transaction buys every stock and issues your shares; sell it and the same happens in reverse. Or redeem it for the stocks themselves, any time. The contract holds the stocks and nothing else. No issuer, no manager${ic.key === 'robinhood' ? ', no router fee for VERDEX holders' : ''}.`}
+        lead={`An index is one ERC-20 backed by a fixed number of units of each stock behind it, held by a contract on ${ic.name}. Buy it with ${q} and one transaction buys every stock and issues your shares; sell it and the same happens in reverse. Or redeem it for the stocks themselves, any time. The contract holds the stocks and nothing else. No issuer, no manager${ic.key === 'robinhood' ? '. Verdex’s router waives its fee for VERDEX holders' : ''}.`}
         action={
           <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
             <Button onClick={() => (account ? document.getElementById('index-composer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) : openWalletMenu())} sx={{ ...Bt, gap: 1 }}>
@@ -264,7 +264,7 @@ export default function IndexPage() {
       </Box>
       <Stats items={[{ label: 'Indexes', value: indexes.data ? list.length : DEPLOYED ? '…' : '0' }, { label: 'Held in them', value: indexes.data ? fmtCompact(tvl) : DEPLOYED ? '…' : '$0' }, { label: 'Yours', value: account ? (w.data ? fmtUsd(mine, 0) : '…') : '-' }, { label: 'Router fee', value: holder ? '0%' : `${(feeBps / 100).toFixed(2)}%` }]} />
       <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>
-        Read from the {BRAND.name} Index contracts on {ic.name}{DEPLOYED ? <>, factory <Box component="a" href={`${ic.explorer}/address/${ic.factory}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{ic.factory.slice(0, 6)}…{ic.factory.slice(-4)}</Box> and router <Box component="a" href={`${ic.explorer}/address/${ic.router}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{ic.router.slice(0, 6)}…{ic.router.slice(-4)}</Box></> : ''}. Prices come from each stock's deepest {q} pool on {ic.dexName}, as you look.{ic.key === 'base' ? ' The stocks on Base are Coinbase\'s tokenized shares.' : ''}
+        Read from the Verdex Index contracts on {ic.name}{DEPLOYED ? <>, factory <Box component="a" href={`${ic.explorer}/address/${ic.factory}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{ic.factory.slice(0, 6)}…{ic.factory.slice(-4)}</Box> and router <Box component="a" href={`${ic.explorer}/address/${ic.router}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{ic.router.slice(0, 6)}…{ic.router.slice(-4)}</Box></> : ''}. Prices come from each stock's deepest {q} pool on {ic.dexName}, as you look.{ic.key === 'base' ? ' The stocks on Base are Coinbase\'s tokenized shares.' : ''}
       </Typography>
 
       {!DEPLOYED && (

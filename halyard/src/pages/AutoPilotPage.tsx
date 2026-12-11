@@ -264,7 +264,7 @@ export default function AutoPilotPage() {
 
       <Stats items={[{ label: 'Plans', value: totals.data ? totals.data.plans : DEPLOYED ? '…' : '0' }, { label: 'Running', value: totals.data ? totals.data.running : DEPLOYED ? '…' : '0' }, { label: 'Buys made', value: totals.data ? totals.data.buys : DEPLOYED ? '…' : '0' }, { label: `${pc.quote.symbol} invested`, value: totals.data ? fmtCompact(totals.data.spent) : DEPLOYED ? '…' : '$0' }]} />
       <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>
-        Read from the {BRAND.name} Auto-Invest contract on {pc.ic.name}{DEPLOYED ? <>, <Box component="a" href={`${pc.ic.explorer}/address/${pc.contract}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{pc.contract.slice(0, 6)}…{pc.contract.slice(-4)}</Box></> : ''}. Buys run from the plan's own allowance; the contract never holds a balance.
+        Read from the Verdex Auto-Invest contract on {pc.ic.name}{DEPLOYED ? <>, <Box component="a" href={`${pc.ic.explorer}/address/${pc.contract}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{pc.contract.slice(0, 6)}…{pc.contract.slice(-4)}</Box></> : ''}. Buys run from the plan's own allowance; the contract never holds a balance.
       </Typography>
 
       {!DEPLOYED && (
@@ -327,11 +327,11 @@ export default function AutoPilotPage() {
         <Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <Box sx={{ width: 40, height: 40, borderRadius: '10px', background: '#000', border: `1px solid ${t.color.borderStrong}`, display: 'grid', placeItems: 'center' }}><MarkIcon size={22} /></Box>
-            <Box sx={{ ...Vg, ml: 0 }}>The first {BRAND.name} contract</Box>
+            <Box sx={{ ...Vg, ml: 0 }}>Verdex’s first contract</Box>
           </Box>
           <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text, mt: 2.5 }}>Small on purpose.</Typography>
           <Typography sx={{ ...t.type.body, color: t.color.textMuted, mt: 2 }}>
-            Every other {BRAND.name} feature calls contracts other people wrote. This one could not: a buy that runs while you are away needs someone to run it, and a contract to make sure that someone can only do what you set. It is two hundred lines, holds no balance, takes no fee, and the only thing its admin can do is keep the list of who may run plans. Anyone on that list runs your plan exactly as you wrote it or not at all.
+            Every other Verdex feature calls contracts other people wrote. This one could not: a buy that runs while you are away needs someone to run it, and a contract to make sure that someone can only do what you set. It is two hundred lines, holds no balance, takes no fee, and the only thing its admin can do is keep the list of who may run plans. Anyone on that list runs your plan exactly as you wrote it or not at all.
           </Typography>
           <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mt: 2 }}>
             {DEPLOYED && <Box component="a" href={`${pc.ic.explorer}/address/${pc.contract}`} target="_blank" rel="noopener noreferrer" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: 13, color: t.color.text, textDecoration: 'none' }}>Contract on the explorer <ExternalIcon size={12} /></Box>}

@@ -270,7 +270,7 @@ export default function VaultsWithoutYouPage() {
 
       <Stats items={[{ label: 'Vaults', value: totals.data ? totals.data.vaults : DEPLOYED ? '…' : '0' }, { label: 'Active', value: totals.data ? totals.data.active : DEPLOYED ? '…' : '0' }, { label: 'Rebalances', value: totals.data ? totals.data.runs : DEPLOYED ? '…' : '0' }, { label: `${BRAND.name} fee`, value: '0%' }]} />
       <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>
-        Read from the {BRAND.name} Vaults contract on {vc.ic.name}{DEPLOYED ? <>, <Box component="a" href={`${vc.ic.explorer}/address/${vc.contract}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{vc.contract.slice(0, 6)}…{vc.contract.slice(-4)}</Box></> : ''}. Weights are valued at the stocks' pool prices; the executor checks every vault every ten minutes.
+        Read from the Verdex Vaults contract on {vc.ic.name}{DEPLOYED ? <>, <Box component="a" href={`${vc.ic.explorer}/address/${vc.contract}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{vc.contract.slice(0, 6)}…{vc.contract.slice(-4)}</Box></> : ''}. Weights are valued at the stocks' pool prices; the executor checks every vault every ten minutes.
       </Typography>
 
       {!DEPLOYED && (

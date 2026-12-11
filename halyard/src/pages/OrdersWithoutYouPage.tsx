@@ -257,7 +257,7 @@ export default function OrdersWithoutYouPage() {
 
       <Stats items={[{ label: 'Orders placed', value: totals.data ? totals.data.orders : DEPLOYED ? '…' : '0' }, { label: 'Open', value: totals.data ? totals.data.open : DEPLOYED ? '…' : '0' }, { label: 'Filled', value: totals.data ? totals.data.filled : DEPLOYED ? '…' : '0' }, { label: `${BRAND.name} fee`, value: '0%' }]} />
       <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>
-        Read from the {BRAND.name} Orders contract on {oc.ic.name}{DEPLOYED ? <>, <Box component="a" href={`${oc.ic.explorer}/address/${oc.contract}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{oc.contract.slice(0, 6)}…{oc.contract.slice(-4)}</Box></> : ''}. Levels are kept as the pool's own price; the executor checks every order every ten minutes.
+        Read from the Verdex Orders contract on {oc.ic.name}{DEPLOYED ? <>, <Box component="a" href={`${oc.ic.explorer}/address/${oc.contract}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{oc.contract.slice(0, 6)}…{oc.contract.slice(-4)}</Box></> : ''}. Levels are kept as the pool's own price; the executor checks every order every ten minutes.
       </Typography>
 
       {!DEPLOYED && (

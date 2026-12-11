@@ -2,7 +2,8 @@
 @font-face{font-family:Geist;src:url(./fonts/Geist-500.woff2)format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:Geist;src:url(./fonts/Geist-600.woff2)format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:Geist;src:url(./fonts/Geist-700.woff2)format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:Satoshi;src:url(./fonts/Satoshi-Variable.woff2)format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:"LT Remark";src:url(./fonts/LT-Remark-400.woff2)format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"LT Remark";src:url(./fonts/LT-Remark-700.woff2)format("woff2");font-weight:700;font-display:swap}
 html{scroll-behavior:smooth}
 html,body,#root{min-height:100dvh;margin:0}
 html[data-private-mode=true],html[data-private-mode=true] body{background:#000!important}

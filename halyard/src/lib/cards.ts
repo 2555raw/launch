@@ -23,7 +23,7 @@ export async function drawCard(canvas: HTMLCanvasElement, c: Card, mark?: string
   g.fillStyle = 'rgba(90,138,245,.14)'; round(g, W - 60 - kw - 32, 52, kw + 32, 36, 10); g.fill(); g.fillStyle = LIME; g.fillText(c.kicker.toUpperCase(), W - 60 - kw - 16, 76)
   // title and big number
   g.fillStyle = MUTED; g.font = '500 22px Geist, sans-serif'; g.fillText(fit(g, c.title, 520), 60, 160)
-  g.fillStyle = '#fff'; g.font = '500 88px Satoshi, Geist, sans-serif'; g.fillText(fit(g, c.big, 540), 56, 252)
+  g.fillStyle = '#fff'; g.font = '400 88px "LT Remark", Georgia, serif'; g.fillText(fit(g, c.big, 540), 56, 252)
   g.fillStyle = 'rgba(255,255,255,.72)'; g.font = '500 22px Geist, sans-serif'; g.fillText(fit(g, c.sub, 540), 60, 296)
   // chart
   if (c.series && c.series.length > 1) {

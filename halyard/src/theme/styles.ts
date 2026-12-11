@@ -1,7 +1,7 @@
 import type { SxProps, Theme } from '@mui/material/styles'
 import { fonts, nt, t, z } from './tokens'
 
-// Primary button: the project blue, 12px radius.
+// Primary button: white pill with black text, as in Verdex; blue stays on accents.
 export const Bt: SxProps<Theme> = {
   border: 0,
   px: '19px',
@@ -10,8 +10,8 @@ export const Bt: SxProps<Theme> = {
   height: 42,
   gap: '8px',
   borderRadius: t.radius.button,
-  background: t.color.accent,
-  color: t.color.onAccent,
+  background: t.color.button,
+  color: t.color.onButton,
   fontSize: 16,
   fontWeight: 500,
   lineHeight: 1.5,
@@ -19,7 +19,7 @@ export const Bt: SxProps<Theme> = {
   textTransform: 'none',
   whiteSpace: 'nowrap',
   transition: `background ${t.motion.base}, transform ${t.motion.base}, opacity ${t.motion.base}`,
-  '&:hover': { background: t.color.accentHover, transform: 'translateY(-1px)' },
+  '&:hover': { background: t.color.cream, transform: 'translateY(-1px)' },
   '&.Mui-disabled': { background: t.color.tile, color: t.color.textFaint },
 }
 

@@ -29,7 +29,7 @@ deployed; the UI says so wherever that happens.
 
 ## Differences from Verdex
 
-- New name, logo, typography (Satoshi + Geist) and a blue theme (`#1346E7` / `#5A8AF5`).
+- New name, logo and a blue theme (`#1346E7` / `#5A8AF5`).
 - The VERDEX token pages (token, treasury, holders, vote, numbers) and holder perks are removed.
   Halyard adds **no fee** by default (`VITE_PLATFORM_FEE=0`). Fees coded into Verdex's contracts
   (Index router, Leverage, Lend reserve) still apply and are labelled as Verdex contract fees.

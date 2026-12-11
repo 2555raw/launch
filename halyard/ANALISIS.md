@@ -50,7 +50,7 @@ suyos.
 
 - **Marca**: nombre Halyard, logo nuevo (velas y casco), favicon, iconos de app, imagen OG.
 - **Diseño**: el azul del proyecto como color principal (`#1346E7` en botones, `#5A8AF5` de acento),
-  tipografía Satoshi + Geist, imágenes de fondo recoloreadas en azul, chips seleccionados en azul.
+  la misma tipografía que Verdex (LT Remark en títulos, Geist en interfaz), imágenes de fondo recoloreadas en azul, chips seleccionados en azul.
   Verde solo para subidas y rojo para bajadas.
 - **Token VERDEX**: se quitaron sus páginas (token, tesorería, holders, votación, números), las
   ventajas para holders y el bucle de tesorería del servidor. Ya no hay colateral VERDEX en préstamos

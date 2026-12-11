@@ -1,5 +1,4 @@
 import { Box, Button, Typography } from '@mui/material'
-import { keyframes } from '@emotion/react'
 import { useNavigate } from 'react-router-dom'
 import { BRAND, t } from '../theme/tokens'
 import { Bt, Lt } from '../theme/styles'
@@ -7,15 +6,8 @@ import { Reveal } from '../components/motion'
 import { ArrowRightIcon } from '../components/icons'
 import { Container, Marquee } from '../components/ui'
 import { ISSUER_LOGOS } from '../lib/api'
-import { pub } from '../lib/base'
+import { StampPress } from './StampPress'
 import { actions } from '../store'
-
-// A slow camera pan across the landscape: the image is wider than the section and slides
-// sideways at a steady pace, with no scaling, so it stays sharp.
-const pan = keyframes`
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-13.8%, 0, 0); }
-`
 
 const PARTNERS = ['Reserve', 'xStocks', 'bStocks', 'Ondo', 'Robinhood', 'Coinbase', 'Backed', 'Tether', 'Paxos', 'Maple', 'USD.AI', 'Ethena', 'Theo', 'Kamino'].map((n) => ({ name: n, logo: ISSUER_LOGOS[n] }))
 
@@ -35,39 +27,52 @@ export function Partners({ label = 'Integration partners:' }: { label?: string }
   )
 }
 
-// Sentira-style hero: giant serif name, centred lead and buttons over the particle landscape.
+// Split hero: headline, lead and actions on the left; the stamping press animation on the right.
 export function Hero() {
   const navigate = useNavigate()
   return (
-    <Box component="section" sx={{ position: 'relative', overflow: 'hidden', minHeight: { md: 'calc(100vh - 85px)' }, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', pt: { xs: 8, md: 12 } }}>
-      <Box aria-hidden sx={{ position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none', '@keyframes heroIn': { from: { opacity: 0 } }, animation: 'heroIn 1.6s ease both', '@media (prefers-reduced-motion: reduce)': { animation: 'none' } }}>
-        <Box component="img" src={pub('/design/particles.webp')} alt="" sx={{ position: 'absolute', left: 0, bottom: 0, width: '116%', height: { xs: '58%', md: '100%' }, objectFit: 'cover', objectPosition: 'center bottom', display: 'block', willChange: 'transform', animation: `${pan} 50s ease-in-out infinite alternate`, '@media (prefers-reduced-motion: reduce)': { animation: 'none', left: '-8%' } }} />
-        <Box sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(6,6,6,1) 0%, rgba(6,6,6,.85) 30%, rgba(6,6,6,0) 60%, rgba(6,6,6,0) 88%, rgba(6,6,6,1) 100%)' }} />
+    <Box component="section" sx={{ position: 'relative', overflow: 'hidden', minHeight: { md: 'calc(100vh - 85px)' }, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', pt: { xs: 6, md: 8 } }}>
+      <Box aria-hidden sx={{ position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none' }}>
+        <Box sx={{ position: 'absolute', inset: 0, background: `radial-gradient(60% 55% at 72% 45%, rgba(19,70,231,.16), rgba(6,6,6,0) 70%)` }} />
+        <Box sx={{ position: 'absolute', top: 0, bottom: 0, left: { xs: 12, md: 'calc(50% - 600px)' }, borderLeft: `1px dashed ${t.color.border}` }} />
+        <Box sx={{ position: 'absolute', top: 0, bottom: 0, right: { xs: 12, md: 'calc(50% - 600px)' }, borderLeft: `1px dashed ${t.color.border}` }} />
       </Box>
-      <Container sx={{ position: 'relative', zIndex: 1, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', pt: { xs: 2, md: 4 } }}>
-        <Reveal onMount y={20}>
-          <Typography component="h1" sx={{ ...t.type.display, color: t.color.text, m: 0, userSelect: 'none' }}>
-            {BRAND.name}
-          </Typography>
-        </Reveal>
-        <Reveal onMount delay={0.12} y={16}>
-          <Typography sx={{ ...t.type.heroLead, color: t.color.textSoft, mt: { xs: 2.5, md: 3.5 }, maxWidth: 600, mx: 'auto' }}>Unified marketplace for everything tokenized. Buy, sell, lend, borrow and discover tokenized stocks, ETFs, commodities and any other token across 50+ chains.</Typography>
-        </Reveal>
-        <Reveal onMount delay={0.18} y={12}>
-          <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', justifyContent: 'center', mt: 4 }}>
-            <Button onClick={() => navigate('/assets')} sx={Bt}>
-              Explore Assets
-            </Button>
-            <Button onClick={() => actions.setWelcomeScreenClosed(true)} sx={Lt}>
-              Swap and Bridge
-              <Box component="span" className="btn-arrow" sx={{ display: 'grid', placeItems: 'center', width: 18, height: 18, borderRadius: '50%', background: t.color.text, color: t.color.page }}>
-                <ArrowRightIcon size={11} strokeWidth={2.5} />
-              </Box>
-            </Button>
-          </Box>
+      <Container sx={{ position: 'relative', zIndex: 1, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 1.05fr)' }, alignItems: 'center', gap: { xs: 5, md: 4 }, flex: 1 }}>
+        <Box sx={{ textAlign: { xs: 'center', md: 'left' }, display: 'flex', flexDirection: 'column', alignItems: { xs: 'center', md: 'flex-start' } }}>
+          <Reveal onMount y={12}>
+            <Box component="button" type="button" onClick={() => navigate('/assets')} sx={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 1, pl: 0.5, pr: 1.25, py: 0.5, borderRadius: '999px', border: `1px solid ${t.color.border}`, background: 'rgba(255,255,255,.03)', fontSize: 13, color: t.color.textSoft, transition: 'border-color .2s', '&:hover': { borderColor: t.color.borderStrong }, '&:focus-visible': { outline: `2px solid ${t.color.mark}`, outlineOffset: 2 } }}>
+              <Box component="span" sx={{ px: 1, py: 0.25, borderRadius: '999px', background: t.color.accent, color: t.color.onAccent, fontSize: 12, fontWeight: 600 }}>{BRAND.name}</Box>
+              Stocks, ETFs, commodities, treasuries
+              <ArrowRightIcon size={12} />
+            </Box>
+          </Reveal>
+          <Reveal onMount delay={0.06} y={20}>
+            <Typography component="h1" sx={{ ...t.type.h1, fontSize: { xs: 44, sm: 56, md: 66 }, lineHeight: 1.04, color: t.color.text, mt: 3, maxWidth: 620 }}>
+              Every tokenized asset. One marketplace.
+            </Typography>
+          </Reveal>
+          <Reveal onMount delay={0.12} y={16}>
+            <Typography sx={{ ...t.type.heroLead, color: t.color.textSoft, mt: { xs: 2.5, md: 3 }, maxWidth: 540 }}>Buy, sell, lend, borrow and discover tokenized stocks, ETFs, commodities and any other token across 50+ chains, from your own wallet.</Typography>
+          </Reveal>
+          <Reveal onMount delay={0.18} y={12}>
+            <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', justifyContent: { xs: 'center', md: 'flex-start' }, mt: 4 }}>
+              <Button onClick={() => navigate('/assets')} sx={Bt}>
+                Explore Assets
+              </Button>
+              <Button onClick={() => actions.setWelcomeScreenClosed(true)} sx={Lt}>
+                Swap and Bridge
+                <Box component="span" className="btn-arrow" sx={{ display: 'grid', placeItems: 'center', width: 18, height: 18, borderRadius: '50%', background: t.color.text, color: t.color.page }}>
+                  <ArrowRightIcon size={11} strokeWidth={2.5} />
+                </Box>
+              </Button>
+            </Box>
+          </Reveal>
+        </Box>
+        <Reveal onMount delay={0.2} y={20}>
+          <StampPress />
         </Reveal>
       </Container>
-      <Box sx={{ position: 'relative', zIndex: 1, mt: { xs: 6, md: 10 }, pb: { xs: 3, md: 4 }, maxWidth: 1200, mx: 'auto', width: '100%' }}>
+      <Box sx={{ position: 'relative', zIndex: 1, mt: { xs: 6, md: 6 }, pb: { xs: 3, md: 4 }, maxWidth: 1200, mx: 'auto', width: '100%' }}>
         <Reveal onMount delay={0.3} y={10}>
           <Partners />
         </Reveal>

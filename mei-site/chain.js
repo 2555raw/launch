@@ -17,7 +17,9 @@ const { CHAIN_STOCKS } = require('./data.js');
 
 const NETS = {
   56: { name: 'BNB Chain', rpc: 'https://bsc-dataseed.bnbchain.org', explorer: 'https://bscscan.com', dex: 'https://pancakeswap.finance/swap?chain=bsc&outputCurrency=',
-    quoter: '0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997', usdt: '0x55d398326f99059fF775485246999027B3197955' },
+    quoter: '0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997', usdt: '0x55d398326f99059fF775485246999027B3197955',
+    // United Stables (U), a dollar stablecoin with deep PancakeSwap V3 pools against WBNB: some stock tokens trade only against it
+    u: '0xcE24439F2D9C6a2289F741120FE202248B666666' },
   97: { name: 'BNB Chain Testnet', rpc: 'https://data-seed-prebsc-1-s1.bnbchain.org:8545', explorer: 'https://testnet.bscscan.com', dex: 'https://pancakeswap.finance/swap?chain=bscTestnet&outputCurrency=',
     quoter: '0xbC203d7f83677c7ed3F7acEc959963E7F4ECC5C2', usdt: '' },
   31337: { name: 'Local', rpc: 'http://127.0.0.1:8545', explorer: '', dex: '', quoter: '', usdt: '' },
@@ -32,6 +34,7 @@ const LP = addr(process.env.LAUNCHPAD_ADDRESS);
 const BR = addr(process.env.BASKET_ROUTER_ADDRESS);
 const QUOTER = addr(process.env.QUOTER_ADDRESS) || addr(NET.quoter);
 const USDT = addr(process.env.USDT_ADDRESS) || addr(NET.usdt);
+const U_STABLE = addr(NET.u);
 const CHUNK = +process.env.LOG_CHUNK || 2000;
 const SITE_ID = Object.fromEntries(Object.entries(CHAIN_STOCKS).map(([id, s]) => [s.addr.toLowerCase(), id]));
 const Q96 = 2 ** 96;
@@ -197,6 +200,7 @@ function create({ db, save, DATA_DIR, investable, refUsd = () => null }) {
     for (const f of [2500, 500, 100, 10000, 3000]) {
       cands.push({ tokens: [W, stock], fees: [f] });
       if (USDT) for (const f0 of [100, 500]) cands.push({ tokens: [W, USDT, stock], fees: [f0, f] });
+      if (U_STABLE) cands.push({ tokens: [W, U_STABLE, stock], fees: [500, f] });
     }
     const outs = await Promise.all(cands.map(c => q.quoteExactInput.staticCall(pathOf(c.tokens, c.fees), parseEther('0.1')).then(r => r[0], () => 0n)));
     let best = null; outs.forEach((o, i) => { if (o > 0n && (!best || o > best.out)) best = { ...cands[i], out: o }; });

@@ -1389,3 +1389,25 @@ body.ck-open { overflow: hidden; }
 .fig .drawbar .dsep { width: 22px; height: 1px; background: rgba(128,128,128,.3); margin: 2px 0; }
 .fig .drawbar { overflow-y: auto; }
 @media (max-width: 720px) { .fig.kline .klegend { left: 46px; font-size: 10.5px; } .kbar .tfs button { padding: 5px 7px; } }
+
+/* stock chart panel: dark like TradingView */
+.panel.kpanel { background: #0f1117; border-color: #1e222d; color: #d1d4dc; }
+.panel.kpanel h2 { color: #d1d4dc; }
+.kpanel .kbar .tfs { background: #1e222d; }
+.kpanel .kbar .tfs button { color: #b2b5be; }
+.kpanel .kbar .tfs button.on { background: #2a2e39; color: #ff8fd0; box-shadow: none; }
+.kpanel .kbar .kbtn { background: #1e222d; color: #d1d4dc; }
+.kpanel .kbar .indm { background: #1e222d; color: #d1d4dc; border-color: #2a2e39; }
+.kpanel .kbar .indm label:hover { background: #2a2e39; }
+.kpanel .fig .drawbar { border-right-color: #2a2e39; }
+.kpanel .fig .drawbar button { color: #b2b5be; }
+.kpanel .fig .drawbar button:hover { background: #2a2e39; color: #ff8fd0; }
+.kpanel .fig .drawbar button.on { background: #d0499e; color: #fff; }
+.kpanel .fig .drawbar .dhint { background: #2a2e39; color: #d1d4dc; }
+.kpanel .fig .drawbar .dsep { background: #2a2e39; }
+.kpanel .fig.kline .klegend { color: #868993; }
+.kpanel .fig.kline .klegend b.up { color: #f23645; }
+.kpanel .fig.kline .klegend b.down { color: #089981; }
+.kpanel .legend { color: #868993; }
+.kpanel .legend b { color: #d1d4dc; }
+.kpanel .fig .tm { box-shadow: 0 0 0 2px #0f1117, 0 1px 4px rgba(0,0,0,.5); }

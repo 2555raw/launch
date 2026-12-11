@@ -1670,7 +1670,7 @@ const viewStock = id => { const s = SB[id]; if (!s) return `<section class="page
       <div class="ixv"><div class="lv">${qp(id)}</div><div>${qc(id)} <span class="dim2" data-qu="${id}">$${fmt(usd(id, q(id).p))}</span></div>
         <div class="ixb">${starBtn('stock:' + id)}<button class="btn btn-out" data-alert="${id}">${t('al.btn')}</button><button class="btn btn-dark" data-makecall="stock:${id}">${t('id.call')}</button>${hasMkt(chainOf(id)) ? `<button class="btn btn-dark" data-swap="${chainOf(id).id}">${t('sw.btn', esc(chainOf(id).sym))}</button>` : ''}</div></div>
     </div>
-    <div class="panel"><div class="ph kph"><h2>${t('st.chart')}</h2>${kbar()}</div>
+    <div class="panel kpanel"><div class="ph kph"><h2>${t('st.chart')}</h2>${kbar()}</div>
       <div class="fig kline" id="stChart"></div><div class="legend" id="stLegend"></div></div>
     <div class="two" style="grid-template-columns:1fr 380px">
       <div class="panel"><div class="ph"><h2>${t('st.news')}</h2><span class="hint">Google News</span></div><div id="stNews"><p class="note2">${t('loading')}</p></div></div>
@@ -1704,7 +1704,7 @@ async function loadStock(id) {
    Red up, green down, as on Chinese markets. */
 const TFS = [['1m', '1分', '1m'], ['5m', '5分', '5m'], ['15m', '15分', '15m'], ['30m', '30分', '30m'], ['1h', '1小时', '1H'], ['4h', '4小时', '4H'], ['1d', '日线', '1D'], ['1w', '周线', '1W']];
 const INDS = [['vol', '成交量', 'Volume'], ['ma20', 'MA 20', 'MA 20'], ['ma50', 'MA 50', 'MA 50'], ['ma200', 'MA 200', 'MA 200'], ['ema20', 'EMA 20', 'EMA 20'], ['boll', '布林带 (20, 2)', 'Bollinger (20, 2)'], ['rsi', 'RSI 14', 'RSI 14']];
-const IND_COL = { ma20: '#f59e0b', ma50: '#3b82f6', ma200: '#8b5cf6', ema20: '#0ea5e9', boll: '#9ca3af', rsi: '#d0499e' };
+const IND_COL = { ma20: '#f7b500', ma50: '#2962ff', ma200: '#b05cff', ema20: '#00bcd4', boll: '#787b86', rsi: '#e05fb4' };
 const indOn = () => store.get('shao.ind', ['vol', 'ma20']);
 const sma = (v, n) => v.map((_, i) => i < n - 1 ? null : v.slice(i - n + 1, i + 1).reduce((a, b) => a + b, 0) / n);
 const ema = (v, n) => { const k = 2 / (n + 1); let e = null; return v.map((x, i) => (e = i === 0 ? x : x * k + e * (1 - k), i < n - 1 ? null : e)); };
@@ -1720,16 +1720,17 @@ function kChart(LW, el, c, { fv = v => fmt(v), trades = [], k = 1 } = {}) {
   if (el._lwc) { el._lwc.remove(); el._lwc = null; }
   clearInterval(el._live);
   el.innerHTML = '';
-  const cs = getComputedStyle(el), css = n => cs.getPropertyValue(n).trim(), grid = 'rgba(128,128,128,.13)';
-  const upC = css('--up') || '#e0464e', dnC = css('--down') || '#1a7f4b', intraday = !['1d', '1w'].includes(c.tf), on = indOn();
+  // dark, like TradingView, for contrast; red up and green down as on Chinese markets
+  const cs = getComputedStyle(el), grid = 'rgba(255,255,255,.06)';
+  const upC = '#f23645', dnC = '#089981', intraday = !['1d', '1w'].includes(c.tf), on = indOn();
   const rows = c.bars, closes = rows.map(r => r[4]), times = rows.map(r => r[0]);
   const chart = LW.createChart(el, {
     autoSize: true,
-    layout: { background: { type: 'solid', color: 'rgba(0,0,0,0)' }, textColor: cs.color || '#555', fontSize: 11, fontFamily: cs.fontFamily, attributionLogo: true, panes: { separatorColor: 'rgba(128,128,128,.25)' } },
+    layout: { background: { type: 'solid', color: '#0f1117' }, textColor: '#b2b5be', fontSize: 11, fontFamily: cs.fontFamily, attributionLogo: true, panes: { separatorColor: 'rgba(255,255,255,.12)' } },
     grid: { vertLines: { color: grid }, horzLines: { color: grid } },
     rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.08, bottom: on.includes('vol') ? 0.24 : 0.06 } },
     timeScale: { borderVisible: false, rightOffset: 4, barSpacing: 7, timeVisible: intraday, secondsVisible: false },
-    crosshair: { mode: 0, vertLine: { labelBackgroundColor: '#2b1d33' }, horzLine: { labelBackgroundColor: '#2b1d33' } },
+    crosshair: { mode: 0, vertLine: { color: 'rgba(255,255,255,.35)', labelBackgroundColor: '#363a45' }, horzLine: { color: 'rgba(255,255,255,.35)', labelBackgroundColor: '#363a45' } },
     localization: { locale: lang === 'zh' ? 'zh-CN' : 'en-US' },
     handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true }, handleScroll: true,
   });
@@ -1741,7 +1742,7 @@ function kChart(LW, el, c, { fv = v => fmt(v), trades = [], k = 1 } = {}) {
   if (on.includes('vol')) {
     vol = chart.addSeries(LW.HistogramSeries, { priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
     chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 }, visible: false });
-    vol.setData(rows.map(([time, o, , , cl, v]) => ({ time, value: v, color: (cl >= o ? upC : dnC) + '66' })));
+    vol.setData(rows.map(([time, o, , , cl, v]) => ({ time, value: v, color: (cl >= o ? upC : dnC) + '55' })));
   }
   const lineOf = (vals, color, extra = {}, pane = 0) => { const sr = chart.addSeries(LW.LineSeries, { color, lineWidth: 1.5, priceFormat: pf, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false, ...extra }, pane);
     sr.setData(vals.map((v, i) => v == null ? { time: times[i] } : { time: times[i], value: v })); return sr; };

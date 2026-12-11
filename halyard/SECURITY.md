@@ -10,8 +10,8 @@ hear about anything of that kind.
 Please do not open a public issue for a vulnerability. Use one of these instead:
 
 - GitHub's private vulnerability reporting on this repository, if it is enabled.
-- Email `feedback@verdex.app`.
-- A direct message to [@useverdex](https://x.com/useverdex).
+- For a flaw in Verdex's own contracts, which Halyard uses, report it to Verdex as described in
+  github.com/useverdex/verdex.
 
 Include what you found, how to reproduce it, and what a user would lose if it were exploited. We reply
 within a few days and will credit you in the fix if you want that.

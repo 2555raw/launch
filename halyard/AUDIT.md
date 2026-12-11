@@ -110,5 +110,5 @@ The LI.FI routing contracts, the issuers' token contracts, the lending markets, 
 
 ## Reporting
 
-Found something this audit missed? Write to feedback@verdex.app or open an issue at
-github.com/useverdex/verdex. The policy is in `SECURITY.md`.
+This audit was written for the upstream Verdex codebase. For an issue in Verdex's contracts, report it
+upstream at github.com/useverdex/verdex. The policy for this fork is in `SECURITY.md`.

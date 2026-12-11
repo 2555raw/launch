@@ -191,6 +191,25 @@ function create({ db, save, DATA_DIR, investable, refUsd = () => null }) {
   const UNI = CHAIN_ID === 56 ? { quoter: '0x78D78E420Da98ad378D7799bE8f4AF69033EB077' } : null;
   const V2 = CHAIN_ID === 56 ? '0x10ED43C718714eb63d5aA57B78B54704E256024E' : null;
   const uniQuoter = UNI && provider ? new Contract(UNI.quoter, ABI.quoter, provider) : null;
+  // Uniswap v4: some stock tokens trade only in v4 pools against USDT (no hooks). Pool keys were read on-chain
+  // from the pool ids (PositionManager.poolKeys, checked against keccak256 of the key); the deepest pool per token.
+  // Bought BNB -> USDT on Uniswap V3, then USDT -> stock in the v4 pool, in one Universal Router transaction.
+  const V4 = CHAIN_ID === 56 ? { quoter: '0x9f75dd27d6664c475b90e105573e550ff69437b0' } : null;
+  const V4_POOLS = CHAIN_ID === 56 ? {
+    '0xE92bE960aE64F6a914Ca77014CaC9E56DE7f36C1': ['0x55d398326f99059fF775485246999027B3197955', '0xE92bE960aE64F6a914Ca77014CaC9E56DE7f36C1', 49980, 500],   // JDon
+    '0x467e59ce5D5fe01686D4A80dd1E1DAE13549AA6c': ['0x467e59ce5D5fe01686D4A80dd1E1DAE13549AA6c', '0x55d398326f99059fF775485246999027B3197955', 49980, 500],   // BIDUon
+    '0x6459303F58244Ff1E7A42b90aA3782Dfb6Ca6969': ['0x55d398326f99059fF775485246999027B3197955', '0x6459303F58244Ff1E7A42b90aA3782Dfb6Ca6969', 70000, 700],   // TCOMon
+  } : {};
+  const v4q = V4 && provider ? new Contract(V4.quoter, ['function quoteExactInputSingle(((address currency0, address currency1, uint24 fee, int24 tickSpacing, address hooks) poolKey, bool zeroForOne, uint128 exactAmount, bytes hookData) params) returns (uint256 amountOut, uint256 gasEstimate)'], provider) : null;
+  async function bestV4(W, stock) {
+    const k = V4_POOLS[getAddress(stock)]; if (!k || !v4q || !uniQuoter || !USDT) return null;
+    let hop = null;   // BNB -> USDT on Uniswap V3
+    for (const f of [100, 500, 3000]) { const o = await uniQuoter.quoteExactInput.staticCall(pathOf([W, USDT], [f]), parseEther('0.1')).then(r => r[0], () => 0n); if (o > 0n && (!hop || o > hop.out)) hop = { f, out: o }; }
+    if (!hop) return null;
+    const key = { currency0: k[0], currency1: k[1], fee: k[2], tickSpacing: k[3], hooks: '0x0000000000000000000000000000000000000000' }, zeroForOne = getAddress(k[0]) === getAddress(USDT);
+    const [out] = await v4q.quoteExactInputSingle.staticCall({ poolKey: key, zeroForOne, exactAmount: hop.out, hookData: '0x' });
+    return { kind: 'v4', tokens: [W, USDT, stock], fees: [hop.f], key: [k[0], k[1], k[2], k[3]], fee: k[2], out };
+  }
   const v2 = V2 && provider ? new Contract(V2, ['function getAmountsOut(uint256, address[]) view returns (uint256[])'], provider) : null;
   const refOf = stock => { const id = SITE_ID[stock.toLowerCase()]; return id && CHAIN_STOCKS[id].ref ? refUsd(CHAIN_STOCKS[id].ref) : null; };
   const routes = {};  // stock -> { tokens, fees, perBnb, ext, usd, src, at }
@@ -218,6 +237,7 @@ function create({ db, save, DATA_DIR, investable, refUsd = () => null }) {
     if (!(pcs && sane(pcs.out))) {
       const uni = uniQuoter ? await bestV3(uniQuoter, W, stock).catch(() => null) : null;
       if (uni && sane(uni.out)) ext = { kind: 'uni', tokens: uni.tokens, fees: uni.fees, out: uni.out };
+      if (!ext) { const v4r = await bestV4(W, stock).catch(() => null); if (v4r && sane(v4r.out)) ext = v4r; }
       if (!ext && v2) for (const path of [[W, stock], ...(USDT ? [[W, USDT, stock]] : [])]) {
         try { const a = await v2.getAmountsOut(parseEther('0.1'), path); const out = a[a.length - 1]; if (sane(out) && (!ext || out > ext.out)) ext = { kind: 'v2', tokens: path, fees: null, out }; } catch { /* no pair */ }
       }
@@ -226,7 +246,7 @@ function create({ db, save, DATA_DIR, investable, refUsd = () => null }) {
     const perBnb = best ? num(best) * 10 : null;
     routes[stock] = {
       tokens: ok ? pcs.tokens : null, fees: ok ? pcs.fees : null,
-      ext: ext ? { kind: ext.kind, tokens: ext.tokens, fees: ext.fees } : null,
+      ext: ext ? { kind: ext.kind, tokens: ext.tokens, fees: ext.fees, ...(ext.key ? { key: ext.key, fee: ext.fee } : {}) } : null,
       perBnb, usd: perBnb && usd ? usd / perBnb : ref, src: ok ? 'pcs' : ext ? ext.kind : ref ? 'ref' : null, at: Date.now(),
     };
     return routes[stock];

@@ -970,10 +970,48 @@ async function quoteV3(path, amt) {
    then swapped for the launched token on PancakeSwap: two transactions. Stock tokens with no market
    at all are paid directly. */
 const EXT = { uni: { router: '0xB971eF87ede563556b2ED4b1C0b0019111Dd85d2', quoter: '0x78D78E420Da98ad378D7799bE8f4AF69033EB077', name: 'Uniswap' },
-  v2: { router: '0x10ED43C718714eb63d5aA57B78B54704E256024E', name: 'PancakeSwap V2' } };
+  v2: { router: '0x10ED43C718714eb63d5aA57B78B54704E256024E', name: 'PancakeSwap V2' },
+  // Uniswap v4 on BNB Chain: Universal Router, v4 Quoter, Permit2
+  v4: { router: '0x1906c1d672b88cd1b9ac7593301ca990f94eae07', quoter: '0x9f75dd27d6664c475b90e105573e550ff69437b0', permit2: '0x000000000022D473030F116dDEE9F6B43aC78BA3', name: 'Uniswap v4' } };
+const V4Q_ABI = ['function quoteExactInputSingle(((address currency0, address currency1, uint24 fee, int24 tickSpacing, address hooks) poolKey, bool zeroForOne, uint128 exactAmount, bytes hookData) params) returns (uint256 amountOut, uint256 gasEstimate)'];
+const ZERO = '0x0000000000000000000000000000000000000000';
+const v4Key = x => ({ currency0: x.key[0], currency1: x.key[1], fee: x.key[2], tickSpacing: x.key[3], hooks: ZERO });
+async function v4Quote(E, x, amt, sell) {
+  const pr = await readProvider(), uq = new E.Contract(EXT.uni.quoter, window.SHAO_ABI.quoter, pr), vq = new E.Contract(EXT.v4.quoter, V4Q_ABI, pr);
+  const [W, USDT, stock] = x.tokens, key = v4Key(x), usdt0 = key.currency0.toLowerCase() === USDT.toLowerCase();
+  if (!sell) { const [u] = await uq.quoteExactInput.staticCall(encPath(E, [W, USDT], x.fees), amt);
+    const [o] = await vq.quoteExactInputSingle.staticCall({ poolKey: key, zeroForOne: usdt0, exactAmount: u, hookData: '0x' }); return { out: o, mid: u }; }
+  const [u] = await vq.quoteExactInputSingle.staticCall({ poolKey: key, zeroForOne: !usdt0, exactAmount: amt, hookData: '0x' });
+  const [o] = await uq.quoteExactInput.staticCall(encPath(E, [USDT, W], x.fees), u); return { out: o, mid: u };
+}
+/* One Universal Router transaction. Buy: wrap BNB, BNB -> USDT on Uniswap V3, USDT -> stock in the v4 pool.
+   Sell: stock -> USDT in the v4 pool (paid through Permit2), USDT -> WBNB on Uniswap V3, unwrap to BNB. */
+async function v4Swap(E, x, amt, sell, signer, btn) {
+  const X = EXT.v4, [W, USDT, stock] = x.tokens, key = v4Key(x), usdt0 = key.currency0.toLowerCase() === USDT.toLowerCase();
+  const ab = E.AbiCoder.defaultAbiCoder(), THIS = '0x0000000000000000000000000000000000000002', BAL = 1n << 255n;
+  const q = await v4Quote(E, x, amt, sell), min = q.out * 97n / 100n, midMin = q.mid * 97n / 100n;
+  const swapP = (zfo, m) => ab.encode(['tuple(tuple(address,address,uint24,int24,address),bool,uint128,uint128,bytes)'], [[[key.currency0, key.currency1, key.fee, key.tickSpacing, ZERO], zfo, 0n, m, '0x']]);
+  const ur = new E.Contract(X.router, ['function execute(bytes commands, bytes[] inputs, uint256 deadline) payable'], signer), dl = Math.floor(Date.now() / 1000) + 1200;
+  if (!sell) {
+    const v4in = ab.encode(['bytes', 'bytes[]'], ['0x0b060f', [ab.encode(['address', 'uint256', 'bool'], [USDT, BAL, false]), swapP(usdt0, min), ab.encode(['address', 'uint256'], [stock, min])]]);
+    btn.textContent = t('lp.confirm');
+    const tx = await ur.execute('0x0b0010', [ab.encode(['address', 'uint256'], [THIS, amt]), ab.encode(['address', 'uint256', 'uint256', 'bytes', 'bool'], [THIS, BAL, midMin, encPath(E, [W, USDT], x.fees), false]), v4in], dl, { value: amt });
+    btn.textContent = t('lp.pending'); return tx.wait();
+  }
+  // selling pays the stock token through Permit2: approve Permit2 once, then let the router spend this amount
+  const erc = new E.Contract(stock, window.SHAO_ABI.erc20, signer), p2 = new E.Contract(X.permit2, ['function allowance(address,address,address) view returns (uint160 amount, uint48 expiration, uint48 nonce)', 'function approve(address token, address spender, uint160 amount, uint48 expiration)'], signer);
+  if ((await erc.allowance(wallet, X.permit2)) < amt) { btn.textContent = t('lp.approve'); await (await erc.approve(X.permit2, E.MaxUint256)).wait(); }
+  const [al, exp] = await p2.allowance(wallet, stock, X.router);
+  if (al < amt || Number(exp) < Date.now() / 1000 + 600) { btn.textContent = t('lp.approve'); await (await p2.approve(stock, X.router, amt, Math.floor(Date.now() / 1000) + 3600)).wait(); }
+  const v4in = ab.encode(['bytes', 'bytes[]'], ['0x0b060e', [ab.encode(['address', 'uint256', 'bool'], [stock, amt, true]), swapP(!usdt0, midMin), ab.encode(['address', 'address', 'uint256'], [USDT, THIS, 0n])]]);
+  btn.textContent = t('lp.confirm');
+  const tx = await ur.execute('0x10000c', [v4in, ab.encode(['address', 'uint256', 'uint256', 'bytes', 'bool'], [THIS, BAL, min, encPath(E, [USDT, W], x.fees), false]), ab.encode(['address', 'uint256'], [wallet, min])], dl);
+  btn.textContent = t('lp.pending'); return tx.wait();
+}
 const stkPaths = (E, d) => ({ buy: encPath(E, [d.stockAddr, d.token], [10000]), sell: encPath(E, [d.token, d.stockAddr], [10000]) });
 async function extQuote(x, amt, sell) {
-  const E = await loadEthers(), pr = await readProvider(), tk = sell ? [...x.tokens].reverse() : x.tokens;
+  const E = await loadEthers(); if (x.kind === 'v4') return (await v4Quote(E, x, amt, sell)).out;
+  const pr = await readProvider(), tk = sell ? [...x.tokens].reverse() : x.tokens;
   if (x.kind === 'v2') { const a = await new E.Contract(EXT.v2.router, window.SHAO_ABI.v2Router, pr).getAmountsOut(amt, tk); return a[a.length - 1]; }
   const fs = sell ? [...x.fees].reverse() : x.fees;
   const [out] = await new E.Contract(EXT.uni.quoter, window.SHAO_ABI.quoter, pr).quoteExactInput.staticCall(encPath(E, tk, fs), amt); return out;
@@ -1481,7 +1519,8 @@ async function doTrade(btn) {
       if (tk.side === 'buy') {
         step(1, 2);
         const before = await stk.balanceOf(wallet), min1 = (await extQuote(x, amt, false)) * 97n / 100n;
-        if (x.kind === 'v2') await (await new ethers.Contract(X.router, window.SHAO_ABI.v2Router, signer).swapExactETHForTokens(min1, x.tokens, wallet, dl, { value: amt })).wait();
+        if (x.kind === 'v4') await v4Swap(ethers, x, amt, false, signer, btn);
+        else if (x.kind === 'v2') await (await new ethers.Contract(X.router, window.SHAO_ABI.v2Router, signer).swapExactETHForTokens(min1, x.tokens, wallet, dl, { value: amt })).wait();
         else await (await new ethers.Contract(X.router, window.SHAO_ABI.uniRouter, signer).exactInput({ path: encPath(ethers, x.tokens, x.fees), recipient: wallet, amountIn: amt, amountOutMinimum: min1 }, { value: amt })).wait();
         const got = (await stk.balanceOf(wallet)) - before;
         step(2, 2); await approve(d.stockAddr, R, got); btn.textContent = t('lp.step', 2, 2); await stkSwap(sp.buy, got);
@@ -1490,7 +1529,9 @@ async function doTrade(btn) {
         await approve(d.token, R, amt);
         const before = await stk.balanceOf(wallet); await stkSwap(sp.sell, amt);
         const got = (await stk.balanceOf(wallet)) - before;
-        step(2, 2); await approve(d.stockAddr, X.router, got); btn.textContent = t('lp.step', 2, 2);
+        step(2, 2);
+        if (x.kind === 'v4') { await v4Swap(ethers, x, got, true, signer, btn); }
+        else { await approve(d.stockAddr, X.router, got); btn.textContent = t('lp.step', 2, 2);
         const min2 = (await extQuote(x, got, true)) * 97n / 100n, tks = [...x.tokens].reverse();
         if (x.kind === 'v2') await (await new ethers.Contract(X.router, window.SHAO_ABI.v2Router, signer).swapExactTokensForETH(got, min2, tks, wallet, dl)).wait();
         else {
@@ -1498,7 +1539,7 @@ async function doTrade(btn) {
           await (await u.multicall([
             u.interface.encodeFunctionData('exactInput', [{ path: encPath(ethers, tks, [...x.fees].reverse()), recipient: '0x0000000000000000000000000000000000000002', amountIn: got, amountOutMinimum: min2 }]),
             u.interface.encodeFunctionData('unwrapWETH9', [min2, wallet])])).wait();
-        }
+        } }
       }
     }
     toast(t('lp.done')); $('#tkAmt').value = '';
@@ -1542,6 +1583,7 @@ async function swapQuote(cs, amt, sell) {
 async function swapStock(cs, amt, sell, signer, btn) {
   const E = await loadEthers(), dl = Math.floor(Date.now() / 1000) + 1200;
   const min = (await swapQuote(cs, amt, sell)) * 97n / 100n;
+  if (!cs.route && cs.ext.kind === 'v4') { const rc = await v4Swap(E, cs.ext, amt, sell, signer, btn); logTrade(cs, sell ? 'sell' : 'buy', +E.formatEther(amt)); return rc; }
   const spender = cs.route ? P().router : EXT[cs.ext.kind].router;
   if (sell) {
     const erc = new E.Contract(cs.addr, window.SHAO_ABI.erc20, signer);
@@ -1570,7 +1612,8 @@ async function swapModal(cid) {
   const cs = cstock(cid); if (!S.api || !hasMkt(cs)) { ncModal(); return; }
   const sb = STOCKS.find(s => (s.chain || '').split(' ')[0] === cs.sym), name = sb ? L(sb.name) : cs.sym;
   let side = 'buy', qt;
-  modal(`<h2>${t('sw.t', esc(name), esc(cs.sym))}</h2><p class="note2">${t('sw.s', venue(cs))}</p>
+  const feeW = !cs.route && cs.ext && cs.ext.fee >= 10000 ? `<p class="note2" style="color:#b7791f">${t('sw.fee', (cs.ext.fee / 10000).toFixed(1))}</p>` : '';
+  modal(`<h2>${t('sw.t', esc(name), esc(cs.sym))}</h2><p class="note2">${t('sw.s', venue(cs))}</p>${feeW}
     <form id="swForm" class="mform"><div class="seg"><label><input type="radio" name="side" value="buy" checked><span>${t('buy')}</span></label><label><input type="radio" name="side" value="sell"><span>${t('sell')}</span></label></div>
     <label><span id="swLbl">${t('lp.payBnb')}</span><input class="fld" name="amt" inputmode="decimal" placeholder="0.0" autocomplete="off"></label>
     <div class="note2" id="swBal"></div><div class="pcts" id="swPct">${[10, 25, 50, 100].map(n => `<button type="button" data-pct="${n}">${n === 100 ? t('sw.max') : n + '%'}</button>`).join('')}</div><div id="swQuote" class="note2"></div>

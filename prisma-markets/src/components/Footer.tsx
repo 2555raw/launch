@@ -1,11 +1,11 @@
 import { Box, Typography } from '@mui/material'
-import { useNavigate } from 'react-router-dom'
 import { BRAND, t } from '../theme/tokens'
 import { Zg } from '../theme/styles'
 import { NAV_GROUPS, type NavItem } from '../navData'
 import { useNavSelect } from './Nav'
 import { isStandalone, openInstallSheet } from '../lib/pwa'
 import { Wordmark } from './Logo'
+import { pub } from '../lib/base'
 
 // A short, curated footer: the main destinations only. The full map lives in the nav menus.
 const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items).filter((i) => !i.soon)
@@ -30,13 +30,7 @@ function Column({ title, children }: { title: string; children: React.ReactNode 
 }
 
 export function Footer() {
-  const navigate = useNavigate()
   const select = useNavSelect()
-  const go = (path: string) => (e: React.MouseEvent) => {
-    e.preventDefault()
-    navigate(path)
-    window.scrollTo({ top: 0 })
-  }
   return (
     <Box component="footer" sx={{ mt: { xs: 12, md: 20 }, pb: { xs: 4, md: 6 } }}>
       <Box sx={{ maxWidth: 960, mx: 'auto', px: t.layout.gutter }}>
@@ -75,10 +69,10 @@ export function Footer() {
             </Box>
           )}
           <Box sx={{ display: 'flex', gap: 2.5 }}>
-            <Box component="a" href="/terms" onClick={go('/terms')} sx={{ ...Zg, color: t.color.textMuted }}>
+            <Box component="a" href={pub('/terms')} target="_blank" rel="noopener noreferrer" sx={{ ...Zg, color: t.color.textMuted }}>
               Terms
             </Box>
-            <Box component="a" href="/privacy" onClick={go('/privacy')} sx={{ ...Zg, color: t.color.textMuted }}>
+            <Box component="a" href={pub('/privacy')} target="_blank" rel="noopener noreferrer" sx={{ ...Zg, color: t.color.textMuted }}>
               Privacy
             </Box>
           </Box>

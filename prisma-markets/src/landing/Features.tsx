@@ -517,7 +517,7 @@ function IssuersSection() {
           return (
             <Box key={name} sx={{ ...In, background: t.color.raised, borderRadius: '12px', width: 300, flexShrink: 0, scrollSnapAlign: 'start', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
               <Box sx={{ position: 'relative', height: 220, display: 'grid', placeItems: 'center' }}>
-                <BlueField lineX={['18%', '82%']} lineY={['78%']} />
+                <Box component="img" src={pub('/design/gradient.webp')} alt="" loading="lazy" sx={{ ...cover, opacity: 0.55, filter: `hue-rotate(${i * 30}deg)` }} />
                 <Typography sx={{ ...t.type.overline, position: 'absolute', left: 18, top: 16, color: t.color.text }}>
                   {String(i + 1).padStart(2, '0')} / {String(names.length).padStart(2, '0')}
                 </Typography>

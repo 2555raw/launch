@@ -9,7 +9,7 @@ export const MARK_SRC = pub('/brand/prisma-mark.svg')
 export function MarkIcon({ size = 16, color = t.color.mark }: { size?: number; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" fill={color} aria-hidden style={{ display: 'block', flexShrink: 0 }}>
-      <path d={MARK_PATH} />
+      <path d={MARK_PATH} stroke={color} strokeWidth={6} strokeLinejoin="round" />
     </svg>
   )
 }

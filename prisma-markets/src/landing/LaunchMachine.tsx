@@ -257,7 +257,7 @@ export function LaunchMachine() {
 
   // Central press
   const H = 1.0 // top of the housing
-  const RELIEF = 1.2
+  const RELIEF = 0.55
   const markTop = H + RELIEF * (1 - R_DEPTH * sink)
 
   // Rocket
@@ -323,7 +323,7 @@ export function LaunchMachine() {
         <Box3 at={[0.7, 0.7, 0]} size={[3.6, 3.6, 0.3]} />
         <Box3 at={[1.15, 1.15, 0.3]} size={[2.7, 2.7, H - 0.3]} />
         <Poly p={[[3.85, 2.15, 0.3], [3.85, 2.85, 0.3], [3.85, 2.85, 0.85], [3.85, 2.15, 0.85]]} />
-        <Mark3D cx={2.5} cy={2.5} size={2.35} z0={H} z1={markTop} />
+        <Mark3D cx={2.5} cy={2.5} size={2.6} z0={H} z1={markTop} />
 
         {/* Out belt towards the tower */}
         <Belt x0={4.3} x1={9.4} y0={2.15} y1={2.85} z={0.3} />

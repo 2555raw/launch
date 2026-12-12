@@ -29,7 +29,7 @@ export function CtaPanel() {
         </Box>
         <Box sx={{ position: 'relative' }}>
           <Box component="svg" viewBox="0 0 100 100" aria-hidden sx={{ width: { xs: 56, md: 68 }, height: { xs: 56, md: 68 }, display: 'block', mx: 'auto', filter: 'drop-shadow(0 6px 18px rgba(0,0,0,.25))' }}>
-            <path d={MARK_PATH} fill="#FFFFFF" />
+            <path d={MARK_PATH} fill="#FFFFFF" stroke="#FFFFFF" strokeWidth={6} strokeLinejoin="round" />
           </Box>
           <Typography component="h2" sx={{ mt: 3, fontSize: { xs: 28, md: 38 }, lineHeight: 1.15, letterSpacing: '-0.03em', fontWeight: 400, color: '#FFFFFF' }}>
             {n ? `${n} tokenized assets.` : 'Every tokenized asset.'}

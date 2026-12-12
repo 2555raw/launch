@@ -12,6 +12,7 @@ import { registerServiceWorker } from './lib/pwa'
 import { refreshPush } from './lib/push'
 import './index.css'
 import { startTranslator } from './lib/translate'
+import { initSecureStore } from './lib/secureStore'
 
 // The hosted preview runs from a sub-path, so it uses hash routing; production uses clean URLs.
 const Router = import.meta.env.VITE_HASH_ROUTER === '1' ? HashRouter : BrowserRouter
@@ -36,8 +37,10 @@ const render = () =>
   </StrictMode>,
 )
 
+// The encrypted store opens before the first paint, so private settings are there when pages read them.
+const secure = Promise.race([initSecureStore(), new Promise((r) => setTimeout(r, 1500))])
 // The hosted preview carries its logos in one packed file; load it before the first paint.
-if (import.meta.env.VITE_LOGO_PACK === '1') loadLogoPack().finally(render)
-else render()
+if (import.meta.env.VITE_LOGO_PACK === '1') Promise.all([loadLogoPack(), secure]).finally(render)
+else secure.finally(render)
 registerServiceWorker()
-void refreshPush().catch(() => {})
+void secure.then(() => refreshPush()).catch(() => {})

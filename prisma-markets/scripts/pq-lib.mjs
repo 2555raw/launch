@@ -2,18 +2,25 @@
 // /api/ is signed with ML-DSA-65 (NIST FIPS 204), and the browser verifies the signature before it uses
 // the data. The key pair comes from PQ_SEED (32 bytes, hex) so it survives restarts; without it a fresh
 // pair is made at boot, which still lets every visitor verify against the key published at /api/pq/key.
-import { createHash, randomBytes } from 'node:crypto'
+import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes } from 'node:crypto'
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js'
+import { ml_kem768 } from '@noble/post-quantum/ml-kem.js'
+import { x25519 } from '@noble/curves/ed25519.js'
 
 const ALG = 'ML-DSA-65'
 const seedHex = (process.env.PQ_SEED ?? '').trim()
 const seed = /^[0-9a-fA-F]{64}$/.test(seedHex) ? Buffer.from(seedHex, 'hex') : randomBytes(32)
 const { publicKey, secretKey } = ml_dsa65.keygen(new Uint8Array(seed))
 const keyId = createHash('sha256').update(publicKey).digest('hex').slice(0, 16)
+// Encryption keys for the private channel, derived from the same seed with their own labels.
+const sub = (label, n) => new Uint8Array(hkdfSync('sha256', seed, Buffer.alloc(0), `assetra-pq/${label}`, n))
+const kem = ml_kem768.keygen(sub('ml-kem-768', 64))
+const xSecret = sub('x25519', 32)
+const xPublic = x25519.getPublicKey(xSecret)
 if (!/^[0-9a-fA-F]{64}$/.test(seedHex)) console.log(`[pq] no PQ_SEED: using a key made at boot (${keyId})`)
 
 export function pqKey() {
-  return { alg: ALG, keyId, publicKey: Buffer.from(publicKey).toString('base64'), fips: 'FIPS 204', since: BOOT }
+  return { alg: ALG, keyId, publicKey: Buffer.from(publicKey).toString('base64'), fips: 'FIPS 204', since: BOOT, kem: { alg: 'ML-KEM-768 + X25519', fips: 'FIPS 203', publicKey: Buffer.from(kem.publicKey).toString('base64'), x25519: Buffer.from(xPublic).toString('base64') } }
 }
 const BOOT = new Date().toISOString()
 
@@ -29,4 +36,37 @@ export function pqSign(body) {
     cache.set(h, sig)
   }
   return { 'x-pq-alg': ALG, 'x-pq-key': keyId, 'x-pq-sig': sig, 'access-control-expose-headers': 'x-pq-alg, x-pq-key, x-pq-sig' }
+}
+
+// The private channel. The browser encapsulates a secret to our ML-KEM-768 key and runs X25519 with an
+// ephemeral key; both secrets go through HKDF-SHA256 into an AES-256-GCM key, so the message stays private
+// unless both the lattice and the curve are broken. The reply is sealed under the same key.
+const INFO = 'assetra-pq-channel-v1'
+const b = (s) => Buffer.from(String(s ?? ''), 'base64')
+export function pqOpen(env) {
+  if (!env || env.pq !== 1) return null
+  try {
+    const ct = new Uint8Array(b(env.kem))
+    const epk = new Uint8Array(b(env.epk))
+    if (ct.length !== 1088 || epk.length !== 32) return null
+    const ssK = ml_kem768.decapsulate(ct, kem.secretKey)
+    const ssX = x25519.getSharedSecret(xSecret, epk)
+    const key = Buffer.from(hkdfSync('sha256', Buffer.concat([Buffer.from(ssK), Buffer.from(ssX)]), Buffer.concat([Buffer.from(ct), Buffer.from(epk)]), INFO, 32))
+    const iv = b(env.iv)
+    const data = b(env.data)
+    const d = createDecipheriv('aes-256-gcm', key, iv)
+    d.setAAD(Buffer.from(INFO))
+    d.setAuthTag(data.subarray(data.length - 16))
+    const plain = Buffer.concat([d.update(data.subarray(0, data.length - 16)), d.final()])
+    const seal = (obj) => {
+      const iv2 = randomBytes(12)
+      const c = createCipheriv('aes-256-gcm', key, iv2)
+      c.setAAD(Buffer.from(INFO))
+      const out = Buffer.concat([c.update(JSON.stringify(obj)), c.final(), c.getAuthTag()])
+      return { pq: 1, iv: iv2.toString('base64'), data: out.toString('base64') }
+    }
+    return { body: JSON.parse(plain.toString('utf8')), seal }
+  } catch {
+    return null
+  }
 }

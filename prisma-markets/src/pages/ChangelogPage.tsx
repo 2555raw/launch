@@ -7,6 +7,8 @@ import { Page, PageHero } from './common'
 type Entry = { date: string; tag: 'New' | 'Improved' | 'Security'; title: string; body: string; to?: string }
 
 const ENTRIES: Entry[] = [
+  { date: '12 December 2026', tag: 'Security', title: 'Post-quantum private channel', body: 'Followed wallets, alert settings and gift claims are now sealed in your browser with ML-KEM-768 (NIST FIPS 203) and X25519 before they reach our server, and replies come back sealed. Test it live on the Quantum page.', to: '/quantum' },
+  { date: '12 December 2026', tag: 'Security', title: 'Encrypted storage on your device', body: 'Your AI model key and followed wallets are now stored with AES-256-GCM under a key your browser cannot export. Values saved in plain text by earlier versions are encrypted automatically.' },
   { date: '12 December 2026', tag: 'Security', title: 'Post-quantum signed data', body: 'Every price, pool, index and chart is now signed with ML-DSA-65 (NIST FIPS 204) and verified in your browser before it is shown. The public API carries the same signatures.', to: '/quantum' },
   { date: '12 December 2026', tag: 'New', title: 'Quantum exposure checker', body: 'See whether a wallet’s public key has been revealed on Ethereum, Base, Arbitrum, Optimism, Polygon and BNB Chain, and what that means.', to: '/quantum' },
   { date: '12 December 2026', tag: 'New', title: 'MetaMask, Rabby, Coinbase Wallet and Phantom', body: 'Connect any of the four in one click on desktop, or open Assetra inside the wallet’s own app on your phone.' },

@@ -6,6 +6,8 @@ import { BRAND, t } from '../theme/tokens'
 import { Bt, In, Lt } from '../theme/styles'
 import { Page, PageHero } from './common'
 import { usePq, verifiedJson } from '../lib/pq'
+import { channelStats, pqPost } from '../lib/pqChannel'
+import { secureStatus } from '../lib/secureStore'
 import { pub } from '../lib/base'
 import { useWallet } from '../components/wallet/WalletProvider'
 import { ShieldIcon } from '../components/icons'
@@ -46,6 +48,20 @@ function Live() {
   const pq = usePq()
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<string | null>(null)
+  const [chan, setChan] = useState<string | null>(null)
+  const store = secureStatus()
+  const testChannel = async () => {
+    setChan('Sealing…')
+    try {
+      const probe = { probe: crypto.getRandomValues(new Uint32Array(2)).join('-') }
+      const r = await pqPost<{ ok?: boolean; digest?: string }>(pub('/api/pq/echo'), probe)
+      if (!r.ok || !r.data.ok) throw new Error('The server could not open the envelope.')
+      const h = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(probe)))), (x) => x.toString(16).padStart(2, '0')).join('').slice(0, 16)
+      setChan(r.data.digest === h ? `Round trip sealed and opened · ${channelStats().lastMs} ms · digest ${h} matches` : 'Reply did not match what was sent.')
+    } catch (e) {
+      setChan(e instanceof Error ? e.message : 'Channel test failed.')
+    }
+  }
   const again = async () => {
     setBusy(true)
     setNote(null)
@@ -65,6 +81,9 @@ function Live() {
     ['Verified in this browser', String(pq.verified)],
     ['Rejected', String(pq.failed)],
     ['Last check', pq.lastAt ? `${pq.lastUrl} · ${pq.lastMs} ms` : '—'],
+    ['Private channel', 'ML-KEM-768 + X25519 → AES-256-GCM · FIPS 203'],
+    ['Sealed requests this session', String(channelStats().sealed)],
+    ['Storage on this device', store.state === 'encrypted' ? 'AES-256-GCM, non-extractable key' : store.state === 'memory' ? 'Memory only (private window)' : '—'],
   ]
   return (
     <Box sx={{ ...In, p: { xs: 2.5, md: 3.5 } }}>
@@ -84,11 +103,15 @@ function Live() {
         <Button onClick={again} disabled={busy} sx={Lt}>
           {busy ? 'Verifying…' : 'Verify again'}
         </Button>
+        <Button onClick={testChannel} disabled={chan === 'Sealing…'} sx={Lt}>
+          Test private channel
+        </Button>
         <Box component="a" href={pub('/api/pq/key')} target="_blank" rel="noopener noreferrer" sx={{ ...t.type.small, color: t.color.textMuted }}>
           Public key
         </Box>
         {note && <Typography sx={{ ...t.type.small, color: t.color.textMuted, m: 0 }}>{note}</Typography>}
       </Box>
+      {chan && <Typography sx={{ ...t.type.small, color: chan.startsWith('Round trip') ? '#4ADE80' : t.color.textMuted, mt: 1.5, mb: 0 }}>{chan}</Typography>}
     </Box>
   )
 }
@@ -145,12 +168,15 @@ function Checker() {
 const TODAY = [
   { h: 'Post-quantum signed data', p: `Every price, pool, index and chart that ${BRAND.name} serves is signed with ML-DSA-65, the lattice-based signature standardised by NIST in FIPS 204. Your browser verifies each signature before the data is shown, and rejects anything that does not match.` },
   { h: 'Nothing to harvest', p: `${BRAND.name} is non-custodial: it never holds private keys, seed phrases or funds, so there is no key store that could be collected today and broken later.` },
+  { h: 'Private by construction', p: 'Anything personal that reaches our server, the wallets you follow for alerts and gift claims, is sealed in your browser with a hybrid of ML-KEM-768 (FIPS 203) and X25519 before it leaves. A recording of that traffic stays unreadable unless both the lattice and the curve are broken.' },
+  { h: 'Encrypted on your device', p: 'The AI model key you give the agent and the wallets you follow are stored with AES-256-GCM under a key your browser generates and can never export. Nothing private sits in plain text in local storage.' },
   { h: 'Open verification', p: 'The public key is published at /api/pq/key and every API response carries its signature in the x-pq-sig header, so anyone can verify our data independently.' },
 ]
 
 const ROADMAP = [
   { when: 'Live', h: 'ML-DSA-65 signatures on all data and the public API, verified in the browser; quantum exposure checker.' },
-  { when: 'Next', h: 'Hybrid X25519 + ML-KEM-768 key exchange (FIPS 203) on every connection to our domain, so traffic recorded today cannot be decrypted later.' },
+  { when: 'Live', h: 'Private channel: personal requests sealed with hybrid ML-KEM-768 + X25519 and AES-256-GCM, replies sealed too; encrypted storage on your device.' },
+  { when: 'Next', h: 'Hybrid X25519 + ML-KEM-768 at the TLS layer on every connection to our domain, so all traffic recorded today cannot be decrypted later.' },
   { when: 'Next', h: 'Signed transaction previews: the route and amounts we show before you sign, signed post-quantum, so the preview itself can be checked.' },
   { when: 'Later', h: 'Post-quantum smart accounts, as networks and wallets add support for quantum-resistant signatures.' },
 ]

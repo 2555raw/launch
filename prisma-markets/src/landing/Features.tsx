@@ -387,7 +387,6 @@ function pct(v?: number) {
 function BasketsSection() {
   const { data } = useBaskets()
   const baskets = (data?.baskets ?? []).slice(0, 4)
-  const total = data?.baskets.length ?? 0
   return (
     <Container>
       <SectionHead id="baskets" label="Tokenized Baskets" title="Invest in a theme. Not one stock at a time." action={<Button component={Link} to="/rwa-baskets" sx={Bt}>Explore Baskets</Button>} />
@@ -397,7 +396,6 @@ function BasketsSection() {
             <Box component="img" src={pub('/design/gradient.webp')} alt="" loading="lazy" sx={{ ...cover, filter: `hue-rotate(${i * 55}deg) saturate(1.1)`, transform: 'scale(1.02)' }} />
             <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'radial-gradient(60% 60% at 50% 40%, rgba(6,6,6,0) 0%, rgba(6,6,6,.55) 100%)' }} />
             <Box sx={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', px: { xs: 2, md: 4 }, py: { xs: 3, md: 5 }, gap: { xs: 1.5, md: 2.5 } }}>
-              <Typography sx={{ ...t.type.h1, color: t.color.text }}>{String(i + 1).padStart(2, '0')}</Typography>
               <Box sx={{ width: '100%', maxWidth: 800, flex: 1, minHeight: 0, maxHeight: 520, borderRadius: '6px', background: 'rgba(0,0,0,.5)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', p: { xs: 2.5, md: 4 }, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 3 }}>
                 <Box>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
@@ -423,7 +421,6 @@ function BasketsSection() {
                   </Box>
                 </Box>
               </Box>
-              <Typography sx={{ ...t.type.h1, color: 'rgba(255,255,255,.6)' }}>{String(total).padStart(2, '0')}</Typography>
             </Box>
           </Box>
         ))}
@@ -442,10 +439,10 @@ const WITH = [
 const WITHOUT = ['One DEX, one price', 'One issuer at a time', 'A new bridge for every chain', 'Transfers you have to babysit', 'Custody risk on every trade']
 
 const SAFE: { h: string; p: string; to?: string }[] = [
-  { h: 'Non-custodial by design', p: `${BRAND.name} never holds your funds or your keys. Assets move straight between your wallet and the chain.` },
-  { h: 'You sign every transaction', p: 'Each trade is shown in full, with amounts, route and fees, before your wallet asks you to approve it.' },
-  { h: 'Bring the wallet you trust', p: 'MetaMask, Rabby, Coinbase Wallet and Phantom connect in one click, on desktop and on your phone.' },
-  { h: 'Post-quantum signed data', p: 'Every price and chart we serve is signed with ML-DSA-65, NIST’s post-quantum standard, and verified in your browser before you see it.', to: '/quantum' },
+  { h: 'Post-quantum signed data', p: 'Every price, pool and chart we serve is signed with ML-DSA-65, NIST’s post-quantum signature standard, and checked in your browser before you see it.', to: '/quantum' },
+  { h: 'A private channel to our server', p: 'Anything personal, like the wallets you follow or a gift claim, is sealed in your browser with ML-KEM-768 and X25519 before it leaves, so a recording of it today cannot be read later.' },
+  { h: 'Encrypted on your device', p: 'Private settings are stored with AES-256-GCM under a key your browser creates and can never export.' },
+  { h: 'Non-custodial, you sign everything', p: `${BRAND.name} never holds your funds or keys. Each trade is shown in full before your own wallet asks you to approve it.` },
 ]
 
 function SecuritySection() {
@@ -453,7 +450,7 @@ function SecuritySection() {
     <Container>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 0.8fr)' }, alignItems: 'center', columnGap: { md: 10 }, pt: t.layout.sectionTop }}>
         <Box>
-          <SectionHead label="Security" title="Your keys never leave your wallet." sx={{ pt: 0 }} />
+          <SectionHead label="Post-quantum security" title="Your keys never leave your wallet." sx={{ pt: 0 }} />
           <Stagger stagger={0.08} style={{ display: 'grid', gap: 28 }}>
             {SAFE.map((s) => (
               <StaggerItem key={s.h} y={12}>

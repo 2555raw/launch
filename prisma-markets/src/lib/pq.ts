@@ -24,14 +24,14 @@ export function usePq() {
   )
 }
 
-type Key = { alg: string; keyId: string; publicKey: Uint8Array; since?: string }
+type Key = { alg: string; keyId: string; publicKey: Uint8Array; since?: string; kem?: { alg: string; publicKey: Uint8Array; x25519: Uint8Array } }
 let keyP: Promise<Key> | null = null
 const b64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
 function loadKey(fresh = false) {
   if (!keyP || fresh) {
     keyP = fetch(pub('/api/pq/key'), { cache: 'no-cache' })
       .then((r) => r.json())
-      .then((k: { alg: string; keyId: string; publicKey: string; since?: string }) => ({ ...k, publicKey: b64(k.publicKey) }))
+      .then((k: { alg: string; keyId: string; publicKey: string; since?: string; kem?: { alg: string; publicKey: string; x25519: string } }) => ({ ...k, publicKey: b64(k.publicKey), kem: k.kem && { alg: k.kem.alg, publicKey: b64(k.kem.publicKey), x25519: b64(k.kem.x25519) } }))
     keyP.catch(() => {
       keyP = null
     })

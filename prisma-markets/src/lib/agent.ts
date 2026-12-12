@@ -1,5 +1,5 @@
-// Verdex Agent: natural language in, proposals out. The user brings their own model key (Anthropic or
-// OpenAI), kept only in this browser and sent only to that provider. The agent reads Verdex's market
+// Assetra Agent: natural language in, proposals out. The user brings their own model key (Anthropic or
+// OpenAI), kept only in this browser and sent only to that provider. The agent reads Assetra's market
 // snapshot, the live price feed and the connected wallet through a fixed set of tools, and every action
 // it wants to take comes back as a proposal: an order, an Auto-Invest plan or a vault. Nothing is placed,
 // scheduled or created until the user approves the card, and execution then runs through the same
@@ -11,9 +11,10 @@ import { ROBINHOOD, type Asset, type AssetToken } from './api'
 import { readBalance, type ChainX } from './lifi'
 import { CADENCES, PAY_TOKENS, PLATFORM_FEE, addPlan, firstRunAt, getPlans, tokenPrice, type Cadence, type PlanToken } from './autoInvest'
 import { EXPIRIES, addOrder, describe, getOrders, isLive, nowMs, type Side, type Trigger } from './orders'
+import { getSecure, setSecure } from './secureStore'
 import { RULES, TEMPLATES, addVault, defaultQuote, getVaults, nextRunAfter, normalise, toVaultAsset, type Rule, type VaultAsset } from './vaults'
 
-// Provider setup. The key lives in localStorage on this device only.
+// Provider setup. The key lives on this device only, encrypted with AES-256-GCM (secureStore).
 export type Provider = 'anthropic' | 'openai' | 'demo'
 export type AgentConfig = { provider: Provider; key: string; model: string }
 export const PROVIDERS: { key: Provider; label: string; model: string; hint: string; keysUrl?: string }[] = [
@@ -24,7 +25,7 @@ export const PROVIDERS: { key: Provider; label: string; model: string; hint: str
 const KEY = 'verdex-agent-key'
 export function loadConfig(): AgentConfig {
   try {
-    const raw = localStorage.getItem(KEY)
+    const raw = getSecure(KEY)
     if (raw) {
       const p = JSON.parse(raw) as Partial<AgentConfig>
       if (p && typeof p === 'object' && PROVIDERS.some((x) => x.key === p.provider)) return { provider: p.provider as Provider, key: p.key ?? '', model: p.model ?? '' }
@@ -35,18 +36,10 @@ export function loadConfig(): AgentConfig {
   return { provider: 'demo', key: '', model: '' }
 }
 export function saveConfig(c: AgentConfig) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(c))
-  } catch {
-    /* storage unavailable */
-  }
+  setSecure(KEY, JSON.stringify(c))
 }
 export function clearConfig() {
-  try {
-    localStorage.removeItem(KEY)
-  } catch {
-    /* storage unavailable */
-  }
+  setSecure(KEY, null)
 }
 export const modelFor = (c: AgentConfig) => c.model.trim() || PROVIDERS.find((p) => p.key === c.provider)?.model || ''
 export const ready = (c: AgentConfig) => c.provider === 'demo' || c.key.trim().length > 10

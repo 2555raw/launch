@@ -8,6 +8,7 @@ import { GIFT_ADDRESS as BUILT_IN } from '../../scripts/gift-address.mjs'
 import { ROBINHOOD } from './api'
 import { waitForTx } from './lifi'
 import { client, ensureChain, sendTx, type TxCtx } from './pools'
+import { pqPost } from './pqChannel'
 
 export const GIFT_ADDRESS = (String(import.meta.env.VITE_GIFT_ADDRESS ?? '').trim() || BUILT_IN) as Address
 export const GIFT_DEPLOYED = isAddress(GIFT_ADDRESS)
@@ -71,11 +72,11 @@ export async function signClaim(id: bigint, key: Hex, to: Address) {
 // The relay pays the gas; if it is busy or off, the receiver can send the same claim from their own wallet.
 export async function claimByRelay(id: bigint, key: Hex, to: Address) {
   const signature = await signClaim(id, key, to)
-  const r = await fetch('/api/gift/claim', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: id.toString(), to, signature }) })
-  const j = await r.json().catch(() => ({ ok: false, error: `relay ${r.status}` }))
-  if (!j.ok) throw new Error(j.error ?? 'relay failed')
-  await client().waitForTransactionReceipt({ hash: j.hash, timeout: 180_000 })
-  return j.hash as Hex
+  // Sealed post-quantum on the way to the relay.
+  const { status, data } = await pqPost<{ ok: boolean; error?: string; hash?: Hex }>('/api/gift/claim', { id: id.toString(), to, signature }).catch(() => ({ status: 0, data: { ok: false, error: 'relay unreachable' } as { ok: boolean; error?: string; hash?: Hex } }))
+  if (!data.ok || !data.hash) throw new Error(data.error ?? `relay ${status || 'failed'}`)
+  await client().waitForTransactionReceipt({ hash: data.hash, timeout: 180_000 })
+  return data.hash
 }
 export async function claimFromWallet(ctx: TxCtx, id: bigint, key: Hex) {
   await ensureChain(ctx)

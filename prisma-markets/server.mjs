@@ -13,7 +13,8 @@ import { AGENT_ADDRESS as AGENT_BUILT_IN } from './scripts/agent-address.mjs'
 import { apiRead, isApiPath } from './scripts/api-lib.mjs'
 import { relayClaim } from './scripts/gift-relay.mjs'
 import { pushKey, pushPass, subscribe as pushSubscribe, unsubscribe as pushUnsubscribe, test as pushTest } from './scripts/push-lib.mjs'
-import { pqKey, pqSign } from './scripts/pq-lib.mjs'
+import { pqKey, pqOpen, pqSign } from './scripts/pq-lib.mjs'
+import { createHash } from 'node:crypto'
 import { proxyImage } from './scripts/img-proxy.mjs'
 import { INDEX_PLANS_ADDRESS as INDEX_PLANS_BUILT_IN } from './scripts/index-plans-address.mjs'
 
@@ -41,19 +42,43 @@ function send(req, res, file, status = 200) {
   return req.method === 'HEAD' ? res.end() : createReadStream(file).pipe(res)
 }
 
+// A POST body is either plain JSON or a post-quantum envelope (ML-KEM-768 + X25519, AES-256-GCM); an
+// envelope's reply is sealed under the same key.
+function readBody(raw) {
+  let body
+  try { body = JSON.parse(raw) } catch { body = null }
+  const env = pqOpen(body)
+  if (body && body.pq === 1 && !env) return { body: null, seal: (o) => o }
+  return env ? { body: env.body, seal: env.seal } : { body, seal: (o) => o }
+}
+
 const server = http.createServer((req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204, { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' }); return res.end() }
   if (req.method === 'POST' && req.url === '/api/gift/claim') {
     let raw = ''
-    req.on('data', (d) => { raw += d; if (raw.length > 4096) req.destroy() })
-    req.on('end', () => { let body; try { body = JSON.parse(raw) } catch { body = null } const ip = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? '').split(',')[0].trim(); relayClaim(key, ip, body).then((r) => { res.writeHead(r.status, { 'content-type': 'application/json', 'access-control-allow-origin': '*' }); res.end(JSON.stringify(r.body)) }) })
+    req.on('data', (d) => { raw += d; if (raw.length > 32768) req.destroy() })
+    req.on('end', () => { const { body, seal } = readBody(raw); const ip = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? '').split(',')[0].trim(); relayClaim(key, ip, body).then((r) => { res.writeHead(r.status, { 'content-type': 'application/json', 'access-control-allow-origin': '*' }); res.end(JSON.stringify(seal(r.body))) }) })
     return
   }
   const PUSH = { '/api/push/subscribe': pushSubscribe, '/api/push/unsubscribe': pushUnsubscribe, '/api/push/test': pushTest }
-  if (req.method === 'POST' && PUSH[req.url]) {
+  // Channel check for the Quantum page: opens a sealed envelope and answers, sealed, with a digest of what arrived.
+  if (req.method === 'POST' && req.url === '/api/pq/echo') {
     let raw = ''
     req.on('data', (d) => { raw += d; if (raw.length > 4096) req.destroy() })
-    req.on('end', () => { let body; try { body = JSON.parse(raw) } catch { body = null } Promise.resolve(PUSH[req.url](body)).then((r) => { res.writeHead(r.ok ? 200 : 400, { 'content-type': 'application/json' }); res.end(JSON.stringify(r)) }).catch(() => { res.writeHead(500); res.end() }) })
+    req.on('end', () => {
+      const env = (() => { try { return JSON.parse(raw) } catch { return null } })()
+      const opened = env?.pq === 1 ? pqOpen(env) : null
+      if (!opened?.body) { res.writeHead(400, { 'content-type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'not a valid sealed envelope' })); return }
+      const digest = createHash('sha256').update(JSON.stringify(opened.body)).digest('hex').slice(0, 16)
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' })
+      res.end(JSON.stringify(opened.seal({ ok: true, digest, at: Date.now() })))
+    })
+    return
+  }
+  if (req.method === 'POST' && PUSH[req.url]) {
+    let raw = ''
+    req.on('data', (d) => { raw += d; if (raw.length > 32768) req.destroy() })
+    req.on('end', () => { const { body, seal } = readBody(raw); Promise.resolve(PUSH[req.url](body)).then((r) => { res.writeHead(r.ok ? 200 : 400, { 'content-type': 'application/json' }); res.end(JSON.stringify(seal(r))) }).catch(() => { res.writeHead(500); res.end() }) })
     return
   }
   if (req.method === 'GET' && req.url === '/api/pq/key') { res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-cache' }); return res.end(JSON.stringify(pqKey())) }

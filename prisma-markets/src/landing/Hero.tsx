@@ -1,6 +1,7 @@
 import { Box, Button, Typography } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
-import { BRAND, fonts, t } from '../theme/tokens'
+import { usePq } from '../lib/pq'
+import { fonts, t } from '../theme/tokens'
 import { Bt, Lt } from '../theme/styles'
 import { Reveal } from '../components/motion'
 import { ArrowRightIcon } from '../components/icons'
@@ -31,6 +32,7 @@ export function Partners({ label = 'Integration partners:' }: { label?: string }
 export function Hero() {
   const navigate = useNavigate()
   const assets = useAssets()
+  const pq = usePq()
   const counts = assets.data ? `${assets.data.assets.length} assets from ${assets.data.issuers.length} issuers` : 'Stocks, ETFs, commodities, treasuries'
   return (
     <Box component="section" sx={{ position: 'relative', overflow: 'hidden', minHeight: { md: `calc(100svh - ${t.layout.navHeight.md}px)` }, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', pt: { xs: 5, md: 3 } }}>
@@ -43,9 +45,12 @@ export function Hero() {
       <Box sx={{ position: 'relative', zIndex: 1, boxSizing: 'border-box', width: { xs: '100%', md: t.layout.heroFrame.md, xl: t.layout.heroFrame.xl }, maxWidth: t.layout.heroFrame.max, mx: 'auto', px: { xs: '20px', sm: '40px', md: '28px' }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 0.95fr) minmax(0, 1.05fr)' }, alignItems: 'center', columnGap: { md: 6, xl: 10 }, rowGap: 5, flex: 1 }}>
         <Box sx={{ textAlign: { xs: 'center', md: 'left' }, display: 'flex', flexDirection: 'column', alignItems: { xs: 'center', md: 'flex-start' } }}>
           <Reveal onMount y={12}>
-            <Box component="button" type="button" onClick={() => navigate('/assets')} sx={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 1, pl: 0.5, pr: 1.25, py: 0.5, borderRadius: '999px', border: `1px solid ${t.color.border}`, background: 'rgba(255,255,255,.03)', fontSize: { xs: 13, xl: 14 }, color: t.color.textSoft, transition: 'border-color .2s', '&:hover': { borderColor: t.color.borderStrong }, '&:focus-visible': { outline: `2px solid ${t.color.mark}`, outlineOffset: 2 } }}>
-              <Box component="span" sx={{ px: 1, py: 0.25, borderRadius: '999px', background: t.color.accent, color: t.color.onAccent, fontSize: 12, fontWeight: 600 }}>{BRAND.name}</Box>
-              <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{counts}</Box>
+            <Box component="button" type="button" onClick={() => navigate('/quantum')} sx={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 1, pl: 0.5, pr: 1.25, py: 0.5, borderRadius: '999px', border: `1px solid ${t.color.border}`, background: 'rgba(255,255,255,.03)', fontSize: { xs: 13, xl: 14 }, color: t.color.textSoft, transition: 'border-color .2s', '&:hover': { borderColor: t.color.borderStrong }, '&:focus-visible': { outline: `2px solid ${t.color.mark}`, outlineOffset: 2 } }}>
+              <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, px: 1, py: 0.25, borderRadius: '999px', background: t.color.accent, color: t.color.onAccent, fontSize: 12, fontWeight: 600 }}>
+                <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', background: pq.verified ? '#4ADE80' : 'rgba(255,255,255,.7)', boxShadow: pq.verified ? '0 0 6px #4ADE80' : 'none' }} />
+                Post-quantum
+              </Box>
+              <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>Secured with ML-DSA and ML-KEM, NIST’s new standards</Box>
               <ArrowRightIcon size={12} />
             </Box>
           </Reveal>
@@ -69,6 +74,12 @@ export function Hero() {
                 </Box>
               </Button>
             </Box>
+          </Reveal>
+          <Reveal onMount delay={0.24} y={8}>
+            <Typography sx={{ mt: 2.5, fontSize: 13, color: t.color.textMuted, display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', background: pq.verified ? '#4ADE80' : t.color.textLabel }} />
+              {pq.verified ? `${counts} · ${pq.verified} data feeds verified post-quantum in your browser` : counts}
+            </Typography>
           </Reveal>
         </Box>
         <Reveal onMount delay={0.2} y={20}>

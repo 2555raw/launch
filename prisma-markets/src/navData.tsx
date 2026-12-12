@@ -74,7 +74,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: 'Stock options', icon: TargetIcon, path: '/options' },
       { label: 'Agent', icon: SparkIcon, path: '/agent' },
       { label: 'Agent without you', icon: SparkIcon, path: '/agent/without-you' },
-      { label: 'The Prisma app', icon: SparkIcon, path: '/app', divider: true },
+      { label: 'The Assetra app', icon: SparkIcon, path: '/app', divider: true },
       { label: 'Notifications', icon: SparkIcon, path: '/notifications' },
       { label: 'Share cards', icon: SparkIcon, path: '/share', divider: true },
     ],

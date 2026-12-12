@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Box } from '@mui/material'
-import { MARK_PATH } from '../components/logoPath'
 
 // The hero illustration: an isometric launch line drawn as thin white line art on black. A feed pad
-// sends a belt into the central press, whose housing carries the Prisma mark in relief; a READY
+// sends a belt into the central press, whose housing carries the Assetra mark in relief; a READY
 // tile, a monitor and a blue LAUNCH key sit on the block in front; a second belt runs on to the
 // launch tower, and two pipes curve round to the rocket's pad. Two parts move, from one clock:
 // the mark sinks into its housing and rises again, and the rocket's nose cone is lifted on three
@@ -103,32 +102,31 @@ const band = (cx: number, cy: number, z: number, r: number) => {
   return `M${f(x - RX * r)} ${f(y)} A${f(RX * r)} ${f(RY * r)} 0 0 0 ${f(x + RX * r)} ${f(y)}`
 }
 
-// ---------- the Prisma mark as three extruded triangles ----------
+// ---------- the Assetra mark as three extruded triangles ----------
 
-const TRIS: P2[][] = MARK_PATH.split('Z').map((s) => s.trim()).filter(Boolean).map((s) => (s.match(/-?\d+(\.\d+)?/g) ?? []).map(Number).reduce<P2[]>((acc, n, i, arr) => (i % 2 ? acc : [...acc, [n, arr[i + 1]]]), []))
+// The mark as a raised plate: its outline is mapped onto the plane at height z with one SVG matrix
+// (turned 45° in the world so it reads upright on screen), then stacked from z0 to z1 for the sides.
+// The press stamps the A of Assetra: an outline with its counter cut out (even-odd fill).
+const A_PATH = 'M50 8 L88 92 L67 92 L60.5 76 L39.5 76 L33 92 L12 92 Z M50 33 L57.5 60 L42.5 60 Z'
 
 function Mark3D({ cx, cy, size, z0, z1 }: { cx: number; cy: number; size: number; z0: number; z1: number }) {
   const k = size / 100
-  // Turned 45° so the mark reads upright on screen: the glyph's up points to -x -y.
-  const w = (p: P2): [number, number] => { const u = (p[0] - 50) * k; const v = (p[1] - 50) * k; return [cx + (u + v) / Math.SQRT2, cy + (v - u) / Math.SQRT2] }
-  const solids = TRIS.map((tri) => tri.map(w)).sort((a, b) => a.reduce((s, p) => s + p[0] + p[1], 0) - b.reduce((s, p) => s + p[0] + p[1], 0))
+  const m = (z: number) => {
+    const a = C30 * S * Math.SQRT2 * k
+    const d = (S * Math.SQRT2 * k) / 2
+    const e = C30 * S * (cx - cy - Math.SQRT2 * k * 50)
+    const ff = S * ((cx + cy - Math.SQRT2 * k * 50) / 2 - z)
+    return `matrix(${f(a)} 0 0 ${f(d)} ${f(e)} ${f(ff)})`
+  }
+  const h = z1 - z0
+  const layers = Math.max(1, Math.round(h / 0.025))
   return (
     <g>
-      {solids.map((tri, i) => {
-        const area = tri.reduce((s, p, j) => { const q = tri[(j + 1) % tri.length]; return s + p[0] * q[1] - q[0] * p[1] }, 0)
-        const sides = tri.map((a, j) => {
-          const b = tri[(j + 1) % tri.length]
-          const nx = (b[1] - a[1]) * Math.sign(area)
-          const ny = -(b[0] - a[0]) * Math.sign(area)
-          return { a, b, visible: nx + ny > 0.0001 }
-        })
-        return (
-          <g key={i}>
-            {z1 - z0 > 0.004 && sides.filter((s) => s.visible).map((s, j) => <Poly key={j} p={[[s.a[0], s.a[1], z0], [s.b[0], s.b[1], z0], [s.b[0], s.b[1], z1], [s.a[0], s.a[1], z1]]} />)}
-            <Poly p={tri.map(([x, y]) => [x, y, z1] as V3)} />
-          </g>
-        )
-      })}
+      <path d={A_PATH} fillRule="evenodd" transform={m(z0)} fill="none" stroke={LINE} strokeWidth={1} vectorEffect="non-scaling-stroke" opacity={0.6} />
+      {Array.from({ length: layers }, (_, i) => (
+        <path key={i} d={A_PATH} fillRule="evenodd" transform={m(z0 + (h * (i + 1)) / (layers + 1))} fill="#0B0B0B" stroke={LINE} strokeWidth={0.6} strokeOpacity={0.18} vectorEffect="non-scaling-stroke" />
+      ))}
+      <path d={A_PATH} fillRule="evenodd" transform={m(z1)} fill="#1346E7" stroke="#9DB4FF" strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
     </g>
   )
 }
@@ -323,7 +321,7 @@ export function LaunchMachine() {
         <Box3 at={[0.7, 0.7, 0]} size={[3.6, 3.6, 0.3]} />
         <Box3 at={[1.15, 1.15, 0.3]} size={[2.7, 2.7, H - 0.3]} />
         <Poly p={[[3.85, 2.15, 0.3], [3.85, 2.85, 0.3], [3.85, 2.85, 0.85], [3.85, 2.15, 0.85]]} />
-        <Mark3D cx={2.5} cy={2.5} size={2.6} z0={H} z1={markTop} />
+        <Mark3D cx={2.5} cy={2.5} size={2.1} z0={H} z1={markTop} />
 
         {/* Out belt towards the tower */}
         <Belt x0={4.3} x1={9.4} y0={2.15} y1={2.85} z={0.3} />

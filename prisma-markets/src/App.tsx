@@ -115,7 +115,7 @@ const TITLES: [string, string][] = [
   ['/lend/term', 'Term loans'],
   ['/options', 'Stock options'],
   ['/notifications', 'Notifications'],
-  ['/app', 'The Prisma app'],
+  ['/app', 'The Assetra app'],
   ['/earn/idle', 'Yield on idle USDG'],
   ['/gift/claim', 'A gift for you'],
   ['/share', 'Share cards'],
@@ -131,12 +131,12 @@ const TITLES: [string, string][] = [
   ['/terms', 'Terms of Service'],
   ['/privacy', 'Privacy Policy'],
 ]
-const BASE_TITLE = 'Prisma Markets: one marketplace for tokenized assets'
+const BASE_TITLE = 'Assetra: one marketplace for tokenized assets'
 function RouteTitle() {
   const { pathname } = useLocation()
   useEffect(() => {
     const hit = TITLES.find(([p]) => pathname === p || pathname.startsWith(p + '/'))
-    document.title = hit ? `${hit[1]} · Prisma` : BASE_TITLE
+    document.title = hit ? `${hit[1]} · Assetra` : BASE_TITLE
   }, [pathname])
   return null
 }

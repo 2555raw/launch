@@ -271,7 +271,7 @@ export default function OrdersPage() {
             Keep your keys.
           </>
         }
-        lead="Limit and stop orders on any tokenized stock, ETF or commodity. Set the level; Prisma watches the price and, when it crosses, prepares the swap through the best route and asks your wallet to confirm it. Nothing moves before that tap."
+        lead="Limit and stop orders on any tokenized stock, ETF or commodity. Set the level; Assetra watches the price and, when it crosses, prepares the swap through the best route and asks your wallet to confirm it. Nothing moves before that tap."
       />
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.15fr 1fr' }, gap: 2.5, alignItems: 'start' }}>
@@ -439,7 +439,7 @@ export default function OrdersPage() {
           {current > 0 && levelShown > 0 && <Rail price={current} trigger={levelShown} side={draft.side} />}
           <Box sx={{ mt: 2.5, display: 'grid', gap: 0.5 }}>
             {[
-              ['Prisma watches the price', `Every 30 seconds while the app is open, through the same feed that prices the swap.`],
+              ['Assetra watches the price', `Every 30 seconds while the app is open, through the same feed that prices the swap.`],
               ['It crosses your level', `The order turns Triggered and you get a reminder, here and as a notification.`],
               ['One tap fills it', `The swap is priced through the best route at that moment and confirmed in your wallet.`],
             ].map(([k, v], i) => (
@@ -498,8 +498,8 @@ export default function OrdersPage() {
       <Box sx={{ mt: { xs: 8, md: 12 } }}>
         <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text }}>How it works</Typography>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0,1fr))' }, gap: 2.5, mt: 4 }}>
-          <Step n={1} icon={<TargetIcon size={20} />} title="Set the level" text="Buy below, buy above, sell above, sell below. Any tokenized stock, ETF or commodity Prisma lists on an EVM chain, with a dollar amount or a number of units." />
-          <Step n={2} icon={<LockIcon size={20} />} title="Prisma watches, you hold" text="The price is checked every 30 seconds while the app is open. Your tokens and your stable stay in your wallet the whole time; no deposit, no allowance until the fill." />
+          <Step n={1} icon={<TargetIcon size={20} />} title="Set the level" text="Buy below, buy above, sell above, sell below. Any tokenized stock, ETF or commodity Assetra lists on an EVM chain, with a dollar amount or a number of units." />
+          <Step n={2} icon={<LockIcon size={20} />} title="Assetra watches, you hold" text="The price is checked every 30 seconds while the app is open. Your tokens and your stable stay in your wallet the whole time; no deposit, no allowance until the fill." />
           <Step n={3} icon={<RouteIcon size={20} />} title="One tap to fill" text="When the level is crossed the order is triggered and you are reminded. Confirm and the swap runs through the best route at that moment, settling in your wallet." />
         </Box>
       </Box>
@@ -511,7 +511,7 @@ export default function OrdersPage() {
           ['Is the fill guaranteed at my level?', 'No. The level is the trigger. The fill is a market swap at the moment you confirm, through the best route, so it lands at or near the level depending on how fast you tap and how the market moves. A limit that requires the exact price would need an onchain order book, which is next.'],
           ['Does it watch while the app is closed?', `Not yet. The price is checked while ${BRAND.name} is open, including the home-screen app. A level crossed while it was closed triggers on the next open at that moment's price. Session permissions (ERC-7715) will let orders fill without you present.`],
           ['Is it custodial?', `No. An open order is a note on this device. The fill is a swap your wallet confirms, and the tokens land in that wallet. ${BRAND.name} never holds funds, keys or allowances.`],
-          ['Where does the price come from?', 'The same aggregator feed that prices every swap on Prisma, with the bundled market snapshot as fallback. It reflects the onchain price of the token, not the exchange print of the underlying stock.'],
+          ['Where does the price come from?', 'The same aggregator feed that prices every swap on Assetra, with the bundled market snapshot as fallback. It reflects the onchain price of the token, not the exchange print of the underlying stock.'],
           ['Can I sell tokens I hold from anywhere?', 'Yes. A sell order reads your balance of the token in the connected wallet, however it got there. Sells settle into the stable of the same chain.'],
         ].map(([qq, a]) => (
           <Box key={qq} sx={{ py: 2.5, borderTop: `1px solid ${t.color.border}` }}>

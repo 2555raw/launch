@@ -18,7 +18,7 @@ export async function drawCard(canvas: HTMLCanvasElement, c: Card, mark?: string
   // header
   const m = await img(mark)
   if (m) g.drawImage(m, 60, 52, 34, 34)
-  g.fillStyle = '#fff'; g.font = '500 26px Geist, sans-serif'; g.fillText('Prisma', m ? 104 : 60, 79)
+  g.fillStyle = '#fff'; g.font = '500 26px Geist, sans-serif'; g.fillText('Assetra', m ? 104 : 60, 79)
   g.fillStyle = LIME; g.font = '600 15px Geist, sans-serif'; const kw = g.measureText(c.kicker.toUpperCase()).width
   g.fillStyle = 'rgba(90,138,245,.14)'; round(g, W - 60 - kw - 32, 52, kw + 32, 36, 10); g.fill(); g.fillStyle = LIME; g.fillText(c.kicker.toUpperCase(), W - 60 - kw - 16, 76)
   // title and big number

@@ -1,6 +1,6 @@
 # Security
 
-Prisma is a static, non-custodial front end. It holds no funds, no keys and no user accounts, and every
+Assetra is a static, non-custodial front end. It holds no funds, no keys and no user accounts, and every
 transaction is built client-side and confirmed in the user's own wallet. Even so, a front end can be
 made to prepare a bad transaction, show a wrong number, or load something it should not, so we want to
 hear about anything of that kind.
@@ -10,7 +10,7 @@ hear about anything of that kind.
 Please do not open a public issue for a vulnerability. Use one of these instead:
 
 - GitHub's private vulnerability reporting on this repository, if it is enabled.
-- For a flaw in Verdex's own contracts, which Prisma uses, report it to Verdex as described in
+- For a flaw in Verdex's own contracts, which Assetra uses, report it to Verdex as described in
   github.com/useverdex/verdex.
 
 Include what you found, how to reproduce it, and what a user would lose if it were exploited. We reply

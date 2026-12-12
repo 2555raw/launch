@@ -72,7 +72,7 @@ const server = http.createServer((req, res) => {
   if (extname(path) && !path.endsWith('.html')) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('not found') }
   return send(req, res, join(ROOT, 'index.html'))
 })
-server.listen(PORT, () => { console.log(`prisma serving ${ROOT} on :${PORT}`); if (!process.env.NO_WARM) setTimeout(warmCandles, 20_000); setInterval(() => pushPass((m) => console.log(`[push] ${m}`)).catch(() => {}), 90_000) })
+server.listen(PORT, () => { console.log(`assetra serving ${ROOT} on :${PORT}`); if (!process.env.NO_WARM) setTimeout(warmCandles, 20_000); setInterval(() => pushPass((m) => console.log(`[push] ${m}`)).catch(() => {}), 90_000) })
 // Keep every stock pool's daily candles in the cache, so charts, backtests and the league load at once. The fetches
 // are paced inside the API library; a full round takes a few minutes and runs every twenty-five.
 async function warmCandles() {

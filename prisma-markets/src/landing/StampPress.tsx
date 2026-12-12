@@ -186,7 +186,7 @@ export function StampPress() {
   }
 
   return (
-    <Box ref={ref} role="img" aria-label="A press stamps the Prisma mark onto blocks moving along a conveyor belt" sx={{ width: '100%', maxWidth: 660, mx: 'auto' }}>
+    <Box ref={ref} role="img" aria-label="A press stamps the Assetra mark onto blocks moving along a conveyor belt" sx={{ width: '100%', maxWidth: 660, mx: 'auto' }}>
       <svg viewBox={vb.join(' ')} width="100%" style={{ display: 'block', overflow: 'visible', WebkitMaskImage: 'linear-gradient(to bottom, #000 62%, transparent 96%)', maskImage: 'linear-gradient(to bottom, #000 62%, transparent 96%)' }}>
         <defs>
           <radialGradient id="pressGlow" cx="50%" cy="50%" r="50%">

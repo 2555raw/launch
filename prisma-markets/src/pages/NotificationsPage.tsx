@@ -47,7 +47,7 @@ export default function NotificationsPage() {
           <Panel sx={{ p: { xs: 2.5, md: 3 } }}>
             <Typography sx={{ fontSize: 16, fontWeight: 500 }}>This device</Typography>
             <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 1 }}>{on === null ? 'Checking…' : on ? `On, following ${list.length ? list.map(short).join(', ') : 'no wallet yet'}.` : 'Off.'}</Typography>
-            {iosNeedsApp && <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 1.5 }}>On iPhone, notifications work from the Prisma app: tap Share, then Add to Home Screen, and open Prisma from there.</Typography>}
+            {iosNeedsApp && <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 1.5 }}>On iPhone, notifications work from the Assetra app: tap Share, then Add to Home Screen, and open Assetra from there.</Typography>}
             {!pushSupported() && !iosNeedsApp && <Typography sx={{ fontSize: 13, color: t.color.red, mt: 1.5 }}>This browser has no push notifications.</Typography>}
             <Typography sx={{ ...t.type.overline, color: t.color.textLabel, mt: 2.5, mb: 1 }}>Wallets to follow (up to 5)</Typography>
             <Box sx={{ display: 'grid', gap: 0.75 }}>
@@ -70,7 +70,7 @@ export default function NotificationsPage() {
             <Box sx={{ display: 'grid', gap: 0.75, mt: 2 }}>
               {WHAT.map(([k, v]) => <Box key={k} sx={{ p: 1.25, borderRadius: t.radius.input, background: t.color.raised }}><Typography sx={{ fontSize: 13, fontWeight: 500 }}>{k}</Typography><Typography sx={{ fontSize: 12, color: t.color.textMuted }}>When {v}.</Typography></Box>)}
             </Box>
-            <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 2.5 }}>The Prisma server watches the contracts and sends the push through your browser's own push service. It knows this device's push address and the wallets you chose, nothing more. Turn it off here any time.</Typography>
+            <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 2.5 }}>The Assetra server watches the contracts and sends the push through your browser's own push service. It knows this device's push address and the wallets you chose, nothing more. Turn it off here any time.</Typography>
           </Panel>
         </Box>
       </Page>

@@ -56,7 +56,7 @@ export default function IndexAutoInvestPage() {
     <EarlyGate path="/index/auto-invest">
       <Page>
         <PageHero label="Auto-Invest into any index" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>New</Box>} title={<>A basket that<br />buys itself.</>}
-          lead="A daily, weekly or monthly buy of any index on Robinhood Chain, a Prisma one or one the community made, that runs while your wallet is closed. You approve an exact USDG budget; on schedule the executor buys the shares through the index router with a cap on every leg, and the shares land in your wallet with whatever was not spent. Nothing is held between buys. Pause, cancel or revoke whenever you like." />
+          lead="A daily, weekly or monthly buy of any index on Robinhood Chain, a Assetra one or one the community made, that runs while your wallet is closed. You approve an exact USDG budget; on schedule the executor buys the shares through the index router with a cap on every leg, and the shares land in your wallet with whatever was not spent. Nothing is held between buys. Pause, cancel or revoke whenever you like." />
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) 420px' }, gap: 2.5, mt: 4, alignItems: 'start' }}>
           <Panel sx={{ p: { xs: 2.5, md: 3 } }}>
             <Typography sx={{ fontSize: 16, fontWeight: 500 }}>Your plans</Typography>

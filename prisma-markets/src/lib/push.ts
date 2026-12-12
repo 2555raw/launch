@@ -23,7 +23,7 @@ export async function current() {
   return (await reg?.pushManager.getSubscription()) ?? null
 }
 export async function enable(addresses: string[]) {
-  if (!pushSupported()) throw new Error('This browser has no push notifications. On iPhone, add Prisma to the home screen first.')
+  if (!pushSupported()) throw new Error('This browser has no push notifications. On iPhone, add Assetra to the home screen first.')
   if ((await Notification.requestPermission()) !== 'granted') throw new Error('Notifications are blocked for this site in the browser settings')
   const { key } = await (await fetch('/api/push/key')).json()
   if (!key) throw new Error('Notifications are not set up on the server yet')

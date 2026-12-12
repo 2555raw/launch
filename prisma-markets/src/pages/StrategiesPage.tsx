@@ -300,7 +300,7 @@ export default function StrategiesPage() {
         <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text }}>Questions</Typography>
         {[
           ['Can a manager move my money?', 'No. A manager publishes target weights and a note. Your vault reads them and shows the trades it would take to match; nothing happens until you press Adopt and confirm each trade in your wallet. There is no delegation, no allowance and no contract between you.'],
-          ['What happens when a strategy changes?', 'Your vault card shows the new version and the manager\'s note, and Prisma reminds you. Adopt it and the vault has new targets; rebalance and the trades are planned like any other. Ignore it and nothing changes.'],
+          ['What happens when a strategy changes?', 'Your vault card shows the new version and the manager\'s note, and Assetra reminds you. Adopt it and the vault has new targets; rebalance and the trades are planned like any other. Ignore it and nothing changes.'],
           ['Do I have to follow exactly?', 'No. After following, the weights are yours: edit them, change the rule, or stop following and keep the vault as your own. Strategies are a starting point, not a mandate.'],
           ['Who can publish?', `Anyone. Share a vault as a link and the weights travel inside it. To be listed here, add an entry to the registry in the public repository with a pull request; the history of every change stays in the open.`],
           ['Is anything uploaded?', `No. The registry is a file that ships with ${BRAND.name}; following and adopting happen on this device, and share links carry only the weights. ${BRAND.name} never sees your vaults or your address.`],

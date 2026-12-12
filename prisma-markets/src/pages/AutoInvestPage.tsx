@@ -390,9 +390,9 @@ export default function AutoInvestPage() {
       <Box sx={{ mt: { xs: 8, md: 12 } }}>
         <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text }}>How it works</Typography>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0,1fr))' }, gap: 2.5, mt: 4 }}>
-          <Step n={1} icon={<CalendarIcon size={20} />} title="Choose the plan" text="The asset and its version, the amount, how often, and what you pay with. Any tokenized stock, ETF, commodity or basket Prisma lists on an EVM chain." />
+          <Step n={1} icon={<CalendarIcon size={20} />} title="Choose the plan" text="The asset and its version, the amount, how often, and what you pay with. Any tokenized stock, ETF, commodity or basket Assetra lists on an EVM chain." />
           <Step n={2} icon={<LockIcon size={20} />} title="Approve once, then one tap" text="The first buy approves the pay token for the router once. Every buy after that is a single confirmation in your wallet when it is due." />
-          <Step n={3} icon={<RouteIcon size={20} />} title="Every buy, best route" text="On each date the order is priced live across every DEX and bridge Prisma reaches, and the tokens settle in your wallet. No custody at any point." />
+          <Step n={3} icon={<RouteIcon size={20} />} title="Every buy, best route" text="On each date the order is priced live across every DEX and bridge Assetra reaches, and the tokens settle in your wallet. No custody at any point." />
         </Box>
       </Box>
 

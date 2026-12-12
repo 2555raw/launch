@@ -1,12 +1,12 @@
-# Prisma: análisis de Verdex y plan de replicación
+# Assetra: análisis de Verdex y plan de replicación
 
 Documento de la fase de investigación y planificación. Resume qué es useverdex.xyz, cómo está hecho
-por dentro y qué se conservó, cambió o quitó al construir Prisma.
+por dentro y qué se conservó, cambió o quitó al construir Assetra.
 
 ## 1. Origen
 
 Verdex publica su código completo en github.com/useverdex/verdex con licencia MIT. En lugar de
-reescribir a ciegas una imitación, Prisma parte de ese código (permitido por la licencia, con el
+reescribir a ciegas una imitación, Assetra parte de ese código (permitido por la licencia, con el
 aviso de copyright original conservado en `LICENSE`). Así la funcionalidad es la real y no una
 simulación.
 
@@ -43,19 +43,19 @@ direcciones están en `scripts/*-address.mjs` y se pueden cambiar con variables 
 
 Los ejecutores de esos contratos son una lista con permisos que controla Verdex. Por eso, con las
 direcciones por defecto, las funciones "without you" las ejecuta el ejecutor de Verdex, y la interfaz
-lo dice así. Con `EXECUTOR_KEY` y contratos propios (páginas `/deploy/*`) Prisma puede ejecutar los
+lo dice así. Con `EXECUTOR_KEY` y contratos propios (páginas `/deploy/*`) Assetra puede ejecutar los
 suyos.
 
-## 5. Qué cambió en Prisma
+## 5. Qué cambió en Assetra
 
-- **Marca**: nombre Prisma, logo nuevo (un prisma facetado), favicon, iconos de app, imagen OG.
+- **Marca**: nombre Assetra, logo nuevo (un prisma facetado), favicon, iconos de app, imagen OG.
 - **Diseño**: el azul del proyecto como color principal (`#1346E7` en botones, `#5A8AF5` de acento),
   la misma tipografía que Verdex (LT Remark en títulos, Geist en interfaz), imágenes de fondo recoloreadas en azul, chips seleccionados en azul.
   Verde solo para subidas y rojo para bajadas.
 - **Token VERDEX**: se quitaron sus páginas (token, tesorería, holders, votación, números), las
   ventajas para holders y el bucle de tesorería del servidor. Ya no hay colateral VERDEX en préstamos
   a plazo.
-- **Comisiones**: Prisma no cobra nada por defecto (`VITE_PLATFORM_FEE=0`). Las comisiones que
+- **Comisiones**: Assetra no cobra nada por defecto (`VITE_PLATFORM_FEE=0`). Las comisiones que
   vienen escritas en los contratos de Verdex (router de índices, Leverage, reserva de Lend) se
   muestran como "comisión del contrato de Verdex".
 - **Honestidad**: el "swap privado" pasó a llamarse "Send to" porque solo cambia el destinatario, no
@@ -78,7 +78,7 @@ suyos.
 | Variable | Uso |
 | --- | --- |
 | `VITE_LIFI_API_KEY` | Sube el límite de peticiones a LI.FI (en build) |
-| `VITE_PLATFORM_FEE` | Comisión propia de Prisma, por ejemplo `0.0025` (por defecto 0) |
+| `VITE_PLATFORM_FEE` | Comisión propia de Assetra, por ejemplo `0.0025` (por defecto 0) |
 | `VITE_LIFI_INTEGRATOR` | Nombre de integrador en LI.FI (por defecto `prisma`) |
 | `VAPID_PUBLIC` / `VAPID_PRIVATE` | Notificaciones push |
 | `EXECUTOR_KEY` | Activa ejecutores y relay de gas; guárdala como secreto, nunca en el código |

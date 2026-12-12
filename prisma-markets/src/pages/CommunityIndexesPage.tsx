@@ -31,7 +31,7 @@ export default function CommunityIndexesPage() {
       <Page>
         <PageHero label="Community indexes" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>Live</Box>}
           title={<>Every index anyone made.<br />Both chains.</>}
-          lead="Each one is a real ERC-20 from the same open factory as the featured indexes, backed by the stocks inside it, with fixed units nobody can change. Listed with the wallet that made it. Nothing here is curated or promoted by Prisma: read what is in an index before you buy it."
+          lead="Each one is a real ERC-20 from the same open factory as the featured indexes, backed by the stocks inside it, with fixed units nobody can change. Listed with the wallet that made it. Nothing here is curated or promoted by Assetra: read what is in an index before you buy it."
           action={<Button component={Link} to="/index/create" sx={{ ...Bt, height: 44, px: 2.5 }}>Make your own</Button>} />
         <Stats items={[{ label: 'Community indexes', value: loading ? '…' : list.length }, { label: 'Creators', value: loading ? '…' : creators }, { label: 'Held in them', value: loading ? '…' : fmtCompact(list.reduce((s, x) => s + x.tvlUsd, 0)) }, { label: 'Chains', value: 2 }]} />
         <Box sx={{ display: 'flex', gap: 1, mt: 4 }}>{(['new', 'tvl'] as const).map((k) => <Box key={k} component="button" type="button" onClick={() => setSort(k)} aria-pressed={sort === k} sx={{ all: 'unset', cursor: 'pointer', ...Vg, ml: 0, ...(sort === k && { background: t.color.accent, color: t.color.onAccent }) }}>{k === 'new' ? 'Newest' : 'Most held'}</Box>)}</Box>

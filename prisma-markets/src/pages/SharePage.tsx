@@ -49,7 +49,7 @@ export default function SharePage() {
   const bt = useIndexSeries(kind === 'index' ? ix : undefined)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [drawn, setUrl] = useState<{ for: Card; src: string }>()
-  const who = account && !hideAddress ? short(account.address) : 'a Prisma wallet'
+  const who = account && !hideAddress ? short(account.address) : 'a Assetra wallet'
 
   const card: Card | null = useMemo(() => {
     if (kind === 'bag') {
@@ -73,7 +73,7 @@ export default function SharePage() {
   }, [card])
 
   const url = card && drawn?.for === card ? drawn.src : undefined
-  const download = () => { if (!url) return; const a = document.createElement('a'); a.href = url; a.download = `prisma-${kind}.png`; a.click() }
+  const download = () => { if (!url) return; const a = document.createElement('a'); a.href = url; a.download = `assetra-${kind}.png`; a.click() }
   const copy = async () => { if (!canvas.current) return; canvas.current.toBlob((b) => { if (b) void navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).catch(() => {}) }) }
   const tweet = `https://x.com/intent/post?text=${encodeURIComponent(kind === 'index' && ix ? `${ix.symbol}: ${location.origin}/index/${ix.chain.key}/${ix.address}` : `My tokenized stocks, from ${location.origin}`)}`
   const needWallet = kind === 'bag' && !account

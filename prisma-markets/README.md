@@ -1,10 +1,10 @@
-# Prisma Markets
+# Assetra
 
 A non-custodial marketplace for tokenized assets: stocks, ETFs, commodities, private credit and
 treasuries from every issuer, on every chain. Buy, sell, bridge, schedule, hold in vaults, lend and
 borrow, all from your own wallet.
 
-Prisma is a fork of the open-source [Verdex](https://github.com/useverdex/verdex) codebase (MIT).
+Assetra is a fork of the open-source [Verdex](https://github.com/useverdex/verdex) codebase (MIT).
 It keeps Verdex's product and technology and ships a new brand, a blue theme and a few deliberate
 changes (see "Differences from Verdex" below). Several features run on contracts that **Verdex**
 deployed; the UI says so wherever that happens.
@@ -31,7 +31,7 @@ deployed; the UI says so wherever that happens.
 
 - New name, logo and a blue theme (`#1346E7` / `#5A8AF5`).
 - The VERDEX token pages (token, treasury, holders, vote, numbers) and holder perks are removed.
-  Prisma adds **no fee** by default (`VITE_PLATFORM_FEE=0`). Fees coded into Verdex's contracts
+  Assetra adds **no fee** by default (`VITE_PLATFORM_FEE=0`). Fees coded into Verdex's contracts
   (Index router, Leverage, Lend reserve) still apply and are labelled as Verdex contract fees.
 - "Private swap" is renamed "Send to" with accurate copy: it changes the recipient, it does not hide
   the trade.
@@ -39,7 +39,7 @@ deployed; the UI says so wherever that happens.
 
 ## Non-custodial by construction
 
-Prisma never holds funds or keys. The site requests accounts only after the user clicks Connect,
+Assetra never holds funds or keys. The site requests accounts only after the user clicks Connect,
 never signs messages, and sends transactions only through the user's own wallet. Plans and vaults are
 stored in the browser for the wallet that created them. See [SECURITY.md](SECURITY.md).
 

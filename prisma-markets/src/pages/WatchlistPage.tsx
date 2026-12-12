@@ -32,7 +32,7 @@ export default function WatchlistPage() {
     <EarlyGate path="/watchlist">
       <Page>
         <PageHero label="Watchlist" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>New</Box>} title={<>Star it.<br />Set a level.</>}
-          lead="The stocks you care about in one place, priced from their own pools, and alerts that notify you when a pool crosses your level. Your list and your levels stay in this browser. Keep a Prisma tab open or install Prisma as an app: the page checks the pools every minute." />
+          lead="The stocks you care about in one place, priced from their own pools, and alerts that notify you when a pool crosses your level. Your list and your levels stay in this browser. Keep a Assetra tab open or install Assetra as an app: the page checks the pools every minute." />
         {perm !== 'granted' && <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 2 }}>{perm === 'denied' ? 'Notifications are blocked for this site in your browser settings; alerts will still show here.' : perm === 'unsupported' ? 'This browser cannot show notifications; alerts will show here.' : 'Notifications are asked for when you set your first alert.'}</Typography>}
         <Panel sx={{ mt: 3, p: { xs: 2.5, md: 3 } }}>
           <InputBase value={q} onChange={(e) => setQ(e.target.value)} placeholder="Add a stock: NVDA, Tesla, SPY…" inputProps={{ 'aria-label': 'Add a stock' }} sx={{ width: '100%', height: 44, px: 1.5, borderRadius: t.radius.input, background: t.color.hover, fontSize: 14 }} />

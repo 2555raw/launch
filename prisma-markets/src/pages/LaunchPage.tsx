@@ -222,7 +222,7 @@ function Composer({ lp, wallet, chain, onLaunched }: { lp: Launchpad; wallet: Ct
           ['Curve fee', `${lp.curveFeeBps / 100}% of every curve trade, to Pons`],
           ['Creator fee', `${(taxBps / 100).toFixed(taxBps % 100 ? 2 : 0)}% of every trade, to you`],
           ['Graduates at', `${fmtQty(quote.threshold)} ${quote.symbol}${quote.usd ? ` · ${fmtUsd(quote.threshold * quote.usd, 0)}` : ''}`],
-          ['Prisma fee', 'None'],
+          ['Assetra fee', 'None'],
         ].map(([k, v]) => (
           <Box key={k} sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
             <Typography sx={{ fontSize: 13, color: t.color.textMuted, flexShrink: 0 }}>{k}</Typography>
@@ -379,7 +379,7 @@ export default function LaunchPage() {
             {feed.data?.map((l) => <LaunchRow key={l.token} l={l} />)}
             {feed.data && feed.data.length === 0 && <Typography sx={{ p: 3, fontSize: 14, color: t.color.textMuted }}>No launch in the last hour. Yours would be the first.</Typography>}
           </Panel>
-          <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 1.5, lineHeight: 1.5 }}>Every launch on the factory, whoever made it and wherever they made it. Most are memecoins and most will not graduate. Prisma lists them as they are and vouches for none.</Typography>
+          <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 1.5, lineHeight: 1.5 }}>Every launch on the factory, whoever made it and wherever they made it. Most are memecoins and most will not graduate. Assetra lists them as they are and vouches for none.</Typography>
         </Box>
         <Box id="launch-panel" sx={{ minWidth: 0 }}>
           {d ? (

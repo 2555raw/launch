@@ -424,7 +424,7 @@ export default function AgentPage() {
           ['Where does my key go?', `Into localStorage on this device and, on each request, straight to the provider you chose over HTTPS. ${BRAND.name} has no backend in the loop and never sees it. Press Forget key in Setup to remove it.`],
           ['What does it cost?', `Your provider bills the tokens each request uses, typically a fraction of a cent for a short exchange. ${BRAND.name} charges nothing for the agent. The trades themselves carry the usual route fees.`],
           ['Which models work?', `Anthropic (default ${PROVIDERS[0].model}) and OpenAI (default ${PROVIDERS[1].model}) through their official APIs. You can type another model name in Setup. Without a key, a small built-in helper drafts the same cards from the common phrasings.`],
-          ['Can it see my whole portfolio?', 'It reads the balances of the stablecoins Prisma pays with, the assets in your existing plans, orders and vaults, and any ticker you name. It reads nothing else, and only when you ask.'],
+          ['Can it see my whole portfolio?', 'It reads the balances of the stablecoins Assetra pays with, the assets in your existing plans, orders and vaults, and any ticker you name. It reads nothing else, and only when you ask.'],
           ['Does it give investment advice?', 'No. It explains what an asset or an order type is and drafts what you ask for. It is told not to predict prices or recommend positions.'],
         ].map(([qq, a]) => (
           <Box key={qq} sx={{ py: 2.5, borderTop: `1px solid ${t.color.border}` }}>

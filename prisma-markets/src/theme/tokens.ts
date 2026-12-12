@@ -1,4 +1,4 @@
-// Design tokens for Prisma: near-black surfaces, LT Remark display type, Geist UI type, and the
+// Design tokens for Assetra: near-black surfaces, LT Remark display type, Geist UI type, and the
 // project blue (#5A8AF5 on dark, #1346E7 as its deep tone) as the one accent.
 export const t = {
   color: {
@@ -31,7 +31,7 @@ export const t = {
     cream: '#F2F5FF',
     green: '#5A8AF5',
     // The project blue, used for accents, active states and highlights on the dark surfaces.
-    mark: '#5A8AF5',
+    mark: '#1346E7',
     markBg: '#0A1A3F',
     green200: '#4A73D1',
     green300: '#2F4F99',
@@ -111,10 +111,10 @@ export const gutterPx = {
 
 // The product's own name. Change it here and every page, title and card follows.
 export const BRAND = {
-  name: 'Prisma',
-  wordmark: 'PRISMA',
+  name: 'Assetra',
+  wordmark: 'ASSETRA',
 } as const
 
-// The Verdex token on Robinhood Chain. Prisma has no token; the Third-party contracts it uses read this
+// The Verdex token on Robinhood Chain. Assetra has no token; the Third-party contracts it uses read this
 // one to waive their own router fees, so the pages that show those fees need its address.
 export const VERDEX_TOKEN_ADDRESS = '0x96f455a90a80dcf0c2df6703ea4ba3bedf286e43'

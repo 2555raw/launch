@@ -191,7 +191,7 @@ export default function SolanaPage() {
         label="Solana baskets"
         badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>Live</Box>}
         title={<>The same baskets,<br />on Solana.</>}
-        lead="Buy a basket of xStocks, Backed's tokenized shares on Solana, with USDC. The page asks Jupiter for the best route into every stock, builds one transaction per leg and your wallet signs them all in one prompt. The stocks land in your wallet as themselves; sell any share of them the same way. No Prisma program holds anything on Solana: there is nothing between you and the stocks."
+        lead="Buy a basket of xStocks, Backed's tokenized shares on Solana, with USDC. The page asks Jupiter for the best route into every stock, builds one transaction per leg and your wallet signs them all in one prompt. The stocks land in your wallet as themselves; sell any share of them the same way. No Assetra program holds anything on Solana: there is nothing between you and the stocks."
         action={
           <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
             <Button onClick={() => (owner ? document.getElementById('sol-composer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) : connect())} sx={{ ...Bt, gap: 1 }}><PieIcon size={15} /> {owner ? 'Buy a basket' : 'Connect a Solana wallet'}</Button>
@@ -260,11 +260,11 @@ export default function SolanaPage() {
           </Box>
           <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text, mt: 2.5 }}>Nothing to trust but the chain.</Typography>
           <Typography sx={{ ...t.type.body, color: t.color.textMuted, mt: 2 }}>
-            Prisma deploys no program on Solana for this. Every transaction you sign is a Jupiter swap of USDC into a stock, or back, built in your browser from Jupiter's public route and sent from your wallet. Prisma sees your address and nothing else. The stocks are Backed's xStocks, which carry their own terms; read them. Jupiter and the pools behind it are not Prisma's.
+            Assetra deploys no program on Solana for this. Every transaction you sign is a Jupiter swap of USDC into a stock, or back, built in your browser from Jupiter's public route and sent from your wallet. Assetra sees your address and nothing else. The stocks are Backed's xStocks, which carry their own terms; read them. Jupiter and the pools behind it are not Assetra's.
           </Typography>
         </Box>
         <Box sx={{ display: 'grid', gap: 1.5 }}>
-          {[[<ShieldIcon key="a" size={16} />, 'No Prisma program and no custody. The stocks go straight from the pool to your wallet.'], [<WalletIcon key="b" size={16} />, 'One prompt signs every leg. Each is its own transaction; the page shows which landed.'], [<CheckIcon key="c" size={16} />, feeWallet() ? 'A 0.25% fee in USDC rides on the first leg.' : 'No Prisma fee on Solana.']].map(([icon, text], i) => (
+          {[[<ShieldIcon key="a" size={16} />, 'No Assetra program and no custody. The stocks go straight from the pool to your wallet.'], [<WalletIcon key="b" size={16} />, 'One prompt signs every leg. Each is its own transaction; the page shows which landed.'], [<CheckIcon key="c" size={16} />, feeWallet() ? 'A 0.25% fee in USDC rides on the first leg.' : 'No Assetra fee on Solana.']].map(([icon, text], i) => (
             <Box key={i} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', p: 2, borderRadius: t.radius.panel, background: t.color.raised }}>
               <Box sx={{ color: t.color.mark, mt: 0.25 }}>{icon}</Box>
               <Typography sx={{ fontSize: 14, color: t.color.textSoft }}>{text}</Typography>

@@ -294,7 +294,7 @@ const readerFor = (path) => { if (READERS[path]) return READERS[path]; const m =
 const TTL = 60_000
 const cache = new Map()
 const READERS = {
-  '/api': async () => ({ name: 'Prisma API', cache: 'sixty seconds', endpoints: ['/api/indexes', '/api/indexes/base', '/api/without-you', '/api/pools', '/api/pools/base', '/api/assets', '/api/candles/{robinhood|base}/{pool}'] }),
+  '/api': async () => ({ name: 'Assetra API', cache: 'sixty seconds', endpoints: ['/api/indexes', '/api/indexes/base', '/api/without-you', '/api/pools', '/api/pools/base', '/api/assets', '/api/candles/{robinhood|base}/{pool}'] }),
   '/api/indexes': () => Promise.all([indexes('robinhood'), indexes('base')]).then(([a, b]) => [...a, ...b]),
   '/api/indexes/base': () => indexes('base'),
   '/api/without-you': withoutYou,

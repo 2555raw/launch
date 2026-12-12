@@ -13,7 +13,7 @@ const FEATURES = [
   ['On your home screen', `Opens full screen, like any app, straight into ${BRAND.name}. The shell is cached, so it opens fast even on a bad connection.`],
   ['Notifications', 'A push when an order fills, a plan runs, a vault rebalances, your agent trades, or a loan or option of yours moves.'],
   ['Shortcuts', 'Long-press the icon for Portfolio, Notifications, Term loans and Options.'],
-  ['Same wallet, same keys', 'Connect the wallet app you already use. Prisma never holds your keys or your funds.'],
+  ['Same wallet, same keys', 'Connect the wallet app you already use. Assetra never holds your keys or your funds.'],
 ]
 
 export default function AppPage() {
@@ -22,29 +22,29 @@ export default function AppPage() {
   const installed = isStandalone()
   const ios = isIOS()
   const [msg, setMsg] = useState('')
-  const install = async () => { const r = await promptInstall(); setMsg(r === 'accepted' ? 'Installed. Open Prisma from your home screen.' : r === 'dismissed' ? 'Maybe later.' : 'Use your browser menu: Install app, or Add to Home Screen.') }
+  const install = async () => { const r = await promptInstall(); setMsg(r === 'accepted' ? 'Installed. Open Assetra from your home screen.' : r === 'dismissed' ? 'Maybe later.' : 'Use your browser menu: Install app, or Add to Home Screen.') }
   return (
     <EarlyGate path="/app">
       <Page>
-        <PageHero label="The Prisma app" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>New</Box>}
-          title={<>Prisma,<br />in your pocket.</>}
-          lead="Install Prisma on your phone in two taps: no app store, no account, nothing to download but the app itself. It opens full screen from your home screen and tells you when your orders fill, your plans run and your agent trades." />
+        <PageHero label="The Assetra app" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>New</Box>}
+          title={<>Assetra,<br />in your pocket.</>}
+          lead="Install Assetra on your phone in two taps: no app store, no account, nothing to download but the app itself. It opens full screen from your home screen and tells you when your orders fill, your plans run and your agent trades." />
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) minmax(0,1fr)' }, gap: 2.5, mt: 4, alignItems: 'start' }}>
           <Panel sx={{ p: { xs: 2.5, md: 3 } }}>
             <Typography sx={{ fontSize: 16, fontWeight: 500 }}>{installed ? 'You are in the app' : 'Install it'}</Typography>
             {installed ? (
-              <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 1 }}>Prisma is running from your home screen. Turn on notifications next.</Typography>
+              <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 1 }}>Assetra is running from your home screen. Turn on notifications next.</Typography>
             ) : ios ? (
               <Box component="ol" sx={{ fontSize: 14, color: t.color.textMuted, pl: 2.5, mt: 1.5, display: 'grid', gap: 1 }}>
                 <li>Open {location.host} in Safari.</li>
                 <li>Tap the Share button at the bottom.</li>
                 <li>Tap Add to Home Screen, then Add.</li>
-                <li>Open Prisma from the home screen and turn on notifications.</li>
+                <li>Open Assetra from the home screen and turn on notifications.</li>
               </Box>
             ) : (
               <>
                 <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 1 }}>{canPromptInstall() ? 'One tap and it is on your home screen or in your dock.' : 'On Android, open the browser menu and tap Install app. On a computer, use the install icon in the address bar.'}</Typography>
-                {canPromptInstall() && <Button onClick={() => void install()} sx={{ ...Bt, height: 44, px: 2.5, mt: 2 }}>Install Prisma</Button>}
+                {canPromptInstall() && <Button onClick={() => void install()} sx={{ ...Bt, height: 44, px: 2.5, mt: 2 }}>Install Assetra</Button>}
               </>
             )}
             {msg && <Typography sx={{ fontSize: 12, color: t.color.mark, mt: 1.5 }}>{msg}</Typography>}

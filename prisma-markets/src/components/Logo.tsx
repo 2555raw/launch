@@ -19,7 +19,7 @@ export function Wordmark({ size = 26, color = t.color.text }: { size?: number; c
   return (
     <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: `${Math.round(size * 0.35)}px`, color }}>
       <MarkIcon size={size} />
-      <Box component="span" sx={{ fontFamily: fonts.serif, fontWeight: 600, fontSize: size + 2, lineHeight: 1, letterSpacing: '-0.04em', color, whiteSpace: 'nowrap' }}>
+      <Box component="span" className="notranslate" translate="no" sx={{ fontFamily: fonts.serif, fontWeight: 600, fontSize: size + 2, lineHeight: 1, letterSpacing: '-0.04em', color, whiteSpace: 'nowrap' }}>
         {BRAND.name}
       </Box>
     </Box>

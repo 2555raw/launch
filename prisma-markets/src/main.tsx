@@ -11,11 +11,14 @@ import { loadLogoPack } from './lib/logos'
 import { registerServiceWorker } from './lib/pwa'
 import { refreshPush } from './lib/push'
 import './index.css'
+import { startTranslator } from './lib/translate'
 
 // The hosted preview runs from a sub-path, so it uses hash routing; production uses clean URLs.
 const Router = import.meta.env.VITE_HASH_ROUTER === '1' ? HashRouter : BrowserRouter
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } } })
+
+startTranslator()
 
 const render = () =>
   createRoot(document.getElementById('root')!).render(

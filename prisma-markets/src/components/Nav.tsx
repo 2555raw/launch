@@ -9,6 +9,7 @@ import { NAV_GROUPS, groupMatches, itemActive, scrollToId, type NavGroup, type N
 import { actions, useStore } from '../store'
 import { Wordmark } from './Logo'
 import { WalletButton } from './wallet/WalletButton'
+import { currentLang, setLang } from '../lib/translate'
 
 export function useNavSelect() {
   const navigate = useNavigate()
@@ -323,6 +324,9 @@ export function Nav() {
         </Box>
       )}
       <Box sx={{ display: 'flex', flex: 1, justifyContent: 'flex-end', alignItems: 'center', gap: 1 }}>
+        <Box component="button" type="button" className="notranslate" translate="no" onClick={() => setLang(currentLang() === 'zh' ? 'en' : 'zh')} aria-label={currentLang() === 'zh' ? 'Switch to English' : '切换到中文'} sx={{ border: 0, background: 'none', cursor: 'pointer', color: t.color.textMuted, fontFamily: 'inherit', fontSize: 14, px: 1.25, py: 0.75, borderRadius: '8px', transition: 'color .15s', '&:hover': { color: t.color.text } }}>
+          {currentLang() === 'zh' ? 'EN' : '中文'}
+        </Box>
         {onLanding ? (
           <Button
             onClick={() => {

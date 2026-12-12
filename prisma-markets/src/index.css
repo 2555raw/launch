@@ -13,3 +13,8 @@ body{color:#fff;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grays
 @media (max-width:899.95px){:root{--tabbar:calc(60px + var(--sab))}body{padding-bottom:var(--tabbar)}}
 *{-webkit-tap-highlight-color:transparent}
 @media (display-mode:standalone){body{overscroll-behavior-y:none;-webkit-touch-callout:none}}
+
+/* Google's page translator: hide its banner, tooltip and the offset it adds to the body. */
+.goog-te-banner-frame, iframe.skiptranslate, #goog-gt-tt, .goog-te-balloon-frame, .VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-aZ2wEe-wOHMyf { display: none !important; }
+body { top: 0 !important; }
+font[style] { background: none !important; box-shadow: none !important; }

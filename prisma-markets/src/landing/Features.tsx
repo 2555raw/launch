@@ -1,3 +1,4 @@
+import { BlueField } from '../components/BlueField'
 import { useRef, useState, type ReactNode } from 'react'
 import { Avatar, Box, Button, Collapse, Typography } from '@mui/material'
 import { Link, useNavigate } from 'react-router-dom'
@@ -331,9 +332,9 @@ function ServicesSection() {
 }
 
 const STEPS = [
-  { n: '01', title: 'Connect and pick', tag: 'Any wallet', body: 'Connect a wallet and pick any tokenized stock, ETF, commodity or token, on any chain.', image: '/design/step-1.webp' },
-  { n: '02', title: 'Compare and swap', tag: 'One signature', body: 'Every route is priced live across DEXs, bridges and solvers. The best return comes first.', image: '/design/step-2.webp' },
-  { n: '03', title: 'Track and hold', tag: 'Non-custodial', body: 'Tracked until it lands. Then lend, borrow or add it to a basket, from your own address.', image: '/design/step-3.webp' },
+  { n: '01', title: 'Connect and pick', tag: 'Any wallet', body: 'Connect a wallet and pick any tokenized stock, ETF, commodity or token, on any chain.' },
+  { n: '02', title: 'Compare and swap', tag: 'One signature', body: 'Every route is priced live across DEXs, bridges and solvers. The best return comes first.' },
+  { n: '03', title: 'Track and hold', tag: 'Non-custodial', body: 'Tracked until it lands. Then lend, borrow or add it to a basket, from your own address.' },
 ]
 
 function ProcessSection() {
@@ -345,7 +346,7 @@ function ProcessSection() {
           <Reveal key={s.n} delay={i * 0.08} y={20}>
             <Box sx={{ ...In, height: 250, display: 'grid', placeItems: 'center' }}>
               <Box sx={{ position: 'relative', width: 140, height: 140, borderRadius: '50%', overflow: 'hidden', display: 'grid', placeItems: 'center' }}>
-                <Box component="img" src={pub(s.image)} alt="" loading="lazy" sx={{ ...cover, filter: `hue-rotate(${i * 40}deg)` }} />
+                <BlueField lines={false} />
                 <Typography sx={{ ...t.type.h1, position: 'relative', color: 'rgba(255,255,255,.85)', lineHeight: 1 }}>{s.n}</Typography>
               </Box>
             </Box>
@@ -381,8 +382,7 @@ function BasketsSection() {
       <Box sx={{ position: 'relative' }}>
         {baskets.map((b, i) => (
           <Box key={b.address} component={Link} to="/rwa-baskets" sx={{ position: 'sticky', top: { xs: 88, md: 100 }, display: 'block', mb: { xs: 2, md: 3 }, height: { xs: 560, md: 'min(720px, calc(100vh - 140px))' }, borderRadius: t.radius.card, overflow: 'hidden', textDecoration: 'none', color: 'inherit', boxShadow: '0 -10px 40px rgba(0,0,0,.5)' }}>
-            <Box component="img" src={pub('/design/gradient.webp')} alt="" loading="lazy" sx={{ ...cover, filter: `hue-rotate(${i * 55}deg) saturate(1.1)`, transform: 'scale(1.02)' }} />
-            <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'radial-gradient(60% 60% at 50% 40%, rgba(6,6,6,0) 0%, rgba(6,6,6,.55) 100%)' }} />
+            <BlueField lineX={['12%', '20%', '80%', '88%']} lineY={['10%', '90%']} />
             <Box sx={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', px: { xs: 2, md: 4 }, py: { xs: 3, md: 5 }, gap: { xs: 1.5, md: 2.5 } }}>
               <Typography sx={{ ...t.type.h1, color: t.color.text }}>{String(i + 1).padStart(2, '0')}</Typography>
               <Box sx={{ width: '100%', maxWidth: 800, flex: 1, minHeight: 0, maxHeight: 520, borderRadius: '6px', background: 'rgba(0,0,0,.5)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', p: { xs: 2.5, md: 4 }, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 3 }}>
@@ -435,8 +435,7 @@ function WhySection() {
       <Reveal y={20}>
         <Box sx={{ position: 'relative', maxWidth: 910, mx: 'auto', background: t.color.chip, borderRadius: '18px', p: '5px', display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' }, gap: '5px' }}>
           <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: t.radius.card, p: { xs: 3, md: 3.5 }, minHeight: { md: 370 }, display: 'flex', flexDirection: 'column', gap: { xs: 4, md: 9 } }}>
-            <Box component="img" src={pub('/design/gradient.webp')} alt="" loading="lazy" sx={{ ...cover, opacity: 0.85 }} />
-            <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'rgba(6,6,6,.35)' }} />
+            <BlueField lineX={['86%']} lineY={['82%']} />
             <Typography sx={{ ...t.type.h4, color: t.color.text, position: 'relative' }}>With {BRAND.name}</Typography>
             <Stagger stagger={0.08} style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 16 }}>
               {WITH.map((w) => (
@@ -506,7 +505,7 @@ function IssuersSection() {
           return (
             <Box key={name} sx={{ ...In, background: t.color.raised, borderRadius: '12px', width: 300, flexShrink: 0, scrollSnapAlign: 'start', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
               <Box sx={{ position: 'relative', height: 220, display: 'grid', placeItems: 'center' }}>
-                <Box component="img" src={pub('/design/gradient.webp')} alt="" loading="lazy" sx={{ ...cover, opacity: 0.55, filter: `hue-rotate(${i * 30}deg)` }} />
+                <BlueField lineX={['18%', '82%']} lineY={['78%']} />
                 <Typography sx={{ ...t.type.overline, position: 'absolute', left: 18, top: 16, color: t.color.text }}>
                   {String(i + 1).padStart(2, '0')} / {String(names.length).padStart(2, '0')}
                 </Typography>
@@ -572,8 +571,7 @@ function FaqSection() {
         ))}
         <Reveal y={16}>
           <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: t.radius.panel, px: 3.25, py: 4 }}>
-            <Box component="img" src={pub('/design/gradient.webp')} alt="" loading="lazy" sx={{ ...cover }} />
-            <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(6,6,6,.55), rgba(6,6,6,.15))' }} />
+            <BlueField lineX={['70%', '78%']} lineY={[]} />
             <Box sx={{ position: 'relative' }}>
               <Typography component="h3" sx={{ ...t.type.h4, fontSize: 26, color: t.color.text }}>
                 Still have a question?
@@ -672,7 +670,7 @@ function CtaSection() {
         </Reveal>
       </Container>
       <Box aria-hidden sx={{ position: 'relative', mt: { xs: 4, md: 6 }, height: { xs: 240, md: 420 } }}>
-        <Box component="img" src={pub('/design/particles.webp')} alt="" loading="lazy" sx={{ ...cover, objectPosition: 'center top' }} />
+        <Box sx={{ position: 'absolute', inset: 0, opacity: 0.55 }}><BlueField lineX={['20%', '50%', '80%']} lineY={[]} /></Box>
         <Box sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(6,6,6,1) 0%, rgba(6,6,6,0) 45%, rgba(6,6,6,0) 70%, rgba(6,6,6,1) 100%)' }} />
       </Box>
     </Box>

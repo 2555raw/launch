@@ -15,13 +15,12 @@ const FLOOR = -5
 
 const LINE = 'rgba(255,255,255,0.86)'
 const FILL = '#050505'
-const BLUE_LIGHT = '#5A8AF5'
 // The keys on the front block, in the reference's own blues: an indigo READY tile, a vivid LAUNCH key.
 const READY = '#2A3594'
 const READY_EDGE = '#A9B3FF'
 const LAUNCH = '#2F5BFF'
 const LAUNCH_EDGE = '#9DB4FF'
-const WAVE = '#3346B8'
+const WAVE = '#2E3FB0'
 
 type V3 = [number, number, number]
 type P2 = [number, number]
@@ -162,10 +161,12 @@ function NoseCone({ cx, cy, z0, r, h }: { cx: number; cy: number; z0: number; r:
 }
 
 // Text printed flat on a top face, running along +x.
-function Label({ at, text, size }: { at: V3; text: string; size: number }) {
+function Label({ at, text, size, rise = false }: { at: V3; text: string; size: number; rise?: boolean }) {
   const [x, y] = iso(at)
+  // rise: the text runs along -y (rising to the right) instead of +x.
+  const m = rise ? `${f(C30)} -0.5 ${f(C30)} 0.5` : `${f(C30)} 0.5 ${f(-C30)} 0.5`
   return (
-    <text transform={`translate(${f(x)} ${f(y)}) matrix(${f(C30)} 0.5 ${f(-C30)} 0.5 0 0)`} textAnchor="middle" dominantBaseline="central" fontSize={size} fontWeight={700} letterSpacing="0.06em" fill="#fff" style={{ fontFamily: 'Geist, system-ui, sans-serif' }}>
+    <text transform={`translate(${f(x)} ${f(y)}) matrix(${m} 0 0)`} textAnchor="middle" dominantBaseline="central" fontSize={size} fontWeight={700} letterSpacing="0.06em" fill="#fff" style={{ fontFamily: 'Geist, system-ui, sans-serif' }}>
       {text}
     </text>
   )
@@ -281,7 +282,9 @@ export function LaunchMachine() {
 
   // Monitor waveform on the front block
   const wave: V3[] = []
-  for (let i = 0; i <= 10; i++) wave.push([0.92 + i * 0.115, 5.55 + (i % 2 ? -0.18 : 0.18) * (i % 3 === 0 ? 0.4 : 1), -0.05])
+  // A heartbeat trace: flat, a small bump, a tall spike, a dip, flat again.
+  const BEAT = [0, 0, 0.04, -0.04, 0, 0.22, -0.2, 0.12, 0, 0, 0.05, -0.05, 0, 0.2, -0.18, 0.06, 0, 0]
+  BEAT.forEach((d, i) => wave.push([1.0 + i * 0.058, 5.55 - d, -0.05]))
 
   return (
     <Box ref={ref} aria-hidden sx={{ width: '100%', maxWidth: 760, mx: 'auto', WebkitMaskImage: 'linear-gradient(to bottom, #000 55%, transparent 88%)', maskImage: 'linear-gradient(to bottom, #000 55%, transparent 88%)' }}>
@@ -328,11 +331,13 @@ export function LaunchMachine() {
         {/* Front block against the press building: READY tile and monitor; the LAUNCH key on its own column */}
         <Column at={[0, 5.0, -0.1]} size={[2.25, 1.1, 0]} />
         <Box3 at={[0.1, 5.12, -0.1]} size={[0.62, 0.86, 0.07]} top={READY} left="#1d2670" right="#18205e" stroke={READY_EDGE} />
-        <Label at={[0.41, 5.55, -0.03]} text="READY" size={5.8} />
+        <Label at={[0.41, 5.55, -0.03]} text="READY" size={5.6} rise />
         <Poly p={[[0.18, 5.2, -0.03], [0.64, 5.2, -0.03], [0.64, 5.9, -0.03], [0.18, 5.9, -0.03]]} fill="none" stroke={READY_EDGE} width={0.7} />
         <Box3 at={[0.82, 5.14, -0.1]} size={[1.35, 0.82, 0.05]} />
-        <polyline points={pts(wave)} fill="none" stroke={WAVE} strokeWidth={1} strokeLinejoin="round" />
+        <Poly p={[[0.92, 5.24, -0.05], [2.07, 5.24, -0.05], [2.07, 5.86, -0.05], [0.92, 5.86, -0.05]]} fill="#020205" stroke="rgba(255,255,255,.8)" width={0.8} />
+        <polyline points={pts(wave)} fill="none" stroke={WAVE} strokeWidth={0.9} strokeLinejoin="round" />
         <Column at={[2.3, 5.05, -0.1]} size={[0.82, 0.82, 0]} />
+        <Line a={[1.95, 6.1, -0.1]} b={[1.95, 6.1, -3.2]} stroke="rgba(255,255,255,.28)" width={0.8} />
         <Box3 at={[2.36, 5.11, -0.1]} size={[0.7, 0.7, 0.18]} top={LAUNCH} left="#2448d6" right="#1d3cb8" stroke={LAUNCH_EDGE} />
         <Label at={[2.71, 5.46, 0.08]} text="LAUNCH" size={4.6} />
 
@@ -353,10 +358,6 @@ export function LaunchMachine() {
         <Cylinder cx={RC[0]} cy={RC[1]} r={0.98} z0={FLOOR} z1={0} fill="url(#lm-face-l)" />
         <Cylinder cx={RC[0]} cy={RC[1]} r={BODY_R} z0={0} z1={BODY_TOP} />
         {[0.6, 1.0, 3.2, 3.6, 4.3].map((z) => <path key={z} d={band(RC[0], RC[1], z, BODY_R)} fill="none" stroke={LINE} />)}
-        {[-0.24, 0, 0.24].map((o) => {
-          const [x, y] = iso([RC[0] + o * 1.0 + 0.28, RC[1] - o * 1.0 + 0.28, 3.0])
-          return <rect key={o} x={f(x - 3.6)} y={f(y - 6.5)} width="7.2" height="13" rx="2.6" fill={BLUE_LIGHT} stroke={LINE} strokeWidth={0.8} />
-        })}
         {([[-0.5, 0.5], [0.5, 0.5]] as const).map(([dx, dy]) => (
           <g key={dx}>
             <Cylinder cx={RC[0] + dx + 0.18} cy={RC[1] + dy + 0.18} r={0.27} z0={0} z1={2.1} />

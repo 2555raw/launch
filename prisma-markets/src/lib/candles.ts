@@ -1,13 +1,14 @@
-// Daily candles of one pool, through the Verdex API's thirty-minute cache (/api/candles/<chain>/<pool>), and the
+// Daily candles of one pool, through the Assetra API's thirty-minute cache (/api/candles/<chain>/<pool>), and the
 // small amount of maths the charts and backtests need on top of them.
 import { useQuery } from '@tanstack/react-query'
+import { verifiedJson } from './pq'
 
 export type Candle = { t: number; o: number; h: number; l: number; c: number; v: number }
 export type ChainKey = 'robinhood' | 'base'
 export async function readCandles(chain: ChainKey, pool: string): Promise<Candle[]> {
   const r = await fetch(`/api/candles/${chain}/${pool}`)
   if (!r.ok) throw new Error(`candles ${r.status}`)
-  const j = await r.json()
+  const j = await verifiedJson<{ ok: boolean; error?: string; data: { candles: number[][] } }>(r, `candles/${chain}/${pool}`)
   if (!j.ok) throw new Error(j.error ?? 'candles')
   return (j.data.candles as number[][]).map(([t, o, h, l, c, v]) => ({ t, o, h, l, c, v }))
 }

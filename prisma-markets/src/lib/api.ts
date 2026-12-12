@@ -3,6 +3,7 @@ import { resolveImg } from './img'
 import { tickerLogo, tickerLogoRef, tokenLogoOverride, tokenLogoRef } from './logos'
 import { useQuery } from '@tanstack/react-query'
 import { pub } from './base'
+import { verifiedJson } from './pq'
 
 export const ARC = 5042
 export const ROBINHOOD = 4663
@@ -43,7 +44,8 @@ export function toolLogo(tool: Pick<Tool, 'key' | 'logoURI'> | undefined) {
 async function getJson<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url.startsWith(LIFI) ? url : pub(url), url.startsWith(LIFI) ? { ...lifiInit(), ...init } : init)
   if (!r.ok) throw new Error(`${url} → ${r.status}`)
-  return (await r.json()) as T
+  // The site's own data is signed with ML-DSA-65; LI.FI's is not ours to sign.
+  return url.startsWith(LIFI) ? ((await r.json()) as T) : verifiedJson<T>(r, url)
 }
 
 // Live LI.FI data with a bundled snapshot as fallback so the site always renders.

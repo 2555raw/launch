@@ -300,7 +300,7 @@ const readerFor = (path) => { if (READERS[path]) return READERS[path]; const m =
 const TTL = 60_000
 const cache = new Map()
 const READERS = {
-  '/api': async () => ({ name: 'Assetra API', cache: 'sixty seconds', endpoints: ['/api/indexes', '/api/indexes/base', '/api/without-you', '/api/pools', '/api/pools/base', '/api/assets', '/api/candles/{robinhood|base}/{pool}'] }),
+  '/api': async () => ({ name: 'Assetra API', cache: 'sixty seconds', endpoints: ['/api/indexes', '/api/indexes/base', '/api/without-you', '/api/pools', '/api/pools/base', '/api/assets', '/api/candles/{robinhood|base}/{pool}', '/api/pq/key'], signatures: 'Every response carries an ML-DSA-65 (NIST FIPS 204) signature of its body in the x-pq-sig header; verify it with the public key at /api/pq/key.' }),
   '/api/indexes': () => Promise.all([indexes('robinhood'), indexes('base')]).then(([a, b]) => [...a, ...b]),
   '/api/indexes/base': () => indexes('base'),
   '/api/without-you': withoutYou,

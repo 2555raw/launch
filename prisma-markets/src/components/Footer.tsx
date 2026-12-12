@@ -7,6 +7,7 @@ import { isStandalone, openInstallSheet } from '../lib/pwa'
 import { Wordmark } from './Logo'
 import { pub } from '../lib/base'
 import { XLink } from './XLink'
+import { PqBadge } from './PqBadge'
 
 // A curated footer: the main destinations only. The full map lives in the nav menus.
 const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items).filter((i) => !i.soon)
@@ -16,7 +17,7 @@ const columns: { title: string; items: NavItem[] }[] = [
   { title: 'Markets', items: pick('All assets', 'Watchlist', 'Private Markets', 'Issuers') },
   { title: 'Invest', items: pick('Index', 'Vaults', 'Strategies', 'Stock Pools') },
   { title: 'Trade', items: pick('Swap and Bridge', 'Auto-Invest', 'Orders', 'Stock Lend') },
-  { title: 'Resources', items: pick('Overview', 'Fees', 'Safety', 'FAQ') },
+  { title: 'Resources', items: pick('Quantum security', 'Overview', 'Fees', 'Safety', 'FAQ') },
 ]
 
 function Column({ title, children }: { title: string; children: React.ReactNode }) {
@@ -86,9 +87,12 @@ export function Footer() {
         </Typography>
 
         <Box sx={{ mt: { xs: 4, md: 5 }, pt: 3, borderTop: `1px solid ${t.color.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, flexWrap: 'wrap', ...t.type.small, color: t.color.textMuted }}>
-          <span>
-            © {new Date().getFullYear()} {LEGAL.entity || BRAND.name}. All rights reserved.
-          </span>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+            <span>
+              © {new Date().getFullYear()} {LEGAL.entity || BRAND.name}. All rights reserved.
+            </span>
+            <PqBadge />
+          </Box>
           {!isStandalone() && (
             <Box component="button" type="button" onClick={openInstallSheet} sx={{ all: 'unset', cursor: 'pointer', display: { xs: 'inline', md: 'none' }, ...Zg, color: t.color.textMuted }}>
               Add to home screen

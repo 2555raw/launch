@@ -441,10 +441,11 @@ const WITH = [
 ]
 const WITHOUT = ['One DEX, one price', 'One issuer at a time', 'A new bridge for every chain', 'Transfers you have to babysit', 'Custody risk on every trade']
 
-const SAFE = [
+const SAFE: { h: string; p: string; to?: string }[] = [
   { h: 'Non-custodial by design', p: `${BRAND.name} never holds your funds or your keys. Assets move straight between your wallet and the chain.` },
   { h: 'You sign every transaction', p: 'Each trade is shown in full, with amounts, route and fees, before your wallet asks you to approve it.' },
   { h: 'Bring the wallet you trust', p: 'MetaMask, Rabby, Coinbase Wallet and Phantom connect in one click, on desktop and on your phone.' },
+  { h: 'Post-quantum signed data', p: 'Every price and chart we serve is signed with ML-DSA-65, NIST’s post-quantum standard, and verified in your browser before you see it.', to: '/quantum' },
 ]
 
 function SecuritySection() {
@@ -463,6 +464,11 @@ function SecuritySection() {
                   <Box>
                     <Typography sx={{ ...t.type.lead, color: t.color.text, m: 0 }}>{s.h}</Typography>
                     <Typography sx={{ ...t.type.body, color: t.color.textMuted, mt: 0.75 }}>{s.p}</Typography>
+                    {s.to && (
+                      <Box component={Link} to={s.to} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, mt: 1, ...t.type.small, color: t.color.text }}>
+                        How it works <ArrowRightIcon size={12} />
+                      </Box>
+                    )}
                   </Box>
                 </Box>
               </StaggerItem>

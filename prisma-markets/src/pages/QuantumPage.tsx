@@ -1,0 +1,224 @@
+import { useState } from 'react'
+import { Box, Button, Typography } from '@mui/material'
+import { createPublicClient, http, isAddress, type Address, type Chain } from 'viem'
+import { arbitrum, base, bsc, mainnet, optimism, polygon } from 'viem/chains'
+import { BRAND, t } from '../theme/tokens'
+import { Bt, In, Lt } from '../theme/styles'
+import { Page, PageHero } from './common'
+import { usePq, verifiedJson } from '../lib/pq'
+import { pub } from '../lib/base'
+import { useWallet } from '../components/wallet/WalletProvider'
+import { ShieldIcon } from '../components/icons'
+
+// Quantum security: what the quantum threat means for a crypto wallet, what Assetra does about it today
+// (post-quantum signatures on all of its data, verified live in the browser), a checker that shows whether
+// a wallet's public key is already exposed on-chain, and the roadmap.
+
+const CHAINS: { chain: Chain; rpc?: string }[] = [
+  { chain: mainnet, rpc: 'https://ethereum-rpc.publicnode.com' },
+  { chain: base, rpc: 'https://base-rpc.publicnode.com' },
+  { chain: arbitrum, rpc: 'https://arbitrum-one-rpc.publicnode.com' },
+  { chain: optimism, rpc: 'https://optimism-rpc.publicnode.com' },
+  { chain: polygon, rpc: 'https://polygon-bor-rpc.publicnode.com' },
+  { chain: bsc, rpc: 'https://bsc-rpc.publicnode.com' },
+]
+
+type Exposure = { name: string; sent?: number; error?: boolean }
+
+async function checkExposure(addr: Address): Promise<Exposure[]> {
+  return Promise.all(
+    CHAINS.map(async ({ chain, rpc }) => {
+      try {
+        const c = createPublicClient({ chain, transport: http(rpc, { timeout: 12_000, retryCount: 1 }) })
+        const sent = await c.getTransactionCount({ address: addr })
+        return { name: chain.name, sent }
+      } catch {
+        return { name: chain.name, error: true }
+      }
+    }),
+  )
+}
+
+const h2 = { ...t.type.h3, fontSize: { xs: 26, md: 32 }, color: t.color.text, m: 0 }
+const body = { ...t.type.body, color: t.color.textMuted }
+
+function Live() {
+  const pq = usePq()
+  const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState<string | null>(null)
+  const again = async () => {
+    setBusy(true)
+    setNote(null)
+    try {
+      const r = await fetch(pub('/api'), { cache: 'no-store' })
+      await verifiedJson(r, '/api')
+      setNote(r.headers.get('x-pq-sig') ? 'Signature valid.' : 'This server did not sign the response (local development).')
+    } catch (e) {
+      setNote(e instanceof Error ? e.message : 'Check failed.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  const rows: [string, string][] = [
+    ['Algorithm', 'ML-DSA-65 · NIST FIPS 204'],
+    ['Server key', pq.keyId ? pq.keyId : '—'],
+    ['Verified in this browser', String(pq.verified)],
+    ['Rejected', String(pq.failed)],
+    ['Last check', pq.lastAt ? `${pq.lastUrl} · ${pq.lastMs} ms` : '—'],
+  ]
+  return (
+    <Box sx={{ ...In, p: { xs: 2.5, md: 3.5 } }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+        <Box sx={{ width: 10, height: 10, borderRadius: '50%', background: pq.verified ? '#4ADE80' : t.color.textLabel, boxShadow: pq.verified ? '0 0 12px #4ADE80' : 'none' }} />
+        <Typography sx={{ ...t.type.lead, color: t.color.text, m: 0 }}>{pq.verified ? 'Live: data verified with post-quantum signatures' : 'Waiting for signed data…'}</Typography>
+      </Box>
+      <Box sx={{ mt: 2.5, display: 'grid', gap: 0 }}>
+        {rows.map(([k, v]) => (
+          <Box key={k} sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, py: 1.25, borderTop: `1px solid ${t.color.border}`, ...t.type.small }}>
+            <span style={{ color: t.color.textMuted }}>{k}</span>
+            <span style={{ color: t.color.text, fontVariantNumeric: 'tabular-nums', textAlign: 'right', wordBreak: 'break-all' }}>{v}</span>
+          </Box>
+        ))}
+      </Box>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mt: 2.5, flexWrap: 'wrap' }}>
+        <Button onClick={again} disabled={busy} sx={Lt}>
+          {busy ? 'Verifying…' : 'Verify again'}
+        </Button>
+        <Box component="a" href={pub('/api/pq/key')} target="_blank" rel="noopener noreferrer" sx={{ ...t.type.small, color: t.color.textMuted }}>
+          Public key
+        </Box>
+        {note && <Typography sx={{ ...t.type.small, color: t.color.textMuted, m: 0 }}>{note}</Typography>}
+      </Box>
+    </Box>
+  )
+}
+
+function Checker() {
+  const { account } = useWallet()
+  const [input, setInput] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [res, setRes] = useState<{ addr: string; rows: Exposure[] } | null>(null)
+  const addr = (input.trim() || account?.address || '') as string
+  const run = async () => {
+    if (!isAddress(addr)) return
+    setBusy(true)
+    try {
+      setRes({ addr, rows: await checkExposure(addr as Address) })
+    } finally {
+      setBusy(false)
+    }
+  }
+  const exposed = res?.rows.filter((r) => (r.sent ?? 0) > 0) ?? []
+  return (
+    <Box sx={{ ...In, p: { xs: 2.5, md: 3.5 } }}>
+      <Typography sx={{ ...t.type.lead, color: t.color.text, m: 0 }}>Quantum exposure checker</Typography>
+      <Typography sx={{ ...body, mt: 1 }}>An address’s public key becomes visible on-chain the first time it sends a transaction. Those are the keys a future quantum computer could attack. Check any address; nothing is stored.</Typography>
+      <Box sx={{ display: 'flex', gap: 1.5, mt: 2.5, flexWrap: 'wrap' }}>
+        <Box component="input" value={input} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInput(e.target.value)} placeholder={account?.address ?? '0x… wallet address'} spellCheck={false} sx={{ flex: '1 1 320px', minWidth: 0, height: 46, px: 2, borderRadius: '10px', border: `1px solid ${t.color.border}`, background: 'rgba(255,255,255,.03)', color: t.color.text, font: 'inherit', fontSize: 15, outline: 'none', '&:focus': { borderColor: t.color.mark } }} />
+        <Button onClick={run} disabled={busy || !isAddress(addr)} sx={{ ...Bt, height: 46 }}>
+          {busy ? 'Checking…' : account && !input ? 'Check my wallet' : 'Check'}
+        </Button>
+      </Box>
+      {res && (
+        <Box sx={{ mt: 3 }}>
+          <Box sx={{ p: 2, borderRadius: '10px', border: `1px solid ${exposed.length ? 'rgba(251,191,36,.4)' : 'rgba(74,222,128,.4)'}`, background: exposed.length ? 'rgba(251,191,36,.06)' : 'rgba(74,222,128,.06)' }}>
+            <Typography sx={{ ...t.type.body, color: t.color.text, m: 0 }}>
+              {exposed.length
+                ? `Public key exposed on ${exposed.length} network${exposed.length > 1 ? 's' : ''}. Safe today; for long-term storage, keep funds in an address that has never sent a transaction, and move them to a post-quantum account once your wallet supports one.`
+                : 'No outgoing transactions found on these networks: this address’s public key has not been revealed on them.'}
+            </Typography>
+          </Box>
+          <Box sx={{ mt: 1.5 }}>
+            {res.rows.map((r) => (
+              <Box key={r.name} sx={{ display: 'flex', justifyContent: 'space-between', py: 1.1, borderTop: `1px solid ${t.color.border}`, ...t.type.small }}>
+                <span style={{ color: t.color.textMuted }}>{r.name}</span>
+                <span style={{ color: r.error ? t.color.textLabel : (r.sent ?? 0) > 0 ? '#FBBF24' : '#4ADE80' }}>{r.error ? 'Could not read' : (r.sent ?? 0) > 0 ? `Exposed · ${r.sent} sent` : 'Not exposed'}</span>
+              </Box>
+            ))}
+          </Box>
+        </Box>
+      )}
+    </Box>
+  )
+}
+
+const TODAY = [
+  { h: 'Post-quantum signed data', p: `Every price, pool, index and chart that ${BRAND.name} serves is signed with ML-DSA-65, the lattice-based signature standardised by NIST in FIPS 204. Your browser verifies each signature before the data is shown, and rejects anything that does not match.` },
+  { h: 'Nothing to harvest', p: `${BRAND.name} is non-custodial: it never holds private keys, seed phrases or funds, so there is no key store that could be collected today and broken later.` },
+  { h: 'Open verification', p: 'The public key is published at /api/pq/key and every API response carries its signature in the x-pq-sig header, so anyone can verify our data independently.' },
+]
+
+const ROADMAP = [
+  { when: 'Live', h: 'ML-DSA-65 signatures on all data and the public API, verified in the browser; quantum exposure checker.' },
+  { when: 'Next', h: 'Hybrid X25519 + ML-KEM-768 key exchange (FIPS 203) on every connection to our domain, so traffic recorded today cannot be decrypted later.' },
+  { when: 'Next', h: 'Signed transaction previews: the route and amounts we show before you sign, signed post-quantum, so the preview itself can be checked.' },
+  { when: 'Later', h: 'Post-quantum smart accounts, as networks and wallets add support for quantum-resistant signatures.' },
+]
+
+const SNIPPET = `import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js'
+
+const key = await (await fetch('/api/pq/key')).json()
+const res = await fetch('/api/indexes')
+const body = new Uint8Array(await res.arrayBuffer())
+const sig = Uint8Array.from(atob(res.headers.get('x-pq-sig')), c => c.charCodeAt(0))
+const pk = Uint8Array.from(atob(key.publicKey), c => c.charCodeAt(0))
+ml_dsa65.verify(sig, body, pk) // true`
+
+export default function QuantumPage() {
+  return (
+    <Page>
+      <PageHero label="Quantum security" title="Built for the post-quantum era." lead={`${BRAND.name} signs everything it serves with NIST’s post-quantum standard and verifies it in your browser, and shows you where your own wallet stands.`} />
+
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 2.5 }}>
+        <Live />
+        <Checker />
+      </Box>
+
+      <Box sx={{ mt: { xs: 8, md: 12 }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 0.9fr) minmax(0, 1.1fr)' }, gap: { xs: 3, md: 8 } }}>
+        <Box>
+          <Typography component="h2" sx={h2}>The quantum threat, in plain terms</Typography>
+        </Box>
+        <Box sx={{ display: 'grid', gap: 2 }}>
+          <Typography sx={body}>Wallets today sign transactions with elliptic-curve cryptography (ECDSA and Ed25519). It cannot be broken by any existing computer. A large enough quantum computer, running Shor’s algorithm, could derive a private key from its public key.</Typography>
+          <Typography sx={body}>No such machine exists yet, and estimates of when one might range from years to decades. But blockchains are permanent records and migrations take years, so the work starts now. In 2024 NIST published the first post-quantum standards: ML-KEM for encryption (FIPS 203) and ML-DSA and SLH-DSA for signatures (FIPS 204 and 205).</Typography>
+          <Typography sx={body}>Your wallet’s own signatures are set by each blockchain and wallet, not by any app. What an app can do is protect everything it controls with post-quantum cryptography today, and help you understand your exposure. That is what {BRAND.name} does.</Typography>
+        </Box>
+      </Box>
+
+      <Box sx={{ mt: { xs: 8, md: 12 } }}>
+        <Typography component="h2" sx={h2}>What {BRAND.name} does today</Typography>
+        <Box sx={{ mt: 4, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' }, gap: 2.5 }}>
+          {TODAY.map((x) => (
+            <Box key={x.h} sx={{ ...In, p: 3 }}>
+              <Box sx={{ color: t.color.mark, display: 'flex' }}>
+                <ShieldIcon size={20} />
+              </Box>
+              <Typography sx={{ ...t.type.lead, color: t.color.text, mt: 2, mb: 0 }}>{x.h}</Typography>
+              <Typography sx={{ ...body, mt: 1 }}>{x.p}</Typography>
+            </Box>
+          ))}
+        </Box>
+      </Box>
+
+      <Box sx={{ mt: { xs: 8, md: 12 }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: { xs: 4, md: 6 } }}>
+        <Box>
+          <Typography component="h2" sx={h2}>Roadmap</Typography>
+          <Box sx={{ mt: 3 }}>
+            {ROADMAP.map((r, i) => (
+              <Box key={i} sx={{ display: 'grid', gridTemplateColumns: '64px 1fr', gap: 2, py: 2, borderTop: `1px solid ${t.color.border}` }}>
+                <Typography sx={{ ...t.type.small, color: r.when === 'Live' ? '#4ADE80' : t.color.textLabel, m: 0 }}>{r.when}</Typography>
+                <Typography sx={{ ...body, color: r.when === 'Live' ? t.color.text : t.color.textMuted, m: 0 }}>{r.h}</Typography>
+              </Box>
+            ))}
+          </Box>
+        </Box>
+        <Box>
+          <Typography component="h2" sx={h2}>Verify it yourself</Typography>
+          <Box component="pre" sx={{ mt: 3, p: 2.5, borderRadius: '12px', border: `1px solid ${t.color.border}`, background: '#050507', color: t.color.textSoft, fontSize: 12.5, lineHeight: 1.6, overflowX: 'auto', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }} className="notranslate" translate="no">
+            {SNIPPET}
+          </Box>
+        </Box>
+      </Box>
+    </Page>
+  )
+}

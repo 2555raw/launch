@@ -61,6 +61,7 @@ const DeployLeveragePage = lazy(() => import('./pages/DeployLeveragePage'))
 const DeployAutoInvestPage = lazy(() => import('./pages/DeployAutoInvestPage'))
 const DocsPage = lazy(() => import('./pages/DocsPage'))
 const LegalPage = lazy(() => import('./pages/LegalPage'))
+const QuantumPage = lazy(() => import('./pages/QuantumPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
 function BgLayer() {
@@ -128,6 +129,7 @@ const TITLES: [string, string][] = [
   ['/orders', 'Orders'],
   ['/agent', 'Agent'],
   ['/docs', 'Docs'],
+  ['/quantum', 'Quantum security'],
   ['/terms', 'Terms of Service'],
   ['/privacy', 'Privacy Policy'],
 ]
@@ -209,6 +211,7 @@ export default function App() {
             <Route path="/orders" element={<EarlyGate path="/orders"><OrdersPage /></EarlyGate>} />
             <Route path="/agent" element={<EarlyGate path="/agent"><AgentPage /></EarlyGate>} />
             <Route path="/docs" element={<DocsPage />} />
+            <Route path="/quantum" element={<QuantumPage />} />
             <Route path="/terms" element={<LegalPage kind="terms" />} />
             <Route path="/privacy" element={<LegalPage kind="privacy" />} />
             <Route path="*" element={<NotFoundPage />} />

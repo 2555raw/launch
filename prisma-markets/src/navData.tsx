@@ -84,6 +84,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'Docs',
     match: ['/docs'],
     items: [
+      { label: 'Quantum security', icon: ShieldIcon, path: '/quantum' },
       doc('Overview', 'overview', BookIcon),
       doc('Tokenized Baskets', 'tokenized-baskets', LayersIcon),
       doc('Tokenized Pools', 'tokenized-pools', DropIcon),

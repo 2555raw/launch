@@ -3,6 +3,7 @@ import { AppBar, Box, Button, ClickAwayListener, Drawer, Fade, Grow, ListSubhead
 import { useTheme } from '@mui/material/styles'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { BRAND, gutterPx, t } from '../theme/tokens'
+import { XLink } from './XLink'
 import { Ct, Vg, roundBtn, tn } from '../theme/styles'
 import { ChevronDownIcon, CloseIcon, PlusIcon } from './icons'
 import { NAV_GROUPS, groupMatches, itemActive, scrollToId, type NavGroup, type NavItem } from '../navData'
@@ -326,6 +327,7 @@ export function Nav() {
         </Box>
       )}
       <Box sx={{ display: 'flex', flex: 1, justifyContent: 'flex-end', alignItems: 'center', gap: 1 }}>
+        <XLink />
         <Box component="button" type="button" className="notranslate" translate="no" onClick={() => setLang(currentLang() === 'zh' ? 'en' : 'zh')} aria-label={currentLang() === 'zh' ? 'Switch to English' : '切换到中文'} sx={{ border: 0, background: 'none', cursor: 'pointer', color: t.color.textMuted, fontFamily: 'inherit', fontSize: 14, px: 1.25, py: 0.75, borderRadius: '8px', transition: 'color .15s', '&:hover': { color: t.color.text } }}>
           {currentLang() === 'zh' ? 'EN' : '中文'}
         </Box>

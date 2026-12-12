@@ -113,8 +113,8 @@ const A_HOLE: P2[] = [[50, 34], [42.5, 58], [57.5, 58]]
 
 function Mark3D({ cx, cy, size, z0, z1 }: { cx: number; cy: number; size: number; z0: number; z1: number }) {
   const k = size / 100
-  // Turned 45° so the letter reads upright on screen: its up points to -x -y in the world.
-  const w = (p: P2): P2 => { const u = (p[0] - 50) * k; const v = (p[1] - 50) * k; return [cx + (u + v) / Math.SQRT2, cy + (v - u) / Math.SQRT2] }
+  // Laid along the grid like a stamp on the plate: the letter's right runs along +x and its foot along +y, so it reads at an angle.
+  const w = (p: P2): P2 => [cx + (p[0] - 50) * k, cy + (p[1] - 50) * k]
   const area = (r: P2[]) => r.reduce((s, p, j) => { const q = r[(j + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1] }, 0)
   const outer = A_OUTER.map(w)
   const hole = A_HOLE.map(w)
@@ -294,7 +294,7 @@ export function LaunchMachine() {
   BEAT.forEach((d, i) => wave.push([1.0 + i * 0.058, 5.55 - d, -0.05]))
 
   return (
-    <Box ref={ref} aria-hidden sx={{ width: '100%', maxWidth: { xs: 560, md: 'min(100%, calc((100svh - 250px) * 1.12))' }, mx: 'auto', WebkitMaskImage: 'linear-gradient(to bottom, #000 55%, transparent 88%)', maskImage: 'linear-gradient(to bottom, #000 55%, transparent 88%)' }}>
+    <Box ref={ref} aria-hidden sx={{ width: '100%', maxWidth: { xs: 560, md: 'min(100%, calc((100svh - 360px) * 1.12))' }, mx: 'auto', WebkitMaskImage: 'linear-gradient(to bottom, #000 55%, transparent 88%)', maskImage: 'linear-gradient(to bottom, #000 55%, transparent 88%)' }}>
       <svg viewBox={`${f(VIEW.minX)} ${f(VIEW.minY)} ${f(VIEW.w)} ${f(VIEW.h)}`} width="100%" style={{ display: 'block', overflow: 'visible', filter: 'drop-shadow(0 0 5px rgba(255,255,255,.14))' }}>
         <defs>
           <linearGradient id="lm-face-l" x1="0" y1="0" x2="0" y2="1">

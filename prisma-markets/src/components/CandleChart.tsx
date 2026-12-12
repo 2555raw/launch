@@ -8,7 +8,9 @@ const UP = '#4ADE80', DOWN = '#F87171'
 const money = (v: number) => (v >= 1000 ? v.toLocaleString('en-US', { maximumFractionDigits: 0 }) : v >= 1 ? v.toFixed(2) : v.toPrecision(3))
 const day = (s: number) => new Date(s * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 
-export function CandleChart({ candles, height = 300 }: { candles: Candle[]; height?: number }) {
+export function CandleChart({ candles: raw, height = 300 }: { candles: Candle[]; height?: number }) {
+  // A single stray trade in a thin pool can print a wick far from the day's real range and flatten the chart: cap wicks at 15% past the body.
+  const candles = useMemo(() => raw.map((c) => ({ ...c, h: Math.min(c.h, Math.max(c.o, c.c) * 1.15), l: Math.max(c.l, Math.min(c.o, c.c) * 0.85) })), [raw])
   const [hover, setHover] = useState<number | null>(null)
   const W = 1000, H = 300, padY = 12
   const { lo, hi } = useMemo(() => ({ lo: Math.min(...candles.map((c) => c.l)), hi: Math.max(...candles.map((c) => c.h)) }), [candles])

@@ -6,6 +6,7 @@ import { useNavSelect } from './Nav'
 import { isStandalone, openInstallSheet } from '../lib/pwa'
 import { Wordmark } from './Logo'
 import { pub } from '../lib/base'
+import { XLink } from './XLink'
 
 // A short, curated footer: the main destinations only. The full map lives in the nav menus.
 const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items).filter((i) => !i.soon)
@@ -68,7 +69,8 @@ export function Footer() {
               Add to home screen
             </Box>
           )}
-          <Box sx={{ display: 'flex', gap: 2.5 }}>
+          <Box sx={{ display: 'flex', gap: 2.5, alignItems: 'center' }}>
+            <XLink size={15} />
             <Box component="a" href={pub('/terms')} target="_blank" rel="noopener noreferrer" sx={{ ...Zg, color: t.color.textMuted }}>
               Terms
             </Box>

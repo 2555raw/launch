@@ -33,7 +33,7 @@ export function Hero() {
   const assets = useAssets()
   const counts = assets.data ? `${assets.data.assets.length} assets from ${assets.data.issuers.length} issuers` : 'Stocks, ETFs, commodities, treasuries'
   return (
-    <Box component="section" sx={{ position: 'relative', overflow: 'hidden', minHeight: { md: `calc(100svh - ${t.layout.navHeight.md}px)` }, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', pt: { xs: 5, md: 4 } }}>
+    <Box component="section" sx={{ position: 'relative', overflow: 'hidden', minHeight: { md: `calc(100svh - ${t.layout.navHeight.md}px)` }, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', pt: { xs: 5, md: 3 } }}>
       <Box aria-hidden sx={{ position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none' }}>
         <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, height: '2px', background: `linear-gradient(90deg, rgba(19,70,231,0) 0%, ${t.color.accent} 20%, ${t.color.mark} 50%, ${t.color.accent} 80%, rgba(19,70,231,0) 100%)` }} />
         <Box sx={{ position: 'absolute', left: 0, right: 0, top: 24, borderTop: `1px dashed ${t.color.border}` }} />
@@ -50,7 +50,7 @@ export function Hero() {
             </Box>
           </Reveal>
           <Reveal onMount delay={0.06} y={20}>
-            <Typography component="h1" sx={{ fontFamily: fonts.sans, fontWeight: 400, fontSize: { xs: 44, sm: 60, md: 'clamp(56px, 4.4vw, 88px)' }, lineHeight: 1.02, letterSpacing: '-0.05em', color: t.color.text, mt: { xs: 3, md: 3.5 }, mb: 0, maxWidth: { md: 840 } }}>
+            <Typography component="h1" sx={{ fontFamily: fonts.sans, fontWeight: 400, fontSize: { xs: 44, sm: 60, md: 'clamp(48px, min(4.4vw, 8.4svh), 88px)' }, lineHeight: 1.02, letterSpacing: '-0.05em', color: t.color.text, mt: { xs: 3, md: 3.5 }, mb: 0, maxWidth: { md: 840 } }}>
               Every tokenized asset. One marketplace.
             </Typography>
           </Reveal>
@@ -58,7 +58,7 @@ export function Hero() {
             <Typography sx={{ ...t.type.heroLead, color: t.color.textMuted, mt: { xs: 2.5, md: 3.5 }, maxWidth: { xs: 520, md: 600, xl: 660 }, fontSize: { xs: 16, md: 18, xl: 20 } }}>Buy, sell, lend, borrow and discover tokenized stocks, ETFs, commodities and any other token across 50+ chains, from your own wallet.</Typography>
           </Reveal>
           <Reveal onMount delay={0.18} y={12}>
-            <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', justifyContent: { xs: 'center', md: 'flex-start' }, mt: { xs: 4, md: 5 }, '& .MuiButton-root': { md: { height: 50, px: 3, fontSize: 16 } } }}>
+            <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', justifyContent: { xs: 'center', md: 'flex-start' }, mt: { xs: 4, md: 'min(40px, 4svh)' }, '& .MuiButton-root': { md: { height: 50, px: 3, fontSize: 16 } } }}>
               <Button onClick={() => navigate('/assets')} sx={Bt}>
                 Explore Assets
               </Button>
@@ -75,7 +75,7 @@ export function Hero() {
           <LaunchMachine />
         </Reveal>
       </Box>
-      <Box sx={{ position: 'relative', zIndex: 1, mt: { xs: 6, md: 4 }, pb: { xs: 3, md: 3 }, maxWidth: t.layout.heroFrame.max, mx: 'auto', width: { xs: '100%', md: t.layout.heroFrame.md, xl: t.layout.heroFrame.xl } }}>
+      <Box sx={{ position: 'relative', zIndex: 1, mt: { xs: 6, md: 2 }, pb: { xs: 3, md: 2 }, maxWidth: t.layout.heroFrame.max, mx: 'auto', width: { xs: '100%', md: t.layout.heroFrame.md, xl: t.layout.heroFrame.xl } }}>
         <Reveal onMount delay={0.3} y={10}>
           <Partners />
         </Reveal>

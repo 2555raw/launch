@@ -11,7 +11,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { JsonRpcProvider, Contract, Interface, formatEther, parseEther, id: keccakId, getAddress, solidityPacked } = require('ethers');
+const { JsonRpcProvider, Contract, Interface, formatEther, parseEther, id: keccakId, getAddress, solidityPacked, ZeroAddress } = require('ethers');
 const ABI = require('./abi.js');
 const { CHAIN_STOCKS } = require('./data.js');
 
@@ -348,6 +348,52 @@ function create({ db, save, DATA_DIR, investable, refUsd = () => null }) {
     if (lp) loop();
     if (br) { loadBaskets(); setInterval(loadBaskets, 600e3).unref(); }
   }
-  return { start, info, launches, launch, putMeta, getMeta, image, stats, bnbUsd, NET };
+  /* A swap made on the site, read back from the chain: which stock tokens the sender received or sent in that
+     transaction. Nothing is taken on trust from the client but the transaction hash. */
+  const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+  async function readTrade(hash) {
+    if (!provider || !/^0x[0-9a-fA-F]{64}$/.test(hash || '')) return null;
+    const rc = await provider.getTransactionReceipt(hash); if (!rc || rc.status !== 1) return null;
+    const from = rc.from.toLowerCase(), blk = await provider.getBlock(rc.blockNumber), out = {};
+    for (const lg of rc.logs) {
+      const id = SITE_ID[lg.address.toLowerCase()]; if (!id || lg.topics[0] !== TRANSFER || lg.topics.length < 3) continue;
+      const a = '0x' + lg.topics[1].slice(26), b = '0x' + lg.topics[2].slice(26), v = num(BigInt(lg.data));
+      const k = out[id] ||= { id, sym: CHAIN_STOCKS[id].sym, net: 0 };
+      if (b === from) k.net += v; if (a === from) k.net -= v;
+    }
+    return { from, at: blk ? blk.timestamp * 1000 : Date.now(), tx: hash.toLowerCase(), moves: Object.values(out).filter(k => Math.abs(k.net) > 0) };
+  }
+
+  /* Stock tokens that exist on chain but have no usable market yet (BABAon). Every few hours: list its Uniswap v4
+     pools (GeckoTerminal), read each pool's key on chain, skip pools with hooks, and simulate a $50 buy and a small
+     sell. "ready" means a pool sells within 10% of the share price and can be sold back within 10%. */
+  const PENDING = CHAIN_ID === 56 ? [{ sym: 'BABAon', addr: '0xd5964f3fcee8D649995AB88F04b8982539c282D2', ref: 'baba' }] : [];
+  const v4pm = provider ? new Contract('0x7a4a5c919ae2541aed11041a1aeee68f1287f95b', ['function poolKeys(bytes25) view returns (address currency0, address currency1, uint24 fee, int24 tickSpacing, address hooks)'], provider) : null;
+  let pend = { at: 0, list: [] };
+  async function pending() {
+    if (!v4q || !v4pm || !USDT || Date.now() - pend.at < 4 * 3600e3) return pend.list;
+    const list = [];
+    for (const t of PENDING) {
+      const ref = refUsd(t.ref), pools = [];
+      try {
+        const r = await fetch(`https://api.geckoterminal.com/api/v2/networks/bsc/tokens/${t.addr}/pools`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
+        const ids = ((await r.json()).data || []).filter(p => /uniswap-v4/.test(p.relationships?.dex?.data?.id || '')).map(p => p.attributes.address);
+        for (const id of ids) {
+          const k = await v4pm.poolKeys(id.slice(0, 52)).catch(() => null); if (!k || k[0] === ZeroAddress && k[1] === ZeroAddress) continue;
+          const key = { currency0: k[0], currency1: k[1], fee: k[2], tickSpacing: k[3], hooks: k[4] };
+          if (key.hooks !== ZeroAddress || ![k[0], k[1]].map(getAddress).includes(getAddress(USDT))) continue;
+          const z = getAddress(k[0]) === getAddress(USDT);
+          const buy = await v4q.quoteExactInputSingle.staticCall({ poolKey: key, zeroForOne: z, exactAmount: parseEther('50'), hookData: '0x' }).then(o => 50 / num(o[0]), () => null);
+          const sell = await v4q.quoteExactInputSingle.staticCall({ poolKey: key, zeroForOne: !z, exactAmount: parseEther('0.5'), hookData: '0x' }).then(o => num(o[0]) / 0.5, () => null);
+          pools.push({ fee: Number(key.fee) / 1e4, buy, sell, buyOver: buy && ref ? +((buy / ref - 1) * 100).toFixed(1) : null, sellUnder: sell && ref ? +((1 - sell / ref) * 100).toFixed(1) : null });
+        }
+      } catch { /* try again next time */ }
+      const ok = pools.filter(p => p.buyOver != null && p.sellUnder != null && p.buyOver <= 10 && p.sellUnder <= 10);
+      list.push({ sym: t.sym, addr: t.addr, shareUsd: ref, ready: ok.length > 0, pools: pools.sort((a, b) => (a.buyOver ?? 1e9) - (b.buyOver ?? 1e9)) });
+    }
+    pend = { at: Date.now(), list }; return list;
+  }
+
+  return { start, info, launches, launch, putMeta, getMeta, image, stats, bnbUsd, readTrade, pending, NET };
 }
 module.exports = { create };

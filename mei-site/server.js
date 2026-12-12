@@ -36,7 +36,7 @@ const UA = 'Mozilla/5.0 (compatible; shao-site/1.0)';
 
 /* ------------------------------------------------------------------ storage */
 fs.mkdirSync(DATA_DIR, { recursive: true });
-let db = { indexes: [], calls: [], follows: {}, launches: [], sigs: [] };
+let db = { indexes: [], calls: [], follows: {}, launches: [], sigs: [], trades: {} };
 try { db = Object.assign(db, JSON.parse(fs.readFileSync(DB_FILE, 'utf8'))); } catch { /* first run */ }
 // test entries made by the site owner while checking production (removed once, on start)
 const TEST_CALLS = new Set(['p76vndbv']);
@@ -339,6 +339,11 @@ function leaderboard() {
 }
 
 /* ------------------------------------------------------------------ http */
+// Tokenized stocks are not offered to US persons or in comprehensively sanctioned countries: the site still
+// shows prices there, but does not connect a wallet. Country by IP, from MaxMind GeoLite2 data
+// (this product includes GeoLite2 data created by MaxMind, https://www.maxmind.com).
+const geoip = (() => { try { return require('geoip-country'); } catch { return null; } })();
+const BLOCKED_CC = new Set(['US', 'CU', 'IR', 'KP', 'SY']);
 const hits = new Map();
 function limited(ip, n = 40) {
   const now = Date.now(), arr = (hits.get(ip) || []).filter(t => now - t < 3600e3);
@@ -403,6 +408,14 @@ const server = http.createServer(async (req, res) => {
       }
       /* pool watch: for every stock token, is there still a market, and how far is the pool price
          (a ~0.1 BNB buy) from the real share price? Read daily by a scheduled check. */
+      if (req.method === 'GET' && p === '/api/geo') {   // country from the IP (GeoLite2), for the trading restriction
+        const g = geoip ? geoip.lookup(ip) : null, country = g ? g.country : null;
+        return send(res, 200, { country, blocked: BLOCKED_CC.has(country) });
+      }
+      if (req.method === 'GET' && p.startsWith('/api/trades/')) {
+        const w = p.slice(12).toLowerCase(); if (!/^0x[0-9a-f]{40}$/.test(w)) return send(res, 400, { error: 'bad address' });
+        return send(res, 200, { trades: db.trades[w] || [] });
+      }
       if (req.method === 'GET' && p === '/api/pools') {
         const st = (await chain.info()).stocks || [], WARN = 15;
         const rows = st.map(c => {
@@ -411,7 +424,9 @@ const server = http.createServer(async (req, res) => {
           const flags = []; if (!live) flags.push('no_market'); if (dev != null && Math.abs(dev) > WARN) flags.push('price_off');
           return { id: c.id, sym: c.sym, venue: live ? c.src : null, poolUsd: live ? +c.usd.toFixed(4) : null, shareUsd: ref ? +ref.toFixed(4) : null, devPct: dev, flags };
         });
-        return send(res, 200, { at: new Date().toISOString(), warnPct: WARN, ok: rows.filter(r => !r.flags.length).length, total: rows.length, alerts: rows.filter(r => r.flags.length), rows });
+        // stock tokens with no usable market yet: "ready" turns true once a fair pool appears
+        const pending = await chain.pending().catch(() => []);
+        return send(res, 200, { at: new Date().toISOString(), warnPct: WARN, ok: rows.filter(r => !r.flags.length).length, total: rows.length, alerts: rows.filter(r => r.flags.length), rows, pending });
       }
       if (req.method === 'GET' && p === '/api/indexes') return send(res, 200, allIndexes().map(summary));
       if (req.method === 'GET' && p.startsWith('/api/index/')) {
@@ -489,6 +504,18 @@ const server = http.createServer(async (req, res) => {
         const body = await readBody(req, p === '/api/meta' ? 400000 : 20000);
         if (p === '/api/meta') return send(res, 201, chain.putMeta(body));
         if (p === '/api/indexes') return send(res, 201, publishIndex(body));
+        if (p === '/api/trade') {   // a swap made on the site: verified on chain, then kept for the wallet that sent it
+          const r = await chain.readTrade(String(body.tx || '')).catch(() => null);
+          if (!r || !r.moves.length) return send(res, 400, { error: 'no stock token trade in that transaction' });
+          const list = db.trades[r.from] ||= [];
+          for (const m of r.moves) {
+            if (list.some(x => x.tx === r.tx && x.sym === m.sym)) continue;
+            const sb = D.STOCKS.find(s => (s.chain || '').split(' ')[0] === m.sym);
+            list.push({ tx: r.tx, sym: m.sym, side: m.net > 0 ? 'buy' : 'sell', amt: Math.abs(m.net), usd: sb ? refUsd(sb.id) : null, at: r.at });
+          }
+          db.trades[r.from] = list.slice(-500); save();
+          return send(res, 201, { trades: db.trades[r.from] });
+        }
         if (p === '/api/calls') return send(res, 201, makeCall(body));
         if (p === '/api/follow') {
           const id = String(body.id || ''); if (!allIndexes().some(i => i.id === id)) return send(res, 404, { error: 'not found' });

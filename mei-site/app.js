@@ -67,6 +67,7 @@ async function loadState() {
     const st = await api('/api/state', { timeout: 8000 });
     Object.assign(S, { api: true, quotes: st.quotes, ticks: st.ticks, fx: st.fx, universe: st.universe, updated: st.updated, chain: st.chain || null });
   } catch { S.api = false; }
+  if (S.api && !S.geo) api('/api/geo').then(g => { S.geo = g; if (g.blocked) geoBar(); }).catch(() => {});
   $('#demo').hidden = S.api;
   sbLeft();
 }
@@ -1581,11 +1582,24 @@ const pcsPath = (E, cs, sell) => sell ? encPath(E, [...cs.route.tokens].reverse(
 const DEAD2 = '0x0000000000000000000000000000000000000002';
 /* Trades made here, kept in this browser per wallet, so the chart can mark each buy (green) and sell (red). */
 const TRADES_KEY = 'shao.trades';
-function logTrade(cs, side, amt) {
+function logTrade(cs, side, amt, tx) {
   // the share's price in USD when you traded, so the marker sits on the candle's own scale
   const sb = STOCKS.find(x => (x.chain || '').split(' ')[0] === cs.sym), px = sb && q(sb.id).p ? usd(sb.id, q(sb.id).p) : null;
-  const l = store.get(TRADES_KEY, []); l.push({ w: (wallet || '').toLowerCase(), sym: cs.sym, side, usd: px, at: Date.now(), amt }); store.set(TRADES_KEY, l.slice(-500)); }
-const myTrades = sym => store.get(TRADES_KEY, []).filter(x => x.sym === sym && (!wallet || x.w === wallet.toLowerCase()));
+  const l = store.get(TRADES_KEY, []); l.push({ w: (wallet || '').toLowerCase(), sym: cs.sym, side, usd: px, at: Date.now(), amt, tx: tx ? tx.toLowerCase() : undefined }); store.set(TRADES_KEY, l.slice(-500));
+  // the server reads the transaction from the chain and keeps it for this wallet, so the B / S markers show on any device
+  if (tx && S.api) api('/api/trade', { method: 'POST', body: JSON.stringify({ tx }) }).then(r => { srvTrades.w = (wallet || '').toLowerCase(); srvTrades.list = r.trades || []; }).catch(() => {}); }
+const srvTrades = { w: '', list: [], at: 0 };
+async function loadMyTrades() {
+  const w = (wallet || '').toLowerCase(); if (!w || !S.api) return;
+  if (srvTrades.w === w && Date.now() - srvTrades.at < 60e3) return;
+  try { const r = await api('/api/trades/' + w); srvTrades.w = w; srvTrades.list = r.trades || []; srvTrades.at = Date.now(); } catch {}
+}
+// this wallet's trades: those the server verified on chain, plus any kept only in this browser
+const myTrades = sym => {
+  const w = (wallet || '').toLowerCase(), srv = srvTrades.w === w ? srvTrades.list.filter(x => x.sym === sym) : [];
+  const local = store.get(TRADES_KEY, []).filter(x => x.sym === sym && (!wallet || x.w === w) && !(x.tx && srv.some(y => y.tx === x.tx)));
+  return [...srv, ...local].sort((a, b) => a.at - b.at);
+};
 async function swapQuote(cs, amt, sell) {
   const E = await loadEthers();
   return cs.route ? quoteV3(pcsPath(E, cs, sell), amt) : extQuote(cs.ext, amt, sell);
@@ -1594,7 +1608,7 @@ async function swapQuote(cs, amt, sell) {
 async function swapStock(cs, amt, sell, signer, btn) {
   const E = await loadEthers(), dl = Math.floor(Date.now() / 1000) + 1200;
   const min = (await swapQuote(cs, amt, sell)) * 97n / 100n;
-  if (!cs.route && cs.ext.kind === 'v4') { const rc = await v4Swap(E, cs.ext, amt, sell, signer, btn); logTrade(cs, sell ? 'sell' : 'buy', +E.formatEther(amt)); return rc; }
+  if (!cs.route && cs.ext.kind === 'v4') { const rc = await v4Swap(E, cs.ext, amt, sell, signer, btn); logTrade(cs, sell ? 'sell' : 'buy', +E.formatEther(amt), rc && rc.hash); return rc; }
   const spender = cs.route ? P().router : EXT[cs.ext.kind].router;
   if (sell) {
     const erc = new E.Contract(cs.addr, window.SHAO_ABI.erc20, signer);
@@ -1617,7 +1631,7 @@ async function swapStock(cs, amt, sell, signer, btn) {
       : await u.exactInput({ path: encPath(E, cs.ext.tokens, cs.ext.fees), recipient: wallet, amountIn: amt, amountOutMinimum: min }, { value: amt });
   }
   btn.textContent = t('lp.pending'); const rc = await tx.wait();
-  logTrade(cs, sell ? 'sell' : 'buy', +(await loadEthers()).formatEther(amt)); return rc;
+  logTrade(cs, sell ? 'sell' : 'buy', +(await loadEthers()).formatEther(amt), rc && rc.hash); return rc;
 }
 async function swapModal(cid) {
   const cs = cstock(cid); if (!S.api || !hasMkt(cs)) { ncModal(); return; }
@@ -1711,7 +1725,7 @@ async function basketModal(id) {
           return r.interface.encodeFunctionData('exactInput', [{ path, recipient: wallet, deadline: dl, amountIn: a, amountOutMinimum: min }]); }));
         calls.push(r.interface.encodeFunctionData('refundETH', []));
         const value = pcs.reduce((s, [, a]) => s + a, 0n);
-        const tx = await r.multicall(calls, { value }); btn.textContent = t('lp.pending'); await tx.wait(); pcs.forEach(([l, a]) => logTrade(l.cs, 'buy', +E.formatEther(a)));
+        const tx = await r.multicall(calls, { value }); btn.textContent = t('lp.pending'); await tx.wait(); pcs.forEach(([l, a]) => logTrade(l.cs, 'buy', +E.formatEther(a), tx.hash));
       }
       for (const [l, a] of ext) { n++; await swapStock(l.cs, a, false, signer, btn); if (txs > 1) btn.textContent = t('lp.step', n, txs); }
       closeModal(); toast(t('bk.ok'));
@@ -1896,6 +1910,7 @@ async function drawStock() {
     if (!c && tf !== '1d' && S.api) { el.innerHTML = `<div class="empty" style="height:100%;display:grid;place-items:center">${t('chart.none')}</div>`; return; }
     return lineChart(el, sk.data.series, { fv });
   }
+  await loadMyTrades(); if (route !== 'stock-' + id || sk.tf !== tf) return;
   const cs = chainOf(id), k = q(id).p / (usd(id, q(id).p) || q(id).p);   // USD -> this listing's currency
   try { const LW = await loadLwc(); if (route !== 'stock-' + id || sk.tf !== tf) return; kChart(LW, el, c, { fv, trades: cs ? myTrades(cs.sym) : [], k, wm: s.code }); }
   catch { lineChart(el, sk.data.series, { fv }); }
@@ -2249,7 +2264,10 @@ function stNet() {
   el.lastElementChild.textContent = c ? (c.id === 56 ? 'BNB Chain' : c.id === 97 ? 'BNB Testnet' : c.name) : 'BNB Chain';
   el.classList.toggle('test', !!c && c.id !== 56);
 }
+// restricted regions: prices stay visible, but no wallet is connected, so nothing can be bought or launched
+function geoBar() { if ($('#geoBar')) return; const b = document.createElement('div'); b.id = 'geoBar'; b.className = 'geobar'; b.textContent = t('geo.bar'); document.body.prepend(b); }
 async function connect() {
+  if (S.geo && S.geo.blocked) { modal(`<h2>${t('geo.t')}</h2><p class="note2">${t('geo.m')}</p>`); return false; }
   if (wallet) return true;
   if (!eth()) { toast(t('noWallet')); return false; }
   try {

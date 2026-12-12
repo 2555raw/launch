@@ -1431,3 +1431,6 @@ body.ck-open { overflow: hidden; }
 .panel.kpanel:fullscreen .fig.kline { height: calc(100vh - 120px); }
 .panel.kpanel.kmax { position: fixed; inset: 0; z-index: 900; margin: 0; border-radius: 0; overflow: auto; }
 .panel.kpanel.kmax .fig.kline { height: calc(100vh - 120px); }
+
+/* restricted region notice */
+.geobar { background: #3a1f2b; color: #f6d5e5; font-size: 13px; text-align: center; padding: 8px 16px; border-bottom: 1px solid #5a2c42; }

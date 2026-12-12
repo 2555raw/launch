@@ -1,7 +1,7 @@
 {
   "name": "shao-site",
   "private": true,
-  "description": "SHAO \u828d \u2014 index site: static front end plus a small data API",
+  "description": "SHAO 芍 — index site: static front end plus a small data API",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
@@ -11,7 +11,8 @@
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",
-    "ethers": "6.17.0"
+    "ethers": "6.17.0",
+    "geoip-country": "^5.0.202612121227"
   },
   "overrides": {
     "ws": "^8.22.3"

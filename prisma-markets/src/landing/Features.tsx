@@ -387,6 +387,7 @@ function pct(v?: number) {
 function BasketsSection() {
   const { data } = useBaskets()
   const baskets = (data?.baskets ?? []).slice(0, 4)
+  const total = data?.baskets.length ?? 0
   return (
     <Container>
       <SectionHead id="baskets" label="Tokenized Baskets" title="Invest in a theme. Not one stock at a time." action={<Button component={Link} to="/rwa-baskets" sx={Bt}>Explore Baskets</Button>} />
@@ -396,6 +397,7 @@ function BasketsSection() {
             <Box component="img" src={pub('/design/gradient.webp')} alt="" loading="lazy" sx={{ ...cover, filter: `hue-rotate(${i * 55}deg) saturate(1.1)`, transform: 'scale(1.02)' }} />
             <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'radial-gradient(60% 60% at 50% 40%, rgba(6,6,6,0) 0%, rgba(6,6,6,.55) 100%)' }} />
             <Box sx={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', px: { xs: 2, md: 4 }, py: { xs: 3, md: 5 }, gap: { xs: 1.5, md: 2.5 } }}>
+              <Typography sx={{ ...t.type.h1, color: t.color.text }}>{String(i + 1).padStart(2, '0')}</Typography>
               <Box sx={{ width: '100%', maxWidth: 800, flex: 1, minHeight: 0, maxHeight: 520, borderRadius: '6px', background: 'rgba(0,0,0,.5)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', p: { xs: 2.5, md: 4 }, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 3 }}>
                 <Box>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
@@ -421,6 +423,7 @@ function BasketsSection() {
                   </Box>
                 </Box>
               </Box>
+              <Typography sx={{ ...t.type.h1, color: 'rgba(255,255,255,.6)' }}>{String(total).padStart(2, '0')}</Typography>
             </Box>
           </Box>
         ))}

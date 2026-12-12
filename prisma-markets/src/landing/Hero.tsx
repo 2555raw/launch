@@ -46,21 +46,22 @@ export function Hero() {
         <Box sx={{ textAlign: { xs: 'center', md: 'left' }, display: 'flex', flexDirection: 'column', alignItems: { xs: 'center', md: 'flex-start' } }}>
           <Reveal onMount y={12}>
             <Box component="button" type="button" onClick={() => navigate('/quantum')} sx={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 1, pl: 0.5, pr: 1.25, py: 0.5, borderRadius: '999px', border: `1px solid ${t.color.border}`, background: 'rgba(255,255,255,.03)', fontSize: { xs: 13, xl: 14 }, color: t.color.textSoft, transition: 'border-color .2s', '&:hover': { borderColor: t.color.borderStrong }, '&:focus-visible': { outline: `2px solid ${t.color.mark}`, outlineOffset: 2 } }}>
-              <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, px: 1, py: 0.25, borderRadius: '999px', background: t.color.accent, color: t.color.onAccent, fontSize: 12, fontWeight: 600 }}>
+              <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, px: 1, py: 0.25, borderRadius: '999px', background: t.color.accent, color: t.color.onAccent, fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>
                 <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', background: pq.verified ? '#4ADE80' : 'rgba(255,255,255,.7)', boxShadow: pq.verified ? '0 0 6px #4ADE80' : 'none' }} />
                 Post-quantum
               </Box>
-              <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>Secured with ML-DSA and ML-KEM, NIST’s new standards</Box>
+              <Box component="span" sx={{ color: t.color.text, fontWeight: 500, display: { xs: 'none', sm: 'inline' } }}>Secured with ML-DSA and ML-KEM, NIST’s new standards</Box>
+              <Box component="span" sx={{ color: t.color.text, fontWeight: 500, display: { xs: 'inline', sm: 'none' }, whiteSpace: 'nowrap' }}>NIST ML-DSA + ML-KEM</Box>
               <ArrowRightIcon size={12} />
             </Box>
           </Reveal>
           <Reveal onMount delay={0.06} y={20}>
             <Typography component="h1" sx={{ fontFamily: fonts.sans, fontWeight: 400, fontSize: { xs: 44, sm: 60, md: 'clamp(48px, min(4.4vw, 8.4svh), 88px)' }, lineHeight: 1.02, letterSpacing: '-0.05em', color: t.color.text, mt: { xs: 3, md: 3.5 }, mb: 0, maxWidth: { md: 840 } }}>
-              Every tokenized asset. One marketplace.
+              Tokenized assets for the post‑quantum era.
             </Typography>
           </Reveal>
           <Reveal onMount delay={0.12} y={16}>
-            <Typography sx={{ ...t.type.heroLead, color: t.color.textMuted, mt: { xs: 2.5, md: 3.5 }, maxWidth: { xs: 520, md: 600, xl: 660 }, fontSize: { xs: 16, md: 18, xl: 20 } }}>Buy, sell, lend, borrow and discover tokenized stocks, ETFs, commodities and any other token across 50+ chains, from your own wallet.</Typography>
+            <Typography sx={{ ...t.type.heroLead, color: t.color.textMuted, mt: { xs: 2.5, md: 3.5 }, maxWidth: { xs: 520, md: 600, xl: 660 }, fontSize: { xs: 16, md: 18, xl: 20 } }}>Trade, lend and borrow tokenized stocks, ETFs and commodities across 50+ chains from your own wallet. Every price is signed and every private request encrypted with NIST’s post-quantum standards.</Typography>
           </Reveal>
           <Reveal onMount delay={0.18} y={12}>
             <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', justifyContent: { xs: 'center', md: 'flex-start' }, mt: { xs: 4, md: 'min(40px, 4svh)' }, '& .MuiButton-root': { md: { height: 50, px: 3, fontSize: 16 } } }}>
@@ -76,8 +77,8 @@ export function Hero() {
             </Box>
           </Reveal>
           <Reveal onMount delay={0.24} y={8}>
-            <Typography sx={{ mt: 2.5, fontSize: 13, color: t.color.textMuted, display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', background: pq.verified ? '#4ADE80' : t.color.textLabel }} />
+            <Typography sx={{ mt: 2.5, fontSize: 13, color: t.color.textMuted, display: 'flex', alignItems: 'center', justifyContent: { xs: 'center', md: 'flex-start' }, textAlign: { xs: 'center', md: 'left' }, gap: 1 }}>
+              <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', background: pq.verified ? '#4ADE80' : t.color.textLabel, flexShrink: 0 }} />
               {pq.verified ? `${counts} · ${pq.verified} data feeds verified post-quantum in your browser` : counts}
             </Typography>
           </Reveal>

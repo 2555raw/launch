@@ -275,8 +275,8 @@ export function LaunchMachine() {
   const pipe = (o: number) => {
     const a = iso([2.75 + o * 0.25, 5.87, -0.75 - o])
     const c1 = iso([3.3, 7.2 + o, -3.1 - o])
-    const c2 = iso([7.4, 7.6 + o, -3.0 - o])
-    const b = iso([8.9, 5.0 + o * 0.6, -1.7 - o * 0.4])
+    const c2 = iso([8.6, 8.4 + o, -2.6 - o])
+    const b = iso([10.52, 6.08, -0.45 - o * 1.4]) // the pad's left edge, where the cables plug in
     return `M${f(a[0])} ${f(a[1])} C${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${f(b[0])} ${f(b[1])}`
   }
 
@@ -341,18 +341,20 @@ export function LaunchMachine() {
         <Box3 at={[2.36, 5.11, -0.1]} size={[0.7, 0.7, 0.18]} top={LAUNCH} left="#2448d6" right="#1d3cb8" stroke={LAUNCH_EDGE} />
         <Label at={[2.71, 5.46, 0.08]} text="LAUNCH" size={4.6} />
 
-        {/* Pipes */}
+
+        {/* Tower and its arms */}
+        <Tower x={8.9} y={3.75} w={1.05} z0={FLOOR} z1={7.4} />
+        <Box3 at={[9.95, 4.55, 1.5]} size={[0.75, 0.25, 0.18]} />
+        <Box3 at={[9.95, 4.55, 4.9]} size={[0.75, 0.25, 0.18]} />
+
+        {/* Cables, in front of the tower, plugged into the rocket's pad */}
         {[0, 0.22].map((o) => (
           <g key={o}>
             <path d={pipe(o)} fill="none" stroke={LINE} strokeWidth={4} strokeLinecap="round" />
             <path d={pipe(o)} fill="none" stroke={FILL} strokeWidth={2.4} strokeLinecap="round" />
           </g>
         ))}
-
-        {/* Tower and its arms */}
-        <Tower x={8.9} y={3.75} w={1.05} z0={FLOOR} z1={7.4} />
-        <Box3 at={[9.95, 4.55, 1.5]} size={[0.75, 0.25, 0.18]} />
-        <Box3 at={[9.95, 4.55, 4.9]} size={[0.75, 0.25, 0.18]} />
+        {[0, 0.22].map((o) => { const [x, y] = iso([10.52, 6.08, -0.45 - o * 1.4]); return <ellipse key={o} cx={f(x)} cy={f(y)} rx="3.2" ry="2.2" fill={FILL} stroke={LINE} strokeWidth={0.9} /> })}
 
         {/* Rocket: pad, body, boosters, neck, rods and the nose cone */}
         <Cylinder cx={RC[0]} cy={RC[1]} r={0.98} z0={FLOOR} z1={0} fill="url(#lm-face-l)" />

@@ -33,50 +33,61 @@ function WChip({ children, active }: { children: ReactNode; active?: boolean }) 
   )
 }
 
-function TokenChip({ logo, label }: { logo?: string; label: string }) {
-  return (
-    <StaggerItem y={8}>
-      <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, pl: 0.5, pr: 1.25, py: 0.5, borderRadius: '8px', background: nt[60], fontSize: 14, fontWeight: 500, letterSpacing: '-0.03em' }}>
-        <Avatar src={logo} alt="" sx={{ width: 22, height: 22, background: z.surface2, fontSize: 12 }}>
-          {label[0]}
-        </Avatar>
-        {label}
-      </Box>
-    </StaggerItem>
-  )
-}
 
-const rowStyle = { display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' } as const
+
+const TRADE_TABS = [
+  { key: 'Stocks', category: 'Stocks', note: 'Tokenized shares, ranked by market cap' },
+  { key: 'ETFs', category: 'ETFs and Index Funds', note: 'Index funds and ETFs, ranked by market cap' },
+  { key: 'Commodities', category: 'Commodities', note: 'Gold, silver, oil and metals, ranked by market cap' },
+  { key: 'Stablecoins', category: '', note: 'Dollar and euro stablecoins on Arc and Robinhood Chain' },
+] as const
 
 function TradableNow() {
+  const [tab, setTab] = useState<(typeof TRADE_TABS)[number]['key']>('Stocks')
   const { data } = useTokens([ARC, ROBINHOOD])
+  const { data: assets } = useAssets()
   const logoOf = useTokenLogo()
   const pick = (chain: number, symbols: string[]) => symbols.map((s) => data?.tokens[chain]?.find((tk) => (s === 'USDG' ? tk.address.toLowerCase() === USDG : tk.symbol === s))).filter(Boolean) as Token[]
-  const stables = [...pick(ARC, ['USDC', 'EURC']), ...pick(ROBINHOOD, ['USDG'])]
-  const rwas = pick(ROBINHOOD, ['NVDA', 'AAPL', 'TSLA', 'SPY'])
-  const arcCount = data?.tokens[ARC]?.length
-  const rhCount = data?.tokens[ROBINHOOD]?.filter((tk) => (resolveImg(tk.logoURI) ?? '').includes('robinhood')).length
+  const current = TRADE_TABS.find((x) => x.key === tab)!
+  const inCat = (assets?.assets ?? []).filter((a) => a.category === current.category).sort((a, b) => b.marketCap - a.marketCap)
+  const items = current.category
+    ? inCat.slice(0, 8).map((a) => ({ id: a.ticker, logo: resolveImg(a.logo), label: a.ticker, sub: a.name, price: a.price }))
+    : [...pick(ARC, ['USDC', 'EURC']), ...pick(ROBINHOOD, ['USDG'])].map((tk) => ({ id: `${tk.chainId}-${tk.address}`, logo: logoOf(tk), label: tk.symbol, sub: tk.name, price: undefined as number | undefined }))
   return (
     <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
       <Box>
         <Typography sx={{ ...t.type.body, color: t.color.text }}>Tradable right now</Typography>
-        <Typography sx={{ ...t.type.small, color: t.color.textMuted }}>Live token lists for Arc and Robinhood Chain</Typography>
+        <Typography sx={{ ...t.type.small, color: t.color.textMuted }}>{current.note}</Typography>
       </Box>
-      <Stagger stagger={0.06} style={rowStyle}>
-        <WChip active>Stablecoins</WChip>
-        {stables.map((tk) => (
-          <TokenChip key={`${tk.chainId}-${tk.address}`} logo={logoOf(tk)} label={tk.symbol} />
+      <Box role="tablist" sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+        {TRADE_TABS.map((x) => (
+          <Box key={x.key} component="button" type="button" role="tab" aria-selected={tab === x.key} onClick={() => setTab(x.key)} sx={{ border: 0, p: 0, background: 'none', cursor: 'pointer', borderRadius: '8px', '&:focus-visible': { outline: `2px solid ${BRAND}`, outlineOffset: 2 } }}>
+            <WChip active={tab === x.key}>{x.key}</WChip>
+          </Box>
+        ))}
+      </Box>
+      <Stagger key={tab} stagger={0.04} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 8 }}>
+        {items.map((it) => (
+          <StaggerItem key={it.id} y={8}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 1, borderRadius: '10px', background: nt[60], minWidth: 0 }}>
+              <Avatar src={it.logo} alt="" sx={{ width: 28, height: 28, background: z.surface2, fontSize: 12 }}>{it.label[0]}</Avatar>
+              <Box sx={{ minWidth: 0, flex: 1 }}>
+                <Typography noWrap sx={{ fontSize: 14, fontWeight: 500, letterSpacing: '-0.03em', color: t.color.text }}>{it.label}</Typography>
+                <Typography noWrap sx={{ fontSize: 11, color: t.color.textMuted }}>{it.sub}</Typography>
+              </Box>
+              {it.price != null && <Typography sx={{ fontFamily: fonts.mono, fontSize: 12, color: z.textSecondary }}>${it.price.toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 2 })}</Typography>}
+            </Box>
+          </StaggerItem>
         ))}
       </Stagger>
-      <Stagger stagger={0.06} delayChildren={0.25} style={rowStyle}>
-        <WChip active>RWAs</WChip>
-        {rwas.map((tk) => (
-          <TokenChip key={`${tk.chainId}-${tk.address}`} logo={logoOf(tk)} label={tk.symbol} />
-        ))}
-      </Stagger>
-      <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', pt: 2, borderTop: line }}>
-        <WChip>{arcCount ?? '-'} tokens on Arc</WChip>
-        <WChip>{rhCount ?? '-'} stock tokens on Robinhood</WChip>
+      <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center', pt: 2, borderTop: line }}>
+        {current.category ? (
+          <Link to={`/assets?category=${encodeURIComponent(current.category)}`} style={{ textDecoration: 'none' }}>
+            <WChip active>View all {inCat.length || '-'} {current.key === 'ETFs' ? 'ETFs' : current.key.toLowerCase()}</WChip>
+          </Link>
+        ) : (
+          <WChip>{data?.tokens[ARC]?.length ?? '-'} tokens on Arc</WChip>
+        )}
       </Box>
     </Box>
   )
@@ -303,10 +314,7 @@ function ServicesSection() {
                     </Box>
                     <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 2.5 }}>
                       {s.tags.map((tag) => (
-                        <Box key={tag} component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.875, px: 1.25, py: 0.5, borderRadius: '999px', border: `1px solid ${t.color.border}`, fontSize: 13, lineHeight: 1.3, color: t.color.textSoft, whiteSpace: 'nowrap' }}>
-                          <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', background: t.color.mark, flexShrink: 0 }} />
-                          {tag}
-                        </Box>
+                        <Chip key={tag}>{tag}</Chip>
                       ))}
                     </Box>
                   </Box>

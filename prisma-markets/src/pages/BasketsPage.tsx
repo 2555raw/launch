@@ -5,64 +5,12 @@ import { BRAND, t, z } from '../theme/tokens'
 import { Bt, Lt } from '../theme/styles'
 import { AUTO_CATEGORIES, CHAIN_NAME_LOGOS, ISSUER_LOGOS, autoCategory, autoReturn, fmtCompact, fmtUsd, useAssets, useAutomatedBaskets, useBaskets, useGliderBaskets, type AutoBasket, type Basket } from '../lib/api'
 import { resolveImg } from '../lib/img'
-import { pub } from '../lib/base'
 import { ArrowRightIcon } from '../components/icons'
 import { AvatarStack, Chips, Page, PageHero, Panel, Pct, Stats } from './common'
 import { Pill } from '../components/ui'
-import { MARK_SRC } from '../components/Logo'
+import { BasketWays } from './BasketWays'
 import { scrollToId } from '../navData'
-import { BlueField } from '../components/BlueField'
 
-
-// Flow diagram: what you pay with on the left, Prisma in the middle, the issuers it routes to on the right.
-// Drawn on a fixed 600x520 grid that scales with its box, so the cards and the lines always meet.
-const FLOW_IN = [
-  { label: 'USDC', logo: pub('/img/raw_githubusercontent_com__logo.png') },
-  { label: 'EURC', logo: pub('/img/static_debank_com__790d0c3a6da87111b66255c0d57108fa.png') },
-  { label: 'USDG', logo: pub('/img/s2_coinmarketcap_com__33793.png') },
-  { label: 'ETH', logo: pub('/logos/chains/1.svg') },
-]
-const FLOW_OUT = ['Ondo', 'xStocks', 'bStocks', 'Robinhood', 'Coinbase']
-const IN_Y = [150, 215, 280, 345]
-const OUT_Y = [118, 183, 248, 313, 378]
-const HUB = { x: 215, y: 150, w: 170, h: 220 }
-const pct = (v: number, of: number) => `${(v / of) * 100}%`
-
-function FlowChip({ x, y, label, logo, delay }: { x: number; y: number; label: string; logo?: string; delay: number }) {
-  return (
-    <Box sx={{ position: 'absolute', left: pct(x, 600), top: pct(y - 22, 520), width: pct(150, 600), height: pct(44, 520), display: 'flex', alignItems: 'center', gap: 1, px: 1.25, borderRadius: '10px', border: `1px solid ${t.color.borderPanel}`, background: t.color.panel, fontSize: 13, fontWeight: 500, color: t.color.text, '@keyframes flowIn': { from: { opacity: 0, transform: 'translateY(8px)' }, to: { opacity: 1, transform: 'none' } }, animation: `flowIn .5s ease ${delay}s both` }}>
-      <Avatar src={logo} alt="" sx={{ width: 22, height: 22, background: z.surface2, fontSize: 11 }}>{label[0]}</Avatar>
-      {label}
-    </Box>
-  )
-}
-
-function AggregatorFlow() {
-  const curve = (x1: number, y1: number, x2: number, y2: number) => `M${x1} ${y1} C${(x1 + x2) / 2} ${y1}, ${(x1 + x2) / 2} ${y2}, ${x2} ${y2}`
-  const hubY = HUB.y + HUB.h / 2
-  const chains = ['Ethereum', 'Base', 'BNB Chain', 'Robinhood Chain']
-  return (
-    <Box aria-hidden sx={{ position: 'relative', width: '100%', maxWidth: 600, mx: 'auto', aspectRatio: '600 / 520', display: { xs: 'none', sm: 'block' } }}>
-      <Box component="svg" viewBox="0 0 600 520" preserveAspectRatio="none" sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', '@keyframes flowDash': { to: { strokeDashoffset: -24 } }, '& .flow': { animation: 'flowDash 1.6s linear infinite' }, '@media (prefers-reduced-motion: reduce)': { '& .flow': { animation: 'none' } } }}>
-        {IN_Y.map((y) => <path key={`i${y}`} className="flow" d={curve(150, y, HUB.x, hubY)} fill="none" stroke="rgba(255,255,255,.5)" strokeWidth={1} strokeDasharray="4 8" vectorEffect="non-scaling-stroke" />)}
-        {OUT_Y.map((y) => <path key={`o${y}`} className="flow" d={curve(HUB.x + HUB.w, hubY, 450, y)} fill="none" stroke="rgba(90,138,245,.95)" strokeWidth={1} strokeDasharray="4 8" vectorEffect="non-scaling-stroke" />)}
-      </Box>
-      <Typography sx={{ position: 'absolute', left: 0, top: pct(96, 520), ...t.type.small, color: t.color.textMuted }}>You pay with</Typography>
-      {FLOW_IN.map((c, i) => <FlowChip key={c.label} x={0} y={IN_Y[i]} label={c.label} logo={c.logo} delay={0.1 + i * 0.06} />)}
-      <Typography sx={{ position: 'absolute', left: pct(450, 600), top: pct(64, 520), ...t.type.small, color: t.color.textMuted }}>Issuers</Typography>
-      {FLOW_OUT.map((n, i) => <FlowChip key={n} x={450} y={OUT_Y[i]} label={n} logo={ISSUER_LOGOS[n]} delay={0.35 + i * 0.06} />)}
-      <Box sx={{ position: 'absolute', left: pct(HUB.x, 600), top: pct(HUB.y, 520), width: pct(HUB.w, 600), height: pct(HUB.h, 520), borderRadius: '16px', overflow: 'hidden', border: '1px solid rgba(255,255,255,.25)', boxShadow: '0 24px 60px rgba(19,70,231,.35)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1.25, p: 1.5, '@keyframes flowIn': { from: { opacity: 0, transform: 'translateY(8px)' }, to: { opacity: 1, transform: 'none' } }, animation: 'flowIn .6s ease .2s both' }}>
-        <BlueField lines={false} />
-        <Box component="img" src={MARK_SRC} alt="" sx={{ position: 'relative', width: 40, height: 40, filter: 'brightness(0) invert(1)' }} />
-        <Typography sx={{ position: 'relative', fontSize: 16, fontWeight: 600, color: '#fff' }}>{BRAND.name}</Typography>
-        <Typography sx={{ position: 'relative', fontSize: 11, color: 'rgba(255,255,255,.75)', textAlign: 'center' }}>Best route, one order</Typography>
-        <Box sx={{ position: 'relative', display: 'flex', gap: 0.5, mt: 0.5 }}>
-          {chains.map((c) => <Avatar key={c} src={CHAIN_NAME_LOGOS[c]} alt="" sx={{ width: 20, height: 20, background: 'rgba(0,0,0,.35)', border: '1px solid rgba(255,255,255,.35)' }} />)}
-        </Box>
-      </Box>
-    </Box>
-  )
-}
 
 function Aggregator() {
   const pill = (label: string, logo?: string) => (
@@ -72,7 +20,7 @@ function Aggregator() {
     </Box>
   )
   return (
-    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 4, alignItems: 'center', pt: t.layout.sectionTop }}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: '1fr', gap: 4, pt: t.layout.sectionTop }}>
       <Box>
         <Box sx={{ mb: 3 }}>
           <Pill>The Aggregator</Pill>
@@ -103,7 +51,6 @@ function Aggregator() {
           </Box>
         </Box>
       </Box>
-      <AggregatorFlow />
     </Box>
   )
 }
@@ -211,6 +158,7 @@ export default function BasketsPage() {
       </Box>
 
       <Aggregator />
+      <BasketWays />
 
       <Box id="baskets" sx={{ pt: t.layout.sectionTop }}>
         <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', md: 'flex-end' }, gap: 3, pb: 4 }}>

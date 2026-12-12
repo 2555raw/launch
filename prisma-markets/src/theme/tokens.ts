@@ -117,6 +117,15 @@ export const BRAND = {
   wordmark: 'ASSETRA',
 } as const
 
+// The company behind the site, as named in the Terms of Service and the Privacy Policy. Fill these in
+// before launch; while a value is empty the legal pages use neutral wording in its place.
+export const LEGAL = {
+  entity: '', // registered company name, e.g. "Assetra Ltd."
+  jurisdiction: '', // governing law and courts, e.g. "England and Wales"
+  email: '', // contact for legal and privacy requests, e.g. "legal@assetra.xyz"
+  updated: '12 December 2026',
+}
+
 // The Verdex token on Robinhood Chain. Assetra has no token; the Third-party contracts it uses read this
 // one to waive their own router fees, so the pages that show those fees need its address.
 export const VERDEX_TOKEN_ADDRESS = '0x96f455a90a80dcf0c2df6703ea4ba3bedf286e43'

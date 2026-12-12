@@ -19,10 +19,10 @@ import { useWatch, watch } from '../lib/watch'
 import { useFeatureOpen } from '../lib/holding'
 
 const usd = (v: number) => `$${v >= 1000 ? v.toLocaleString('en-US', { maximumFractionDigits: 0 }) : v.toFixed(2)}`
-const Move = ({ v, label }: { v?: number; label: string }) => (
+const Move = ({ v, label, none }: { v?: number; label: string; none?: boolean }) => (
   <Box sx={{ p: 1.5, borderRadius: t.radius.input, background: t.color.raised }}>
     <Typography sx={{ fontSize: 11, color: t.color.textLabel }}>{label}</Typography>
-    <Typography sx={{ fontSize: 20, fontWeight: 500, mt: 0.25, color: v === undefined ? t.color.textMuted : v >= 0 ? t.color.up : t.color.red }}>{v === undefined ? '…' : `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`}</Typography>
+    <Typography sx={{ fontSize: 20, fontWeight: 500, mt: 0.25, color: v === undefined ? t.color.textMuted : v >= 0 ? t.color.up : t.color.red }}>{v === undefined ? (none ? '—' : '…') : `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`}</Typography>
   </Box>
 )
 
@@ -42,6 +42,8 @@ export default function StockPage() {
   const idx = useIndexes(ic, assets.data?.assets, pools.data)
   const holdingIt = (idx.data ?? []).filter((x) => x.components.some((c) => stock && c.token.toLowerCase() === stock.address.toLowerCase()))
   const price = pool?.priceUsd ?? asset?.price
+  // Settled with no pool to read: the asset is not on these chains, or none of its pools is deep enough.
+  const noPool = !!asset && (onChains.length === 0 || (!!pools.data && !pool))
   const w = useWatch()
   const starred = !!asset && w.tickers.includes(asset.ticker)
   const watchOpen = useFeatureOpen('/watchlist')
@@ -56,19 +58,19 @@ export default function StockPage() {
         </Box>
         <Box sx={{ textAlign: 'right' }}>
           <Typography sx={{ fontSize: 34, fontWeight: 500 }}>{price ? usd(price) : '…'}</Typography>
-          <Typography sx={{ fontSize: 12, color: t.color.textLabel }}>{pool ? `in its ${ic.quote.symbol} pool on ${ic.name}` : 'reading the pool…'}</Typography>
+          <Typography sx={{ fontSize: 12, color: t.color.textLabel }}>{pool ? `in its ${ic.quote.symbol} pool on ${ic.name}` : noPool ? 'reference price across issuers' : 'reading the pool…'}</Typography>
         </Box>
       </Box>
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 3 }}>
         {onChains.map((c) => <Box key={c.key} component="button" type="button" onClick={() => setPick(c.key)} aria-pressed={c.key === ic.key} sx={{ all: 'unset', cursor: 'pointer', ...Vg, ml: 0, ...(c.key === ic.key && { background: t.color.accent, color: t.color.onAccent }) }}>{c.name}</Box>)}
       </Box>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 1.5, mt: 3 }}>
-        <Move label="1 day" v={candles.data ? moveOver(candles.data, 1) : undefined} />
-        <Move label="7 days" v={candles.data ? moveOver(candles.data, 7) : undefined} />
-        <Move label="30 days" v={candles.data ? moveOver(candles.data, 30) : undefined} />
+        <Move label="1 day" none={noPool} v={candles.data ? moveOver(candles.data, 1) : undefined} />
+        <Move label="7 days" none={noPool} v={candles.data ? moveOver(candles.data, 7) : undefined} />
+        <Move label="30 days" none={noPool} v={candles.data ? moveOver(candles.data, 30) : undefined} />
         <Box sx={{ p: 1.5, borderRadius: t.radius.input, background: t.color.raised }}>
           <Typography sx={{ fontSize: 11, color: t.color.textLabel }}>Pool liquidity · 24h volume</Typography>
-          <Typography sx={{ fontSize: 20, fontWeight: 500, mt: 0.25 }}>{pool ? `${fmtCompact(pool.liquidityUsd)} · ${fmtCompact(pool.volume24hUsd)}` : '…'}</Typography>
+          <Typography sx={{ fontSize: 20, fontWeight: 500, mt: 0.25 }}>{pool ? `${fmtCompact(pool.liquidityUsd)} · ${fmtCompact(pool.volume24hUsd)}` : noPool ? '—' : '…'}</Typography>
         </Box>
       </Box>
       <Panel sx={{ mt: 2.5, p: { xs: 2, md: 3 } }}>
@@ -76,7 +78,7 @@ export default function StockPage() {
           <Typography sx={{ fontSize: 16, fontWeight: 500 }}>Daily candles</Typography>
           <Box sx={{ display: 'flex', gap: 1 }}>{([30, 90] as const).map((w) => <Box key={w} component="button" type="button" onClick={() => setWin(w)} aria-pressed={win === w} sx={{ all: 'unset', cursor: 'pointer', ...Vg, ml: 0, ...(win === w && { background: t.color.accent, color: t.color.onAccent }) }}>{w} days</Box>)}</Box>
         </Box>
-        {cs.length ? <CandleChart candles={cs} /> : <Typography sx={{ fontSize: 13, color: t.color.textMuted, height: 300, display: 'grid', placeItems: 'center' }}>{candles.isError ? 'No candles for this pool yet.' : pool || !pools.data ? 'Reading the candles…' : 'No pool deep enough on this chain.'}</Typography>}
+        {cs.length ? <CandleChart candles={cs} /> : <Typography sx={{ fontSize: 13, color: t.color.textMuted, height: 300, display: 'grid', placeItems: 'center' }}>{candles.isError ? 'No candles for this pool yet.' : noPool ? (onChains.length ? 'No pool deep enough on this chain.' : 'This asset has no on-chain pool on Robinhood Chain or Base yet.') : 'Reading the candles…'}</Typography>}
         <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 1.5 }}>{pool && <>From the {ic.dexName} pool {pool.address.slice(0, 6)}…{pool.address.slice(-4)}, the pool your trade goes through, so weekends are in it. <Box component="a" href={`${ic.explorer}/address/${pool.address}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text, display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>Pool <ExternalIcon size={11} /></Box></>}</Typography>
       </Panel>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2.5, mt: 2.5 }}>

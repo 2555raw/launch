@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createWalletClient, custom, type EIP1193Provider, type WalletClient } from 'viem'
 
-export type DetectedWallet = { uuid: string; name: string; icon?: string; provider: EIP1193Provider }
+export type DetectedWallet = { uuid: string; name: string; icon?: string; rdns?: string; provider: EIP1193Provider }
 export type Account = { address: `0x${string}`; chainId: number; connector: DetectedWallet }
 
 type Ctx = {
@@ -34,15 +34,17 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     const onAnnounce = (e: Event) => {
       const d = (e as CustomEvent<EIP6963Detail>).detail
       if (!d?.info?.uuid) return
-      found.set(d.info.uuid, { uuid: d.info.uuid, name: d.info.name, icon: d.info.icon, provider: d.provider })
+      found.set(d.info.uuid, { uuid: d.info.uuid, name: d.info.name, icon: d.info.icon, rdns: d.info.rdns, provider: d.provider })
       setWallets([...found.values()])
     }
     window.addEventListener('eip6963:announceProvider', onAnnounce)
     window.dispatchEvent(new Event('eip6963:requestProvider'))
-    const eth = (window as unknown as { ethereum?: EIP1193Provider & { isMetaMask?: boolean } }).ethereum
+    const eth = (window as unknown as { ethereum?: EIP1193Provider & { isMetaMask?: boolean; isRabby?: boolean; isCoinbaseWallet?: boolean; isPhantom?: boolean } }).ethereum
     const timer = window.setTimeout(() => {
       if (found.size === 0 && eth) {
-        found.set('injected', { uuid: 'injected', name: eth.isMetaMask ? 'MetaMask' : 'Browser wallet', provider: eth })
+        // Wallets that predate EIP-6963, and in-app browsers on phones, only expose window.ethereum.
+        const [name, rdns] = eth.isRabby ? ['Rabby', 'io.rabby'] : eth.isCoinbaseWallet ? ['Coinbase Wallet', 'com.coinbase.wallet'] : eth.isPhantom ? ['Phantom', 'app.phantom'] : eth.isMetaMask ? ['MetaMask', 'io.metamask'] : ['Browser wallet', undefined]
+        found.set('injected', { uuid: 'injected', name, rdns, provider: eth })
         setWallets([...found.values()])
       }
     }, 300)
@@ -85,7 +87,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         setAccount({ address: accounts[0] as `0x${string}`, chainId: parseInt(chainHex, 16), connector: w })
         bind(w)
         try {
-          localStorage.setItem('verdex.wallet', w.uuid)
+          localStorage.setItem('assetra.wallet', w.uuid)
         } catch {
           /* ignore */
         }
@@ -101,7 +103,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let saved: string | null = null
     try {
-      saved = localStorage.getItem('verdex.wallet')
+      saved = localStorage.getItem('assetra.wallet') ?? localStorage.getItem('verdex.wallet')
     } catch {
       /* ignore */
     }
@@ -125,6 +127,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     listeners.current = null
     setAccount(null)
     try {
+      localStorage.removeItem('assetra.wallet')
       localStorage.removeItem('verdex.wallet')
     } catch {
       /* ignore */

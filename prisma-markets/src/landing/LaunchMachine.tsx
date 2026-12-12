@@ -106,27 +106,36 @@ const band = (cx: number, cy: number, z: number, r: number) => {
 
 // The mark as a raised plate: its outline is mapped onto the plane at height z with one SVG matrix
 // (turned 45° in the world so it reads upright on screen), then stacked from z0 to z1 for the sides.
-// The press stamps the A of Assetra: an outline with its counter cut out (even-odd fill).
-const A_PATH = 'M50 8 L88 92 L67 92 L60.5 76 L39.5 76 L33 92 L12 92 Z M50 33 L57.5 60 L42.5 60 Z'
+// The press stamps the A of Assetra: a solid letter in the same white line art as the rest, its outline
+// and counter extruded from the housing. Walls facing the viewer are drawn back to front, then the top.
+const A_OUTER: P2[] = [[38, 6], [62, 6], [94, 94], [70, 94], [64, 76], [36, 76], [30, 94], [6, 94]]
+const A_HOLE: P2[] = [[50, 34], [42.5, 58], [57.5, 58]]
 
 function Mark3D({ cx, cy, size, z0, z1 }: { cx: number; cy: number; size: number; z0: number; z1: number }) {
   const k = size / 100
-  const m = (z: number) => {
-    const a = C30 * S * Math.SQRT2 * k
-    const d = (S * Math.SQRT2 * k) / 2
-    const e = C30 * S * (cx - cy - Math.SQRT2 * k * 50)
-    const ff = S * ((cx + cy - Math.SQRT2 * k * 50) / 2 - z)
-    return `matrix(${f(a)} 0 0 ${f(d)} ${f(e)} ${f(ff)})`
+  // Turned 45° so the letter reads upright on screen: its up points to -x -y in the world.
+  const w = (p: P2): P2 => { const u = (p[0] - 50) * k; const v = (p[1] - 50) * k; return [cx + (u + v) / Math.SQRT2, cy + (v - u) / Math.SQRT2] }
+  const area = (r: P2[]) => r.reduce((s, p, j) => { const q = r[(j + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1] }, 0)
+  const outer = A_OUTER.map(w)
+  const hole = A_HOLE.map(w)
+  // Wind the hole opposite to the outline so every edge's outward normal points away from the solid.
+  const holeRing = Math.sign(area(hole)) === Math.sign(area(outer)) ? [...hole].reverse() : hole
+  const so = Math.sign(area(outer))
+  const walls: { a: P2; b: P2; depth: number }[] = []
+  for (const ring of [outer, holeRing]) {
+    ring.forEach((p, j) => {
+      const q = ring[(j + 1) % ring.length]
+      const nx = (q[1] - p[1]) * so
+      const ny = -(q[0] - p[0]) * so
+      if (nx + ny > 0.0001) walls.push({ a: p, b: q, depth: (p[0] + p[1] + q[0] + q[1]) / 2 })
+    })
   }
-  const h = z1 - z0
-  const layers = Math.max(1, Math.round(h / 0.025))
+  walls.sort((x, y) => x.depth - y.depth)
+  const top = (r: P2[]) => 'M' + r.map((p) => { const [x, y] = iso([p[0], p[1], z1]); return `${f(x)} ${f(y)}` }).join(' L') + 'Z'
   return (
     <g>
-      <path d={A_PATH} fillRule="evenodd" transform={m(z0)} fill="none" stroke={LINE} strokeWidth={1} vectorEffect="non-scaling-stroke" opacity={0.6} />
-      {Array.from({ length: layers }, (_, i) => (
-        <path key={i} d={A_PATH} fillRule="evenodd" transform={m(z0 + (h * (i + 1)) / (layers + 1))} fill="#0B0B0B" stroke={LINE} strokeWidth={0.6} strokeOpacity={0.18} vectorEffect="non-scaling-stroke" />
-      ))}
-      <path d={A_PATH} fillRule="evenodd" transform={m(z1)} fill="#1346E7" stroke="#9DB4FF" strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
+      {z1 - z0 > 0.004 && walls.map((s, i) => <Poly key={i} p={[[s.a[0], s.a[1], z0], [s.b[0], s.b[1], z0], [s.b[0], s.b[1], z1], [s.a[0], s.a[1], z1]]} />)}
+      <path d={top(outer) + ' ' + top(hole)} fillRule="evenodd" fill={FILL} stroke={LINE} strokeWidth={1} strokeLinejoin="round" />
     </g>
   )
 }
@@ -255,7 +264,7 @@ export function LaunchMachine() {
 
   // Central press
   const H = 1.0 // top of the housing
-  const RELIEF = 0.55
+  const RELIEF = 1.2
   const markTop = H + RELIEF * (1 - R_DEPTH * sink)
 
   // Rocket
@@ -321,7 +330,7 @@ export function LaunchMachine() {
         <Box3 at={[0.7, 0.7, 0]} size={[3.6, 3.6, 0.3]} />
         <Box3 at={[1.15, 1.15, 0.3]} size={[2.7, 2.7, H - 0.3]} />
         <Poly p={[[3.85, 2.15, 0.3], [3.85, 2.85, 0.3], [3.85, 2.85, 0.85], [3.85, 2.15, 0.85]]} />
-        <Mark3D cx={2.5} cy={2.5} size={2.1} z0={H} z1={markTop} />
+        <Mark3D cx={2.5} cy={2.5} size={2.45} z0={H} z1={markTop} />
 
         {/* Out belt towards the tower */}
         <Belt x0={4.3} x1={9.4} y0={2.15} y1={2.85} z={0.3} />

@@ -303,7 +303,10 @@ function ServicesSection() {
                     </Box>
                     <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 2.5 }}>
                       {s.tags.map((tag) => (
-                        <Chip key={tag}>{tag}</Chip>
+                        <Box key={tag} component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.875, px: 1.25, py: 0.5, borderRadius: '999px', border: `1px solid ${t.color.border}`, fontSize: 13, lineHeight: 1.3, color: t.color.textSoft, whiteSpace: 'nowrap' }}>
+                          <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', background: t.color.mark, flexShrink: 0 }} />
+                          {tag}
+                        </Box>
                       ))}
                     </Box>
                   </Box>

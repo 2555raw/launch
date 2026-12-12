@@ -8,6 +8,7 @@ import { Reveal, Stagger, StaggerItem } from '../components/motion'
 import { ArrowRightIcon, ArrowUpRightIcon, BarsIcon, BuildingIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, LayersIcon, LockIcon, MinusIcon, PlusIcon, SwapIcon, UsersIcon } from '../components/icons'
 import { Chip, Container, CountUp, Pill, RoundButton, SectionHead, Tag } from '../components/ui'
 import { Wordmark } from '../components/Logo'
+import { WalletVault } from './WalletVault'
 import { useTokenLogo, ARC, ISSUER_INFO, ISSUER_LOGOS, ROBINHOOD, chainLogo, fmtCompact, toolLogo, useAssets, useBaskets, useChains, useTokens, useTools, type Token } from '../lib/api'
 import { resolveImg } from '../lib/img'
 import { pub } from '../lib/base'
@@ -440,6 +441,44 @@ const WITH = [
 ]
 const WITHOUT = ['One DEX, one price', 'One issuer at a time', 'A new bridge for every chain', 'Transfers you have to babysit', 'Custody risk on every trade']
 
+const SAFE = [
+  { h: 'Non-custodial by design', p: `${BRAND.name} never holds your funds or your keys. Assets move straight between your wallet and the chain.` },
+  { h: 'You sign every transaction', p: 'Each trade is shown in full, with amounts, route and fees, before your wallet asks you to approve it.' },
+  { h: 'Bring the wallet you trust', p: 'MetaMask, Rabby, Coinbase Wallet and Phantom connect in one click, on desktop and on your phone.' },
+]
+
+function SecuritySection() {
+  return (
+    <Container>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 0.8fr)' }, alignItems: 'center', columnGap: { md: 10 }, pt: t.layout.sectionTop }}>
+        <Box>
+          <SectionHead label="Security" title="Your keys never leave your wallet." sx={{ pt: 0 }} />
+          <Stagger stagger={0.08} style={{ display: 'grid', gap: 28 }}>
+            {SAFE.map((s) => (
+              <StaggerItem key={s.h} y={12}>
+                <Box sx={{ display: 'flex', gap: 2 }}>
+                  <Box sx={{ width: 36, height: 36, flexShrink: 0, borderRadius: '10px', display: 'grid', placeItems: 'center', border: `1px solid ${t.color.border}`, color: t.color.mark }}>
+                    <LockIcon size={16} />
+                  </Box>
+                  <Box>
+                    <Typography sx={{ ...t.type.lead, color: t.color.text, m: 0 }}>{s.h}</Typography>
+                    <Typography sx={{ ...t.type.body, color: t.color.textMuted, mt: 0.75 }}>{s.p}</Typography>
+                  </Box>
+                </Box>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </Box>
+        <Reveal y={20}>
+          <Box sx={{ mt: { xs: 6, md: 0 } }}>
+            <WalletVault />
+          </Box>
+        </Reveal>
+      </Box>
+    </Container>
+  )
+}
+
 function WhySection() {
   return (
     <Container>
@@ -692,6 +731,7 @@ export function Features() {
       <ServicesSection />
       <ProcessSection />
       <BasketsSection />
+      <SecuritySection />
       <WhySection />
       <IssuersSection />
       <FaqSection />

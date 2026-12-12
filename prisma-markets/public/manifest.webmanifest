@@ -19,17 +19,17 @@
   ],
   "icons": [
     {
-      "src": "icons/icon-192.png",
+      "src": "icons/icon-192.png?v=2",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "icons/icon-512.png?v=2",
       "sizes": "512x512",
       "type": "image/png"
     },
     {
-      "src": "icons/icon-maskable-512.png",
+      "src": "icons/icon-maskable-512.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -41,7 +41,7 @@
       "url": "/portfolio",
       "icons": [
         {
-          "src": "/icons/icon-192.png",
+          "src": "/icons/icon-192.png?v=2",
           "sizes": "192x192"
         }
       ]
@@ -51,7 +51,7 @@
       "url": "/notifications",
       "icons": [
         {
-          "src": "/icons/icon-192.png",
+          "src": "/icons/icon-192.png?v=2",
           "sizes": "192x192"
         }
       ]
@@ -61,7 +61,7 @@
       "url": "/lend/term",
       "icons": [
         {
-          "src": "/icons/icon-192.png",
+          "src": "/icons/icon-192.png?v=2",
           "sizes": "192x192"
         }
       ]
@@ -71,7 +71,7 @@
       "url": "/options",
       "icons": [
         {
-          "src": "/icons/icon-192.png",
+          "src": "/icons/icon-192.png?v=2",
           "sizes": "192x192"
         }
       ]

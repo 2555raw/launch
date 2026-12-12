@@ -117,11 +117,11 @@ export const BRAND = {
   wordmark: 'ASSETRA',
 } as const
 
-// The company behind the site, as named in the Terms of Service and the Privacy Policy. Fill these in
-// before launch; while a value is empty the legal pages use neutral wording in its place.
 // The company's X (Twitter) profile; set VITE_X_URL to the account link.
 export const SOCIAL = { x: (import.meta.env.VITE_X_URL as string | undefined) || 'https://x.com' }
 
+// The company behind the site, as named in the Terms of Service and the Privacy Policy. Fill these in
+// before launch; while a value is empty the legal pages use neutral wording in its place.
 export const LEGAL = {
   entity: '', // registered company name, e.g. "Assetra Ltd."
   jurisdiction: '', // governing law and courts, e.g. "England and Wales"

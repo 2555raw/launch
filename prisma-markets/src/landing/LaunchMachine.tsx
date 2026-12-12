@@ -19,7 +19,7 @@ const READY = '#2A3594'
 const READY_EDGE = '#A9B3FF'
 const LAUNCH = '#2F5BFF'
 const LAUNCH_EDGE = '#9DB4FF'
-const WAVE = '#2E3FB0'
+const WAVE = '#4C6BFF'
 
 type V3 = [number, number, number]
 type P2 = [number, number]
@@ -287,11 +287,19 @@ export function LaunchMachine() {
     return `M${f(a[0])} ${f(a[1])} C${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${f(b[0])} ${f(b[1])}`
   }
 
-  // Monitor waveform on the front block
-  const wave: V3[] = []
+  // Monitor waveform on the front block: the heartbeat trace scrolls across the screen, and its height
+  // swells and fades like a voice note.
   // A heartbeat trace: flat, a small bump, a tall spike, a dip, flat again.
   const BEAT = [0, 0, 0.04, -0.04, 0, 0.22, -0.2, 0.12, 0, 0, 0.05, -0.05, 0, 0.2, -0.18, 0.06, 0, 0]
-  BEAT.forEach((d, i) => wave.push([1.0 + i * 0.058, 5.55 - d, -0.05]))
+  const sec = reduced ? 0 : now / 1000
+  const POINTS = 35
+  const wave: V3[] = Array.from({ length: POINTS }, (_, i) => {
+    const f = (((i / (POINTS - 1)) * (BEAT.length - 1) + sec * 9) % BEAT.length + BEAT.length) % BEAT.length
+    const k = Math.floor(f)
+    const d = BEAT[k] + (BEAT[(k + 1) % BEAT.length] - BEAT[k]) * (f - k)
+    const level = reduced ? 1 : 0.55 + 0.45 * Math.abs(Math.sin(sec * 3.2 + i * 0.25))
+    return [1.0 + (i / (POINTS - 1)) * 0.986, 5.55 - d * level, -0.05]
+  })
 
   return (
     <Box ref={ref} aria-hidden sx={{ width: '100%', maxWidth: { xs: 560, md: 'min(100%, calc((100svh - 360px) * 1.12))' }, mx: 'auto', WebkitMaskImage: 'linear-gradient(to bottom, #000 55%, transparent 88%)', maskImage: 'linear-gradient(to bottom, #000 55%, transparent 88%)' }}>

@@ -1,7 +1,7 @@
 // Verdex app shell. Navigations go network first and fall back to the cached shell offline;
 // hashed bundles, logos and images are served from the cache and refreshed in the background.
 // Prices, quotes and wallet traffic never touch the cache.
-const CACHE = 'verdex-shell-v1'
+const CACHE = 'assetra-shell-v2'
 const STATIC = /^\/(assets|img|logos|icons|design|brand)\//
 
 self.addEventListener('install', () => self.skipWaiting())

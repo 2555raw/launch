@@ -285,7 +285,7 @@ export function LaunchMachine() {
   BEAT.forEach((d, i) => wave.push([1.0 + i * 0.058, 5.55 - d, -0.05]))
 
   return (
-    <Box ref={ref} aria-hidden sx={{ width: '100%', maxWidth: 760, mx: 'auto', WebkitMaskImage: 'linear-gradient(to bottom, #000 55%, transparent 88%)', maskImage: 'linear-gradient(to bottom, #000 55%, transparent 88%)' }}>
+    <Box ref={ref} aria-hidden sx={{ width: '100%', maxWidth: { xs: 560, md: 'min(100%, calc((100svh - 250px) * 1.12))' }, mx: 'auto', WebkitMaskImage: 'linear-gradient(to bottom, #000 55%, transparent 88%)', maskImage: 'linear-gradient(to bottom, #000 55%, transparent 88%)' }}>
       <svg viewBox={`${f(VIEW.minX)} ${f(VIEW.minY)} ${f(VIEW.w)} ${f(VIEW.h)}`} width="100%" style={{ display: 'block', overflow: 'visible', filter: 'drop-shadow(0 0 5px rgba(255,255,255,.14))' }}>
         <defs>
           <linearGradient id="lm-face-l" x1="0" y1="0" x2="0" y2="1">

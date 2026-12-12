@@ -4,7 +4,7 @@ import { BRAND, fonts, t } from '../theme/tokens'
 import { Bt, Lt } from '../theme/styles'
 import { Reveal } from '../components/motion'
 import { ArrowRightIcon } from '../components/icons'
-import { Container, Marquee } from '../components/ui'
+import { Marquee } from '../components/ui'
 import { ISSUER_LOGOS, useAssets } from '../lib/api'
 import { LaunchMachine } from './LaunchMachine'
 import { actions } from '../store'
@@ -33,32 +33,32 @@ export function Hero() {
   const assets = useAssets()
   const counts = assets.data ? `${assets.data.assets.length} assets from ${assets.data.issuers.length} issuers` : 'Stocks, ETFs, commodities, treasuries'
   return (
-    <Box component="section" sx={{ position: 'relative', overflow: 'hidden', minHeight: { md: 'calc(100vh - 85px)' }, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', pt: { xs: 6, md: 8 } }}>
+    <Box component="section" sx={{ position: 'relative', overflow: 'hidden', minHeight: { md: `calc(100svh - ${t.layout.navHeight.md}px)` }, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', pt: { xs: 5, md: 4 } }}>
       <Box aria-hidden sx={{ position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none' }}>
         <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, height: '2px', background: `linear-gradient(90deg, rgba(19,70,231,0) 0%, ${t.color.accent} 20%, ${t.color.mark} 50%, ${t.color.accent} 80%, rgba(19,70,231,0) 100%)` }} />
         <Box sx={{ position: 'absolute', left: 0, right: 0, top: 24, borderTop: `1px dashed ${t.color.border}` }} />
-        <Box sx={{ position: 'absolute', top: 0, bottom: 0, left: { xs: 12, md: 'calc(50% - 600px)' }, borderLeft: `1px dashed ${t.color.border}` }} />
-        <Box sx={{ position: 'absolute', top: 0, bottom: 0, right: { xs: 12, md: 'calc(50% - 600px)' }, borderLeft: `1px dashed ${t.color.border}` }} />
+        <Box sx={{ position: 'absolute', top: 0, bottom: 0, left: { xs: 12, md: `calc(50% - min(${t.layout.heroFrame.md}, ${t.layout.heroFrame.max}px) / 2)`, xl: `calc(50% - min(${t.layout.heroFrame.xl}, ${t.layout.heroFrame.max}px) / 2)` }, borderLeft: `1px dashed ${t.color.border}` }} />
+        <Box sx={{ position: 'absolute', top: 0, bottom: 0, right: { xs: 12, md: `calc(50% - min(${t.layout.heroFrame.md}, ${t.layout.heroFrame.max}px) / 2)`, xl: `calc(50% - min(${t.layout.heroFrame.xl}, ${t.layout.heroFrame.max}px) / 2)` }, borderLeft: `1px dashed ${t.color.border}` }} />
       </Box>
-      <Container sx={{ position: 'relative', zIndex: 1, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 1.05fr)' }, alignItems: 'center', gap: { xs: 5, md: 4 }, flex: 1 }}>
+      <Box sx={{ position: 'relative', zIndex: 1, boxSizing: 'border-box', width: { xs: '100%', md: t.layout.heroFrame.md, xl: t.layout.heroFrame.xl }, maxWidth: t.layout.heroFrame.max, mx: 'auto', px: { xs: '20px', sm: '40px', md: '28px' }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 0.95fr) minmax(0, 1.05fr)' }, alignItems: 'center', columnGap: { md: 6, xl: 10 }, rowGap: 5, flex: 1 }}>
         <Box sx={{ textAlign: { xs: 'center', md: 'left' }, display: 'flex', flexDirection: 'column', alignItems: { xs: 'center', md: 'flex-start' } }}>
           <Reveal onMount y={12}>
-            <Box component="button" type="button" onClick={() => navigate('/assets')} sx={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 1, pl: 0.5, pr: 1.25, py: 0.5, borderRadius: '999px', border: `1px solid ${t.color.border}`, background: 'rgba(255,255,255,.03)', fontSize: 13, color: t.color.textSoft, transition: 'border-color .2s', '&:hover': { borderColor: t.color.borderStrong }, '&:focus-visible': { outline: `2px solid ${t.color.mark}`, outlineOffset: 2 } }}>
+            <Box component="button" type="button" onClick={() => navigate('/assets')} sx={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 1, pl: 0.5, pr: 1.25, py: 0.5, borderRadius: '999px', border: `1px solid ${t.color.border}`, background: 'rgba(255,255,255,.03)', fontSize: { xs: 13, xl: 14 }, color: t.color.textSoft, transition: 'border-color .2s', '&:hover': { borderColor: t.color.borderStrong }, '&:focus-visible': { outline: `2px solid ${t.color.mark}`, outlineOffset: 2 } }}>
               <Box component="span" sx={{ px: 1, py: 0.25, borderRadius: '999px', background: t.color.accent, color: t.color.onAccent, fontSize: 12, fontWeight: 600 }}>{BRAND.name}</Box>
               <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{counts}</Box>
               <ArrowRightIcon size={12} />
             </Box>
           </Reveal>
           <Reveal onMount delay={0.06} y={20}>
-            <Typography component="h1" sx={{ fontFamily: fonts.sans, fontWeight: 400, fontSize: { xs: 42, sm: 54, md: 64 }, lineHeight: 1.05, letterSpacing: '-0.045em', color: t.color.text, mt: 3, mb: 0, maxWidth: 620 }}>
+            <Typography component="h1" sx={{ fontFamily: fonts.sans, fontWeight: 400, fontSize: { xs: 44, sm: 60, md: 'clamp(56px, 4.4vw, 88px)' }, lineHeight: 1.02, letterSpacing: '-0.05em', color: t.color.text, mt: { xs: 3, md: 3.5 }, mb: 0, maxWidth: { md: 840 } }}>
               Every tokenized asset. One marketplace.
             </Typography>
           </Reveal>
           <Reveal onMount delay={0.12} y={16}>
-            <Typography sx={{ ...t.type.heroLead, color: t.color.textMuted, mt: { xs: 2.5, md: 3 }, maxWidth: 520 }}>Buy, sell, lend, borrow and discover tokenized stocks, ETFs, commodities and any other token across 50+ chains, from your own wallet.</Typography>
+            <Typography sx={{ ...t.type.heroLead, color: t.color.textMuted, mt: { xs: 2.5, md: 3.5 }, maxWidth: { xs: 520, md: 600, xl: 660 }, fontSize: { xs: 16, md: 18, xl: 20 } }}>Buy, sell, lend, borrow and discover tokenized stocks, ETFs, commodities and any other token across 50+ chains, from your own wallet.</Typography>
           </Reveal>
           <Reveal onMount delay={0.18} y={12}>
-            <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', justifyContent: { xs: 'center', md: 'flex-start' }, mt: 4 }}>
+            <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', justifyContent: { xs: 'center', md: 'flex-start' }, mt: { xs: 4, md: 5 }, '& .MuiButton-root': { md: { height: 50, px: 3, fontSize: 16 } } }}>
               <Button onClick={() => navigate('/assets')} sx={Bt}>
                 Explore Assets
               </Button>
@@ -74,8 +74,8 @@ export function Hero() {
         <Reveal onMount delay={0.2} y={20}>
           <LaunchMachine />
         </Reveal>
-      </Container>
-      <Box sx={{ position: 'relative', zIndex: 1, mt: { xs: 6, md: 6 }, pb: { xs: 3, md: 4 }, maxWidth: 1200, mx: 'auto', width: '100%' }}>
+      </Box>
+      <Box sx={{ position: 'relative', zIndex: 1, mt: { xs: 6, md: 4 }, pb: { xs: 3, md: 3 }, maxWidth: t.layout.heroFrame.max, mx: 'auto', width: { xs: '100%', md: t.layout.heroFrame.md, xl: t.layout.heroFrame.xl } }}>
         <Reveal onMount delay={0.3} y={10}>
           <Partners />
         </Reveal>

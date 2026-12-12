@@ -296,7 +296,9 @@ export function Nav() {
         boxShadow: 'none',
         zIndex: 1300,
         height: { xs: `calc(${t.layout.navHeight.xs}px + var(--sat))`, md: `calc(${t.layout.navHeight.md}px + var(--sat))` },
-        px: { xs: gutterPx.xs, sm: gutterPx.sm, lg: gutterPx.lg },
+        px: onLanding
+          ? { xs: gutterPx.xs, sm: gutterPx.sm, md: `calc((100vw - min(${t.layout.heroFrame.md}, ${t.layout.heroFrame.max}px)) / 2 + 28px)`, xl: `calc((100vw - min(${t.layout.heroFrame.xl}, ${t.layout.heroFrame.max}px)) / 2 + 28px)` }
+          : { xs: gutterPx.xs, sm: gutterPx.sm, lg: gutterPx.lg },
         py: 0,
         pt: 'var(--sat)',
       }}

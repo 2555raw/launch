@@ -66,7 +66,9 @@ export const t = {
     gutter: { xs: '20px', sm: '40px', lg: '64px' },
     sectionTop: { xs: '100px', md: '160px' },
     sectionBottom: '80px',
-    navHeight: { xs: 72, md: 85 },
+    navHeight: { xs: 64, md: 68 },
+    // The landing hero and its nav use a wider frame than the rest of the site.
+    heroFrame: { md: '90vw', xl: '85vw', max: 1800 },
   },
 } as const
 

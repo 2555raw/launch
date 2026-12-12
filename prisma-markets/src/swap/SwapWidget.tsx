@@ -176,8 +176,8 @@ export function SwapWidget() {
     if (!from.token || !to.token) return { label: 'Select tokens', onClick: () => setPicker('from'), disabled: true }
     if (!(Number(amount) > 0)) return { label: 'Enter an amount', onClick: () => {}, disabled: true }
     if (tab === 'private' && !toAddress) return { label: 'Enter a receiving address', onClick: () => {}, disabled: true }
-    if (needsChainSwitch) return { label: `Switch to ${from.chain!.name}`, onClick: () => switchChain(from.chain!.id, chainMeta(from.chain!)).catch((e) => setError(describeError(e))), disabled: false }
     if (insufficient) return { label: `Insufficient ${from.token.symbol}`, onClick: () => {}, disabled: true }
+    if (needsChainSwitch) return { label: `Switch to ${from.chain!.name}`, onClick: () => switchChain(from.chain!.id, chainMeta(from.chain!)).catch((e) => setError(describeError(e))), disabled: false }
     if (quote.isFetching && !q) return { label: 'Finding the best route…', onClick: () => {}, disabled: true }
     if (quote.error) return { label: 'No route found', onClick: () => quote.refetch(), disabled: false }
     if (phase === 'approving') return { label: 'Approving…', onClick: () => {}, disabled: true }

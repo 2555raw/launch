@@ -51,8 +51,14 @@ async function logs(c, ch, address, event, from, to) {
 // The stock list the site uses, with each chain's tokens.
 let assetsCache
 export function assets() {
-  if (!assetsCache) assetsCache = JSON.parse(readFileSync(new URL('../public/api/assets.json', import.meta.url), 'utf8')).assets
+  if (!assetsCache) assetsCache = JSON.parse(readFileSync(new URL('../public/api/assets.json', import.meta.url), 'utf8')).assets.map((a) => ({ ...a, logo: publicLogo(a.logo) }))
   return assetsCache
+}
+// The snapshot stores logos as /api/img/<base64url of the original URL>, which only the site decodes; the API
+// hands out the original URL instead so that anyone reading it gets a working link.
+function publicLogo(u) {
+  if (typeof u !== 'string' || !u.startsWith('/api/img/')) return u
+  try { const s = u.slice('/api/img/'.length).replace(/-/g, '+').replace(/_/g, '/'); const out = Buffer.from(s, 'base64').toString('utf8'); return out.startsWith('ttps://') ? 'h' + out : out } catch { return u }
 }
 const stocksOn = (chainId) => { const seen = new Set(); const out = []; for (const a of assets()) for (const tk of a.tokens) { if (tk.chainId !== chainId || seen.has(lc(tk.address))) continue; seen.add(lc(tk.address)); out.push({ address: tk.address, symbol: tk.symbol, decimals: tk.decimals, ticker: a.ticker, name: a.name }) } return out }
 

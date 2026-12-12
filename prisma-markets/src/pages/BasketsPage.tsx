@@ -11,20 +11,60 @@ import { AvatarStack, Chips, Page, PageHero, Panel, Pct, Stats } from './common'
 import { Pill } from '../components/ui'
 import { MARK_SRC } from '../components/Logo'
 import { scrollToId } from '../navData'
+import { BlueField } from '../components/BlueField'
 
 
-function IsoCard({ x, y, w, h, title, children, delay = 0 }: { x: number; y: number; w: number; h: number; title?: string; children?: React.ReactNode; delay?: number }) {
+// Flow diagram: what you pay with on the left, Prisma in the middle, the issuers it routes to on the right.
+// Drawn on a fixed 600x520 grid that scales with its box, so the cards and the lines always meet.
+const FLOW_IN = [
+  { label: 'USDC', logo: pub('/img/raw_githubusercontent_com__logo.png') },
+  { label: 'EURC', logo: pub('/img/static_debank_com__790d0c3a6da87111b66255c0d57108fa.png') },
+  { label: 'USDG', logo: pub('/img/s2_coinmarketcap_com__33793.png') },
+  { label: 'ETH', logo: pub('/logos/chains/1.svg') },
+]
+const FLOW_OUT = ['Ondo', 'xStocks', 'bStocks', 'Robinhood', 'Coinbase']
+const IN_Y = [150, 215, 280, 345]
+const OUT_Y = [118, 183, 248, 313, 378]
+const HUB = { x: 215, y: 150, w: 170, h: 220 }
+const pct = (v: number, of: number) => `${(v / of) * 100}%`
+
+function FlowChip({ x, y, label, logo, delay }: { x: number; y: number; label: string; logo?: string; delay: number }) {
   return (
-    <Box sx={{ position: 'absolute', left: x, top: y, width: w, height: h, transform: 'matrix(0.866025, 0.5, 0, 1, 0, 0)', transformOrigin: 'top left', borderRadius: '10px', background: t.color.page, border: `1px solid rgba(255,255,255,.4)`, boxShadow: '0 24px 60px rgba(0,0,0,.45)', p: 1.5, '@keyframes isoIn': { from: { opacity: 0, transform: 'matrix(0.866025, 0.5, 0, 1, 0, 24)' }, to: { opacity: 1 } }, animation: `isoIn .7s ease ${delay}s both` }}>
-      {title && <Typography sx={{ fontSize: 15, fontWeight: 500, color: t.color.text }}>{title}</Typography>}
-      {children}
+    <Box sx={{ position: 'absolute', left: pct(x, 600), top: pct(y - 22, 520), width: pct(150, 600), height: pct(44, 520), display: 'flex', alignItems: 'center', gap: 1, px: 1.25, borderRadius: '10px', border: `1px solid ${t.color.borderPanel}`, background: t.color.panel, fontSize: 13, fontWeight: 500, color: t.color.text, '@keyframes flowIn': { from: { opacity: 0, transform: 'translateY(8px)' }, to: { opacity: 1, transform: 'none' } }, animation: `flowIn .5s ease ${delay}s both` }}>
+      <Avatar src={logo} alt="" sx={{ width: 22, height: 22, background: z.surface2, fontSize: 11 }}>{label[0]}</Avatar>
+      {label}
+    </Box>
+  )
+}
+
+function AggregatorFlow() {
+  const curve = (x1: number, y1: number, x2: number, y2: number) => `M${x1} ${y1} C${(x1 + x2) / 2} ${y1}, ${(x1 + x2) / 2} ${y2}, ${x2} ${y2}`
+  const hubY = HUB.y + HUB.h / 2
+  const chains = ['Ethereum', 'Base', 'BNB Chain', 'Robinhood Chain']
+  return (
+    <Box aria-hidden sx={{ position: 'relative', width: '100%', maxWidth: 600, mx: 'auto', aspectRatio: '600 / 520', display: { xs: 'none', sm: 'block' } }}>
+      <Box component="svg" viewBox="0 0 600 520" preserveAspectRatio="none" sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', '@keyframes flowDash': { to: { strokeDashoffset: -24 } }, '& .flow': { animation: 'flowDash 1.6s linear infinite' }, '@media (prefers-reduced-motion: reduce)': { '& .flow': { animation: 'none' } } }}>
+        {IN_Y.map((y) => <path key={`i${y}`} className="flow" d={curve(150, y, HUB.x, hubY)} fill="none" stroke="rgba(255,255,255,.5)" strokeWidth={1} strokeDasharray="4 8" vectorEffect="non-scaling-stroke" />)}
+        {OUT_Y.map((y) => <path key={`o${y}`} className="flow" d={curve(HUB.x + HUB.w, hubY, 450, y)} fill="none" stroke="rgba(90,138,245,.95)" strokeWidth={1} strokeDasharray="4 8" vectorEffect="non-scaling-stroke" />)}
+      </Box>
+      <Typography sx={{ position: 'absolute', left: 0, top: pct(96, 520), ...t.type.small, color: t.color.textMuted }}>You pay with</Typography>
+      {FLOW_IN.map((c, i) => <FlowChip key={c.label} x={0} y={IN_Y[i]} label={c.label} logo={c.logo} delay={0.1 + i * 0.06} />)}
+      <Typography sx={{ position: 'absolute', left: pct(450, 600), top: pct(64, 520), ...t.type.small, color: t.color.textMuted }}>Issuers</Typography>
+      {FLOW_OUT.map((n, i) => <FlowChip key={n} x={450} y={OUT_Y[i]} label={n} logo={ISSUER_LOGOS[n]} delay={0.35 + i * 0.06} />)}
+      <Box sx={{ position: 'absolute', left: pct(HUB.x, 600), top: pct(HUB.y, 520), width: pct(HUB.w, 600), height: pct(HUB.h, 520), borderRadius: '16px', overflow: 'hidden', border: '1px solid rgba(255,255,255,.25)', boxShadow: '0 24px 60px rgba(19,70,231,.35)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1.25, p: 1.5, '@keyframes flowIn': { from: { opacity: 0, transform: 'translateY(8px)' }, to: { opacity: 1, transform: 'none' } }, animation: 'flowIn .6s ease .2s both' }}>
+        <BlueField lines={false} />
+        <Box component="img" src={MARK_SRC} alt="" sx={{ position: 'relative', width: 40, height: 40, filter: 'brightness(0) invert(1)' }} />
+        <Typography sx={{ position: 'relative', fontSize: 16, fontWeight: 600, color: '#fff' }}>{BRAND.name}</Typography>
+        <Typography sx={{ position: 'relative', fontSize: 11, color: 'rgba(255,255,255,.75)', textAlign: 'center' }}>Best route, one order</Typography>
+        <Box sx={{ position: 'relative', display: 'flex', gap: 0.5, mt: 0.5 }}>
+          {chains.map((c) => <Avatar key={c} src={CHAIN_NAME_LOGOS[c]} alt="" sx={{ width: 20, height: 20, background: 'rgba(0,0,0,.35)', border: '1px solid rgba(255,255,255,.35)' }} />)}
+        </Box>
+      </Box>
     </Box>
   )
 }
 
 function Aggregator() {
-  const { data: b } = useBaskets()
-  const icons = (b?.baskets ?? []).slice(0, 12).map((x) => resolveImg(x.icon))
   const pill = (label: string, logo?: string) => (
     <Box key={label} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, height: 26, px: 1, borderRadius: '6px', border: `1px solid ${t.color.borderPanel}`, background: t.color.panel, fontSize: 12, fontWeight: 500 }}>
       {logo && <Avatar src={logo} sx={{ width: 14, height: 14, background: t.color.chip }} />}
@@ -63,39 +103,7 @@ function Aggregator() {
           </Box>
         </Box>
       </Box>
-      <Box aria-hidden sx={{ position: 'relative', height: { xs: 420, md: 560 }, display: { xs: 'none', sm: 'block' }, overflow: 'visible', mx: 'auto', width: '100%', maxWidth: 620 }}>
-        <IsoCard x={40} y={220} w={250} h={300} title="Chains & Assets" delay={0.1}>
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1.5 }}>{icons.map((s, i) => <Avatar key={i} src={s} sx={{ width: 26, height: 26, background: z.surface2 }} />)}</Box>
-        </IsoCard>
-        <IsoCard x={10} y={330} w={110} h={100} delay={0.35}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1 }}><Avatar src={pub("/img/static_debank_com__790d0c3a6da87111b66255c0d57108fa.png")} sx={{ width: 26, height: 26, background: z.surface2 }} /><Typography sx={{ fontSize: 14, fontWeight: 500 }}>USDT</Typography></Box>
-        </IsoCard>
-        <IsoCard x={10} y={440} w={110} h={100} delay={0.45}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1 }}><Avatar src={pub("/img/raw_githubusercontent_com__logo.png")} sx={{ width: 26, height: 26, background: z.surface2 }} /><Typography sx={{ fontSize: 14, fontWeight: 500 }}>USDC</Typography></Box>
-        </IsoCard>
-        <IsoCard x={140} y={400} w={110} h={100} delay={0.5}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1 }}><Avatar src={pub("/img/s2_coinmarketcap_com__33793.png")} sx={{ width: 26, height: 26, background: z.surface2 }} /><Typography sx={{ fontSize: 14, fontWeight: 500 }}>USDG</Typography></Box>
-        </IsoCard>
-        <IsoCard x={150} y={510} w={110} h={100} delay={0.55}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1 }}><Avatar src={pub("/logos/chains/1.svg")} sx={{ width: 26, height: 26, background: z.surface2 }} /><Typography sx={{ fontSize: 14, fontWeight: 500 }}>ETH</Typography></Box>
-        </IsoCard>
-        <IsoCard x={230} y={150} w={250} h={380} title={BRAND.name} delay={0.2}>
-          <Box sx={{ display: 'grid', gap: 1, mt: 2, maxWidth: 130, ml: 'auto' }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 1, py: 0.75, borderRadius: '8px', border: `1px solid ${t.color.borderStrong}`, fontSize: 12, fontWeight: 500 }}><Avatar src={ISSUER_LOGOS.Reserve} sx={{ width: 16, height: 16 }} />Index baskets</Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 1, py: 0.75, borderRadius: '8px', border: `1px solid ${t.color.borderStrong}`, fontSize: 12, fontWeight: 500 }}><Avatar src={MARK_SRC} sx={{ width: 16, height: 16, background: 'transparent' }} />Strategies</Box>
-          </Box>
-        </IsoCard>
-        <IsoCard x={400} y={60} w={200} h={340} title="Issuers" delay={0.3}>
-          <Box sx={{ display: 'grid', gap: 1, mt: 8 }}>
-            {['Ondo', 'xStocks', 'bStocks', 'Robinhood', 'Coinbase'].map((n) => (
-              <Box key={n} sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 1, py: 0.75, borderRadius: '8px', border: `1px solid ${t.color.borderStrong}`, fontSize: 12, fontWeight: 500, width: 100 }}>
-                <Avatar src={ISSUER_LOGOS[n]} sx={{ width: 16, height: 16, background: t.color.chip }} />
-                {n}
-              </Box>
-            ))}
-          </Box>
-        </IsoCard>
-      </Box>
+      <AggregatorFlow />
     </Box>
   )
 }

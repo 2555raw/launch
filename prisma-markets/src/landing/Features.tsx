@@ -393,7 +393,8 @@ function BasketsSection() {
       <Box sx={{ position: 'relative' }}>
         {baskets.map((b, i) => (
           <Box key={b.address} component={Link} to="/rwa-baskets" sx={{ position: 'sticky', top: { xs: 88, md: 100 }, display: 'block', mb: { xs: 2, md: 3 }, height: { xs: 560, md: 'min(720px, calc(100vh - 140px))' }, borderRadius: t.radius.card, overflow: 'hidden', textDecoration: 'none', color: 'inherit', boxShadow: '0 -10px 40px rgba(0,0,0,.5)' }}>
-            <BlueField lineX={['12%', '20%', '80%', '88%']} lineY={['10%', '90%']} />
+            <Box component="img" src={pub('/design/gradient.webp')} alt="" loading="lazy" sx={{ ...cover, filter: `hue-rotate(${i * 55}deg) saturate(1.1)`, transform: 'scale(1.02)' }} />
+            <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'radial-gradient(60% 60% at 50% 40%, rgba(6,6,6,0) 0%, rgba(6,6,6,.55) 100%)' }} />
             <Box sx={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', px: { xs: 2, md: 4 }, py: { xs: 3, md: 5 }, gap: { xs: 1.5, md: 2.5 } }}>
               <Typography sx={{ ...t.type.h1, color: t.color.text }}>{String(i + 1).padStart(2, '0')}</Typography>
               <Box sx={{ width: '100%', maxWidth: 800, flex: 1, minHeight: 0, maxHeight: 520, borderRadius: '6px', background: 'rgba(0,0,0,.5)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', p: { xs: 2.5, md: 4 }, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 3 }}>
@@ -680,10 +681,6 @@ function CtaSection() {
           </Box>
         </Reveal>
       </Container>
-      <Box aria-hidden sx={{ position: 'relative', mt: { xs: 4, md: 6 }, height: { xs: 240, md: 420 } }}>
-        <Box sx={{ position: 'absolute', inset: 0, opacity: 0.55 }}><BlueField lineX={['20%', '50%', '80%']} lineY={[]} /></Box>
-        <Box sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(6,6,6,1) 0%, rgba(6,6,6,0) 45%, rgba(6,6,6,0) 70%, rgba(6,6,6,1) 100%)' }} />
-      </Box>
     </Box>
   )
 }

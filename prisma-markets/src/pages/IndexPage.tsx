@@ -21,6 +21,7 @@ import { BacktestPanel } from '../components/BacktestPanel'
 import { isOfficial } from '../lib/indexes'
 import { useFeatureOpen } from '../lib/holding'
 import { Page, PageHero, Panel, Stats } from './common'
+import { Sk } from '../components/Skeleton'
 
 const AMOUNTS = [25, 100, 250, 1000]
 type Ctx = ReturnType<typeof useWallet>
@@ -165,15 +166,15 @@ function Composer({ indexes, index, side, setIndex, setSide, wallet, chain, feeB
       <Box sx={{ mt: 3, p: 2, borderRadius: t.radius.panel, background: t.color.raised, display: 'grid', gap: 1 }}>
         {side === 'buy' ? (
           <>
-            <Row k="You get" v={index && shares > 0n ? `${fmtShares(shares, 4)} ${index.symbol}` : '…'} strong />
-            <Row k="At the pools' spot price" v={quote.data ? fmtUsdg(quote.data.total) : quote.isFetching ? 'reading the pools…' : '…'} />
-            <Row k="Most it can take" v={quote.data ? `${fmtUsdg(maxIn)}, the rest is refunded` : '…'} />
+            <Row k="You get" v={index && shares > 0n ? `${fmtShares(shares, 4)} ${index.symbol}` : <Sk />} strong />
+            <Row k="At the pools' spot price" v={quote.data ? fmtUsdg(quote.data.total) : quote.isFetching ? 'reading the pools…' : <Sk />} />
+            <Row k="Most it can take" v={quote.data ? `${fmtUsdg(maxIn)}, the rest is refunded` : <Sk />} />
           </>
         ) : (
           <>
-            <Row k="You sell" v={index && shares > 0n ? `${fmtShares(shares, 4)} ${index.symbol}` : '…'} strong />
-            <Row k="At the pools' spot price" v={quote.data ? fmtUsdg(quote.data.total) : quote.isFetching ? 'reading the pools…' : '…'} />
-            <Row k="Least you receive" v={quote.data ? fmtUsdg(minOut) : '…'} />
+            <Row k="You sell" v={index && shares > 0n ? `${fmtShares(shares, 4)} ${index.symbol}` : <Sk />} strong />
+            <Row k="At the pools' spot price" v={quote.data ? fmtUsdg(quote.data.total) : quote.isFetching ? 'reading the pools…' : <Sk />} />
+            <Row k="Least you receive" v={quote.data ? fmtUsdg(minOut) : <Sk />} />
           </>
         )}
         <Row k="Price floor" v={`${DEFAULT_SLIPPAGE_BPS / 100}% from spot, on every leg`} />
@@ -262,7 +263,7 @@ export default function IndexPage() {
           Solana
         </Choice>
       </Box>
-      <Stats items={[{ label: 'Indexes', value: indexes.data ? list.length : DEPLOYED ? '…' : '0' }, { label: 'Held in them', value: indexes.data ? fmtCompact(tvl) : DEPLOYED ? '…' : '$0' }, { label: 'Yours', value: account ? (w.data ? fmtUsd(mine, 0) : '…') : '-' }, { label: 'Router fee', value: holder ? '0%' : `${(feeBps / 100).toFixed(2)}%` }]} />
+      <Stats items={[{ label: 'Indexes', value: indexes.data ? list.length : DEPLOYED ? <Sk /> : '0' }, { label: 'Held in them', value: indexes.data ? fmtCompact(tvl) : DEPLOYED ? <Sk /> : '$0' }, { label: 'Yours', value: account ? (w.data ? fmtUsd(mine, 0) : <Sk />) : '-' }, { label: 'Router fee', value: holder ? '0%' : `${(feeBps / 100).toFixed(2)}%` }]} />
       <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>
         Read from the Index contracts on {ic.name}{DEPLOYED ? <>, factory <Box component="a" href={`${ic.explorer}/address/${ic.factory}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{ic.factory.slice(0, 6)}…{ic.factory.slice(-4)}</Box> and router <Box component="a" href={`${ic.explorer}/address/${ic.router}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{ic.router.slice(0, 6)}…{ic.router.slice(-4)}</Box></> : ''}. Prices come from each stock's deepest {q} pool on {ic.dexName}, as you look.{ic.key === 'base' ? ' The stocks on Base are Coinbase\'s tokenized shares.' : ''}
       </Typography>

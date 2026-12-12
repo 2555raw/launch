@@ -14,9 +14,10 @@ import { readCandles, type Candle, type ChainKey } from '../lib/candles'
 import { backtest } from '../lib/backtest'
 import { EarlyGate } from '../components/EarlyGate'
 import { Page, PageHero, Panel, Stats } from './common'
+import { Sk } from '../components/Skeleton'
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`
-const sign = (v?: number) => (v === undefined ? '…' : `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`)
+const sign = (v?: number) => (v === undefined ? <Sk /> : `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`)
 export default function LeaguePage() {
   const assets = useAssets()
   const rhPools = usePoolsOn(ROBINHOOD_INDEX, assets.data?.assets)
@@ -42,7 +43,7 @@ export default function LeaguePage() {
         <PageHero label="Index league" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>Live</Box>} title={<>Every index,<br />ranked.</>}
           lead="Every index on Robinhood Chain and Base, the featured ones and the community’s, ranked by how one share moved over the last 7 or 30 days: its fixed units valued at each stock's daily close in its own pool. What it holds and who made it are next to every row. Nothing is promoted; the featured indexes sit in the same table. Past moves are not a promise."
           action={<Button component={Link} to="/index/create" sx={{ ...Bt, height: 44, px: 2.5 }}>Make your own</Button>} />
-        <Stats items={[{ label: 'Indexes', value: rh.data && base.data ? all.length : '…' }, { label: 'Community', value: rh.data && base.data ? all.filter((x) => !isOfficial(x.address)).length : '…' }, { label: 'Held in them', value: rh.data && base.data ? fmtCompact(all.reduce((s, x) => s + x.tvlUsd, 0)) : '…' }, { label: 'Pools read', value: legs.length ? `${ready} of ${legs.length}` : '…' }]} />
+        <Stats items={[{ label: 'Indexes', value: rh.data && base.data ? all.length : <Sk /> }, { label: 'Community', value: rh.data && base.data ? all.filter((x) => !isOfficial(x.address)).length : <Sk /> }, { label: 'Held in them', value: rh.data && base.data ? fmtCompact(all.reduce((s, x) => s + x.tvlUsd, 0)) : <Sk /> }, { label: 'Pools read', value: legs.length ? `${ready} of ${legs.length}` : <Sk /> }]} />
         <Box sx={{ display: 'flex', gap: 1, mt: 4, flexWrap: 'wrap' }}>
           {([7, 30] as const).map((w) => <Box key={w} component="button" type="button" onClick={() => setWin(w)} aria-pressed={win === w} sx={{ all: 'unset', cursor: 'pointer', ...Vg, ml: 0, ...(win === w && { background: t.color.accent, color: t.color.onAccent }) }}>{w} days</Box>)}
           <Box sx={{ width: 12 }} />

@@ -13,6 +13,7 @@ import { useWallet } from '../components/wallet/WalletProvider'
 import { CheckIcon, ExternalIcon, RocketIcon, ShieldIcon, SparkIcon, TrendIcon, WalletIcon } from '../components/icons'
 import { MarkIcon } from '../components/Logo'
 import { Cell, Page, PageHero, Panel, Row, Stats, TableHead } from './common'
+import { Sk } from '../components/Skeleton'
 
 type Ctx = ReturnType<typeof useWallet>
 const TAXES = [100, 200, 500]
@@ -351,7 +352,7 @@ export default function LaunchPage() {
         }
       />
 
-      <Stats items={[{ label: 'Launches, 24h', value: d ? d.launches24h.toLocaleString('en-US') : '…' }, { label: 'Graduated, 24h', value: d ? d.graduated24h.toLocaleString('en-US') : '…' }, { label: 'Launch fee', value: d ? `${d.launchFeeEth} ETH` : '…' }, { label: 'Quote assets', value: d ? d.quotes.length : '…' }]} />
+      <Stats items={[{ label: 'Launches, 24h', value: d ? d.launches24h.toLocaleString('en-US') : <Sk /> }, { label: 'Graduated, 24h', value: d ? d.graduated24h.toLocaleString('en-US') : <Sk /> }, { label: 'Launch fee', value: d ? `${d.launchFeeEth} ETH` : <Sk /> }, { label: 'Quote assets', value: d ? d.quotes.length : <Sk /> }]} />
       <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>Counts from the factory's own events over the last 24 hours. The launch fee, the supply, the thresholds and the accepted quote assets are read from the Pons factory as you look.</Typography>
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) 420px' }, gap: 2.5, mt: { xs: 5, md: 7 }, alignItems: 'start' }}>

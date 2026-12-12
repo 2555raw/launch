@@ -52,8 +52,15 @@ export function resolveImg(url?: string | null): string | undefined {
   } catch {
     /* ignore */
   }
+  // Hosts that refuse to be embedded by other sites, or are often slow, go through our own image proxy.
+  try {
+    if (PROXIED.test(new URL(u).hostname)) return pub(`/api/img/${btoa(u).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`)
+  } catch {
+    /* ignore */
+  }
   return u
 }
+const PROXIED = /(^|\.)(ipfs\.io|gmgn\.ai|pinata\.cloud|ipfs\.dweb\.link|nftstorage\.link|arweave\.net|cf-ipfs\.com)$/i
 
 // Mirrored token artwork (host__filename). Anything missing here falls back to the source URL.
 const mirrored: Record<string, string> = Object.fromEntries(

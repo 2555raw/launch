@@ -38,6 +38,49 @@ function guardDom() {
   }
 }
 
+// Tickers and brand names stay as they are in Chinese: NVDA is NVDA, not 英伟达. Any element whose only
+// content is a ticker or a known name is marked translate="no" as it appears, before the translator reaches it.
+const TICKER = /^\$?[A-Z][A-Z0-9.]{1,9}(on|x)?$/
+const NAMES = new Set(['Assetra', 'Ondo', 'Robinhood', 'Robinhood Chain', 'Coinbase', 'Coinbase Wallet', 'MetaMask', 'Rabby', 'Phantom', 'Backed', 'xStocks', 'bStocks', 'Tether', 'Tether Gold', 'Paxos', 'Maple', 'Kamino', 'Ethena', 'Reserve', 'Theo', 'USD.AI', 'Base', 'Ethereum', 'Solana', 'Arbitrum', 'Optimism', 'Polygon', 'BNB Chain', 'LI.FI', 'Uniswap', 'Spark', 'Jupiter', 'Dinari', 'Superstate', 'Securitize', 'Franklin Templeton', 'BlackRock', 'WisdomTree'])
+function keepNames() {
+  const mark = (el: Element) => {
+    if (el.hasAttribute('translate')) return
+    // An element whose whole text is one name counts, even with icons inside it (a chip, a ticker row).
+    const text = el.textContent?.trim() ?? ''
+    if (text.length > 40) return
+    if (text && (TICKER.test(text) || NAMES.has(text))) {
+      el.setAttribute('translate', 'no')
+      el.classList.add('notranslate')
+    }
+  }
+  const scan = (root: Element) => {
+    mark(root)
+    root.querySelectorAll('*').forEach(mark)
+  }
+  scan(document.body)
+  // The asset names and tickers in the catalogue are kept as well (Meta Platforms, Apple, Circle, ...).
+  fetch(`${import.meta.env.BASE_URL}api/assets.json`)
+    .then((r) => r.json())
+    .then((d: { assets: { name: string; ticker: string; issuers: string[] }[] }) => {
+      for (const a of d.assets) {
+        NAMES.add(a.name)
+        NAMES.add(a.ticker)
+        a.issuers.forEach((i) => NAMES.add(i))
+      }
+      scan(document.body)
+    })
+    .catch(() => {})
+  new MutationObserver((muts) => {
+    for (const m of muts) {
+      if (m.type === 'characterData' && m.target.parentElement) mark(m.target.parentElement)
+      m.addedNodes.forEach((n) => {
+        if (n.nodeType === 1) scan(n as Element)
+        else if (n.parentElement) mark(n.parentElement)
+      })
+    }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true })
+}
+
 declare global {
   interface Window { googleTranslateElementInit?: () => void; google?: { translate: { TranslateElement: new (o: object, id: string) => unknown } } }
 }
@@ -46,6 +89,7 @@ export function startTranslator() {
   if (currentLang() !== 'zh') return
   setCookie('/en/zh-CN')
   guardDom()
+  keepNames()
   const host = document.createElement('div')
   host.id = 'gt-el'
   host.style.display = 'none'

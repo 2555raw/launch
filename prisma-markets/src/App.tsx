@@ -52,6 +52,8 @@ const SharePage = lazy(() => import('./pages/SharePage'))
 const WatchlistPage = lazy(() => import('./pages/WatchlistPage'))
 const IndexAutoInvestPage = lazy(() => import('./pages/IndexAutoInvestPage'))
 const LeaguePage = lazy(() => import('./pages/LeaguePage'))
+import { ErrorBoundary } from './components/ErrorBoundary'
+import { PageSkeleton } from './components/Skeleton'
 import { AlertWatcher } from './components/AlertWatcher'
 const CopyPage = lazy(() => import('./pages/CopyPage'))
 const LendMarketsPage = lazy(() => import('./pages/LendMarketsPage'))
@@ -62,6 +64,7 @@ const DeployAutoInvestPage = lazy(() => import('./pages/DeployAutoInvestPage'))
 const DocsPage = lazy(() => import('./pages/DocsPage'))
 const LegalPage = lazy(() => import('./pages/LegalPage'))
 const QuantumPage = lazy(() => import('./pages/QuantumPage'))
+const ChangelogPage = lazy(() => import('./pages/ChangelogPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
 function BgLayer() {
@@ -130,6 +133,7 @@ const TITLES: [string, string][] = [
   ['/agent', 'Agent'],
   ['/docs', 'Docs'],
   ['/quantum', 'Quantum security'],
+  ['/changelog', 'What’s new'],
   ['/terms', 'Terms of Service'],
   ['/privacy', 'Privacy Policy'],
 ]
@@ -152,6 +156,7 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  const { pathname } = useLocation()
   return (
     <>
       <BgLayer />
@@ -159,7 +164,8 @@ export default function App() {
       <RouteTitle />
       <Nav />
       <Box component="main">
-        <Suspense fallback={<Box sx={{ minHeight: '60dvh' }} />}>
+        <ErrorBoundary resetKey={pathname}>
+        <Suspense fallback={<PageSkeleton />}>
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/assets" element={<AssetsPage />} />
@@ -212,11 +218,13 @@ export default function App() {
             <Route path="/agent" element={<EarlyGate path="/agent"><AgentPage /></EarlyGate>} />
             <Route path="/docs" element={<DocsPage />} />
             <Route path="/quantum" element={<QuantumPage />} />
+            <Route path="/changelog" element={<ChangelogPage />} />
             <Route path="/terms" element={<LegalPage kind="terms" />} />
             <Route path="/privacy" element={<LegalPage kind="privacy" />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
+        </ErrorBoundary>
       </Box>
       <Footer />
       <TabBar />

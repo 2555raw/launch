@@ -10,6 +10,7 @@ import { poolFor } from '../lib/autopilot'
 import type { IndexChain } from '../lib/indexChains'
 import { readCandles, type ChainKey } from '../lib/candles'
 import { backtest } from '../lib/backtest'
+import { Sk } from './Skeleton'
 
 const sign = (v: number) => `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`
 const day = (s: number) => new Date(s * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
@@ -38,7 +39,7 @@ export function BacktestPanel({ ic, legs, compact }: { ic: IndexChain; legs: { t
   return (
     <Box>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-        <Typography sx={{ fontSize: 13, fontWeight: 500 }}>Backtest, held from {bt ? day(bt.days[0]) : '…'}</Typography>
+        <Typography sx={{ fontSize: 13, fontWeight: 500 }}>Backtest, held from {bt ? day(bt.days[0]) : <Sk />}</Typography>
         <Box sx={{ display: 'flex', gap: 0.75 }}>{([30, 90] as const).map((w) => <Box key={w} component="button" type="button" onClick={() => setWin(w)} aria-pressed={win === w} sx={{ all: 'unset', cursor: 'pointer', ...Vg, ml: 0, fontSize: 12, ...(win === w && { background: t.color.accent, color: t.color.onAccent }) }}>{w} days</Box>)}</Box>
       </Box>
       {bt ? (
@@ -49,7 +50,7 @@ export function BacktestPanel({ ic, legs, compact }: { ic: IndexChain; legs: { t
             <path d={path(bt.value, lo, hi)} fill="none" stroke={t.color.mark} strokeWidth={2.5} vectorEffect="non-scaling-stroke" />
           </Box>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(4, 1fr)' }, gap: 1, mt: 1.5 }}>
-            {[['This basket', sign(bt.ret), bt.ret >= 0], ['SPY, same days', spy ? sign(spy.ret) : '…', (spy?.ret ?? 0) >= 0], ['Best day', `${sign(bt.best.pct)} · ${day(bt.best.t)}`, true], ['Worst day', `${sign(bt.worst.pct)} · ${day(bt.worst.t)}`, false]].map(([k, v, up]) => (
+            {[['This basket', sign(bt.ret), bt.ret >= 0], ['SPY, same days', spy ? sign(spy.ret) : <Sk />, (spy?.ret ?? 0) >= 0], ['Best day', `${sign(bt.best.pct)} · ${day(bt.best.t)}`, true], ['Worst day', `${sign(bt.worst.pct)} · ${day(bt.worst.t)}`, false]].map(([k, v, up]) => (
               <Box key={k as string} sx={{ p: 1.25, borderRadius: t.radius.input, background: t.color.raised }}>
                 <Typography sx={{ fontSize: 11, color: t.color.textLabel }}>{k}</Typography>
                 <Typography sx={{ fontSize: 15, fontWeight: 500, color: up ? t.color.up : t.color.red }}>{v}</Typography>

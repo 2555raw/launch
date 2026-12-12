@@ -14,8 +14,9 @@ import { resolveImg } from '../lib/img'
 import { Spark } from '../components/CandleChart'
 import { EarlyGate } from '../components/EarlyGate'
 import { Page, PageHero, Panel } from './common'
+import { Sk } from '../components/Skeleton'
 
-const sign = (v?: number) => (v === undefined ? '…' : `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`)
+const sign = (v?: number) => (v === undefined ? <Sk /> : `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`)
 export default function WatchlistPage() {
   const s = useWatch()
   const assets = useAssets()
@@ -45,7 +46,7 @@ export default function WatchlistPage() {
                 <Box key={r.tk} sx={{ p: 1.5, borderRadius: t.radius.input, background: t.color.raised }}>
                   <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr auto', md: '200px 110px 90px 90px 110px 1fr' }, gap: 1.5, alignItems: 'center' }}>
                     <Box component={Link} to={`/assets/${r.tk}`} sx={{ display: 'flex', alignItems: 'center', gap: 1, textDecoration: 'none', color: t.color.text }}><Avatar src={resolveImg(r.st?.logo)} sx={{ width: 24, height: 24, background: z.surface2, fontSize: 10 }}>{r.tk[0]}</Avatar><Typography sx={{ fontSize: 14, fontWeight: 500 }}>{r.tk}</Typography></Box>
-                    <Typography sx={{ fontSize: 14 }}>{r.pool ? `$${r.pool.priceUsd.toFixed(2)}` : '…'}</Typography>
+                    <Typography sx={{ fontSize: 14 }}>{r.pool ? `$${r.pool.priceUsd.toFixed(2)}` : <Sk />}</Typography>
                     <Typography sx={{ fontSize: 12, color: (moveOver(cs, 1) ?? 0) >= 0 ? t.color.up : t.color.red, display: { xs: 'none', md: 'block' } }}>1d {sign(moveOver(cs, 1))}</Typography>
                     <Typography sx={{ fontSize: 12, color: (moveOver(cs, 7) ?? 0) >= 0 ? t.color.up : t.color.red, display: { xs: 'none', md: 'block' } }}>7d {sign(moveOver(cs, 7))}</Typography>
                     <Box sx={{ display: { xs: 'none', md: 'block' } }}><Spark candles={cs.slice(-30)} w={100} h={28} /></Box>

@@ -17,6 +17,7 @@ import { EarlyGate } from '../components/EarlyGate'
 import { CheckIcon, ExternalIcon, LockIcon, ShieldIcon, TargetIcon, WalletIcon } from '../components/icons'
 import { MarkIcon } from '../components/Logo'
 import { Page, PageHero, Panel, Stats } from './common'
+import { Sk } from '../components/Skeleton'
 
 const AMOUNTS = [25, 50, 100, 250]
 const FEATURED = ['NVDA', 'TSLA', 'SPY', 'AAPL', 'GOOGL', 'META', 'MSFT', 'AMZN', 'QQQ', 'SPCX']
@@ -147,11 +148,11 @@ function Composer({ oc, stocks, pools, loading, wallet, chain, onDone }: { oc: O
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>{EXPIRIES.map((x) => <Choice key={x.key} on={x.key === expiry.key} onClick={() => setExpiry(x)}>{x.label}</Choice>)}</Box>
       </Box>
       <Box sx={{ mt: 3, p: 2, borderRadius: t.radius.panel, background: t.color.raised, display: 'grid', gap: 1 }}>
-        <Row k="The order" v={stock && amt > 0n && lvl > 0 ? (k.side === 'buy' ? `${fmtUsdg(amt)} of ${stock.ticker} at ${fmtUsd(lvl)} or ${k.below ? 'lower' : 'higher'}` : `${amount} ${stock.ticker} at ${fmtUsd(lvl)} or ${k.below ? 'lower' : 'higher'}`) : '…'} strong />
-        {k.side === 'buy' && <Row k="About" v={units > 0 && stock ? `${units.toFixed(4)} ${stock.ticker} at that price` : '…'} />}
+        <Row k="The order" v={stock && amt > 0n && lvl > 0 ? (k.side === 'buy' ? `${fmtUsdg(amt)} of ${stock.ticker} at ${fmtUsd(lvl)} or ${k.below ? 'lower' : 'higher'}` : `${amount} ${stock.ticker} at ${fmtUsd(lvl)} or ${k.below ? 'lower' : 'higher'}`) : <Sk />} strong />
+        {k.side === 'buy' && <Row k="About" v={units > 0 && stock ? `${units.toFixed(4)} ${stock.ticker} at that price` : <Sk />} />}
         <Row k="Fill price floor" v={`${DEFAULT_SLIPPAGE_BPS / 100}% below the pool's spot, read at fill time`} />
         <Row k="Tip to whoever fills it" v={`${fmtUsdg(DEFAULT_TIP)} in ${oc.quote.symbol}${k.side === 'sell' ? ', from the proceeds' : ''}`} />
-        <Row k="Allowance to approve" v={stock && amt > 0n ? (k.side === 'buy' ? `${fmtUsdg(need)}, exact` : `${amount} ${stock.ticker}, exact`) : '…'} />
+        <Row k="Allowance to approve" v={stock && amt > 0n ? (k.side === 'buy' ? `${fmtUsdg(need)}, exact` : `${amount} ${stock.ticker}, exact`) : <Sk />} />
         <Row k={`${BRAND.name} fee`} v="None" />
       </Box>
       {short && stock && <Typography sx={{ fontSize: 12, color: t.color.red, mt: 1.5 }}>Your wallet holds {k.side === 'buy' ? fmtUsdg(bal!) + ' ' + oc.quote.symbol : fmtStock(bal!, stock.decimals) + ' ' + stock.ticker}. The order only fills while the balance covers it.</Typography>}
@@ -182,7 +183,7 @@ function OrderCard({ oc, o, wallet, chain, onChanged }: { oc: OrdersChain; o: On
   const dec = o.stock?.decimals ?? 18
   const dot = o.status === 'open' ? (o.triggered ? '#FFE866' : t.color.mark) : o.status === 'filled' ? t.color.mark : t.color.textFaint
   const title = o.side === 'buy' ? `${fmtUsdg(o.amountIn)} of ${o.stock?.ticker ?? 'stock'} at ${fmtUsd(o.levelUsd)} or ${k.below ? 'lower' : 'higher'}` : `Sell ${fmtStock(o.amountIn, dec)} ${o.stock?.ticker ?? 'stock'} at ${fmtUsd(o.levelUsd)} or ${k.below ? 'lower' : 'higher'}`
-  const sub = o.status === 'open' ? (o.triggered ? 'At the level now, fills within ten minutes' : `Waiting · ${o.stock?.ticker ?? ''} at ${o.pool ? fmtUsd(o.pool.priceUsd) : '…'} now`) : o.status === 'filled' ? `Filled ${fmtWhen(o.filledAt)}` : STATUS_LABEL[o.status]
+  const sub = o.status === 'open' ? (o.triggered ? 'At the level now, fills within ten minutes' : `Waiting · ${o.stock?.ticker ?? ''} at ${o.pool ? fmtUsd(o.pool.priceUsd) : <Sk />} now`) : o.status === 'filled' ? `Filled ${fmtWhen(o.filledAt)}` : STATUS_LABEL[o.status]
   return (
     <Panel sx={{ p: 2.5 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -255,7 +256,7 @@ export default function OrdersWithoutYouPage() {
         }
       />
 
-      <Stats items={[{ label: 'Orders placed', value: totals.data ? totals.data.orders : DEPLOYED ? '…' : '0' }, { label: 'Open', value: totals.data ? totals.data.open : DEPLOYED ? '…' : '0' }, { label: 'Filled', value: totals.data ? totals.data.filled : DEPLOYED ? '…' : '0' }, { label: `${BRAND.name} fee`, value: '0%' }]} />
+      <Stats items={[{ label: 'Orders placed', value: totals.data ? totals.data.orders : DEPLOYED ? <Sk /> : '0' }, { label: 'Open', value: totals.data ? totals.data.open : DEPLOYED ? <Sk /> : '0' }, { label: 'Filled', value: totals.data ? totals.data.filled : DEPLOYED ? <Sk /> : '0' }, { label: `${BRAND.name} fee`, value: '0%' }]} />
       <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>
         Read from the Orders contract on {oc.ic.name}{DEPLOYED ? <>, <Box component="a" href={`${oc.ic.explorer}/address/${oc.contract}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{oc.contract.slice(0, 6)}…{oc.contract.slice(-4)}</Box></> : ''}. Levels are kept as the pool's own price; the executor checks every order every ten minutes.
       </Typography>

@@ -12,6 +12,7 @@ import { TOKEN_LOGOS, resolveImg } from '../lib/img'
 import { useWallet } from '../components/wallet/WalletProvider'
 import { actions, useStore } from '../store'
 import { TokenPicker } from './TokenPicker'
+import { Sk } from '../components/Skeleton'
 
 const USDG_RH: Token = { chainId: ROBINHOOD, address: '0x5fc5360d0400a0fd4f2af552add042d716f1d168', symbol: 'USDG', name: 'Global Dollar', decimals: 6, logoURI: TOKEN_LOGOS.USDG }
 const ETH_RH: Token = { chainId: ROBINHOOD, address: '0x0000000000000000000000000000000000000000', symbol: 'ETH', name: 'ETH', decimals: 18, logoURI: TOKEN_LOGOS.ETH }
@@ -242,7 +243,7 @@ export function SwapWidget() {
               {q && <Typography sx={{ fontSize: 12, color: t.color.textLabel }}>{fmtDuration(q.estimate.executionDuration)}</Typography>}
             </Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <Typography sx={{ fontSize: 30, fontWeight: 500, lineHeight: 1.4, height: 32, display: 'flex', alignItems: 'center', flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', opacity: q ? 1 : 0.5 }}>{q && to.token ? fmtAmount(q.estimate.toAmount, to.token.decimals) : quote.isFetching ? '…' : '0'}</Typography>
+              <Typography sx={{ fontSize: 30, fontWeight: 500, lineHeight: 1.4, height: 32, display: 'flex', alignItems: 'center', flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', opacity: q ? 1 : 0.5 }}>{q && to.token ? fmtAmount(q.estimate.toAmount, to.token.decimals) : quote.isFetching ? <Sk /> : '0'}</Typography>
               <TokenButton side={to} label="to" onClick={() => setPicker('to')} />
             </Box>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: 16 }}>

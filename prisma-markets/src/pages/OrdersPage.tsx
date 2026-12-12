@@ -13,6 +13,7 @@ import { resolveImg } from '../lib/img'
 import { useWallet } from '../components/wallet/WalletProvider'
 import { ExternalIcon, LockIcon, RouteIcon, SearchIcon, TargetIcon } from '../components/icons'
 import { Page, PageHero, Panel } from './common'
+import { Sk } from '../components/Skeleton'
 
 const AMOUNTS = [50, 100, 250, 500, 1000]
 const OFFSETS = [-10, -5, -2, 2, 5, 10]
@@ -107,7 +108,7 @@ function OrderCard({ order, chains, onFill, running }: { order: Order; chains: C
         <>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', mt: 2, gap: 2 }}>
             <Typography sx={{ fontSize: 13, color: t.color.textMuted }}>
-              Now {price ? fmtUsd(price) : '…'}
+              Now {price ? fmtUsd(price) : <Sk />}
               {dist != null && <Box component="span" sx={{ color: order.status === 'triggered' ? t.color.mark : t.color.textLabel }}> · your level is {fmtPct(dist)} from here</Box>}
             </Typography>
             <Typography sx={{ fontSize: 13, color: t.color.textLabel }}>Level {fmtUsd(order.price)}</Typography>

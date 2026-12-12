@@ -17,12 +17,13 @@ import { ExternalIcon } from '../components/icons'
 import { Page, Panel } from './common'
 import { useWatch, watch } from '../lib/watch'
 import { useFeatureOpen } from '../lib/holding'
+import { Sk } from '../components/Skeleton'
 
 const usd = (v: number) => `$${v >= 1000 ? v.toLocaleString('en-US', { maximumFractionDigits: 0 }) : v.toFixed(2)}`
 const Move = ({ v, label, none }: { v?: number; label: string; none?: boolean }) => (
   <Box sx={{ p: 1.5, borderRadius: t.radius.input, background: t.color.raised }}>
     <Typography sx={{ fontSize: 11, color: t.color.textLabel }}>{label}</Typography>
-    <Typography sx={{ fontSize: 20, fontWeight: 500, mt: 0.25, color: v === undefined ? t.color.textMuted : v >= 0 ? t.color.up : t.color.red }}>{v === undefined ? (none ? '—' : '…') : `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`}</Typography>
+    <Typography sx={{ fontSize: 20, fontWeight: 500, mt: 0.25, color: v === undefined ? t.color.textMuted : v >= 0 ? t.color.up : t.color.red }}>{v === undefined ? (none ? '—' : <Sk />) : `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`}</Typography>
   </Box>
 )
 
@@ -57,7 +58,7 @@ export default function StockPage() {
           <Typography sx={{ fontSize: 14, color: t.color.textMuted, mt: 0.5 }}>{asset?.ticker} · {asset?.category}</Typography>
         </Box>
         <Box sx={{ textAlign: 'right' }}>
-          <Typography sx={{ fontSize: 34, fontWeight: 500 }}>{price ? usd(price) : '…'}</Typography>
+          <Typography sx={{ fontSize: 34, fontWeight: 500 }}>{price ? usd(price) : <Sk />}</Typography>
           <Typography sx={{ fontSize: 12, color: t.color.textLabel }}>{pool ? `in its ${ic.quote.symbol} pool on ${ic.name}` : noPool ? 'reference price across issuers' : 'reading the pool…'}</Typography>
         </Box>
       </Box>
@@ -70,7 +71,7 @@ export default function StockPage() {
         <Move label="30 days" none={noPool} v={candles.data ? moveOver(candles.data, 30) : undefined} />
         <Box sx={{ p: 1.5, borderRadius: t.radius.input, background: t.color.raised }}>
           <Typography sx={{ fontSize: 11, color: t.color.textLabel }}>Pool liquidity · 24h volume</Typography>
-          <Typography sx={{ fontSize: 20, fontWeight: 500, mt: 0.25 }}>{pool ? `${fmtCompact(pool.liquidityUsd)} · ${fmtCompact(pool.volume24hUsd)}` : noPool ? '—' : '…'}</Typography>
+          <Typography sx={{ fontSize: 20, fontWeight: 500, mt: 0.25 }}>{pool ? `${fmtCompact(pool.liquidityUsd)} · ${fmtCompact(pool.volume24hUsd)}` : noPool ? '—' : <Sk />}</Typography>
         </Box>
       </Box>
       <Panel sx={{ mt: 2.5, p: { xs: 2, md: 3 } }}>

@@ -8,6 +8,7 @@ import { readBalance } from '../lib/lifi'
 import { shortAddress, useWallet } from '../components/wallet/WalletProvider'
 import { Page, PageHero, Panel } from './common'
 import { pub } from '../lib/base'
+import { Sk } from '../components/Skeleton'
 
 const WATCH = [
   { chainId: ROBINHOOD, symbol: 'ETH', address: '0x0000000000000000000000000000000000000000', decimals: 18, logo: '/img/tokens/eth.png' },
@@ -71,7 +72,7 @@ export default function PortfolioPage() {
                       <Avatar src={chainLogo(chains?.find((c) => c.id === w.chainId))} sx={{ width: 12, height: 12 }} /> {chains?.find((c) => c.id === w.chainId)?.name}
                     </Typography>
                   </Box>
-                  <Typography sx={{ fontSize: 14, fontWeight: 500 }}>{balances[w.symbol + w.chainId] ?? '…'}</Typography>
+                  <Typography sx={{ fontSize: 14, fontWeight: 500 }}>{balances[w.symbol + w.chainId] ?? <Sk />}</Typography>
                 </Box>
               ))}
             </Box>

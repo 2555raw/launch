@@ -17,6 +17,7 @@ import { useWallet } from '../components/wallet/WalletProvider'
 import { CheckIcon, ExternalIcon, HandCoinIcon, LayersIcon, LockIcon, ShieldIcon, WalletIcon } from '../components/icons'
 import { MarkIcon } from '../components/Logo'
 import { Page, PageHero, Panel, Stats } from './common'
+import { Sk } from '../components/Skeleton'
 
 type Mode = 'supply' | 'withdraw' | 'collateral' | 'borrow' | 'repay' | 'remove'
 const MODES: { key: Mode; label: string; group: 'lend' | 'borrow' }[] = [
@@ -268,7 +269,7 @@ export default function LendMarketsPage() {
         }
       />
 
-      <Stats items={[{ label: 'Markets', value: markets.data ? list.length : DEPLOYED ? '…' : '0' }, { label: 'Supplied', value: markets.data ? fmtCompact(supplied) : DEPLOYED ? '…' : '$0' }, { label: 'Borrowed', value: markets.data ? fmtCompact(borrowed) : DEPLOYED ? '…' : '$0' }, { label: 'Yours', value: account ? (w.data ? fmtUsd(mine, 0) : '…') : '-' }]} />
+      <Stats items={[{ label: 'Markets', value: markets.data ? list.length : DEPLOYED ? <Sk /> : '0' }, { label: 'Supplied', value: markets.data ? fmtCompact(supplied) : DEPLOYED ? <Sk /> : '$0' }, { label: 'Borrowed', value: markets.data ? fmtCompact(borrowed) : DEPLOYED ? <Sk /> : '$0' }, { label: 'Yours', value: account ? (w.data ? fmtUsd(mine, 0) : <Sk />) : '-' }]} />
       <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 1.5 }}>
         Read from the Lend contract on Robinhood Chain{DEPLOYED && <>, <Box component="a" href={explorerAddress(LEND)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.textMuted }}>{LEND.slice(0, 6)}…{LEND.slice(-4)}</Box></>}. Collateral locked: {fmtCompact(collateralUsd)}. Prices come from each stock's deepest USDG pool on Uniswap v3.
       </Typography>

@@ -12,6 +12,7 @@ import { connectSol, disconnectSol, useSolWallet } from '../lib/sol/wallet'
 import { CheckIcon, ExternalIcon, LayersIcon, LockIcon, PieIcon, ShieldIcon, WalletIcon } from '../components/icons'
 import { MarkIcon } from '../components/Logo'
 import { Page, PageHero, Panel, Stats } from './common'
+import { Sk } from '../components/Skeleton'
 
 const AMOUNTS = [25, 100, 250, 1000]
 const idle: Progress = { phase: 'idle', sent: 0, total: 0, sigs: [] }
@@ -136,15 +137,15 @@ function Composer({ list, b, side, setB, setSide, owner, usdc, onDone, connect }
       <Box sx={{ mt: 3, p: 2, borderRadius: t.radius.panel, background: t.color.raised, display: 'grid', gap: 1 }}>
         {side === 'buy' ? (
           <>
-            <Row k="You buy" v={b ? `${b.legs.length} stocks, ${fmtUsdc(b.legs.length ? (amt - fee) / BigInt(b.legs.length) : 0n)} each` : '…'} strong />
-            <Row k="Transactions to sign" v={b ? `${b.legs.length}, in one prompt` : '…'} />
+            <Row k="You buy" v={b ? `${b.legs.length} stocks, ${fmtUsdc(b.legs.length ? (amt - fee) / BigInt(b.legs.length) : 0n)} each` : <Sk />} strong />
+            <Row k="Transactions to sign" v={b ? `${b.legs.length}, in one prompt` : <Sk />} />
             <Row k="Price floor" v={`${SLIPPAGE_BPS / 100}% from Jupiter's quote, on every leg`} />
             <Row k={`${BRAND.name} fee`} v={feeWallet() ? `${(FEE_BPS / 100).toFixed(2)}% in USDC, ${fmtUsdc(fee)}` : 'None'} />
           </>
         ) : (
           <>
-            <Row k="You sell" v={b ? `${pct}% of what you hold of ${b.legs.filter((l) => l.held > 0n).length} stocks` : '…'} strong />
-            <Row k="About" v={b ? fmtUsd((b.heldUsd * pct) / 100) : '…'} />
+            <Row k="You sell" v={b ? `${pct}% of what you hold of ${b.legs.filter((l) => l.held > 0n).length} stocks` : <Sk />} strong />
+            <Row k="About" v={b ? fmtUsd((b.heldUsd * pct) / 100) : <Sk />} />
             <Row k="Price floor" v={`${SLIPPAGE_BPS / 100}% from Jupiter's quote, on every leg`} />
             <Row k={`${BRAND.name} fee`} v={feeWallet() ? `${(FEE_BPS / 100).toFixed(2)}% of the USDC out` : 'None'} />
           </>
@@ -224,7 +225,7 @@ export default function SolanaPage() {
         </Panel>
       )}
 
-      <Stats items={[{ label: 'Baskets', value: String(list.length) }, { label: 'Stocks priced', value: prices.data ? String(Object.keys(prices.data).length) : '…' }, { label: 'Yours', value: owner ? (w.data ? fmtUsd(mine, 0) : '…') : '-' }, { label: `${BRAND.name} fee`, value: feeWallet() ? `${(FEE_BPS / 100).toFixed(2)}%` : '0%' }]} />
+      <Stats items={[{ label: 'Baskets', value: String(list.length) }, { label: 'Stocks priced', value: prices.data ? String(Object.keys(prices.data).length) : <Sk /> }, { label: 'Yours', value: owner ? (w.data ? fmtUsd(mine, 0) : <Sk />) : '-' }, { label: `${BRAND.name} fee`, value: feeWallet() ? `${(FEE_BPS / 100).toFixed(2)}%` : '0%' }]} />
       <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>Prices and routes from Jupiter, as you look. Balances read from your token accounts on Solana. A leg that would move its pool more than {MAX_IMPACT_PCT}% is refused before you sign anything.</Typography>
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) 440px' }, gap: 2.5, mt: { xs: 5, md: 7 }, alignItems: 'start' }}>

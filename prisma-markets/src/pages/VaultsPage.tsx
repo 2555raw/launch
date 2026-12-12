@@ -14,6 +14,7 @@ import { ExternalIcon, LockIcon, PieIcon, RefreshIcon, RouteIcon, SearchIcon, Va
 import { Page, PageHero, Panel } from './common'
 import { AllocBar, PALETTE, fmtPctPlain } from '../components/alloc'
 import { adoptUpdate, pendingUpdate, unfollow, useStrategies, versionOf, current as currentChange, type Strategy } from '../lib/strategies'
+import { Sk } from '../components/Skeleton'
 
 const DRAFT_KEY = 'verdex-vaults-draft'
 type Draft = { name: string; template?: string; chainId: number; weights: [string, number][]; rule: Rule; threshold: number }
@@ -184,7 +185,7 @@ function VaultCard({ vault, chain, chains, holder, prices, busy, onBusy, strateg
       <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 2, mt: 2.5, flexWrap: 'wrap' }}>
         <Box>
           <Typography sx={{ fontSize: 12, color: t.color.textLabel }}>Vault value</Typography>
-          <Typography sx={{ ...t.type.h4, color: t.color.text }}>{state ? fmtUsd(state.total) : readError ? '-' : '…'}</Typography>
+          <Typography sx={{ ...t.type.h4, color: t.color.text }}>{state ? fmtUsd(state.total) : readError ? '-' : <Sk />}</Typography>
         </Box>
         <Box sx={{ textAlign: 'right' }}>
           <Typography sx={{ fontSize: 12, color: t.color.textLabel }}>Max drift</Typography>
@@ -531,7 +532,7 @@ export default function VaultsPage() {
           <Label>Allocation</Label>
           <Typography sx={{ ...t.type.h4, color: t.color.text }}>{draft.name.trim() || 'Untitled vault'}</Typography>
           <Typography sx={{ ...t.type.small, color: t.color.textMuted, mt: 0.75 }}>
-            {preview.length} assets on {chain?.name ?? '…'}, funded with {quote.symbol}. {rule.label}{rule.key !== 'drift' ? `, or when any asset drifts ${draft.threshold}% off target` : ` past ${draft.threshold}%`}.
+            {preview.length} assets on {chain?.name ?? <Sk />}, funded with {quote.symbol}. {rule.label}{rule.key !== 'drift' ? `, or when any asset drifts ${draft.threshold}% off target` : ` past ${draft.threshold}%`}.
           </Typography>
           <Box sx={{ mt: 2.5 }}>
             <AllocBar assets={preview} height={14} />

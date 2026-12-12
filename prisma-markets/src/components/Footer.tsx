@@ -17,7 +17,7 @@ const columns: { title: string; items: NavItem[] }[] = [
   { title: 'Markets', items: pick('All assets', 'Watchlist', 'Private Markets', 'Issuers') },
   { title: 'Invest', items: pick('Index', 'Vaults', 'Strategies', 'Stock Pools') },
   { title: 'Trade', items: pick('Swap and Bridge', 'Auto-Invest', 'Orders', 'Stock Lend') },
-  { title: 'Resources', items: pick('Quantum security', 'Overview', 'Fees', 'Safety', 'FAQ') },
+  { title: 'Resources', items: pick('Quantum security', 'What’s new', 'Overview', 'Fees', 'Safety', 'FAQ') },
 ]
 
 function Column({ title, children }: { title: string; children: React.ReactNode }) {

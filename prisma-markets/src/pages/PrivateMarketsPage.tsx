@@ -10,6 +10,7 @@ import { resolveImg } from '../lib/img'
 import { CheckIcon, CloseIcon, CopyIcon, ExternalIcon, GlobeIcon, LockIcon, SearchIcon, ShieldIcon, TrendIcon, UsersIcon } from '../components/icons'
 import { MarkIcon } from '../components/Logo'
 import { Cell, Page, PageHero, Panel, Row, Stats, TableHead } from './common'
+import { Sk } from '../components/Skeleton'
 
 const SOL = pub('/logos/chains/1151111081099710.svg')
 const RETIRED_COUNT = Object.keys(RETIRED).length
@@ -80,7 +81,7 @@ function CompanyPanel({ x, onClose }: { x: Token; onClose: () => void }) {
         </Box>
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1.5, mt: 2.5 }}>
-        <Typography sx={{ fontSize: 30, fontWeight: 500, letterSpacing: '-0.02em' }}>{m.price != null ? fmtUsd(m.price) : '…'}</Typography>
+        <Typography sx={{ fontSize: 30, fontWeight: 500, letterSpacing: '-0.02em' }}>{m.price != null ? fmtUsd(m.price) : <Sk />}</Typography>
         <Change v={m.change24h} size={14} />
         <Typography sx={{ fontSize: 12, color: t.color.textLabel }}>24h</Typography>
       </Box>
@@ -95,13 +96,13 @@ function CompanyPanel({ x, onClose }: { x: Token; onClose: () => void }) {
         </Box>
       )}
       <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.25, mt: 2.5 }}>
-        <Fact label="Market cap" value={m.marketCap != null ? fmtCompact(m.marketCap) : '…'} />
-        <Fact label="Liquidity" value={m.liquidity != null ? fmtCompact(m.liquidity) : '…'} />
-        <Fact label="24h volume" value={m.volume24h != null ? fmtCompact(m.volume24h) : '…'} sub={m.buys24h != null ? `${m.buys24h} buys · ${m.sells24h ?? 0} sells` : undefined} />
-        <Fact label="Holders" value={m.holders != null ? m.holders.toLocaleString('en-US') : '…'} sub={m.traders24h != null ? `${m.traders24h.toLocaleString('en-US')} traded today` : undefined} />
+        <Fact label="Market cap" value={m.marketCap != null ? fmtCompact(m.marketCap) : <Sk />} />
+        <Fact label="Liquidity" value={m.liquidity != null ? fmtCompact(m.liquidity) : <Sk />} />
+        <Fact label="24h volume" value={m.volume24h != null ? fmtCompact(m.volume24h) : <Sk />} sub={m.buys24h != null ? `${m.buys24h} buys · ${m.sells24h ?? 0} sells` : undefined} />
+        <Fact label="Holders" value={m.holders != null ? m.holders.toLocaleString('en-US') : <Sk />} sub={m.traders24h != null ? `${m.traders24h.toLocaleString('en-US')} traded today` : undefined} />
         <Fact label="Transfer fee" value={fmtFee(x.chain.feeBps)} sub={feeLine(x)} />
-        <Fact label="Transfers" value={x.chain.paused == null ? '…' : x.chain.paused ? 'Paused' : 'Open'} sub="the issuer holds the pause switch" />
-        <Fact label="Supply" value={x.chain.supply != null ? x.chain.supply.toLocaleString('en-US', { maximumFractionDigits: 0 }) : '…'} sub="tokens, on Solana" />
+        <Fact label="Transfers" value={x.chain.paused == null ? <Sk /> : x.chain.paused ? 'Paused' : 'Open'} sub="the issuer holds the pause switch" />
+        <Fact label="Supply" value={x.chain.supply != null ? x.chain.supply.toLocaleString('en-US', { maximumFractionDigits: 0 }) : <Sk />} sub="tokens, on Solana" />
         <Fact label="First pool" value={fmtDate(m.firstPool)} />
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 2, p: 1.25, borderRadius: t.radius.input, background: t.color.hover }}>
@@ -215,7 +216,7 @@ export default function PrivateMarketsPage() {
         }
       />
 
-      <Stats items={[{ label: 'Private companies', value: ready ? live.length : '…' }, { label: 'Liquidity', value: ready ? fmtCompact(sum('liquidity')) : '…' }, { label: '24h volume', value: ready ? fmtCompact(sum('volume24h')) : '…' }, { label: 'Holders', value: ready ? sum('holders').toLocaleString('en-US') : '…' }]} />
+      <Stats items={[{ label: 'Private companies', value: ready ? live.length : <Sk /> }, { label: 'Liquidity', value: ready ? fmtCompact(sum('liquidity')) : <Sk /> }, { label: '24h volume', value: ready ? fmtCompact(sum('volume24h')) : <Sk /> }, { label: 'Holders', value: ready ? sum('holders').toLocaleString('en-US') : <Sk /> }]} />
       <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>
         Prices, liquidity, volume and holders are read from Jupiter for the issuer's current mints; the transfer fee, the pause switch and the supply from each mint on Solana. Liquidity is the issuer's pools on Meteora and Raydium as Jupiter sees them. {pm.data && !pm.data.sources.jupiter ? 'Jupiter did not answer; prices are from DexScreener.' : ''} {pm.data && !pm.data.sources.solana ? 'The Solana RPC did not answer; the mint columns are blank.' : ''}
       </Typography>
@@ -243,11 +244,11 @@ export default function PrivateMarketsPage() {
                     </Box>
                   </Box>
                 </Cell>
-                <Cell align="right" w={compact ? 96 : undefined} sx={{ fontWeight: 500 }}>{x.market.price != null ? fmtUsd(x.market.price) : '…'}</Cell>
+                <Cell align="right" w={compact ? 96 : undefined} sx={{ fontWeight: 500 }}>{x.market.price != null ? fmtUsd(x.market.price) : <Sk />}</Cell>
                 <Cell align="right" w={compact ? 72 : 90}><Change v={x.market.change24h} /></Cell>
-                <Cell align="right" hide="xs" w={compact ? 90 : undefined}>{x.market.liquidity != null ? fmtCompact(x.market.liquidity) : '…'}</Cell>
-                {!compact && <Cell align="right" hide="sm">{x.market.volume24h != null ? fmtCompact(x.market.volume24h) : '…'}</Cell>}
-                {!compact && <Cell align="right" hide="sm">{x.market.holders != null ? x.market.holders.toLocaleString('en-US') : '…'}</Cell>}
+                <Cell align="right" hide="xs" w={compact ? 90 : undefined}>{x.market.liquidity != null ? fmtCompact(x.market.liquidity) : <Sk />}</Cell>
+                {!compact && <Cell align="right" hide="sm">{x.market.volume24h != null ? fmtCompact(x.market.volume24h) : <Sk />}</Cell>}
+                {!compact && <Cell align="right" hide="sm">{x.market.holders != null ? x.market.holders.toLocaleString('en-US') : <Sk />}</Cell>}
                 <Cell align="right" hide="xs" w={compact ? 84 : undefined} sx={{ color: x.chain.nextFeeBps != null ? t.color.text : undefined }}>{fmtFee(x.chain.feeBps)}{x.chain.nextFeeBps != null ? ` → ${fmtFee(x.chain.nextFeeBps)}` : ''}</Cell>
               </Row>
             ))}
@@ -272,7 +273,7 @@ export default function PrivateMarketsPage() {
                       </Box>
                       <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 1.5, lineHeight: 1.5 }}>{x.note}</Typography>
                       <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 1.25 }}>
-                        Left in the pool: {x.market.liquidity != null ? fmtCompact(x.market.liquidity) : '…'} · {x.market.holders != null ? `${x.market.holders.toLocaleString('en-US')} holders` : '…'} · fee {fmtFee(x.chain.feeBps)}
+                        Left in the pool: {x.market.liquidity != null ? fmtCompact(x.market.liquidity) : <Sk />} · {x.market.holders != null ? `${x.market.holders.toLocaleString('en-US')} holders` : <Sk />} · fee {fmtFee(x.chain.feeBps)}
                       </Typography>
                     </Box>
                     {x.ticker && (

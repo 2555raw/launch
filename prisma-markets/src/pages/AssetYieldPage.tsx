@@ -12,6 +12,7 @@ import { useWallet } from '../components/wallet/WalletProvider'
 import { CheckIcon, CoinIcon, ExternalIcon, PercentIcon, ShieldIcon, TrendIcon, WalletIcon } from '../components/icons'
 import { MarkIcon } from '../components/Logo'
 import { Cell, Page, PageHero, Panel, Row, Stats, TableHead } from './common'
+import { Sk } from '../components/Skeleton'
 
 const SHARES = [25, 50, 75, 100]
 type Sel = { kind: 'stock'; address: string } | { kind: 'cash'; mode: 'deposit' | 'withdraw' }
@@ -403,7 +404,7 @@ export default function AssetYieldPage() {
         }
       />
 
-      <Stats items={[{ label: 'Savings rate', value: s ? `${s.apy.toFixed(2)}%` : '…' }, { label: 'In Spark Savings', value: s ? fmtCompact(s.totalUsd) : '…' }, { label: 'Stock pools', value: pools.data ? best.n : '…' }, { label: 'Best stock fee APR', value: pools.data ? `${Math.round(best.apr)}%` : '…' }]} />
+      <Stats items={[{ label: 'Savings rate', value: s ? `${s.apy.toFixed(2)}%` : <Sk /> }, { label: 'In Spark Savings', value: s ? fmtCompact(s.totalUsd) : <Sk /> }, { label: 'Stock pools', value: pools.data ? best.n : <Sk /> }, { label: 'Best stock fee APR', value: pools.data ? `${Math.round(best.apr)}%` : <Sk /> }]} />
       <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>The savings rate is read from the Spark vault and compounded per second. Stock pools are the Uniswap v3 pools on Robinhood Chain with at least $10k of liquidity; fee APR is one day of the pool fee at today's volume, times 365, over the liquidity.</Typography>
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: sel ? 'minmax(0,1fr) 400px' : 'minmax(0,1fr)' }, gap: 2.5, mt: { xs: 5, md: 7 }, alignItems: 'start' }}>

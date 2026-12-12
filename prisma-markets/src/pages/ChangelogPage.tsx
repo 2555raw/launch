@@ -1,0 +1,45 @@
+import { Box, Typography } from '@mui/material'
+import { Link } from 'react-router-dom'
+import { t } from '../theme/tokens'
+import { Page, PageHero } from './common'
+
+// What's new: the product changes users can see, newest first.
+type Entry = { date: string; tag: 'New' | 'Improved' | 'Security'; title: string; body: string; to?: string }
+
+const ENTRIES: Entry[] = [
+  { date: '12 December 2026', tag: 'Security', title: 'Post-quantum signed data', body: 'Every price, pool, index and chart is now signed with ML-DSA-65 (NIST FIPS 204) and verified in your browser before it is shown. The public API carries the same signatures.', to: '/quantum' },
+  { date: '12 December 2026', tag: 'New', title: 'Quantum exposure checker', body: 'See whether a wallet’s public key has been revealed on Ethereum, Base, Arbitrum, Optimism, Polygon and BNB Chain, and what that means.', to: '/quantum' },
+  { date: '12 December 2026', tag: 'New', title: 'MetaMask, Rabby, Coinbase Wallet and Phantom', body: 'Connect any of the four in one click on desktop, or open Assetra inside the wallet’s own app on your phone.' },
+  { date: '12 December 2026', tag: 'New', title: 'Assetra in Chinese', body: 'The whole site in Simplified Chinese with one tap on 中文. Tickers and brand names stay as they are.' },
+  { date: '12 December 2026', tag: 'Improved', title: 'Charts and asset pages', body: 'Cleaner candle charts that ignore stray trades in thin pools, and clear states for assets with no on-chain pool yet.' },
+  { date: '12 December 2026', tag: 'Improved', title: 'Terms of Service and Privacy Policy', body: 'Rewritten in full, with numbered clauses, a contents rail and a plain-language risk disclosure.', to: '/terms' },
+]
+
+const TAG: Record<Entry['tag'], string> = { New: t.color.mark, Improved: '#A1A1AA', Security: '#4ADE80' }
+
+export default function ChangelogPage() {
+  return (
+    <Page maxWidth={860}>
+      <PageHero label="Changelog" title="What’s new." lead="Everything we ship that you can see, newest first." />
+      <Box>
+        {ENTRIES.map((e) => (
+          <Box key={e.title} sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '180px 1fr' }, gap: { xs: 1, md: 4 }, py: 3.5, borderTop: `1px solid ${t.color.border}` }}>
+            <Box sx={{ display: 'flex', flexDirection: { xs: 'row', md: 'column' }, gap: 1.25, alignItems: { xs: 'center', md: 'flex-start' } }}>
+              <Typography sx={{ ...t.type.small, color: t.color.textLabel, m: 0 }}>{e.date}</Typography>
+              <Box component="span" sx={{ ...t.type.small, fontSize: 12, px: 1, py: 0.25, borderRadius: '999px', border: `1px solid ${TAG[e.tag]}`, color: TAG[e.tag] }}>{e.tag}</Box>
+            </Box>
+            <Box>
+              <Typography sx={{ ...t.type.lead, color: t.color.text, m: 0 }}>{e.title}</Typography>
+              <Typography sx={{ ...t.type.body, color: t.color.textMuted, mt: 1 }}>{e.body}</Typography>
+              {e.to && (
+                <Box component={Link} to={e.to} sx={{ display: 'inline-block', mt: 1.5, ...t.type.small, color: t.color.text }}>
+                  Learn more →
+                </Box>
+              )}
+            </Box>
+          </Box>
+        ))}
+      </Box>
+    </Page>
+  )
+}

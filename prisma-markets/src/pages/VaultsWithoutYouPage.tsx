@@ -19,6 +19,7 @@ import { useWallet } from '../components/wallet/WalletProvider'
 import { CheckIcon, ExternalIcon, LockIcon, PauseIcon, RefreshIcon, ShieldIcon, VaultIcon, WalletIcon } from '../components/icons'
 import { MarkIcon } from '../components/Logo'
 import { Page, PageHero, Panel, Stats } from './common'
+import { Sk } from '../components/Skeleton'
 
 type Ctx = ReturnType<typeof useWallet>
 type Tx = { phase: Phase; error?: string; hash?: string }
@@ -150,7 +151,7 @@ function Composer({ vc, stocks, pools, loading, wallet, chain, onDone }: { vc: V
         </Box>
       </Box>
       <Box sx={{ mt: 3, p: 2, borderRadius: t.radius.panel, background: t.color.raised, display: 'grid', gap: 1 }}>
-        <Row k="The vault" v={ok ? `${targets.length} stocks, ${bps.map((b, i) => `${targets[i].stock.ticker} ${pct(b, 0)}`).join(', ')}` : '…'} strong />
+        <Row k="The vault" v={ok ? `${targets.length} stocks, ${bps.map((b, i) => `${targets[i].stock.ticker} ${pct(b, 0)}`).join(', ')}` : <Sk />} strong />
         <Row k="Runs when" v={`any weight is ${pct(threshold, 0)} off, ${interval.label.toLowerCase()}`} />
         <Row k="Each run" v={`sells the overweight to ${vc.quote.symbol}, buys the underweight with it, sends it all to you`} />
         <Row k="Price floor" v={`${DEFAULT_SLIPPAGE_BPS / 100}% below spot on every leg, read at run time`} />
@@ -268,7 +269,7 @@ export default function VaultsWithoutYouPage() {
         }
       />
 
-      <Stats items={[{ label: 'Vaults', value: totals.data ? totals.data.vaults : DEPLOYED ? '…' : '0' }, { label: 'Active', value: totals.data ? totals.data.active : DEPLOYED ? '…' : '0' }, { label: 'Rebalances', value: totals.data ? totals.data.runs : DEPLOYED ? '…' : '0' }, { label: `${BRAND.name} fee`, value: '0%' }]} />
+      <Stats items={[{ label: 'Vaults', value: totals.data ? totals.data.vaults : DEPLOYED ? <Sk /> : '0' }, { label: 'Active', value: totals.data ? totals.data.active : DEPLOYED ? <Sk /> : '0' }, { label: 'Rebalances', value: totals.data ? totals.data.runs : DEPLOYED ? <Sk /> : '0' }, { label: `${BRAND.name} fee`, value: '0%' }]} />
       <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>
         Read from the Vaults contract on {vc.ic.name}{DEPLOYED ? <>, <Box component="a" href={`${vc.ic.explorer}/address/${vc.contract}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{vc.contract.slice(0, 6)}…{vc.contract.slice(-4)}</Box></> : ''}. Weights are valued at the stocks' pool prices; the executor checks every vault every ten minutes.
       </Typography>

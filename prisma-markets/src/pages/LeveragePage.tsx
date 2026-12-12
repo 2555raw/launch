@@ -19,6 +19,7 @@ import { useWallet } from '../components/wallet/WalletProvider'
 import { CheckIcon, ExternalIcon, HandCoinIcon, LockIcon, ShieldIcon, TrendIcon, WalletIcon } from '../components/icons'
 import { MarkIcon } from '../components/Logo'
 import { Page, PageHero, Panel, Stats } from './common'
+import { Sk } from '../components/Skeleton'
 
 type Side = 'long' | 'short'
 type Ctx = ReturnType<typeof useWallet>
@@ -266,7 +267,7 @@ export default function LeveragePage() {
         }
       />
 
-      <Stats items={[{ label: 'Stocks', value: markets.data ? pairs.length : DEPLOYED ? '…' : '0' }, { label: 'Open interest', value: caps.data ? fmtCompact(totalOi) : DEPLOYED ? '…' : '$0' }, { label: 'Your positions', value: account ? (w.data ? myPositions.length : '…') : '-' }, { label: 'Your equity', value: account ? (w.data ? fmtUsd(myEquity, 0) : '…') : '-' }]} />
+      <Stats items={[{ label: 'Stocks', value: markets.data ? pairs.length : DEPLOYED ? <Sk /> : '0' }, { label: 'Open interest', value: caps.data ? fmtCompact(totalOi) : DEPLOYED ? <Sk /> : '$0' }, { label: 'Your positions', value: account ? (w.data ? myPositions.length : <Sk />) : '-' }, { label: 'Your equity', value: account ? (w.data ? fmtUsd(myEquity, 0) : <Sk />) : '-' }]} />
       <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 1.5 }}>
         Read from the Leverage and Lend contracts on Robinhood Chain{DEPLOYED && <>, <Box component="a" href={explorerAddress(LEVERAGE)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.textMuted }}>{LEVERAGE.slice(0, 6)}…{LEVERAGE.slice(-4)}</Box></>}. Prices come from each stock's deepest USDG pool on Uniswap v3.
       </Typography>

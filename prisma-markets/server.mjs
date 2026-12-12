@@ -14,6 +14,7 @@ import { apiRead, isApiPath } from './scripts/api-lib.mjs'
 import { relayClaim } from './scripts/gift-relay.mjs'
 import { pushKey, pushPass, subscribe as pushSubscribe, unsubscribe as pushUnsubscribe, test as pushTest } from './scripts/push-lib.mjs'
 import { pqKey, pqSign } from './scripts/pq-lib.mjs'
+import { proxyImage } from './scripts/img-proxy.mjs'
 import { INDEX_PLANS_ADDRESS as INDEX_PLANS_BUILT_IN } from './scripts/index-plans-address.mjs'
 
 const ROOT = resolve('dist')
@@ -60,6 +61,13 @@ const server = http.createServer((req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end() }
   let path
   try { path = decodeURIComponent(new URL(req.url, 'http://x').pathname) } catch { res.writeHead(400); return res.end() }
+  if (path.startsWith('/api/img/')) {
+    return proxyImage(path.slice('/api/img/'.length)).then((r) => {
+      if (r.status !== 200) { res.writeHead(r.status, { 'cache-control': 'public, max-age=600' }); return res.end() }
+      res.writeHead(200, { 'content-type': r.type, 'cache-control': 'public, max-age=604800', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'", 'content-length': r.body.length })
+      return req.method === 'HEAD' ? res.end() : res.end(r.body)
+    })
+  }
   // The API: the same reads the site makes, as JSON, cached sixty seconds, open to anyone.
   // Static files under /api (the site's own data, e.g. /api/assets.json) are served as files, not as endpoints.
   const apiKey = path.replace(/\/+$/, '') || '/api'
@@ -72,11 +80,62 @@ const server = http.createServer((req, res) => {
   if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end() }
   if (existsSync(file) && statSync(file).isFile()) return send(req, res, file)
   const index = join(file, 'index.html')
-  if (existsSync(index)) return send(req, res, index)
+  if (existsSync(index)) return index === join(ROOT, 'index.html') ? sendPage(req, res, path) : send(req, res, index)
   // Anything with an extension that is not there is a real 404; everything else is a client route.
   if (extname(path) && !path.endsWith('.html')) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('not found') }
-  return send(req, res, join(ROOT, 'index.html'))
+  return sendPage(req, res, path)
 })
+
+// Client routes get index.html with a title, description and absolute share-image URLs for that page, so a
+// link shared to X, Telegram or iMessage shows what it points to.
+const PAGES = [
+  ['/quantum', 'Quantum security', 'Every price and chart signed with ML-DSA-65, NIST’s post-quantum standard, and verified in your browser. Check your wallet’s quantum exposure.'],
+  ['/changelog', 'What’s new', 'Everything Assetra ships that you can see, newest first.'],
+  ['/assets', 'All tokenized assets', 'Tokenized stocks, ETFs, commodities and treasuries from every issuer, side by side, with the best price across every chain.'],
+  ['/rwa-baskets', 'Baskets', 'Build, buy and automate baskets of tokenized assets in one transaction.'],
+  ['/issuers', 'Issuers', 'Every issuer of tokenized assets, side by side.'],
+  ['/lend', 'Lend and Borrow', 'Lend and borrow against tokenized assets, from your own wallet.'],
+  ['/portfolio', 'Portfolio', 'Everything you hold, across every chain.'],
+  ['/docs', 'Docs', 'How Assetra works.'],
+  ['/terms', 'Terms of Service', 'The terms on which you may use Assetra.'],
+  ['/privacy', 'Privacy Policy', 'How Assetra handles information.'],
+]
+let assetIndex = null
+function assetMeta(ticker) {
+  try {
+    if (!assetIndex) assetIndex = new Map(JSON.parse(readFileSync(join(ROOT, 'api', 'assets.json'), 'utf8')).assets.map((a) => [a.ticker.toUpperCase(), a]))
+    const a = assetIndex.get(ticker.toUpperCase())
+    if (!a) return null
+    return [`${a.name} (${a.ticker})`, `Buy tokenized ${a.name} from ${a.issuers.join(', ')}, with the best route across every chain. Non-custodial.`]
+  } catch { return null }
+}
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+function sendPage(req, res, path) {
+  const file = join(ROOT, 'index.html')
+  const host = String(req.headers['x-forwarded-host'] ?? req.headers.host ?? '').split(',')[0].trim()
+  const origin = host ? `${String(req.headers['x-forwarded-proto'] ?? 'https').split(',')[0]}://${host}` : ''
+  const m = /^\/assets\/([^/]+)$/.exec(path)
+  const hit = m ? assetMeta(decodeURIComponent(m[1])) : PAGES.find(([p]) => path === p || path.startsWith(p + '/'))?.slice(1)
+  let html = readFileSync(file, 'utf8')
+  if (hit) {
+    const [title, desc] = hit
+    const full = `${title} · Assetra`
+    html = html
+      .replace(/<title>[^<]*<\/title>/, `<title>${esc(full)}</title>`)
+      .replace(/(<meta name="description" content=")[^"]*/, `$1${esc(desc)}`)
+      .replace(/(<meta property="og:title" content=")[^"]*/, `$1${esc(full)}`)
+      .replace(/(<meta property="og:description" content=")[^"]*/, `$1${esc(desc)}`)
+  }
+  if (origin) html = html.replace(/content="\/brand\/og\.jpg"/g, `content="${origin}/brand/og.jpg"`).replace('<meta property="og:type"', `<meta property="og:url" content="${esc(origin + path)}" />\n    <meta property="og:type"`)
+  const headers = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff' }
+  if (/\bgzip\b/.test(req.headers['accept-encoding'] ?? '')) {
+    const buf = gzipSync(html)
+    res.writeHead(200, { ...headers, 'content-encoding': 'gzip', 'content-length': buf.length, vary: 'accept-encoding' })
+    return req.method === 'HEAD' ? res.end() : res.end(buf)
+  }
+  res.writeHead(200, { ...headers, 'content-length': Buffer.byteLength(html) })
+  return req.method === 'HEAD' ? res.end() : res.end(html)
+}
 server.listen(PORT, () => { console.log(`assetra serving ${ROOT} on :${PORT}`); if (!process.env.NO_WARM) setTimeout(warmCandles, 20_000); setInterval(() => pushPass((m) => console.log(`[push] ${m}`)).catch(() => {}), 90_000) })
 // Keep every stock pool's daily candles in the cache, so charts, backtests and the league load at once. The fetches
 // are paced inside the API library; a full round takes a few minutes and runs every twenty-five.

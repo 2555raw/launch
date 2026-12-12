@@ -12,6 +12,7 @@ import { useWallet } from '../components/wallet/WalletProvider'
 import { BoltIcon, CheckIcon, DropIcon, ExternalIcon, PercentIcon, SearchIcon, ShieldIcon, WalletIcon } from '../components/icons'
 import { MarkIcon } from '../components/Logo'
 import { Cell, Page, PageHero, Panel, Row, Stats, TableHead } from './common'
+import { Sk } from '../components/Skeleton'
 
 const PRESETS: { label: string; pct: number | null }[] = [
   { label: '±2%', pct: 0.02 },
@@ -379,7 +380,7 @@ export default function StockPoolsPage() {
         }
       />
 
-      <Stats items={[{ label: 'Pools', value: pools.data ? totals.n : '…' }, { label: 'Liquidity', value: pools.data ? fmtCompact(totals.liq) : '…' }, { label: '24h volume', value: pools.data ? fmtCompact(totals.vol) : '…' }, { label: '24h fees to LPs', value: pools.data ? fmtCompact(totals.fees) : '…' }]} />
+      <Stats items={[{ label: 'Pools', value: pools.data ? totals.n : <Sk /> }, { label: 'Liquidity', value: pools.data ? fmtCompact(totals.liq) : <Sk /> }, { label: '24h volume', value: pools.data ? fmtCompact(totals.vol) : <Sk /> }, { label: '24h fees to LPs', value: pools.data ? fmtCompact(totals.fees) : <Sk /> }]} />
       <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>Pools from the Uniswap v3 factory on Robinhood Chain for every stock {BRAND.name} lists, against USDG and ETH. Volume and liquidity in dollars from DexScreener, price and tick from each pool, refreshed every minute.</Typography>
 
       {account && (

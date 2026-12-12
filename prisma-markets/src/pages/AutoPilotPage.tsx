@@ -16,6 +16,7 @@ import { useWallet } from '../components/wallet/WalletProvider'
 import { CalendarIcon, CheckIcon, ExternalIcon, LockIcon, PauseIcon, RefreshIcon, ShieldIcon, WalletIcon } from '../components/icons'
 import { MarkIcon } from '../components/Logo'
 import { Page, PageHero, Panel, Stats } from './common'
+import { Sk } from '../components/Skeleton'
 
 const AMOUNTS = [25, 50, 100, 250]
 const BUYS = [4, 12, 26, 52]
@@ -141,12 +142,12 @@ function Composer({ pc, stocks, pools, loading, wallet, chain, onDone }: { pc: P
       </Box>
 
       <Box sx={{ mt: 3, p: 2, borderRadius: t.radius.panel, background: t.color.raised, display: 'grid', gap: 1 }}>
-        <Row k="Each buy" v={amt > 0n && stock ? `${fmtUsdg(amt)} → about ${shares.toFixed(4)} ${stock.ticker}` : '…'} />
-        <Row k="Per month" v={perMonth > 0 ? fmtUsdg(parseUnits(perMonth.toFixed(2), 6)) : '…'} />
+        <Row k="Each buy" v={amt > 0n && stock ? `${fmtUsdg(amt)} → about ${shares.toFixed(4)} ${stock.ticker}` : <Sk />} />
+        <Row k="Per month" v={perMonth > 0 ? fmtUsdg(parseUnits(perMonth.toFixed(2), 6)) : <Sk />} />
         <Row k="Tip to whoever runs it" v={`${fmtUsdg(DEFAULT_TIP)} per buy, in ${pc.quote.symbol}`} />
         <Row k="Price floor" v={`${DEFAULT_SLIPPAGE_BPS / 100}% below the pool's spot price`} />
-        <Row k="Allowance to approve" v={budget > 0n ? `${fmtUsdg(budget)}${buys === UNLIMITED ? ', one year of buys' : ''}` : '…'} strong />
-        <Row k="Already approved" v={allowance.data ? fmtUsdg(allowance.data.allowance) : '…'} />
+        <Row k="Allowance to approve" v={budget > 0n ? `${fmtUsdg(budget)}${buys === UNLIMITED ? ', one year of buys' : ''}` : <Sk />} strong />
+        <Row k="Already approved" v={allowance.data ? fmtUsdg(allowance.data.allowance) : <Sk />} />
         <Row k={`${BRAND.name} fee`} v="None" />
       </Box>
       {allowance.data && amt > 0n && allowance.data.balance < amt + DEFAULT_TIP && <Typography sx={{ fontSize: 12, color: t.color.red, mt: 1.5 }}>Your wallet holds {fmtUsdg(allowance.data.balance)} {pc.quote.symbol}. A buy only runs while the balance covers it.</Typography>}
@@ -262,7 +263,7 @@ export default function AutoPilotPage() {
         }
       />
 
-      <Stats items={[{ label: 'Plans', value: totals.data ? totals.data.plans : DEPLOYED ? '…' : '0' }, { label: 'Running', value: totals.data ? totals.data.running : DEPLOYED ? '…' : '0' }, { label: 'Buys made', value: totals.data ? totals.data.buys : DEPLOYED ? '…' : '0' }, { label: `${pc.quote.symbol} invested`, value: totals.data ? fmtCompact(totals.data.spent) : DEPLOYED ? '…' : '$0' }]} />
+      <Stats items={[{ label: 'Plans', value: totals.data ? totals.data.plans : DEPLOYED ? <Sk /> : '0' }, { label: 'Running', value: totals.data ? totals.data.running : DEPLOYED ? <Sk /> : '0' }, { label: 'Buys made', value: totals.data ? totals.data.buys : DEPLOYED ? <Sk /> : '0' }, { label: `${pc.quote.symbol} invested`, value: totals.data ? fmtCompact(totals.data.spent) : DEPLOYED ? <Sk /> : '$0' }]} />
       <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>
         Read from the Auto-Invest contract on {pc.ic.name}{DEPLOYED ? <>, <Box component="a" href={`${pc.ic.explorer}/address/${pc.contract}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{pc.contract.slice(0, 6)}…{pc.contract.slice(-4)}</Box></> : ''}. Buys run from the plan's own allowance; the contract never holds a balance.
       </Typography>

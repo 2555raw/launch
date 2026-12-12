@@ -18,6 +18,7 @@ import { useWallet } from '../components/wallet/WalletProvider'
 import { CheckIcon, ExternalIcon, LockIcon, PauseIcon, RefreshIcon, ShieldIcon, SparkIcon, WalletIcon } from '../components/icons'
 import { MarkIcon } from '../components/Logo'
 import { Page, PageHero, Panel, Stats } from './common'
+import { Sk } from '../components/Skeleton'
 
 type Ctx = ReturnType<typeof useWallet>
 type Tx = { phase: Phase; error?: string; hash?: string }
@@ -185,7 +186,7 @@ function Composer({ stocks, pools, loading, wallet, chain, onDone }: { stocks: S
         </Box>
       </Box>
       <Box sx={{ mt: 3, p: 2, borderRadius: t.radius.panel, background: t.color.raised, display: 'grid', gap: 1 }}>
-        <Row k="The mandate" v={ok ? describeMandate(rule, param, tickers, perTrade, hourly) : '…'} strong />
+        <Row k="The mandate" v={ok ? describeMandate(rule, param, tickers, perTrade, hourly) : <Sk />} strong />
         <Row k="Caps" v={`${usd(perTrade)} a trade, ${usd(perDay)} a day${weekX ? `, ${usd(perDay * weekX)} a week` : ''}${rule.side !== 'sell' ? `, ${usd(budget)} in all` : ''}, the same stock ${cooldownPhrase(cooldown.seconds)}`} />
         <Row k="Price floor" v={`${DEFAULT_SLIPPAGE_BPS / 100}% below spot, read at trade time`} />
         <Row k="Tip to whoever runs it" v={`${fmtUsdg(DEFAULT_TIP)} per trade${rule.side === 'buy' ? ', pulled with the buy' : rule.side === 'sell' ? ', from the sale proceeds' : ', pulled with a buy or from a sale'}`} />
@@ -339,7 +340,7 @@ export default function AgentWithoutYouPage() {
         }
       />
 
-      <Stats items={[{ label: 'Mandates', value: totals.data ? totals.data.mandates : DEPLOYED ? '…' : '0' }, { label: 'Active', value: totals.data ? totals.data.active : DEPLOYED ? '…' : '0' }, { label: 'Trades', value: totals.data ? totals.data.trades : DEPLOYED ? '…' : '0' }, { label: `${BRAND.name} fee`, value: '0%' }]} />
+      <Stats items={[{ label: 'Mandates', value: totals.data ? totals.data.mandates : DEPLOYED ? <Sk /> : '0' }, { label: 'Active', value: totals.data ? totals.data.active : DEPLOYED ? <Sk /> : '0' }, { label: 'Trades', value: totals.data ? totals.data.trades : DEPLOYED ? <Sk /> : '0' }, { label: `${BRAND.name} fee`, value: '0%' }]} />
       <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>
         Read from the Agent contract on Robinhood Chain{DEPLOYED ? <>, <Box component="a" href={explorerAddress(CONTRACT)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{CONTRACT.slice(0, 6)}…{CONTRACT.slice(-4)}</Box></> : ''}. The limits live in the contract; the executor checks every mandate every ten minutes.
       </Typography>

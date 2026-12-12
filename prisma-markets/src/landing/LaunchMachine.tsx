@@ -326,12 +326,6 @@ export function LaunchMachine() {
         <Poly p={[[-5.85, 1.75, 0.35], [-4.35, 1.75, 0.35], [-4.35, 3.25, 0.35], [-5.85, 3.25, 0.35]]} />
         {([[-6.05, 1.55], [-4.15, 1.55], [-4.15, 3.45], [-6.05, 3.45]] as const).map(([x, y]) => { const [cx, cy] = iso([x, y, 0.35]); return <ellipse key={`${x}${y}`} cx={f(cx)} cy={f(cy)} rx={f(RX * 0.06)} ry={f(RY * 0.06)} fill="none" stroke={LINE} /> })}
         <Belt x0={-4.0} x1={0.75} y0={2.15} y1={2.85} z={0.3} />
-        {(() => { const [x, y] = iso([0.15, 2.5, 0.32]); return (
-          <g>
-            <ellipse cx={f(x)} cy={f(y)} rx={f(RX * 0.28)} ry={f(RY * 0.28)} fill={FILL} stroke={LINE} />
-            <path d={`M${f(x - RX * 0.16)} ${f(y)} q${f(RX * 0.08)} ${f(-RY * 0.2)} ${f(RX * 0.16)} 0 t${f(RX * 0.16)} 0`} fill="none" stroke={LINE} strokeWidth={0.9} />
-          </g>
-        ) })()}
 
         {/* Central building, plinth, housing and the mark */}
         <Column at={[0, 0, 0]} size={[5, 5, 0]} />

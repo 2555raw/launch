@@ -25,7 +25,7 @@ export function CryptoBar() {
   const none = !markets.length;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[.06] bg-[#08090f]/95 backdrop-blur-md lg:left-60">
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[.06] bg-[#08090f]/70 backdrop-blur-xl backdrop-saturate-150 lg:left-60">
       <div className="flex h-10 items-center">
         <div className="flex min-w-0 flex-1 items-center gap-0 overflow-x-auto [scrollbar-width:none]">
           {none ? (

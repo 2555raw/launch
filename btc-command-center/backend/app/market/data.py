@@ -262,3 +262,20 @@ async def build_quote(md: MarketData):
     oldest = min(t.fetched_at, m.fetched_at, b.fetched_at)
     return Quote(last=t.value["last"], mark=m.value["mark"], bids=b.value["bids"], asks=b.value["asks"], ts=oldest,
                  price_ok=ok, funding_rate=None if isinstance(f, Unavailable) else f.value["rate"]), None
+
+
+async def sparklines(md: MarketData):
+    """Cierres horarios reales de las últimas 24 h (OKX spot, pares USDT) de cada cripto, para las mini-gráficas.
+    Una moneda que falle sale como None: nunca se rellena con datos inventados."""
+    async def one(sym: str):
+        async def fn():
+            j = await md._get(f"{OKX}/api/v5/market/candles", {"instId": f"{sym}-USDT", "bar": "1H", "limit": "25"})
+            if j.get("code") != "0" or not j.get("data"):
+                return Unavailable("okx", f"{sym}: {j.get('msg') or 'sin velas'}")
+            rows = sorted(j["data"], key=lambda r: int(r[0]))
+            return Fetched("okx", time.time(), [[int(r[0]), float(r[4])] for r in rows])
+        r = await md._cached(f"okx:spark:{sym}", 300, fn)
+        return sym, (None if isinstance(r, Unavailable) else r.value)
+
+    out = dict(await asyncio.gather(*(one(s) for s, _ in COINS)))
+    return Fetched("okx", time.time(), out)

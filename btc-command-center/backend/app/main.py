@@ -31,7 +31,7 @@ from app.hq.secrets import SettingsStore
 from app.hq.seed import seed_agents
 from app.hq.service import HQ
 from app.news.feeds import NewsService
-from app.market.data import TIMEFRAMES, MarketData, build_quote, markets
+from app.market.data import TIMEFRAMES, MarketData, build_quote, markets, sparklines
 from app.orders.paper import OrderRequest, PaperBroker, Rejected, liq_price, walk_book
 from app.signals.engine import RULES_VERSION, RiskSettings, evaluate
 
@@ -133,6 +133,13 @@ async def get_markets():
     if r.value is None:
         raise HTTPException(503, {"source": r.source, "reason": getattr(r, "reason", "no disponible")})
     return {"source": r.source, "age_s": round(r.age, 1), "coins": r.value}
+
+
+@app.get("/api/markets/sparklines")
+async def get_sparklines():
+    """Cierres horarios de las últimas 24 h por moneda (null si OKX no las da)."""
+    r = await sparklines(app.state.md)
+    return {"source": r.source, "series": r.value}
 
 
 @app.get("/api/news")

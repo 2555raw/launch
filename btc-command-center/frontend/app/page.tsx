@@ -98,11 +98,12 @@ export default function OfficePage() {
   };
 
   return (
+    <div className="flex flex-col gap-4">
+      <div className="mx-auto w-full max-w-[1400px] rounded-2xl border border-line bg-[#aeb9e3] p-2 shadow-[0_0_40px_#5ef2c61a]">
+        <Office data={data} onSelect={setSel} />
+      </div>
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
       <div className="flex min-w-0 flex-col gap-4">
-        <div className="rounded-2xl border border-line bg-[#aeb9e3] p-2 shadow-[0_0_40px_#5ef2c61a]">
-          <Office data={data} onSelect={setSel} />
-        </div>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
           {AGENTS.map((a) => (
             <button key={a.id} onClick={() => setSel(a.id)}
@@ -136,6 +137,7 @@ export default function OfficePage() {
           <div className="panel p-4 text-sm text-mut">Haz clic en un agente de la oficina para ver qué hace y hablar con él.</div>
         )}
       </div>
+    </div>
     </div>
   );
 }

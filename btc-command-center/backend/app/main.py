@@ -21,6 +21,15 @@ from app.agents.chat import MAX_USER_CHARS, PERSONAS, AgentChat, build_context
 from app.analysis.snapshot import build_snapshot
 from app.config import settings
 from app.db.models import ChatMessage, make_sessionmaker
+import app.hq.models  # noqa: F401 — registra las tablas hq_* antes de crear la base de datos
+from app.hq.api import router as hq_router
+from app.hq.coordinator import Coordinator
+from app.hq.llm import LLM
+from app.hq.market import Market
+from app.hq.runner import Runner
+from app.hq.secrets import SettingsStore
+from app.hq.seed import seed_agents
+from app.hq.service import HQ
 from app.market.data import TIMEFRAMES, MarketData, build_quote, markets
 from app.orders.paper import OrderRequest, PaperBroker, Rejected, liq_price, walk_book
 from app.signals.engine import RULES_VERSION, RiskSettings, evaluate
@@ -73,18 +82,39 @@ async def lifespan(app: FastAPI):
     app.state.md = MarketData()
     app.state.hub = Hub()
     app.state.broker = PaperBroker(make_sessionmaker(settings.database_url), start_balance=settings.paper_start_balance)
-    app.state.chat = AgentChat(settings.anthropic_api_key, settings.anthropic_model)
+    sm = app.state.broker.sm
+    # AI Headquarters: una sola IA privada (clave cifrada en el backend) para el chat y los agentes
+    store = SettingsStore(sm)
+    app.state.llm = LLM(store)
+    app.state.hq = HQ(sm, store, app.state.llm, Market(app.state.md, app.state.broker), notify=app.state.hub.send)
+    seed_agents(sm)
+    app.state.hq.recover()
+    app.state.runner = Runner(app.state.hq)
+    app.state.coordinator = Coordinator(app.state.hq)
+    app.state.chat_conv_locks = {}
+    app.state.chat = AgentChat(None, app.state.llm.model)
     app.state.chat_locks = {a: asyncio.Lock() for a in PERSONAS}
-    task = asyncio.create_task(monitor(app)) if settings.run_monitor else None
+    tasks = [asyncio.create_task(monitor(app))] if settings.run_monitor else []
+    if settings.run_monitor:
+        tasks.append(asyncio.create_task(app.state.runner.loop()))
     yield
-    if task:
-        task.cancel()
+    for t in tasks:
+        t.cancel()
     await app.state.md.close()
 
 
 app = FastAPI(title="BTC Command Center", version="0.5.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins,
-                   allow_methods=["GET", "POST", "PATCH", "DELETE"], allow_headers=["*"])
+                   allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"], allow_headers=["*"])
+app.include_router(hq_router)
+
+
+def _sync_chat() -> AgentChat:
+    """El chat por agente usa la misma IA privada que el HQ (clave de Settings o del .env)."""
+    c, llm = app.state.chat, app.state.llm
+    c.client = llm.client() if llm.configured else None
+    c.model = llm.model
+    return c
 
 
 # ------------------------------------------------------------------ mercado
@@ -124,8 +154,9 @@ async def services():
     out["trading paper"] = {"status": "ok", "reason": "precios reales de OKX, ejecución simulada"}
     out["exchange binance"] = {"status": "no configurado", "reason": "fase 6"}
     out["exchange bybit"] = {"status": "no configurado", "reason": "fase 6"}
-    out["llm (agentes)"] = {"status": "configurado" if settings.anthropic_api_key else "no configurado",
-                            "reason": settings.anthropic_model if settings.anthropic_api_key else "falta ANTHROPIC_API_KEY en el .env del backend"}
+    llm = app.state.llm
+    out["llm (agentes)"] = {"status": "configurado" if llm.configured else "no configurado",
+                            "reason": llm.model if llm.configured else "falta la API Key: añádela en Settings"}
     out["telegram"] = {"status": "no configurado", "reason": "fase 7"}
     return out
 
@@ -338,15 +369,16 @@ async def _gather_context(agent: str) -> str:
 
 @app.get("/api/agents/{agent}/chat")
 async def chat_history(agent: str):
-    return {"configured": app.state.chat.configured, "model": settings.anthropic_model if app.state.chat.configured else None,
+    c = _sync_chat()
+    return {"configured": c.configured, "model": c.model if c.configured else None,
             "messages": await asyncio.to_thread(_chat_history, _agent(agent))}
 
 
 @app.post("/api/agents/{agent}/chat")
 async def chat(agent: str, body: ChatIn):
     agent = _agent(agent)
-    if not app.state.chat.configured:
-        raise HTTPException(503, {"errors": ["El chat no está conectado: falta ANTHROPIC_API_KEY en el .env del backend."]})
+    if not _sync_chat().configured:
+        raise HTTPException(503, {"errors": ["El chat no está conectado: añade tu API Key en Settings."]})
     lock = app.state.chat_locks[agent]
     if lock.locked():
         raise HTTPException(429, {"errors": ["Espera a que termine la respuesta anterior."]})

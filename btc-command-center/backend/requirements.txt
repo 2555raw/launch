@@ -7,3 +7,4 @@ pytest==9.2.0
 pytest-asyncio
 sqlalchemy==2.0.59
 anthropic==2.21.0
+cryptography==51.0.1

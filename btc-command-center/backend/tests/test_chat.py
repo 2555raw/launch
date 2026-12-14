@@ -80,6 +80,10 @@ def api(tmp_path, monkeypatch):
     object.__setattr__(settings, "database_url", f"sqlite:///{tmp_path}/t.db")
     object.__setattr__(settings, "run_monitor", False)
 
+    from cryptography.fernet import Fernet
+    monkeypatch.setenv("HQ_SECRET_KEY", Fernet.generate_key().decode())
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+
     async def ctx(agent):
         return "DATOS: {}"
     monkeypatch.setattr(m, "_gather_context", ctx)
@@ -93,11 +97,13 @@ def test_chat_endpoint_unconfigured_then_configured(api):
     c, m = api
     m.app.state.chat = AgentChat(None, "m")
     r = c.post("/api/agents/bark/chat", json={"message": "hola"})
-    assert r.status_code == 503 and "ANTHROPIC_API_KEY" in r.json()["detail"]["errors"][0]
+    assert r.status_code == 503 and "API Key" in r.json()["detail"]["errors"][0]
     assert c.post("/api/agents/nadie/chat", json={"message": "hola"}).status_code == 404
     assert c.post("/api/agents/bark/chat", json={"message": "x" * 3000}).status_code == 422
 
     m.app.state.chat = fake_chat(text="Esperamos.")
+    fake = m.app.state.chat.client   # la clave sale de la IA compartida del HQ
+    m.app.state.llm = SimpleNamespace(configured=True, model="claude-opus-5-5", client=lambda: fake)
     r = c.post("/api/agents/bark/chat", json={"message": "¿entramos?"})
     assert r.status_code == 200 and r.json()["reply"]["content"] == "Esperamos."
     h = c.get("/api/agents/bark/chat").json()

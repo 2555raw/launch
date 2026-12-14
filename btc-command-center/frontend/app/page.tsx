@@ -1,333 +1,304 @@
 "use client";
-// Portada clara: mercado cripto en tiempo real (OKX spot, pares USDT ≈ USD). Nada inventado:
-// si no llegan precios se dice, y una mini-gráfica sin datos se queda vacía.
+// Portada: la página de producto de AI Headquarters. Todo lo que se ve son datos reales del proyecto
+// (oficina, agentes, aprobaciones, mercado y noticias); si algo no está disponible, se dice.
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { HQOffice } from "@/components/hq/HQOffice";
+import { Avatar, StatePill } from "@/components/hq/ui";
+import { MarketSection, openPalette } from "@/components/home/Market";
+import { Reveal, useScrollProgress } from "@/components/ui/Reveal";
+import { useHQ } from "@/lib/hq";
 import { useLive } from "@/lib/live";
-import type { Coin } from "@/lib/types";
+import { since, useNews } from "@/lib/news";
 
-const COLORS: Record<string, string> = {
-  BTC: "#f7931a", ETH: "#627eea", SOL: "#9945ff", HYPE: "#0f9d8a", XRP: "#23292f", BNB: "#f0b90b", DOGE: "#c2a633",
-  SUI: "#4da2ff", ADA: "#0033ad", LINK: "#2a5ada", AVAX: "#e84142", TRX: "#ff060a", LTC: "#345d9d", DOT: "#e6007a", NEAR: "#111111",
-};
-const TABS = [["all", "Todas"], ["volume", "Top volumen"], ["up", "Subiendo"], ["down", "Bajando"]] as const;
-type Tab = (typeof TABS)[number][0];
-type SortKey = "name" | "last" | "change" | "volume" | "range";
-type Series = Record<string, [number, number][] | null>;
-const STALE_MS = 45_000;
+const SECTIONS = [["mercado", "Mercado"], ["agentes", "Agentes"], ["aprobaciones", "Aprobaciones"], ["noticias", "Noticias"], ["privacidad", "Privacidad"]] as const;
 
-const usd = (v?: number) => {
-  if (v == null) return "—";
-  const d = v >= 1000 ? 2 : v >= 1 ? 2 : v >= 0.01 ? 4 : 6;
-  return "$" + v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const I = {
+  search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5",
+  bubble: "M4 5h16v11H9l-5 4z",
+  shield: "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7zM8.5 12l2.5 2.5 4.5-5",
+  check: "M5 12.5l4.5 4.5L19 7",
+  cpu: "M7 7h10v10H7zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4",
+  lock: "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
+  key: "M14 10a4 4 0 1 0-3.5 4L12 15.5V18h2.5v2H17v-3.2zM8.5 9.5h.01",
+  eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM4 4l16 16",
+  power: "M12 3v8M6.3 7.5a8 8 0 1 0 11.4 0",
 };
-const compact = (v?: number) => {
-  if (v == null) return "—";
-  const a = Math.abs(v);
-  return "$" + (a >= 1e9 ? `${(v / 1e9).toFixed(2)}B` : a >= 1e6 ? `${(v / 1e6).toFixed(2)}M` : a >= 1e3 ? `${(v / 1e3).toFixed(2)}K` : v.toFixed(2));
-};
-const chg = (v?: number) => (v == null ? "—" : `${Math.abs(v).toFixed(2)}%`);
+const Glyph = ({ d, className = "h-5 w-5" }: { d: string; className?: string }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>
+);
 
-function useSparklines() {
-  const [series, setSeries] = useState<Series>({});
+export default function Home() {
+  const router = useRouter();
+  const { data: hq } = useHQ();
+  const { markets } = useLive();
+  const { data: news } = useNews("?limit=3", 120_000);
+  const [menu, setMenu] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [onDark, setOnDark] = useState(true);
+  const [frameRef, p] = useScrollProgress<HTMLDivElement>();
   useEffect(() => {
-    let dead = false;
-    const load = () => fetch("/api/markets/sparklines").then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (!dead && d?.series) setSeries(d.series); }).catch(() => {});
-    load();
-    const t = setInterval(load, 300_000);
-    return () => { dead = true; clearInterval(t); };
-  }, []);
-  return series;
-}
-
-function Spark({ pts, w = 120, h = 32, dot = true, stroke = 1.4, last, fluid }: {
-  pts: [number, number][] | null | undefined; w?: number; h?: number; dot?: boolean; stroke?: number; last?: number; fluid?: boolean;
-}) {
-  if (!pts || pts.length < 2) return <div style={{ width: w, height: h }} className="grid place-items-center text-[10px] text-neutral-300">sin datos</div>;
-  const ys = pts.map((p) => p[1]).concat(last != null ? [last] : []);
-  const lo = Math.min(...ys), hi = Math.max(...ys), span = hi - lo || 1;
-  const xy = ys.map((y, i) => [(i / (ys.length - 1)) * (w - 4) + 2, h - 3 - ((y - lo) / span) * (h - 6)]);
-  const up = ys[ys.length - 1] >= ys[0];
-  const c = up ? "#16a34a" : "#e5484d";
-  const [ex, ey] = xy[xy.length - 1];
-  return (
-    <div className="relative" style={{ width: fluid ? "100%" : w, height: h }}>
-      <svg width="100%" height={h} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="block" aria-hidden>
-        <polyline points={xy.map((p) => p.join(",")).join(" ")} fill="none" stroke={c} strokeWidth={stroke}
-          vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
-      </svg>
-      {dot && <span className="absolute h-[5px] w-[5px] -translate-x-1/2 -translate-y-1/2 rounded-full"
-        style={{ left: `${(ex / w) * 100}%`, top: ey, background: c }} />}
-    </div>
-  );
-}
-
-function CoinIcon({ s, size = 20 }: { s: string; size?: number }) {
-  return (
-    <span className="grid shrink-0 place-items-center rounded-full font-semibold text-white"
-      style={{ width: size, height: size, background: COLORS[s] ?? "#777", fontSize: size * 0.45 }} aria-hidden>
-      {s[0]}
-    </span>
-  );
-}
-
-function Change({ v, className = "" }: { v?: number; className?: string }) {
-  if (v == null) return <span className="text-neutral-400">—</span>;
-  const up = v >= 0;
-  return (
-    <span className={`inline-flex items-center gap-0.5 tabular-nums ${up ? "text-[#16a34a]" : "text-[#e5484d]"} ${className}`}>
-      <svg viewBox="0 0 10 10" className={`h-2 w-2 ${up ? "" : "rotate-180"}`} aria-hidden><path d="M5 1.5L9 8H1z" fill="currentColor" /></svg>
-      {chg(v)}
-    </span>
-  );
-}
-
-export default function MarketsHome() {
-  const { markets, marketsAt, connected } = useLive();
-  const series = useSparklines();
-  const [tab, setTab] = useState<Tab>("all");
-  const [sort, setSort] = useState<{ k: SortKey; dir: 1 | -1 }>({ k: "volume", dir: -1 });
-  const [palette, setPalette] = useState(false);
-  const [flash, setFlash] = useState<string | null>(null);
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 5000); return () => clearInterval(t); }, []);
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPalette((p) => !p); }
-      else if (e.key === "/" && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); setPalette(true); }
+    const on = () => {
+      setScrolled(window.scrollY > 44);
+      // la barra de producto toma el tono de la sección que tiene debajo
+      const ln = document.querySelector<HTMLElement>(".localnav");
+      const y = ln ? ln.getBoundingClientRect().bottom + 1 : 53;
+      const under = [...document.querySelectorAll<HTMLElement>("[data-nav]")].find((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top <= y && r.bottom > y;
+      });
+      setOnDark(under ? under.dataset.nav === "dark" : true);
     };
-    window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
   }, []);
+  useEffect(() => { document.body.style.overflow = menu ? "hidden" : ""; return () => { document.body.style.overflow = ""; }; }, [menu]);
 
-  const coins = useMemo(() => markets.filter((c) => c.available && c.last != null), [markets]);
-  const stale = !!marketsAt && now - marketsAt > STALE_MS;
-  const byVol = useMemo(() => [...coins].sort((a, b) => (b.volume_24h_usd ?? 0) - (a.volume_24h_usd ?? 0)), [coins]);
-  const gainer = useMemo(() => [...coins].sort((a, b) => (b.change_24h_pct ?? -1e9) - (a.change_24h_pct ?? -1e9))[0], [coins]);
-  const loser = useMemo(() => [...coins].sort((a, b) => (a.change_24h_pct ?? 1e9) - (b.change_24h_pct ?? 1e9))[0], [coins]);
-
-  const rows = useMemo(() => {
-    let r = coins;
-    if (tab === "up") r = r.filter((c) => (c.change_24h_pct ?? 0) > 0);
-    if (tab === "down") r = r.filter((c) => (c.change_24h_pct ?? 0) < 0);
-    if (tab === "volume") r = byVol.slice(0, 5);
-    const val = (c: Coin): number | string => sort.k === "name" ? c.name : sort.k === "last" ? c.last ?? 0
-      : sort.k === "change" ? c.change_24h_pct ?? 0 : sort.k === "volume" ? c.volume_24h_usd ?? 0
-      : c.high_24h && c.low_24h ? (c.high_24h - c.low_24h) / c.low_24h : 0;
-    return [...r].sort((a, b) => {
-      const x = val(a), y = val(b);
-      return (typeof x === "string" ? x.localeCompare(y as string) : x - (y as number)) * sort.dir;
-    });
-  }, [coins, byVol, tab, sort]);
-
-  const goTo = useCallback((sym: string) => {
-    setPalette(false);
-    setTab("all");
-    setFlash(sym);
-    requestAnimationFrame(() => document.getElementById(`row-${sym}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
-    setTimeout(() => setFlash(null), 1800);
-  }, []);
-
-  const th = (k: SortKey, label: string, cls = "") => (
-    <th className={`px-3 py-2.5 font-medium ${cls}`}>
-      <button onClick={() => setSort((s) => ({ k, dir: s.k === k ? (s.dir === 1 ? -1 : 1) : k === "name" ? 1 : -1 }))}
-        className={`inline-flex items-center gap-1 hover:text-neutral-900 ${sort.k === k ? "text-neutral-900" : ""}`}>
-        {label}
-        <svg viewBox="0 0 10 12" className="h-2.5 w-2" aria-hidden>
-          <path d="M5 1L8 4.5H2z" fill={sort.k === k && sort.dir === 1 ? "currentColor" : "#c4c4c4"} />
-          <path d="M5 11L8 7.5H2z" fill={sort.k === k && sort.dir === -1 ? "currentColor" : "#c4c4c4"} />
-        </svg>
-      </button>
-    </th>
-  );
+  const pending = hq?.approvals.length ?? 0;
+  const live = markets.filter((c) => c.available).length;
+  const sourcesOk = news?.sources.filter((s) => s.ok).length;
+  const agents = hq?.agents ?? [];
+  const scale = 0.86 + Math.min(p * 1.6, 1) * 0.14;
 
   return (
-    <div className="markets-light min-h-screen bg-[#fafafa] text-neutral-900">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-gradient-to-b from-[#f0f0f0] to-transparent" />
-      <header className="relative flex items-center gap-3 px-5 py-4">
-        <Link href="/" className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
-          <span className="grid h-6 w-6 place-items-center rounded-[7px] bg-neutral-900 font-pixel text-[12px] text-white">H</span>
-          Markets
-        </Link>
-        <nav className="ml-auto flex items-center gap-1 text-[13px]">
-          <Link href="/news" className="rounded-full px-3 py-1.5 text-neutral-500 hover:text-neutral-900">News</Link>
-          <Link href="/trading" className="hidden rounded-full px-3 py-1.5 text-neutral-500 hover:text-neutral-900 sm:inline">Trading</Link>
-          <Link href="/overview" className="rounded-full bg-neutral-900 px-3.5 py-1.5 font-semibold text-white shadow-sm hover:bg-neutral-700">Abrir HQ</Link>
-        </nav>
+    <div className="apple min-h-screen bg-black text-[#1d1d1f]">
+      {/* navegación global */}
+      <header className={`globalnav ${menu ? "open" : ""}`}>
+        <div className="mx-auto flex h-11 max-w-[1024px] items-center justify-between px-4 sm:px-6">
+          <Link href="/" className="flex items-center gap-2 text-[13px] font-semibold text-[#f5f5f7]" aria-label="AI Headquarters, inicio">
+            <span className="grid h-[18px] w-[18px] place-items-center rounded-[5px] bg-[#f5f5f7] font-pixel text-[10px] text-black">H</span>
+          </Link>
+          <nav className="hidden items-center gap-9 md:flex" aria-label="Secciones">
+            {SECTIONS.map(([id, label]) => <a key={id} href={`#${id}`} className="gn-link">{label}</a>)}
+            <Link href="/news" className="gn-link">News</Link>
+            <Link href="/trading" className="gn-link">Trading</Link>
+          </nav>
+          <div className="flex items-center gap-5">
+            <button onClick={openPalette} className="gn-link" aria-label="Buscar una cripto"><Glyph d={I.search} className="h-[15px] w-[15px]" /></button>
+            <button onClick={() => setMenu((m) => !m)} className="gn-link md:hidden" aria-label={menu ? "Cerrar menú" : "Abrir menú"} aria-expanded={menu}>
+              <span className="burger"><span /><span /></span>
+            </button>
+          </div>
+        </div>
+        {menu && (
+          <nav className="gn-menu md:hidden" aria-label="Menú">
+            {[...SECTIONS.map(([id, l]) => [`#${id}`, l] as const), ["/news", "News"] as const, ["/trading", "Trading"] as const, ["/overview", "Abrir HQ"] as const].map(([h, l], i) => (
+              <a key={h} href={h} onClick={() => setMenu(false)} style={{ animationDelay: `${60 + i * 35}ms` }}>{l}</a>
+            ))}
+          </nav>
+        )}
       </header>
 
-      <main className="relative mx-auto max-w-[920px] px-4 pb-16">
-        <h1 className="mt-8 text-center text-[34px] font-semibold tracking-[-.025em] sm:text-[44px]">Mercado cripto en vivo</h1>
-        <button onClick={() => setPalette(true)}
-          className="mx-auto mt-6 flex h-11 w-full max-w-[420px] items-center gap-2.5 rounded-full border border-neutral-200 bg-white px-4 text-left text-[13px] text-neutral-400 shadow-[0_1px_2px_rgba(0,0,0,.04)] transition hover:border-neutral-300">
-          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-          Buscar una cripto
-          <span className="ml-auto hidden gap-1 sm:flex"><kbd className="kbd">⌘</kbd><kbd className="kbd">K</kbd></span>
-        </button>
-
-        {/* destacados */}
-        <div className="mt-14 grid gap-3 sm:grid-cols-3">
-          <Highlight label="Mayor volumen (24h)" coin={byVol[0]} pts={byVol[0] && series[byVol[0].symbol]}
-            value={<span className="tabular-nums">{compact(byVol[0]?.volume_24h_usd)}</span>} />
-          <Highlight label="Mayor subida (24h)" coin={gainer} pts={gainer && series[gainer.symbol]} value={<Change v={gainer?.change_24h_pct} />} />
-          <Highlight label="Mayor caída (24h)" coin={loser} pts={loser && series[loser.symbol]} value={<Change v={loser?.change_24h_pct} />} />
+      {/* navegación local del producto */}
+      <div className={`localnav ${scrolled ? "stuck" : ""} ${onDark ? "dark" : ""}`}>
+        <div className="mx-auto flex h-[52px] max-w-[1024px] items-center px-4 sm:px-6">
+          <a href="#top" className="display text-[19px] font-semibold tracking-[-.01em] sm:text-[21px]">AI Headquarters</a>
+          <div className="ml-auto flex items-center gap-6">
+            <a href="#mercado" className="hidden text-[12px] opacity-80 transition-opacity hover:opacity-100 sm:inline">Mercado</a>
+            <a href="#agentes" className="hidden text-[12px] opacity-80 transition-opacity hover:opacity-100 sm:inline">Agentes</a>
+            <Link href="/overview" className="pill pill-blue pill-sm">Abrir HQ</Link>
+          </div>
         </div>
+      </div>
 
-        {/* pestañas */}
-        <div className="mt-10 flex flex-wrap items-center gap-1">
-          {TABS.map(([id, label]) => (
-            <button key={id} onClick={() => setTab(id)}
-              className={`rounded-lg px-2.5 py-1 text-[14px] transition ${tab === id ? "bg-neutral-200/70 font-semibold text-neutral-900" : "text-neutral-500 hover:text-neutral-900"}`}>
-              {label}
-            </button>
-          ))}
-          <span className={`ml-auto flex items-center gap-1.5 text-[11px] ${!coins.length || stale ? "text-[#e5484d]" : "text-neutral-400"}`}>
-            <span className={`h-1.5 w-1.5 rounded-full ${!coins.length || stale ? "bg-[#e5484d]" : "bg-[#16a34a]"}`} />
-            {!coins.length ? (connected ? "Esperando precios…" : "Datos no disponibles") : stale ? "Desactualizado" : "En vivo · OKX spot · USDT≈USD"}
-          </span>
-        </div>
-
-        {/* tabla */}
-        <div className="mt-3 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-[0_1px_3px_rgba(0,0,0,.04)]">
-          {!coins.length ? (
-            <div className="px-6 py-16 text-center text-sm text-neutral-500">
-              {connected ? "Cargando precios reales…" : "Los datos de mercado no están disponibles ahora mismo. No se muestra nada inventado."}
+      <main id="top">
+        {/* hero */}
+        <section data-nav="dark" className="hero bg-black pt-20 pb-24 text-center text-[#f5f5f7] sm:pt-28">
+          <div className="mx-auto max-w-[980px] px-6">
+            <p className="hero-in text-[17px] font-semibold text-neon sm:text-[21px]" style={{ animationDelay: "60ms" }}>Tu oficina de agentes de IA</p>
+            <h1 className="hero-in display hero-title mt-2" style={{ animationDelay: "120ms" }}>AI Headquarters</h1>
+            <p className="hero-in display mx-auto mt-5 max-w-[700px] text-[21px] leading-[1.24] font-semibold tracking-[.004em] text-[#86868b] sm:text-[28px]"
+              style={{ animationDelay: "220ms" }}>
+              Diez agentes. Un mercado que nunca duerme. <span className="text-[#f5f5f7]">Y la última palabra, siempre tuya.</span>
+            </p>
+            <div className="hero-in mt-9 flex flex-wrap items-center justify-center gap-x-8 gap-y-4" style={{ animationDelay: "320ms" }}>
+              <Link href="/overview" className="pill pill-blue">Abrir HQ</Link>
+              <a href="#mercado" className="link-more text-[17px] text-[#2997ff]">Ver el mercado</a>
             </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[680px] text-[12.5px]">
-                <thead>
-                  <tr className="border-b border-neutral-100 bg-neutral-50/70 text-left text-[11px] text-neutral-500">
-                    {th("name", "Cripto")}
-                    {th("last", "Precio", "text-right")}
-                    {th("change", "24h", "text-right")}
-                    <th className="px-3 py-2.5 text-center font-medium">Últimas 24h</th>
-                    {th("volume", "Volumen 24h", "text-right")}
-                    {th("range", "Rango 24h", "text-right border-l border-neutral-100")}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((c) => (
-                    <tr key={c.symbol} id={`row-${c.symbol}`}
-                      className={`border-b border-neutral-100 transition-colors last:border-0 hover:bg-neutral-50 ${flash === c.symbol ? "bg-amber-50" : ""}`}>
-                      <td className="px-3 py-3">
-                        <div className="flex items-center gap-2.5">
-                          <CoinIcon s={c.symbol} />
-                          <span className="font-medium">{c.name}</span>
-                          <span className="text-[11px] text-neutral-400">${c.symbol}</span>
-                        </div>
-                      </td>
-                      <td className="px-3 py-3 text-right tabular-nums">{usd(c.last)}</td>
-                      <td className="px-3 py-3 text-right"><Change v={c.change_24h_pct} /></td>
-                      <td className="px-3 py-1.5"><div className="flex justify-center"><Spark pts={series[c.symbol]} last={c.last} w={80} h={26} /></div></td>
-                      <td className="px-3 py-3 text-right tabular-nums">{compact(c.volume_24h_usd)}</td>
-                      <td className="border-l border-neutral-100 px-3 py-3 text-right text-[11px] text-neutral-500 tabular-nums">
-                        {usd(c.low_24h)} – {usd(c.high_24h)}
-                      </td>
-                    </tr>
-                  ))}
-                  {!rows.length && <tr><td colSpan={6} className="px-6 py-10 text-center text-neutral-500">Ninguna cripto en esta pestaña ahora mismo.</td></tr>}
-                </tbody>
-              </table>
+          </div>
+
+          <div ref={frameRef} className="hero-in mx-auto mt-16 max-w-[1100px] px-4 sm:mt-20 sm:px-6" style={{ animationDelay: "420ms" }}>
+            <div className="device" style={{ transform: `scale(${scale})` }}>
+              <div className="device-bar"><span /><span /><span /><em>Office — en directo</em></div>
+              <div className="bg-[#0b0d16]">
+                <HQOffice selected={null} onSelect={(id) => id && router.push(`/agents?id=${id}`)} compact />
+              </div>
             </div>
-          )}
-        </div>
+            <p className="mt-6 text-[12px] text-[#86868b]">La oficina que ves es la real: cada agente se mueve según lo que está haciendo ahora mismo. Toca uno para conocerlo.</p>
+          </div>
+
+          {/* cifras reales */}
+          <div className="mx-auto mt-20 grid max-w-[980px] grid-cols-2 gap-y-10 px-6 sm:grid-cols-4">
+            <Stat value={agents.length || "—"} label="agentes especializados" delay={0} />
+            <Stat value={live || "—"} label="criptos en tiempo real" delay={80} />
+            <Stat value={sourcesOk ?? "—"} label="medios de noticias conectados" delay={160} />
+            <Stat value={0} label="acciones sensibles sin tu aprobación" delay={240} />
+          </div>
+        </section>
+
+        {/* mercado */}
+        <section id="mercado" data-nav="light" className="section bg-white">
+          <div className="mx-auto max-w-[1024px] px-4 sm:px-6">
+            <Heading eyebrow="Mercado" title={<>El mercado.<br />En directo.</>}
+              sub="Precios reales de OKX actualizados cada pocos segundos, con la evolución de las últimas 24 horas. Si la conexión cae, te lo decimos." />
+            <div className="mt-16"><MarketSection /></div>
+          </div>
+        </section>
+
+        {/* agentes */}
+        <section id="agentes" data-nav="light" className="section bg-[#f5f5f7]">
+          <div className="mx-auto max-w-[1024px] px-4 sm:px-6">
+            <Heading eyebrow="Agentes" title={<>Diez especialistas.<br />Un solo equipo.</>}
+              sub="Cada agente tiene su despacho, su especialidad, su memoria y sus herramientas. Hablan entre ellos, se piden ayuda y trabajan por su cuenta." />
+            <div className="mt-16 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-5">
+              {agents.map((a, i) => (
+                <Reveal key={a.id} delay={(i % 5) * 70}>
+                  <Link href={`/agents?id=${a.id}`} className="apple-card lift group flex h-full flex-col items-center px-3 pt-7 pb-6 text-center">
+                    <span className="grid h-16 w-16 place-items-center rounded-[20px] bg-[#0b0d16] shadow-[0_8px_24px_-10px_rgba(0,0,0,.45)] transition-transform duration-500 group-hover:scale-[1.06]">
+                      <Avatar id={a.id} look={a.look} size={44} color={a.color} />
+                    </span>
+                    <span className="mt-4 text-[17px] font-semibold tracking-[-.01em]">{a.name}</span>
+                    <span className="mt-0.5 line-clamp-2 min-h-[34px] text-[13px] leading-snug text-[#6e6e73]">{a.specialty}</span>
+                    <span className="mt-3 [&>span]:!border-black/10 [&>span]:!bg-white"><StatePill state={a.status} demo={a.status_demo} small /></span>
+                  </Link>
+                </Reveal>
+              ))}
+              {!agents.length && <p className="col-span-full text-center text-[15px] text-[#86868b]">Conectando con el HQ…</p>}
+            </div>
+            <Reveal className="mt-12 text-center"><Link href="/agents" className="link-more text-[17px] text-[#0066cc]">Configura sus especialidades</Link></Reveal>
+          </div>
+        </section>
+
+        {/* aprobaciones */}
+        <section id="aprobaciones" data-nav="dark" className="section bg-black text-[#f5f5f7]">
+          <div className="mx-auto max-w-[1024px] px-4 sm:px-6">
+            <Heading dark eyebrow="Aprobaciones" title={<>Nada se ejecuta<br />sin tu permiso.</>}
+              sub="Cuando un agente quiere hacer algo importante, levanta la mano. Tú ves quién lo pide, qué quiere hacer y por qué. Y decides." />
+            <div className="mt-16 grid gap-4 md:grid-cols-3">
+              <Feature dark icon={I.bubble} title="Te lo pide en la oficina." delay={0}
+                text="Una burbuja aparece sobre el agente con APROBAR y RECHAZAR. Y una tarjeta flotante te sigue por toda la app." />
+              <Feature dark icon={I.shield} title="Doble confirmación." delay={90}
+                text="Las acciones de riesgo alto piden un segundo paso. Una decisión, una ejecución: nunca dos veces." />
+              <Feature dark icon={I.cpu} title="Validación determinista." delay={180}
+                text="Antes de pedirte nada, el backend comprueba la acción con reglas fijas. La IA nunca ejecuta una orden por sí sola." />
+            </div>
+            <Reveal className="mt-14 flex flex-col items-center gap-4 text-center">
+              <p className="text-[17px] text-[#86868b]">
+                {hq ? (pending ? <>Ahora mismo hay <span className="font-semibold text-pink">{pending} {pending === 1 ? "aprobación pendiente" : "aprobaciones pendientes"}</span>.</> : "Ahora mismo no hay nada esperando tu aprobación.") : "Conectando con el HQ…"}
+              </p>
+              <Link href="/approvals" className="pill pill-light">Ver aprobaciones</Link>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* noticias */}
+        <section id="noticias" data-nav="light" className="section bg-white">
+          <div className="mx-auto max-w-[1024px] px-4 sm:px-6">
+            <Heading eyebrow="Noticias" title={<>Lo último.<br />Al momento.</>}
+              sub="Titulares de siete medios cripto, en español e inglés, tal y como los publican. Sin reescribir. Sin inventar." />
+            <div className="mt-16 grid gap-4 md:grid-cols-3">
+              {(news?.items ?? []).map((n, i) => (
+                <Reveal key={n.id} delay={i * 90}>
+                  <a href={n.url} target="_blank" rel="noopener noreferrer" className="apple-card lift group flex h-full flex-col p-7">
+                    <span className="text-[12px] font-semibold text-[#6e6e73]">{n.source_name} · {since(n.published_at)}</span>
+                    <span className="display mt-3 line-clamp-4 text-[21px] leading-[1.19] font-semibold tracking-[.011em]">{n.title}</span>
+                    <span className="link-more mt-auto pt-6 text-[14px] text-[#0066cc]">Leer en {n.source_name}</span>
+                  </a>
+                </Reveal>
+              ))}
+              {news && !news.items.length && <p className="col-span-full text-center text-[15px] text-[#86868b]">Las noticias no están disponibles ahora mismo.</p>}
+              {!news && <p className="col-span-full text-center text-[15px] text-[#86868b]">Cargando titulares…</p>}
+            </div>
+            <Reveal className="mt-12 text-center"><Link href="/news" className="link-more text-[17px] text-[#0066cc]">Todas las noticias</Link></Reveal>
+          </div>
+        </section>
+
+        {/* privacidad */}
+        <section id="privacidad" data-nav="light" className="section bg-[#f5f5f7]">
+          <div className="mx-auto max-w-[1024px] px-4 sm:px-6">
+            <Reveal className="flex justify-center">
+              <span className="grid h-[72px] w-[72px] place-items-center rounded-[22px] bg-white text-[#1d1d1f] shadow-[0_10px_30px_-12px_rgba(0,0,0,.25)]"><Glyph d={I.lock} className="h-9 w-9" /></span>
+            </Reveal>
+            <Heading eyebrow="Privacidad" title={<>Tu clave.<br />Solo tuya.</>}
+              sub="Tu API Key se guarda cifrada en el backend y nunca vuelve al navegador. Tú decides qué puede hacer cada agente." />
+            <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <Feature icon={I.key} title="Cifrada." text="Se guarda cifrada en el servidor, con una clave maestra que no sale de tu equipo." delay={0} />
+              <Feature icon={I.eye} title="Nunca expuesta." text="La interfaz solo ve los cuatro últimos caracteres. Ni una letra más." delay={80} />
+              <Feature icon={I.power} title="LIVE apagado." text="El trading real está desactivado por defecto. Todo empieza en modo práctica." delay={160} />
+              <Feature icon={I.check} title="Sin humo." text="Si un servicio no está conectado, se dice. Nada de datos inventados." delay={240} />
+            </div>
+            <Reveal className="mt-14 flex flex-col items-center gap-3 text-center">
+              <span className="flex items-center gap-2 text-[15px] text-[#6e6e73]">
+                <span className={`h-2 w-2 rounded-full ${hq?.ai.configured ? "bg-[#03a10e]" : "bg-[#86868b]"}`} />
+                {hq ? (hq.ai.configured ? `IA conectada · ${hq.ai.model}` : "La IA todavía no está conectada.") : "Conectando…"}
+              </span>
+              <Link href="/settings" className="link-more text-[17px] text-[#0066cc]">{hq?.ai.configured ? "Ajustes de la IA" : "Conecta tu IA"}</Link>
+            </Reveal>
+          </div>
+        </section>
       </main>
 
-      <footer className="border-t border-neutral-200/70 bg-white/60">
-        <div className="mx-auto grid max-w-[920px] gap-6 px-4 py-10 text-[12px] sm:grid-cols-4">
-          <div className="flex items-center gap-2 font-semibold"><span className="grid h-5 w-5 place-items-center rounded-[6px] bg-neutral-900 font-pixel text-[10px] text-white">H</span>AI Headquarters</div>
-          <FootCol title="Headquarters" links={[["/overview", "Overview"], ["/office", "Office"], ["/approvals", "Approvals"], ["/chat", "AI Chat"]]} />
-          <FootCol title="Mercado" links={[["/news", "News"], ["/trading", "Trading Floor"], ["/analysis", "Market Analysis"]]} />
-          <div className="text-neutral-400">
-            <div className="mb-2 text-neutral-500">Datos</div>
-            Precios de OKX spot (pares USDT ≈ USD), en tiempo real. Mini-gráficas: cierres horarios de las últimas 24 h.
+      {/* pie */}
+      <footer className="bg-[#f5f5f7] text-[12px] text-[#6e6e73]">
+        <div className="mx-auto max-w-[1024px] px-4 sm:px-6">
+          <div className="space-y-2 border-t border-black/10 py-5 leading-[1.4]">
+            <p>Los precios proceden de OKX (mercado spot, pares USDT ≈ USD) y las mini-gráficas usan cierres horarios de las últimas 24 horas.</p>
+            <p>Las noticias son titulares de los feeds RSS públicos de cada medio. El trading funciona en modo PAPER (práctica) salvo que tú actives otra cosa.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-8 border-t border-black/10 py-8 sm:grid-cols-4">
+            <FootCol title="Headquarters" links={[["/overview", "Overview"], ["/office", "Office"], ["/agents", "Agents"], ["/tasks", "Tasks"]]} />
+            <FootCol title="Decisiones" links={[["/approvals", "Approvals"], ["/chat", "AI Chat"], ["/activity", "Activity"], ["/knowledge", "Knowledge"]]} />
+            <FootCol title="Mercado" links={[["/news", "News"], ["/trading", "Trading Floor"], ["/analysis", "Market Analysis"], ["/portfolio", "Portfolio"]]} />
+            <FootCol title="Cuenta" links={[["/settings", "Settings"], ["/settings#ia", "IA privada"], ["/trading/agents", "Trading Agents"], ["/backtesting", "Backtesting"]]} />
+          </div>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-black/10 py-5">
+            <span>AI Headquarters · Command Center</span>
+            <span className="sm:ml-auto">Modo PAPER · Sin datos inventados</span>
           </div>
         </div>
       </footer>
-
-      {palette && <Palette coins={byVol} onPick={goTo} onClose={() => setPalette(false)} />}
     </div>
   );
 }
 
-function Highlight({ label, coin, pts, value }: { label: string; coin?: Coin; pts?: [number, number][] | null; value: React.ReactNode }) {
+function Heading({ eyebrow, title, sub, dark }: { eyebrow: string; title: React.ReactNode; sub: string; dark?: boolean }) {
   return (
-    <div className="rounded-2xl border border-neutral-200 bg-neutral-100/80 p-1 shadow-[0_1px_3px_rgba(0,0,0,.04)]">
-      <div className="px-3 pt-1 pb-1.5 text-[11px] text-neutral-500">{label}</div>
-      <div className="rounded-xl border border-neutral-200/80 bg-white px-3 pt-3 pb-3">
-        <div className="h-[64px]">{coin ? <Spark pts={pts} last={coin.last} w={240} h={64} stroke={1.6} fluid /> : null}</div>
-        <div className="mt-3 flex items-center gap-2 text-[13px]">
-          {coin ? <>
-            <CoinIcon s={coin.symbol} size={18} />
-            <span className="truncate font-medium">{coin.name}</span>
-            <span className="ml-auto font-medium">{value}</span>
-          </> : <span className="text-neutral-400">Sin datos</span>}
-        </div>
-      </div>
+    <div className="text-center">
+      <Reveal as="p" className={`text-[17px] font-semibold ${dark ? "text-[#86868b]" : "text-[#6e6e73]"}`}>{eyebrow}</Reveal>
+      <Reveal as="h2" delay={60} className="display section-title mt-2">{title}</Reveal>
+      <Reveal as="p" delay={140} className={`mx-auto mt-6 max-w-[640px] text-[19px] leading-[1.42] sm:text-[21px] ${dark ? "text-[#86868b]" : "text-[#6e6e73]"}`}>{sub}</Reveal>
     </div>
+  );
+}
+
+function Stat({ value, label, delay }: { value: React.ReactNode; label: string; delay: number }) {
+  return (
+    <Reveal delay={delay} className="text-center">
+      <div className="display text-[48px] leading-none font-semibold tracking-[-.02em] text-[#f5f5f7] sm:text-[56px]">{value}</div>
+      <div className="mt-2 text-[14px] text-[#86868b]">{label}</div>
+    </Reveal>
+  );
+}
+
+function Feature({ icon, title, text, delay, dark }: { icon: string; title: string; text: string; delay: number; dark?: boolean }) {
+  return (
+    <Reveal delay={delay}>
+      <div className={`h-full rounded-[28px] p-8 ${dark ? "bg-[#161617]" : "apple-card"} lift`}>
+        <span className={dark ? "text-neon" : "text-[#1d1d1f]"}><Glyph d={icon} className="h-7 w-7" /></span>
+        <h3 className="display mt-6 text-[21px] leading-tight font-semibold tracking-[.011em]">{title}</h3>
+        <p className={`mt-2 text-[15px] leading-[1.47] ${dark ? "text-[#86868b]" : "text-[#6e6e73]"}`}>{text}</p>
+      </div>
+    </Reveal>
   );
 }
 
 function FootCol({ title, links }: { title: string; links: [string, string][] }) {
   return (
     <div>
-      <div className="mb-2 text-neutral-500">{title}</div>
-      <ul className="space-y-1.5">{links.map(([h, l]) => <li key={h}><Link href={h} className="text-neutral-800 hover:underline">{l}</Link></li>)}</ul>
-    </div>
-  );
-}
-
-/** Buscador tipo ⌘K: fondo desenfocado, lista por volumen, flechas + Enter, Esc para cerrar. */
-function Palette({ coins, onPick, onClose }: { coins: Coin[]; onPick: (s: string) => void; onClose: () => void }) {
-  const [q, setQ] = useState("");
-  const [i, setI] = useState(0);
-  const input = useRef<HTMLInputElement>(null);
-  useEffect(() => { input.current?.focus(); }, []);
-  const list = useMemo(() => {
-    const t = q.trim().toLowerCase();
-    return t ? coins.filter((c) => c.name.toLowerCase().includes(t) || c.symbol.toLowerCase().includes(t)) : coins;
-  }, [q, coins]);
-  useEffect(() => setI(0), [q]);
-  const key = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") onClose();
-    else if (e.key === "ArrowDown") { e.preventDefault(); setI((x) => Math.min(x + 1, list.length - 1)); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); setI((x) => Math.max(x - 1, 0)); }
-    else if (e.key === "Enter" && list[i]) onPick(list[i].symbol);
-  };
-  return (
-    <div className="fixed inset-0 z-[60] flex items-start justify-center bg-white/40 px-4 pt-[12vh] backdrop-blur-md" onMouseDown={onClose}
-      role="dialog" aria-modal="true" aria-label="Buscar cripto">
-      <div className="hq-pop w-full max-w-[580px] overflow-hidden rounded-[26px] border border-neutral-200 bg-white shadow-[0_24px_80px_-20px_rgba(0,0,0,.25)]"
-        onMouseDown={(e) => e.stopPropagation()} onKeyDown={key}>
-        <div className="flex items-center gap-3 border-b border-neutral-100 px-5 py-4">
-          <svg viewBox="0 0 24 24" className="h-5 w-5 text-neutral-400" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-          <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar una cripto"
-            className="min-w-0 flex-1 bg-transparent text-[17px] text-neutral-900 outline-none placeholder:text-neutral-400" aria-label="Buscar una cripto" />
-          <button onClick={onClose} className="kbd !h-6 !px-2 hover:bg-neutral-200">Esc</button>
-        </div>
-        <div className="max-h-[60vh] overflow-y-auto p-2">
-          <div className="flex items-center gap-1.5 px-3 pt-1 pb-2 text-[11px] text-neutral-500">
-            <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
-            {q ? `${list.length} resultado${list.length === 1 ? "" : "s"}` : "Top por volumen"}
-          </div>
-          {list.map((c, k) => (
-            <button key={c.symbol} onClick={() => onPick(c.symbol)} onMouseEnter={() => setI(k)}
-              className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left ${k === i ? "bg-neutral-100" : ""}`}>
-              <CoinIcon s={c.symbol} size={34} />
-              <div className="min-w-0 flex-1 leading-tight">
-                <div className="text-[14px] text-neutral-900">{c.name} <span className="text-neutral-400">{c.symbol}</span></div>
-                <div className="mt-0.5 text-[12px] text-neutral-400 tabular-nums">{usd(c.last)} <span className="ml-2">Vol: {compact(c.volume_24h_usd)}</span></div>
-              </div>
-              <span className={`text-[13px] tabular-nums ${(c.change_24h_pct ?? 0) >= 0 ? "text-[#16a34a]" : "text-[#e5484d]"}`}>
-                {c.change_24h_pct == null ? "—" : `${c.change_24h_pct >= 0 ? "+" : ""}${c.change_24h_pct.toFixed(2)}%`}
-              </span>
-            </button>
-          ))}
-          {!list.length && <div className="px-3 py-8 text-center text-sm text-neutral-500">No hay ninguna cripto con «{q}».</div>}
-        </div>
-      </div>
+      <h3 className="mb-2.5 font-semibold text-[#1d1d1f]">{title}</h3>
+      <ul className="space-y-2">{links.map(([h, l]) => <li key={h}><Link href={h} className="hover:text-[#1d1d1f] hover:underline">{l}</Link></li>)}</ul>
     </div>
   );
 }

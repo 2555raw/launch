@@ -6,6 +6,7 @@ import { HQProvider, useHQ } from "@/lib/hq";
 import { px } from "@/lib/api";
 import { CryptoBar } from "@/components/hq/CryptoBar";
 import { FloatingApprovals } from "@/components/hq/ui";
+import { useUnreadNews } from "@/lib/news";
 
 type Item = { href: string; label: string; icon: string };
 const HQ_NAV: Item[] = [
@@ -15,6 +16,7 @@ const HQ_NAV: Item[] = [
   { href: "/tasks", label: "Tasks", icon: "M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" },
   { href: "/approvals", label: "Approvals", icon: "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7zM8.5 12l2.5 2.5 4.5-5" },
   { href: "/chat", label: "AI Chat", icon: "M4 5h16v11H8l-4 4z" },
+  { href: "/news", label: "News", icon: "M4 5h13v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM17 9h3v10a2 2 0 0 1-2 2M8 9h5M8 13h5M8 17h3" },
   { href: "/activity", label: "Activity", icon: "M3 12h4l3-8 4 16 3-8h4" },
   { href: "/knowledge", label: "Knowledge", icon: "M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z" },
   { href: "/settings", label: "Settings", icon: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 13.7H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10.3 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" },
@@ -59,14 +61,15 @@ function Toasts() {
   );
 }
 
-function NavLink({ it, active, badge, compact }: { it: Item; active: boolean; badge?: number; compact?: boolean }) {
+function NavLink({ it, active, badge, compact, soft }: { it: Item; active: boolean; badge?: number; compact?: boolean; soft?: boolean }) {
   return (
     <Link href={it.href} aria-current={active ? "page" : undefined}
       className={`group relative flex items-center gap-2.5 rounded-lg px-3 ${compact ? "py-1.5 text-[13px]" : "py-2 text-sm"} transition-colors ${active ? "bg-white/[.06] text-ink" : "text-mut hover:bg-white/[.03] hover:text-ink"}`}>
       {active && <span className="absolute top-1/2 left-0 h-4 w-0.5 -translate-y-1/2 rounded-full bg-neon" />}
       {it.icon && <Icon d={it.icon} />}
       <span className="truncate">{it.label}</span>
-      {!!badge && <span className="ml-auto rounded-full bg-pink px-1.5 text-[10px] font-bold text-white">{badge}</span>}
+      {!!badge && <span className={`ml-auto rounded-full px-1.5 text-[10px] font-bold ${soft ? "bg-white/10 text-ink" : "bg-pink text-white"}`}
+        title={soft ? "Noticias nuevas desde tu última visita" : undefined}>{badge > 99 ? "99+" : badge}</span>}
     </Link>
   );
 }
@@ -74,6 +77,7 @@ function NavLink({ it, active, badge, compact }: { it: Item; active: boolean; ba
 function Sidebar({ path }: { path: string }) {
   const { data } = useHQ();
   const pending = data?.approvals.length ?? 0;
+  const unread = useUnreadNews();
   const active = (h: string) => (h === "/" ? path === "/" : path === h || (path.startsWith(h + "/") && h !== "/trading"));
   return (
     <nav className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-white/[.06] bg-[#0a0c14] lg:flex">
@@ -85,7 +89,8 @@ function Sidebar({ path }: { path: string }) {
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 pb-3">
-        {HQ_NAV.map((it) => <NavLink key={it.href} it={it} active={active(it.href)} badge={it.href === "/approvals" ? pending : undefined} />)}
+        {HQ_NAV.map((it) => <NavLink key={it.href} it={it} active={active(it.href)} badge={it.href === "/approvals" ? pending : it.href === "/news" && path !== "/news" ? unread : undefined}
+          soft={it.href === "/news"} />)}
         <div className="mt-5 mb-1 px-3 text-[10px] font-semibold tracking-[.14em] text-mut/70 uppercase">Trading</div>
         {TRADING_NAV.map((it) => <NavLink key={it.href} it={it} compact active={path === it.href} />)}
       </div>

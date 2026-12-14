@@ -97,7 +97,8 @@ def run(coro):
 def test_seed_creates_ten_flexible_agents(hq):
     agents = hq.list_agents(full=True)
     assert len(agents) == 10
-    assert sum(a["specialty"] == "Por asignar" for a in agents) == 5
+    assert all(a["specialty"] != "Por asignar" for a in agents)
+    assert not any("trading" in a["tools"] for a in agents if a["id"] != "bark")  # solo BARK propone órdenes
     seed_agents(hq.sm)  # idempotente
     assert len(hq.list_agents()) == 10
     hq.update_agent("orion", {"specialty": "Legal", "function": "Revisa contratos", "tools": ["knowledge"]})

@@ -30,6 +30,7 @@ from app.hq.runner import Runner
 from app.hq.secrets import SettingsStore
 from app.hq.seed import seed_agents
 from app.hq.service import HQ
+from app.news.feeds import NewsService
 from app.market.data import TIMEFRAMES, MarketData, build_quote, markets
 from app.orders.paper import OrderRequest, PaperBroker, Rejected, liq_price, walk_book
 from app.signals.engine import RULES_VERSION, RiskSettings, evaluate
@@ -80,13 +81,14 @@ async def monitor(app: FastAPI):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.md = MarketData()
+    app.state.news = NewsService()
     app.state.hub = Hub()
     app.state.broker = PaperBroker(make_sessionmaker(settings.database_url), start_balance=settings.paper_start_balance)
     sm = app.state.broker.sm
     # AI Headquarters: una sola IA privada (clave cifrada en el backend) para el chat y los agentes
     store = SettingsStore(sm)
     app.state.llm = LLM(store)
-    app.state.hq = HQ(sm, store, app.state.llm, Market(app.state.md, app.state.broker), notify=app.state.hub.send)
+    app.state.hq = HQ(sm, store, app.state.llm, Market(app.state.md, app.state.broker, app.state.news), notify=app.state.hub.send)
     seed_agents(sm)
     app.state.hq.recover()
     app.state.runner = Runner(app.state.hq)
@@ -101,6 +103,7 @@ async def lifespan(app: FastAPI):
     for t in tasks:
         t.cancel()
     await app.state.md.close()
+    await app.state.news.close()
 
 
 app = FastAPI(title="BTC Command Center", version="0.5.0", lifespan=lifespan)
@@ -130,6 +133,13 @@ async def get_markets():
     if r.value is None:
         raise HTTPException(503, {"source": r.source, "reason": getattr(r, "reason", "no disponible")})
     return {"source": r.source, "age_s": round(r.age, 1), "coins": r.value}
+
+
+@app.get("/api/news")
+async def get_news(lang: str | None = None, coin: str | None = None, source: str | None = None,
+                   q: str | None = None, limit: int = 80):
+    """Titulares reales de los feeds RSS de los medios (sin resumir ni reescribir)."""
+    return await app.state.news.latest(lang=lang, coin=coin, source=source, q=(q or "")[:100] or None, limit=limit)
 
 
 @app.get("/api/market/snapshot")

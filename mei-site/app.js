@@ -2248,7 +2248,7 @@ function session(k) {
 function sbLeft() {
   const el = $('#sbLeft'); if (!el) return;
   const bnb = S.chain && S.chain.bnbUsd;
-  el.innerHTML = (bnb ? `<span class="sb-bnb"><svg width="14" height="14" viewBox="0 0 126.61 126.61" fill="#F3BA2F" aria-label="BNB"><path d="m38.73 53.2 24.59-24.58 24.6 24.6 14.3-14.31-38.9-38.91-38.9 38.9z"/><path d="m0 63.31 14.3-14.31 14.31 14.31-14.31 14.3z"/><path d="m38.73 73.41 24.59 24.59 24.6-24.6 14.31 14.29-38.9 38.91-38.91-38.88z"/><path d="m98 63.31 14.3-14.31 14.31 14.3-14.31 14.32z"/><path d="m77.83 63.3-14.51-14.52-10.73 10.73-1.24 1.23-2.54 2.54 14.51 14.5 14.51-14.47z"/></svg>BNB <b>$${fmt(bnb, 2)}</b></span></span>` : '');
+  el.innerHTML = (bnb ? `<span class="sb-bnb"><svg width="14" height="14" viewBox="0 0 126.61 126.61" fill="#F3BA2F" aria-label="BNB"><path d="m38.73 53.2 24.59-24.58 24.6 24.6 14.3-14.31-38.9-38.91-38.9 38.9z"/><path d="m0 63.31 14.3-14.31 14.31 14.31-14.31 14.3z"/><path d="m38.73 73.41 24.59 24.59 24.6-24.6 14.31 14.29-38.9 38.91-38.91-38.88z"/><path d="m98 63.31 14.3-14.31 14.31 14.3-14.31 14.32z"/><path d="m77.83 63.3-14.51-14.52-10.73 10.73-1.24 1.23-2.54 2.54 14.51 14.5 14.51-14.47z"/></svg>BNB <b>$${fmt(bnb, 2)}</b></span>` : '');
 }
 // Beijing time clock on the home hero
 function bjTime() {

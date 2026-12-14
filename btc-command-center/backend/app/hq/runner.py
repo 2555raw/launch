@@ -88,9 +88,8 @@ class Runner:
             for a in agents:
                 if a.id in self.jobs and not self.jobs[a.id].done():
                     continue
-                if s.scalar(select(HQTask.id).where(HQTask.agent_id == a.id, HQTask.status == T_WAITING,
-                                                    HQTask.demo.is_(False)).limit(1)):
-                    continue  # espera una decisión tuya antes de seguir con otra cosa
+                if s.scalar(select(HQTask.id).where(HQTask.agent_id == a.id, HQTask.status == T_WAITING).limit(1)):
+                    continue  # espera una decisión tuya antes de seguir con otra cosa (también las de demo)
                 t = s.scalars(select(HQTask).where(HQTask.agent_id == a.id, HQTask.status == T_PENDING,
                                                    HQTask.demo.is_(False))
                               .order_by(HQTask.priority, HQTask.id).limit(1)).first()

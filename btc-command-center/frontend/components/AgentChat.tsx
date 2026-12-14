@@ -75,7 +75,7 @@ export function AgentChat({ id }: { id: AgentId }) {
 
       {off ? (
         <p className="rounded-lg border border-line p-3 text-sm text-mut">
-          El chat no está conectado: falta <code>ANTHROPIC_API_KEY</code> en el <code>.env</code> del backend.
+          El chat no está conectado: falta la API Key de la IA. Añádela en <a href="/settings" className="text-neon underline">Settings → IA privada</a>.
           {id === "bark" && " Mientras tanto, el botón de análisis de arriba funciona con el motor de reglas."}
         </p>
       ) : (

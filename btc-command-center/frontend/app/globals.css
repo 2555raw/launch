@@ -37,3 +37,16 @@ canvas.pixel { image-rendering: pixelated; }
 .field:focus, .btn:focus-visible { outline: 2px solid var(--color-neon); outline-offset: 1px; }
 .label { font-size: 12px; color: var(--color-mut); }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* AI Headquarters: transiciones suaves */
+@keyframes hq-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes hq-pop { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes hq-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,95,162,.45); } 50% { box-shadow: 0 0 0 6px rgba(255,95,162,0); } }
+.hq-page { animation: hq-in .28s ease-out both; }
+.hq-pop { animation: hq-pop .25s ease-out both; }
+.hq-glow { animation: hq-glow 1.8s ease-in-out infinite; }
+.hq-card { background: linear-gradient(180deg, rgba(255,255,255,.025), rgba(255,255,255,.01)); border: 1px solid rgba(255,255,255,.06);
+  border-radius: 14px; transition: border-color .2s, background .2s; }
+.hq-card:hover { border-color: rgba(255,255,255,.1); }
+.hq-scroll { scrollbar-width: thin; scrollbar-color: #262b4d transparent; }
+.hq-office { background: radial-gradient(120% 80% at 50% 30%, #161a2c 0%, #0b0d16 70%); }

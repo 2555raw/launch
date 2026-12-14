@@ -251,7 +251,7 @@ async def chat_send(req: Request, cid: int, body: ChatIn):
                 yield f"data: {json.dumps(ev, ensure_ascii=False)}\n\n"
 
     return StreamingResponse(gen(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+                             headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"})
 
 
 # ------------------------------------------------------------------ ajustes: IA privada y demo

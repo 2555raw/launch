@@ -58,7 +58,7 @@ export default function Bark() {
       <div className="panel p-4 text-sm">
         <label className="label" htmlFor="bark-chat">Chat libre con BARK</label>
         <input id="bark-chat" className="field mt-1" disabled placeholder="«¿Cerramos?», «¿Sigue siendo válida nuestra operación?»…" />
-        <p className="mt-2 text-mut">No conectado todavía: el chat libre necesita el modelo de lenguaje (fase 3, ANTHROPIC_API_KEY) y la supervisión de operaciones de la fase 7. Las tres preguntas de arriba ya funcionan con datos reales.</p>
+        <p className="mt-2 text-mut">Este cuadro sigue sin conectar: el chat con BARK está en el Trading Floor (al seleccionarlo) y en AI Chat, y la supervisión de operaciones llegará en la fase 7. Las tres preguntas de arriba ya funcionan con datos reales.</p>
       </div>
     </div>
   );

@@ -12,6 +12,7 @@ type Live = {
   prevLast: number | null;
   account: Account | null;
   markets: Coin[];
+  marketsAt: number | null;    // cuándo llegaron los últimos precios (ms)
   toasts: Toast[];
   history: Toast[];
   dismiss: (id: number) => void;
@@ -35,6 +36,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   const [prevLast, setPrevLast] = useState<number | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
   const [markets, setMarkets] = useState<Coin[]>([]);
+  const [marketsAt, setMarketsAt] = useState<number | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [history, setHistory] = useState<Toast[]>([]);
   const seq = useRef(0);
@@ -61,6 +63,10 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
       };
       ws.onmessage = (ev) => {
         const m = JSON.parse(ev.data);
+        if (m.type === "hq") { // eventos del AI Headquarters: los recoge HQProvider
+          window.dispatchEvent(new CustomEvent("hq", { detail: m }));
+          return;
+        }
         if (m.type === "status") {
           setReason(m.reason);
           return;
@@ -73,13 +79,15 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
           return m.price;
         });
         setAccount(m.account);
-        if (m.markets) setMarkets(m.markets);
+        if (m.markets) { setMarkets(m.markets); setMarketsAt(Date.now()); }
         for (const a of m.alerts as Alert[]) notify(a);
       };
     };
     open();
     // precios de las criptos al instante, sin esperar al primer envío del WebSocket
-    fetch("/api/markets").then((r) => (r.ok ? r.json() : null)).then((d) => d && alive && setMarkets((m) => (m.length ? m : d.coins))).catch(() => {});
+    fetch("/api/markets").then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (d && alive) setMarkets((m) => { if (m.length) return m; setMarketsAt(Date.now() - (d.age_s ?? 0) * 1000); return d.coins; });
+    }).catch(() => {});
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => {
       alive = false;
@@ -91,7 +99,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
 
   const stale = !lastTick || now - lastTick > 8000;
   return (
-    <Ctx.Provider value={{ connected, stale, reason, price, prevLast, account, markets, toasts, history, notify,
+    <Ctx.Provider value={{ connected, stale, reason, price, prevLast, account, markets, marketsAt, toasts, history, notify,
       dismiss: (id) => setToasts((x) => x.filter((y) => y.id !== id)) }}>
       {children}
     </Ctx.Provider>

@@ -1,143 +1,82 @@
 "use client";
-import { useMemo, useState } from "react";
-import { Office, type Line, type OfficeData } from "@/components/office/Office";
-import { AgentPanel } from "@/components/AgentPanel";
-import { AGENTS, STATE_COLOR, type AgentId, type AgentState } from "@/lib/agents";
-import { useLive, usePoll } from "@/lib/live";
-import { useBarkSignal, usePriceHistory } from "@/lib/hooks";
-import { pct, px, sign, usd } from "@/lib/api";
-import type { Snapshot } from "@/lib/types";
+import Link from "next/link";
+import { useState } from "react";
+import { HQOffice, Roster } from "@/components/hq/HQOffice";
+import { AgentPanel } from "@/components/hq/AgentPanel";
+import { ApprovalCard, Demo, Empty } from "@/components/hq/ui";
+import { ago, useHQ } from "@/lib/hq";
 
-type History = { stats: { trades: number; win_rate: number | null; net_pnl: number };
-  closed_positions: { net_pnl: number }[] };
-type Services = Record<string, { status: string; reason?: string | null }>;
-
-export default function OfficePage() {
-  const live = useLive();
-  const hist = usePriceHistory();
-  const snap = usePoll<Snapshot>("/market/snapshot", 60_000);
-  const history = usePoll<History>("/paper/history?limit=20", 30_000);
-  const services = usePoll<Services>("/services", 60_000);
-  const bark = useBarkSignal(60_000);
-  const [sel, setSel] = useState<AgentId | null>("bark");
-  const ok = live.connected && !live.stale;
-  const acc = live.account;
-
-  const svc = useMemo(() => {
-    const v = Object.values(services.data ?? {});
-    const failed = v.filter((s) => s.status === "no disponible" && !s.reason?.startsWith("no configurado"));
-    return { ok: v.filter((s) => s.status === "ok" || s.status === "configurado").length, total: v.length, failed: failed.length };
-  }, [services.data]);
-
-  const dayLossUsed = acc ? Math.max(0, -acc.pnl_day) / (acc.equity * Number(acc.risk.daily_loss_limit_pct) / 100) * 100 : null;
-
-  const status: Record<AgentId, [AgentState, string]> = {
-    bark: !ok ? ["descansando", "sin datos en vivo"] : bark.loading ? ["analizando", "revisando las 8 temporalidades"]
-      : bark.signal && bark.signal.action !== "ESPERAR" ? ["alerta", `señal ${bark.signal.action} activa`]
-      : ["trabajando", bark.signal ? "vigilando: de momento, esperar" : "preparando el primer análisis"],
-    max: services.error ? ["descansando", "sin respuesta del backend"] : svc.failed ? ["alerta", `${svc.failed} servicio(s) caído(s)`]
-      : ["trabajando", `${svc.ok} de ${svc.total} servicios conectados`],
-    nova: snap.data?.fear_greed ? ["trabajando", `Fear & Greed ${snap.data.fear_greed.value}`] : ["descansando", "sin datos de sentimiento"],
-    quant: !acc ? ["descansando", "sin datos de la cuenta"] : acc.halted ? ["alerta", "cuenta detenida"]
-      : (dayLossUsed ?? 0) > 70 ? ["alerta", "cerca del límite de pérdida diaria"] : ["trabajando", `exposición ${usd(acc.exposure, 0)} USDT`],
-    atlas: history.data ? ["trabajando", `${history.data.stats.trades} operaciones analizadas`] : ["descansando", "sin historial"],
-  };
-
-  // Lo que dice cada agente. Todo sale de datos reales; "urgent" = algo que tienes que hacer tú a mano.
-  const sig = bark.signal;
-  const llm = services.data?.["llm (agentes)"];
-  const nearSl = (acc?.positions ?? []).filter((p) => {
-    const stop = p.stop_loss, ref = p.initial_stop ?? p.stop_loss;
-    if (stop == null || ref == null) return false;
-    const dir = p.side === "long" ? 1 : -1, total = Math.abs(p.entry_price - ref), left = (p.mark - stop) * dir;
-    return total > 0 && left > 0 && left / total < 0.25;
-  });
-  const talk: Record<AgentId, Line[]> = { bark: [], max: [], nova: [], quant: [], atlas: [] };
-  if (sig && sig.action !== "ESPERAR")
-    talk.bark.push({ urgent: true, text: `${sig.action} en ${px(sig.entry_low)}–${px(sig.entry_high)}, SL ${px(sig.stop_loss)}. Yo no opero solo: confírmalo tú.`, href: "/dashboard", cta: "Revisar orden" });
-  if (live.price) talk.bark.push({ text: `BTC a ${px(live.price.last)} $.` });
-  if (sig?.action === "ESPERAR") talk.bark.push({ text: "Sin setup claro: toca esperar." });
-  const lv = sig?.levels_to_watch?.[0];
-  if (lv) talk.bark.push({ text: `Vigilo ${lv.kind} en ${px(lv.price)} (${lv.tf}).` });
-
-  if (!ok) talk.max.push({ urgent: true, text: `No llegan datos en vivo${live.reason ? ` (${live.reason})` : ""}. Arranca el backend en el puerto 8000.` });
-  if (svc.failed) talk.max.push({ urgent: true, text: `${svc.failed} servicio(s) de datos caído(s). Míralo en Ajustes.`, href: "/settings", cta: "Ver Ajustes" });
-  if (llm && llm.status !== "configurado")
-    talk.max.push({ urgent: true, text: "Falta ANTHROPIC_API_KEY en el .env del backend para que BARK pueda conversar.", href: "/settings", cta: "Ajustes" });
-  if (svc.total) talk.max.push({ text: `${svc.ok} de ${svc.total} servicios conectados.` });
-  talk.max.push({ text: "Estamos en PAPER: ninguna orden es real. LIVE sigue apagado." });
-
-  const fg = snap.data?.fear_greed;
-  if (fg) talk.nova.push({ text: `Fear & Greed en ${fg.value} (${fg.label}).` });
-  if (snap.data?.price) talk.nova.push({ text: `BTC ${pct(snap.data.price.change_24h_pct)} en 24 h.` });
-  talk.nova.push({ text: "Las noticias aún no están conectadas (fase 8)." });
-
-  if (acc?.halted) talk.quant.push({ urgent: true, text: "Stop de emergencia activo. Pulsa «Reanudar» cuando quieras volver a operar.", href: "/trades", cta: "Active Trades" });
-  for (const p of nearSl.slice(0, 1))
-    talk.quant.push({ urgent: true, text: `La posición #${p.id} está cerca del SL. Decide tú: aguantar, reducir o cerrar.`, href: "/trades", cta: "Ver posición" });
-  if ((dayLossUsed ?? 0) > 70)
-    talk.quant.push({ urgent: true, text: `Llevas usado el ${Math.round(dayLossUsed!)} % del límite de pérdida diaria. Yo pararía por hoy.`, href: "/portfolio", cta: "Ver cartera" });
-  if (acc) {
-    talk.quant.push({ text: `Exposición: ${usd(acc.exposure, 0)} USDT.` });
-    talk.quant.push({ text: `Riesgo máximo por operación: ${acc.risk.max_risk_per_trade_pct} %. Ni un pelo más.` });
-  }
-
-  const st = history.data?.stats;
-  if (st) talk.atlas.push({ text: st.trades ? `${st.trades} ${st.trades === 1 ? "operación cerrada" : "operaciones cerradas"}, win rate ${Math.round(st.win_rate ?? 0)} %.` : "Aún no hay operaciones cerradas que analizar." });
-  if (st?.trades) talk.atlas.push({ text: `PnL neto acumulado: ${st.net_pnl >= 0 ? "+" : ""}${usd(st.net_pnl)} $.` });
-  if (acc?.positions.length) talk.atlas.push({ text: `Tienes ${acc.positions.length} posición(es) abierta(s).` });
-
-  const data: OfficeData = {
-    last: live.price?.last ?? null, history: hist,
-    fng: snap.data?.fear_greed ?? null, equity: acc?.equity ?? null, dayLossUsedPct: dayLossUsed,
-    winRate: history.data?.stats.win_rate ?? null, trades: history.data?.stats.trades ?? 0,
-    results: (history.data?.closed_positions ?? []).map((p) => p.net_pnl).reverse(),
-    servicesOk: svc.ok, servicesTotal: svc.total, signal: bark.signal?.action ?? null,
-    states: Object.fromEntries(Object.entries(status).map(([k, v]) => [k, v[0]])) as Record<AgentId, AgentState>,
-    talk, selected: sel,
-  };
-
+export default function Overview() {
+  const { data, error, agent } = useHQ();
+  const [sel, setSel] = useState<string | null>(null);
+  const agents = data?.agents ?? [];
+  const on = agents.filter((a) => a.enabled);
+  const busy = on.filter((a) => a.status === "Working" || a.status === "Thinking").length;
+  const tc = data?.task_counts ?? {};
+  const open = (tc.pending ?? 0) + (tc.running ?? 0) + (tc.waiting_approval ?? 0);
+  const kpis = [
+    { label: "Agentes activos", value: data ? `${busy}/${on.length}` : "—", sub: "trabajando o pensando", href: "/agents" },
+    { label: "Aprobaciones", value: data?.approvals.length ?? "—", sub: "esperan tu decisión", href: "/approvals", hot: !!data?.approvals.length },
+    { label: "Tareas abiertas", value: data ? open : "—", sub: `${tc.completed ?? 0} completadas`, href: "/tasks" },
+    { label: "Conocimiento", value: data?.knowledge_docs ?? "—", sub: "documentos", href: "/knowledge" },
+  ];
   return (
     <div className="flex flex-col gap-4">
-      <div className="mx-auto w-full max-w-[1400px] rounded-2xl border border-line bg-[#aeb9e3] p-2 shadow-[0_0_40px_#5ef2c61a]">
-        <Office data={data} onSelect={setSel} />
-      </div>
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
-      <div className="flex min-w-0 flex-col gap-4">
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-          {AGENTS.map((a) => (
-            <button key={a.id} onClick={() => setSel(a.id)}
-              className={`panel p-3 text-left ${sel === a.id ? "border-neon" : ""}`}>
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full" style={{ background: STATE_COLOR[status[a.id][0]] }} />
-                <b className="font-pixel text-lg">{a.name}</b>
-              </div>
-              <div className="text-xs text-mut">{a.role}</div>
-              <div className="mt-1 text-xs">{status[a.id][1]}</div>
-            </button>
-          ))}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight">Overview</h1>
+          <p className="text-sm text-mut">Tu oficina de agentes, en tiempo real.</p>
         </div>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {[
-            ["BTC 24h", snap.data?.price ? pct(snap.data.price.change_24h_pct) : "—", snap.data?.price ? sign(snap.data.price.change_24h_pct) : ""],
-            ["Equity (paper)", acc ? `$${usd(acc.equity)}` : "—", ""],
-            ["PnL hoy", acc ? `${acc.pnl_day >= 0 ? "+" : ""}$${usd(acc.pnl_day)}` : "—", acc ? sign(acc.pnl_day) : ""],
-            ["Posiciones abiertas", acc ? String(acc.positions.length) : "—", ""],
-          ].map(([k, v, c]) => (
-            <div key={k} className="panel p-3"><div className="label">{k}</div><div className={`num text-lg font-semibold ${c}`}>{v}</div></div>
-          ))}
-        </div>
-        {!ok && <p className="text-sm text-down">Sin datos en vivo: {live.reason ?? "arranca el backend (puerto 8000)."} BTC {px(live.price?.last)}</p>}
-      </div>
-      <div className="min-w-0">
-        {sel ? (
-          <AgentPanel id={sel} state={status[sel][0]} reason={status[sel][1]} signal={bark.signal} loading={bark.loading}
-            error={bark.error} onAsk={bark.ask} onClose={() => setSel(null)} />
-        ) : (
-          <div className="panel p-4 text-sm text-mut">Haz clic en un agente de la oficina para ver qué hace y hablar con él.</div>
+        {data && (
+          <Link href="/settings" className={`rounded-full border px-3 py-1 text-xs ${data.ai.configured ? "border-up/30 text-up" : "border-white/10 text-mut hover:text-ink"}`}>
+            {data.ai.configured ? `● IA conectada · ${data.ai.model}` : "○ IA no conectada: añade tu API Key en Settings"}
+          </Link>
         )}
       </div>
-    </div>
+      {error && <p className="rounded-lg border border-down/40 bg-down/10 p-3 text-sm text-down">{error}</p>}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {kpis.map((k) => (
+          <Link key={k.label} href={k.href} className={`hq-card p-3.5 ${k.hot ? "!border-pink/40" : ""}`}>
+            <div className="text-xs text-mut">{k.label}</div>
+            <div className={`num mt-1 text-2xl font-semibold ${k.hot ? "text-pink" : ""}`}>{k.value}</div>
+            <div className="text-[11px] text-mut">{k.sub}</div>
+          </Link>
+        ))}
+      </div>
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="flex min-w-0 flex-col gap-3">
+          <HQOffice selected={sel} onSelect={setSel} />
+          <Roster selected={sel} onSelect={setSel} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          {sel ? <AgentPanel id={sel} onClose={() => setSel(null)} /> : (
+            <>
+              <section>
+                <div className="mb-2 flex items-center justify-between"><h2 className="text-sm font-semibold">Aprobaciones pendientes</h2><Link href="/approvals" className="text-xs text-mut hover:text-ink">Ver todas →</Link></div>
+                <div className="flex flex-col gap-2">
+                  {data?.approvals.length ? data.approvals.slice(0, 3).map((ap) => <ApprovalCard key={ap.id} ap={ap} compact />)
+                    : <Empty>Nada pendiente. Ningún agente puede ejecutar una acción sensible sin tu aprobación.</Empty>}
+                </div>
+              </section>
+              <section className="hq-card p-3.5">
+                <div className="mb-2 flex items-center justify-between"><h2 className="text-sm font-semibold">Actividad reciente</h2><Link href="/activity" className="text-xs text-mut hover:text-ink">Todo →</Link></div>
+                <ul className="space-y-2">
+                  {data?.activity.length ? data.activity.slice(0, 9).map((a) => {
+                    const ag = agent(a.agent_id);
+                    return (
+                      <li key={a.id} className="flex gap-2 text-xs">
+                        <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: ag?.color ?? "#8a90ad" }} />
+                        <span className="min-w-0 flex-1 text-ink/85">{a.message}{a.demo && <> <Demo /></>}</span>
+                        <span className="shrink-0 text-mut">{ago(a.ts)}</span>
+                      </li>
+                    );
+                  }) : <li className="text-xs text-mut">Sin actividad todavía.</li>}
+                </ul>
+              </section>
+            </>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

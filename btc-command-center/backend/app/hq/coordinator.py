@@ -82,7 +82,8 @@ class Coordinator:
     def list(self) -> list[dict]:
         with self.hq.sm() as s:
             return [{"id": c.id, "title": c.title, "created_at": c.created_at, "updated_at": c.updated_at}
-                    for c in s.scalars(select(Conversation).order_by(Conversation.updated_at.desc()))]
+                    for c in s.scalars(select(Conversation).where(Conversation.id.in_(select(ConversationTurn.conversation_id)))
+                                       .order_by(Conversation.updated_at.desc()))]  # las vacías no se listan
 
     def create(self, title: str | None = None) -> dict:
         with self.hq.sm() as s:

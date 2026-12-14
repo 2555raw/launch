@@ -577,5 +577,5 @@ class HQ:
             for t in waiting:
                 s.execute(update(HQAgent).where(HQAgent.id == t.agent_id)
                           .values(status=WAITING, status_detail=f"Esperando tu aprobación · {t.title}"[:200],
-                                  current_task_id=t.id))
+                                  status_demo=bool(t.demo), current_task_id=t.id))
             s.commit()

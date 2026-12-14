@@ -170,14 +170,15 @@ const TODAY = [
   { h: 'Nothing to harvest', p: `${BRAND.name} is non-custodial: it never holds private keys, seed phrases or funds, so there is no key store that could be collected today and broken later.` },
   { h: 'Private by construction', p: 'Anything personal that reaches our server, the wallets you follow for alerts and gift claims, is sealed in your browser with a hybrid of ML-KEM-768 (FIPS 203) and X25519 before it leaves. A recording of that traffic stays unreadable unless both the lattice and the curve are broken.' },
   { h: 'Encrypted on your device', p: 'The AI model key you give the agent and the wallets you follow are stored with AES-256-GCM under a key your browser generates and can never export. Nothing private sits in plain text in local storage.' },
+  { h: 'Signed transaction previews', p: 'Swap routes come from our server with a preview of the exact transaction, signed with ML-DSA-65: chain, contract, value, a hash of the calldata, the token spender and an expiry. Before your wallet is asked to sign, the browser checks the signature and that the transaction matches the preview, and stops if it does not.' },
   { h: 'Open verification', p: 'The public key is published at /api/pq/key and every API response carries its signature in the x-pq-sig header, so anyone can verify our data independently.' },
 ]
 
 const ROADMAP = [
   { when: 'Live', h: 'ML-DSA-65 signatures on all data and the public API, verified in the browser; quantum exposure checker.' },
   { when: 'Live', h: 'Private channel: personal requests sealed with hybrid ML-KEM-768 + X25519 and AES-256-GCM, replies sealed too; encrypted storage on your device.' },
+  { when: 'Live', h: 'Signed transaction previews: every swap route is signed with ML-DSA-65, and your browser refuses to send a transaction that differs from it in contract, value, calldata or spender.' },
   { when: 'Next', h: 'Hybrid X25519 + ML-KEM-768 at the TLS layer on every connection to our domain, so all traffic recorded today cannot be decrypted later.' },
-  { when: 'Next', h: 'Signed transaction previews: the route and amounts we show before you sign, signed post-quantum, so the preview itself can be checked.' },
   { when: 'Later', h: 'Post-quantum smart accounts, as networks and wallets add support for quantum-resistant signatures.' },
 ]
 

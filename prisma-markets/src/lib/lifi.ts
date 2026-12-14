@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { createPublicClient, erc20Abi, fallback, http, parseUnits, type Address } from 'viem'
 import { LIFI, lifiInit, type Chain, type Token } from './api'
 import { pub } from './base'
+import { verifiedJson } from './pq'
 
 export type Quote = {
   id: string
@@ -14,6 +15,59 @@ export type Quote = {
   includedSteps?: { tool: string; toolDetails: { name: string; logoURI: string }; type: string }[]
   // Set by fetchQuoteWithFee when LI.FI accepted the Verdex fee parameter, so the UI can name it.
   verdexFee?: number
+  // The post-quantum signed preview of the transaction, when the quote came through our server.
+  preview?: Preview
+}
+
+export type Preview = { v: 1; chainId: number; to: string; value: string; dataSha256: string; spender: string; fromToken: string; toToken: string; fromAmount: string; toAmountMin: string; from: string; to_: string; knownRouter: boolean; issuedAt: number; expiresAt: number }
+
+const sha256Hex = async (s: string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))), (b) => b.toString(16).padStart(2, '0')).join('')
+
+// Checks that the transaction about to be sent is exactly the one in the signed preview: same chain,
+// contract, value and calldata, the same token spender, and not expired. Throws otherwise, so a quote
+// altered anywhere between our server and the wallet prompt never reaches it. Quotes that did not come
+// through our server (it was unreachable) carry no preview and pass unchecked.
+export async function assertPreview(q: Quote) {
+  const p = q.preview
+  const tx = q.transactionRequest
+  if (!p || !tx) return
+  if (Date.now() > p.expiresAt) throw new Error('This quote has expired. Refresh it and try again.')
+  const same =
+    p.chainId === Number(tx.chainId) &&
+    p.to === tx.to.toLowerCase() &&
+    p.value === BigInt(tx.value ?? '0').toString() &&
+    p.dataSha256 === (await sha256Hex(tx.data.toLowerCase())) &&
+    p.spender === String(q.estimate.approvalAddress ?? '').toLowerCase() &&
+    p.fromAmount === q.action.fromAmount &&
+    p.toAmountMin === q.estimate.toAmountMin
+  if (!same) throw new Error('The transaction does not match its signed preview, so it was not sent.')
+}
+
+// Asks our server for the route, which returns it with a preview signed post-quantum (ML-DSA-65); the
+// signature is verified before the quote is used. Returns null when the server cannot help (unreachable,
+// busy), so the caller can go to LI.FI directly; route errors such as "no route found" are thrown as is.
+async function signedQuote(q: URLSearchParams, signal?: AbortSignal): Promise<Quote | null> {
+  let r: Response
+  try {
+    r = await fetch(pub(`/api/quote?${q}`), { signal, cache: 'no-store' })
+  } catch (e) {
+    if (signal?.aborted) throw e
+    return null
+  }
+  if (r.status === 404 || r.status === 405 || r.status >= 500 || r.status === 429) return null
+  if (!r.ok) {
+    let msg = `Quote failed (${r.status})`
+    try {
+      msg = ((await r.json()) as { message?: string }).message ?? msg
+    } catch {
+      /* ignore */
+    }
+    throw new Error(msg)
+  }
+  const { quote, preview } = await verifiedJson<{ quote: Quote; preview: Preview | null }>(r, '/api/quote')
+  const out = { ...quote, preview: preview ?? undefined }
+  await assertPreview(out)
+  return out
 }
 
 export const PLACEHOLDER_ADDRESS = '0x1111111111111111111111111111111111111111'
@@ -38,6 +92,8 @@ export async function fetchQuote(p: { fromChain: number; toChain: number; fromTo
   })
   if (p.toAddress) q.set('toAddress', p.toAddress)
   if (p.fee) q.set('fee', String(p.fee))
+  const signed = await signedQuote(q, p.signal)
+  if (signed) return signed
   const r = await fetch(`${LIFI}/quote?${q}`, { ...lifiInit(), signal: p.signal })
   if (!r.ok) {
     let msg = `Quote failed (${r.status})`

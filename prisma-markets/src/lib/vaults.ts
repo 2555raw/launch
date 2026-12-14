@@ -7,7 +7,7 @@
 import { useSyncExternalStore } from 'react'
 import { encodeFunctionData, erc20Abi, formatUnits, maxUint256, parseUnits, type Address, type WalletClient } from 'viem'
 import { ROBINHOOD, type Asset, type Chain } from './api'
-import { chainMeta, fetchQuote, isNative, readAllowance, readBalance, waitForTx, type ChainX } from './lifi'
+import { assertPreview, chainMeta, fetchQuote, isNative, readAllowance, readBalance, waitForTx, type ChainX } from './lifi'
 import { PAY_TOKENS, PLATFORM_FEE, tokenPrice, type PlanToken } from './autoInvest'
 
 export type VaultAsset = { ticker: string; name: string; logo?: string; token: PlanToken; weight: number }
@@ -235,6 +235,7 @@ export async function executeRebalance(v: Vault, trades: PlannedTrade[], ctx: { 
           quote = await fetchQuote(base)
         }
       }
+      await assertPreview(quote)
       const tx = quote.transactionRequest
       if (!tx) throw new Error('This route cannot be prepared right now. Try again in a moment.')
       if (!isNative(from.address)) {

@@ -7,6 +7,8 @@ import { Page, PageHero } from './common'
 type Entry = { date: string; tag: 'New' | 'Improved' | 'Security'; title: string; body: string; to?: string }
 
 const ENTRIES: Entry[] = [
+  { date: '14 December 2026', tag: 'Security', title: 'Signed transaction previews', body: 'Every swap route now arrives with a post-quantum signed preview of the exact transaction. Your browser checks it before your wallet opens, and refuses anything that was changed on the way.', to: '/quantum' },
+  { date: '14 December 2026', tag: 'Security', title: 'Hardened security headers', body: 'The site can no longer be framed by other pages, never sniffs content types, sends a strict referrer and blocks camera, microphone and location access. HTTPS is enforced with HSTS.' },
   { date: '12 December 2026', tag: 'Security', title: 'Post-quantum private channel', body: 'Followed wallets, alert settings and gift claims are now sealed in your browser with ML-KEM-768 (NIST FIPS 203) and X25519 before they reach our server, and replies come back sealed. Test it live on the Quantum page.', to: '/quantum' },
   { date: '12 December 2026', tag: 'Security', title: 'Encrypted storage on your device', body: 'Your AI model key and followed wallets are now stored with AES-256-GCM under a key your browser cannot export. Values saved in plain text by earlier versions are encrypted automatically.' },
   { date: '12 December 2026', tag: 'Security', title: 'Post-quantum signed data', body: 'Every price, pool, index and chart is now signed with ML-DSA-65 (NIST FIPS 204) and verified in your browser before it is shown. The public API carries the same signatures.', to: '/quantum' },

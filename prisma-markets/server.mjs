@@ -15,6 +15,7 @@ import { relayClaim } from './scripts/gift-relay.mjs'
 import { pushKey, pushPass, subscribe as pushSubscribe, unsubscribe as pushUnsubscribe, test as pushTest } from './scripts/push-lib.mjs'
 import { pqKey, pqOpen, pqSign } from './scripts/pq-lib.mjs'
 import { createHash } from 'node:crypto'
+import { signedQuote } from './scripts/quote-proxy.mjs'
 import { proxyImage } from './scripts/img-proxy.mjs'
 import { INDEX_PLANS_ADDRESS as INDEX_PLANS_BUILT_IN } from './scripts/index-plans-address.mjs'
 
@@ -52,7 +53,21 @@ function readBody(raw) {
   return env ? { body: env.body, seal: env.seal } : { body, seal: (o) => o }
 }
 
+// Security headers on every response: HTTPS only (HSTS, once served over https), no framing of the site
+// (clickjacking), no MIME sniffing, a strict referrer, no camera, microphone or location access, and an
+// opener policy that keeps wallet pop-ups working.
+const SECURITY = {
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+  'cross-origin-opener-policy': 'same-origin-allow-popups',
+  'x-dns-prefetch-control': 'off',
+}
 const server = http.createServer((req, res) => {
+  for (const [k, v] of Object.entries(SECURITY)) res.setHeader(k, v)
+  res.setHeader('content-security-policy', "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'")
+  if (String(req.headers['x-forwarded-proto'] ?? '').startsWith('https')) res.setHeader('strict-transport-security', 'max-age=31536000; includeSubDomains')
   if (req.method === 'OPTIONS') { res.writeHead(204, { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' }); return res.end() }
   if (req.method === 'POST' && req.url === '/api/gift/claim') {
     let raw = ''
@@ -83,6 +98,13 @@ const server = http.createServer((req, res) => {
   }
   if (req.method === 'GET' && req.url === '/api/pq/key') { res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-cache' }); return res.end(JSON.stringify(pqKey())) }
   if (req.method === 'GET' && req.url === '/api/push/key') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ key: pushKey() })) }
+  if (req.method === 'GET' && req.url.startsWith('/api/quote?')) {
+    const ip = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? '').split(',')[0].trim()
+    return signedQuote(req.url.slice('/api/quote'.length), ip).then((r) => {
+      res.writeHead(r.status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...(r.status === 200 ? pqSign(r.body) : {}) })
+      res.end(r.body)
+    }).catch(() => { res.writeHead(500); res.end() })
+  }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end() }
   let path
   try { path = decodeURIComponent(new URL(req.url, 'http://x').pathname) } catch { res.writeHead(400); return res.end() }

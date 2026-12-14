@@ -5,9 +5,10 @@ import { BRAND, fonts, t, z } from '../theme/tokens'
 import { Bt } from '../theme/styles'
 import { ArrowsUpDownIcon, ChevronDownIcon, ExternalIcon, SettingsIcon, WalletIcon } from '../components/icons'
 import { useSearchParams } from 'react-router-dom'
+import { pub } from '../lib/base'
 import { PLATFORM_FEE } from '../lib/autoInvest'
 import { ARC, ROBINHOOD, chainLogo, useBaskets, useTokenLogo, useChains, type Chain, type Token } from '../lib/api'
-import { chainMeta, describeError, fetchQuoteWithFee, fmtAmount, fmtDuration, isNative, quoteHasFee, readAllowance, readBalance, routeFeesUsd, useQuote, waitForTx as waitFor, type Quote } from '../lib/lifi'
+import { assertPreview, chainMeta, describeError, fetchQuoteWithFee, fmtAmount, fmtDuration, isNative, quoteHasFee, readAllowance, readBalance, routeFeesUsd, useQuote, waitForTx as waitFor, type Quote } from '../lib/lifi'
 import { TOKEN_LOGOS, resolveImg } from '../lib/img'
 import { useWallet } from '../components/wallet/WalletProvider'
 import { actions, useStore } from '../store'
@@ -151,6 +152,7 @@ export function SwapWidget() {
     setTxHash(null)
     try {
       const fresh = await fetchQuoteWithFee({ fromChain: from.chain.id, toChain: to.chain!.id, fromToken: from.token.address, toToken: to.token!.address, fromAmount: q.action.fromAmount, fromAddress: account.address, toAddress, slippage: slippage / 100 }, fee)
+      await assertPreview(fresh)
       const tx = fresh.transactionRequest
       if (!tx) throw new Error('This route cannot be prepared right now. Try another amount or route.')
       if (!isNative(from.token.address)) {
@@ -317,6 +319,15 @@ function RouteSummary({ q }: { q: Quote }) {
       {routeFees >= 0.005 && <Row label="Route fees" value={`$${routeFees.toFixed(2)}`} />}
       <Row label="Network fee" value={gas ? `$${gas.toFixed(2)}` : '-'} />
       <Row label="Estimated time" value={fmtDuration(q.estimate.executionDuration)} />
+      {q.preview && (
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, pt: 0.75, mt: 0.25, borderTop: `1px solid ${t.color.border}` }} title={`Contract ${q.preview.to} · calldata SHA-256 ${q.preview.dataSha256.slice(0, 16)}…`}>
+          <Typography sx={{ fontSize: 12, color: t.color.textMuted }}>Transaction preview</Typography>
+          <Box component="a" href={pub('/quantum')} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, fontSize: 12, fontWeight: 500, color: t.color.text, textDecoration: 'none' }}>
+            <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', background: '#4ADE80' }} />
+            Signed post-quantum{q.preview.knownRouter ? ' · LI.FI router' : ''}
+          </Box>
+        </Box>
+      )}
     </Box>
   )
 }

@@ -5,7 +5,7 @@
 import { useSyncExternalStore } from 'react'
 import { encodeFunctionData, erc20Abi, maxUint256, parseUnits, type Address, type WalletClient } from 'viem'
 import { LIFI, ROBINHOOD, lifiInit, type Chain } from './api'
-import { chainMeta, fetchQuote, isNative, readAllowance, waitForTx, type ChainX, type Quote } from './lifi'
+import { assertPreview, chainMeta, fetchQuote, isNative, readAllowance, waitForTx, type ChainX, type Quote } from './lifi'
 import { VERDEX_TOKEN } from './holding'
 
 export { VERDEX_TOKEN }
@@ -158,6 +158,7 @@ export async function executePlan(plan: Plan, ctx: { walletClient: WalletClient;
   }
   ctx.onPhase('pricing')
   const { quote, fromAmount } = await quotePlan(plan, ctx.account.address, ctx.holder)
+  await assertPreview(quote)
   const tx = quote.transactionRequest
   if (!tx) throw new Error('This route cannot be prepared right now. Try again in a moment.')
   if (!isNative(plan.pay.address)) {

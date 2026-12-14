@@ -10,13 +10,17 @@ import logging
 import time
 from contextlib import asynccontextmanager
 
+import anthropic
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from sqlalchemy import delete, select
+
+from app.agents.chat import MAX_USER_CHARS, PERSONAS, AgentChat, build_context
 from app.analysis.snapshot import build_snapshot
 from app.config import settings
-from app.db.models import make_sessionmaker
+from app.db.models import ChatMessage, make_sessionmaker
 from app.market.data import TIMEFRAMES, MarketData, build_quote, markets
 from app.orders.paper import OrderRequest, PaperBroker, Rejected, liq_price, walk_book
 from app.signals.engine import RULES_VERSION, RiskSettings, evaluate
@@ -69,6 +73,8 @@ async def lifespan(app: FastAPI):
     app.state.md = MarketData()
     app.state.hub = Hub()
     app.state.broker = PaperBroker(make_sessionmaker(settings.database_url), start_balance=settings.paper_start_balance)
+    app.state.chat = AgentChat(settings.anthropic_api_key, settings.anthropic_model)
+    app.state.chat_locks = {a: asyncio.Lock() for a in PERSONAS}
     task = asyncio.create_task(monitor(app)) if settings.run_monitor else None
     yield
     if task:
@@ -119,7 +125,7 @@ async def services():
     out["exchange binance"] = {"status": "no configurado", "reason": "fase 6"}
     out["exchange bybit"] = {"status": "no configurado", "reason": "fase 6"}
     out["llm (agentes)"] = {"status": "configurado" if settings.anthropic_api_key else "no configurado",
-                            "reason": None if settings.anthropic_api_key else "falta ANTHROPIC_API_KEY (fase 3)"}
+                            "reason": settings.anthropic_model if settings.anthropic_api_key else "falta ANTHROPIC_API_KEY en el .env del backend"}
     out["telegram"] = {"status": "no configurado", "reason": "fase 7"}
     return out
 
@@ -277,6 +283,106 @@ async def size(entry: float, stop: float, risk_pct: float = 1.0):
     if not 0 < risk_pct <= 100 or entry <= 0 or stop <= 0 or entry == stop:
         raise HTTPException(422, {"errors": ["Parámetros inválidos."]})
     return await asyncio.to_thread(app.state.broker.size_for_risk, entry, stop, risk_pct, await _quote())
+
+
+# ------------------------------------------------------------------ chat de agentes (fase 3)
+class ChatIn(BaseModel):
+    message: str = Field(min_length=1, max_length=MAX_USER_CHARS)
+
+
+def _agent(agent: str) -> str:
+    if agent not in PERSONAS:
+        raise HTTPException(404, {"errors": ["Agente desconocido."]})
+    return agent
+
+
+def _chat_history(agent: str, limit: int = 200) -> list[dict]:
+    with app.state.broker.sm() as s:
+        rows = s.scalars(select(ChatMessage).where(ChatMessage.agent == agent)
+                         .order_by(ChatMessage.id.desc()).limit(limit)).all()
+    return [{"id": m.id, "role": m.role, "content": m.content, "model": m.model, "ts": m.ts} for m in reversed(rows)]
+
+
+def _chat_save(agent: str, role: str, content: str, model: str | None = None) -> dict:
+    with app.state.broker.sm() as s:
+        m = ChatMessage(agent=agent, role=role, content=content, model=model)
+        s.add(m)
+        s.commit()
+        return {"id": m.id, "role": m.role, "content": m.content, "model": m.model, "ts": m.ts}
+
+
+async def _gather_context(agent: str) -> str:
+    """Datos reales del momento. Si una fuente falla se marca como no disponible; nunca se rellena."""
+    async def safe(coro):
+        try:
+            return await coro
+        except Exception as e:  # noqa: BLE001
+            log.warning("contexto %s: %s", agent, e)
+            return None
+    snap_obj = await safe(build_snapshot(app.state.md))
+    snap = snap_obj.to_dict() if snap_obj else None
+    sig = evaluate(snap_obj, RiskSettings()).to_dict() if snap_obj else None
+    q, _why = await build_quote(app.state.md)
+    acc = await asyncio.to_thread(app.state.broker.summary, q) if q else None
+    hist = await asyncio.to_thread(app.state.broker.history, 50)
+    services_ = await safe(services()) if agent in ("max", "nova") else None
+    if snap is not None and agent == "nova":
+        mk = await safe(markets(app.state.md))
+        snap["_markets"] = [{k: c.get(k) for k in ("symbol", "last", "change_24h_pct")} for c in mk.value
+                            if c.get("available")] if mk is not None and mk.value else "no disponible"
+    hist_c = {"stats": hist.get("stats"), "ultimas_cerradas": [
+        {k: p.get(k) for k in ("id", "side", "entry_price", "net_pnl", "r_multiple", "close_reason")}
+        for p in hist.get("closed_positions", [])[:10]]} if hist else None
+    return build_context(agent, snap, sig, acc, hist_c, services_)
+
+
+@app.get("/api/agents/{agent}/chat")
+async def chat_history(agent: str):
+    return {"configured": app.state.chat.configured, "model": settings.anthropic_model if app.state.chat.configured else None,
+            "messages": await asyncio.to_thread(_chat_history, _agent(agent))}
+
+
+@app.post("/api/agents/{agent}/chat")
+async def chat(agent: str, body: ChatIn):
+    agent = _agent(agent)
+    if not app.state.chat.configured:
+        raise HTTPException(503, {"errors": ["El chat no está conectado: falta ANTHROPIC_API_KEY en el .env del backend."]})
+    lock = app.state.chat_locks[agent]
+    if lock.locked():
+        raise HTTPException(429, {"errors": ["Espera a que termine la respuesta anterior."]})
+    async with lock:
+        text = body.message.strip()
+        history_ = await asyncio.to_thread(_chat_history, agent, 60)
+        context = await _gather_context(agent)
+        try:
+            r = await app.state.chat.reply(agent, history_, text, context)
+        except anthropic.AuthenticationError:
+            raise HTTPException(502, {"errors": ["La clave de Anthropic no es válida."]})
+        except anthropic.PermissionDeniedError:
+            raise HTTPException(502, {"errors": ["La clave de Anthropic no tiene permiso para este modelo."]})
+        except anthropic.RateLimitError:
+            raise HTTPException(503, {"errors": ["Límite de uso de Anthropic alcanzado. Prueba en un rato."]})
+        except anthropic.APIStatusError as e:
+            log.warning("anthropic %s %s", e.status_code, e.message)
+            raise HTTPException(502, {"errors": [f"Error del servicio de IA ({e.status_code})."]})
+        except anthropic.APIConnectionError:
+            raise HTTPException(503, {"errors": ["No se pudo conectar con el servicio de IA."]})
+        # solo se guarda la pregunta si hubo respuesta, para que el historial no quede cojo
+        user_msg = await asyncio.to_thread(_chat_save, agent, "user", text)
+        bot_msg = await asyncio.to_thread(_chat_save, agent, "assistant", r.text, r.model)
+        log.info("chat %s: %s in / %s out tokens", agent, r.input_tokens, r.output_tokens)
+        return {"user": user_msg, "reply": bot_msg}
+
+
+@app.delete("/api/agents/{agent}/chat")
+async def chat_clear(agent: str):
+    agent = _agent(agent)
+    def clear():
+        with app.state.broker.sm() as s:
+            n = s.execute(delete(ChatMessage).where(ChatMessage.agent == agent)).rowcount
+            s.commit()
+            return n
+    return {"deleted": await asyncio.to_thread(clear)}
 
 
 # ------------------------------------------------------------------ tiempo real

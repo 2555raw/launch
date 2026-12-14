@@ -122,6 +122,17 @@ class EventLog(Base):
     ts: Mapped[float] = mapped_column(Float, default=now)
 
 
+class ChatMessage(Base):
+    """Historial de conversación con cada agente. Es la única memoria del chat: no hay aprendizaje."""
+    __tablename__ = "chat_messages"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    agent: Mapped[str] = mapped_column(String(16), index=True)
+    role: Mapped[str] = mapped_column(String(16))  # user | assistant
+    content: Mapped[str] = mapped_column(String(20000))
+    model: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    ts: Mapped[float] = mapped_column(Float, default=now)
+
+
 def make_engine(url: str | None = None):
     url = url or os.getenv("DATABASE_URL", "sqlite:///./command_center.db")
     kw = {"connect_args": {"check_same_thread": False}} if url.startswith("sqlite") else {}

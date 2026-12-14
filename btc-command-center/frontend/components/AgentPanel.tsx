@@ -1,15 +1,14 @@
 "use client";
-import { useState } from "react";
 import { AGENTS, STATE_COLOR, type AgentId, type AgentState } from "@/lib/agents";
 import type { Signal } from "@/lib/types";
 import { SignalCard } from "./SignalCard";
+import { AgentChat } from "./AgentChat";
 
 export function AgentPanel({ id, state, reason, signal, loading, error, onAsk, onClose }: {
   id: AgentId; state: AgentState; reason: string; signal: Signal | null; loading: boolean; error: string | null;
   onAsk: () => void; onClose: () => void;
 }) {
   const a = AGENTS.find((x) => x.id === id)!;
-  const [draft, setDraft] = useState("");
   return (
     <div className="panel flex flex-col gap-3 p-4">
       <div className="flex items-start justify-between gap-2">
@@ -43,18 +42,7 @@ export function AgentPanel({ id, state, reason, signal, loading, error, onAsk, o
         </div>
       )}
 
-      <div className="border-t border-line pt-3">
-        <label className="label" htmlFor={`chat-${a.id}`}>Chat con {a.name}</label>
-        <div className="mt-1 flex gap-2">
-          <input id={`chat-${a.id}`} className="field" value={draft} onChange={(e) => setDraft(e.target.value)}
-            placeholder="Disponible en la fase 3" disabled />
-          <button className="btn" disabled>Enviar</button>
-        </div>
-        <p className="mt-1 text-xs text-mut">
-          El chat necesita el modelo de lenguaje (fase 3, variable ANTHROPIC_API_KEY en el backend). Hasta entonces
-          {a.id === "bark" ? " BARK responde con el botón de análisis, que usa solo el motor de reglas." : " este agente solo muestra sus datos en la oficina."}
-        </p>
-      </div>
+      <AgentChat id={a.id} />
     </div>
   );
 }

@@ -20,7 +20,7 @@ export const AGENTS: AgentDef[] = [
     does: [
       { text: "Analiza BTC en 8 temporalidades con el motor de señales v1", live: true },
       { text: "Da LONG / SHORT / ESPERAR con entrada, SL, TP1–TP3, R:R y apalancamiento máximo", live: true },
-      { text: "Conversación libre en el chat", live: false, phase: "fase 3 (falta ANTHROPIC_API_KEY)" },
+      { text: "Chat con IA (Claude) usando solo los datos reales del momento", live: true },
       { text: "Supervisión de operaciones y «¿cerramos?»", live: false, phase: "fase 7" },
     ],
     look: { kind: "dog", skin: "#f7dcb0", hair: "#e3a04f", hl: "#f7dcb0", shirt: "#2b2f6e", pants: "#1c1f45" },

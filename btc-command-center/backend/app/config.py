@@ -11,6 +11,7 @@ def _list(name: str, default: str) -> list[str]:
 class Settings:
     cors_origins: list[str] = field(default_factory=lambda: _list("CORS_ORIGINS", "http://localhost:3000"))
     anthropic_api_key: str | None = os.getenv("ANTHROPIC_API_KEY") or None
+    anthropic_model: str = os.getenv("ANTHROPIC_MODEL", "claude-opus-5-5")
     live_trading_enabled: bool = os.getenv("LIVE_TRADING_ENABLED", "false").lower() == "true"
     database_url: str = os.getenv("DATABASE_URL", "sqlite:///./command_center.db")
     paper_start_balance: float = float(os.getenv("PAPER_START_BALANCE", "10000"))

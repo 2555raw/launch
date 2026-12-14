@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Office, type OfficeData } from "@/components/office/Office";
+import { Office, type Line, type OfficeData } from "@/components/office/Office";
 import { AgentPanel } from "@/components/AgentPanel";
 import { AGENTS, STATE_COLOR, type AgentId, type AgentState } from "@/lib/agents";
 import { useLive, usePoll } from "@/lib/live";
@@ -43,6 +43,50 @@ export default function OfficePage() {
     atlas: history.data ? ["trabajando", `${history.data.stats.trades} operaciones analizadas`] : ["descansando", "sin historial"],
   };
 
+  // Lo que dice cada agente. Todo sale de datos reales; "urgent" = algo que tienes que hacer tú a mano.
+  const sig = bark.signal;
+  const llm = services.data?.["llm (agentes)"];
+  const nearSl = (acc?.positions ?? []).filter((p) => {
+    const stop = p.stop_loss, ref = p.initial_stop ?? p.stop_loss;
+    if (stop == null || ref == null) return false;
+    const dir = p.side === "long" ? 1 : -1, total = Math.abs(p.entry_price - ref), left = (p.mark - stop) * dir;
+    return total > 0 && left > 0 && left / total < 0.25;
+  });
+  const talk: Record<AgentId, Line[]> = { bark: [], max: [], nova: [], quant: [], atlas: [] };
+  if (sig && sig.action !== "ESPERAR")
+    talk.bark.push({ urgent: true, text: `${sig.action} en ${px(sig.entry_low)}–${px(sig.entry_high)}, SL ${px(sig.stop_loss)}. Yo no opero solo: confírmalo tú.`, href: "/dashboard", cta: "Revisar orden" });
+  if (live.price) talk.bark.push({ text: `BTC a ${px(live.price.last)} $.` });
+  if (sig?.action === "ESPERAR") talk.bark.push({ text: "Sin setup claro: toca esperar." });
+  const lv = sig?.levels_to_watch?.[0];
+  if (lv) talk.bark.push({ text: `Vigilo ${lv.kind} en ${px(lv.price)} (${lv.tf}).` });
+
+  if (!ok) talk.max.push({ urgent: true, text: `No llegan datos en vivo${live.reason ? ` (${live.reason})` : ""}. Arranca el backend en el puerto 8000.` });
+  if (svc.failed) talk.max.push({ urgent: true, text: `${svc.failed} servicio(s) de datos caído(s). Míralo en Ajustes.`, href: "/settings", cta: "Ver Ajustes" });
+  if (llm && llm.status !== "configurado")
+    talk.max.push({ urgent: true, text: "Falta ANTHROPIC_API_KEY en el .env del backend para que BARK pueda conversar.", href: "/settings", cta: "Ajustes" });
+  if (svc.total) talk.max.push({ text: `${svc.ok} de ${svc.total} servicios conectados.` });
+  talk.max.push({ text: "Estamos en PAPER: ninguna orden es real. LIVE sigue apagado." });
+
+  const fg = snap.data?.fear_greed;
+  if (fg) talk.nova.push({ text: `Fear & Greed en ${fg.value} (${fg.label}).` });
+  if (snap.data?.price) talk.nova.push({ text: `BTC ${pct(snap.data.price.change_24h_pct)} en 24 h.` });
+  talk.nova.push({ text: "Las noticias aún no están conectadas (fase 8)." });
+
+  if (acc?.halted) talk.quant.push({ urgent: true, text: "Stop de emergencia activo. Pulsa «Reanudar» cuando quieras volver a operar.", href: "/trades", cta: "Active Trades" });
+  for (const p of nearSl.slice(0, 1))
+    talk.quant.push({ urgent: true, text: `La posición #${p.id} está cerca del SL. Decide tú: aguantar, reducir o cerrar.`, href: "/trades", cta: "Ver posición" });
+  if ((dayLossUsed ?? 0) > 70)
+    talk.quant.push({ urgent: true, text: `Llevas usado el ${Math.round(dayLossUsed!)} % del límite de pérdida diaria. Yo pararía por hoy.`, href: "/portfolio", cta: "Ver cartera" });
+  if (acc) {
+    talk.quant.push({ text: `Exposición: ${usd(acc.exposure, 0)} USDT.` });
+    talk.quant.push({ text: `Riesgo máximo por operación: ${acc.risk.max_risk_per_trade_pct} %. Ni un pelo más.` });
+  }
+
+  const st = history.data?.stats;
+  if (st) talk.atlas.push({ text: st.trades ? `${st.trades} ${st.trades === 1 ? "operación cerrada" : "operaciones cerradas"}, win rate ${Math.round(st.win_rate ?? 0)} %.` : "Aún no hay operaciones cerradas que analizar." });
+  if (st?.trades) talk.atlas.push({ text: `PnL neto acumulado: ${st.net_pnl >= 0 ? "+" : ""}${usd(st.net_pnl)} $.` });
+  if (acc?.positions.length) talk.atlas.push({ text: `Tienes ${acc.positions.length} posición(es) abierta(s).` });
+
   const data: OfficeData = {
     last: live.price?.last ?? null, history: hist,
     fng: snap.data?.fear_greed ?? null, equity: acc?.equity ?? null, dayLossUsedPct: dayLossUsed,
@@ -50,13 +94,13 @@ export default function OfficePage() {
     results: (history.data?.closed_positions ?? []).map((p) => p.net_pnl).reverse(),
     servicesOk: svc.ok, servicesTotal: svc.total, signal: bark.signal?.action ?? null,
     states: Object.fromEntries(Object.entries(status).map(([k, v]) => [k, v[0]])) as Record<AgentId, AgentState>,
-    selected: sel,
+    talk, selected: sel,
   };
 
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
       <div className="flex min-w-0 flex-col gap-4">
-        <div className="rounded-2xl border border-line bg-[#070915] p-2 shadow-[0_0_40px_#5ef2c61a]">
+        <div className="rounded-2xl border border-line bg-[#aeb9e3] p-2 shadow-[0_0_40px_#5ef2c61a]">
           <Office data={data} onSelect={setSel} />
         </div>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-5">

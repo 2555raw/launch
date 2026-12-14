@@ -260,6 +260,7 @@ function viewHome() {
     <div class="wrap hero-in">
       <div>
         <a class="pill" href="${X_URL}" target="_blank" rel="noopener"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.2 8.2L23 22h-6.6l-5.1-6.7L5.4 22H2.3l7.7-8.8L1.6 2h6.8l4.6 6.1L18.9 2Z"/></svg>${esc(t('follow'))} <span class="arr">↗</span></a>
+        <span class="pill bjclock" id="bjClock">${bjTime()}</span>
         <h1>${t('hl.t')}</h1>
         <p class="sub">${t('hl.s')}</p>
         <div class="ctas"><a class="btn btn-light" href="#launch">${t('st.launch')} <span class="arr">↗</span></a><a class="btn btn-ghost" href="#launch" data-scroll="tkList">${t('hl.browse')}</a></div>
@@ -2251,6 +2252,17 @@ function sbLeft() {
     + ['cn', 'hk', 'us'].map(k => { const st = session(k); return `<span class="sb-mk ${st}" title="${t('sb.' + st)}"><i></i>${t('sb.' + k)} <em>${t('sb.' + st)}</em></span>`; }).join('')
     + `<span class="sb-sep"></span><span class="sb-clock">${t('sb.bjtime')} <b>${cnTime(nowSrv())}</b></span>`;
 }
+// Beijing time clock on the home hero
+function bjTime() {
+  const d = new Date();
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Shanghai', month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).formatToParts(d).map(x => [x.type, x.value]));
+  const wk = { Mon: '一', Tue: '二', Wed: '三', Thu: '四', Fri: '五', Sat: '六', Sun: '日' }[p.weekday];
+  const hm = `${p.hour}:${p.minute}<span class="sec">:${p.second}</span>`;
+  return lang === 'zh'
+    ? `<i class="dot"></i>北京时间 <b>${hm}</b> <span class="dt">${p.month}月${p.day}日 周${wk}</span>`
+    : `<i class="dot"></i>Beijing <b>${hm}</b> <span class="dt">${p.weekday} ${p.day}/${p.month}</span>`;
+}
+setInterval(() => { const el = document.getElementById('bjClock'); if (el) el.innerHTML = bjTime(); }, 1000);
 setInterval(pingLive, 60000);
 setInterval(sbLeft, 15000);
 pingLive();

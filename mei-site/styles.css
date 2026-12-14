@@ -1434,3 +1434,11 @@ body.ck-open { overflow: hidden; }
 
 /* restricted region notice */
 .geobar { background: #3a1f2b; color: #f6d5e5; font-size: 13px; text-align: center; padding: 8px 16px; border-bottom: 1px solid #5a2c42; }
+
+/* Beijing clock */
+.hero .bjclock { margin-left: 8px; gap: 7px; font-variant-numeric: tabular-nums; cursor: default; }
+.hero .bjclock b { font-weight: 600; letter-spacing: .02em; }
+.hero .bjclock .sec { opacity: .7; font-weight: 400; }
+.hero .bjclock .dt { opacity: .8; }
+.hero .bjclock .dot { width: 6px; height: 6px; border-radius: 50%; background: #ff8fb8; box-shadow: 0 0 0 3px rgba(255,143,184,.25); }
+@media (max-width: 520px) { .hero .bjclock { margin: 8px 0 0; } .hero .bjclock .dt { display: none; } }

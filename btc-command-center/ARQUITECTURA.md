@@ -1,6 +1,6 @@
 # AI Pixel Trading Office — BTC Command Center
 
-Arquitectura y plan de trabajo. Estado: **fases 4 y 5 terminadas** (datos reales, motor de análisis y paper trading; ver `backend/README.md`). Orden de fases aprobado: 4 → 5 → 1/2 → 3 → 7 → 9 → 8 → 6 → 10.
+Arquitectura y plan de trabajo. Estado: **fases 4, 5, 1 y 2 terminadas** (datos reales, motor de análisis, paper trading, oficina y dashboard; ver `backend/README.md` y `frontend/README.md`). Orden de fases aprobado: 4 → 5 → 1/2 → 3 → 7 → 9 → 8 → 6 → 10.
 
 ## Principios no negociables
 

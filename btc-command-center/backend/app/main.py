@@ -255,6 +255,23 @@ async def history(limit: int = 100):
     return await asyncio.to_thread(app.state.broker.history, min(max(limit, 1), 1000))
 
 
+class RiskIn(BaseModel):
+    max_leverage: int | None = Field(None, ge=1, le=50)
+    max_risk_per_trade_pct: float | None = Field(None, gt=0, le=5)
+    daily_loss_limit_pct: float | None = Field(None, gt=0, le=20)
+    max_exposure_x: float | None = Field(None, gt=0, le=10)
+    require_stop_loss: bool | None = None
+
+
+@app.put("/api/paper/risk")
+async def update_risk(body: RiskIn):
+    """Ajusta los límites de riesgo dentro de rangos seguros (los techos no se pueden superar)."""
+    r = app.state.broker.risk
+    for k, v in body.model_dump(exclude_none=True).items():
+        setattr(r, k, v)
+    return {k: getattr(r, k) for k in RiskIn.model_fields}
+
+
 @app.get("/api/paper/size")
 async def size(entry: float, stop: float, risk_pct: float = 1.0):
     if not 0 < risk_pct <= 100 or entry <= 0 or stop <= 0 or entry == stop:

@@ -215,3 +215,50 @@ class MarketData:
     async def liquidation_heatmap(self):
         return Unavailable("coinglass", "no configurado: el mapa de calor de liquidaciones requiere una API "
                                         "de pago (por ejemplo CoinGlass). Se muestran solo liquidaciones reales de OKX.")
+
+
+# ---------------------------------------------------------------- multi-cripto
+COINS = [("BTC", "Bitcoin"), ("ETH", "Ethereum"), ("SOL", "Solana"), ("BNB", "BNB Chain"), ("HYPE", "Hyperliquid"),
+         ("XRP", "XRP"), ("DOGE", "Dogecoin"), ("ADA", "Cardano"), ("TRX", "Tron"), ("AVAX", "Avalanche"),
+         ("SUI", "Sui"), ("LINK", "Chainlink"), ("LTC", "Litecoin"), ("DOT", "Polkadot"), ("NEAR", "Near")]
+
+
+async def markets(md: MarketData):
+    """Precios spot reales (OKX, pares USDT) de las criptos principales, en una sola llamada."""
+    async def fn():
+        j = await md._get(f"{OKX}/api/v5/market/tickers", {"instType": "SPOT"})
+        by = {x["instId"]: x for x in j["data"]}
+        out = []
+        for sym, name in COINS:
+            x = by.get(f"{sym}-USDT")
+            if not x:
+                out.append({"symbol": sym, "name": name, "available": False})
+                continue
+            last, op = float(x["last"]), float(x["open24h"])
+            out.append({"symbol": sym, "name": name, "available": True, "last": last,
+                        "change_24h_pct": (last / op - 1) * 100 if op else None,
+                        "high_24h": float(x["high24h"]), "low_24h": float(x["low24h"]),
+                        "volume_24h_usd": float(x["volCcy24h"]), "exchange_ts": int(x["ts"])})
+        return Fetched("okx", time.time(), out)
+    return await md._cached("okx:markets", 5, fn)
+
+
+async def mark_price(md: MarketData):
+    async def fn():
+        j = await md._get(f"{OKX}/api/v5/public/mark-price", {"instType": "SWAP", "instId": INST})
+        return Fetched("okx", time.time(), {"mark": float(j["data"][0]["markPx"]), "exchange_ts": int(j["data"][0]["ts"])})
+    return await md._cached("okx:mark", 2, fn)
+
+
+async def build_quote(md: MarketData):
+    """Foto de mercado para el bróker de práctica. Devuelve (Quote | None, motivo)."""
+    from app.orders.paper import Quote
+    t, m, b, f, cb = await asyncio.gather(md.ticker(), mark_price(md), md.order_book(), md.funding(),
+                                          md.coinbase_spot())
+    for name, r in (("ticker", t), ("mark", m), ("order book", b)):
+        if isinstance(r, Unavailable):
+            return None, f"{name} no disponible: {r.reason}"
+    ok = not isinstance(cb, Unavailable) and abs(t.value["last"] / cb.value["price"] - 1) < 0.01
+    oldest = min(t.fetched_at, m.fetched_at, b.fetched_at)
+    return Quote(last=t.value["last"], mark=m.value["mark"], bids=b.value["bids"], asks=b.value["asks"], ts=oldest,
+                 price_ok=ok, funding_rate=None if isinstance(f, Unavailable) else f.value["rate"]), None

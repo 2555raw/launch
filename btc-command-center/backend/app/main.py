@@ -1,34 +1,99 @@
-"""API del BTC Command Center (fase 4: datos de mercado y motor de análisis)."""
+"""API del BTC Command Center.
+
+Fase 4: datos de mercado y motor de análisis.
+Fase 5: paper trading con precios reales, supervisor y WebSocket.
+"""
 from __future__ import annotations
 
+import asyncio
+import logging
 import time
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
 
 from app.analysis.snapshot import build_snapshot
-from app.market.data import TIMEFRAMES, MarketData
-from app.signals.engine import RULES_VERSION, RiskSettings, evaluate
 from app.config import settings
+from app.db.models import make_sessionmaker
+from app.market.data import TIMEFRAMES, MarketData, build_quote, markets
+from app.orders.paper import OrderRequest, PaperBroker, Rejected, liq_price, walk_book
+from app.signals.engine import RULES_VERSION, RiskSettings, evaluate
+
+log = logging.getLogger("command_center")
+
+
+class Hub:
+    """Clientes WebSocket conectados."""
+    def __init__(self):
+        self.clients: set[WebSocket] = set()
+
+    async def send(self, msg: dict):
+        dead = []
+        for ws in self.clients:
+            try:
+                await ws.send_json(msg)
+            except Exception:
+                dead.append(ws)
+        for ws in dead:
+            self.clients.discard(ws)
+
+
+async def monitor(app: FastAPI):
+    """Cada 2 s: precio real → supervisión de posiciones → difusión por WebSocket."""
+    n = 0
+    while True:
+        try:
+            q, why = await build_quote(app.state.md)
+            if q is None:
+                await app.state.hub.send({"type": "status", "ok": False, "reason": why})
+            else:
+                alerts = await asyncio.to_thread(app.state.broker.tick, q)
+                summary = await asyncio.to_thread(app.state.broker.summary, q)
+                msg = {"type": "tick", "ts": time.time(), "price": {"last": q.last, "mark": q.mark,
+                                                                    "price_ok": q.price_ok}, "account": summary,
+                       "alerts": alerts}
+                if n % 5 == 0:
+                    mk = await markets(app.state.md)
+                    msg["markets"] = mk.value
+                await app.state.hub.send(msg)
+        except Exception as e:  # el supervisor nunca debe morir
+            log.exception("monitor: %s", e)
+        n += 1
+        await asyncio.sleep(2)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.md = MarketData()
+    app.state.hub = Hub()
+    app.state.broker = PaperBroker(make_sessionmaker(settings.database_url), start_balance=settings.paper_start_balance)
+    task = asyncio.create_task(monitor(app)) if settings.run_monitor else None
     yield
+    if task:
+        task.cancel()
     await app.state.md.close()
 
 
-app = FastAPI(title="BTC Command Center", version="0.4.0", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST"],
-                   allow_headers=["*"])
+app = FastAPI(title="BTC Command Center", version="0.5.0", lifespan=lifespan)
+app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins,
+                   allow_methods=["GET", "POST", "PATCH", "DELETE"], allow_headers=["*"])
 
 
+# ------------------------------------------------------------------ mercado
 @app.get("/api/health")
 async def health():
     return {"ok": True, "time": time.time(), "mode": "PAPER", "live_trading_enabled": False,
             "rules_version": RULES_VERSION}
+
+
+@app.get("/api/markets")
+async def get_markets():
+    r = await markets(app.state.md)
+    if r.value is None:
+        raise HTTPException(503, {"source": r.source, "reason": getattr(r, "reason", "no disponible")})
+    return {"source": r.source, "age_s": round(r.age, 1), "coins": r.value}
 
 
 @app.get("/api/market/snapshot")
@@ -43,22 +108,167 @@ async def candles(tf: str, limit: int = 300):
     r = await app.state.md.candles(tf, min(max(limit, 10), 1000))
     if r.value is None:
         raise HTTPException(503, {"source": r.source, "reason": getattr(r, "reason", "no disponible")})
-    df = r.value
-    return {"source": r.source, "age_s": round(r.age, 1), "candles": df.to_dict(orient="records")}
+    return {"source": r.source, "age_s": round(r.age, 1), "candles": r.value.to_dict(orient="records")}
 
 
 @app.get("/api/services")
 async def services():
     snap = await build_snapshot(app.state.md)
     out = snap.services
+    out["trading paper"] = {"status": "ok", "reason": "precios reales de OKX, ejecución simulada"}
     out["exchange binance"] = {"status": "no configurado", "reason": "fase 6"}
     out["exchange bybit"] = {"status": "no configurado", "reason": "fase 6"}
     out["llm (agentes)"] = {"status": "configurado" if settings.anthropic_api_key else "no configurado",
                             "reason": None if settings.anthropic_api_key else "falta ANTHROPIC_API_KEY (fase 3)"}
+    out["telegram"] = {"status": "no configurado", "reason": "fase 7"}
     return out
 
 
 @app.get("/api/bark/signal")
 async def bark_signal():
-    snap = await build_snapshot(app.state.md)
-    return evaluate(snap, RiskSettings()).to_dict()
+    return evaluate(await build_snapshot(app.state.md), RiskSettings()).to_dict()
+
+
+# ------------------------------------------------------------------ paper trading
+class OrderIn(BaseModel):
+    side: str = Field(pattern="^(long|short)$")
+    qty: float = Field(gt=0)
+    leverage: int = Field(ge=1, le=125)
+    type: str = Field("market", pattern="^(market|limit)$")
+    limit_price: float | None = None
+    stop_loss: float | None = None
+    take_profits: list[float] = []
+    tp_portions: list[float] | None = None
+    client_order_id: str | None = Field(None, max_length=64)
+    allow_duplicate: bool = False
+    signal_id: int | None = None
+
+
+class CloseIn(BaseModel):
+    portion: float = Field(1.0, gt=0, le=1)
+
+
+class ModifyIn(BaseModel):
+    stop_loss: float | None = None
+    take_profits: list[float] | None = None
+
+
+class ResetIn(BaseModel):
+    balance: float = Field(gt=0, le=10_000_000)
+    confirm: str
+
+
+async def _quote():
+    q, why = await build_quote(app.state.md)
+    if q is None:
+        raise HTTPException(503, {"errors": [f"Sin datos de mercado: {why}"]})
+    return q
+
+
+def _req(o: OrderIn) -> OrderRequest:
+    return OrderRequest(**o.model_dump(), source="user")
+
+
+@app.get("/api/paper/account")
+async def account():
+    return await asyncio.to_thread(app.state.broker.summary, await _quote())
+
+
+@app.post("/api/paper/orders/preview")
+async def preview(o: OrderIn):
+    """Resumen previo a confirmar: lo que pasaría, sin ejecutar nada."""
+    q = await _quote()
+    br: PaperBroker = app.state.broker
+    req = _req(o)
+    errors = await asyncio.to_thread(br.validate, req, q)
+    if o.type == "market":
+        entry = walk_book(q.asks if o.side == "long" else q.bids, o.qty)
+    else:
+        entry = o.limit_price
+    out = {"ok": not errors, "errors": errors, "price_last": q.last, "price_age_s": round(q.age(time.time()), 2)}
+    if entry:
+        fee = o.qty * entry * (br.risk.taker_fee if o.type == "market" else br.risk.maker_fee)
+        out |= {"estimated_entry": entry, "notional": o.qty * entry, "margin": o.qty * entry / o.leverage,
+                "fee_open": fee, "liq_price": liq_price(o.side, entry, o.leverage, br.risk.maint_margin_rate),
+                "slippage_vs_last_pct": (entry / q.last - 1) * 100}
+        if o.stop_loss:
+            out["loss_at_sl"] = abs(entry - o.stop_loss) * o.qty + o.qty * (entry + o.stop_loss) * br.risk.taker_fee
+        out["profit_at_tps"] = [abs(t - entry) * o.qty - o.qty * (entry + t) * br.risk.taker_fee
+                                for t in o.take_profits]
+    return out
+
+
+@app.post("/api/paper/orders")
+async def place(o: OrderIn):
+    try:
+        return await asyncio.to_thread(app.state.broker.place, _req(o), await _quote())
+    except Rejected as e:
+        raise HTTPException(422, {"errors": e.errors})
+
+
+@app.delete("/api/paper/orders/{order_id}")
+async def cancel(order_id: int):
+    try:
+        return await asyncio.to_thread(app.state.broker.cancel_order, order_id)
+    except Rejected as e:
+        raise HTTPException(422, {"errors": e.errors})
+
+
+@app.post("/api/paper/positions/{pid}/close")
+async def close(pid: int, body: CloseIn):
+    try:
+        return await asyncio.to_thread(app.state.broker.close_position, pid, await _quote(), body.portion)
+    except Rejected as e:
+        raise HTTPException(422, {"errors": e.errors})
+
+
+@app.patch("/api/paper/positions/{pid}")
+async def modify(pid: int, body: ModifyIn):
+    try:
+        return await asyncio.to_thread(app.state.broker.modify, pid, await _quote(), body.stop_loss,
+                                       body.take_profits)
+    except Rejected as e:
+        raise HTTPException(422, {"errors": e.errors})
+
+
+@app.post("/api/paper/emergency")
+async def emergency():
+    return await asyncio.to_thread(app.state.broker.emergency, await _quote())
+
+
+@app.post("/api/paper/resume")
+async def resume():
+    await asyncio.to_thread(app.state.broker.resume)
+    return {"halted": False}
+
+
+@app.post("/api/paper/reset")
+async def reset(body: ResetIn):
+    if body.confirm != "REINICIAR":
+        raise HTTPException(422, {"errors": ["Escribe REINICIAR para confirmar."]})
+    await asyncio.to_thread(app.state.broker.reset, body.balance)
+    return {"ok": True, "balance": body.balance}
+
+
+@app.get("/api/paper/history")
+async def history(limit: int = 100):
+    return await asyncio.to_thread(app.state.broker.history, min(max(limit, 1), 1000))
+
+
+@app.get("/api/paper/size")
+async def size(entry: float, stop: float, risk_pct: float = 1.0):
+    if not 0 < risk_pct <= 100 or entry <= 0 or stop <= 0 or entry == stop:
+        raise HTTPException(422, {"errors": ["Parámetros inválidos."]})
+    return await asyncio.to_thread(app.state.broker.size_for_risk, entry, stop, risk_pct, await _quote())
+
+
+# ------------------------------------------------------------------ tiempo real
+@app.websocket("/ws")
+async def ws(websocket: WebSocket):
+    await websocket.accept()
+    app.state.hub.clients.add(websocket)
+    try:
+        while True:
+            await websocket.receive_text()  # mantener viva la conexión
+    except WebSocketDisconnect:
+        app.state.hub.clients.discard(websocket)

@@ -105,19 +105,15 @@ const band = (cx: number, cy: number, z: number, r: number) => {
 
 // ---------- the R on the press ----------
 
-// The R is the press's own relief: a solid, squared letter standing on the housing. It is drawn upright
-// for the viewer (u to the right on screen, v down the screen) and turned into the world, where those two
-// directions are the plate's diagonals. A stem on the left, a squared bowl with rounded outer corners and
-// a counter cut through it, and a leg running from the bowl down to the right.
+// The R is the press's own relief: a solid letter standing on the housing, laid along the grid like a
+// stamp on the plate (its right runs along +x, its foot along +y), so it reads at an angle. The bowl is a
+// true arc with a counter cut through it.
 const arc = (cx: number, cy: number, r: number, a0: number, a1: number, n: number): P2[] =>
   Array.from({ length: n + 1 }, (_, i) => { const a = ((a0 + ((a1 - a0) * i) / n) * Math.PI) / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)] as P2 })
-const R_GLYPH: P2[] = [
-  [-0.75, -1.05], [0.3, -1.05], ...arc(0.3, -0.6, 0.45, -90, 0, 8), [0.75, -0.25], ...arc(0.3, -0.25, 0.45, 0, 90, 8),
-  [0.25, 0.2], [0.8, 1.05], [0.33, 1.05], [-0.2, 0.2], [-0.3, 0.2], [-0.3, 1.05], [-0.75, 1.05],
-]
-const R_COUNTER: P2[] = [[-0.3, -0.62], [0.2, -0.62], ...arc(0.2, -0.41, 0.21, -90, 90, 8), [-0.3, -0.2]]
-// Mirrored left to right (u → -u): the R faces the other way, its bowl and leg on the left.
-const toWorld = ([u0, v]: P2): P2 => { const u = -u0; return [(0.95 * (u + v)) / Math.SQRT2, (0.95 * (v - u)) / Math.SQRT2] }
+// Drawn on a 0..100 square, centred and scaled to the housing.
+const R_GLYPH: P2[] = [[8, 6], ...arc(54, 32, 26, -90, 72, 18), [92, 94], [66, 94], [37, 60], [32, 60], [32, 94], [8, 94]]
+const R_COUNTER: P2[] = [[32, 25], ...arc(54, 32, 7, -90, 90, 10), [32, 39]]
+const toWorld = ([u, v]: P2): P2 => [(u - 50) * 0.0245, (v - 50) * 0.0245]
 const R_OUTLINE = R_GLYPH.map(toWorld)
 const R_HOLE = R_COUNTER.map(toWorld)
 

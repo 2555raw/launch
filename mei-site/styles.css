@@ -1464,3 +1464,6 @@ body.ck-open { overflow: hidden; }
 .coinc .cca code { flex: 1; font-family: 'IBM Plex Mono', ui-monospace, monospace; }
 .coinc .cca button { border: 0; background: #1e1e1e; color: #fff; font: inherit; font-size: 11.5px; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
 .coinc .cbuy { display: block; text-align: center; margin-top: 10px; }
+.coinc .t { display: flex; align-items: center; gap: 12px; justify-content: flex-start; }
+.coinc .cbuy { display: flex; align-items: center; justify-content: center; }
+@media (max-width: 900px) { .hero-cards .hcard.coinc { min-width: 0; width: 100%; } }

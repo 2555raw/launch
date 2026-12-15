@@ -7,7 +7,6 @@ import { pct, px } from "@/lib/api";
 import { CoinLogo } from "@/components/ui/CoinLogo";
 
 const MAIN = ["BTC", "ETH", "SOL", "HYPE", "BNB"];
-const EXTRA = ["DOGE", "SUI", "ADA", "LINK", "AVAX", "TRX", "LTC", "DOT", "NEAR"];
 const COLORS: Record<string, string> = {
   BTC: "#f7931a", ETH: "#8c8cf7", SOL: "#14f195", HYPE: "#97fce4", XRP: "#c9d1d9", BNB: "#f3ba2f", DOGE: "#c2a633",
   SUI: "#4da2ff", ADA: "#3468d1", LINK: "#2a5ada", AVAX: "#e84142", TRX: "#ff3b30", LTC: "#a6a9aa", DOT: "#e6007a", NEAR: "#9ee6c2",
@@ -16,12 +15,10 @@ const STALE_MS = 45_000;
 
 export function CryptoBar() {
   const { markets, marketsAt, connected } = useLive();
-  const [extras, setExtras] = useState(true);
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 5000); return () => clearInterval(t); }, []);
-  useEffect(() => { const v = localStorage.getItem("hq.extras"); if (v) setExtras(v === "1"); }, []);
   const by = Object.fromEntries(markets.map((c) => [c.symbol, c]));
-  const syms = extras ? [...MAIN, ...EXTRA] : MAIN;
+  const syms = MAIN;
   const stale = !!marketsAt && now - marketsAt > STALE_MS;
   const none = !markets.length;
 
@@ -59,9 +56,6 @@ export function CryptoBar() {
         <div className="flex shrink-0 items-center gap-2 border-l border-white/[.06] px-3 text-[10px] text-mut">
           {stale ? <span className="text-amber">● desactualizado</span> : !none && <span className="text-up">● en vivo</span>}
           <span className="hidden sm:inline">OKX spot · USDT≈USD</span>
-          <button className="rounded border border-white/10 px-1.5 py-0.5 hover:border-neon hover:text-ink"
-            onClick={() => { setExtras(!extras); localStorage.setItem("hq.extras", extras ? "0" : "1"); }}
-            aria-pressed={extras} title="Mostrar u ocultar más criptos">{extras ? "− extras" : "+ extras"}</button>
         </div>
       </div>
     </div>

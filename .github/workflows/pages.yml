@@ -19,6 +19,9 @@ name: Deploy ARCHIVE 2011 to Pages
 on:
   push:
     branches: [claude/modest-lamport-0e2nfg]
+    # Only when ARCHIVE 2011 itself changes: this branch also carries other projects (Assetra),
+    # whose pushes must not start a Pages deploy.
+    paths: ['archive-2011/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:

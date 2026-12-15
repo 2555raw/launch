@@ -1458,7 +1458,7 @@ function renderToken() {
         </div>
       </div>
     </div>`;
-  const pts = d.trades.length ? [[d.at, d.floor], ...d.trades.map(x => [x.t, x.p])] : [];
+  const pts = d.trades.length ? [[d.at, d.floor], ...d.trades.map(x => [x.t, x.p])] : (d.at && d.price ? [[d.at, d.floor || d.price], [Math.max(Date.now(), d.at + 60000), d.price]] : []);   // no trades yet: flat line from launch to now
   lineChart($('#tkChart'), pts, { fv: tinyNum, fx: (ms, full) => full ? timeShort(ms) : timeShort(ms).split(' ')[0] });
   tokenQuote();
 }

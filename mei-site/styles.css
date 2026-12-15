@@ -1440,3 +1440,13 @@ body.ck-open { overflow: hidden; }
 .kph .unitsw { display: inline-flex; margin-left: 10px; margin-right: auto; background: rgba(128,128,128,.12); border-radius: 8px; padding: 2px; }
 .kph .unitsw button { border: 0; background: none; font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 6px; color: inherit; opacity: .6; cursor: pointer; }
 .kph .unitsw button.on { background: #fff; opacity: 1; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+
+/* official contract address on the home hero */
+.hero .caro { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 22px; padding: 6px 6px 6px 14px;
+  background: rgba(40,20,60,.28); border: 1px solid rgba(255,255,255,.3); border-radius: 10px; color: #fff;
+  backdrop-filter: blur(6px); box-shadow: 0 1px 14px rgba(60,30,90,.18); max-width: 100%; }
+.hero .caro .lb { font-size: 11px; font-weight: 600; letter-spacing: .08em; opacity: .8; }
+.hero .caro code { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13.5px; letter-spacing: .01em; }
+.hero .caro .sh { display: none; }
+.hero .caro button { border: 0; background: #fff; color: #2b1d33; font: inherit; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 7px; cursor: pointer; }
+@media (max-width: 600px) { .hero .caro code.full { display: none; } .hero .caro .sh { display: inline; } }

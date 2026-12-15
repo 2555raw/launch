@@ -262,6 +262,7 @@ function viewHome() {
         <a class="pill" href="${X_URL}" target="_blank" rel="noopener"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.2 8.2L23 22h-6.6l-5.1-6.7L5.4 22H2.3l7.7-8.8L1.6 2h6.8l4.6 6.1L18.9 2Z"/></svg>${esc(t('follow'))} <span class="arr">↗</span></a>
         <h1>${t('hl.t')}</h1>
         <p class="sub">${t('hl.s')}</p>
+        ${/^0x[0-9a-fA-F]{40}$/.test(CONFIG.ca || '') ? `<div class="caro"><span class="lb">CA</span><code class="full">${CONFIG.ca}</code><code class="sh">${CONFIG.ca.slice(0, 8)}…${CONFIG.ca.slice(-6)}</code><button data-copy="${CONFIG.ca}">${L({ zh: '复制', en: 'Copy' })}</button></div>` : ''}
         <div class="ctas"><a class="btn btn-light" href="#launch">${t('st.launch')} <span class="arr">↗</span></a><a class="btn btn-ghost" href="#launch" data-scroll="tkList">${t('hl.browse')}</a></div>
         <div class="hstats">
           <div><b id="hlCount">—</b><span>${t('hl.n1')}</span></div>

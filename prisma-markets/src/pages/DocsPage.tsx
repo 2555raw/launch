@@ -14,8 +14,8 @@ import { scrollToId } from '../navData'
 const GROUPS: { title: string; ids: string[] }[] = [
   { title: 'Get started', ids: ['overview', 'fees', 'safety', 'faq'] },
   { title: 'Trade', ids: ['swap-and-bridge', 'private-swaps', 'tracking-a-transfer', 'supported-chains', 'auto-invest', 'orders', 'agent'] },
-  { title: 'Invest', ids: ['tokenized-baskets', 'verdex-index', 'vaults', 'private-markets', 'phase-4'] },
-  { title: 'Earn and lend', ids: ['tokenized-pools', 'verdex-pools', 'lend-and-borrow'] },
+  { title: 'Invest', ids: ['tokenized-baskets', 'verdex-index', 'vaults', 'phase-4'] },
+  { title: 'Earn', ids: ['verdex-pools'] },
   { title: 'Developers', ids: ['api', 'audit'] },
 ]
 
@@ -152,12 +152,12 @@ function Block({ b }: { b: DocBlock }) {
         </Box>
       )
     case 'chains': {
-      const list = (chains ?? []).filter((c) => c.mainnet).sort((a, b) => (a.id === 5042 ? -1 : b.id === 5042 ? 1 : a.name.localeCompare(b.name)))
+      const list = (chains ?? []).filter((c) => c.mainnet && c.chainType === 'EVM').sort((a, b) => (a.id === 56 ? -1 : b.id === 56 ? 1 : a.name.localeCompare(b.name)))
       const label: Record<string, string> = { EVM: 'EVM', SVM: 'Solana', UTXO: 'Bitcoin', MVM: 'Sui', TVM: 'Tron', STL: 'Stellar' }
       return (
         <Box>
           <Typography sx={{ ...t.type.body, color: t.color.textMuted, mb: 2.5 }}>
-            {BRAND.name} routes across {list.length || '-'} mainnet chains, using {tools?.bridges.length ?? '-'} bridges and {tools?.exchanges.length ?? '-'} exchanges. This list updates live, so new chains show up without a {BRAND.name} release.
+            {BRAND.name} runs on BNB Chain. Everything you buy, hold and index is on BNB Chain. The Bridge tab brings funds in from {list.length > 1 ? list.length - 1 : '-'} other chains, using {tools?.bridges.length ?? '-'} bridges and {tools?.exchanges.length ?? '-'} exchanges.
           </Typography>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0,1fr))', sm: 'repeat(3, minmax(0,1fr))', md: 'repeat(4, minmax(0,1fr))' }, gap: 1 }}>
             {list.map((c) => (
@@ -207,7 +207,7 @@ export default function DocsPage() {
   }, [hash])
   return (
     <Page>
-      <PageHero label="Docs" center title={`How ${BRAND.name} Works`} lead="The unified marketplace for real-world assets: every issuer, every chain, one order." />
+      <PageHero label="Docs" center title={`How ${BRAND.name} Works`} lead="The unified marketplace for real-world assets on BNB Chain: every issuer, one order." />
       <Box sx={{ ...In, p: { xs: 2.5, md: 3 }, mb: 6 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <Typography sx={{ fontSize: 16, fontWeight: 500 }}>{BRAND.name} is live</Typography>

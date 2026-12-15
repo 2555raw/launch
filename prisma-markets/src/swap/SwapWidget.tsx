@@ -7,7 +7,7 @@ import { ArrowsUpDownIcon, ChevronDownIcon, ExternalIcon, SettingsIcon, WalletIc
 import { useSearchParams } from 'react-router-dom'
 import { pub } from '../lib/base'
 import { PLATFORM_FEE } from '../lib/autoInvest'
-import { BASE, BNB, chainLogo, useBaskets, useTokenLogo, useChains, type Chain, type Token } from '../lib/api'
+import { BNB, chainLogo, useBaskets, useTokenLogo, useChains, type Chain, type Token } from '../lib/api'
 import { assertPreview, chainMeta, describeError, fetchQuoteWithFee, fmtAmount, fmtDuration, isNative, quoteHasFee, readAllowance, readBalance, routeFeesUsd, useQuote, waitForTx as waitFor, type Quote } from '../lib/lifi'
 import { TOKEN_LOGOS, resolveImg } from '../lib/img'
 import { useWallet } from '../components/wallet/WalletProvider'
@@ -17,9 +17,10 @@ import { Sk } from '../components/Skeleton'
 
 const USDT_BSC: Token = { chainId: BNB, address: '0x55d398326f99059ff775485246999027b3197955', symbol: 'USDT', name: 'Tether USD', decimals: 18, logoURI: TOKEN_LOGOS.USDT }
 const BNB_NATIVE: Token = { chainId: BNB, address: '0x0000000000000000000000000000000000000000', symbol: 'BNB', name: 'BNB', decimals: 18, logoURI: TOKEN_LOGOS.BNB }
-const USDC_BASE: Token = { chainId: BASE, address: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', symbol: 'USDC', name: 'USD Coin', decimals: 6, logoURI: TOKEN_LOGOS.USDC }
-// The stablecoin a tokenized stock is bought with on each chain.
-const STABLE: Record<number, Token> = { [BNB]: USDT_BSC, [BASE]: USDC_BASE }
+const USDC_ETH: Token = { chainId: 1, address: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', symbol: 'USDC', name: 'USD Coin', decimals: 6, logoURI: TOKEN_LOGOS.USDC }
+// Everything settles on BNB Chain: stocks are bought with USDT there, and the bridge only brings funds in.
+
+const ONLY_BNB = [BNB]
 
 type Side = { chain?: Chain; token?: Token }
 type Phase = 'idle' | 'approving' | 'sending' | 'done' | 'failed'
@@ -58,26 +59,29 @@ export function SwapWidget() {
   const [error, setError] = useState<string | null>(null)
   const [balance, setBalance] = useState<bigint | null>(null)
 
-  // Defaults: swap BNB → USDT on BNB Chain, bridge BNB Chain → Base.
+  // Defaults: swap BNB → USDT on BNB Chain; the bridge brings USDC from Ethereum into USDT on BNB Chain.
   useEffect(() => {
     if (!chains) return
     const bsc = chains.find((c) => c.id === BNB)
-    const base = chains.find((c) => c.id === BASE)
-    if (!from.chain && bsc) setFrom({ chain: bsc, token: BNB_NATIVE })
-    if (!to.chain) {
-      if (tab === 'bridge' && base) setTo({ chain: base, token: USDC_BASE })
-      else if (bsc) setTo({ chain: bsc, token: USDT_BSC })
+    const eth = chains.find((c) => c.id === 1)
+    if (!from.chain) {
+      if (tab === 'bridge' && eth) setFrom({ chain: eth, token: USDC_ETH })
+      else if (bsc) setFrom({ chain: bsc, token: BNB_NATIVE })
     }
+    if (!to.chain && bsc) setTo({ chain: bsc, token: USDT_BSC })
   }, [chains, from.chain, to.chain, tab])
 
+  // The receiving side is always BNB Chain; a swap happens on BNB Chain only.
   useEffect(() => {
     if (!chains) return
     const bsc = chains.find((c) => c.id === BNB)
-    const base = chains.find((c) => c.id === BASE)
-    if (tab === 'bridge' && base && to.chain?.id === from.chain?.id) setTo({ chain: base, token: USDC_BASE })
-    if (tab !== 'bridge' && bsc && from.chain?.id === BNB && to.chain?.id !== BNB) setTo({ chain: bsc, token: USDT_BSC })
+    const eth = chains.find((c) => c.id === 1)
+    if (!bsc) return
+    if (to.chain?.id !== BNB) setTo({ chain: bsc, token: USDT_BSC })
+    if (tab === 'bridge' && eth && (!from.chain || from.chain.id === BNB)) setFrom({ chain: eth, token: USDC_ETH })
+    if (tab !== 'bridge' && from.chain?.id !== BNB) setFrom({ chain: bsc, token: BNB_NATIVE })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab])
+  }, [tab, chains])
 
   // Deep link from a basket card: /?buy=SYMBOL preselects the basket token on its chain.
   const [params] = useSearchParams()
@@ -88,10 +92,10 @@ export function SwapWidget() {
     if (!buy || !chains) return
     // /?buy=0xTOKEN&chain=ID&sym=TICKER&dec=18 preselects a tokenized stock, paid with the chain's stablecoin.
     if (isAddress(buy)) {
-      const id = Number(params.get('chain') ?? BNB)
+      const id = BNB
       const chain = chains.find((c) => c.id === id)
       if (!chain) return
-      const quote: Token = STABLE[id] ?? USDC_BASE
+      const quote: Token = USDT_BSC
       setFrom({ chain, token: quote })
       setTo({ chain, token: { chainId: id, address: buy, symbol: params.get('sym') ?? 'Stock', name: params.get('sym') ?? 'Stock', decimals: Number(params.get('dec') ?? 18) } })
       actions.setSwapTab('swap')
@@ -128,6 +132,7 @@ export function SwapWidget() {
   const toUsd = q?.estimate.toAmountUSD ? Number(q.estimate.toAmountUSD) : 0
 
   const flip = () => {
+    if (tab === 'bridge') return // the bridge only brings funds into BNB Chain
     setFrom(to)
     setTo(from)
     setAmount('')
@@ -237,7 +242,7 @@ export function SwapWidget() {
             </Box>
           </Box>
           <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', my: -1.5, zIndex: 2, position: 'relative' }}>
-            <Box component="button" aria-label="Swap" data-testid="widget-swap-tokens-button" onClick={flip} sx={{ all: 'unset', cursor: 'pointer', width: 32, height: 32, display: 'grid', placeItems: 'center', borderRadius: '10px', background: t.color.chip, border: `2px solid ${t.color.panel}`, color: t.color.text, '&:hover': { background: t.color.chip } }}>
+            <Box component="button" aria-label="Swap" data-testid="widget-swap-tokens-button" onClick={flip} disabled={tab === 'bridge'} sx={{ all: 'unset', cursor: tab === 'bridge' ? 'default' : 'pointer', opacity: tab === 'bridge' ? 0.4 : 1, width: 32, height: 32, display: 'grid', placeItems: 'center', borderRadius: '10px', background: t.color.chip, border: `2px solid ${t.color.panel}`, color: t.color.text, '&:hover': { background: t.color.chip } }}>
               <ArrowsUpDownIcon size={16} />
             </Box>
           </Box>
@@ -289,7 +294,7 @@ export function SwapWidget() {
         </Button>
         <Typography sx={{ fontSize: 11, color: t.color.textLabel, textAlign: 'center', lineHeight: 1.4 }}>Routes are priced live across DEXs, bridges and solvers. Non-custodial: every transaction is signed in your own wallet.</Typography>
       </Box>
-      <TokenPicker open={!!picker} onClose={() => setPicker(null)} chainId={picker === 'from' ? from.chain?.id : to.chain?.id} onSelect={selectToken} />
+      <TokenPicker open={!!picker} onClose={() => setPicker(null)} chainId={picker === 'from' ? from.chain?.id : to.chain?.id} onSelect={selectToken} only={picker === 'from' && tab === 'bridge' ? undefined : ONLY_BNB} exclude={picker === 'from' && tab === 'bridge' ? ONLY_BNB : undefined} />
     </Box>
   )
 }

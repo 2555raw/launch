@@ -14,7 +14,6 @@ const WATCH = [
   { chainId: BNB, symbol: 'BNB', address: '0x0000000000000000000000000000000000000000', decimals: 18, logo: '/img/tokens/bnb.png' },
   { chainId: BNB, symbol: 'USDT', address: '0x55d398326f99059ff775485246999027b3197955', decimals: 18, logo: '/img/tokens/usdt.png' },
   { chainId: BNB, symbol: 'USDC', address: '0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d', decimals: 18, logo: '/img/tokens/usdc.png' },
-  { chainId: 8453, symbol: 'USDC', address: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', decimals: 6, logo: '/img/tokens/usdc.png' },
 ]
 
 export default function PortfolioPage() {

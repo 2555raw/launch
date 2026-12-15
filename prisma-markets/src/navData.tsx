@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { BankIcon, BarsIcon, BoltIcon, BookIcon, BriefcaseIcon, BuildingIcon, CalendarIcon, CheckIcon, DocIcon, DropIcon, GemIcon, GridIcon, HandCoinIcon, HelpIcon, LayersIcon, LockIcon, PieIcon, ReceiptIcon, RefreshIcon, SearchIcon, ShieldIcon, SparkIcon, SwapIcon, TargetIcon, TrendIcon, UsersIcon, VaultIcon } from './components/icons'
+import { BankIcon, BarsIcon, BoltIcon, BookIcon, BriefcaseIcon, BuildingIcon, CalendarIcon, CheckIcon, DocIcon, GemIcon, GridIcon, HelpIcon, LayersIcon, LockIcon, PieIcon, ReceiptIcon, RefreshIcon, SearchIcon, ShieldIcon, SparkIcon, SwapIcon, TargetIcon, UsersIcon, VaultIcon } from './components/icons'
 
 export type NavItem = { label: string; icon: ComponentType<{ size?: number }>; path: string; soon?: boolean; divider?: boolean; action?: 'swap' | 'private' }
 export type NavGroup = { label: string; match: string[]; items: NavItem[]; link?: NavItem }
@@ -9,7 +9,7 @@ const doc = (label: string, id: string, icon: NavItem['icon']): NavItem => ({ la
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Markets',
-    match: ['/assets', '/issuers', '/private-markets'],
+    match: ['/assets', '/issuers'],
     items: [
       { label: 'All assets', icon: GridIcon, path: '/assets' },
       { label: 'Watchlist', icon: TargetIcon, path: '/watchlist' },
@@ -20,7 +20,6 @@ export const NAV_GROUPS: NavGroup[] = [
         ['Private Credit', DocIcon],
         ['Treasuries', BankIcon],
       ] as const).map(([label, icon]) => ({ label, icon, path: `/assets?category=${encodeURIComponent(label)}` })),
-      { label: 'Private Markets', icon: LockIcon, path: '/private-markets' },
       { label: 'Issuers', icon: BuildingIcon, path: '/issuers', divider: true },
     ],
   },
@@ -39,16 +38,8 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: 'Earn',
-    match: ['/rwa-pools', '/pools', '/earn'],
-    items: [{ label: 'Stock Pools', icon: BoltIcon, path: '/pools' }, { label: 'Tokenized Pools', icon: DropIcon, path: '/rwa-pools' }],
-  },
-  {
-    label: 'Lend and Borrow',
-    match: ['/lend'],
-    items: [
-      { label: 'Lend and Borrow', icon: HandCoinIcon, path: '/lend' },
-      { label: 'Multiply', icon: TrendIcon, path: '/lend?tab=multiply' },
-    ],
+    match: ['/pools', '/earn'],
+    items: [{ label: 'Stock Pools', icon: BoltIcon, path: '/pools' }],
   },
   {
     label: 'Trade',
@@ -73,12 +64,9 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: 'What’s new', icon: SparkIcon, path: '/changelog' },
       doc('Overview', 'overview', BookIcon),
       doc('Tokenized Baskets', 'tokenized-baskets', LayersIcon),
-      doc('Tokenized Pools', 'tokenized-pools', DropIcon),
       doc('Stock Pools', 'verdex-pools', BoltIcon),
-      doc('Private Markets', 'private-markets', LockIcon),
       doc('Index', 'verdex-index', PieIcon),
       doc('API', 'api', DocIcon),
-      doc('Lend and Borrow', 'lend-and-borrow', HandCoinIcon),
       doc('Fees', 'fees', ReceiptIcon),
       doc('Safety', 'safety', ShieldIcon),
       doc('Audit', 'audit', CheckIcon),

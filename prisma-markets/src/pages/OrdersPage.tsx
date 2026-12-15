@@ -179,7 +179,7 @@ export default function OrdersPage() {
   const current = version?.price ?? asset?.price ?? 0
   const level = Number(draft.price) || 0
   const pay = QUOTE_TOKENS.find((p) => `${p.chainId}` === draft.quote) ?? QUOTE_TOKENS[0]
-  const receive = version ? defaultQuote(version.chainId) : QUOTE_TOKENS[2]
+  const receive = version ? defaultQuote(version.chainId) : QUOTE_TOKENS[0]
   const expiry = EXPIRIES.find((e) => e.key === draft.expiry) ?? EXPIRIES[0]
   const mine = useMemo(() => orders.filter((o) => account && o.owner.toLowerCase() === account.address.toLowerCase()), [orders, account])
   const liveMine = mine.filter(isLive)

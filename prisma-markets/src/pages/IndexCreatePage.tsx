@@ -43,7 +43,7 @@ export default function IndexCreatePage() {
   const setW = (i: number, v: string) => setPicked((p) => p.map((x, k) => (k === i ? { ...x, weight: Math.max(0, Number(v) || 0) / 100 } : x)))
   const sum = picked.reduce((s, x) => s + x.weight, 0)
   const plan = useMemo(() => (pools.data && picked.length ? planWeights(ic, name.trim(), symbol, picked, stocks, pools.data) : null), [pools.data, picked, ic, name, symbol, stocks])
-  const problem = nameProblem(name) ?? symbolProblem(symbol) ?? (picked.length < 2 ? 'Pick at least 2 stocks.' : Math.abs(sum - 1) > 0.002 ? 'Weights must add up to 100%.' : plan?.missing.length ? `No deep pool for ${plan.missing.join(', ')}.` : null)
+  const problem = (!ic.deployed ? `The index contracts are not on ${ic.name} yet. Making an index opens the moment they are.` : null) ?? nameProblem(name) ?? symbolProblem(symbol) ?? (picked.length < 2 ? 'Pick at least 2 stocks.' : Math.abs(sum - 1) > 0.002 ? 'Weights must add up to 100%.' : plan?.missing.length ? `No deep pool for ${plan.missing.join(', ')}.` : null)
   const shown = stocks.filter((s) => !q || s.ticker.toLowerCase().includes(q.toLowerCase()) || s.name.toLowerCase().includes(q.toLowerCase())).slice(0, q ? 40 : 24)
   const go = async () => {
     if (!wallet.walletClient || !wallet.account || !plan || problem) return
@@ -110,5 +110,5 @@ export default function IndexCreatePage() {
       </Box>
     </Page>
   )
-  return <EarlyGate path={ic.key === 'base' ? '/index/community' : '/index/create'}>{page}</EarlyGate>
+  return <EarlyGate path="/index/create">{page}</EarlyGate>
 }

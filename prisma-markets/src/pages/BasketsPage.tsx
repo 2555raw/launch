@@ -28,7 +28,7 @@ function Aggregator() {
         <Typography component="h2" sx={{ ...t.type.h2, color: t.color.text }}>
           Every Issuer. Every Chain. One Order.
         </Typography>
-        <Typography sx={{ ...t.type.lead, color: t.color.textMuted, mt: 3, maxWidth: 560 }}>{BRAND.name} unifies tokenized stock baskets across issuers and chains, so a diversified portfolio is a single decision.</Typography>
+        <Typography sx={{ ...t.type.lead, color: t.color.textMuted, mt: 3, maxWidth: 560 }}>{BRAND.name} unifies tokenized stock baskets across issuers on BNB Chain, so a diversified portfolio is a single decision.</Typography>
         <Box sx={{ display: 'grid', gap: 3, mt: 4 }}>
           <Box>
             <Typography sx={{ fontSize: 14, fontWeight: 500 }}>Index Baskets</Typography>
@@ -45,9 +45,9 @@ function Aggregator() {
           </Box>
           <Box>
             <Typography sx={{ fontSize: 14, fontWeight: 500 }}>Issuers and Chains</Typography>
-            <Typography sx={{ ...t.type.small, color: t.color.textMuted }}>Real stock exposure from every issuer, on the chains you already use.</Typography>
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1 }}>{['Ondo', 'bStocks', 'xStocks', 'Coinbase'].map((n) => pill(n, ISSUER_LOGOS[n]))}</Box>
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1 }}>{['BNB Chain', 'Base', 'Ethereum', 'Arbitrum'].map((n) => pill(n, CHAIN_NAME_LOGOS[n]))}</Box>
+            <Typography sx={{ ...t.type.small, color: t.color.textMuted }}>Real stock exposure from every issuer, all on BNB Chain.</Typography>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1 }}>{['Ondo', 'bStocks', 'xStocks'].map((n) => pill(n, ISSUER_LOGOS[n]))}</Box>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1 }}>{['BNB Chain'].map((n) => pill(n, CHAIN_NAME_LOGOS[n]))}</Box>
           </Box>
         </Box>
       </Box>

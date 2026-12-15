@@ -27,7 +27,7 @@ export function SwapIntro() {
     setSeen(true)
   }
   const stats: [string, number | undefined][] = [
-    ['Chains', chains?.filter((c) => c.mainnet).length],
+    ['Chains in', chains?.filter((c) => c.mainnet && c.chainType === 'EVM').length],
     ['Bridges', tools?.bridges.length],
     ['DEXs', tools?.exchanges.length],
   ]

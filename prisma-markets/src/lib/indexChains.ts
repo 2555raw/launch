@@ -82,10 +82,10 @@ export const BSC_INDEX = mk({
   factoryAddress: (env('VITE_BSC_INDEX_FACTORY_ADDRESS') || BSC_INDEX_FACTORY_ADDRESS).trim(),
   routerAddress: (env('VITE_BSC_INDEX_ROUTER_ADDRESS') || BSC_INDEX_ROUTER_ADDRESS).trim(),
 })
-// BNB Chain first once its contracts are deployed; Base until then.
-export const INDEX_CHAINS: IndexChain[] = BSC_INDEX.deployed ? [BSC_INDEX, BASE_INDEX] : [BASE_INDEX]
+// The index runs on BNB Chain only (PancakeSwap v3, paid in USDT).
+export const INDEX_CHAINS: IndexChain[] = [BSC_INDEX]
 export const DEFAULT_INDEX_CHAIN = INDEX_CHAINS[0]
 // Any known chain by key (the deploy and contracts pages reach BNB Chain before it is listed).
-export const indexChain = (key: string | undefined) => [BSC_INDEX, BASE_INDEX].find((c) => c.key === key) ?? DEFAULT_INDEX_CHAIN
+export const indexChain = (key: string | undefined) => [BSC_INDEX].find((c) => c.key === key) ?? DEFAULT_INDEX_CHAIN
 // The fee tier the router expects per leg: the v3 fee, or the Slipstream tick spacing.
 export const legTier = (ic: IndexChain, pool: { fee: number; spacing: number }) => (ic.dex === 'slipstream' ? pool.spacing : pool.fee)

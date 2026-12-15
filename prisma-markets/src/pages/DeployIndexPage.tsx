@@ -4,14 +4,13 @@
 // the router; the two addresses go into scripts/index-addresses.mjs afterwards.
 import { useMemo, useState } from 'react'
 import { Box, Button, InputBase, Typography } from '@mui/material'
-import { Link, useParams } from 'react-router-dom'
 import { isAddress, keccak256, type Address } from 'viem'
 import { t } from '../theme/tokens'
 import { Bt, Lt } from '../theme/styles'
 import { fmtCompact, fmtUsd, useAssets, useChains } from '../lib/api'
 import { describeError, explorerTx, type ChainX } from '../lib/lifi'
 import { PHASE_LABEL, stockTokensOn, usePoolsOn, type Phase } from '../lib/pools'
-import { BASE_INDEX, BSC_INDEX } from '../lib/indexChains'
+import { BSC_INDEX } from '../lib/indexChains'
 import { DEFAULT_CAP, DEFAULT_FEE_BPS, FACTORY_BYTECODE, createIndex, deployFactory, deployRouter, planTemplate, routerBytecodeFor, templatesFor } from '../lib/indexes'
 import { useWallet } from '../components/wallet/WalletProvider'
 import { Page, PageHero, Panel } from './common'
@@ -19,8 +18,7 @@ import { Page, PageHero, Panel } from './common'
 type Tx = { phase: Phase; error?: string; hash?: string; address?: Address }
 
 export default function DeployIndexPage() {
-  const { chainKey } = useParams()
-  const ic = chainKey === 'base' ? BASE_INDEX : BSC_INDEX
+  const ic = BSC_INDEX
   const wallet = useWallet()
   const { account, openWalletMenu } = wallet
   const { data: chains } = useChains()
@@ -77,9 +75,6 @@ export default function DeployIndexPage() {
   return (
     <Page maxWidth={860}>
       <PageHero label={`Deploy on ${ic.name}`} title="Index contracts" lead={`Three steps from the connected wallet on ${ic.name}: the factory, the router against ${ic.dexName}'s pools in ${q}, and the launch indexes with units from today's pool prices. The wallet that deploys becomes the owner of the router (fee and treasury) and of each index it creates (the supply cap).`} />
-      <Box sx={{ display: 'flex', gap: 1, mt: 3 }}>
-        {[BSC_INDEX, BASE_INDEX].map((c) => <Button key={c.key} component={Link} to={c.key === 'bsc' ? '/deploy/index' : `/deploy/index/${c.key}`} sx={{ ...(c.key === ic.key ? Bt : Lt), backdropFilter: 'none', height: 34, px: 1.75 }}>{c.name}</Button>)}
-      </Box>
       <Panel sx={{ p: { xs: 3, md: 4 }, mt: 3, display: 'grid', gap: 2 }}>
         <Typography sx={{ fontSize: 16, fontWeight: 500 }}>1. Factory</Typography>
         <Box sx={{ fontSize: 13, color: t.color.textMuted, display: 'grid', gap: 0.5 }}>

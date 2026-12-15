@@ -1,13 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Avatar, Box, Button, Typography } from '@mui/material'
+import { Avatar, Box, Typography } from '@mui/material'
 import { Link, useSearchParams } from 'react-router-dom'
 import { t, z } from '../theme/tokens'
-import { Bt } from '../theme/styles'
-import { ASSET_CATEGORIES, CHAIN_NAME_LOGOS, ISSUER_LOGOS, fmtCompact, fmtUsd, useAssets, useKamino, type Asset } from '../lib/api'
+import { ASSET_CATEGORIES, CHAIN_NAME_LOGOS, ISSUER_LOGOS, fmtCompact, fmtUsd, useAssets, type Asset } from '../lib/api'
 import { resolveImg } from '../lib/img'
 import { AvatarStack, Cell, Chips, Page, Pagination, Panel, Row, Search, TableHead } from './common'
 import { Pill } from '../components/ui'
-import { actions } from '../store'
 
 const RANK_CARDS = [
   { title: 'Most Traded', sub: 'Highest onchain volume today.', tag: '24h', key: 'volume24h' as const },
@@ -40,7 +38,6 @@ function AssetIdentity({ a }: { a: Asset }) {
 
 export default function AssetsPage() {
   const { data } = useAssets()
-  const { data: kamino } = useKamino()
   const [params, setParams] = useSearchParams()
   const category = (params.get('category') as (typeof ASSET_CATEGORIES)[number] | null) ?? 'All'
   const [issuer, setIssuer] = useState('All issuers')
@@ -159,36 +156,6 @@ export default function AssetsPage() {
           ))}
           <Pagination page={page} pages={pages} onPage={setPage} perPage={perPage} onPerPage={(n) => { setPerPage(n); setPage(0) }} options={[10, 20, 50]} total={rows.length} />
         </Panel>
-      </Box>
-
-      <Box sx={{ mt: { xs: 8, md: 12 } }}>
-        <Box sx={{ mb: 2 }}>
-          <Pill>Lend</Pill>
-        </Box>
-        <Typography component="h2" sx={{ ...t.type.pageTitle, color: t.color.text }}>Supply Them. Borrow Against Them.</Typography>
-        <Typography sx={{ ...t.type.lead, color: t.color.textMuted, mt: 2 }}>
-          <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{kamino?.totals.assets ?? '-'} tokenized stocks</Box> are collateral on Kamino, across {kamino?.markets.length ?? '-'} markets.
-        </Typography>
-        <Panel sx={{ mt: 3, overflow: 'hidden' }}>
-          <TableHead cols={[{ label: 'Asset', grow: true }, { label: 'Market', hide: 'xs' }, { label: 'Borrow APY', align: 'right' }, { label: 'Max LTV', align: 'right' }, { label: 'Supplied', align: 'right' }]} />
-          {(kamino?.reserves ?? []).filter((r) => r.tokenized && r.status !== 'Hidden').map((r) => (
-            <Row key={r.reserve}>
-              <Cell grow>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                  <Avatar src={resolveImg(r.logo)} sx={{ width: 28, height: 28, background: z.surface2, fontSize: 11 }}>{r.symbol[0]}</Avatar>
-                  <Typography sx={{ fontSize: 14, fontWeight: 500 }}>{r.symbol}</Typography>
-                </Box>
-              </Cell>
-              <Cell hide="xs" sx={{ width: 180 }}>{r.marketName}</Cell>
-              <Cell align="right">{r.borrowApy.toFixed(2)}%</Cell>
-              <Cell align="right">{Math.round(r.maxLtv)}%</Cell>
-              <Cell align="right" sx={{ fontWeight: 500 }}>{r.totalSupplyUsd < 1 ? `$${r.totalSupplyUsd.toFixed(1)}` : fmtCompact(r.totalSupplyUsd)}</Cell>
-            </Row>
-          ))}
-        </Panel>
-        <Button component={Link} to="/lend" sx={{ ...Bt, mt: 3 }} onClick={() => actions.closeAllMenus()}>
-          Open Lend and Borrow
-        </Button>
       </Box>
     </Page>
   )

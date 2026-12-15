@@ -248,7 +248,7 @@ export default function IndexPage() {
         }
       />
 
-      <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 4 }}>
+      {INDEX_CHAINS.length > 1 && <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 4 }}>
         {INDEX_CHAINS.map((c) => (
           <Choice key={c.key} on={c.key === ic.key} onClick={() => setChain(c)}>
             <Avatar src={CHAIN_NAME_LOGOS[c.name]} sx={{ width: 16, height: 16, background: 'transparent' }} />
@@ -256,7 +256,7 @@ export default function IndexPage() {
             {!c.deployed && <Box component="span" sx={{ color: c.key === ic.key ? t.color.page : t.color.textMuted, fontWeight: 400, opacity: 0.8 }}>soon</Box>}
           </Choice>
         ))}
-      </Box>
+      </Box>}
       <Stats items={[{ label: 'Indexes', value: indexes.data ? list.length : DEPLOYED ? <Sk /> : '0' }, { label: 'Held in them', value: indexes.data ? fmtCompact(tvl) : DEPLOYED ? <Sk /> : '$0' }, { label: 'Yours', value: account ? (w.data ? fmtUsd(mine, 0) : <Sk />) : '-' }, { label: 'Router fee', value: holder ? '0%' : `${(feeBps / 100).toFixed(2)}%` }]} />
       <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>
         Read from the Index contracts on {ic.name}{ic.deployed ? <>, factory <Box component="a" href={`${ic.explorer}/address/${ic.factory}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{ic.factory.slice(0, 6)}…{ic.factory.slice(-4)}</Box> and router <Box component="a" href={`${ic.explorer}/address/${ic.router}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{ic.router.slice(0, 6)}…{ic.router.slice(-4)}</Box></> : ''}. Prices come from each stock's deepest {q} pool on {ic.dexName}, as you look.{ic.key === 'base' ? ' The stocks on Base are Coinbase\'s tokenized shares.' : ''}
@@ -308,7 +308,7 @@ export default function IndexPage() {
           </Typography>
         </Box>
         <Box sx={{ display: 'grid', gap: 1.5 }}>
-          {[[<ShieldIcon key="a" size={16} />, 'The index holds only the stocks behind the shares. There is no function to send them elsewhere.'], [<WalletIcon key="b" size={16} />, `The router keeps no balance. ${q} in, shares out, in one transaction; what is left over is refunded.`], [<CheckIcon key="c" size={16} />, ic.key === 'robinhood' ? 'The router is a third-party contract: it charges 0.25% on buys and sells, nothing for wallets holding the token named in the contract. Redeeming in kind is free for everyone.' : 'The fee on Base is 0.25% and goes to the treasury wallet. Redeeming in kind is free for everyone.']].map(([icon, text], i) => (
+          {[[<ShieldIcon key="a" size={16} />, 'The index holds only the stocks behind the shares. There is no function to send them elsewhere.'], [<WalletIcon key="b" size={16} />, `The router keeps no balance. ${q} in, shares out, in one transaction; what is left over is refunded.`], [<CheckIcon key="c" size={16} />, ic.key === 'robinhood' ? 'The router is a third-party contract: it charges 0.25% on buys and sells, nothing for wallets holding the token named in the contract. Redeeming in kind is free for everyone.' : `The fee on ${ic.name} is ${(feeBps / 100).toFixed(2)}% on buys and sells and goes to the treasury wallet. Redeeming in kind is free for everyone.`]].map(([icon, text], i) => (
             <Box key={i} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', p: 2, borderRadius: t.radius.panel, background: t.color.raised }}>
               <Box sx={{ color: t.color.mark, mt: 0.25 }}>{icon}</Box>
               <Typography sx={{ fontSize: 14, color: t.color.textSoft }}>{text}</Typography>

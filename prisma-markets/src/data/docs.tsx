@@ -17,17 +17,17 @@ export const DOC_SECTIONS: DocSection[] = [
     id: 'overview',
     title: 'Overview',
     blocks: [
-      { kind: 'p', text: `${N} is the unified marketplace for real-world assets. Stock tokens from bStocks, xStocks, Ondo and Coinbase trade in one place, alone or as whole baskets. Every swap and bridge is priced across bridges, exchanges and intent solvers, and you sign from your own address.` },
+      { kind: 'p', text: `${N} is the unified marketplace for real-world assets. It runs on BNB Chain: stock tokens from bStocks, xStocks and Ondo trade in one place, alone or as whole baskets, paid in USDT. Every swap is priced across exchanges and solvers, funds on other chains can be bridged in, and you sign from your own address.` },
       { kind: 'p', text: `${N} never holds your funds. Transfers go from your own address through audited routing contracts to the destination address you choose.` },
-      { kind: 'p', text: 'Tokenized Baskets are live: index baskets you hold as one token, and strategy baskets you hold stock by stock. Tokenized Pools lists the liquidity pools of tokenized stocks across chains, and Stock Pools lets you provide liquidity to the ones on BNB Chain (PancakeSwap v3) from your wallet. Lend and Borrow lets you earn on tokenized stocks, borrow against them, or hold more of one with Multiply.' },
+      { kind: 'p', text: 'Tokenized Baskets are live: index baskets you hold as one token, and strategy baskets you hold stock by stock. Stock Pools lets you provide liquidity to the tokenized stock pools on BNB Chain (PancakeSwap v3) from your wallet, and Index turns a basket of stocks into one token on BNB Chain.' },
     ],
   },
   {
     id: 'swap-and-bridge',
     title: 'Swap and Bridge',
     blocks: [
-      { kind: 'defs', items: [{ term: 'Swap', text: 'Same chain. Trade one token for another on a single chain, e.g. USDC → EURC on Arc.' }, { term: 'Bridge', text: 'Across chains. Move an asset from one chain to another, swapping on the way if needed, e.g. ETH on Base → USDC on Arc.' }] },
-      { kind: 'p', text: 'The Swap tab keeps both sides on the same chain. The Bridge tab lets you pick any source and any destination chain.' },
+      { kind: 'defs', items: [{ term: 'Swap', text: 'On BNB Chain. Trade one token for another, e.g. BNB → USDT or USDT → NVDAB.' }, { term: 'Bridge', text: 'Into BNB Chain. Bring funds you hold on another chain to BNB Chain, swapping on the way if needed, e.g. USDC on Ethereum → USDT on BNB Chain.' }] },
+      { kind: 'p', text: 'The Swap tab trades on BNB Chain. The Bridge tab lets you pick the chain you are coming from; the destination is always BNB Chain.' },
     ],
   },
   {
@@ -64,7 +64,7 @@ export const DOC_SECTIONS: DocSection[] = [
       { kind: 'p', text: 'Index baskets are issued through Reserve. Each basket is a single ERC-20 token, backed one to one by the tokens inside it at published weights. Minting and redeeming are open onchain calls, so the token can always be exchanged for the assets inside. The Tokenized Baskets page shows the baskets that hold tokenized stocks; Discover lists every active index basket with search and a chain filter.' },
       { kind: 'steps', items: [
         { title: 'Open a basket', text: 'The basket page shows price, the year-to-date change, a chart, the holdings with their weights, fees, holders, recent mints and redeems, and the disclosures.' },
-        { title: 'Choose what to pay with', text: 'Ethereum: USDC, ETH or WETH. BNB Chain: USDT or USDC. Base: USDC, ETH or WETH.' },
+        { title: 'Choose what to pay with', text: 'USDT or USDC on BNB Chain.' },
         { title: 'Enter an amount', text: `${N} asks every source the basket trades through and uses the one that gives you the most. The card shows the basket tokens you will receive; Details shows the price, the projected slippage, the minimum you will receive at your slippage setting (0.1%, 0.5% or 1%) and every source’s quote, and you can pick a different one.` },
         { title: 'Approve and buy', text: 'A token needs a one-time approval. Then either one transaction mints or buys the basket token to your address, or, when the best quote is CoW Swap or PancakeSwap X, you sign an order and a market maker fills it within a few minutes. An order that is not filled expires and nothing is spent.' },
         { title: 'Sell', text: 'The arrows on the card switch to selling. The basket token goes back into the token you choose, through the source with the best quote.' },
@@ -84,11 +84,11 @@ export const DOC_SECTIONS: DocSection[] = [
     title: 'Automated baskets',
     sub: true,
     blocks: [
-      { kind: 'p', text: 'Automated baskets are ready-made portfolios that keep themselves on target: stocks by theme, the trades of well-known investors, crypto, gold and yield. Each one is held in your own account and rebalanced to its target weights on a schedule, so you never have to trade the holdings yourself. Baskets trade on BNB Chain, Base, Ethereum and Arbitrum.' },
+      { kind: 'p', text: 'Automated baskets are ready-made portfolios that keep themselves on target: stocks by theme, the trades of well-known investors, crypto, gold and yield. Each one is held in your own account and rebalanced to its target weights on a schedule, so you never have to trade the holdings yourself. The baskets shown trade on BNB Chain.' },
       { kind: 'steps', items: [
         { title: 'Pick a basket', text: 'Filter by group and open a basket to see its holdings, weights, performance, total invested and how often it rebalances.' },
         { title: 'Open your account', text: 'One signature opens your own account for that basket. It costs no gas, and only you can withdraw from it.' },
-        { title: 'Invest', text: 'Send USDT on BNB Chain, or USDC on Base, Ethereum or Arbitrum. The holdings are bought as soon as the funds arrive.' },
+        { title: 'Invest', text: 'Send USDT on BNB Chain. The holdings are bought as soon as the funds arrive.' },
         { title: 'Let it rebalance', text: 'The basket returns to its target weights on its schedule, daily for most baskets. You can pause and resume rebalancing at any time.' },
         { title: 'Withdraw', text: 'One signature sells every holding and sends the proceeds to your own address in the same stablecoin.' },
       ] },
@@ -133,36 +133,6 @@ export const DOC_SECTIONS: DocSection[] = [
     ],
   },
   {
-    id: 'private-markets',
-    title: 'Private Markets',
-    blocks: [
-      { kind: 'p', text: `Private Markets lists the private companies that have a token: pre-IPO exposure issued by PreStocks on Solana, one Token-2022 mint per company, priced where it trades. ${N} reads the price, the liquidity, the day’s volume and the holder count from Jupiter, and the transfer fee, the pause switch and the supply from each mint on Solana, every minute, in the browser. ${N} adds no contract and takes no fee; the trade happens on Jupiter, in your own Solana wallet.` },
-      { kind: 'defs', items: [
-        { term: 'What the token is', text: 'The issuer takes exposure to a private company’s shares through vehicles that hold them and issues a token against it. Holding the token is a claim on that exposure under the issuer’s terms: no shares in your name, no vote, no dividend. The issuer’s terms exclude U.S. persons. If the issuer fails, the token fails with it, whatever the company does.' },
-        { term: 'The price', text: 'The last trade in the mint’s pools on Meteora and Raydium, reached through Jupiter. It is not the company’s last funding round and it moves with every buy and sell. Liquidity is how much sits in those pools; it tells you how far a trade would move the price.' },
-        { term: 'Transfer fee', text: 'Every mint carries a Token-2022 transfer fee, taken on every transfer, the buy included. The issuer can change it with an epoch’s notice; the page shows the fee in force and any scheduled change, read from the mint.' },
-        { term: 'Pause and delegate', text: 'The issuer holds a pause switch that stops every transfer of a mint, and a permanent delegate that can move or burn tokens from any account. Both are part of how it converts and refunds. The page shows whether transfers are open.' },
-        { term: 'How it ends', text: 'When a company lists or is bought, the issuer converts, redeems or refunds the token under its terms. SpaceX listed in June 2026 and its public stock trades tokenized as SPCX in Markets; xAI’s token had a conversion window that closed on 12 September 2026. Both are kept on the page with what is left in their pools.' },
-        { term: 'Replaced and refunded mints', text: `The issuer has retired more than twenty earlier mints, renamed OUTDATED or REFUNDED onchain. They still carry the PreStocks name and still get pasted into swap boxes. Only the mints on the page trade today; the check at the bottom tells you what any other mint is, by ${N}’s list first and by Jupiter’s name for the rest.` },
-        { term: 'Fees', text: `No ${N} fee. You pay the mint’s transfer fee on the buy and on every later transfer, the pool fee, and Jupiter’s own terms.` },
-      ] },
-    ],
-  },
-  {
-    id: 'tokenized-pools',
-    title: 'Tokenized Pools',
-    blocks: [
-      { kind: 'p', text: 'Tokenized Pools lists the liquidity pools where tokenized stocks trade, on BNB Chain, Base and Solana. Every one of them can be deposited into from here.' },
-      { kind: 'defs', items: [
-        { term: 'Liquidity', text: 'The dollar value of both tokens in the pool.' },
-        { term: '24h volume', text: 'The dollar value traded in the pool over the last 24 hours.' },
-        { term: 'Fee', text: 'The pool’s own fee tier, paid by traders to liquidity providers.' },
-        { term: 'Fee APR', text: 'One day of fees at the current volume, times 365, divided by liquidity. Shown only where the pool states a fee tier. It changes with volume and is not a promise.' },
-        { term: 'Adding liquidity', text: 'Open a pool and choose Add Liquidity. Set a price range and the amounts, approve each token once, and one transaction adds the position to your address. It earns the pool’s fee while the price is inside your range.' },
-      ] },
-    ],
-  },
-  {
     id: 'verdex-pools',
     title: 'Stock Pools',
     blocks: [
@@ -174,23 +144,6 @@ export const DOC_SECTIONS: DocSection[] = [
         { term: 'The transaction', text: 'One approval per token the first time, then one call to the PancakeSwap v3 position manager. BNB is sent as BNB and wrapped inside the call, with any excess refunded in the same transaction. The position is an NFT held by your address.' },
         { term: 'Your positions', text: 'Every position your address holds in these pools, with the amounts it represents at the current price, whether the price is inside its range, and the fees it has earned but not yet collected. Collect pays the fees out; Remove takes out a share and the fees together, and closing the position burns the NFT.' },
         { term: 'Impermanent loss', text: 'A position is a bet the price stays inside the range. If the stock rises past the top you hold only the quote token; if it falls below the bottom you hold only the stock. The fees are the compensation for taking that side of every trade.' },
-      ] },
-    ],
-  },
-  {
-    id: 'lend-and-borrow',
-    title: 'Lend and Borrow',
-    blocks: [
-      { kind: 'p', text: 'Lend and Borrow (Beta) runs on Kamino, a lending protocol on Solana, in the markets that hold tokenized stocks: xStocks Market, STRCx Market and Sentora xStocks Market. Earn on a stock token, borrow against it, or hold more of it with Multiply. You need a Solana address; the first supply opens your position on Kamino.' },
-      { kind: 'defs', items: [
-        { term: 'Supply', text: 'Lend a token to a market and earn its supply rate. It stays yours, and everything you supply in one market counts together as collateral there.' },
-        { term: 'Borrow', text: 'Borrow against what you supplied in the same market, at that token’s borrow rate. The card shows your loan to value before and after.' },
-        { term: 'Withdraw and Repay', text: 'At any time, one transaction each. A withdrawal comes from what is not lent out, so when nearly all of a token is borrowed it waits for repayments or new supply.' },
-        { term: 'Multiply', text: 'Hold more of a stock token than you deposit, up to the pair’s maximum leverage. One transaction borrows, swaps and deposits; if any step fails, none of it happens. Closing reverses it and returns the rest to you.' },
-        { term: 'Rates', text: 'Supply and borrow rates move with how much of each token is borrowed. Kamino stops new borrowing from a token when it is heavily borrowed; positions can still be repaid and closed.' },
-        { term: 'Liquidation', text: 'If what you owe reaches the liquidation loan to value of your collateral, Kamino sells part of the collateral to repay it, at a penalty.' },
-        { term: 'Multiply gains and losses', text: 'Both are larger by the leverage you choose. When the borrow rate is above what the stock token earns, holding the position costs money.' },
-        { term: 'Fees', text: `No ${N} fee. You pay Kamino’s borrow rate on what you borrow.` },
       ] },
     ],
   },
@@ -213,12 +166,11 @@ export const DOC_SECTIONS: DocSection[] = [
       { kind: 'p', text: `The API is the same reads the site makes, made by the server and served as JSON, open to anyone, no key, no sign-up, cached sixty seconds. Nothing is stored: when the cache expires the next call reads the chain (and the aggregator’s public record) again. Every response is {"ok": true, "readAt": "…", "data": …}; errors are {"ok": false, "error": "…"} with a 502. CORS is open, so a browser page can call it directly.` },
       { kind: 'defs', items: [
         { term: 'GET /api', text: 'Lists the endpoints.' },
-        { term: 'GET /api/indexes, /api/indexes/base', text: 'Every index on both chains (or on Base only): address, symbol, name, supply, NAV and TVL at the pools, and each component’s units per share, price, weight and pool.' },
-        { term: 'GET /api/without-you', text: 'The four contracts that work without you: their addresses, how many plans, orders, vaults and mandates exist, and every buy, fill, rebalance and trade of the last four weeks with its transaction.' },
-        { term: 'GET /api/pools, /api/pools/base', text: 'Every tokenized-stock pool against the chain’s stablecoin: price, liquidity, day volume and the day’s move, with the pool and token addresses.' },
-        { term: 'GET /api/assets', text: 'The stock list the site uses, with each asset’s tokens per chain.' },
-        { term: 'GET /api/candles/{bsc|base}/{pool}', text: 'Daily candles of one pool, oldest first: [unix, open, high, low, close, volume in dollars]. Cached thirty minutes.' },
-        { term: 'Limits', text: 'Sixty-second cache per endpoint; one read in flight per endpoint, so a burst of calls shares one read. Be kind: it runs on the same small server as the executor. Fields may be added; existing ones will not change meaning without a note in the changelog.' },
+        { term: 'GET /api/indexes', text: 'Every index on BNB Chain: address, symbol, name, supply, NAV and TVL at the pools, and each component’s units per share, price, weight and pool.' },
+        { term: 'GET /api/pools', text: 'Every tokenized-stock PancakeSwap v3 pool on BNB Chain against USDT: price, liquidity, day volume and the day’s move, with the pool and token addresses.' },
+        { term: 'GET /api/assets', text: 'The stock list the site uses, with each asset’s tokens on BNB Chain.' },
+        { term: 'GET /api/candles/bsc/{pool}', text: 'Daily candles of one pool, oldest first: [unix, open, high, low, close, volume in dollars]. Cached thirty minutes.' },
+        { term: 'Limits', text: 'Sixty-second cache per endpoint; one read in flight per endpoint, so a burst of calls shares one read. Be kind: it runs on a small server. Fields may be added; existing ones will not change meaning without a note in the changelog.' },
       ] },
     ],
   },
@@ -226,14 +178,14 @@ export const DOC_SECTIONS: DocSection[] = [
     id: 'verdex-index',
     title: 'Index',
     blocks: [
-      { kind: 'p', text: `An index is a basket of tokenized stocks as one ERC-20 on BNB Chain, bought and sold with USDT through PancakeSwap v3 pools (and on Base, with USDC through Aerodrome). Each share is backed by a fixed number of units of every stock in it, set when the index is created and never changed, held by the index contract. Buying an index goes through the router, which buys exactly those units in each stock's Aerodrome Slipstream pool, issues the shares and refunds the USDC it did not need, all in one transaction. Selling does the same in reverse. Redeeming hands you the stocks themselves, with no pool and no fee. The contracts are open source, verified on the explorer, and unaudited.` },
+      { kind: 'p', text: `An index is a basket of tokenized stocks as one ERC-20 on BNB Chain, bought and sold with USDT through PancakeSwap v3 pools. Each share is backed by a fixed number of units of every stock in it, set when the index is created and never changed, held by the index contract. Buying an index goes through the router, which buys exactly those units in each stock's Aerodrome Slipstream pool, issues the shares and refunds the USDC it did not need, all in one transaction. Selling does the same in reverse. Redeeming hands you the stocks themselves, with no pool and no fee. The contracts are open source, verified on the explorer, and unaudited.` },
       { kind: 'defs', items: [
         { term: 'Units, not weights', text: 'The weights shown are the units at today’s prices. Nothing rebalances and nobody manages the basket. An index created with equal value per stock drifts as prices move, like a buy-and-hold basket would.' },
         { term: 'The price floor', text: 'Every leg of a buy or sell carries a limit the page sets from the pools’ spot prices, one percent by default. A thin or moved pool makes the whole transaction revert instead of filling one leg badly.' },
         { term: 'The fee', text: `The router contract, deployed by a third party, charges a fee (0.25% by default, capped at 1% in the code) on the dollar side of a buy or sell and pays it to the treasury address set on the router. Wallets holding the token named in the contract pay nothing, checked onchain in the same transaction. Redeeming in kind is free for everyone. ${N} takes no part of this fee.` },
         { term: 'The cap', text: 'Each index has a cap on its share supply, set by whoever created it. It is the only lever the creator has: there is no function in the index contract that moves the stocks anywhere but back to a redeemer. Caps start small while the contracts are new.' },
         { term: 'Who can create one', text: `Anyone can create an index on the factory with their own name, stocks and units. The page lists the ones ${N} created at launch; the explorer lists them all.` },
-        { term: 'Risk', text: `The contracts are unaudited. The index holds the stocks behind the shares, so a bug there is a loss of those stocks. The source and compiled bytecode are in the repository, tested against BNB Chain's and Base's live state. Read them before you trust them with more than you would lose.` },
+        { term: 'Risk', text: `The contracts are unaudited. The index holds the stocks behind the shares, so a bug there is a loss of those stocks. The source and compiled bytecode are in the repository, tested against BNB Chain's live state. Read them before you trust them with more than you would lose.` },
         { term: 'Verify the contracts', text: `The /contracts page rebuilds the factory and router from the source in your browser and compares them byte for byte with what is on the chain, with the owner, treasury and fee read live. The list it checks is signed with ML-DSA-65.` },
       ] },
     ],
@@ -255,11 +207,11 @@ export const DOC_SECTIONS: DocSection[] = [
     id: 'phase-4',
     title: 'Holders, charts, your own index',
     blocks: [
-      { kind: 'p', text: `Phase 4 added the pages that show what is on the chain and let you build on it. Everything below reads BNB Chain and Base directly or through the ${N} API.` },
+      { kind: 'p', text: `Phase 4 added the pages that show what is on the chain and let you build on it. Everything below reads BNB Chain directly or through the ${N} API.` },
       { kind: 'defs', items: [
         { term: 'Stock pages and charts (/assets/TICKER)', text: `Daily candles from the stock’s own pool, up to 90 days, the move over 1, 7 and 30 days, the pool, the featured indexes that hold it, and buy, order and Auto-Invest buttons. Candles come from GeckoTerminal’s public record of the pool, cached by the ${N} server.` },
         { term: 'Backtest', text: 'A basket bought at its weights on the first day of the window and held at fixed units, valued at each stock’s daily close in its pool, against SPY over the same days, with best and worst day and the deepest drop. No fees or slippage. On every index, in the vault composer and before you make an index. Past moves are not a promise.' },
-        { term: 'Make your own index (/index/create)', text: 'Up to 20 stocks and your weights become fixed units at today’s pool prices, one share worth one dollar at creation, deployed from your wallet through the open index factory on Base. At most 1,000,000 shares. A few name prefixes and tickers starting with VX are reserved by the factory. The creator is the index’s owner, which can only change the share cap.' },
+        { term: 'Make your own index (/index/create)', text: 'Up to 20 stocks and your weights become fixed units at today’s pool prices, one share worth one dollar at creation, deployed from your wallet through the open index factory on BNB Chain. At most 1,000,000 shares. A few name prefixes and tickers starting with VX are reserved by the factory. The creator is the index’s owner, which can only change the share cap.' },
         { term: 'Community indexes (/index/community)', text: `Every index anyone made with the factories, with the wallet that made it. Not curated, not promoted, not reviewed by ${N}: read what is in one before buying it. Each has a page at /index/CHAIN/ADDRESS.` },
         { term: 'Watchlist and alerts (/watchlist)', text: `Starred stocks and price levels stay in your browser. While a ${N} tab or the installed app is open, the page checks the pools every minute and notifies you when a level is crossed. To trade instead of notify, use Orders without you.` },
       ] },
@@ -300,15 +252,14 @@ export const DOC_SECTIONS: DocSection[] = [
       { kind: 'p', text: 'Every quote shows the full cost before you sign. A transfer can include:' },
       { kind: 'fees', items: [
         { term: `${N} fee`, text: `None by default on swaps, bridges, Auto-Invest buys, order fills, vault rebalances and agent trades. An operator can set one (VITE_PLATFORM_FEE); when set, it is shown on every quote before you sign.` },
-        { term: 'Third-party contracts', text: 'The Index router and Leverage charge 0.25% and Lend keeps 10% of interest, by the rules written in those contracts, paid to the contract’s treasury. Shown on each page before you sign.' },
+        { term: 'Third-party contracts', text: 'The Index router charges 0.25%, by the rule written in that contract, paid to the contract’s treasury. Shown on each page before you sign.' },
         { term: 'Index baskets', text: `No ${N} fee. The basket charges its own mint fee and yearly fee, shown on each basket page.` },
         { term: 'Automated baskets', text: '0.50% per swap, rebalances included.' },
         { term: 'Strategy baskets', text: '0.50% per swap, the same as Swap and Bridge.' },
-        { term: 'Lend and Borrow', text: `No ${N} fee. You pay Kamino’s borrow rate on what you borrow.` },
         { term: 'Route fees', text: 'What the route itself charges, shown as one line in the quote. LI.FI, which prices and executes every trade, takes 0.25% of the amount sent on the routes it runs; a bridge or exchange on the route can add its own.' },
         { term: 'Network gas', text: 'paid in the source chain’s gas token' },
       ] },
-      { kind: 'p', text: `Any ${N} fee and the route fees are taken from the token you send and are already inside the amount the quote says you will receive. Gas on Arc is paid in USDC.` },
+      { kind: 'p', text: `Any ${N} fee and the route fees are taken from the token you send and are already inside the amount the quote says you will receive. Gas on BNB Chain is paid in BNB.` },
     ],
   },
   {
@@ -362,7 +313,7 @@ export const DOC_SECTIONS: DocSection[] = [
         { term: 'Automated checks', text: 'npm audit: 0 vulnerabilities in production and development packages. ESLint: 0 problems. TypeScript strict: 0 errors. 20 routes on two viewports: 0 page errors, 0 console errors, 0 failed requests.' },
         { term: 'Fixed', text: 'The privacy policy now names every data flow and who receives it. Every route has its own title. Shared links carry a preview image. Thirteen inputs are labelled for screen readers. Private-swap addresses are checksummed. Vendor code ships in its own chunks, so the largest file went from 1.1 MB to 288 kB.' },
         { term: 'Kept, and why', text: 'One unlimited allowance per token to the router named by each quote, so recurring buys and rebalances stay a single confirmation; revocable at any time. The agent key lives in your browser because no server holds it. Order fills are market swaps at the moment you confirm.' },
-        { term: 'Out of scope', text: 'The routing contracts, the issuers\' tokens, the lending and basket protocols and the launchpad have their own audits.' },
+        { term: 'Out of scope', text: 'The routing contracts, the issuers\' tokens, and the basket protocols have their own audits.' },
         { term: 'Re-audit, 1 October 2026', text: 'Every check re-run after the seven launches that followed: 0 vulnerabilities, 0 lint problems, 0 type errors, 24 routes on two viewports with 0 errors. The holder, pools and yield engines read line by line. Two low findings fixed and shipped: a Spark deposit above the vault cap is refused before it reaches the wallet, and a stock’s band is placed in a pool with at least $25,000 of liquidity. Four things kept with the reasoning, among them that the Spark vault is upgradeable by Spark.' },
         { term: 'Full report', text: 'AUDIT.md lists every finding with the file to open.' },
       ] },
@@ -370,7 +321,7 @@ export const DOC_SECTIONS: DocSection[] = [
   },
   {
     id: 'supported-chains',
-    title: 'Supported chains',
+    title: 'BNB Chain, and where you can bridge from',
     blocks: [{ kind: 'chains' }],
   },
   {
@@ -378,7 +329,7 @@ export const DOC_SECTIONS: DocSection[] = [
     title: 'FAQ',
     blocks: [
       { kind: 'faq', items: [
-        { q: 'Why is BNB Chain the default?', a: `BNB Chain has the most tokenized stocks with live pools today (bStocks and xStocks on PancakeSwap), with low fees and USDT as the dollar. Any other supported chain is one tap away in the token picker.` },
+        { q: 'Why only BNB Chain?', a: `BNB Chain has the most tokenized stocks with live pools today (bStocks, xStocks and Ondo on PancakeSwap), with low fees and USDT as the dollar. Keeping everything on one chain means one wallet network, one gas token and no bridging between your own holdings. If your funds are on another chain, the Bridge tab brings them to BNB Chain in one step.` },
         { q: 'Why does the fastest route pay a little less?', a: 'Faster routes use solvers and bridges that settle in seconds and charge a small premium for it. Best Return waits a little longer for the route that gives you the most.' },
         { q: 'How long does a bridge take?', a: 'Most bridges settle in under two minutes. Routes through canonical bridges can take longer; the estimated time is shown on every quote.' },
         { q: 'My transfer is pending for a long time. What do I do?', a: 'Open the transfer in the tracker. If the source transaction confirmed, the bridge will complete or refund by itself. If a destination swap failed you receive the bridged token instead.' },
@@ -386,7 +337,7 @@ export const DOC_SECTIONS: DocSection[] = [
         { q: 'Can I sell a basket at any time?', a: 'Yes. Index baskets redeem or sell onchain at any time. Strategy and automated baskets sell stock by stock during US market hours for tokenized stocks.' },
         { q: 'Why does a stock show no route?', a: 'No pool or solver could price that stock token at that moment, most often outside US market hours. It is marked and left out of the order; try again later.' },
         { q: 'Why was my basket quote refused?', a: 'Some sources refuse VPN and proxy connections, and issuers restrict certain residents. Turn the VPN off and try again; if it persists the source is unavailable in your region.' },
-        { q: 'Can I add liquidity to a tokenized stock pool?', a: 'Yes. Open the pool under Tokenized Pools and choose Add Liquidity. Set a price range and the amounts, approve each token once, and one transaction adds the position.' },
+        { q: 'Can I add liquidity to a tokenized stock pool?', a: 'Yes. Open the pool under Stock Pools and choose Add. Set a price range and the amounts, approve each token once, and one transaction adds the position.' },
         { q: 'Do I need an account?', a: `No. ${N} is non-custodial: connect a wallet and sign each transaction. There is nothing to register and no data to hand over.` },
       ] },
     ],
@@ -394,7 +345,7 @@ export const DOC_SECTIONS: DocSection[] = [
 ]
 
 export const BETA_NOTES = [
-  { title: 'New integrations keep arriving', text: 'More issuers, chains, lending protocols and basket sources are added as each one is checked.' },
+  { title: 'New integrations keep arriving', text: 'More issuers and basket sources on BNB Chain are added as each one is checked.' },
   { title: 'Pages and features can change', text: 'Layouts, options and flows are updated as new products join.' },
   { title: 'Routes depend on third parties', text: `Prices and liquidity come from the protocols ${N} connects to, so a route available now may be missing later, most often outside US market hours.` },
 ]

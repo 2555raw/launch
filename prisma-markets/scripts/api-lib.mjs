@@ -3,7 +3,7 @@
 // when the cache expires. Used by server.mjs.
 import { createPublicClient, http, formatUnits, parseAbi, parseAbiItem, erc20Abi } from 'viem'
 import { readFileSync } from 'node:fs'
-import { INDEX_FACTORY_ADDRESS, INDEX_ROUTER_ADDRESS, BASE_INDEX_FACTORY_ADDRESS, BASE_INDEX_ROUTER_ADDRESS } from './index-addresses.mjs'
+import { INDEX_FACTORY_ADDRESS, INDEX_ROUTER_ADDRESS, BASE_INDEX_FACTORY_ADDRESS, BASE_INDEX_ROUTER_ADDRESS, BSC_INDEX_FACTORY_ADDRESS, BSC_INDEX_ROUTER_ADDRESS } from './index-addresses.mjs'
 import { TREASURY_ADDRESS } from './treasury-address.mjs'
 import { contractsRegistry } from './contracts-registry.mjs'
 import { AUTOINVEST_ADDRESS } from './autoinvest-address.mjs'
@@ -13,6 +13,7 @@ import { AGENT_ADDRESS } from './agent-address.mjs'
 
 const MULTICALL3 = '0xcA11bde05977b3631167028862bE2a173976CA11'
 const CHAINS = {
+  bsc: { id: 56, name: 'BNB Chain', rpc: process.env.BSC_RPC || 'https://bsc-rpc.publicnode.com', dex: 'pancake-v3', factory: '0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865', tiers: [100, 500, 2500, 10000], quote: { address: '0x55d398326f99059fF775485246999027B3197955', symbol: 'USDT', decimals: 18 }, dexscreener: 'bsc', explorer: 'https://bscscan.com', indexFactory: BSC_INDEX_FACTORY_ADDRESS, indexRouter: BSC_INDEX_ROUTER_ADDRESS, logWindow: 5_000n, lookback: 200_000n },
   robinhood: { id: 4663, name: 'Robinhood Chain', rpc: process.env.RPC || 'https://rpc.mainnet.chain.robinhood.com/', dex: 'uniswap-v3', factory: '0x1f7d7550B1b028f7571E69A784071F0205FD2EfA', tiers: [100, 500, 3000, 10000], quote: { address: '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168', symbol: 'USDG', decimals: 6 }, dexscreener: 'robinhood', explorer: 'https://robin.etherscan.io', indexFactory: INDEX_FACTORY_ADDRESS, indexRouter: INDEX_ROUTER_ADDRESS, logWindow: 9_000_000n, lookback: 24_192_000n },
   base: { id: 8453, name: 'Base', rpc: process.env.BASE_RPC || 'https://base-rpc.publicnode.com', dex: 'slipstream', factory: '0xf8f2eB4940CFE7d13603DDDD87f123820Fc061Ef', tiers: [1, 10, 50, 100, 200], quote: { address: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', symbol: 'USDC', decimals: 6 }, dexscreener: 'base', explorer: 'https://basescan.org', indexFactory: BASE_INDEX_FACTORY_ADDRESS, indexRouter: BASE_INDEX_ROUTER_ADDRESS, logWindow: 10_000n, lookback: 200_000n },
 }
@@ -20,6 +21,7 @@ const clientFor = (ch) => createPublicClient({ chain: { id: ch.id, name: ch.name
 const factoryAbi = parseAbi(['function getPool(address,address,uint24) view returns (address)'])
 const clFactoryAbi = parseAbi(['function getPool(address,address,int24) view returns (address)'])
 const poolAbi = parseAbi(['function liquidity() view returns (uint128)', 'function slot0() view returns (uint160,int24,uint16,uint16,uint16,uint8,bool)', 'function fee() view returns (uint24)'])
+const pcsPoolAbi = parseAbi(['function liquidity() view returns (uint128)', 'function slot0() view returns (uint160,int24,uint16,uint16,uint16,uint32,bool)', 'function fee() view returns (uint24)'])
 const clPoolAbi = parseAbi(['function liquidity() view returns (uint128)', 'function slot0() view returns (uint160,int24,uint16,uint16,uint16,bool)', 'function fee() view returns (uint24)'])
 const indexFactoryAbi = parseAbi(['function all() view returns (address[])'])
 const indexAbi = parseAbi(['function name() view returns (string)', 'function symbol() view returns (string)', 'function totalSupply() view returns (uint256)', 'function maxSupply() view returns (uint256)', 'function components() view returns (address[] tokens,uint256[] units)'])
@@ -81,7 +83,7 @@ export async function pools(chainKey) {
   const found = await c.multicall({ multicallAddress: MULTICALL3, batchSize: 4096, contracts: combos.map(({ s, tier }) => (ch.dex === 'slipstream' ? { address: ch.factory, abi: clFactoryAbi, functionName: 'getPool', args: [s.address, ch.quote.address, tier] } : { address: ch.factory, abi: factoryAbi, functionName: 'getPool', args: [s.address, ch.quote.address, tier] })) })
   const cands = combos.map((x, i) => ({ ...x, address: found[i].status === 'success' ? found[i].result : undefined })).filter((x) => x.address && x.address !== '0x0000000000000000000000000000000000000000')
   if (!cands.length) return []
-  const pa = ch.dex === 'slipstream' ? clPoolAbi : poolAbi
+  const pa = ch.dex === 'slipstream' ? clPoolAbi : ch.dex === 'pancake-v3' ? pcsPoolAbi : poolAbi
   const state = await c.multicall({ multicallAddress: MULTICALL3, batchSize: 4096, contracts: cands.flatMap((p) => [{ address: p.address, abi: pa, functionName: 'liquidity' }, { address: p.address, abi: pa, functionName: 'slot0' }, { address: p.address, abi: pa, functionName: 'fee' }]) })
   const m = await market(ch.dexscreener, cands.map((p) => p.address))
   const out = []
@@ -91,7 +93,7 @@ export async function pools(chainKey) {
     const stockIsToken0 = lc(p.s.address) < lc(ch.quote.address)
     const price = stockIsToken0 ? sqrtToPrice(s0.result[0], p.s.decimals, ch.quote.decimals, true) : sqrtToPrice(s0.result[0], ch.quote.decimals, p.s.decimals, false)
     const mk = m.get(lc(p.address))
-    out.push({ chain: ch.name, chainId: ch.id, ticker: p.s.ticker, name: p.s.name, token: p.s.address, pool: p.address, quote: ch.quote.symbol, fee: f.status === 'success' ? Number(f.result) : (ch.dex === 'uniswap-v3' ? p.tier : 0), tickSpacing: ch.dex === 'slipstream' ? p.tier : undefined, dex: ch.dex, priceUsd: mk?.priceUsd || price, liquidityUsd: mk?.liquidityUsd ?? 0, volume24hUsd: mk?.volume24hUsd ?? 0, priceChange24h: mk?.priceChange24h ?? null, liquidity: liq.result.toString(), explorer: `${ch.explorer}/address/${p.address}` })
+    out.push({ chain: ch.name, chainId: ch.id, ticker: p.s.ticker, name: p.s.name, token: p.s.address, pool: p.address, quote: ch.quote.symbol, fee: f.status === 'success' ? Number(f.result) : (ch.dex !== 'slipstream' ? p.tier : 0), tickSpacing: ch.dex === 'slipstream' ? p.tier : undefined, dex: ch.dex, priceUsd: mk?.priceUsd || price, liquidityUsd: mk?.liquidityUsd ?? 0, volume24hUsd: mk?.volume24hUsd ?? 0, priceChange24h: mk?.priceChange24h ?? null, liquidity: liq.result.toString(), explorer: `${ch.explorer}/address/${p.address}` })
   })
   return out.sort((a, b) => b.liquidityUsd - a.liquidityUsd)
 }
@@ -180,7 +182,7 @@ export async function volume() {
 
 async function indexTrades() {
   const out = { buys: 0, sells: 0, usd: 0, feesUsd: 0, trades: [] }
-  for (const key of ['robinhood', 'base']) {
+  for (const key of ['bsc']) {
     const ch = CHAINS[key]
     if (!isAddr(ch.indexRouter)) continue
     const c = clientFor(ch)
@@ -189,15 +191,15 @@ async function indexTrades() {
     const from = head > ch.lookback ? head - ch.lookback : 0n
     const [b, s] = await Promise.all([logs(c, ch, ch.indexRouter, EV.bought, from, head), logs(c, ch, ch.indexRouter, EV.sold, from, head)])
     out.buys += b.length; out.sells += s.length
-    for (const l of b) { out.usd += num(l.args.usdgIn, 6); out.feesUsd += num(l.args.fee, 6); out.trades.push({ chain: ch.name, side: 'buy', index: l.args.index, usd: num(l.args.usdgIn, 6), hash: l.transactionHash, explorer: `${ch.explorer}/tx/${l.transactionHash}` }) }
-    for (const l of s) { out.usd += num(l.args.usdgOut, 6); out.feesUsd += num(l.args.fee, 6); out.trades.push({ chain: ch.name, side: 'sell', index: l.args.index, usd: num(l.args.usdgOut, 6), hash: l.transactionHash, explorer: `${ch.explorer}/tx/${l.transactionHash}` }) }
+    for (const l of b) { out.usd += num(l.args.usdgIn, ch.quote.decimals); out.feesUsd += num(l.args.fee, ch.quote.decimals); out.trades.push({ chain: ch.name, side: 'buy', index: l.args.index, usd: num(l.args.usdgIn, ch.quote.decimals), hash: l.transactionHash, explorer: `${ch.explorer}/tx/${l.transactionHash}` }) }
+    for (const l of s) { out.usd += num(l.args.usdgOut, ch.quote.decimals); out.feesUsd += num(l.args.fee, ch.quote.decimals); out.trades.push({ chain: ch.name, side: 'sell', index: l.args.index, usd: num(l.args.usdgOut, ch.quote.decimals), hash: l.transactionHash, explorer: `${ch.explorer}/tx/${l.transactionHash}` }) }
   }
   return out
 }
 
 // The numbers page in one object.
 export async function numbers() {
-  const [rh, bs, vol, it, tr, wy] = await Promise.all([indexes('robinhood').catch(() => []), indexes('base').catch(() => []), volume().catch(() => null), indexTrades().catch(() => null), treasury().catch(() => null), withoutYou().catch(() => null)])
+  const [rh, bs, vol, it, tr, wy] = await Promise.all([indexes('bsc').catch(() => []), Promise.resolve([]), volume().catch(() => null), indexTrades().catch(() => null), treasury().catch(() => null), withoutYou().catch(() => null)])
   const all = [...rh, ...bs]
   return {
     readAt: new Date().toISOString(),
@@ -293,7 +295,7 @@ export async function candles(chainKey, pool) {
   const list = (j?.data?.attributes?.ohlcv_list ?? []).map((x) => x.map(Number)).sort((a, b) => a[0] - b[0])
   return { chain: chainKey, pool, interval: 'day', candles: list }
 }
-const CANDLES = /^\/api\/candles\/(bsc|robinhood|base)\/(0x[0-9a-fA-F]{40})$/
+const CANDLES = /^\/api\/candles\/(bsc)\/(0x[0-9a-fA-F]{40})$/
 const TTL_OF = (path) => (CANDLES.test(path) ? 30 * 60_000 : 60_000)
 const readerFor = (path) => { if (READERS[path]) return READERS[path]; const m = path.match(CANDLES); return m ? () => candles(m[1], m[2]) : null }
 
@@ -301,12 +303,9 @@ const readerFor = (path) => { if (READERS[path]) return READERS[path]; const m =
 const TTL = 60_000
 const cache = new Map()
 const READERS = {
-  '/api': async () => ({ name: 'Assetra API', cache: 'sixty seconds', endpoints: ['/api/indexes', '/api/indexes/base', '/api/without-you', '/api/pools', '/api/pools/base', '/api/assets', '/api/contracts', '/api/candles/{bsc|base}/{pool}', '/api/pq/key'], signatures: 'Every response carries an ML-DSA-65 (NIST FIPS 204) signature of its body in the x-pq-sig header; verify it with the public key at /api/pq/key.' }),
-  '/api/indexes': () => Promise.all([indexes('robinhood'), indexes('base')]).then(([a, b]) => [...a, ...b]),
-  '/api/indexes/base': () => indexes('base'),
-  '/api/without-you': withoutYou,
-  '/api/pools': () => pools('robinhood'),
-  '/api/pools/base': () => pools('base'),
+  '/api': async () => ({ name: 'Assetra API', cache: 'sixty seconds', chain: 'BNB Chain', endpoints: ['/api/indexes', '/api/pools', '/api/assets', '/api/contracts', '/api/candles/bsc/{pool}', '/api/pq/key'], signatures: 'Every response carries an ML-DSA-65 (NIST FIPS 204) signature of its body in the x-pq-sig header; verify it with the public key at /api/pq/key.' }),
+  '/api/indexes': () => indexes('bsc'),
+  '/api/pools': () => pools('bsc'),
   '/api/assets': async () => assets(),
   '/api/contracts': async () => contractsRegistry(),
 }

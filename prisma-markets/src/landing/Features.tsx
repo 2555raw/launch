@@ -9,7 +9,7 @@ import { ArrowRightIcon, ArrowUpRightIcon, BarsIcon, BuildingIcon, CheckIcon, Ch
 import { Chip, Container, CountUp, Pill, RoundButton, SectionHead, Tag } from '../components/ui'
 import { Wordmark } from '../components/Logo'
 import { WalletVault } from './WalletVault'
-import { useTokenLogo, BASE, BNB, ISSUER_INFO, ISSUER_LOGOS, chainLogo, fmtCompact, toolLogo, useAssets, useBaskets, useChains, useTokens, useTools, type Token } from '../lib/api'
+import { useTokenLogo, BNB, ISSUER_INFO, ISSUER_LOGOS, chainLogo, fmtCompact, toolLogo, useAssets, useBaskets, useChains, useTokens, useTools, type Token } from '../lib/api'
 import { resolveImg } from '../lib/img'
 import { pub } from '../lib/base'
 import { DOC_SECTIONS } from '../data/docs'
@@ -39,12 +39,12 @@ const TRADE_TABS = [
   { key: 'Stocks', category: 'Stocks', note: 'Tokenized shares, ranked by market cap' },
   { key: 'ETFs', category: 'ETFs and Index Funds', note: 'Index funds and ETFs, ranked by market cap' },
   { key: 'Commodities', category: 'Commodities', note: 'Gold, silver, oil and metals, ranked by market cap' },
-  { key: 'Stablecoins', category: '', note: 'Dollar stablecoins on BNB Chain and Base' },
+  { key: 'Stablecoins', category: '', note: 'Dollar stablecoins on BNB Chain' },
 ] as const
 
 function TradableNow() {
   const [tab, setTab] = useState<(typeof TRADE_TABS)[number]['key']>('Stocks')
-  const { data } = useTokens([BNB, BASE])
+  const { data } = useTokens([BNB])
   const { data: assets } = useAssets()
   const logoOf = useTokenLogo()
   const pick = (chain: number, symbols: string[]) => symbols.map((s) => data?.tokens[chain]?.find((tk) => tk.symbol === s)).filter(Boolean) as Token[]
@@ -52,7 +52,7 @@ function TradableNow() {
   const inCat = (assets?.assets ?? []).filter((a) => a.category === current.category).sort((a, b) => b.marketCap - a.marketCap)
   const items = current.category
     ? inCat.slice(0, 8).map((a) => ({ id: a.ticker, logo: resolveImg(a.logo), label: a.ticker, sub: a.name, price: a.price }))
-    : [...pick(BNB, ['USDT', 'USDC', 'BNB']), ...pick(BASE, ['USDC'])].map((tk) => ({ id: `${tk.chainId}-${tk.address}`, logo: logoOf(tk), label: tk.symbol, sub: tk.name, price: undefined as number | undefined }))
+    : pick(BNB, ['USDT', 'USDC', 'BNB', 'FDUSD']).map((tk) => ({ id: `${tk.chainId}-${tk.address}`, logo: logoOf(tk), label: tk.symbol, sub: tk.name, price: undefined as number | undefined }))
   return (
     <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
       <Box>
@@ -136,12 +136,11 @@ function RouteCompare() {
   )
 }
 
-const GRID_CHAINS = [BNB, 8453, 1, 42161, 1151111081099710, 20000000000001, 9270000000000000, 999, 10, 137, 43114, 59144]
+const GRID_CHAINS = [BNB, 1, 8453, 42161, 10, 137, 43114, 999, 59144, 324, 534352, 5000]
 
 function ChainGrid() {
   const { data } = useChains()
-  const mainnet = (data ?? []).filter((c) => c.mainnet)
-  const count = (type: string) => mainnet.filter((c) => c.chainType === type).length
+  const mainnet = (data ?? []).filter((c) => c.mainnet && c.chainType === 'EVM')
   const shown = GRID_CHAINS.map((id) => mainnet.find((c) => c.id === id)).filter(Boolean)
   return (
     <Box sx={{ width: '100%' }}>
@@ -156,12 +155,9 @@ function ChainGrid() {
           ))}
         </Box>
       </Stagger>
-      <Typography sx={{ mt: 2.5, ...t.type.caption, color: z.textMuted }}>Routing across {mainnet.length || '-'} chains</Typography>
+      <Typography sx={{ mt: 2.5, ...t.type.caption, color: z.textMuted }}>Bring funds to BNB Chain from {mainnet.length || '-'} chains</Typography>
       <Box sx={{ mt: 1.25, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-        <WChip>{count('EVM')} EVM</WChip>
-        <WChip>{count('SVM')} Solana</WChip>
-        <WChip>{count('UTXO')} Bitcoin</WChip>
-        <WChip>{count('MVM')} Sui</WChip>
+        <WChip>Everything lands on BNB Chain</WChip>
       </Box>
     </Box>
   )
@@ -217,11 +213,11 @@ function MarketsSection() {
   const { data: chains } = useChains()
   const { data: tools } = useTools()
   const assetCount = assets?.assets.length ?? 0
-  const mainnet = (chains ?? []).filter((c) => c.mainnet).length
+  const mainnet = (chains ?? []).filter((c) => c.mainnet && c.chainType === 'EVM').length
   const routes = (tools?.bridges.length ?? 0) + (tools?.exchanges.length ?? 0)
-  const issuers = Object.keys(ISSUER_INFO).length
+  const issuers = new Set((assets?.assets ?? []).flatMap((a) => a.issuers)).size || '-'
   const rows = [
-    { label: 'Chains routed', value: mainnet ? `${mainnet}` : '-' },
+    { label: 'Chains you can bring funds from', value: mainnet ? `${mainnet}` : '-' },
     { label: 'Bridges and DEXs', value: routes ? `${routes}` : '-' },
     { label: 'Issuers side by side', value: `${issuers}` },
   ]
@@ -232,7 +228,7 @@ function MarketsSection() {
         label="Markets"
         title={
           <>
-            Every issuer. Every chain.
+            Every issuer. One chain.
             <br />
             Best price.
           </>
@@ -254,7 +250,7 @@ function MarketsSection() {
             <Box sx={{ position: 'relative' }}>
               <Typography sx={{ ...t.type.stat, color: t.color.text }}>{assetCount ? <CountUp value={`${assetCount}+`} /> : '-'}</Typography>
               <Typography sx={{ ...t.type.body, color: t.color.text, mt: 1.5 }}>Tokenized assets</Typography>
-              <Typography sx={{ ...t.type.small, color: t.color.textMuted, mt: 0.5, maxWidth: 520 }}>Stocks, ETFs, commodities, private credit and treasuries from every issuer, on every chain.</Typography>
+              <Typography sx={{ ...t.type.small, color: t.color.textMuted, mt: 0.5, maxWidth: 520 }}>Stocks, ETFs, commodities, private credit and treasuries from every issuer, on BNB Chain.</Typography>
             </Box>
           </Box>
         </Reveal>
@@ -279,7 +275,7 @@ function MarketsSection() {
 const SERVICES = [
   { n: '01', title: 'Trade', icon: BarsIcon, tags: ['Stocks', 'ETFs', 'Commodities', 'Stablecoins'], body: 'Tokenized stocks like NVDA and TSLA from every issuer, next to stablecoins and thousands of other tokens.', cta: 'Explore Assets', to: '/assets', widget: <TradableNow /> },
   { n: '02', title: 'Route', icon: SwapIcon, tags: ['DEXs', 'Bridges', 'Solvers'], body: 'Every trade is priced across DEXs, bridges and solvers, and the best return comes first.', cta: 'Swap and Bridge', widget: <RouteCompare /> },
-  { n: '03', title: 'Bridge', icon: LayersIcon, tags: ['EVM', 'Solana', 'Bitcoin', 'Sui'], body: 'Ethereum, Base, Solana, BNB Chain, Arbitrum, Bitcoin, Sui and many more, without learning a new bridge.', cta: 'Swap and Bridge', widget: <ChainGrid /> },
+  { n: '03', title: 'Bridge in', icon: LayersIcon, tags: ['Ethereum', 'Base', 'Arbitrum', 'More'], body: 'Already holding funds on Ethereum, Base or Arbitrum? Bring them to BNB Chain in one step, without learning a new bridge.', cta: 'Swap and Bridge', widget: <ChainGrid /> },
   { n: '04', title: 'Track', icon: CheckIcon, tags: ['Approval', 'Send', 'Settle', 'Refunds'], body: `${BRAND.name} follows every transfer from approval to arrival and shows you if anything needs attention.`, cta: 'Swap and Bridge', widget: <TrackedSteps /> },
 ]
 
@@ -290,7 +286,7 @@ function ServicesSection() {
   return (
     <Box>
       <Container>
-        <SectionHead id="trade" center label="Trade" title="Every stock, every chain, best price on every trade." />
+        <SectionHead id="trade" center label="Trade" title="Every stock on BNB Chain, best price on every trade." />
       </Container>
       <Box sx={{ borderBottom: line }}>
         {SERVICES.map((s, i) => {
@@ -343,9 +339,9 @@ function ServicesSection() {
 }
 
 const STEPS = [
-  { n: '01', title: 'Connect and pick', tag: 'Any wallet', body: 'Connect a wallet and pick any tokenized stock, ETF, commodity or token, on any chain.' },
+  { n: '01', title: 'Connect and pick', tag: 'Any wallet', body: 'Connect a wallet and pick any tokenized stock, ETF, commodity or token on BNB Chain.' },
   { n: '02', title: 'Compare and swap', tag: 'One signature', body: 'Every route is priced live across DEXs, bridges and solvers. The best return comes first.' },
-  { n: '03', title: 'Track and hold', tag: 'Non-custodial', body: 'Tracked until it lands. Then lend, borrow or add it to a basket, from your own address.' },
+  { n: '03', title: 'Track and hold', tag: 'Non-custodial', body: 'Tracked until it lands. Then add it to an index or a basket, from your own address.' },
 ]
 
 function ProcessSection() {
@@ -434,11 +430,11 @@ function BasketsSection() {
 const WITH = [
   { icon: <SwapIcon size={18} />, text: 'Best price across every DEX and bridge' },
   { icon: <BuildingIcon size={18} />, text: 'Every issuer side by side' },
-  { icon: <LayersIcon size={18} />, text: '50+ chains in one place' },
+  { icon: <LayersIcon size={18} />, text: 'All on BNB Chain' },
   { icon: <CheckIcon size={18} />, text: 'Tracked until it lands' },
   { icon: <LockIcon size={18} />, text: 'Non-custodial: your keys, your assets' },
 ]
-const WITHOUT = ['One DEX, one price', 'One issuer at a time', 'A new bridge for every chain', 'Transfers you have to babysit', 'Custody risk on every trade']
+const WITHOUT = ['One DEX, one price', 'One issuer at a time', 'Assets scattered over many chains', 'Transfers you have to babysit', 'Custody risk on every trade']
 
 const SAFE: { h: string; p: string; to?: string }[] = [
   { h: 'Post-quantum signed data', p: 'Every price, pool and chart we serve is signed with ML-DSA-65, NIST’s post-quantum signature standard, and checked in your browser before you see it.', to: '/quantum' },
@@ -532,8 +528,9 @@ function WhySection() {
 function IssuersSection() {
   const { data: assets } = useAssets()
   const scroller = useRef<HTMLDivElement | null>(null)
-  const names = Object.keys(ISSUER_INFO)
   const count = (name: string) => (assets?.assets ?? []).filter((a) => a.issuers?.includes(name)).length
+  // Only the issuers with tokens on BNB Chain.
+  const names = Object.keys(ISSUER_INFO).filter((n) => !assets || count(n) > 0)
   const scroll = (d: number) => scroller.current?.scrollBy({ left: d * 316, behavior: 'smooth' })
   return (
     <Box>
@@ -708,7 +705,7 @@ function CtaSection() {
         </Reveal>
         <Reveal delay={0.06} y={20}>
           <Typography component="h2" sx={{ ...t.type.h2, color: t.color.text, mt: 3, maxWidth: 640 }}>
-            Every asset. Every chain. One order.
+            Every asset. BNB Chain. One order.
           </Typography>
         </Reveal>
         <Reveal delay={0.12} y={12}>

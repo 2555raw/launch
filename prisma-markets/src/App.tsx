@@ -15,15 +15,12 @@ const AssetsPage = lazy(() => import('./pages/AssetsPage'))
 const IssuersPage = lazy(() => import('./pages/IssuersPage'))
 const BasketsPage = lazy(() => import('./pages/BasketsPage'))
 const DiscoverPage = lazy(() => import('./pages/DiscoverPage'))
-const PoolsPage = lazy(() => import('./pages/PoolsPage'))
-const LendPage = lazy(() => import('./pages/LendPage'))
 const PortfolioPage = lazy(() => import('./pages/PortfolioPage'))
 const AutoInvestPage = lazy(() => import('./pages/AutoInvestPage'))
 const VaultsPage = lazy(() => import('./pages/VaultsPage'))
 const OrdersPage = lazy(() => import('./pages/OrdersPage'))
 const AgentPage = lazy(() => import('./pages/AgentPage'))
 const StockPoolsPage = lazy(() => import('./pages/StockPoolsPage'))
-const PrivateMarketsPage = lazy(() => import('./pages/PrivateMarketsPage'))
 const IndexPage = lazy(() => import('./pages/IndexPage'))
 const StockPage = lazy(() => import('./pages/StockPage'))
 const IndexCreatePage = lazy(() => import('./pages/IndexCreatePage'))
@@ -66,10 +63,7 @@ const TITLES: [string, string][] = [
   ['/issuers', 'Issuers'],
   ['/rwa-baskets/discover', 'Discover Baskets'],
   ['/rwa-baskets', 'Baskets'],
-  ['/rwa-pools', 'Tokenized Pools'],
   ['/pools', 'Stock Pools'],
-  ['/private-markets', 'Private Markets'],
-  ['/lend', 'Lend and Borrow'],
   ['/portfolio', 'Portfolio'],
   ['/auto-invest', 'Auto-Invest'],
   ['/index', 'Index'],
@@ -125,10 +119,10 @@ export default function App() {
             <Route path="/issuers" element={<IssuersPage />} />
             <Route path="/rwa-baskets" element={<BasketsPage />} />
             <Route path="/rwa-baskets/discover" element={<DiscoverPage />} />
-            <Route path="/rwa-pools" element={<PoolsPage />} />
+            <Route path="/rwa-pools" element={<Navigate to="/pools" replace />} />
             <Route path="/pools" element={<EarlyGate path="/pools"><StockPoolsPage /></EarlyGate>} />
-            <Route path="/private-markets" element={<EarlyGate path="/private-markets"><PrivateMarketsPage /></EarlyGate>} />
-            <Route path="/lend" element={<LendPage />} />
+            <Route path="/private-markets" element={<Navigate to="/assets" replace />} />
+            <Route path="/lend" element={<Navigate to="/index" replace />} />
             <Route path="/portfolio" element={<PortfolioPage />} />
             <Route path="/auto-invest" element={<EarlyGate path="/auto-invest"><AutoInvestPage /></EarlyGate>} />
             <Route path="/index" element={<EarlyGate path="/index"><IndexPage /></EarlyGate>} />
@@ -152,7 +146,7 @@ export default function App() {
           <Route path="/deploy/agent" element={<Navigate to="/" replace />} />
           <Route path="/deploy/auto-invest" element={<Navigate to="/" replace />} />
           <Route path="/deploy/index" element={<DeployIndexPage />} />
-          <Route path="/deploy/index/:chainKey" element={<DeployIndexPage />} />
+          <Route path="/deploy/index/:chainKey" element={<Navigate to="/deploy/index" replace />} />
           <Route path="/contracts" element={<ContractsPage />} />
           <Route path="/deploy/lend" element={<Navigate to="/" replace />} />
           <Route path="/deploy/leverage" element={<Navigate to="/" replace />} />

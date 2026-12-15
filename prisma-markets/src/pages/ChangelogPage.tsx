@@ -7,6 +7,7 @@ import { Page, PageHero } from './common'
 type Entry = { date: string; tag: 'New' | 'Improved' | 'Security'; title: string; body: string; to?: string }
 
 const ENTRIES: Entry[] = [
+  { date: '15 December 2026', tag: 'Improved', title: 'Everything on BNB Chain', body: 'Assetra now runs on BNB Chain only: every asset, basket, pool, index and order is the BNB Chain one, paid in USDT. The Bridge tab brings funds in from other chains. Lend and Borrow and Private Markets, which ran on Solana, and Tokenized Pools, which listed pools on other chains, are gone.' },
   { date: '15 December 2026', tag: 'New', title: 'Verify the smart contracts', body: 'A public page that checks every smart contract the site uses, live from your browser: our own contracts are rebuilt from source and compared byte for byte with the chain, and the list itself is signed post-quantum. Index contracts for BNB Chain (PancakeSwap v3, USDT) are ready to deploy.' },
   { date: '14 December 2026', tag: 'Security', title: 'Signed transaction previews', body: 'Every swap route now arrives with a post-quantum signed preview of the exact transaction. Your browser checks it before your wallet opens, and refuses anything that was changed on the way.', to: '/quantum' },
   { date: '14 December 2026', tag: 'Security', title: 'Hardened security headers', body: 'The site can no longer be framed by other pages, never sniffs content types, sends a strict referrer and blocks camera, microphone and location access. HTTPS is enforced with HSTS.' },

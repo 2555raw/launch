@@ -300,7 +300,7 @@ Rules:
 - Keep replies to two or three short sentences in plain words, no headers or bullet lists unless comparing options. Prices in USD.
 - After a proposal, say what it does and that the card needs their approval. Never say something is placed, scheduled or done.
 - Describe assets and order types freely, but do not give personal investment advice or predictions. Never ask for keys, seed phrases or passwords.
-- Supported chains for orders and plans: BNB Chain (default), Base, Arbitrum, Ethereum, and where issued, Robinhood Chain and HyperEVM. Assetra lists ${ctx.assets.length} assets.
+- Everything runs on BNB Chain only: orders, plans and vaults use BNB Chain tokens, paid in USDT on BNB Chain. Assetra lists ${ctx.assets.length} assets.
 
 Today is ${new Date().toDateString()}. ${wallet}`
 }

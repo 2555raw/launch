@@ -23,7 +23,6 @@ type ViewKey = 'bsc' | 'base'
 type View = { key: ViewKey; id: number; name: string; dexName: string; explorer: string }
 const VIEWS: View[] = [
   { key: 'bsc', id: BSC_NET.id, name: BSC_NET.name, dexName: BSC_NET.dexName, explorer: BSC_NET.explorer },
-  { key: 'base', id: BASE_INDEX.id, name: BASE_INDEX.name, dexName: BASE_INDEX.dexName, explorer: BASE_INDEX.explorer },
 ]
 const usd = (v: number) => `$${v >= 1000 ? v.toLocaleString('en-US', { maximumFractionDigits: 0 }) : v.toFixed(2)}`
 const Move = ({ v, label, none }: { v?: number; label: string; none?: boolean }) => (
@@ -37,7 +36,7 @@ export default function StockPage() {
   const { ticker = '' } = useParams()
   const assets = useAssets()
   const asset = assets.data?.assets.find((a) => a.ticker.toLowerCase() === ticker.toLowerCase())
-  // BNB Chain first (PancakeSwap v3), then Base (Aerodrome), wherever the asset is issued.
+  // BNB Chain only (PancakeSwap v3).
   const onChains = useMemo(() => VIEWS.filter((v) => asset?.tokens.some((tk) => tk.chainId === v.id)), [asset])
   const [pick, setPick] = useState<ViewKey | null>(null)
   const ic = onChains.find((c) => c.key === pick) ?? onChains[0] ?? VIEWS[0]
@@ -53,7 +52,7 @@ export default function StockPage() {
   const candles = useCandles(ic.key as ChainKey, pool?.address)
   const [win, setWin] = useState<30 | 90>(90)
   const cs = useMemo(() => (candles.data ?? []).slice(-win), [candles.data, win])
-  // The indexes on the chain being viewed, where Index is deployed (Base, and BNB Chain once its contracts are live).
+  // The indexes on BNB Chain, once the Index contracts are live there.
   const idxChain = ic.key === 'bsc' ? BSC_INDEX : BASE_INDEX
   const idxOn = idxChain.deployed
   const idx = useIndexes(idxChain, idxOn ? assets.data?.assets : undefined, idxOn ? pools.data?.filter((p) => p.quote.address.toLowerCase() === idxChain.quote.address.toLowerCase()) : undefined)

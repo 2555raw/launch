@@ -62,8 +62,11 @@ async function withFallback<T>(live: () => Promise<T>, snapshot: string): Promis
 }
 
 // Assetra runs on BNB Chain: Robinhood Chain tokens and the Robinhood issuer are left out everywhere.
+// The site runs on BNB Chain only: every asset, basket and issuer shown is the BNB Chain one.
+export const HOME_CHAIN_ID = 56
 const HIDDEN_CHAINS = new Set([4663])
 const HIDDEN_ISSUERS = new Set(['Robinhood'])
+const onHome = (chainId: number) => chainId === HOME_CHAIN_ID
 export function useChains() {
   return useQuery({
     queryKey: ['chains'],
@@ -94,9 +97,10 @@ export function useTokens(chains: number[]) {
 // Fill logos the snapshots leave empty with the mirrored company or token logo (see src/lib/logos.ts).
 const withAssetLogos = (f: AssetsFile): AssetsFile => ({
   ...f,
-  issuers: f.issuers.filter((i) => !HIDDEN_ISSUERS.has(i.name)).map((i) => ({ ...i, chains: i.chains.filter((c) => c !== 'Robinhood Chain') })),
+  issuers: f.issuers.filter((i) => !HIDDEN_ISSUERS.has(i.name) && i.chains.includes('BNB Chain')).map((i) => ({ ...i, chains: ['BNB Chain'] })),
   assets: f.assets
-    .map((a) => ({ ...a, tokens: a.tokens.filter((tk) => !HIDDEN_CHAINS.has(tk.chainId) && !HIDDEN_ISSUERS.has(tk.issuer)), issuers: a.issuers.filter((n) => !HIDDEN_ISSUERS.has(n)) }))
+    .map((a) => ({ ...a, tokens: a.tokens.filter((tk) => onHome(tk.chainId) && !HIDDEN_ISSUERS.has(tk.issuer)) }))
+    .map((a) => ({ ...a, issuers: a.issuers.filter((n) => a.tokens.some((tk) => tk.issuer === n)) }))
     .filter((a) => a.tokens.length > 0)
     .map((a) => (a.logo ? a : { ...a, logo: tickerLogoRef(a.ticker) })),
 })
@@ -106,7 +110,7 @@ const withHoldingLogos = <T extends { baskets: { holdings: { symbol: string; log
 })
 const withAutoLogos = (f: { baskets: AutoBasket[]; updatedAt: string }) => ({
   ...f,
-  baskets: f.baskets.filter((b) => !b.holdings.some((h) => HIDDEN_CHAINS.has(h.chainId))).map((b) => ({ ...b, holdings: b.holdings.map((h) => ({ ...h, logo: tokenLogoRef(h.chainId, h.address) ?? tickerLogoRef(h.symbol) })) })),
+  baskets: f.baskets.filter((b) => b.holdings.every((h) => onHome(h.chainId))).map((b) => ({ ...b, holdings: b.holdings.map((h) => ({ ...h, logo: tokenLogoRef(h.chainId, h.address) ?? tickerLogoRef(h.symbol) })) })),
 })
 
 export function useAssets() {
@@ -132,29 +136,23 @@ export function useTokenLogo() {
 }
 
 export function useBaskets() {
-  return useQuery({ queryKey: ['baskets'], queryFn: () => getJson<BasketsFile>('/api/baskets-list.json'), staleTime: 5 * 60_000, select: withHoldingLogos })
+  return useQuery({ queryKey: ['baskets'], queryFn: () => getJson<BasketsFile>('/api/baskets-list.json'), staleTime: 5 * 60_000, select: (f: BasketsFile) => { const g = withHoldingLogos(f); const baskets = g.baskets.filter((b) => onHome(b.chainId)); return { ...g, baskets, totals: undefined as BasketsFile['totals'] } } })
 }
 export function useRwaPools() {
   return useQuery({ queryKey: ['rwa-pools'], queryFn: () => getJson<PoolsFile>('/data/rwa-pools.json'), staleTime: Infinity })
 }
 export function useGliderBaskets() {
-  return useQuery({ queryKey: ['glider-baskets'], queryFn: () => getJson<GliderFile>('/data/glider-baskets.json'), staleTime: Infinity, select: (f: GliderFile) => ({ ...f, baskets: f.baskets.filter((b) => !HIDDEN_CHAINS.has(b.chainId)) }) })
+  return useQuery({ queryKey: ['glider-baskets'], queryFn: () => getJson<GliderFile>('/data/glider-baskets.json'), staleTime: Infinity, select: (f: GliderFile) => ({ ...f, baskets: f.baskets.filter((b) => onHome(b.chainId)) }) })
 }
 
 export const ASSET_CATEGORIES = ['Stocks', 'ETFs and Index Funds', 'Commodities', 'Private Credit', 'Treasuries'] as const
 
 export const ISSUER_INFO: Record<string, { by: string; about: string; url: string }> = {
-  Ondo: { by: 'Ondo Finance', about: 'Stock and ETF tokens with the suffix “on” (NVDAon), on Ethereum, BNB Chain, Solana and HyperEVM. USDY, a note secured by short-term US Treasuries, on Mantle.', url: 'https://ondo.finance/global-markets' },
-  xStocks: { by: 'Backed', about: 'Stock and ETF tokens with the suffix “x” (NVDAx), on Solana and many EVM chains.', url: 'https://xstocks.fi' },
+  Ondo: { by: 'Ondo Finance', about: 'Stock and ETF tokens with the suffix “on” (NVDAon), here on BNB Chain.', url: 'https://ondo.finance/global-markets' },
+  xStocks: { by: 'Backed', about: 'Stock and ETF tokens with the suffix “x” (NVDAx), here on BNB Chain.', url: 'https://xstocks.fi' },
   bStocks: { by: 'A Binance affiliate', about: 'Stock tokens with the suffix “B” (NVDAB), on BNB Chain.', url: 'https://www.bstocks.finance/en' },
-  Coinbase: { by: 'Coinbase', about: 'Stock tokens with the suffix “c” (NVDAc), on Base.', url: 'https://www.coinbase.com' },
-  Tether: { by: 'Tether', about: 'Tether Gold (XAUT): a token backed by physical gold, on Ethereum, BNB Chain, Arbitrum, Polygon and Monad.', url: 'https://gold.tether.to' },
-  Paxos: { by: 'Paxos Trust Company', about: 'Pax Gold (PAXG): ownership of LBMA-accredited gold bars, on Ethereum.', url: 'https://paxos.com/pax-gold' },
-  Maple: { by: 'Maple Finance', about: 'syrupUSDC and syrupUSDT: yield from overcollateralized loans to institutions, on Ethereum, Base, BNB Chain, Mantle, Plasma and Monad.', url: 'https://maple.finance' },
-  'USD.AI': { by: 'USD.AI', about: 'sUSDai: yield from loans backed by GPUs, plus Treasury bills, on Arbitrum, Ethereum and Plasma.', url: 'https://usd.ai' },
-  Ethena: { by: 'Ethena', about: 'USDtb: a dollar token backed by tokenized US Treasury fund products, on Ethereum.', url: 'https://usdtb.money' },
-  Theo: { by: 'Theo', about: 'thBILL: short-term US Treasury rates in one token, on Arbitrum.', url: 'https://theo.xyz' },
-  Backed: { by: 'Backed Assets', about: 'bCSPX: tracks the iShares Core S&P 500 ETF, on Gnosis.', url: 'https://backed.fi' },
+  Tether: { by: 'Tether', about: 'Tether Gold (XAUT): a token backed by physical gold, here on BNB Chain.', url: 'https://gold.tether.to' },
+  Maple: { by: 'Maple Finance', about: 'syrupUSDT: yield from overcollateralized loans to institutions, here on BNB Chain.', url: 'https://maple.finance' },
 }
 
 const issuerLogoFiles: Record<string, string> = {
@@ -219,7 +217,7 @@ export function useAutomatedBaskets() {
   return useQuery({ queryKey: ['automated-baskets'], queryFn: () => getJson<{ baskets: AutoBasket[]; updatedAt: string }>('/api/automated-baskets.json'), staleTime: Infinity, select: withAutoLogos })
 }
 export function useDiscoverBaskets() {
-  return useQuery({ queryKey: ['baskets-discover'], queryFn: () => getJson<{ updatedAt: number; baskets: DiscoverBasket[] }>('/api/baskets-discover.json'), staleTime: Infinity, select: withHoldingLogos })
+  return useQuery({ queryKey: ['baskets-discover'], queryFn: () => getJson<{ updatedAt: number; baskets: DiscoverBasket[] }>('/api/baskets-discover.json'), staleTime: Infinity, select: (f: { updatedAt: number; baskets: DiscoverBasket[] }) => withHoldingLogos({ ...f, baskets: f.baskets.filter((b) => b.chain === 'BNB Chain') }) })
 }
 export function useKamino() {
   return useQuery({ queryKey: ['kamino'], queryFn: () => getJson<KaminoFile>('/api/kamino.json'), staleTime: Infinity })

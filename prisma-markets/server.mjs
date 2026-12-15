@@ -139,11 +139,12 @@ const PAGES = [
   ['/contracts', 'Verify the smart contracts', 'Every smart contract Assetra deploys or sends your transactions to, rebuilt from source and checked byte for byte against the chain in your browser.'],
   ['/quantum', 'Quantum security', 'Every price and chart signed with ML-DSA-65, NIST’s post-quantum standard, and verified in your browser. Check your wallet’s quantum exposure.'],
   ['/changelog', 'What’s new', 'Everything Assetra ships that you can see, newest first.'],
-  ['/assets', 'All tokenized assets', 'Tokenized stocks, ETFs, commodities and treasuries from every issuer, side by side, with the best price across every chain.'],
+  ['/assets', 'All tokenized assets', 'Tokenized stocks, ETFs, commodities and treasuries from every issuer, side by side, with the best price on BNB Chain.'],
   ['/rwa-baskets', 'Baskets', 'Build, buy and automate baskets of tokenized assets in one transaction.'],
   ['/issuers', 'Issuers', 'Every issuer of tokenized assets, side by side.'],
-  ['/lend', 'Lend and Borrow', 'Lend and borrow against tokenized assets, from your own wallet.'],
-  ['/portfolio', 'Portfolio', 'Everything you hold, across every chain.'],
+  ['/index', 'Index', 'Baskets of tokenized stocks as one token on BNB Chain, bought and sold with USDT.'],
+  ['/pools', 'Stock Pools', 'Provide liquidity to tokenized stock pools on PancakeSwap v3, BNB Chain.'],
+  ['/portfolio', 'Portfolio', 'Everything you hold on BNB Chain.'],
   ['/docs', 'Docs', 'How Assetra works.'],
   ['/terms', 'Terms of Service', 'The terms on which you may use Assetra.'],
   ['/privacy', 'Privacy Policy', 'How Assetra handles information.'],
@@ -154,7 +155,7 @@ function assetMeta(ticker) {
     if (!assetIndex) assetIndex = new Map(JSON.parse(readFileSync(join(ROOT, 'api', 'assets.json'), 'utf8')).assets.map((a) => [a.ticker.toUpperCase(), a]))
     const a = assetIndex.get(ticker.toUpperCase())
     if (!a) return null
-    return [`${a.name} (${a.ticker})`, `Buy tokenized ${a.name} from ${a.issuers.join(', ')}, with the best route across every chain. Non-custodial.`]
+    return [`${a.name} (${a.ticker})`, `Buy tokenized ${a.name} from ${a.issuers.join(', ')}, on BNB Chain, with the best route. Non-custodial.`]
   } catch { return null }
 }
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
@@ -188,9 +189,9 @@ server.listen(PORT, () => { console.log(`assetra serving ${ROOT} on :${PORT}`); 
 // Keep every stock pool's daily candles in the cache, so charts, backtests and the league load at once. The fetches
 // are paced inside the API library; a full round takes a few minutes and runs every twenty-five.
 async function warmCandles() {
-  for (const chain of ['robinhood', 'base']) {
+  for (const chain of ['bsc']) {
     try {
-      const r = JSON.parse((await apiRead(chain === 'base' ? '/api/pools/base' : '/api/pools')).body)
+      const r = JSON.parse((await apiRead('/api/pools')).body)
       for (const p of r.data ?? []) await apiRead(`/api/candles/${chain}/${p.pool}`).catch(() => {})
     } catch { /* next round */ }
   }

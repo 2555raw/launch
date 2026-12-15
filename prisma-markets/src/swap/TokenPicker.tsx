@@ -6,16 +6,17 @@ import { CloseIcon, SearchIcon } from '../components/icons'
 import { chainLogo, useChains, useTokenLogo, type Chain, type Token } from '../lib/api'
 import { useChainTokens } from '../lib/lifi'
 
-const PINNED = [56, 8453, 1, 42161, 5042, 137, 10, 43114, 999, 1151111081099710]
+const PINNED = [56, 1, 8453, 42161, 137, 10, 43114, 999, 1151111081099710]
 
-export function TokenPicker({ open, onClose, chainId, onSelect }: { open: boolean; onClose: () => void; chainId?: number; onSelect: (chain: Chain, token: Token) => void }) {
+// only: the chains the picker may show (BNB Chain for anything you receive); exclude: chains to leave out.
+export function TokenPicker({ open, onClose, chainId, onSelect, only, exclude }: { open: boolean; onClose: () => void; chainId?: number; onSelect: (chain: Chain, token: Token) => void; only?: number[]; exclude?: number[] }) {
   const { data: chains } = useChains()
   const logoOf = useTokenLogo()
   const [selChain, setSelChain] = useState<number | undefined>(chainId)
   const [q, setQ] = useState('')
-  const active = selChain ?? chainId
+  const active = only?.length === 1 ? only[0] : selChain ?? chainId
   const { data: tokens, isLoading } = useChainTokens(open ? active : undefined)
-  const evm = useMemo(() => (chains ?? []).filter((c) => c.mainnet && c.chainType === 'EVM'), [chains])
+  const evm = useMemo(() => (chains ?? []).filter((c) => c.mainnet && c.chainType === 'EVM' && (!only || only.includes(c.id)) && !exclude?.includes(c.id)), [chains, only, exclude])
   const ordered = useMemo(() => [...evm].sort((a, b) => (PINNED.indexOf(a.id) === -1 ? 99 : PINNED.indexOf(a.id)) - (PINNED.indexOf(b.id) === -1 ? 99 : PINNED.indexOf(b.id)) || a.name.localeCompare(b.name)), [evm])
   const list = useMemo(() => {
     const s = q.trim().toLowerCase()
@@ -33,7 +34,7 @@ export function TokenPicker({ open, onClose, chainId, onSelect }: { open: boolea
         </Box>
       </Box>
       <Box sx={{ display: 'flex', gap: 0.75, px: 2, pb: 1.5, overflowX: 'auto', flexShrink: 0, '&::-webkit-scrollbar': { display: 'none' } }}>
-        {ordered.slice(0, 14).map((c) => (
+        {ordered.length > 1 && ordered.slice(0, 14).map((c) => (
           <Box key={c.id} component="button" title={c.name} onClick={() => setSelChain(c.id)} sx={{ all: 'unset', cursor: 'pointer', flexShrink: 0, width: 36, height: 36, borderRadius: '10px', display: 'grid', placeItems: 'center', border: `1px solid ${c.id === active ? t.color.green : 'transparent'}`, background: c.id === active ? t.color.greenFill : 'rgba(255,255,255,.03)', '&:hover': { background: 'rgba(255,255,255,.06)' } }}>
             <Avatar src={chainLogo(c)} alt={c.name} sx={{ width: 22, height: 22, background: 'transparent' }} />
           </Box>

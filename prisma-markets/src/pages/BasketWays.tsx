@@ -87,7 +87,7 @@ const pct = (w: number) => `${(w > 1 ? w : w * 100).toFixed(1)}%`
 export function BasketWays() {
   const { data } = useBaskets()
   const list = data?.baskets ?? []
-  const b: Basket | undefined = list.find((x) => x.chain === 'Base' && x.holdings.length >= 4) ?? list.find((x) => x.holdings.length >= 4) ?? list[0]
+  const b: Basket | undefined = list.find((x) => x.holdings.length >= 4) ?? list[0]
   const pay = b?.chain === 'BNB Chain' ? 'USDT' : 'USDC'
   const legs = (b?.holdings ?? []).slice(0, 5)
   const sym = b?.symbol ?? 'BASKET'

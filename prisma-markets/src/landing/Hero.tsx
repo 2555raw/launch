@@ -74,7 +74,7 @@ export function Hero() {
             </Typography>
           </Reveal>
           <Reveal onMount delay={0.12} y={16}>
-            <Typography sx={{ ...t.type.heroLead, color: t.color.textMuted, mt: { xs: 2.5, md: 3.5 }, maxWidth: { xs: 520, md: 600, xl: 660 }, fontSize: { xs: 16, md: 18, xl: 20 } }}>Trade, lend and borrow tokenized stocks, ETFs and commodities across 50+ chains from your own wallet. Every price is signed and every private request encrypted with NIST’s post-quantum standards.</Typography>
+            <Typography sx={{ ...t.type.heroLead, color: t.color.textMuted, mt: { xs: 2.5, md: 3.5 }, maxWidth: { xs: 520, md: 600, xl: 660 }, fontSize: { xs: 16, md: 18, xl: 20 } }}>Trade tokenized stocks, ETFs and commodities on BNB Chain, from your own wallet. Every price is signed and every private request encrypted with NIST’s post-quantum standards.</Typography>
           </Reveal>
           <Reveal onMount delay={0.18} y={12}>
             <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', justifyContent: { xs: 'center', md: 'flex-start' }, mt: { xs: 4, md: 'min(40px, 4svh)' }, '& .MuiButton-root': { md: { height: 50, px: 3, fontSize: 16 } } }}>

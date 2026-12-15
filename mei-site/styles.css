@@ -1435,3 +1435,8 @@ body.ck-open { overflow: hidden; }
 /* restricted region notice */
 .geobar { background: #3a1f2b; color: #f6d5e5; font-size: 13px; text-align: center; padding: 8px 16px; border-bottom: 1px solid #5a2c42; }
 
+
+/* token chart unit switch */
+.kph .unitsw { display: inline-flex; margin-left: 10px; margin-right: auto; background: rgba(128,128,128,.12); border-radius: 8px; padding: 2px; }
+.kph .unitsw button { border: 0; background: none; font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 6px; color: inherit; opacity: .6; cursor: pointer; }
+.kph .unitsw button.on { background: #fff; opacity: 1; box-shadow: 0 1px 2px rgba(0,0,0,.12); }

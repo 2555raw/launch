@@ -252,7 +252,6 @@ function viewHome() {
             <div class="res down">-1.95%<small>${t('board.cur')}</small></div>
           </div>
           <div class="cm">${t('board.cm')}</div>`;
-  const heroIx = ['cnai', 'adr6', 'cnchip'].map(ixById).filter(Boolean);
   const P = (S.chain && S.chain.params) || {};
   const fee = P.launchFee != null ? fmt(+P.launchFee, 3) : '0.005';
   return `
@@ -271,14 +270,7 @@ function viewHome() {
           <div><b>${t('hl.v4')}</b><span>${t('hl.n4')}</span></div>
         </div>
       </div>
-      <div class="hero-cards" id="heroCards">
-        ${heroIx.map(ix => `<a class="hcard hc2" href="#index-${ix.id}">
-          <div class="hc-top"><span class="hc-av">${ix.m.slice(0, 4).map(id => logo(SB[id])).join('')}</span>
-            <div class="hc-id"><div class="hc-n">${esc(L(ix.name))}</div><div class="hc-s">${t('constituents', ix.n)} · ${ix.inv ? t('investable') : t('tracking')}</div></div>
-            <span class="hc-tk">$${esc(ix.tk)}</span></div>
-          <div class="hc-b"><span class="hc-v">${fmt(ix.lvl)}</span><span class="hc-r"><b class="${cls(ix.ret)}">${pct(ix.ret)}</b><small>${t('per')[ix.per || '1Y']}${ix.bt ? ' · ' + t('backtest') : ''}</small></span></div>
-        </a>`).join('')}
-      </div>
+      <div class="hero-cards" id="heroCards"></div>
     </div>
     <div class="tick-row"><div class="wrap">${ticks.map(x => `<span>${t(x.k)}<b>${fmt(x.p, x.p < 10 ? 4 : 2)}</b><span class="${cls(x.c)}">${pct(x.c)}</span></span>`).join('')}</div></div>
   </section>
@@ -1313,13 +1305,6 @@ async function fillHome() {
   list = [...list].sort((a, b) => b.at - a.at);
   box.innerHTML = list.length ? `<div class="grid3">${list.slice(0, 6).map(tokenCard).join('')}</div>`
     : `<div class="live-empty"><span class="pix-dot"></span><p>${CH().launchpad ? t('live.none') : t('live.off')}</p><a class="btn btn-dark sm" href="#launch">${t('st.launch')} ↗</a></div>`;
-  if (list.length) {
-    $('#heroCards').innerHTML = list.slice(0, 3).map(k => `<a class="hcard htk" href="#token-${k.token}">
-      <div class="t"><span class="hti">${k.img ? `<img src="${esc(k.img)}" alt="">` : `<i>${esc(k.symbol.slice(0, 2))}</i>`}</span>
-        <div class="htn"><b>${esc(k.name)}</b>${k.stock && SB[k.stock] ? `<small>${logo(SB[k.stock])}${t('tk.vs')} ${esc(L(SB[k.stock].name))}</small>` : ''}</div><span class="mono dim2">$${esc(k.symbol)}</span></div>
-      <div class="v"><span>${k.mcapUsd != null ? usdShort(k.mcapUsd) : fmt(k.mcap, 2) + ' ' + esc(k.stockSym)}</span><small class="${cls(k.c24 || 0)}">${k.c24 != null ? pct(k.c24) : ''}</small></div>
-      <div class="tkfl">${t('lp.above', pct(k.aboveFloor))}</div></a>`).join('');
-  }
 }
 
 const lt = { tab: 'new', list: null, stock: '' };
@@ -1394,7 +1379,7 @@ async function launchBalance() {
 }
 
 /* ------------------------------------------------------------------ launchpad: token page */
-const tk = { addr: null, data: null, side: 'buy', timer: null, bal: null, tbal: null, tf: store.get('shao.ttf', '15m') };
+const tk = { addr: null, data: null, side: 'buy', timer: null, bal: null, tbal: null, tf: store.get('shao.ttf', '15m'), unit: store.get('shao.tunit', 'usd') };
 const TTFS = [['1m', '1分', '1m'], ['5m', '5分', '5m'], ['15m', '15分', '15m'], ['1h', '1小时', '1H'], ['4h', '4小时', '4H'], ['1d', '日线', '1D']];
 const TF_S = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 14400, '1d': 86400 };
 // candles from the pool's trades: each bar opens at the last close, empty periods carry the price on, from launch to now
@@ -1413,13 +1398,17 @@ function tokenBars(d, tf) {
   }
   return { tf, bars };
 }
+// USD per stock token, from the market cap the server prices (today's stock price, also for older trades)
+const tkUsd = d => d && d.mcapUsd && d.mcap ? d.mcapUsd / d.mcap : 0;
 async function drawTokenChart() {
   const el = $('#tkChart'), d = tk.data; if (!el || !d) return;
   $$('[data-ttf]').forEach(b => b.classList.toggle('on', b.dataset.ttf === tk.tf));
   const c = tokenBars(d, tk.tf), addr = tk.addr, tf = tk.tf;
   if (c.bars.length < 2) c.bars.unshift([c.bars[0][0] - (TF_S[tf] || 900), ...c.bars[0].slice(1, 5), 0]);
+  const k = tk.unit === 'usd' ? tkUsd(d) : 0;
+  if (k) c.bars = c.bars.map(([tm, o, h, l, cl, v]) => [tm, o * k, h * k, l * k, cl * k, v * k]);
   try { const LW = await loadLwc(); if (tk.addr !== addr || tk.tf !== tf || !document.body.contains(el)) return;
-    kChart(LW, el, c, { fv: tinyNum, wm: '$' + d.symbol, poll: false }); }
+    kChart(LW, el, c, { fv: k ? v => '$' + tinyNum(v) : tinyNum, wm: '$' + d.symbol, poll: false }); }
   catch { el.innerHTML = `<div class="empty" style="height:100%;display:grid;place-items:center">${t('chart.none')}</div>`; }
 }
 const viewToken = () => `<section class="page"><div class="wrap"><a class="back" href="#launch">${t('lp.back')}</a><div id="tkBody"><div class="empty">${t('loading')}</div></div></div></section>`;
@@ -1447,13 +1436,13 @@ function renderToken() {
         <div><h1>${esc(d.name)} <span class="mono dim2" style="font-size:18px">$${esc(d.symbol)} / ${ss}</span></h1>
           <div class="tk mono">${linkOr(explorerAddr(d.token), shortAddr(d.token))} · ${t('lp.by')} ${linkOr(explorerAddr(d.creator), shortAddr(d.creator))} · ${sinceShort(d.at)}</div>
           ${d.desc ? `<p class="lead">${esc(d.desc)}</p>` : ''}<div class="tklinks">${links}${st ? `<a href="#stock-${st.id}" class="tks">${logo(st)}${esc(L(st.name))} ${qc(st.id)}</a>` : ''}</div></div></div>
-      <div class="ixv"><div class="lv" style="font-size:38px">${d.mcapUsd != null ? usdShort(d.mcapUsd) : fmt(d.mcap, 2) + ' ' + ss}</div><div class="dim2">${t('lp.mcap')} · ${pv(d.price)}</div>
+      <div class="ixv"><div class="lv" style="font-size:38px">${d.mcapUsd != null ? usdShort(d.mcapUsd) : fmt(d.mcap, 2) + ' ' + ss}</div><div class="dim2">${t('lp.mcap')} · ${pv(d.price)}${tkUsd(d) ? ` ≈ $${tinyNum(d.price * tkUsd(d))}` : ''}</div>
         ${d.c24 != null ? `<div class="${cls(d.c24)}" style="font-size:16px;margin-top:6px">${pct(d.c24)} <span class="dim2">24h</span></div>` : ''}
         <div class="ixb">${shareBtns('token', d.token, `${d.name} ($${d.symbol}) · SHAO`)}</div></div>
     </div>
     <div class="two" style="grid-template-columns:1fr 380px">
       <div>
-        <div class="panel kpanel"><div class="ph kph"><h2>${t('lp.chart', ss)}</h2>${kbar(tk.tf, TTFS, 'ttf')}</div><div class="fig kline" id="tkChart"></div></div>
+        <div class="panel kpanel"><div class="ph kph"><h2>${t('lp.chart', tk.unit === 'usd' && tkUsd(d) ? 'USD' : ss)}</h2><div class="unitsw">${['usd', 'stk'].map(u => `<button data-tunit="${u}" class="${tk.unit === u ? 'on' : ''}">${u === 'usd' ? 'USD' : ss}</button>`).join('')}</div>${kbar(tk.tf, TTFS, 'ttf')}</div><div class="fig kline" id="tkChart"></div></div>
         <div class="panel flush"><div class="ph pad"><h2>${t('lp.trades')}</h2><span class="hint">${t('lp.tradesN', d.trades.length)}</span></div>
           <div class="scroll"><table class="tbl compact"><thead><tr><th>${t('lp.time')}</th><th>${t('lp.side')}</th><th class="r">${ss}</th><th class="r">${esc(d.symbol)}</th><th class="r">${t('col.price')}</th><th>${t('lp.who')}</th></tr></thead><tbody>
           ${d.trades.slice(-60).reverse().map(x => `<tr><td>${linkOr(explorerTx(x.tx), sinceShort(x.t))}</td><td><span class="lbl2 ${x.buy ? 'long' : 'short'}">${t(x.buy ? 'lp.buy' : 'lp.sell')}</span></td><td class="r">${fmt(x.stock, 4)}</td><td class="r">${fmt(x.amt, 0)}</td><td class="r mono">${tinyNum(x.p)}</td><td class="mono">${shortAddr(x.who)}</td></tr>`).join('') || `<tr><td colspan="6" class="empty">—</td></tr>`}
@@ -2369,6 +2358,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (el.matches('[data-itf]')) { det.tf = el.dataset.itf; drawIxChart(); return; }
+  if (el.matches('[data-tunit]')) { tk.unit = el.dataset.tunit; store.set('shao.tunit', tk.unit); renderToken(); return; }
   if (el.matches('[data-ttf]')) { tk.tf = el.dataset.ttf; store.set('shao.ttf', tk.tf); drawTokenChart(); return; }
   if (el.matches('[data-tab]')) { ex.tab = el.dataset.tab; $$('[data-tab]').forEach(b => b.classList.toggle('on', b === el)); renderExplorerGrid(); return; }
   if (el.matches('[data-mtab]')) { mk.tab = el.dataset.mtab; $$('[data-mtab]').forEach(b => b.classList.toggle('on', b === el)); renderMarkets(); return; }

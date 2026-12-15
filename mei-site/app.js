@@ -834,9 +834,11 @@ function tvChart(LW, el, pts, { split = 0, fv = v => fmt(v), fx = x => x } = {})
   const fill = (a) => col.startsWith('#') && col.length === 7 ? col + a : col;
   chart.addSeries(LW.AreaSeries, { lineVisible: false, topColor: fill('40'), bottomColor: fill('05'), lineColor: col, priceFormat: pf,
     crosshairMarkerVisible: false, lastValueVisible: false, priceLineVisible: false }).setData(data);
+  const lo = Math.min(...vals), hi = Math.max(...vals);     // flat line (no trades yet): give the axis room so labels differ
+  const flatAs = hi - lo < hi * 1e-6 ? { autoscaleInfoProvider: () => ({ priceRange: { minValue: hi * 0.5, maxValue: hi * 1.5 } }) } : {};
   let main = null;
   const line = (d, dashed) => { main = chart.addSeries(LW.LineSeries, { color: col, lineWidth: 2, lineStyle: dashed ? 2 : 0, priceFormat: pf,
-    crosshairMarkerRadius: 4, lastValueVisible: !dashed || split < 0, priceLineVisible: !dashed || split < 0, priceLineStyle: 2 }); main.setData(d); };
+    crosshairMarkerRadius: 4, lastValueVisible: !dashed || split < 0, priceLineVisible: !dashed || split < 0, priceLineStyle: 2, ...flatAs }); main.setData(d); };
   if (split > 0) { line(data.slice(0, split + 1), true); line(data.slice(split), false); }
   else line(data, split < 0);
   chart.timeScale().fitContent();

@@ -1,4 +1,5 @@
 "use client";
+import { CoinLogo } from "@/components/ui/CoinLogo";
 // Mercado cripto de la portada en tiempo real (OKX spot, pares USDT ≈ USD). Nada inventado:
 // si no llegan precios se dice, y una mini-gráfica sin datos se queda vacía.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -64,12 +65,7 @@ export function Spark({ pts, w = 120, h = 32, dot = true, stroke = 1.4, last, fl
 }
 
 export function CoinIcon({ s, size = 20 }: { s: string; size?: number }) {
-  return (
-    <span className="grid shrink-0 place-items-center rounded-full font-semibold text-white"
-      style={{ width: size, height: size, background: COLORS[s] ?? "#777", fontSize: size * 0.45 }} aria-hidden>
-      {s[0]}
-    </span>
-  );
+  return <CoinLogo s={s} size={size} color={COLORS[s]} />;
 }
 
 export function Change({ v, className = "" }: { v?: number; className?: string }) {

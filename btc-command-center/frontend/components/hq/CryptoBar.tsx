@@ -4,8 +4,9 @@
 import { useEffect, useState } from "react";
 import { useLive } from "@/lib/live";
 import { pct, px } from "@/lib/api";
+import { CoinLogo } from "@/components/ui/CoinLogo";
 
-const MAIN = ["BTC", "ETH", "SOL", "HYPE", "XRP", "BNB"];
+const MAIN = ["BTC", "ETH", "SOL", "HYPE", "BNB"];
 const EXTRA = ["DOGE", "SUI", "ADA", "LINK", "AVAX", "TRX", "LTC", "DOT", "NEAR"];
 const COLORS: Record<string, string> = {
   BTC: "#f7931a", ETH: "#8c8cf7", SOL: "#14f195", HYPE: "#97fce4", XRP: "#c9d1d9", BNB: "#f3ba2f", DOGE: "#c2a633",
@@ -41,7 +42,7 @@ export function CryptoBar() {
             return (
               <div key={s} className={`flex shrink-0 items-center gap-1.5 border-r border-white/[.05] px-3 text-xs ${stale ? "opacity-50" : ""}`}
                 title={ok ? `${c.name} · 24h máx ${px(c.high_24h)} · mín ${px(c.low_24h)}` : `${s}: sin datos ahora mismo`}>
-                <span className="grid h-4 w-4 place-items-center rounded-full text-[8px] font-bold text-black" style={{ background: COLORS[s] ?? "#888" }}>{s[0]}</span>
+                <CoinLogo s={s} size={16} color={COLORS[s]} />
                 <b className="font-semibold text-ink/90">{s}</b>
                 {ok ? (
                   <>

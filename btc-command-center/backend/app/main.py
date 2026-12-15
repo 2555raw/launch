@@ -444,3 +444,9 @@ async def ws(websocket: WebSocket):
             await websocket.receive_text()  # mantener viva la conexión
     except WebSocketDisconnect:
         app.state.hub.clients.discard(websocket)
+
+
+# ------------------------------------------------------------------ publicación (contraseña y web)
+from app.gateway import install as _install_gateway  # noqa: E402
+
+_install_gateway(app)  # al final: su ruta comodín no tapa ninguna ruta de la API

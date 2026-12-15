@@ -23,8 +23,10 @@ const Ctx = createContext<Live | null>(null);
 
 function wsUrl() {
   if (process.env.NEXT_PUBLIC_WS_URL) return process.env.NEXT_PUBLIC_WS_URL;
-  const { protocol, hostname } = window.location;
-  return `${protocol === "https:" ? "wss" : "ws"}://${hostname}:8000/ws`;
+  const { protocol, hostname, host, port } = window.location;
+  const wsProto = protocol === "https:" ? "wss" : "ws";
+  // en desarrollo (Next en :3000) el backend está en :8000; publicada, todo va por el mismo dominio
+  return port === "3000" ? `${wsProto}://${hostname}:8000/ws` : `${wsProto}://${host}/ws`;
 }
 
 export function LiveProvider({ children }: { children: React.ReactNode }) {

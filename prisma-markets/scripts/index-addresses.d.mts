@@ -3,3 +3,5 @@ export const INDEX_FACTORY_ADDRESS: string
 export const INDEX_ROUTER_ADDRESS: string
 export const BASE_INDEX_FACTORY_ADDRESS: string
 export const BASE_INDEX_ROUTER_ADDRESS: string
+export const BSC_INDEX_FACTORY_ADDRESS: string
+export const BSC_INDEX_ROUTER_ADDRESS: string

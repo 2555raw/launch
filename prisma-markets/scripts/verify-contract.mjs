@@ -1,11 +1,11 @@
-// Verifies a deployed Verdex contract on Sourcify (which the Robinhood Chain explorer reads from), using the
+// Verifies a deployed contract on Sourcify (which the explorers and /contracts read from), using the
 // compiler metadata saved next to the artifact. Usage: node scripts/verify-contract.mjs <Name> 0xADDRESS [0xCREATION_TX]
-// Names: VerdexAutoInvest, VerdexIndexFactory, VerdexIndex, VerdexIndexRouter, VerdexIndexRouterCL, VerdexLend,
-// VerdexLeverage, LeverageAccount, VerdexTreasury. Chain: Robinhood Chain by default; CHAIN=8453 for Base.
+// Names: VerdexIndexFactory, VerdexIndexRouterPCS (BNB Chain), VerdexIndexRouterCL (Base), VerdexIndex, VerdexAutoInvest, VerdexLend,
+// VerdexLeverage, LeverageAccount, VerdexTreasury. Chain: BNB Chain by default; CHAIN=8453 for Base.
 import { readFileSync } from 'node:fs'
 const [name, address, creationTransactionHash] = process.argv.slice(2)
-const chainId = process.env.CHAIN ?? '4663'
-const explorer = { 4663: 'https://robin.etherscan.io', 8453: 'https://basescan.org' }[chainId] ?? 'https://robin.etherscan.io'
+const chainId = process.env.CHAIN ?? '56'
+const explorer = { 56: 'https://bscscan.com', 8453: 'https://basescan.org', 4663: 'https://robin.etherscan.io' }[chainId] ?? 'https://bscscan.com'
 if (!name || !address) { console.error('usage: node scripts/verify-contract.mjs <Name> 0xADDRESS [0xCREATION_TX]'); process.exit(2) }
 const metadata = JSON.parse(readFileSync(new URL(`../contracts/${name}.metadata.json`, import.meta.url), 'utf8'))
 const sources = {}

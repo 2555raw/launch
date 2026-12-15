@@ -410,6 +410,7 @@ export function stockTokensOn(assets: Asset[], chainId: number): StockToken[] {
 }
 export async function discoverPoolsOn(ic: IndexChain, stocks: StockToken[]): Promise<Pool[]> {
   if (ic.dex === 'uniswap-v3' && ic.id === ROBINHOOD) return (await discoverPools(stocks, RH_NET)).filter((p) => lc(p.quote.address) === lc(ic.quote.address))
+  if (ic.dex === 'pancake-v3') return (await discoverPools(stocks, BSC_NET)).filter((p) => lc(p.quote.address) === lc(ic.quote.address))
   const c = clientFor(ic)
   const q: PoolToken = ic.quote
   const combos = stocks.flatMap((s) => ic.tiers.map((tier) => ({ s, tier })))

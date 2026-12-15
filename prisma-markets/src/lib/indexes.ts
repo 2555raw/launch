@@ -8,6 +8,7 @@ import { decodeEventLog, encodeDeployData, encodeFunctionData, erc20Abi, formatU
 import factoryArtifact from '../../contracts/VerdexIndexFactory.json'
 import routerArtifact from '../../contracts/VerdexIndexRouter.json'
 import routerCLArtifact from '../../contracts/VerdexIndexRouterCL.json'
+import routerPCSArtifact from '../../contracts/VerdexIndexRouterPCS.json'
 import type { Asset } from './api'
 import { ROBINHOOD_INDEX, legTier, type IndexChain } from './indexChains'
 import { waitForTx } from './lifi'
@@ -61,7 +62,8 @@ export const routerAbi = parseAbi([
 export const FACTORY_BYTECODE = factoryArtifact.bytecode as `0x${string}`
 export const ROUTER_BYTECODE = routerArtifact.bytecode as `0x${string}`
 export const ROUTER_CL_BYTECODE = routerCLArtifact.bytecode as `0x${string}`
-export const routerBytecodeFor = (ic: IndexChain) => (ic.dex === 'slipstream' ? ROUTER_CL_BYTECODE : ROUTER_BYTECODE)
+export const ROUTER_PCS_BYTECODE = routerPCSArtifact.bytecode as `0x${string}`
+export const routerBytecodeFor = (ic: IndexChain) => (ic.dex === 'slipstream' ? ROUTER_CL_BYTECODE : ic.dex === 'pancake-v3' ? ROUTER_PCS_BYTECODE : ROUTER_BYTECODE)
 export const DEFAULT_FEE_BPS = 25
 export const DEFAULT_SLIPPAGE_BPS = 100
 export const DEFAULT_CAP = 25_000n * 10n ** 18n
@@ -76,12 +78,18 @@ export const TEMPLATES: Template[] = [
   { name: 'Frontier', symbol: 'VXFRONT', tickers: ['SPCX', 'CRCL', 'MSTR', 'PLTR', 'RDDT'], blurb: 'SpaceX, Circle, Strategy, Palantir, Reddit.' },
 ]
 // On Base the stocks are Coinbase's, quoted in USDC in Aerodrome pools; fewer names, the same idea.
+// On BNB Chain the stocks are bStocks and xStocks in PancakeSwap v3 pools, quoted in USDT.
+export const BSC_TEMPLATES: Template[] = [
+  { name: 'Magnificent Seven', symbol: 'AX7', tickers: ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA', 'META', 'TSLA'], blurb: 'The seven, equal weight at creation.' },
+  { name: 'AI Infrastructure', symbol: 'AXAI', tickers: ['NVDA', 'AMD', 'TSM', 'MU', 'MSFT', 'GOOGL', 'AMZN'], blurb: 'The chips, the foundry and the clouds that rent them.' },
+  { name: 'Frontier', symbol: 'AXFRONT', tickers: ['CRCL', 'MSTR', 'PLTR', 'COIN', 'TSLA'], blurb: 'Circle, Strategy, Palantir, Coinbase, Tesla.' },
+]
 export const BASE_TEMPLATES: Template[] = [
   { name: 'Magnificent Seven', symbol: 'VX7', tickers: ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA', 'META', 'TSLA'], blurb: 'The seven, equal weight at creation.' },
   { name: 'Frontier', symbol: 'VXFRONT', tickers: ['SPCX', 'MSTR', 'PLTR', 'TSLA'], blurb: 'SpaceX, Strategy, Palantir, Tesla.' },
   { name: 'AI Infrastructure', symbol: 'VXAI', tickers: ['NVDA', 'MSFT', 'GOOGL', 'AMZN', 'META', 'SNDK'], blurb: 'The chips, the clouds that rent them and the memory they fill.' },
 ]
-export const templatesFor = (ic: IndexChain) => (ic.key === 'base' ? BASE_TEMPLATES : TEMPLATES)
+export const templatesFor = (ic: IndexChain) => (ic.key === 'base' ? BASE_TEMPLATES : ic.key === 'bsc' ? BSC_TEMPLATES : TEMPLATES)
 // The indexes Verdex made. Anything else from the factories is a community index, shown with its creator.
 export const OFFICIAL_INDEXES = new Set([
   '0x7809595cc37a464e973211eae8bbaffa4c5712d9', '0x5f9850cb867f3d4fbf00ceb25d6e07a2ecd2e697', '0xbdccaa07729fe69ce10177b19c9ba7bb40c57bda', '0x0356b1cbbb5fb810aba76ccf0d2c2f130fa21f87',
@@ -129,6 +137,7 @@ export type IndexInfo = {
   tvlUsd: number
   fees: number[] // the router's tier per component: the fee of the deepest quote pool, or its tick spacing on Slipstream
   tradable: boolean // every component has a deep enough quote pool
+  official: boolean // listed by Assetra: made by the router's owner, or one of the launch indexes
   chain: IndexChain
 }
 
@@ -151,8 +160,11 @@ export async function readIndexes(ic: IndexChain, assets: Asset[], pools: Pool[]
       { address, abi: indexAbi, functionName: 'maxSupply' as const },
       { address, abi: indexAbi, functionName: 'owner' as const },
       { address, abi: indexAbi, functionName: 'components' as const },
-    ]),
+    ]).concat([{ address: ic.router, abi: routerAbi, functionName: 'owner' as const }] as never[]),
   })
+  // Indexes made by the router's owner (the operator) are the featured ones on that chain.
+  const last = res[list.length * 6]
+  const operator = last?.status === 'success' ? lc(last.result as string) : ''
   return list.map((address, i) => {
     const at = <T,>(k: number, fallback: T): T => (res[i * 6 + k].status === 'success' ? (res[i * 6 + k].result as T) : fallback)
     const [tokens, units] = at<readonly [readonly Address[], readonly bigint[]]>(5, [[], []])
@@ -178,6 +190,7 @@ export async function readIndexes(ic: IndexChain, assets: Asset[], pools: Pool[]
       tvlUsd: navUsd * Number(formatUnits(totalSupply, 18)),
       fees: components.map((x) => (x.pool ? legTier(ic, x.pool) : 0)),
       tradable: components.length > 0 && components.every((x) => deepEnough(x.pool)),
+      official: isOfficial(address) || (!!operator && lc(at<Address>(4, ZERO)) === operator),
       chain: ic,
     }
   })

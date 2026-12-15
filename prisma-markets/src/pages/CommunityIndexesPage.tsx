@@ -8,7 +8,7 @@ import { Bt, Vg } from '../theme/styles'
 import { fmtCompact, useAssets } from '../lib/api'
 import { usePoolsOn } from '../lib/pools'
 import { BASE_INDEX } from '../lib/indexChains'
-import { isOfficial, useIndexes, type IndexInfo } from '../lib/indexes'
+import { useIndexes, type IndexInfo } from '../lib/indexes'
 import { EarlyGate } from '../components/EarlyGate'
 import { Page, PageHero, Panel, Stats } from './common'
 import { Sk } from '../components/Skeleton'
@@ -20,7 +20,7 @@ export default function CommunityIndexesPage() {
   const base = useIndexes(BASE_INDEX, assets.data?.assets, basePools.data)
   const [sort, setSort] = useState<'new' | 'tvl'>('new')
   const list = useMemo(() => {
-    const all: IndexInfo[] = (base.data ?? []).slice().reverse().filter((x) => !isOfficial(x.address))
+    const all: IndexInfo[] = (base.data ?? []).slice().reverse().filter((x) => !x.official)
     return sort === 'tvl' ? all.sort((a, b) => b.tvlUsd - a.tvlUsd) : all
   }, [base.data, sort])
   const loading = !base.data

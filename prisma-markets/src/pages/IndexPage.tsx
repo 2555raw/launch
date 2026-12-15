@@ -10,7 +10,7 @@ import { Bt, Lt, Vg } from '../theme/styles'
 import { CHAIN_NAME_LOGOS, fmtCompact, fmtUsd, useAssets, useChains } from '../lib/api'
 import { describeError, explorerTx, type ChainX } from '../lib/lifi'
 import { PHASE_LABEL, usePoolsOn, type Phase } from '../lib/pools'
-import { INDEX_CHAINS, indexChain, type IndexChain } from '../lib/indexChains'
+import { DEFAULT_INDEX_CHAIN, INDEX_CHAINS, indexChain, type IndexChain } from '../lib/indexChains'
 import { DEFAULT_SLIPPAGE_BPS, buyIndex, fmtShares, fmtUsdg, redeemIndex, sellIndex, sharesFor, useIndexWallet, useIndexes, useQuote, type IndexInfo } from '../lib/indexes'
 import { resolveImg } from '../lib/img'
 import { useWallet } from '../components/wallet/WalletProvider'
@@ -18,7 +18,6 @@ import { useSearchParams } from 'react-router-dom'
 import { CheckIcon, ExternalIcon, LayersIcon, LockIcon, PieIcon, ShieldIcon, WalletIcon } from '../components/icons'
 import { MarkIcon } from '../components/Logo'
 import { BacktestPanel } from '../components/BacktestPanel'
-import { isOfficial } from '../lib/indexes'
 import { useFeatureOpen } from '../lib/holding'
 import { Page, PageHero, Panel, Stats } from './common'
 import { Sk } from '../components/Skeleton'
@@ -167,20 +166,20 @@ function Composer({ indexes, index, side, setIndex, setSide, wallet, chain, feeB
         {side === 'buy' ? (
           <>
             <Row k="You get" v={index && shares > 0n ? `${fmtShares(shares, 4)} ${index.symbol}` : <Sk />} strong />
-            <Row k="At the pools' spot price" v={quote.data ? fmtUsdg(quote.data.total) : quote.isFetching ? 'reading the pools…' : <Sk />} />
-            <Row k="Most it can take" v={quote.data ? `${fmtUsdg(maxIn)}, the rest is refunded` : <Sk />} />
+            <Row k="At the pools' spot price" v={quote.data ? fmtUsdg(quote.data.total, 2, q.decimals) : quote.isFetching ? 'reading the pools…' : <Sk />} />
+            <Row k="Most it can take" v={quote.data ? `${fmtUsdg(maxIn, 2, q.decimals)}, the rest is refunded` : <Sk />} />
           </>
         ) : (
           <>
             <Row k="You sell" v={index && shares > 0n ? `${fmtShares(shares, 4)} ${index.symbol}` : <Sk />} strong />
-            <Row k="At the pools' spot price" v={quote.data ? fmtUsdg(quote.data.total) : quote.isFetching ? 'reading the pools…' : <Sk />} />
-            <Row k="Least you receive" v={quote.data ? fmtUsdg(minOut) : <Sk />} />
+            <Row k="At the pools' spot price" v={quote.data ? fmtUsdg(quote.data.total, 2, q.decimals) : quote.isFetching ? 'reading the pools…' : <Sk />} />
+            <Row k="Least you receive" v={quote.data ? fmtUsdg(minOut, 2, q.decimals) : <Sk />} />
           </>
         )}
         <Row k="Price floor" v={`${DEFAULT_SLIPPAGE_BPS / 100}% from spot, on every leg`} />
         <Row k="Router fee (third-party contract)" v={holder ? 'None, you hold the fee-exempt token' : `${(feeBps / 100).toFixed(2)}% in ${q.symbol}`} />
       </Box>
-      {short && <Typography sx={{ fontSize: 12, color: t.color.red, mt: 1.5 }}>Your wallet holds {fmtUsdg(usdg)} {q.symbol} on {index?.chain.name}; this buy needs up to {fmtUsdg(maxIn)}.</Typography>}
+      {short && <Typography sx={{ fontSize: 12, color: t.color.red, mt: 1.5 }}>Your wallet holds {fmtUsdg(usdg, 2, q.decimals)} {q.symbol} on {index?.chain.name}; this buy needs up to {fmtUsdg(maxIn, 2, q.decimals)}.</Typography>}
       {quote.isError && <Typography sx={{ fontSize: 12, color: t.color.red, mt: 1.5 }}>Could not read the pools. Try again in a moment.</Typography>}
       <Button onClick={() => (wallet.account ? void go() : wallet.openWalletMenu())} disabled={!!wallet.account && !ready} sx={{ ...Bt, width: '100%', mt: 2.5, height: 44 }}>
         {!wallet.account ? 'Connect wallet' : busy ? PHASE_LABEL[tx.phase] : side === 'buy' ? `Approve ${q.symbol} and buy ${index?.symbol ?? ''}` : `Approve and sell ${index?.symbol ?? ''}`}
@@ -202,7 +201,7 @@ export default function IndexPage() {
   const { account, openWalletMenu } = wallet
   const [params, setParams] = useSearchParams()
   const ic: IndexChain = indexChain(params.get('chain') ?? undefined)
-  const setChain = (c: IndexChain) => { setParams(c.key === 'base' ? {} : { chain: c.key }, { replace: true }); setPicked(undefined) }
+  const setChain = (c: IndexChain) => { setParams(c.key === DEFAULT_INDEX_CHAIN.key ? {} : { chain: c.key }, { replace: true }); setPicked(undefined) }
   const DEPLOYED = ic.deployed
   const createOpen = useFeatureOpen('/index/create', account?.address)
   const communityOpen = useFeatureOpen('/index/community', account?.address)
@@ -219,8 +218,8 @@ export default function IndexPage() {
   const [picked, setPicked] = useState<string | undefined>(() => params.get('index') ?? undefined)
   const index = indexes.data?.find((x) => x.address.toLowerCase() === picked?.toLowerCase()) ?? indexes.data?.find((x) => x.tradable) ?? indexes.data?.[0]
   useEffect(() => { if (!picked && index) setPicked(index.address) }, [picked, index])
-  const list = (indexes.data ?? []).filter((x) => isOfficial(x.address))
-  const composerList = (indexes.data ?? []).filter((x) => isOfficial(x.address) || x.address.toLowerCase() === picked?.toLowerCase())
+  const list = (indexes.data ?? []).filter((x) => x.official)
+  const composerList = (indexes.data ?? []).filter((x) => x.official || x.address.toLowerCase() === picked?.toLowerCase())
   const tvl = list.reduce((s, x) => s + x.tvlUsd, 0)
   const mine = list.reduce((s, x) => s + (Number(w.data?.shares[x.address.toLowerCase()] ?? 0n) / 1e18) * x.navUsd, 0)
   const holder = (w.data?.verdex ?? 0n) > 0n
@@ -240,7 +239,7 @@ export default function IndexPage() {
             <Button onClick={() => (account ? document.getElementById('index-composer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) : openWalletMenu())} sx={{ ...Bt, gap: 1 }}>
               <PieIcon size={15} /> {account ? 'Buy an index' : 'Connect wallet'}
             </Button>
-            {createOpen && <Button component={Link} to={`/index/create${ic.key === 'base' ? '?chain=base' : ''}`} sx={{ ...Lt, backdropFilter: 'none', gap: 1 }}>Make your own</Button>}
+            {createOpen && <Button component={Link} to={`/index/create${ic.key === DEFAULT_INDEX_CHAIN.key ? '' : `?chain=${ic.key}`}`} sx={{ ...Lt, backdropFilter: 'none', gap: 1 }}>Make your own</Button>}
             {communityOpen && <Button component={Link} to="/index/community" sx={{ ...Lt, backdropFilter: 'none', gap: 1 }}>Community indexes</Button>}
             <Button component={Link} to="/rwa-baskets" sx={{ ...Lt, backdropFilter: 'none', gap: 1 }}>
               <LayersIcon size={14} /> Baskets, stock by stock
@@ -260,7 +259,7 @@ export default function IndexPage() {
       </Box>
       <Stats items={[{ label: 'Indexes', value: indexes.data ? list.length : DEPLOYED ? <Sk /> : '0' }, { label: 'Held in them', value: indexes.data ? fmtCompact(tvl) : DEPLOYED ? <Sk /> : '$0' }, { label: 'Yours', value: account ? (w.data ? fmtUsd(mine, 0) : <Sk />) : '-' }, { label: 'Router fee', value: holder ? '0%' : `${(feeBps / 100).toFixed(2)}%` }]} />
       <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>
-        Read from the Index contracts on {ic.name}{DEPLOYED ? <>, factory <Box component="a" href={`${ic.explorer}/address/${ic.factory}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{ic.factory.slice(0, 6)}…{ic.factory.slice(-4)}</Box> and router <Box component="a" href={`${ic.explorer}/address/${ic.router}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{ic.router.slice(0, 6)}…{ic.router.slice(-4)}</Box></> : ''}. Prices come from each stock's deepest {q} pool on {ic.dexName}, as you look.{ic.key === 'base' ? ' The stocks on Base are Coinbase\'s tokenized shares.' : ''}
+        Read from the Index contracts on {ic.name}{ic.deployed ? <>, factory <Box component="a" href={`${ic.explorer}/address/${ic.factory}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{ic.factory.slice(0, 6)}…{ic.factory.slice(-4)}</Box> and router <Box component="a" href={`${ic.explorer}/address/${ic.router}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{ic.router.slice(0, 6)}…{ic.router.slice(-4)}</Box></> : ''}. Prices come from each stock's deepest {q} pool on {ic.dexName}, as you look.{ic.key === 'base' ? ' The stocks on Base are Coinbase\'s tokenized shares.' : ''}
       </Typography>
 
       {!DEPLOYED && (
@@ -274,7 +273,7 @@ export default function IndexPage() {
         <Box sx={{ minWidth: 0 }}>
           <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 2, mb: 2, flexWrap: 'wrap' }}>
             <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text }}>The indexes</Typography>
-            {account && w.data && <Typography sx={{ fontSize: 13, color: t.color.textMuted }}>wallet {fmtUsdg(w.data.usdg)} {q}</Typography>}
+            {account && w.data && <Typography sx={{ fontSize: 13, color: t.color.textMuted }}>wallet {fmtUsdg(w.data.usdg, 2, ic.quote.decimals)} {q}</Typography>}
           </Box>
           <Box sx={{ display: 'grid', gap: 1.5 }}>
             {list.map((x) => <IndexCard key={x.address} x={x} shares={w.data?.shares[x.address.toLowerCase()] ?? 0n} selected={x.address === index?.address} onPick={(s) => pick(x, s)} wallet={wallet} chain={chain} onChanged={refresh} />)}

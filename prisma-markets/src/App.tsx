@@ -38,6 +38,8 @@ import { AlertWatcher } from './components/AlertWatcher'
 const DocsPage = lazy(() => import('./pages/DocsPage'))
 const LegalPage = lazy(() => import('./pages/LegalPage'))
 const QuantumPage = lazy(() => import('./pages/QuantumPage'))
+const DeployIndexPage = lazy(() => import('./pages/DeployIndexPage'))
+const ContractsPage = lazy(() => import('./pages/ContractsPage'))
 const ChangelogPage = lazy(() => import('./pages/ChangelogPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
@@ -81,6 +83,8 @@ const TITLES: [string, string][] = [
   ['/agent', 'Agent'],
   ['/docs', 'Docs'],
   ['/quantum', 'Quantum security'],
+  ['/contracts', 'Verify the smart contracts'],
+  ['/deploy/index', 'Deploy Index'],
   ['/changelog', 'What’s new'],
   ['/terms', 'Terms of Service'],
   ['/privacy', 'Privacy Policy'],
@@ -147,8 +151,9 @@ export default function App() {
           <Route path="/copy" element={<Navigate to="/" replace />} />
           <Route path="/deploy/agent" element={<Navigate to="/" replace />} />
           <Route path="/deploy/auto-invest" element={<Navigate to="/" replace />} />
-          <Route path="/deploy/index" element={<Navigate to="/" replace />} />
-          <Route path="/deploy/index/:chainKey" element={<Navigate to="/" replace />} />
+          <Route path="/deploy/index" element={<DeployIndexPage />} />
+          <Route path="/deploy/index/:chainKey" element={<DeployIndexPage />} />
+          <Route path="/contracts" element={<ContractsPage />} />
           <Route path="/deploy/lend" element={<Navigate to="/" replace />} />
           <Route path="/deploy/leverage" element={<Navigate to="/" replace />} />
           <Route path="/deploy/orders" element={<Navigate to="/" replace />} />

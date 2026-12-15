@@ -1,21 +1,21 @@
 // The chains Verdex Index runs on. Each entry names the DEX whose pools price and fill the stocks, the
-// quote token the router takes, and the deployed factory and router. Robinhood Chain uses the Uniswap v3
-// contracts there; Base uses Aerodrome Slipstream, whose pools are keyed by tick spacing instead of fee.
+// quote token the router takes, and the deployed factory and router. BNB Chain uses PancakeSwap v3 (USDT);
+// Base uses Aerodrome Slipstream, whose pools are keyed by tick spacing instead of fee.
 import { isAddress, type Address } from 'viem'
-import { BASE_INDEX_FACTORY_ADDRESS, BASE_INDEX_ROUTER_ADDRESS, INDEX_FACTORY_ADDRESS as F0, INDEX_ROUTER_ADDRESS as R0 } from '../../scripts/index-addresses.mjs'
+import { BASE_INDEX_FACTORY_ADDRESS, BASE_INDEX_ROUTER_ADDRESS, BSC_INDEX_FACTORY_ADDRESS, BSC_INDEX_ROUTER_ADDRESS, INDEX_FACTORY_ADDRESS as F0, INDEX_ROUTER_ADDRESS as R0 } from '../../scripts/index-addresses.mjs'
 import { ROBINHOOD } from './api'
 import { VERDEX_TOKEN } from './holding'
 
 export const BASE = 8453
 export type PoolToken = { address: Address; symbol: string; decimals: number }
-export type IndexChainKey = 'robinhood' | 'base'
+export type IndexChainKey = 'bsc' | 'robinhood' | 'base'
 export type IndexChain = {
   key: IndexChainKey
   id: number
   name: string
   rpcUrls: string[]
   explorer: string
-  dex: 'uniswap-v3' | 'slipstream'
+  dex: 'uniswap-v3' | 'pancake-v3' | 'slipstream'
   dexName: string
   dexFactory: Address
   tiers: number[] // fee tiers (pips) for Uniswap v3, tick spacings for Slipstream
@@ -66,7 +66,26 @@ export const BASE_INDEX = mk({
   factoryAddress: (env('VITE_BASE_INDEX_FACTORY_ADDRESS') || BASE_INDEX_FACTORY_ADDRESS).trim(),
   routerAddress: (env('VITE_BASE_INDEX_ROUTER_ADDRESS') || BASE_INDEX_ROUTER_ADDRESS).trim(),
 })
-export const INDEX_CHAINS: IndexChain[] = [BASE_INDEX]
-export const indexChain = (key: string | undefined) => INDEX_CHAINS.find((c) => c.key === key) ?? BASE_INDEX
+export const BSC_INDEX = mk({
+  key: 'bsc',
+  id: 56,
+  name: 'BNB Chain',
+  rpcUrls: ['https://bsc-rpc.publicnode.com', 'https://bsc-dataseed.bnbchain.org'],
+  explorer: 'https://bscscan.com',
+  dex: 'pancake-v3',
+  dexName: 'PancakeSwap v3',
+  dexFactory: '0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865',
+  tiers: [100, 500, 2500, 10000],
+  quote: { address: '0x55d398326f99059fF775485246999027B3197955', symbol: 'USDT', decimals: 18 },
+  verdex: ZERO,
+  dexscreener: 'bsc',
+  factoryAddress: (env('VITE_BSC_INDEX_FACTORY_ADDRESS') || BSC_INDEX_FACTORY_ADDRESS).trim(),
+  routerAddress: (env('VITE_BSC_INDEX_ROUTER_ADDRESS') || BSC_INDEX_ROUTER_ADDRESS).trim(),
+})
+// BNB Chain first once its contracts are deployed; Base until then.
+export const INDEX_CHAINS: IndexChain[] = BSC_INDEX.deployed ? [BSC_INDEX, BASE_INDEX] : [BASE_INDEX]
+export const DEFAULT_INDEX_CHAIN = INDEX_CHAINS[0]
+// Any known chain by key (the deploy and contracts pages reach BNB Chain before it is listed).
+export const indexChain = (key: string | undefined) => [BSC_INDEX, BASE_INDEX].find((c) => c.key === key) ?? DEFAULT_INDEX_CHAIN
 // The fee tier the router expects per leg: the v3 fee, or the Slipstream tick spacing.
 export const legTier = (ic: IndexChain, pool: { fee: number; spacing: number }) => (ic.dex === 'slipstream' ? pool.spacing : pool.fee)

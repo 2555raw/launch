@@ -5,7 +5,7 @@ import { t, z } from '../theme/tokens'
 import { Bt, Lt, Vg } from '../theme/styles'
 import { fmtCompact, useAssets } from '../lib/api'
 import { usePoolsOn } from '../lib/pools'
-import { indexChain } from '../lib/indexChains'
+import { DEFAULT_INDEX_CHAIN, indexChain } from '../lib/indexChains'
 import { isOfficial, useIndexes } from '../lib/indexes'
 import { resolveImg } from '../lib/img'
 import { BacktestPanel } from '../components/BacktestPanel'
@@ -14,13 +14,13 @@ import { Page, Panel } from './common'
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`
 export default function IndexViewPage() {
-  const { chain = 'base', address = '' } = useParams()
+  const { chain = DEFAULT_INDEX_CHAIN.key, address = '' } = useParams()
   const ic = indexChain(chain)
   const assets = useAssets()
   const pools = usePoolsOn(ic, assets.data?.assets)
   const indexes = useIndexes(ic, assets.data?.assets, pools.data)
   const x = indexes.data?.find((i) => i.address.toLowerCase() === address.toLowerCase())
-  const official = isOfficial(address)
+  const official = isOfficial(address) || !!x?.official
   if (indexes.data && !x) return <Page><Typography sx={{ mt: 10, fontSize: 18 }}>No index at {short(address)} on {ic.name}. <Link to="/index/community" style={{ color: t.color.text }}>Community indexes</Link></Typography></Page>
   const sharesOut = x ? Number(x.totalSupply) / 1e18 : 0
   return (
@@ -35,8 +35,8 @@ export default function IndexViewPage() {
           {x ? <>${x.navUsd.toFixed(4)} per share · {fmtCompact(x.tvlUsd)} held · {sharesOut.toLocaleString('en-US', { maximumFractionDigits: 2 })} shares issued{!official && <> · made by <Box component="a" href={`${ic.explorer}/address/${x.owner}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{short(x.owner)}</Box></>}</> : ' '}
         </Typography>
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 2.5 }}>
-          <Button component={Link} to={`/index?${ic.key === 'base' ? 'chain=base&' : ''}index=${address}#index-composer`} disabled={!x?.tradable} sx={{ ...Bt, height: 44, px: 2.5 }}>Buy {x?.symbol ?? ''}</Button>
-          <Button component={Link} to={`/index/create${ic.key === 'base' ? '?chain=base' : ''}`} sx={{ ...Lt, height: 44, px: 2.5 }}>Make your own</Button>
+          <Button component={Link} to={`/index?${ic.key === DEFAULT_INDEX_CHAIN.key ? '' : `chain=${ic.key}&`}index=${address}#index-composer`} disabled={!x?.tradable} sx={{ ...Bt, height: 44, px: 2.5 }}>Buy {x?.symbol ?? ''}</Button>
+          <Button component={Link} to={`/index/create${ic.key === DEFAULT_INDEX_CHAIN.key ? '' : `?chain=${ic.key}`}`} sx={{ ...Lt, height: 44, px: 2.5 }}>Make your own</Button>
           <Box component="a" href={`${ic.explorer}/address/${address}`} target="_blank" rel="noopener noreferrer" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: 13, color: t.color.text, textDecoration: 'none', ml: 1 }}>Contract <ExternalIcon size={12} /></Box>
         </Box>
       </Box>

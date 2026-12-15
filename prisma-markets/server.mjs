@@ -136,6 +136,7 @@ const server = http.createServer((req, res) => {
 // Client routes get index.html with a title, description and absolute share-image URLs for that page, so a
 // link shared to X, Telegram or iMessage shows what it points to.
 const PAGES = [
+  ['/contracts', 'Verify the smart contracts', 'Every smart contract Assetra deploys or sends your transactions to, rebuilt from source and checked byte for byte against the chain in your browser.'],
   ['/quantum', 'Quantum security', 'Every price and chart signed with ML-DSA-65, NIST’s post-quantum standard, and verified in your browser. Check your wallet’s quantum exposure.'],
   ['/changelog', 'What’s new', 'Everything Assetra ships that you can see, newest first.'],
   ['/assets', 'All tokenized assets', 'Tokenized stocks, ETFs, commodities and treasuries from every issuer, side by side, with the best price across every chain.'],

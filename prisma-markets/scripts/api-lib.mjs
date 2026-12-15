@@ -5,6 +5,7 @@ import { createPublicClient, http, formatUnits, parseAbi, parseAbiItem, erc20Abi
 import { readFileSync } from 'node:fs'
 import { INDEX_FACTORY_ADDRESS, INDEX_ROUTER_ADDRESS, BASE_INDEX_FACTORY_ADDRESS, BASE_INDEX_ROUTER_ADDRESS } from './index-addresses.mjs'
 import { TREASURY_ADDRESS } from './treasury-address.mjs'
+import { contractsRegistry } from './contracts-registry.mjs'
 import { AUTOINVEST_ADDRESS } from './autoinvest-address.mjs'
 import { ORDERS_ADDRESS } from './orders-address.mjs'
 import { VAULTS_ADDRESS } from './vaults-address.mjs'
@@ -300,13 +301,14 @@ const readerFor = (path) => { if (READERS[path]) return READERS[path]; const m =
 const TTL = 60_000
 const cache = new Map()
 const READERS = {
-  '/api': async () => ({ name: 'Assetra API', cache: 'sixty seconds', endpoints: ['/api/indexes', '/api/indexes/base', '/api/without-you', '/api/pools', '/api/pools/base', '/api/assets', '/api/candles/{bsc|base|robinhood}/{pool}', '/api/pq/key'], signatures: 'Every response carries an ML-DSA-65 (NIST FIPS 204) signature of its body in the x-pq-sig header; verify it with the public key at /api/pq/key.' }),
+  '/api': async () => ({ name: 'Assetra API', cache: 'sixty seconds', endpoints: ['/api/indexes', '/api/indexes/base', '/api/without-you', '/api/pools', '/api/pools/base', '/api/assets', '/api/contracts', '/api/candles/{bsc|base}/{pool}', '/api/pq/key'], signatures: 'Every response carries an ML-DSA-65 (NIST FIPS 204) signature of its body in the x-pq-sig header; verify it with the public key at /api/pq/key.' }),
   '/api/indexes': () => Promise.all([indexes('robinhood'), indexes('base')]).then(([a, b]) => [...a, ...b]),
   '/api/indexes/base': () => indexes('base'),
   '/api/without-you': withoutYou,
   '/api/pools': () => pools('robinhood'),
   '/api/pools/base': () => pools('base'),
   '/api/assets': async () => assets(),
+  '/api/contracts': async () => contractsRegistry(),
 }
 export function isApiPath(path) { return Object.prototype.hasOwnProperty.call(READERS, path) || CANDLES.test(path) }
 export async function apiRead(path) {

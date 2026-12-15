@@ -7,7 +7,7 @@ import { t, z } from '../theme/tokens'
 import { Bt, Lt, Vg } from '../theme/styles'
 import { fmtCompact, useAssets } from '../lib/api'
 import { BSC_NET, stockTokensOn, usePools, usePoolsOn } from '../lib/pools'
-import { BASE_INDEX } from '../lib/indexChains'
+import { BASE_INDEX, BSC_INDEX, DEFAULT_INDEX_CHAIN } from '../lib/indexChains'
 import { useIndexes } from '../lib/indexes'
 import { poolFor } from '../lib/autopilot'
 import { moveOver, useCandles, type ChainKey } from '../lib/candles'
@@ -53,7 +53,10 @@ export default function StockPage() {
   const candles = useCandles(ic.key as ChainKey, pool?.address)
   const [win, setWin] = useState<30 | 90>(90)
   const cs = useMemo(() => (candles.data ?? []).slice(-win), [candles.data, win])
-  const idx = useIndexes(BASE_INDEX, ic.key === 'base' ? assets.data?.assets : undefined, ic.key === 'base' ? pools.data : undefined)
+  // The indexes on the chain being viewed, where Index is deployed (Base, and BNB Chain once its contracts are live).
+  const idxChain = ic.key === 'bsc' ? BSC_INDEX : BASE_INDEX
+  const idxOn = idxChain.deployed
+  const idx = useIndexes(idxChain, idxOn ? assets.data?.assets : undefined, idxOn ? pools.data?.filter((p) => p.quote.address.toLowerCase() === idxChain.quote.address.toLowerCase()) : undefined)
   const holdingIt = (idx.data ?? []).filter((x) => x.components.some((c) => stock && c.token.toLowerCase() === stock.address.toLowerCase()))
   const price = pool?.priceUsd ?? asset?.price
   // Settled with no pool to read: the asset is not on these chains, or none of its pools is deep enough.
@@ -108,10 +111,10 @@ export default function StockPage() {
         <Panel sx={{ p: 3 }}>
           <Typography sx={{ fontSize: 16, fontWeight: 500 }}>In featured indexes</Typography>
           <Box sx={{ display: 'grid', gap: 0.75, mt: 2 }}>
-            {holdingIt.map((x) => { const c = x.components.find((k) => stock && k.token.toLowerCase() === stock.address.toLowerCase()); return <Box key={x.address} component={Link} to={`/index${ic.key === 'base' ? '?chain=base' : ''}`} sx={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: t.color.text, textDecoration: 'none', p: 1.25, borderRadius: t.radius.input, background: t.color.raised }}><span>{x.name}</span><span style={{ color: t.color.textMuted }}>{c ? `${(c.weight * 100).toFixed(1)}%` : ''}</span></Box> })}
+            {holdingIt.map((x) => { const c = x.components.find((k) => stock && k.token.toLowerCase() === stock.address.toLowerCase()); return <Box key={x.address} component={Link} to={`/index${idxChain.key === DEFAULT_INDEX_CHAIN.key ? '' : `?chain=${idxChain.key}`}`} sx={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: t.color.text, textDecoration: 'none', p: 1.25, borderRadius: t.radius.input, background: t.color.raised }}><span>{x.name}</span><span style={{ color: t.color.textMuted }}>{c ? `${(c.weight * 100).toFixed(1)}%` : ''}</span></Box> })}
             {idx.data && !holdingIt.length && <Typography sx={{ fontSize: 13, color: t.color.textMuted }}>No index on {ic.name} holds it yet. You will be able to make one.</Typography>}
-            {!idx.data && ic.key !== 'base' && <Typography sx={{ fontSize: 13, color: t.color.textMuted }}>Indexes live on Base. <Link to="/index" style={{ color: 'inherit' }}>See them</Link></Typography>}
-            {!idx.data && ic.key === 'base' && <Typography sx={{ fontSize: 13, color: t.color.textMuted }}>Reading the indexes…</Typography>}
+            {!idx.data && !idxOn && <Typography sx={{ fontSize: 13, color: t.color.textMuted }}>Indexes on this chain are coming. <Link to="/index" style={{ color: 'inherit' }}>See them</Link></Typography>}
+            {!idx.data && idxOn && <Typography sx={{ fontSize: 13, color: t.color.textMuted }}>Reading the indexes…</Typography>}
           </Box>
         </Panel>
       </Box>

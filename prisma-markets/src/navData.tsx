@@ -69,6 +69,7 @@ export const NAV_GROUPS: NavGroup[] = [
     match: ['/docs'],
     items: [
       { label: 'Quantum security', icon: ShieldIcon, path: '/quantum' },
+      { label: 'Smart contracts', icon: ShieldIcon, path: '/contracts' },
       { label: 'What’s new', icon: SparkIcon, path: '/changelog' },
       doc('Overview', 'overview', BookIcon),
       doc('Tokenized Baskets', 'tokenized-baskets', LayersIcon),

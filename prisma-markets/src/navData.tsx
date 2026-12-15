@@ -50,7 +50,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: 'Auto-Invest', icon: CalendarIcon, path: '/auto-invest', divider: true },
       { label: 'Orders', icon: TargetIcon, path: '/orders' },
       { label: 'Agent', icon: SparkIcon, path: '/agent' },
-      { label: 'The Assetra app', icon: SparkIcon, path: '/app', divider: true },
+      { label: 'The Rodra app', icon: SparkIcon, path: '/app', divider: true },
       { label: 'Notifications', icon: SparkIcon, path: '/notifications' },
     ],
   },

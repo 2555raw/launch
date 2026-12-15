@@ -12,7 +12,7 @@ const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 
 const line = 'rgba(var(--ink),.16)'
 
-// Closing call to action: a grainy blue panel with the Assetra mark and two real actions.
+// Closing call to action: a grainy blue panel with the Rodra mark and two real actions.
 export function CtaPanel() {
   const navigate = useNavigate()
   const assets = useAssets()

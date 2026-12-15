@@ -136,18 +136,18 @@ const server = http.createServer((req, res) => {
 // Client routes get index.html with a title, description and absolute share-image URLs for that page, so a
 // link shared to X, Telegram or iMessage shows what it points to.
 const PAGES = [
-  ['/contracts', 'Verify the smart contracts', 'Every smart contract Assetra deploys or sends your transactions to, rebuilt from source and checked byte for byte against the chain in your browser.'],
+  ['/contracts', 'Verify the smart contracts', 'Every smart contract Rodra deploys or sends your transactions to, rebuilt from source and checked byte for byte against the chain in your browser.'],
   ['/quantum', 'Quantum security', 'Every price and chart signed with ML-DSA-65, NIST’s post-quantum standard, and verified in your browser. Check your wallet’s quantum exposure.'],
-  ['/changelog', 'What’s new', 'Everything Assetra ships that you can see, newest first.'],
+  ['/changelog', 'What’s new', 'Everything Rodra ships that you can see, newest first.'],
   ['/assets', 'All tokenized assets', 'Tokenized stocks, ETFs, commodities and treasuries from every issuer, side by side, with the best price on BNB Chain.'],
   ['/rwa-baskets', 'Baskets', 'Build, buy and automate baskets of tokenized assets in one transaction.'],
   ['/issuers', 'Issuers', 'Every issuer of tokenized assets, side by side.'],
   ['/index', 'Index', 'Baskets of tokenized stocks as one token on BNB Chain, bought and sold with USDT.'],
   ['/pools', 'Stock Pools', 'Provide liquidity to tokenized stock pools on PancakeSwap v3, BNB Chain.'],
   ['/portfolio', 'Portfolio', 'Everything you hold on BNB Chain.'],
-  ['/docs', 'Docs', 'How Assetra works.'],
-  ['/terms', 'Terms of Service', 'The terms on which you may use Assetra.'],
-  ['/privacy', 'Privacy Policy', 'How Assetra handles information.'],
+  ['/docs', 'Docs', 'How Rodra works.'],
+  ['/terms', 'Terms of Service', 'The terms on which you may use Rodra.'],
+  ['/privacy', 'Privacy Policy', 'How Rodra handles information.'],
 ]
 let assetIndex = null
 function assetMeta(ticker) {
@@ -168,7 +168,7 @@ function sendPage(req, res, path) {
   let html = readFileSync(file, 'utf8')
   if (hit) {
     const [title, desc] = hit
-    const full = `${title} · Assetra`
+    const full = `${title} · Rodra`
     html = html
       .replace(/<title>[^<]*<\/title>/, `<title>${esc(full)}</title>`)
       .replace(/(<meta name="description" content=")[^"]*/, `$1${esc(desc)}`)

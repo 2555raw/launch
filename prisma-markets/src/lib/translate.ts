@@ -41,7 +41,7 @@ function guardDom() {
 // Tickers and brand names stay as they are in Chinese: NVDA is NVDA, not 英伟达. Any element whose only
 // content is a ticker or a known name is marked translate="no" as it appears, before the translator reaches it.
 const TICKER = /^\$?[A-Z][A-Z0-9.]{1,9}(on|x)?$/
-const NAMES = new Set(['Assetra', 'Ondo', 'Robinhood', 'Robinhood Chain', 'Coinbase', 'Coinbase Wallet', 'MetaMask', 'Rabby', 'Phantom', 'Backed', 'xStocks', 'bStocks', 'Tether', 'Tether Gold', 'Paxos', 'Maple', 'Kamino', 'Ethena', 'Reserve', 'Theo', 'USD.AI', 'Base', 'Ethereum', 'Solana', 'Arbitrum', 'Optimism', 'Polygon', 'BNB Chain', 'LI.FI', 'Uniswap', 'Spark', 'Jupiter', 'Dinari', 'Superstate', 'Securitize', 'Franklin Templeton', 'BlackRock', 'WisdomTree'])
+const NAMES = new Set(['Rodra', 'Ondo', 'Robinhood', 'Robinhood Chain', 'Coinbase', 'Coinbase Wallet', 'MetaMask', 'Rabby', 'Phantom', 'Backed', 'xStocks', 'bStocks', 'Tether', 'Tether Gold', 'Paxos', 'Maple', 'Kamino', 'Ethena', 'Reserve', 'Theo', 'USD.AI', 'Base', 'Ethereum', 'Solana', 'Arbitrum', 'Optimism', 'Polygon', 'BNB Chain', 'LI.FI', 'Uniswap', 'Spark', 'Jupiter', 'Dinari', 'Superstate', 'Securitize', 'Franklin Templeton', 'BlackRock', 'WisdomTree'])
 function keepNames() {
   const mark = (el: Element) => {
     if (el.hasAttribute('translate')) return

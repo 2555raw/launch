@@ -70,7 +70,7 @@ const TITLES: [string, string][] = [
   ['/index/create', 'Make your own index'],
   ['/index/community', 'Community indexes'],
   ['/notifications', 'Notifications'],
-  ['/app', 'The Assetra app'],
+  ['/app', 'The Rodra app'],
   ['/watchlist', 'Watchlist'],
   ['/vaults', 'Vaults'],
   ['/orders', 'Orders'],
@@ -83,12 +83,12 @@ const TITLES: [string, string][] = [
   ['/terms', 'Terms of Service'],
   ['/privacy', 'Privacy Policy'],
 ]
-const BASE_TITLE = 'Assetra: one marketplace for tokenized assets'
+const BASE_TITLE = 'Rodra: one marketplace for tokenized assets'
 function RouteTitle() {
   const { pathname } = useLocation()
   useEffect(() => {
     const hit = TITLES.find(([p]) => pathname === p || pathname.startsWith(p + '/'))
-    document.title = hit ? `${hit[1]} · Assetra` : BASE_TITLE
+    document.title = hit ? `${hit[1]} · Rodra` : BASE_TITLE
   }, [pathname])
   return null
 }

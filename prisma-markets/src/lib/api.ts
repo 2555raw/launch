@@ -61,7 +61,7 @@ async function withFallback<T>(live: () => Promise<T>, snapshot: string): Promis
   }
 }
 
-// Assetra runs on BNB Chain: Robinhood Chain tokens and the Robinhood issuer are left out everywhere.
+// Rodra runs on BNB Chain: Robinhood Chain tokens and the Robinhood issuer are left out everywhere.
 // The site runs on BNB Chain only: every asset, basket and issuer shown is the BNB Chain one.
 export const HOME_CHAIN_ID = 56
 const HIDDEN_CHAINS = new Set([4663])

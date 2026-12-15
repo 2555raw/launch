@@ -11,7 +11,7 @@ import { pub } from '../lib/base'
 import { LaunchMachine } from './LaunchMachine'
 import { actions } from '../store'
 
-// What Assetra is built on and plugs into on BNB Chain: every one of these is used by the site.
+// What Rodra is built on and plugs into on BNB Chain: every one of these is used by the site.
 const PARTNERS = [
   { name: 'BNB Chain', logo: CHAIN_NAME_LOGOS['BNB Chain'] },
   { name: 'PancakeSwap', logo: pub('/logos/integrations/pancakeswap.png') },

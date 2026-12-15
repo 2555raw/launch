@@ -7,7 +7,7 @@ import { Page, PageHero } from './common'
 type Entry = { date: string; tag: 'New' | 'Improved' | 'Security'; title: string; body: string; to?: string }
 
 const ENTRIES: Entry[] = [
-  { date: '15 December 2026', tag: 'Improved', title: 'Everything on BNB Chain', body: 'Assetra now runs on BNB Chain only: every asset, basket, pool, index and order is the BNB Chain one, paid in USDT. The Bridge tab brings funds in from other chains. Lend and Borrow and Private Markets, which ran on Solana, and Tokenized Pools, which listed pools on other chains, are gone.' },
+  { date: '15 December 2026', tag: 'Improved', title: 'Everything on BNB Chain', body: 'Rodra now runs on BNB Chain only: every asset, basket, pool, index and order is the BNB Chain one, paid in USDT. The Bridge tab brings funds in from other chains. Lend and Borrow and Private Markets, which ran on Solana, and Tokenized Pools, which listed pools on other chains, are gone.' },
   { date: '15 December 2026', tag: 'New', title: 'Verify the smart contracts', body: 'A public page that checks every smart contract the site uses, live from your browser: our own contracts are rebuilt from source and compared byte for byte with the chain, and the list itself is signed post-quantum. Index contracts for BNB Chain (PancakeSwap v3, USDT) are ready to deploy.' },
   { date: '14 December 2026', tag: 'Security', title: 'Signed transaction previews', body: 'Every swap route now arrives with a post-quantum signed preview of the exact transaction. Your browser checks it before your wallet opens, and refuses anything that was changed on the way.', to: '/quantum' },
   { date: '14 December 2026', tag: 'Security', title: 'Hardened security headers', body: 'The site can no longer be framed by other pages, never sniffs content types, sends a strict referrer and blocks camera, microphone and location access. HTTPS is enforced with HSTS.' },
@@ -15,8 +15,8 @@ const ENTRIES: Entry[] = [
   { date: '12 December 2026', tag: 'Security', title: 'Encrypted storage on your device', body: 'Your AI model key and followed wallets are now stored with AES-256-GCM under a key your browser cannot export. Values saved in plain text by earlier versions are encrypted automatically.' },
   { date: '12 December 2026', tag: 'Security', title: 'Post-quantum signed data', body: 'Every price, pool, index and chart is now signed with ML-DSA-65 (NIST FIPS 204) and verified in your browser before it is shown. The public API carries the same signatures.', to: '/quantum' },
   { date: '12 December 2026', tag: 'New', title: 'Quantum exposure checker', body: 'See whether a wallet’s public key has been revealed on Ethereum, Base, Arbitrum, Optimism, Polygon and BNB Chain, and what that means.', to: '/quantum' },
-  { date: '12 December 2026', tag: 'New', title: 'MetaMask, Rabby, Coinbase Wallet and Phantom', body: 'Connect any of the four in one click on desktop, or open Assetra inside the wallet’s own app on your phone.' },
-  { date: '12 December 2026', tag: 'New', title: 'Assetra in Chinese', body: 'The whole site in Simplified Chinese with one tap on 中文. Tickers and brand names stay as they are.' },
+  { date: '12 December 2026', tag: 'New', title: 'MetaMask, Rabby, Coinbase Wallet and Phantom', body: 'Connect any of the four in one click on desktop, or open Rodra inside the wallet’s own app on your phone.' },
+  { date: '12 December 2026', tag: 'New', title: 'Rodra in Chinese', body: 'The whole site in Simplified Chinese with one tap on 中文. Tickers and brand names stay as they are.' },
   { date: '12 December 2026', tag: 'Improved', title: 'Charts and asset pages', body: 'Cleaner candle charts that ignore stray trades in thin pools, and clear states for assets with no on-chain pool yet.' },
   { date: '12 December 2026', tag: 'Improved', title: 'Terms of Service and Privacy Policy', body: 'Rewritten in full, with numbered clauses, a contents rail and a plain-language risk disclosure.', to: '/terms' },
 ]

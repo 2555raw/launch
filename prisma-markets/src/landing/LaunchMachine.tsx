@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Box } from '@mui/material'
 
 // The hero illustration: an isometric launch line drawn as thin white line art on black. A feed pad
-// sends a belt into the central press, whose housing carries the Assetra mark in relief; a READY
+// sends a belt into the central press, whose housing carries the Rodra mark in relief; a READY
 // tile, a monitor and a blue LAUNCH key sit on the block in front; a second belt runs on to the
 // launch tower, and two pipes curve round to the rocket's pad. Two parts move, from one clock:
 // the mark sinks into its housing and rises again, and the rocket's nose cone is lifted on three
@@ -102,39 +102,59 @@ const band = (cx: number, cy: number, z: number, r: number) => {
   return `M${f(x - RX * r)} ${f(y)} A${f(RX * r)} ${f(RY * r)} 0 0 0 ${f(x + RX * r)} ${f(y)}`
 }
 
-// ---------- the Assetra mark as three extruded triangles ----------
+// ---------- the R on the press ----------
 
-// The mark as a raised plate: its outline is mapped onto the plane at height z with one SVG matrix
-// (turned 45° in the world so it reads upright on screen), then stacked from z0 to z1 for the sides.
-// The press stamps the A of Assetra: a solid letter in the same white line art as the rest, its outline
-// and counter extruded from the housing. Walls facing the viewer are drawn back to front, then the top.
-const A_OUTER: P2[] = [[38, 6], [62, 6], [94, 94], [70, 94], [64, 76], [36, 76], [30, 94], [6, 94]]
-const A_HOLE: P2[] = [[50, 34], [42.5, 58], [57.5, 58]]
+// The press stamps the R of Rodra: a solid letter in the same white line art as the rest, its outline
+// and counter extruded from the housing. The bowl is a true arc, so its wall is drawn as one smooth
+// surface: seams between arc steps are hidden and vertical edges are drawn only at real corners and
+// at the silhouette. Walls facing the viewer are drawn back to front, then the top.
+const arc = (cx: number, cy: number, r: number, a0: number, a1: number, n: number): P2[] =>
+  Array.from({ length: n + 1 }, (_, i) => { const a = ((a0 + ((a1 - a0) * i) / n) * Math.PI) / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)] as P2 })
+const R_OUTER: P2[] = [[8, 6], ...arc(54, 32, 26, -90, 72, 18), [92, 94], [66, 94], [37, 60], [32, 60], [32, 94], [8, 94]]
+const R_HOLE: P2[] = [[32, 25], ...arc(54, 32, 7, -90, 90, 10), [32, 39]]
 
 function Mark3D({ cx, cy, size, z0, z1 }: { cx: number; cy: number; size: number; z0: number; z1: number }) {
   const k = size / 100
   // Laid along the grid like a stamp on the plate: the letter's right runs along +x and its foot along +y, so it reads at an angle.
   const w = (p: P2): P2 => [cx + (p[0] - 50) * k, cy + (p[1] - 50) * k]
   const area = (r: P2[]) => r.reduce((s, p, j) => { const q = r[(j + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1] }, 0)
-  const outer = A_OUTER.map(w)
-  const hole = A_HOLE.map(w)
+  const outer = R_OUTER.map(w)
+  const hole = R_HOLE.map(w)
   // Wind the hole opposite to the outline so every edge's outward normal points away from the solid.
   const holeRing = Math.sign(area(hole)) === Math.sign(area(outer)) ? [...hole].reverse() : hole
   const so = Math.sign(area(outer))
-  const walls: { a: P2; b: P2; depth: number }[] = []
+  type Wall = { a: P2; b: P2; depth: number; ea: boolean; eb: boolean }
+  const walls: Wall[] = []
   for (const ring of [outer, holeRing]) {
+    const n = ring.length
+    const dir = (j: number) => { const p = ring[j]; const q = ring[(j + 1) % n]; return [q[0] - p[0], q[1] - p[1]] }
+    const vis = (j: number) => { const [dx, dy] = dir(j); return dy * so - dx * so > 0.0001 }
+    // A vertex shows a vertical edge where the outline turns sharply or the wall turns away from view.
+    const edge = (j: number) => {
+      const i = (j - 1 + n) % n
+      if (vis(i) !== vis(j)) return true
+      const [ax, ay] = dir(i)
+      const [bx, by] = dir(j)
+      const cos = (ax * bx + ay * by) / (Math.hypot(ax, ay) * Math.hypot(bx, by) || 1)
+      return cos < 0.9
+    }
     ring.forEach((p, j) => {
-      const q = ring[(j + 1) % ring.length]
-      const nx = (q[1] - p[1]) * so
-      const ny = -(q[0] - p[0]) * so
-      if (nx + ny > 0.0001) walls.push({ a: p, b: q, depth: (p[0] + p[1] + q[0] + q[1]) / 2 })
+      const q = ring[(j + 1) % n]
+      if (vis(j)) walls.push({ a: p, b: q, depth: (p[0] + p[1] + q[0] + q[1]) / 2, ea: edge(j), eb: edge((j + 1) % n) })
     })
   }
   walls.sort((x, y) => x.depth - y.depth)
   const top = (r: P2[]) => 'M' + r.map((p) => { const [x, y] = iso([p[0], p[1], z1]); return `${f(x)} ${f(y)}` }).join(' L') + 'Z'
   return (
     <g>
-      {z1 - z0 > 0.004 && walls.map((s, i) => <Poly key={i} p={[[s.a[0], s.a[1], z0], [s.b[0], s.b[1], z0], [s.b[0], s.b[1], z1], [s.a[0], s.a[1], z1]]} />)}
+      {z1 - z0 > 0.004 && walls.map((s, i) => (
+        <g key={i}>
+          <Poly p={[[s.a[0], s.a[1], z0], [s.b[0], s.b[1], z0], [s.b[0], s.b[1], z1], [s.a[0], s.a[1], z1]]} stroke={FILL} width={0.8} />
+          <Line a={[s.a[0], s.a[1], z0]} b={[s.b[0], s.b[1], z0]} />
+          {s.ea && <Line a={[s.a[0], s.a[1], z0]} b={[s.a[0], s.a[1], z1]} />}
+          {s.eb && <Line a={[s.b[0], s.b[1], z0]} b={[s.b[0], s.b[1], z1]} />}
+        </g>
+      ))}
       <path d={top(outer) + ' ' + top(hole)} fillRule="evenodd" fill={FILL} stroke={LINE} strokeWidth={1} strokeLinejoin="round" />
     </g>
   )

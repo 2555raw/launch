@@ -1,4 +1,4 @@
-// Checks for /contracts, run in the browser against the chain itself. For Assetra's own contracts the
+// Checks for /contracts, run in the browser against the chain itself. For Rodra's own contracts the
 // runtime bytecode is rebuilt from the compiled source in the repository: the creation code is run with
 // eth_call (with the constructor values the live contract reports) and what it returns is compared byte for
 // byte with the code at the address. Third-party contracts are checked to exist, with their code hash.

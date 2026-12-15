@@ -137,7 +137,7 @@ export type IndexInfo = {
   tvlUsd: number
   fees: number[] // the router's tier per component: the fee of the deepest quote pool, or its tick spacing on Slipstream
   tradable: boolean // every component has a deep enough quote pool
-  official: boolean // listed by Assetra: made by the router's owner, or one of the launch indexes
+  official: boolean // listed by Rodra: made by the router's owner, or one of the launch indexes
   chain: IndexChain
 }
 

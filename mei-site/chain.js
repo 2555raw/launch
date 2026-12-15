@@ -306,14 +306,19 @@ function create({ db, save, DATA_DIR, investable, refUsd = () => null }) {
     };
   }
   async function warm(ks) { await Promise.all([...new Set(ks.map(k => k.stock))].map(s => route(s).catch(() => null))); }
+  // Tokens the site does not list: the team's own test launches before going live, plus HIDE_TOKENS (comma-separated).
+  // They stay on chain and can still be traded directly; the site just does not show them.
+  const HIDDEN = new Set(['0x85F1b1e2b7d305F23dAc9Dc409Ccb2E9eE79c3Be', ...(process.env.HIDE_TOKENS || '').split(',')]
+    .map(x => x.trim().toLowerCase()).filter(Boolean));
+  const shown = () => Object.values(C.tokens).filter(k => !HIDDEN.has(k.token.toLowerCase()));
   async function launches(trader) {
     const usd = await bnbUsd(), t = (trader || '').toLowerCase();
-    const ks = Object.values(C.tokens).filter(k => !t || k.traders.includes(t) || k.creator === t);
+    const ks = shown().filter(k => !t || k.traders.includes(t) || k.creator === t);
     await warm(ks);
     return ks.map(k => view(k, usd));
   }
   async function launch(token) {
-    const a = addr(token); const k = a && C.tokens[a]; if (!k) return null;
+    const a = addr(token); const k = a && !HIDDEN.has(a.toLowerCase()) && C.tokens[a]; if (!k) return null;
     await warm([k]);
     return { ...view(k, await bnbUsd()), trades: (C.trades[a] || []).slice(-1000) };
   }
@@ -337,7 +342,7 @@ function create({ db, save, DATA_DIR, investable, refUsd = () => null }) {
     };
   }
   function stats() {
-    const ks = Object.values(C.tokens), P = C.params;
+    const ks = shown(), P = C.params;
     if (!P) return { launches: 0, volUsd: 0, feesUsd: 0, launchFeesBNB: 0 };
     const vs = ks.map(k => view(k, null));
     return { launches: ks.length, volUsd: vs.reduce((a, v) => a + (v.volUsd || 0), 0), feesUsd: vs.reduce((a, v) => a + (v.volUsd || 0), 0) * 0.0068,   // 1% pool fee less PancakeSwap's 32% protocol share

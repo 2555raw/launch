@@ -67,6 +67,7 @@ async function loadState() {
     const st = await api('/api/state', { timeout: 8000 });
     Object.assign(S, { api: true, quotes: st.quotes, ticks: st.ticks, fx: st.fx, universe: st.universe, updated: st.updated, chain: st.chain || null });
   } catch { S.api = false; }
+  S.loaded = true;
   if (S.api && !S.geo) api('/api/geo').then(g => { S.geo = g; if (g.blocked) geoBar(); }).catch(() => {});
   $('#demo').hidden = S.api;
   sbLeft();
@@ -1395,6 +1396,7 @@ const tk = { addr: null, data: null, side: 'buy', timer: null, bal: null, tbal: 
 const viewToken = () => `<section class="page"><div class="wrap"><a class="back" href="#launch">${t('lp.back')}</a><div id="tkBody"><div class="empty">${t('loading')}</div></div></div></section>`;
 async function loadToken(addr, quiet) {
   clearTimeout(tk.timer);
+  if (!S.loaded) return;     // state not loaded yet: boot calls loadToken again once it is
   if (!S.api) { $('#tkBody').innerHTML = `<div class="panel center"><p class="note2">${t('lp.off')}</p></div>`; return; }
   let d = null; try { d = await api('/api/launch/' + addr); } catch {}
   if (route !== 'token-' + addr) return;
@@ -2491,6 +2493,7 @@ if (eth()?.on) eth().on('accountsChanged', a => { wallet = a[0] || null; setWall
   await Promise.all([loadIndexes(), loadCalls()]);
   checkAlerts();
   if (S.api && !['create'].includes(route) && !route.startsWith('token-')) { const y = scrollY; render(); scrollTo(0, y); }
+  if (route.startsWith('token-')) loadToken(route.slice(6));
   setInterval(async () => {          // live quotes every 20 s, painted in place
     if (!S.api || document.hidden) return;
     await loadState(); paintQuotes(); checkAlerts();

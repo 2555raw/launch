@@ -1394,7 +1394,34 @@ async function launchBalance() {
 }
 
 /* ------------------------------------------------------------------ launchpad: token page */
-const tk = { addr: null, data: null, side: 'buy', timer: null, bal: null, tbal: null };
+const tk = { addr: null, data: null, side: 'buy', timer: null, bal: null, tbal: null, tf: store.get('shao.ttf', '15m') };
+const TTFS = [['1m', '1分', '1m'], ['5m', '5分', '5m'], ['15m', '15分', '15m'], ['1h', '1小时', '1H'], ['4h', '4小时', '4H'], ['1d', '日线', '1D']];
+const TF_S = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 14400, '1d': 86400 };
+// candles from the pool's trades: each bar opens at the last close, empty periods carry the price on, from launch to now
+function tokenBars(d, tf) {
+  const step = TF_S[tf] || 900, off = -new Date().getTimezoneOffset() * 60;   // local time on the axis
+  const b0 = x => Math.floor((x / 1000 + off) / step) * step;
+  const now = b0(Date.now()), start = Math.max(b0(d.at), now - 599 * step);  // at most 600 candles
+  const tr = d.trades.filter(x => x.p > 0).sort((a, b) => a.t - b.t);
+  let last = d.floor || d.price || 0, i = 0;
+  while (i < tr.length && b0(tr[i].t) < start) last = tr[i++].p;          // trades before the window set the opening price
+  const bars = [];
+  for (let tm = start; tm <= now; tm += step) {
+    let o = last, h = last, l = last, c = last, v = 0;
+    while (i < tr.length && b0(tr[i].t) === tm) { const p = tr[i].p; h = Math.max(h, p); l = Math.min(l, p); c = p; v += tr[i].stock || 0; i++; }
+    bars.push([tm, o, h, l, c, v]); last = c;
+  }
+  return { tf, bars };
+}
+async function drawTokenChart() {
+  const el = $('#tkChart'), d = tk.data; if (!el || !d) return;
+  $$('[data-ttf]').forEach(b => b.classList.toggle('on', b.dataset.ttf === tk.tf));
+  const c = tokenBars(d, tk.tf), addr = tk.addr, tf = tk.tf;
+  if (c.bars.length < 2) c.bars.unshift([c.bars[0][0] - (TF_S[tf] || 900), ...c.bars[0].slice(1, 5), 0]);
+  try { const LW = await loadLwc(); if (tk.addr !== addr || tk.tf !== tf || !document.body.contains(el)) return;
+    kChart(LW, el, c, { fv: tinyNum, wm: '$' + d.symbol, poll: false }); }
+  catch { el.innerHTML = `<div class="empty" style="height:100%;display:grid;place-items:center">${t('chart.none')}</div>`; }
+}
 const viewToken = () => `<section class="page"><div class="wrap"><a class="back" href="#launch">${t('lp.back')}</a><div id="tkBody"><div class="empty">${t('loading')}</div></div></div></section>`;
 async function loadToken(addr, quiet) {
   clearTimeout(tk.timer);
@@ -1426,7 +1453,7 @@ function renderToken() {
     </div>
     <div class="two" style="grid-template-columns:1fr 380px">
       <div>
-        <div class="panel"><div class="ph"><h2>${t('lp.chart', ss)}</h2><span class="hint">${t('lp.chartH')}</span></div><div class="fig" id="tkChart"></div></div>
+        <div class="panel kpanel"><div class="ph kph"><h2>${t('lp.chart', ss)}</h2>${kbar(tk.tf, TTFS, 'ttf')}</div><div class="fig kline" id="tkChart"></div></div>
         <div class="panel flush"><div class="ph pad"><h2>${t('lp.trades')}</h2><span class="hint">${t('lp.tradesN', d.trades.length)}</span></div>
           <div class="scroll"><table class="tbl compact"><thead><tr><th>${t('lp.time')}</th><th>${t('lp.side')}</th><th class="r">${ss}</th><th class="r">${esc(d.symbol)}</th><th class="r">${t('col.price')}</th><th>${t('lp.who')}</th></tr></thead><tbody>
           ${d.trades.slice(-60).reverse().map(x => `<tr><td>${linkOr(explorerTx(x.tx), sinceShort(x.t))}</td><td><span class="lbl2 ${x.buy ? 'long' : 'short'}">${t(x.buy ? 'lp.buy' : 'lp.sell')}</span></td><td class="r">${fmt(x.stock, 4)}</td><td class="r">${fmt(x.amt, 0)}</td><td class="r mono">${tinyNum(x.p)}</td><td class="mono">${shortAddr(x.who)}</td></tr>`).join('') || `<tr><td colspan="6" class="empty">—</td></tr>`}
@@ -1462,8 +1489,7 @@ function renderToken() {
         </div>
       </div>
     </div>`;
-  const pts = d.trades.length ? [[d.at, d.floor], ...d.trades.map(x => [x.t, x.p])] : (d.at && d.price ? [[d.at, d.floor || d.price], [Math.max(Date.now(), d.at + 60000), d.price]] : []);   // no trades yet: flat line from launch to now
-  lineChart($('#tkChart'), pts, { fv: tinyNum, fx: (ms, full) => full ? timeShort(ms) : timeShort(ms).split(' ')[0] });
+  drawTokenChart();
   tokenQuote();
 }
 const usdTiny = v => v >= 0.01 ? '$' + fmt(v, 4) : '$' + tinyNum(v);
@@ -1808,7 +1834,7 @@ const kbar = (cur = sk.tf, list = TFS, attr = 'tf') => `<div class="kbar"><div c
   <div class="indw"><button class="kbtn" data-indm title="${L({ zh: '图表类型', en: 'Chart type' })}">${CT_ICON[ctype()]}</button><div class="indm ctm" hidden>${CTYPES.map(([k, zh, en]) => `<button data-ct="${k}" class="${ctype() === k ? 'on' : ''}">${CT_ICON[k]}<span>${lang === 'zh' ? zh : en}</span></button>`).join('')}</div></div>
   <div class="indw"><button class="kbtn" data-indm>${L({ zh: '指标', en: 'Indicators' })} ▾</button><div class="indm" hidden>${INDS.map(([k, zh, en]) => `<label><input type="checkbox" data-ind="${k}" ${indOn().includes(k) ? 'checked' : ''}> ${lang === 'zh' ? zh : en}</label>`).join('')}</div></div>
   <div class="kicons"><button class="kbtn ${store.get('shao.log', false) ? 'on' : ''}" data-klog title="${L({ zh: '对数坐标', en: 'Log scale' })}">log</button><button class="kbtn" data-kshot title="${L({ zh: '保存图片', en: 'Save image' })}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button class="kbtn" data-kfull title="${L({ zh: '全屏', en: 'Full screen' })}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div>`;
-function kChart(LW, el, c, { fv = v => fmt(v), trades = [], k = 1, fadeBefore = 0, wm = '' } = {}) {
+function kChart(LW, el, c, { fv = v => fmt(v), trades = [], k = 1, fadeBefore = 0, wm = '', poll = true } = {}) {
   if (el._ro) { el._ro.disconnect(); el._ro = null; }
   if (el._lwc) { el._lwc.remove(); el._lwc = null; }
   clearInterval(el._live);
@@ -1892,7 +1918,7 @@ function kChart(LW, el, c, { fv = v => fmt(v), trades = [], k = 1, fadeBefore = 
   el._lwc = chart;
   drawTools(LW, el, chart, main);
   // short timeframes keep moving: fetch the newest candles every 30 s
-  if (intraday) el._live = setInterval(async () => {
+  if (intraday && poll) el._live = setInterval(async () => {
     if (!document.body.contains(el) || el._lwc !== chart) { clearInterval(el._live); return; }
     try { const f = await api(`/api/candles/${sk.id}?tf=${c.tf}`), last = times[times.length - 1];
       for (const r of f.bars) if (r[0] >= last) {
@@ -2340,6 +2366,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (el.matches('[data-itf]')) { det.tf = el.dataset.itf; drawIxChart(); return; }
+  if (el.matches('[data-ttf]')) { tk.tf = el.dataset.ttf; store.set('shao.ttf', tk.tf); drawTokenChart(); return; }
   if (el.matches('[data-tab]')) { ex.tab = el.dataset.tab; $$('[data-tab]').forEach(b => b.classList.toggle('on', b === el)); renderExplorerGrid(); return; }
   if (el.matches('[data-mtab]')) { mk.tab = el.dataset.mtab; $$('[data-mtab]').forEach(b => b.classList.toggle('on', b === el)); renderMarkets(); return; }
   if (el.matches('[data-ctab2]')) { cl.tab = el.dataset.ctab2; $$('[data-ctab2]').forEach(b => b.classList.toggle('on', b === el)); renderCalls(); return; }
@@ -2366,7 +2393,7 @@ document.addEventListener('click', e => {
   if (el.matches('[data-indm]')) { const m = el.nextElementSibling, was = m.hidden; $$('.kbar .indm').forEach(x => { x.hidden = true; }); m.hidden = !was; return; }
   if (el.matches('[data-ct]')) { store.set('shao.ctype', el.dataset.ct); const bar = el.closest('.kbar'); bar.querySelector('.ctm').hidden = true;
     bar.querySelector('.ctm').previousElementSibling.innerHTML = CT_ICON[el.dataset.ct]; bar.querySelectorAll('[data-ct]').forEach(b => b.classList.toggle('on', b === el));
-    route.startsWith('index-') ? drawIxChart() : drawStock(); return; }
+    route.startsWith('index-') ? drawIxChart() : route.startsWith('token-') ? drawTokenChart() : drawStock(); return; }
   if (el.matches('[data-klog]')) { const on = !store.get('shao.log', false); store.set('shao.log', on); el.classList.toggle('on', on);
     const ch = el.closest('.kpanel')?.querySelector('.kline')?._lwc; if (ch) ch.priceScale('right').applyOptions({ mode: on ? 1 : 0 }); return; }
   if (el.matches('[data-kshot]')) { const ch = el.closest('.kpanel')?.querySelector('.kline')?._lwc; if (!ch) return;
@@ -2470,7 +2497,7 @@ document.addEventListener('change', e => {
   if (id === 'exMkt') { ex.mkt = e.target.value; renderExplorerGrid(); }
   if (id === 'crSector') cr.sector = e.target.value;
   if (id === 'caPast') { ca.past = e.target.checked; renderCalendar(); }
-  if (e.target.dataset.ind) { const k = e.target.dataset.ind, on = indOn().filter(x => x !== k); if (e.target.checked) on.push(k); store.set('shao.ind', on); route.startsWith('index-') ? drawIxChart() : drawStock(); }
+  if (e.target.dataset.ind) { const k = e.target.dataset.ind, on = indOn().filter(x => x !== k); if (e.target.checked) on.push(k); store.set('shao.ind', on); route.startsWith('index-') ? drawIxChart() : route.startsWith('token-') ? drawTokenChart() : drawStock(); }
   if (e.target.name === 'tkSide') { tk.side = e.target.value; renderToken(); tokenBalances(); }
   if (e.target.name === 'tkPay') { tk.pay = e.target.value; renderToken(); tokenBalances(); }
   if (id === 'laImg' && e.target.files[0]) {

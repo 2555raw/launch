@@ -116,7 +116,8 @@ const R_GLYPH: P2[] = [
   [0.25, 0.2], [0.8, 1.05], [0.33, 1.05], [-0.2, 0.2], [-0.3, 0.2], [-0.3, 1.05], [-0.75, 1.05],
 ]
 const R_COUNTER: P2[] = [[-0.3, -0.62], [0.2, -0.62], ...arc(0.2, -0.41, 0.21, -90, 90, 8), [-0.3, -0.2]]
-const toWorld = ([u, v]: P2): P2 => [(0.95 * (u + v)) / Math.SQRT2, (0.95 * (v - u)) / Math.SQRT2]
+// Mirrored left to right (u → -u): the R faces the other way, its bowl and leg on the left.
+const toWorld = ([u0, v]: P2): P2 => { const u = -u0; return [(0.95 * (u + v)) / Math.SQRT2, (0.95 * (v - u)) / Math.SQRT2] }
 const R_OUTLINE = R_GLYPH.map(toWorld)
 const R_HOLE = R_COUNTER.map(toWorld)
 

@@ -13,16 +13,16 @@ import { actions } from '../store'
 
 // What Rodra is built on and plugs into on BNB Chain: every one of these is used by the site.
 const PARTNERS = [
-  { name: 'BNB Chain', logo: CHAIN_NAME_LOGOS['BNB Chain'], url: 'https://www.bnbchain.org' },
+  { name: 'BNB Chain', logo: CHAIN_NAME_LOGOS['BNB Chain'], url: 'https://www.bnbchain.org/zh-CN' },
   { name: 'PancakeSwap', logo: pub('/logos/integrations/pancakeswap.png'), url: 'https://pancakeswap.finance' },
   { name: 'LI.FI', logo: pub('/logos/integrations/lifi.png'), url: 'https://li.fi' },
   { name: 'bStocks', logo: ISSUER_LOGOS.bStocks, url: ISSUER_INFO.bStocks.url },
   { name: 'xStocks', logo: ISSUER_LOGOS.xStocks, url: ISSUER_INFO.xStocks.url },
   { name: 'Ondo', logo: ISSUER_LOGOS.Ondo, url: ISSUER_INFO.Ondo.url },
-  { name: 'Tether', logo: ISSUER_LOGOS.Tether, url: 'https://tether.to' },
+  { name: 'Tether', logo: ISSUER_LOGOS.Tether, url: 'https://tether.to/en/' },
   { name: 'USDC', logo: pub('/img/tokens/usdc.png'), url: 'https://www.circle.com/usdc' },
-  { name: 'MetaMask', logo: pub('/logos/integrations/metamask.png'), url: 'https://metamask.io' },
-  { name: 'Trust Wallet', logo: pub('/logos/integrations/trustwallet.png'), url: 'https://trustwallet.com' },
+  { name: 'MetaMask', logo: pub('/logos/integrations/metamask.png'), url: 'https://metamask.io/zh-CN' },
+  { name: 'Trust Wallet', logo: pub('/logos/integrations/trustwallet.png'), url: 'https://trustwallet.com/zh-CN' },
 ]
 
 export function Partners({ label = 'Built on BNB Chain with:' }: { label?: string }) {

@@ -1,5 +1,5 @@
 // Both palettes, raw. The tokens below point at CSS variables, so every sx style follows the active
-// scheme (the class MUI puts on <html>: light by default, dark when picked) without re-rendering.
+// scheme (the class MUI puts on <html>: dark by default, light when picked) without re-rendering.
 export const DARK = {
   page: '#060606',
   panel: '#0F0F0F',
@@ -108,7 +108,7 @@ export const Z_LIGHT: Record<keyof typeof Z_DARK, string> = {
 const vars = (c: Record<string, string>, zz: Record<string, string>, ink: string) =>
   [...Object.entries(c).map(([k, v]) => `--c-${k}:${v}`), ...Object.entries(zz).map(([k, v]) => `--z-${k}:${v}`), `--ink:${ink}`].join(';')
 // .force-dark keeps a block dark in both schemes: cards drawn over photos and the dark product illustrations.
-export const THEME_CSS = `:root,:root.light{color-scheme:light;--page-rgb:255,255,255;${vars(LIGHT, Z_LIGHT, '10,12,20')}}:root.dark,.force-dark{color-scheme:dark;--page-rgb:6,6,6;${vars(DARK, Z_DARK, '255,255,255')}}.force-dark{color:var(--c-text)}`
+export const THEME_CSS = `:root.light{color-scheme:light;--page-rgb:255,255,255;${vars(LIGHT, Z_LIGHT, '10,12,20')}}:root,:root.dark,.force-dark{color-scheme:dark;--page-rgb:6,6,6;${vars(DARK, Z_DARK, '255,255,255')}}.force-dark{color:var(--c-text)}`
 
 // Design tokens for Assetra: near-black surfaces, LT Remark display type, Geist UI type, and the
 // project blue (#5A8AF5 on dark, #1346E7 as its deep tone) as the one accent.

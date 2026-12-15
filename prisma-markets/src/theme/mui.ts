@@ -27,7 +27,7 @@ export const theme = createTheme({
       },
     },
   },
-  defaultColorScheme: 'light',
+  defaultColorScheme: 'dark',
   spacing: 8,
   shape: { borderRadius: 12 },
   typography: {

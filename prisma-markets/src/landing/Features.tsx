@@ -1,12 +1,12 @@
 import { BlueField } from '../components/BlueField'
-import { useRef, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Avatar, Box, Button, Collapse, Typography } from '@mui/material'
 import { Link, useNavigate } from 'react-router-dom'
 import { BRAND, ease, fonts, nt, t, z } from '../theme/tokens'
 import { Bt, In, Lt, Vg, fH, tn } from '../theme/styles'
 import { Reveal, Stagger, StaggerItem } from '../components/motion'
-import { ArrowRightIcon, ArrowUpRightIcon, BarsIcon, BuildingIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, LayersIcon, LockIcon, MinusIcon, PlusIcon, SwapIcon, UsersIcon } from '../components/icons'
-import { Chip, Container, CountUp, Pill, RoundButton, SectionHead, Tag } from '../components/ui'
+import { ArrowRightIcon, ArrowUpRightIcon, BarsIcon, BuildingIcon, CheckIcon, CloseIcon, LayersIcon, LockIcon, MinusIcon, PlusIcon, SwapIcon, UsersIcon } from '../components/icons'
+import { Chip, Container, CountUp, Pill, SectionHead, Tag } from '../components/ui'
 import { Wordmark } from '../components/Logo'
 import { WalletVault } from './WalletVault'
 import { useTokenLogo, BNB, ISSUER_INFO, ISSUER_LOGOS, chainLogo, fmtCompact, toolLogo, useAssets, useBaskets, useChains, useTokens, useTools, type Token } from '../lib/api'
@@ -527,11 +527,9 @@ function WhySection() {
 // Sentira "Team" carousel, one card per issuer.
 function IssuersSection() {
   const { data: assets } = useAssets()
-  const scroller = useRef<HTMLDivElement | null>(null)
   const count = (name: string) => (assets?.assets ?? []).filter((a) => a.issuers?.includes(name)).length
-  // Only the issuers with tokens on BNB Chain.
-  const names = Object.keys(ISSUER_INFO).filter((n) => !assets || count(n) > 0)
-  const scroll = (d: number) => scroller.current?.scrollBy({ left: d * 316, behavior: 'smooth' })
+  // Only the issuers with tokens on BNB Chain, the one with the most assets first.
+  const names = Object.keys(ISSUER_INFO).filter((n) => !assets || count(n) > 0).sort((a, b) => count(b) - count(a))
   return (
     <Box>
       <Container>
@@ -539,35 +537,25 @@ function IssuersSection() {
           id="issuers"
           label="Issuers"
           title="The issuers behind every asset."
-          action={
-            <Box sx={{ display: 'flex', gap: 0.75 }}>
-              <RoundButton aria-label="Scroll left" onClick={() => scroll(-1)}>
-                <ChevronLeftIcon size={16} />
-              </RoundButton>
-              <RoundButton light aria-label="Scroll right" onClick={() => scroll(1)}>
-                <ChevronRightIcon size={16} />
-              </RoundButton>
-            </Box>
-          }
+          action={<Button component={Link} to="/issuers" sx={Bt}>All issuers</Button>}
         />
-      </Container>
-      <Box ref={scroller} sx={{ display: 'flex', gap: '16px', overflowX: 'auto', scrollSnapType: 'x mandatory', px: { xs: t.layout.gutter.xs, sm: t.layout.gutter.sm, lg: `max(${t.layout.gutter.lg}, calc((100vw - ${t.layout.maxWidth}px) / 2))` }, pb: 2, scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>
+      <Box sx={{ display: { xs: 'flex', lg: 'grid' }, gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 2, overflowX: { xs: 'auto', lg: 'visible' }, scrollSnapType: 'x mandatory', mx: { xs: `-${t.layout.gutter.xs}`, sm: `-${t.layout.gutter.sm}`, lg: 0 }, px: { xs: t.layout.gutter.xs, sm: t.layout.gutter.sm, lg: 0 }, pb: { xs: 1, lg: 0 }, scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>
         {names.map((name, i) => {
           const info = ISSUER_INFO[name]
           const n = count(name)
           return (
-            <Box key={name} sx={{ ...In, background: t.color.raised, borderRadius: '12px', width: 300, flexShrink: 0, scrollSnapAlign: 'start', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-              <Box className="force-dark" sx={{ position: 'relative', height: 220, display: 'grid', placeItems: 'center' }}>
+            <Box key={name} sx={{ ...In, background: t.color.raised, borderRadius: '12px', width: { xs: 260, lg: 'auto' }, minWidth: 0, flexShrink: 0, scrollSnapAlign: 'start', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+              <Box className="force-dark" sx={{ position: 'relative', height: 180, display: 'grid', placeItems: 'center' }}>
                 <Box component="img" src={pub('/design/gradient.webp')} alt="" loading="lazy" sx={{ ...cover, opacity: 0.55, filter: `hue-rotate(${i * 30}deg)` }} />
                 <Typography sx={{ ...t.type.overline, position: 'absolute', left: 18, top: 16, color: t.color.text }}>
                   {String(i + 1).padStart(2, '0')} / {String(names.length).padStart(2, '0')}
                 </Typography>
-                <Avatar src={ISSUER_LOGOS[name]} alt={name} sx={{ position: 'relative', width: 88, height: 88, borderRadius: '22px', background: t.color.page, fontSize: 28, boxShadow: '0 12px 30px rgba(0,0,0,.4)' }}>
+                <Avatar src={ISSUER_LOGOS[name]} alt={name} sx={{ position: 'relative', width: 76, height: 76, borderRadius: '20px', background: t.color.page, fontSize: 28, boxShadow: '0 12px 30px rgba(0,0,0,.4)' }}>
                   {name[0]}
                 </Avatar>
               </Box>
-              <Box sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 1, flex: 1 }}>
-                <Typography sx={{ ...t.type.overline, color: t.color.textMuted }}>{info.by}</Typography>
+              <Box sx={{ p: 2.25, display: 'flex', flexDirection: 'column', gap: 1, flex: 1 }}>
+                <Typography noWrap sx={{ ...t.type.overline, color: t.color.textMuted }}>{info.by}</Typography>
                 <Typography component="h3" sx={{ ...t.type.cardTitle, color: t.color.text }}>
                   {name}
                 </Typography>
@@ -577,7 +565,7 @@ function IssuersSection() {
                     <ArrowUpRightIcon size={13} /> Website
                   </Box>
                   <Box component={Link} to="/issuers" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, ...t.type.caption, fontSize: 13, color: t.color.text, textDecoration: 'none', '&:hover': { color: t.color.green } }}>
-                    <UsersIcon size={13} /> {n ? `${n} assets` : 'Assets'}
+                    <UsersIcon size={13} /> {n ? `${n} asset${n === 1 ? '' : 's'}` : 'Assets'}
                   </Box>
                 </Box>
               </Box>
@@ -585,6 +573,7 @@ function IssuersSection() {
           )
         })}
       </Box>
+      </Container>
     </Box>
   )
 }

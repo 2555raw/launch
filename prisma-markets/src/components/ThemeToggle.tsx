@@ -2,7 +2,7 @@ import { Box } from '@mui/material'
 import { useColorScheme } from '@mui/material/styles'
 import { t } from '../theme/tokens'
 
-// Light by default; the choice is kept in localStorage (assetra-theme) by MUI's colour-scheme provider.
+// Dark by default; the choice is kept in localStorage (assetra-theme) by MUI's colour-scheme provider.
 export function ThemeToggle() {
   const { mode, systemMode, setMode } = useColorScheme()
   const dark = (mode === 'system' ? systemMode : mode) === 'dark'

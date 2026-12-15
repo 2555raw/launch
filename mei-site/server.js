@@ -69,6 +69,25 @@ async function get(url, enc) {
   return r.json();
 }
 
+// The SHAO coin itself (launched on flap.sh). Market data from DexScreener's public API, cached 30 s.
+const COIN = process.env.COIN_ADDRESS || '0x83105D4fC34EC6C623Ed13F37813c570e0A37777';
+let coinCache = null, coinAt = 0;
+async function coinInfo() {
+  if (coinCache && Date.now() - coinAt < 30000) return coinCache;
+  try {
+    const d = await get('https://api.dexscreener.com/latest/dex/tokens/' + COIN);
+    const pr = (d.pairs || []).filter(x => x.chainId === 'bsc' && x.baseToken && x.baseToken.address.toLowerCase() === COIN.toLowerCase())
+      .sort((a, b) => ((b.liquidity || {}).usd || 0) - ((a.liquidity || {}).usd || 0))[0];
+    coinCache = pr ? { address: COIN, name: pr.baseToken.name, symbol: pr.baseToken.symbol, priceUsd: +pr.priceUsd || null,
+      mcap: pr.marketCap || pr.fdv || null, liqUsd: (pr.liquidity || {}).usd || null, vol24: (pr.volume || {}).h24 || 0,
+      chg24: (pr.priceChange || {}).h24 ?? null, buys24: ((pr.txns || {}).h24 || {}).buys || 0, sells24: ((pr.txns || {}).h24 || {}).sells || 0,
+      dex: pr.dexId, pair: pr.pairAddress, url: pr.url, created: pr.pairCreatedAt || null }
+      : { address: COIN, none: true };
+    coinAt = Date.now();
+  } catch { if (!coinCache) return { address: COIN, error: true }; }
+  return coinCache;
+}
+
 async function loadQuotes() {
   if (Date.now() - quotesAt < 20000) return;
   quotesAt = Date.now();
@@ -408,6 +427,9 @@ const server = http.createServer(async (req, res) => {
       }
       /* pool watch: for every stock token, is there still a market, and how far is the pool price
          (a ~0.1 BNB buy) from the real share price? Read daily by a scheduled check. */
+      if (req.method === 'GET' && p === '/api/coin') {   // the SHAO coin's market (DexScreener), for the home card
+        return send(res, 200, await coinInfo());
+      }
       if (req.method === 'GET' && p === '/api/geo') {   // country from the IP (GeoLite2), for the trading restriction
         const g = geoip ? geoip.lookup(ip) : null, country = g ? g.country : null;
         return send(res, 200, { country, blocked: BLOCKED_CC.has(country) });

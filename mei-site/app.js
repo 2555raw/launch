@@ -1297,7 +1297,25 @@ topic0 = ${TOPIC.Launched}`)}
 
 /* ------------------------------------------------------------------ launchpad: list */
 // Home: latest launches (real ones only; nothing is shown that is not on chain).
+// SHAO coin card on the home hero: live price, market cap and volume, refreshed every 30 s
+async function fillCoin() {
+  const box = $('#heroCards'); if (!box || !S.api) return;
+  let c = null; try { c = await api('/api/coin'); } catch {}
+  if (!$('#heroCards') || !c || c.none || c.error) return;
+  const sh = c.address.slice(0, 6) + '…' + c.address.slice(-4);
+  box.innerHTML = `<div class="hcard coinc">
+    <div class="t"><span class="hti cmk">芍</span><div class="htn"><b>${esc(c.name)} <span class="mono dim2">$${esc(c.symbol)}</span></b><small><i class="livedot"></i>${L({ zh: '已上线 · BNB Chain', en: 'Live · BNB Chain' })}</small></div></div>
+    <div class="v"><span>$${tinyNum(c.priceUsd)}</span>${c.chg24 != null ? `<small class="${cls(c.chg24)}">${pct(c.chg24)} <span class="dim2">24h</span></small>` : ''}</div>
+    <div class="cstats"><div><span>${L({ zh: '市值', en: 'Market cap' })}</span><b>${c.mcap != null ? usdShort(c.mcap) : '—'}</b></div>
+      <div><span>${L({ zh: '24h 成交', en: '24h volume' })}</span><b>${usdShort(c.vol24 || 0)}</b></div>
+      <div><span>${L({ zh: '流动性', en: 'Liquidity' })}</span><b>${c.liqUsd != null ? usdShort(c.liqUsd) : '—'}</b></div></div>
+    <div class="cca"><span>CA</span><code>${sh}</code><button data-copy="${esc(c.address)}">${L({ zh: '复制', en: 'Copy' })}</button></div>
+    <a class="btn btn-dark sm cbuy" href="${esc(c.url)}" target="_blank" rel="noopener">${L({ zh: '查看行情', en: 'View chart' })} ↗</a>
+  </div>`;
+  clearTimeout(fillCoin.t); fillCoin.t = setTimeout(() => route === 'home' ? fillCoin() : 0, 30000);
+}
 async function fillHome() {
+  fillCoin();
   const box = $('#homeLaunches'); if (!box) return;
   let list = [];
   if (S.api && CH().launchpad) { try { list = await api('/api/launches'); } catch {} }

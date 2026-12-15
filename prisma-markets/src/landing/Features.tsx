@@ -240,10 +240,11 @@ function MarketsSection() {
         }
       />
       <Box sx={{ display: 'grid', gap: '16px', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '2fr 1fr' } }}>
-        <Reveal y={20}>
-          <Box className="force-dark" sx={{ position: 'relative', overflow: 'hidden', borderRadius: t.radius.card, minHeight: { xs: 340, md: 400 }, p: { xs: 2.5, md: 3 }, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+        <Box>
+          <Box className="force-dark" sx={{ position: 'relative', overflow: 'hidden', isolation: 'isolate', background: '#060606', borderRadius: t.radius.card, minHeight: { xs: 340, md: 400 }, p: { xs: 2.5, md: 3 }, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
             <Box component="img" src={pub('/wallstreet.webp')} alt="" loading="lazy" sx={{ ...cover, filter: 'grayscale(1) brightness(1.55) contrast(1.1)' }} />
-            {/* Always in the brand blue: the photo is lifted, then recoloured in the accent. */}
+            {/* Always in the brand blue on black, in both schemes: the card has its own black ground and is isolated,
+                so the blend never reaches the page behind it and the fade-in does not change its colour. */}
             <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: t.color.accent, mixBlendMode: 'color' }} />
             <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'rgba(19,70,231,.22)', mixBlendMode: 'screen' }} />
             <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(6,6,6,0) 45%, rgba(6,6,6,.55) 75%, rgba(6,6,6,.88) 100%)' }} />
@@ -253,7 +254,7 @@ function MarketsSection() {
               <Typography sx={{ ...t.type.small, color: t.color.textMuted, mt: 0.5, maxWidth: 520 }}>Stocks, ETFs, commodities, private credit and treasuries from every issuer, on BNB Chain.</Typography>
             </Box>
           </Box>
-        </Reveal>
+        </Box>
         <Reveal delay={0.1} y={20} style={{ height: '100%' }}>
           <Box sx={{ background: t.color.raised, borderRadius: t.radius.card, p: { xs: 3, md: 3.25 }, minHeight: { md: 400 }, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 4 }}>
             <Typography sx={{ ...t.type.body, color: t.color.textSoft }}>Tokenized stocks, stablecoins and any other token, priced across every DEX, bridge and solver, and the best return comes first.</Typography>

@@ -1,11 +1,11 @@
-// Chinese for the whole site through Google's page translator. Nothing loads until someone picks 中文;
-// the choice is kept in localStorage and the googtrans cookie, and switching reloads the page so
+// Chinese for the whole site through Google's page translator. Chinese is the default; English is used
+// once someone picks it. The choice is kept in localStorage and the googtrans cookie, and switching reloads the page so
 // React renders a clean tree before the translator rewrites the text.
 const KEY = 'prisma-lang'
 export type Lang = 'en' | 'zh'
 
 export const currentLang = (): Lang => {
-  try { return localStorage.getItem(KEY) === 'zh' ? 'zh' : 'en' } catch { return 'en' }
+  try { return localStorage.getItem(KEY) === 'en' ? 'en' : 'zh' } catch { return 'zh' }
 }
 
 function setCookie(value: string | null) {

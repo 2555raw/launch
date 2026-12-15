@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { AppBar, Box, Button, ClickAwayListener, Drawer, Fade, Grow, ListSubheader, MenuItem, MenuList, Paper, Popper, useMediaQuery } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { BRAND, SOCIAL, gutterPx, t } from '../theme/tokens'
+import { XHandle } from './XLink'
+import { BRAND, gutterPx, t } from '../theme/tokens'
 import { NavSearch } from './NavSearch'
 import { Ct, Vg, roundBtn } from '../theme/styles'
 import { ChevronDownIcon, CloseIcon, PlusIcon } from './icons'
@@ -276,16 +277,6 @@ function BurgerMenu() {
 // Bordered nav control: the X handle, the theme switch, the language switch and Create index share it.
 const outlineBox = { height: 34, borderRadius: '8px', border: `1px solid ${t.color.border}`, background: t.color.page, transition: 'border-color .15s, color .15s', '&:hover': { borderColor: 'rgba(var(--ink),.28)', color: t.color.text } } as const
 const outlineBtn = { ...outlineBox, minWidth: 0, px: 1.5, fontSize: 13, fontWeight: 500, letterSpacing: '-0.02em', color: t.color.text, whiteSpace: 'nowrap', textTransform: 'none', '&:hover': { ...outlineBox['&:hover'], background: t.color.hover } } as const
-
-// The X account as a bordered button with the handle; the glyph alone when space is short.
-function XHandle({ compact }: { compact?: boolean }) {
-  return (
-    <Box component="a" href={SOCIAL.x} target="_blank" rel="noopener noreferrer" aria-label={`${BRAND.name} on X, ${SOCIAL.handle}`} className="notranslate" translate="no" sx={{ ...outlineBox, display: 'inline-flex', alignItems: 'center', gap: 0.75, px: compact ? 1.1 : 1.25, color: t.color.text, fontSize: 13, fontWeight: 500, textDecoration: 'none', whiteSpace: 'nowrap' }}>
-      <svg width={13} height={13} viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
-      {!compact && SOCIAL.handle}
-    </Box>
-  )
-}
 
 // 中 | EN, the current language filled in the brand blue.
 function LangSwitch() {

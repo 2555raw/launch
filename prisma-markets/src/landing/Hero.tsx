@@ -6,23 +6,23 @@ import { Bt, Lt } from '../theme/styles'
 import { Reveal } from '../components/motion'
 import { ArrowRightIcon } from '../components/icons'
 import { Marquee } from '../components/ui'
-import { CHAIN_NAME_LOGOS, ISSUER_LOGOS, useAssets } from '../lib/api'
+import { CHAIN_NAME_LOGOS, ISSUER_INFO, ISSUER_LOGOS, useAssets } from '../lib/api'
 import { pub } from '../lib/base'
 import { LaunchMachine } from './LaunchMachine'
 import { actions } from '../store'
 
 // What Rodra is built on and plugs into on BNB Chain: every one of these is used by the site.
 const PARTNERS = [
-  { name: 'BNB Chain', logo: CHAIN_NAME_LOGOS['BNB Chain'] },
-  { name: 'PancakeSwap', logo: pub('/logos/integrations/pancakeswap.png') },
-  { name: 'LI.FI', logo: pub('/logos/integrations/lifi.png') },
-  { name: 'bStocks', logo: ISSUER_LOGOS.bStocks },
-  { name: 'xStocks', logo: ISSUER_LOGOS.xStocks },
-  { name: 'Ondo', logo: ISSUER_LOGOS.Ondo },
-  { name: 'Tether', logo: ISSUER_LOGOS.Tether },
-  { name: 'USDC', logo: pub('/img/tokens/usdc.png') },
-  { name: 'MetaMask', logo: pub('/logos/integrations/metamask.png') },
-  { name: 'Trust Wallet', logo: pub('/logos/integrations/trustwallet.png') },
+  { name: 'BNB Chain', logo: CHAIN_NAME_LOGOS['BNB Chain'], url: 'https://www.bnbchain.org' },
+  { name: 'PancakeSwap', logo: pub('/logos/integrations/pancakeswap.png'), url: 'https://pancakeswap.finance' },
+  { name: 'LI.FI', logo: pub('/logos/integrations/lifi.png'), url: 'https://li.fi' },
+  { name: 'bStocks', logo: ISSUER_LOGOS.bStocks, url: ISSUER_INFO.bStocks.url },
+  { name: 'xStocks', logo: ISSUER_LOGOS.xStocks, url: ISSUER_INFO.xStocks.url },
+  { name: 'Ondo', logo: ISSUER_LOGOS.Ondo, url: ISSUER_INFO.Ondo.url },
+  { name: 'Tether', logo: ISSUER_LOGOS.Tether, url: 'https://tether.to' },
+  { name: 'USDC', logo: pub('/img/tokens/usdc.png'), url: 'https://www.circle.com/usdc' },
+  { name: 'MetaMask', logo: pub('/logos/integrations/metamask.png'), url: 'https://metamask.io' },
+  { name: 'Trust Wallet', logo: pub('/logos/integrations/trustwallet.png'), url: 'https://trustwallet.com' },
 ]
 
 export function Partners({ label = 'Built on BNB Chain with:' }: { label?: string }) {
@@ -31,9 +31,9 @@ export function Partners({ label = 'Built on BNB Chain with:' }: { label?: strin
       <Typography sx={{ ...t.type.body, color: t.color.textSoft, textAlign: 'center' }}>{label}</Typography>
       <Marquee duration={40} sx={{ mt: 2.5 }}>
         {PARTNERS.map((p) => (
-          <Box key={p.name} sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.25, flexShrink: 0, px: { xs: 2.5, md: 3.5 } }}>
+          <Box key={p.name} component="a" href={p.url} target="_blank" rel="noopener noreferrer" title={`${p.name} website`} sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.25, flexShrink: 0, mx: { xs: 1.25, md: 2 }, px: { xs: 1.25, md: 1.5 }, py: 0.75, borderRadius: '12px', textDecoration: 'none', color: t.color.text, opacity: 0.9, transition: 'opacity .25s, background .25s, transform .25s', '&:hover, &:focus-visible': { opacity: 1, background: t.color.hover, transform: 'translateY(-1px)', outline: 'none' } }}>
             <Box component="img" src={p.logo} alt="" sx={{ width: 26, height: 26, borderRadius: '7px', objectFit: 'cover', flexShrink: 0 }} />
-            <Typography sx={{ fontSize: { xs: 17, md: 20 }, fontWeight: 600, letterSpacing: '-0.03em', color: t.color.text, whiteSpace: 'nowrap', opacity: 0.9 }}>{p.name}</Typography>
+            <Typography component="span" sx={{ fontSize: { xs: 17, md: 20 }, fontWeight: 600, letterSpacing: '-0.03em', whiteSpace: 'nowrap' }}>{p.name}</Typography>
           </Box>
         ))}
       </Marquee>

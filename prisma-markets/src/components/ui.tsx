@@ -100,15 +100,35 @@ export function CountUp({ value }: { value: string }) {
 }
 
 // Infinite horizontal ticker; pass the items once, they are repeated to fill the loop.
-export function Marquee({ children, duration = 36, sx }: { children: ReactNode; duration?: number; sx?: Sx }) {
+// A row that scrolls on its own. With the pointer on it, it glides down to a crawl (eased, no jump) so a
+// logo can be read and clicked, and speeds back up when the pointer leaves.
+export function Marquee({ children, duration = 36, slow = 0.12, sx }: { children: ReactNode; duration?: number; slow?: number; sx?: Sx }) {
+  const track = useRef<HTMLDivElement>(null)
+  const raf = useRef(0)
+  const easeTo = (target: number) => {
+    const anim = track.current?.getAnimations?.()[0]
+    if (!anim) return
+    cancelAnimationFrame(raf.current)
+    const from = anim.playbackRate
+    const t0 = performance.now()
+    const ms = 700
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / ms)
+      const e = 1 - Math.pow(1 - k, 3)
+      anim.playbackRate = from + (target - from) * e
+      if (k < 1) raf.current = requestAnimationFrame(step)
+    }
+    raf.current = requestAnimationFrame(step)
+  }
+  useEffect(() => () => cancelAnimationFrame(raf.current), [])
   const run = (k: number) => (
     <Box key={k} aria-hidden={k > 0} sx={{ display: 'flex', flexShrink: 0 }}>
       {children}
     </Box>
   )
   return (
-    <Box sx={{ overflow: 'hidden', WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)', maskImage: 'linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)', ...sx }}>
-      <Box sx={{ display: 'flex', width: 'max-content', '@keyframes tickerRtl': { from: { transform: 'translateX(0)' }, to: { transform: 'translateX(-50%)' } }, animation: `tickerRtl ${duration}s linear infinite`, '&:hover': { animationPlayState: 'paused' }, '@media (prefers-reduced-motion: reduce)': { animation: 'none' } }}>
+    <Box onMouseEnter={() => easeTo(slow)} onMouseLeave={() => easeTo(1)} onFocus={() => easeTo(0)} onBlur={() => easeTo(1)} sx={{ overflow: 'hidden', WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)', maskImage: 'linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)', ...sx }}>
+      <Box ref={track} sx={{ display: 'flex', width: 'max-content', '@keyframes tickerRtl': { from: { transform: 'translateX(0)' }, to: { transform: 'translateX(-50%)' } }, animation: `tickerRtl ${duration}s linear infinite`, '@media (prefers-reduced-motion: reduce)': { animation: 'none' } }}>
         {run(0)}
         {run(1)}
       </Box>

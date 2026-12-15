@@ -6,7 +6,7 @@ import { useNavSelect } from './Nav'
 import { isStandalone, openInstallSheet } from '../lib/pwa'
 import { Wordmark } from './Logo'
 import { pub } from '../lib/base'
-import { XLink } from './XLink'
+import { XHandle } from './XLink'
 import { PqBadge } from './PqBadge'
 
 // A curated footer: the main destinations only. The full map lives in the nav menus.
@@ -50,9 +50,7 @@ export function Footer() {
             <Wordmark size={24} />
             <Typography sx={{ ...t.type.body, color: t.color.textMuted, mt: 2.5, maxWidth: 340 }}>The unified marketplace for tokenized stocks, ETFs, commodities and every other on-chain asset, on BNB Chain.</Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 3 }}>
-              <Box sx={{ ml: '-9px' }}>
-                <XLink size={16} />
-              </Box>
+              <XHandle />
             </Box>
           </Box>
           {columns.map((c) => (

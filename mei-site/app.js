@@ -1856,10 +1856,13 @@ function kChart(LW, el, c, { fv = v => fmt(v), trades = [], k = 1, fadeBefore = 
   const lows = rows.map(r => r[3]).filter(v => v > 0);
   const pf = { type: 'custom', formatter: fv, minMove: 10 ** Math.min(-2, Math.floor(Math.log10(Math.min(...lows) || 1)) - 3) };
   const ct = ctype(), ohlc = !['line', 'area'].includes(ct), BLUE = '#2962ff';
-  const main = ct === 'line' ? chart.addSeries(LW.LineSeries, { color: BLUE, lineWidth: 2, priceFormat: pf, priceLineStyle: 2 })
-    : ct === 'area' ? chart.addSeries(LW.AreaSeries, { lineColor: BLUE, topColor: 'rgba(41,98,255,.32)', bottomColor: 'rgba(41,98,255,0)', lineWidth: 2, priceFormat: pf, priceLineStyle: 2 })
-    : ct === 'bar' ? chart.addSeries(LW.BarSeries, { upColor: upC, downColor: dnC, thinBars: false, priceFormat: pf, priceLineStyle: 2 })
-    : chart.addSeries(LW.CandlestickSeries, { upColor: ct === 'hollow' ? 'rgba(0,0,0,0)' : upC, downColor: dnC, borderUpColor: upC, borderDownColor: dnC, wickUpColor: upC, wickDownColor: dnC, priceFormat: pf, priceLineStyle: 2 });
+  // a flat series (a new token with no trades yet) gets a price range around it, or the axis collapses
+  const hiAll = Math.max(...rows.map(r => r[2])), loAll = Math.min(...lows);
+  const flat = hiAll - loAll < hiAll * 1e-6 ? { autoscaleInfoProvider: () => ({ priceRange: { minValue: hiAll * 0.8, maxValue: hiAll * 1.2 } }) } : {};
+  const main = ct === 'line' ? chart.addSeries(LW.LineSeries, { color: BLUE, lineWidth: 2, priceFormat: pf, priceLineStyle: 2, ...flat })
+    : ct === 'area' ? chart.addSeries(LW.AreaSeries, { lineColor: BLUE, topColor: 'rgba(41,98,255,.32)', bottomColor: 'rgba(41,98,255,0)', lineWidth: 2, priceFormat: pf, priceLineStyle: 2, ...flat })
+    : ct === 'bar' ? chart.addSeries(LW.BarSeries, { upColor: upC, downColor: dnC, thinBars: false, priceFormat: pf, priceLineStyle: 2, ...flat })
+    : chart.addSeries(LW.CandlestickSeries, { upColor: ct === 'hollow' ? 'rgba(0,0,0,0)' : upC, downColor: dnC, borderUpColor: upC, borderDownColor: dnC, wickUpColor: upC, wickDownColor: dnC, priceFormat: pf, priceLineStyle: 2, ...flat });
   // backtest candles (before an index went live) are drawn faded
   const shape = rs => (ct === 'ha' ? heikin(rs) : rs).map(([time, open, high, low, close]) => { if (!ohlc) return { time, value: close };
     const b = { time, open, high, low, close };
@@ -1874,7 +1877,7 @@ function kChart(LW, el, c, { fv = v => fmt(v), trades = [], k = 1, fadeBefore = 
     chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 }, visible: false });
     vol.setData(rows.map(([time, o, , , cl, v]) => ({ time, value: v, color: (cl >= o ? upC : dnC) + '55' })));
   }
-  const lineOf = (vals, color, extra = {}, pane = 0) => { const sr = chart.addSeries(LW.LineSeries, { color, lineWidth: 1.5, priceFormat: pf, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false, ...extra }, pane);
+  const lineOf = (vals, color, extra = {}, pane = 0) => { const sr = chart.addSeries(LW.LineSeries, { color, lineWidth: 1.5, priceFormat: pf, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false, ...(pane ? {} : flat), ...extra }, pane);
     sr.setData(vals.map((v, i) => v == null ? { time: times[i] } : { time: times[i], value: v })); return sr; };
   for (const [key, n] of [['ma20', 20], ['ma50', 50], ['ma200', 200]]) if (on.includes(key)) lineOf(sma(closes, n), IND_COL[key]);
   if (on.includes('ema20')) lineOf(ema(closes, 20), IND_COL.ema20);

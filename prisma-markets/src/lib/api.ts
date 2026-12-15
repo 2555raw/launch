@@ -7,7 +7,11 @@ import { verifiedJson } from './pq'
 
 export const ARC = 5042
 export const ROBINHOOD = 4663
-export const LIVE_CHAINS = [ROBINHOOD, ARC]
+export const BNB = 56
+export const BASE = 8453
+// The home chain: swaps, stock pages and pools default to BNB Chain.
+export const HOME_CHAIN = BNB
+export const LIVE_CHAINS = [BNB, BASE]
 export const LIFI = 'https://li.quest/v1'
 // Optional LI.FI API key (VITE_LIFI_API_KEY) lifts the public per-IP rate limit on quotes and token lists.
 export const lifiInit = (): RequestInit => (import.meta.env.VITE_LIFI_API_KEY ? { headers: { 'x-lifi-api-key': String(import.meta.env.VITE_LIFI_API_KEY) } } : {})

@@ -6,7 +6,7 @@
 // them one by one. Nothing is custodial: tokens sit in the wallet the whole time.
 import { useSyncExternalStore } from 'react'
 import { encodeFunctionData, erc20Abi, formatUnits, maxUint256, parseUnits, type Address, type WalletClient } from 'viem'
-import { ROBINHOOD, type Asset, type Chain } from './api'
+import type { Asset, Chain } from './api'
 import { assertPreview, chainMeta, fetchQuote, isNative, readAllowance, readBalance, waitForTx, type ChainX } from './lifi'
 import { PAY_TOKENS, PLATFORM_FEE, tokenPrice, type PlanToken } from './autoInvest'
 
@@ -262,7 +262,7 @@ export async function executeRebalance(v: Vault, trades: PlannedTrade[], ctx: { 
   return rb
 }
 
-// Defaults for a new vault on Robinhood Chain, funded with USDG.
-export const DEFAULT_CHAIN = ROBINHOOD
+// Defaults for a new vault on BNB Chain.
+export const DEFAULT_CHAIN = 56 // BNB Chain
 export const defaultQuote = (chainId: number) => QUOTE_TOKENS.find((q) => q.chainId === chainId) ?? QUOTE_TOKENS[2]
 export const chainsWithQuote = (chains: Chain[] | undefined) => QUOTE_TOKENS.filter((q) => chains?.some((c) => c.id === q.chainId && c.chainType === 'EVM'))

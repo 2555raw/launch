@@ -3,7 +3,7 @@ import { Avatar, Box, Button, Typography } from '@mui/material'
 import { formatUnits } from 'viem'
 import { BRAND, fonts, t, z } from '../theme/tokens'
 import { Bt } from '../theme/styles'
-import { ARC, ROBINHOOD, chainLogo, useChains } from '../lib/api'
+import { BNB, chainLogo, useChains } from '../lib/api'
 import { readBalance } from '../lib/lifi'
 import { shortAddress, useWallet } from '../components/wallet/WalletProvider'
 import { Page, PageHero, Panel } from './common'
@@ -11,9 +11,10 @@ import { pub } from '../lib/base'
 import { Sk } from '../components/Skeleton'
 
 const WATCH = [
-  { chainId: ROBINHOOD, symbol: 'ETH', address: '0x0000000000000000000000000000000000000000', decimals: 18, logo: '/img/tokens/eth.png' },
-  { chainId: ROBINHOOD, symbol: 'USDG', address: '0x5fc5360d0400a0fd4f2af552add042d716f1d168', decimals: 6, logo: '/img/tokens/usdg.png' },
-  { chainId: ARC, symbol: 'USDC', address: '0x3600000000000000000000000000000000000000', decimals: 6, logo: '/img/tokens/usdc.png' },
+  { chainId: BNB, symbol: 'BNB', address: '0x0000000000000000000000000000000000000000', decimals: 18, logo: '/img/tokens/bnb.png' },
+  { chainId: BNB, symbol: 'USDT', address: '0x55d398326f99059ff775485246999027b3197955', decimals: 18, logo: '/img/tokens/usdt.png' },
+  { chainId: BNB, symbol: 'USDC', address: '0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d', decimals: 18, logo: '/img/tokens/usdc.png' },
+  { chainId: 8453, symbol: 'USDC', address: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', decimals: 6, logo: '/img/tokens/usdc.png' },
 ]
 
 export default function PortfolioPage() {

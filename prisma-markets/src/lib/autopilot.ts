@@ -9,9 +9,10 @@ import artifact from '../../contracts/VerdexAutoInvest.json'
 import { AUTOINVEST_ADDRESS as BUILT_IN, BASE_AUTOINVEST_ADDRESS as BASE_BUILT_IN } from '../../scripts/autoinvest-address.mjs'
 import type { Asset } from './api'
 import { waitForTx } from './lifi'
-import { DEEP_POOL_USD } from './yield'
+// A pool counts as deep enough to route a recurring buy through from this much liquidity.
+const DEEP_POOL_USD = 25_000
 import { BASE_INDEX, ROBINHOOD_INDEX, type IndexChain } from './indexChains'
-import { MULTICALL3, USDG, clientFor, ensureChainOn, sendTx, stockTokensOn, type Pool, type StockToken, type TxCtx } from './pools'
+import { BSC_NET, MULTICALL3, USDG, clientFor, ensureChainOn, sendTx, stockTokensOn, type Pool, type StockToken, type TxCtx } from './pools'
 
 // The deployed contract: built into the site once it lands, with an env override for previews.
 export const AUTOINVEST_ADDRESS = (String(import.meta.env.VITE_AUTOINVEST_ADDRESS ?? '').trim() || BUILT_IN).trim()
@@ -144,10 +145,11 @@ export function useAllowance(pc: PlanChain, owner: Address | undefined) {
   return useQuery({ queryKey: ['autopilot-allowance', pc.key, owner?.toLowerCase()], queryFn: () => readAllowance(pc, owner!), enabled: pc.deployed && !!owner, staleTime: 10_000, retry: 1 })
 }
 
-// The pool a plan trades in: the deepest USDG pool for the stock, if it is deep enough to buy from.
+// The pool a plan trades in: the deepest dollar pool for the stock (USDG, USDC or USDT), if it is deep enough to buy from.
 // On Base the pools are quoted in USDC; the quote is whatever the chain's pools carry, so the same function serves both.
+const DOLLARS = new Set([USDG.address, BASE_INDEX.quote.address, ...BSC_NET.quotes.filter((q) => q.symbol !== 'WBNB').map((q) => q.address)].map((x) => x.toLowerCase()))
 export function poolFor(stock: StockToken, pools: Pool[]): Pool | undefined {
-  const mine = pools.filter((p) => (p.quote.address.toLowerCase() === USDG.address.toLowerCase() || p.quote.address.toLowerCase() === BASE_INDEX.quote.address.toLowerCase()) && (p.token0.address.toLowerCase() === stock.address.toLowerCase() || p.token1.address.toLowerCase() === stock.address.toLowerCase()))
+  const mine = pools.filter((p) => DOLLARS.has(p.quote.address.toLowerCase()) && (p.token0.address.toLowerCase() === stock.address.toLowerCase() || p.token1.address.toLowerCase() === stock.address.toLowerCase()))
   return mine.sort((a, b) => b.liquidityUsd - a.liquidityUsd)[0]
 }
 export const deepEnough = (pool: Pool | undefined) => !!pool && pool.liquidityUsd >= DEEP_POOL_USD

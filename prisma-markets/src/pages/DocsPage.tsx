@@ -14,9 +14,8 @@ import { scrollToId } from '../navData'
 const GROUPS: { title: string; ids: string[] }[] = [
   { title: 'Get started', ids: ['overview', 'fees', 'safety', 'faq'] },
   { title: 'Trade', ids: ['swap-and-bridge', 'private-swaps', 'tracking-a-transfer', 'supported-chains', 'auto-invest', 'orders', 'agent'] },
-  { title: 'Invest', ids: ['tokenized-baskets', 'verdex-index', 'vaults', 'strategies', 'private-markets', 'phase-4'] },
-  { title: 'Earn and lend', ids: ['tokenized-pools', 'verdex-pools', 'asset-yield', 'launchpad', 'lend-and-borrow', 'verdex-lend', 'leverage'] },
-  { title: 'Automation', ids: ['auto-invest-without-you', 'orders-without-you', 'vaults-without-you', 'agent-without-you', 'copy-a-wallet'] },
+  { title: 'Invest', ids: ['tokenized-baskets', 'verdex-index', 'vaults', 'private-markets', 'phase-4'] },
+  { title: 'Earn and lend', ids: ['tokenized-pools', 'verdex-pools', 'lend-and-borrow'] },
   { title: 'Developers', ids: ['api', 'audit'] },
 ]
 

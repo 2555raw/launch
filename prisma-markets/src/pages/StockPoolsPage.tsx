@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { type Address } from 'viem'
 import { BRAND, t, z } from '../theme/tokens'
 import { Bt, Lt, Vg } from '../theme/styles'
-import { CHAIN_NAME_LOGOS, ROBINHOOD, fmtCompact, fmtUsd, useAssets, useChains } from '../lib/api'
+import { BNB, CHAIN_NAME_LOGOS, fmtCompact, fmtUsd, useAssets, useChains } from '../lib/api'
 import { describeError, explorerTx, type ChainX } from '../lib/lifi'
 import { PHASE_LABEL, POSITION_MANAGER, addLiquidity, collectFees, fmtFee, fmtPrice, fmtQty, fromRaw, fullRange, pairAmount, rangeTicks, readBalances, removeLiquidity, tickBand, toRaw, usePools, usePositions, type Phase, type Pool, type Position } from '../lib/pools'
 import { resolveImg } from '../lib/img'
@@ -49,12 +49,12 @@ function PoolMark({ pool, size = 44 }: { pool: Pool; size?: number }) {
   return (
     <Box sx={{ position: 'relative', width: size, height: size, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
       <Avatar src={resolveImg(pool.logo)} sx={{ width: size * 0.64, height: size * 0.64, background: z.surface2, fontSize: 10 }}>{pool.ticker[0]}</Avatar>
-      <Avatar src={CHAIN_NAME_LOGOS['Robinhood Chain']} sx={{ width: 14, height: 14, position: 'absolute', right: 6, bottom: 6, border: `1.5px solid ${t.color.page}` }} />
+      <Avatar src={CHAIN_NAME_LOGOS['BNB Chain'] ?? CHAIN_NAME_LOGOS['BSC']} sx={{ width: 14, height: 14, position: 'absolute', right: 6, bottom: 6, border: `1.5px solid ${t.color.page}` }} />
     </Box>
   )
 }
 const Fee = ({ fee }: { fee: number }) => <Box component="span" sx={{ ...Vg, ml: 0, fontSize: 11 }}>{fmtFee(fee)}</Box>
-const quoteName = (p: Pool) => (p.quote.symbol === 'WETH' ? 'ETH' : p.quote.symbol)
+const quoteName = (p: Pool) => (p.quote.symbol === 'WETH' ? 'ETH' : p.quote.symbol === 'WBNB' ? 'BNB' : p.quote.symbol)
 const stockAmt = (p: Position) => (p.pool.stockIsToken0 ? p.amount0 : p.amount1)
 const quoteAmt = (p: Position) => (p.pool.stockIsToken0 ? p.amount1 : p.amount0)
 
@@ -224,7 +224,7 @@ function AddPanel({ pool, chain, onDone, onClose }: { pool: Pool; chain: ChainX 
       {tx && (
         <Typography sx={{ fontSize: 12, color: t.color.green, mt: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
           Position added.
-          <Box component="a" href={explorerTx(chain, ROBINHOOD, tx)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text, display: 'inline-flex', alignItems: 'center', gap: 0.5, textDecoration: 'none' }}>
+          <Box component="a" href={explorerTx(chain, BNB, tx)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text, display: 'inline-flex', alignItems: 'center', gap: 0.5, textDecoration: 'none' }}>
             View <ExternalIcon size={12} />
           </Box>
         </Typography>
@@ -232,7 +232,7 @@ function AddPanel({ pool, chain, onDone, onClose }: { pool: Pool; chain: ChainX 
       <Button fullWidth onClick={submit} disabled={!!account && (!ready || busy)} sx={{ ...Bt, height: 48, mt: 2 }}>
         {!account ? 'Connect wallet' : busy ? PHASE_LABEL[phase] : short0 || short1 ? 'Insufficient balance' : 'Add liquidity'}
       </Button>
-      <Typography sx={{ fontSize: 11, color: t.color.textLabel, textAlign: 'center', mt: 1.5, lineHeight: 1.4 }}>One approval per token, then one transaction to the Uniswap v3 position manager on Robinhood Chain. The position is an NFT in your wallet.</Typography>
+      <Typography sx={{ fontSize: 11, color: t.color.textLabel, textAlign: 'center', mt: 1.5, lineHeight: 1.4 }}>One approval per token, then one transaction to the PancakeSwap v3 position manager on BNB Chain. The position is an NFT in your wallet.</Typography>
     </Panel>
   )
 }
@@ -315,7 +315,7 @@ function PositionCard({ p, chain, onChanged }: { p: Position; chain: ChainX | un
       {tx && (
         <Typography sx={{ fontSize: 12, color: t.color.green, mt: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
           {what === 'collect' ? 'Fees collected.' : 'Liquidity removed.'}
-          <Box component="a" href={explorerTx(chain, ROBINHOOD, tx)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text, display: 'inline-flex', alignItems: 'center', gap: 0.5, textDecoration: 'none' }}>
+          <Box component="a" href={explorerTx(chain, BNB, tx)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text, display: 'inline-flex', alignItems: 'center', gap: 0.5, textDecoration: 'none' }}>
             View <ExternalIcon size={12} />
           </Box>
         </Typography>
@@ -328,7 +328,7 @@ export default function StockPoolsPage() {
   const { account, openWalletMenu } = useWallet()
   const { data: assets } = useAssets()
   const { data: chains } = useChains()
-  const chain = chains?.find((c) => c.id === ROBINHOOD) as ChainX | undefined
+  const chain = chains?.find((c) => c.id === BNB) as ChainX | undefined
   const pools = usePools(assets?.assets)
   const positions = usePositions(account?.address, pools.data)
   const qc = useQueryClient()
@@ -365,7 +365,7 @@ export default function StockPoolsPage() {
             From your own wallet.
           </>
         }
-        lead={`Every Uniswap v3 pool of a tokenized stock on Robinhood Chain, read from the chain as you look. Pick a pool and a price range, deposit both sides, and earn the pool's fee on every swap that crosses your range. Your positions, their fees and the exit are on this page too.`}
+        lead={`Every PancakeSwap v3 pool of a tokenized stock on BNB Chain, read from the chain as you look. Pick a pool and a price range, deposit both sides, and earn the pool's fee on every swap that crosses your range. Your positions, their fees and the exit are on this page too.`}
         action={
           <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
             <Button onClick={() => (pools.data?.[0] ? pick(pools.data[0]) : undefined)} sx={{ ...Bt, gap: 1 }}>
@@ -381,7 +381,7 @@ export default function StockPoolsPage() {
       />
 
       <Stats items={[{ label: 'Pools', value: pools.data ? totals.n : <Sk /> }, { label: 'Liquidity', value: pools.data ? fmtCompact(totals.liq) : <Sk /> }, { label: '24h volume', value: pools.data ? fmtCompact(totals.vol) : <Sk /> }, { label: '24h fees to LPs', value: pools.data ? fmtCompact(totals.fees) : <Sk /> }]} />
-      <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>Pools from the Uniswap v3 factory on Robinhood Chain for every stock {BRAND.name} lists, against USDG and ETH. Volume and liquidity in dollars from DexScreener, price and tick from each pool, refreshed every minute.</Typography>
+      <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>Pools from the PancakeSwap v3 factory on BNB Chain for every stock {BRAND.name} lists, against USDT, USDC and BNB. Volume and liquidity in dollars from DexScreener, price and tick from each pool, refreshed every minute.</Typography>
 
       {account && (
         <Box sx={{ mt: { xs: 5, md: 7 } }}>
@@ -421,7 +421,7 @@ export default function StockPoolsPage() {
                         {p.ticker}/{quoteName(p)} <Fee fee={p.fee} />
                       </Typography>
                       <Typography noWrap sx={{ fontSize: 12, color: t.color.textMuted }}>
-                        {p.name} · Uniswap v3 · {p.txns24h.toLocaleString('en-US')} swaps today
+                        {p.name} · PancakeSwap v3 · {p.txns24h.toLocaleString('en-US')} swaps today
                       </Typography>
                     </Box>
                   </Box>
@@ -444,9 +444,9 @@ export default function StockPoolsPage() {
       <Box sx={{ mt: { xs: 8, md: 12 } }}>
         <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text }}>How it works</Typography>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0,1fr))' }, gap: 2.5, mt: 4 }}>
-          <Step n={1} icon={<PercentIcon size={20} />} title="Pick a pool and a range" text="Each pool pairs a tokenized stock with USDG or ETH at a fixed fee tier. Your liquidity works between the two prices you set; a tighter range earns a larger share of the fees and leaves the range sooner." />
-          <Step n={2} icon={<DropIcon size={20} />} title="Deposit both sides" text="Enter one amount and the other follows from the range and the current price. One approval per token, then one transaction mints the position as an NFT in your wallet, held by the Uniswap v3 position manager." />
-          <Step n={3} icon={<BoltIcon size={20} />} title="Collect, or leave" text="Fees accrue in both tokens while the price is inside your range. Collect them whenever you like, remove part or all of the position in one transaction, and ETH comes back as ETH." />
+          <Step n={1} icon={<PercentIcon size={20} />} title="Pick a pool and a range" text="Each pool pairs a tokenized stock with USDT, USDC or BNB at a fixed fee tier. Your liquidity works between the two prices you set; a tighter range earns a larger share of the fees and leaves the range sooner." />
+          <Step n={2} icon={<DropIcon size={20} />} title="Deposit both sides" text="Enter one amount and the other follows from the range and the current price. One approval per token, then one transaction mints the position as an NFT in your wallet, held by the PancakeSwap v3 position manager." />
+          <Step n={3} icon={<BoltIcon size={20} />} title="Collect, or leave" text="Fees accrue in both tokens while the price is inside your range. Collect them whenever you like, remove part or all of the position in one transaction, and BNB comes back as BNB." />
         </Box>
       </Box>
 
@@ -458,8 +458,8 @@ export default function StockPoolsPage() {
             </Box>
             <Box sx={{ ...Vg, ml: 0 }}>Non-custodial</Box>
           </Box>
-          <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text, mt: 2.5 }}>The pools are Uniswap's. The position is yours.</Typography>
-          <Typography sx={{ ...t.type.body, color: t.color.textMuted, mt: 2 }}>{BRAND.name} adds no contract and takes no fee here. The page talks to the Uniswap v3 factory and position manager on Robinhood Chain, the same contracts the Uniswap app uses, so a position opened here shows up there and the other way round.</Typography>
+          <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text, mt: 2.5 }}>The pools are PancakeSwap's. The position is yours.</Typography>
+          <Typography sx={{ ...t.type.body, color: t.color.textMuted, mt: 2 }}>{BRAND.name} adds no contract and takes no fee here. The page talks to the PancakeSwap v3 factory and position manager on BNB Chain, the same contracts the PancakeSwap app uses, so a position opened here shows up there and the other way round.</Typography>
         </Box>
         <Box sx={{ display: 'grid', gap: 1.5 }}>
           {[

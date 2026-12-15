@@ -281,7 +281,7 @@ export async function holders() {
 
 // ---- Candles: daily OHLCV of one pool from GeckoTerminal's public API, kept for thirty minutes per pool so the
 // site's charts and backtests never hit its rate limit. [unix, open, high, low, close, volumeUsd], oldest first.
-const GT_NETWORK = { robinhood: 'robinhood', base: 'base' }
+const GT_NETWORK = { bsc: 'bsc', robinhood: 'robinhood', base: 'base' }
 // One call to GeckoTerminal at a time, a little over two seconds apart, to stay under its public limit.
 let gtChain = Promise.resolve()
 const gtFetch = (url) => { const run = gtChain.then(async () => { let r = await fetch(url, { headers: { accept: 'application/json' } }); if (r.status === 429) { await new Promise((ok) => setTimeout(ok, 61_000)); r = await fetch(url, { headers: { accept: 'application/json' } }) } await new Promise((ok) => setTimeout(ok, 2600)); return r }); gtChain = run.catch(() => {}); return run }
@@ -292,7 +292,7 @@ export async function candles(chainKey, pool) {
   const list = (j?.data?.attributes?.ohlcv_list ?? []).map((x) => x.map(Number)).sort((a, b) => a[0] - b[0])
   return { chain: chainKey, pool, interval: 'day', candles: list }
 }
-const CANDLES = /^\/api\/candles\/(robinhood|base)\/(0x[0-9a-fA-F]{40})$/
+const CANDLES = /^\/api\/candles\/(bsc|robinhood|base)\/(0x[0-9a-fA-F]{40})$/
 const TTL_OF = (path) => (CANDLES.test(path) ? 30 * 60_000 : 60_000)
 const readerFor = (path) => { if (READERS[path]) return READERS[path]; const m = path.match(CANDLES); return m ? () => candles(m[1], m[2]) : null }
 
@@ -300,7 +300,7 @@ const readerFor = (path) => { if (READERS[path]) return READERS[path]; const m =
 const TTL = 60_000
 const cache = new Map()
 const READERS = {
-  '/api': async () => ({ name: 'Assetra API', cache: 'sixty seconds', endpoints: ['/api/indexes', '/api/indexes/base', '/api/without-you', '/api/pools', '/api/pools/base', '/api/assets', '/api/candles/{robinhood|base}/{pool}', '/api/pq/key'], signatures: 'Every response carries an ML-DSA-65 (NIST FIPS 204) signature of its body in the x-pq-sig header; verify it with the public key at /api/pq/key.' }),
+  '/api': async () => ({ name: 'Assetra API', cache: 'sixty seconds', endpoints: ['/api/indexes', '/api/indexes/base', '/api/without-you', '/api/pools', '/api/pools/base', '/api/assets', '/api/candles/{bsc|base|robinhood}/{pool}', '/api/pq/key'], signatures: 'Every response carries an ML-DSA-65 (NIST FIPS 204) signature of its body in the x-pq-sig header; verify it with the public key at /api/pq/key.' }),
   '/api/indexes': () => Promise.all([indexes('robinhood'), indexes('base')]).then(([a, b]) => [...a, ...b]),
   '/api/indexes/base': () => indexes('base'),
   '/api/without-you': withoutYou,

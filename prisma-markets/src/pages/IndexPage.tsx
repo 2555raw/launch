@@ -14,7 +14,7 @@ import { INDEX_CHAINS, indexChain, type IndexChain } from '../lib/indexChains'
 import { DEFAULT_SLIPPAGE_BPS, buyIndex, fmtShares, fmtUsdg, redeemIndex, sellIndex, sharesFor, useIndexWallet, useIndexes, useQuote, type IndexInfo } from '../lib/indexes'
 import { resolveImg } from '../lib/img'
 import { useWallet } from '../components/wallet/WalletProvider'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { CheckIcon, ExternalIcon, LayersIcon, LockIcon, PieIcon, ShieldIcon, WalletIcon } from '../components/icons'
 import { MarkIcon } from '../components/Logo'
 import { BacktestPanel } from '../components/BacktestPanel'
@@ -200,7 +200,6 @@ function Composer({ indexes, index, side, setIndex, setSide, wallet, chain, feeB
 export default function IndexPage() {
   const wallet = useWallet()
   const { account, openWalletMenu } = wallet
-  const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const ic: IndexChain = indexChain(params.get('chain') ?? undefined)
   const setChain = (c: IndexChain) => { setParams(c.key === 'robinhood' ? {} : { chain: c.key }, { replace: true }); setPicked(undefined) }
@@ -258,10 +257,6 @@ export default function IndexPage() {
             {!c.deployed && <Box component="span" sx={{ color: c.key === ic.key ? t.color.page : t.color.textMuted, fontWeight: 400, opacity: 0.8 }}>soon</Box>}
           </Choice>
         ))}
-        <Choice on={false} onClick={() => navigate('/solana')}>
-          <Avatar src={CHAIN_NAME_LOGOS.Solana} sx={{ width: 16, height: 16, background: 'transparent' }} />
-          Solana
-        </Choice>
       </Box>
       <Stats items={[{ label: 'Indexes', value: indexes.data ? list.length : DEPLOYED ? <Sk /> : '0' }, { label: 'Held in them', value: indexes.data ? fmtCompact(tvl) : DEPLOYED ? <Sk /> : '$0' }, { label: 'Yours', value: account ? (w.data ? fmtUsd(mine, 0) : <Sk />) : '-' }, { label: 'Router fee', value: holder ? '0%' : `${(feeBps / 100).toFixed(2)}%` }]} />
       <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>

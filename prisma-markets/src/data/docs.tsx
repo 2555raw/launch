@@ -166,44 +166,14 @@ export const DOC_SECTIONS: DocSection[] = [
     id: 'verdex-pools',
     title: 'Stock Pools',
     blocks: [
-      { kind: 'p', text: `Stock Pools is where you provide that liquidity. It reads every Uniswap v3 pool of a tokenized stock on Robinhood Chain from the factory, against USDG and ETH at every fee tier, and lets you open, top up, collect from and close positions from ${N}, signed in your own wallet. ${N} adds no contract and takes no fee on it.` },
+      { kind: 'p', text: `Stock Pools is where you provide that liquidity. It reads every PancakeSwap v3 pool of a tokenized stock on BNB Chain from the factory, against USDT, USDC and BNB at every fee tier, and lets you open, top up, collect from and close positions from ${N}, signed in your own wallet. ${N} adds no contract and takes no fee on it.` },
       { kind: 'defs', items: [
         { term: 'Where the numbers come from', text: 'The pool list, the price and the tick from the chain, refreshed every minute. Liquidity and volume in dollars from DexScreener. Fee APR is one day of the pool fee at the current volume, times 365, divided by the liquidity: a snapshot, not a forecast.' },
         { term: 'Range', text: 'Presets of ±2%, ±5%, ±10% and ±25% around the current price, full range, or your own bounds. A tighter range earns a larger share of the fees while the price is inside and stops earning when it leaves; a full-range position always earns, but less.' },
         { term: 'Amounts', text: 'Type one side and the other follows from the range and the price. Outside the range only one token is needed. The minimums sent with the transaction allow 0.5% of movement; the deadline is 20 minutes.' },
-        { term: 'The transaction', text: 'One approval per token the first time, then one call to the Uniswap v3 position manager. ETH is sent as ETH and wrapped inside the call, with any excess refunded in the same transaction. The position is an NFT held by your address.' },
+        { term: 'The transaction', text: 'One approval per token the first time, then one call to the PancakeSwap v3 position manager. BNB is sent as BNB and wrapped inside the call, with any excess refunded in the same transaction. The position is an NFT held by your address.' },
         { term: 'Your positions', text: 'Every position your address holds in these pools, with the amounts it represents at the current price, whether the price is inside its range, and the fees it has earned but not yet collected. Collect pays the fees out; Remove takes out a share and the fees together, and closing the position burns the NFT.' },
         { term: 'Impermanent loss', text: 'A position is a bet the price stays inside the range. If the stock rises past the top you hold only the quote token; if it falls below the bottom you hold only the stock. The fees are the compensation for taking that side of every trade.' },
-      ] },
-    ],
-  },
-  {
-    id: 'asset-yield',
-    title: 'Asset Yield',
-    blocks: [
-      { kind: 'p', text: `Asset Yield puts what sits idle in your wallet on Robinhood Chain to work, through public contracts only. A tokenized stock goes into a one-sided Uniswap v3 band just above its price, where it earns the pool fee on every trade that reaches the band and is sold only if the price climbs through it. USDG goes into Spark Savings USDG, an ERC-4626 vault that accrues the Spark rate every second. ${N} adds no contract and takes no fee on either.` },
-      { kind: 'defs', items: [
-        { term: 'What is idle', text: 'When you connect, the page reads the balance of every tokenized stock the site lists on Robinhood Chain and your USDG, and for each stock picks the pool it would work in: a USDG pool with at least $1,000 of liquidity and the highest fee APR, or failing that the deepest pool of any quote.' },
-        { term: 'The band', text: 'Presets of +2%, +5% and +10% above the current price, aligned to the pool’s tick spacing. The position holds only the stock, so nothing else is deposited and the shares stay yours while the price is below the band. Inside the band they earn the pool fee; through the top they have been sold at about the geometric mean of the two edges, which the page shows before you sign.' },
-        { term: 'Stocks: the transaction', text: 'One approval of the stock token the first time, then one call to the Uniswap v3 position manager. The position is an NFT in your wallet and also appears on the Stock Pools page and in the Uniswap app. Stop closes it and returns whatever it holds, stock or quote, plus the fees.' },
-        { term: 'Cash: Spark Savings USDG', text: 'Deposit sends USDG to the vault and you receive spUSDG, whose value in USDG grows at the per-second rate the vault reports. The page compounds that rate over a year to show the APY. Withdraw redeems a share of your spUSDG back to USDG in the same wallet, with no lock and no exit fee. The vault has a deposit cap set by Spark.' },
-        { term: 'Working now', text: 'Every position your address holds in these pools, labelled Earning when the price is inside its band, Waiting when it holds only the stock below the band, and Sold when the price has gone through and it holds the quote. Your Spark balance is listed with them.' },
-        { term: 'Risks', text: 'A band is a sale you agreed to: if the stock rises through it you no longer hold the stock. Fee APR is today’s figure at today’s volume. The Spark vault is a contract run and audited by Spark; its rate moves when Spark moves it, and a deposit is exposed to that contract. There is no insurance on any of it.' },
-      ] },
-    ],
-  },
-  {
-    id: 'launchpad',
-    title: 'Launchpad',
-    blocks: [
-      { kind: 'p', text: `The Launchpad lets anyone launch a token on Robinhood Chain from ${N}, through the Pons V2 contracts: the launch factory, its launch-and-buy router and the hook that charges fees in the pool. A launch mints a fixed supply of 1,000,000,000, opens a bonding curve quoted in ETH, USDG or one of the tokenized stocks the factory accepts, and graduates by itself into a Uniswap v4 pool with locked liquidity once the curve has raised its threshold. ${N} adds no contract and takes no fee; the launch fee and the curve fee are Pons's, read from the factory as you look.` },
-      { kind: 'defs', items: [
-        { term: 'What you choose', text: 'A name, a symbol, a logo link and a description, an X link and a website if you have them, the asset the token is priced in, your creator fee up to the factory’s maximum, and your first buy. The first buy lands in the same transaction as the launch, before anyone else can trade, and is exempt from the snipe tax.' },
-        { term: 'The transaction', text: 'One call to the Pons router, after one approval when the quote is an ERC-20. The value sent is the launch fee plus the first buy for an ETH launch, or the launch fee alone otherwise. The page reads the factory’s economics digest just before and pins it into the call, so a change of terms by Pons in between makes the launch revert instead of repricing it.' },
-        { term: 'Snipe tax', text: 'For the first seconds after a launch the curve taxes buys at a rate that starts near 99% and decays to zero, so bots cannot front-run a creator’s own first buy. The creator’s first buy and the addresses they list are exempt.' },
-        { term: 'Graduation', text: 'Each quote asset has a threshold set by Pons. When the curve has raised it, the factory moves the raised quote and the reserved tokens into a Uniswap v4 pool behind the Pons hook and locks the liquidity position. From then on the token trades in the pool.' },
-        { term: 'Creator fee', text: 'Your fee in basis points, charged by Pons on every trade, on the curve and in the pool after graduation, and paid to your wallet in the quote asset.' },
-        { term: 'The feed', text: 'The newest launches on the factory, whoever made them, with the quote, the curve’s progress, the age and the creator address, read from the factory’s events and the curve contracts. Most launches are memecoins and most never graduate. The list is what the chain says, not a recommendation.' },
       ] },
     ],
   },
@@ -237,83 +207,6 @@ export const DOC_SECTIONS: DocSection[] = [
     ],
   },
   {
-    id: 'auto-invest-without-you',
-    title: 'Auto-Invest without you',
-    blocks: [
-      { kind: 'p', text: `Auto-Invest without you is a recurring buy of a tokenized stock on Robinhood Chain that runs while your wallet is closed. It is the one ${N} contract: short, open source, verified on the explorer, and unaudited. You approve an exact USDG allowance and create a plan: the stock, the amount per buy, the cadence, how many buys, and the first run. When a buy is due, an executor calls the contract, which pulls one buy's worth from your allowance, swaps it in the stock's USDG pool on Uniswap v3, sends the stock to your wallet and a tip of a few cents to the executor. ${N} takes no fee.` },
-      { kind: 'defs', items: [
-        { term: 'The allowance', text: 'Exact, never unlimited: the buys you asked for plus their tips, or a year of buys for an open-ended plan. It is the most the contract can ever pull. Cut it to zero from the page or from any wallet and every plan stops at once.' },
-        { term: 'The price floor', text: 'Each buy must return at least the pool’s spot price less the plan’s slippage, read from the pool in the same transaction. If the pool is thin or moved, the buy waits for the next run instead of filling badly. The pool must hold at least $25k of liquidity when the plan is made.' },
-        { term: 'Who runs it', text: `An executor on the contract’s list, or you. ${N} runs an executor every ten minutes from the same server that serves this site, with a wallet that holds a little ETH for gas and nothing else; its address is on the contract. The list exists so that the price floor cannot be gamed by an arbitrary caller; the admin can add or remove executors and nothing else.` },
-        { term: 'Nothing held', text: 'Tokens pass through the contract inside one transaction. Between buys it holds no balance of yours, and no admin can move a plan, change it, pause it or touch your allowance.' },
-        { term: 'Pause, resume, cancel', text: 'From the page, one transaction each. A cancelled plan never runs again. A finished plan has made every buy it was asked for.' },
-        { term: 'Missed buys', text: 'If a buy cannot run (balance or allowance short, pool too far from spot) the plan simply waits. When it runs again the next buy is one interval later; missed buys do not pile up.' },
-        { term: 'On Base', text: 'The same contract runs on Base over Aerodrome Slipstream pools, in Coinbase’s tokenized stocks and USDC: pools are found by tick spacing instead of fee tier; the allowance, the floor and the pull at buy time are the same code. Switch chains at the top of the page; the executor runs both on the same ten-minute pass, tipped in USDC there.' },
-        { term: 'Risk', text: `The contract is unaudited. It is about two hundred lines, tested on a fork of Robinhood Chain, with the source and compiled bytecode in the repository. Read it before you trust it with more than you would lose.` },
-      ] },
-    ],
-  },
-  {
-    id: 'orders-without-you',
-    title: 'Orders without you',
-    blocks: [
-      { kind: 'p', text: `Orders without you are limit and stop orders that live in a contract on Robinhood Chain and fill while your wallet is closed. An order names a stock, a side, an amount and a price level; the level is stored as the stock's Uniswap v3 pool's own price. The default executor, the same one that runs Auto-Invest, checks every open order every ten minutes; when the pool is at or past the level it fills the order: one swap in that pool, the proceeds to your wallet, a few cents of USDG to the executor. You can fill a triggered order yourself at any time. The contract holds nothing between orders and takes no fee.` },
-      { kind: 'defs', items: [
-        { term: 'Four kinds', text: 'Buy below (a limit buy), Stop, sell below (a stop loss), Sell above (a take profit) and Buy above (a breakout). All four are the same contract call with a level and a direction.' },
-        { term: 'The allowance', text: 'You approve exactly what the order may pull: the USDG of a buy plus the tip, or the shares of a sell. Never unlimited. Revoking it ends every order at once. An order whose allowance or balance is short simply waits.' },
-        { term: 'Two prices at fill time', text: 'Your level decides when the order may fill. The pool\'s spot price less 1%, read in the same transaction, decides the least you accept. Both come from the pool itself, so a manipulated pool makes the fill wait rather than fill badly.' },
-        { term: 'Expiry', text: 'An order can be good until you cancel it, or for a day, a week or a month. After that it can no longer fill and shows as expired.' },
-        { term: 'Who fills', text: `Allowed executors and the order’s owner. The executor list is the only thing the contract’s admin can change; no admin can touch an order or move anyone’s tokens.` },
-        { term: 'On Base', text: 'The same contract runs on Base over Aerodrome Slipstream pools, in Coinbase’s tokenized stocks and USDC: pools are found by tick spacing instead of fee tier and the callback keeps the Uniswap v3 name; the floor, the pull at fill time and the allowances are the same code. Switch chains at the top of the page; the executor runs both on the same ten-minute pass, tipped in USDC there.' },
-        { term: 'Risk', text: 'The contract is unaudited. It is about two hundred lines, holds no balance, and the source and compiled bytecode are in the repository, tested on a fork of Robinhood Chain. Read it before you trust it with more than you would lose. Orders on this device (the Orders page) remain available and never leave your browser.' },
-      ] },
-    ],
-  },
-  {
-    id: 'vaults-without-you',
-    title: 'Vaults without you',
-    blocks: [
-      { kind: 'p', text: `Vaults without you are target weights over tokenized stocks on Robinhood Chain kept by a contract while your wallet is closed. A vault names the stocks, their target weights, a drift threshold and the least time between runs. The default executor values your holdings at the stocks' Uniswap v3 pool prices every ten minutes; when any weight is further from its target than the threshold and the interval has passed, it runs the vault: inside one transaction the contract pulls the overweight stocks from your allowances, sells them for USDG in their pools, takes a ten-cent tip, buys the underweight stocks with the proceeds and sends everything to your wallet. It holds nothing between runs and takes no fee.` },
-      { kind: 'defs', items: [
-        { term: 'Allowances', text: 'For each stock you approve the contract for exactly what you hold: the most a rebalance can ever sell of it. When you buy more of a stock, approve it again from the vault card. Revoking the allowances ends the vault for good.' },
-        { term: 'The threshold and the interval', text: 'A rebalance runs only when both hold: some weight is at least the threshold away from its target (2%, 5% or 10%), and the interval since the last run has passed (a day, a week or a month at least). Small vaults rebalance rarely; legs under one USDG are skipped.' },
-        { term: 'Floors', text: 'Every sale and every purchase must return at least the pool’s spot price less 1%, read in the same transaction. A pool that has moved makes the whole run revert, not fill badly. Weights are valued at the same spot prices.' },
-        { term: 'Who runs it', text: 'Allowed executors and the vault’s owner. The executor list is the only thing the admin can change; no admin can touch a vault or move anyone’s tokens.' },
-        { term: 'On Base', text: 'The same contract runs on Base over Aerodrome Slipstream pools: the legs are Coinbase’s tokenized stocks, valued and rebalanced in USDC, found by tick spacing instead of fee tier. Allowances, floors and the one-transaction rebalance are the same code. Switch chains at the top of the page; the executor checks both chains on the same pass.' },
-        { term: 'Risk', text: 'The contract is unaudited. Weights are read from spot prices, so a pool pushed far from its market price for a moment could trigger a run that trades at that price; the floors limit each leg to spot less 1% and the interval limits how often it can happen. The source and compiled bytecode are in the repository, tested on a fork of Robinhood Chain. Vaults on this device (the Vaults page) remain available and never leave your browser.' },
-      ] },
-    ],
-  },
-  {
-    id: 'agent-without-you',
-    title: 'Agent without you',
-    blocks: [
-      { kind: 'p', text: `Agent without you is a budget and rules for the agent, kept by a contract on Robinhood Chain while your wallet is closed. A mandate names the tokenized stocks the agent may trade, the rule it follows, how much USDG it may spend per trade, per day and in all, the least time between two trades on the same stock, a price floor, an expiry and a tip. The default executor reads each stock's move on the day every ten minutes and applies the rule; when it fires, it calls the contract, which pulls the amount from your allowance, swaps it in the stock's Uniswap v3 pool against USDG, sends the proceeds to you and the tip to the executor. It holds nothing between trades and takes no fee.` },
-      { kind: 'defs', items: [
-        { term: 'The rules', text: 'Five, each with a size: buy the dips (a stock is that far down: buy a trade of it), buy strength (that far up: buy), take profits (that far up: sell a slice of what you hold), cut losses (that far down: sell), and both ways (down: buy, up: sell, in one mandate). The move is measured on the day or, since rules v2, in the last hour; the executor reads it from the pools’ market data every ten minutes and applies the rule to each stock in the mandate.' },
-        { term: 'Rules v2', text: 'Both ways, the hourly window and weekly caps live in the same byte the contract already stores for the rule and never reads, so no new contract and no new allowance: a both-ways mandate approves USDG for its budget and each stock for what you hold; the weekly cap is a multiple of the day cap (2x, 3x or 5x) that the executor keeps from the contract’s own trade events of the last seven days, on top of the day cap the contract enforces.' },
-        { term: 'The limits', text: 'Per trade (a buy’s USDG, a sale’s value at spot), per day (buys and sales together, over a rolling day from the mandate’s creation), the budget (USDG for buys, in all; top it up from the card), the cooldown (one trade per stock per cooldown at least), the expiry, and a floor of spot less 1% on every trade, read in the same transaction. The contract checks all of them in `check` and `execute` and refuses the rest. Trades under one USDG are refused too.' },
-        { term: 'Allowances', text: 'A buy mandate approves USDG for exactly its budget plus a tip per trade the budget allows. A sell mandate approves each stock for what you hold. Revoking the allowances ends the mandate for good; closing it does the same from the contract side.' },
-        { term: 'Who runs it', text: 'Allowed executors and the mandate’s owner. The executor list is the only thing the admin can change; no admin can touch a mandate or move anyone’s tokens.' },
-        { term: 'What the contract does not check', text: 'The timing. Whether a stock really moved that much on the day is the executor’s reading of the market data, not proven onchain. The worst a rogue executor could do is trade inside your limits, at spot less your floor, as often as the cooldown and the caps allow. Keep the caps at what you would hand a stranger with those rules.' },
-        { term: 'Risk', text: 'The contract is unaudited. The floors come from the pools’ spot prices, so a pool pushed far from its market price for a moment could fill a trade at that price, bounded by the per-trade cap. The source and compiled bytecode are in the repository, tested on a fork of Robinhood Chain. The Agent page remains available and proposes without ever trading on its own.' },
-      ] },
-    ],
-  },
-  {
-    id: 'copy-a-wallet',
-    title: 'Copy a wallet',
-    blocks: [
-      { kind: 'p', text: `Copy a wallet (/copy) reads the tokenized stocks any address holds on Robinhood Chain, values them at their USDG pools’ spot prices and turns them into weights, all from the chain when you paste the address. Copy it saves a vault on this device at those weights, which you fund with USDG on the Vaults page: each stock is bought from its pool by a swap your wallet confirms, with a floor. Keep it opens Vaults without you with the weights filled in, so the contract keeps you at them.` },
-      { kind: 'defs', items: [
-        { term: 'What is copied', text: 'An allocation at today’s prices: the weights, not the entry prices, the timing or anything the address does next. Stocks without a deep USDG pool are shown and left out of the weights, since they could not be bought well.' },
-        { term: 'What is not', text: `${N} does not know who an address is, keeps no list of addresses, stores nothing you paste and ranks no wallets. Every balance on the chain is public; the page only reads them.` },
-        { term: 'Custody and fees', text: 'None. Your USDG buys your stocks into your wallet through the same pools and floors as everything else on the site. There is no contract for copying and no fee.' },
-        { term: 'Risk', text: 'You are buying what someone else holds, at the pools’ current prices, with the pools’ current depth. A thin pool fills badly up to the floor; a copied wallet can sell a minute later and you will not see it here.' },
-      ] },
-    ],
-  },
-  {
     id: 'api',
     title: 'API',
     blocks: [
@@ -325,7 +218,6 @@ export const DOC_SECTIONS: DocSection[] = [
         { term: 'GET /api/pools, /api/pools/base', text: 'Every tokenized-stock pool against the chain’s stablecoin: price, liquidity, day volume and the day’s move, with the pool and token addresses.' },
         { term: 'GET /api/assets', text: 'The stock list the site uses, with each asset’s tokens per chain.' },
         { term: 'GET /api/candles/{robinhood|base}/{pool}', text: 'Daily candles of one pool, oldest first: [unix, open, high, low, close, volume in dollars]. Cached thirty minutes.' },
-        { term: 'POST /api/gift/claim', text: 'The gift relay: { id, to, signature } where the signature is the gift link’s key signing the claim for `to`. Simulated, then sent by the server’s executor wallet, which pays the gas; it answers only when the server has an executor key (EXECUTOR_KEY). A few per address per hour.' },
         { term: 'Limits', text: 'Sixty-second cache per endpoint; one read in flight per endpoint, so a burst of calls shares one read. Be kind: it runs on the same small server as the executor. Fields may be added; existing ones will not change meaning without a note in the changelog.' },
       ] },
     ],
@@ -342,38 +234,7 @@ export const DOC_SECTIONS: DocSection[] = [
         { term: 'The cap', text: 'Each index has a cap on its share supply, set by whoever created it. It is the only lever the creator has: there is no function in the index contract that moves the stocks anywhere but back to a redeemer. Caps start small while the contracts are new.' },
         { term: 'Who can create one', text: `Anyone can create an index on the factory with their own name, stocks and units. The page lists the ones ${N} created at launch; the explorer lists them all.` },
         { term: 'On Base', text: `The same indexes exist on Base, made of Coinbase's tokenized stocks and quoted in USDC. The router there fills each leg in the stock's Aerodrome Slipstream pool. The fee-exempt token does not exist on Base, so the 0.25% fee applies to every wallet and goes to the treasury wallet on Robinhood Chain. Switch chains at the top of the Index page; your wallet is moved to Base when you trade.` },
-        { term: 'On Solana', text: `Solana has the baskets without the index token. The page at /solana asks Jupiter for the best route from USDC into every stock of a basket (xStocks, Backed's tokenized shares), builds one transaction per leg and your Solana wallet signs them all in one prompt; the stocks land in your wallet as themselves and you sell any share of them the same way. ${N} deploys no program on Solana and holds nothing. The 0.25% fee, once a Solana fee wallet is set, is one USDC transfer in the first leg. A leg that would move its pool more than one percent is refused before you sign; if a later leg fails after earlier ones landed, the page shows which did.` },
         { term: 'Risk', text: `The contracts are unaudited. The index holds the stocks behind the shares, so a bug there is a loss of those stocks. The source and compiled bytecode are in the repository, tested on a fork of Robinhood Chain and against Base's live state. Read them before you trust them with more than you would lose. On Solana the risks are Jupiter's routes, the pools behind them and the xStocks terms, none of which are ${N}'s.` },
-      ] },
-    ],
-  },
-  {
-    id: 'verdex-lend',
-    title: 'Stock Lend',
-    blocks: [
-      { kind: 'p', text: `Stock Lend runs on the Lend contract, a set of isolated money markets for tokenized stocks on Robinhood Chain. Each market pairs one stock with USDG. Suppliers deposit USDG and earn the interest borrowers pay; borrowers lock the stock and draw USDG against it without selling. Markets are isolated: one stock, its own loan-to-value, its own caps, nothing spills over. The contract holds the stocks and the USDG and can send them only to the people they belong to, or to a liquidator against a loan that fell under its threshold. There is no function that moves funds to the owner.` },
-      { kind: 'defs', items: [
-        { term: 'The price', text: 'Read from the stock\'s Uniswap v3 USDG pool inside the transaction: the lower of spot and a 30-minute time-weighted average when you borrow or take collateral out, the higher of the two when a loan is checked for liquidation. A single manipulated block cannot open a loan it should not or close one it should not.' },
-        { term: 'Interest', text: 'Accrues by the second at a rate that rises with how much of the supplied USDG is lent out: a base rate plus a slope at full use. Ten percent of the interest is kept as a reserve and sent to the treasury set in the contract. The rest goes to the suppliers.' },
-        { term: 'Liquidation', text: 'When debt exceeds the liquidation threshold of the collateral value, anyone can repay part of the debt and receive collateral worth that amount plus the bonus, at the liquidation price. Keep the health above 1 by repaying or adding collateral.' },
-        { term: 'Caps', text: `Every market opens with hard caps on what can be supplied, borrowed and locked, raised by the owner as the market proves itself. The owner keeps caps, loan-to-value, thresholds, rates and the time-weighted window, and can pause new activity in a market; withdrawing, repaying and taking collateral out always work.` },
-        { term: 'Version 3', text: 'The contract live today is the third: our own audit (docs/audit-2026-10-05.md) found an oracle that fell back to spot when the pool had too few observations, liquidations priced at the higher of spot and TWAP, phantom debt after a full seizure and short-market reserves sent where nothing could use them. All four are fixed in v3, re-tested on a fork, and the markets were recreated with the same parameters and caps. Nothing was supplied to the earlier versions.' },
-        { term: 'Risk', text: `The contract is unaudited. Tokenized stocks are priced by their pools, not by the exchange they track; a thin pool can move. A borrower who ignores the health line loses collateral to liquidators. The source and bytecode are in the repository, tested on a fork of Robinhood Chain.` },
-      ] },
-    ],
-  },
-  {
-    id: 'leverage',
-    title: 'Leverage',
-    blocks: [
-      { kind: 'p', text: `Leverage opens two-times long and short positions on tokenized stocks, built on the Lend contract. A long: your USDG margin plus USDG borrowed from Lend buy the stock in its Uniswap v3 pool, in one transaction, and the stock is locked in Lend as the collateral for that loan. A short: your margin is locked in a Lend market that lends the stock itself; the stock is borrowed, sold in the pool, and the USDG it fetched is locked next to your margin. Each wallet gets its own account contract, so each position is its own Lend position: its own health, its own liquidation, nothing shared. The hub holds nothing and no function moves funds to the owner.` },
-      { kind: 'defs', items: [
-        { term: 'Leverage', text: 'Up to 1.9x long and 2x short. A long at exactly 2x cannot pass the 50% loan-to-value check once the pool fee is paid, so the page stops at 1.9x. Shorts use markets with a 70% loan-to-value and an 80% liquidation line, because the collateral is USDG.' },
-        { term: 'Closing', text: 'A long sells all the stock, repays the loan and returns the rest in USDG. A short buys the stock back, repays it and returns your margin and what is left. Both are one swap. Add margin at any time: a long repays part of its loan, a short adds USDG collateral.' },
-        { term: 'Liquidation', text: 'Happens in Lend, by anyone, at the market\'s liquidation line, with its bonus. The page shows your health and the price at which it happens. A liquidated position is settled from the page so the wallet can open again.' },
-        { term: 'Fee and caps', text: `The contract charges 0.25% of the exposure when a position opens, paid to the contract’s treasury, waived for wallets holding the token named in the contract. ${N} takes no part of it. Open interest is capped per market and raised as the markets prove themselves.` },
-        { term: 'Version 2', text: 'v2 points at Lend v3, fixes a close that reverted after a full repay, and can add collateral to a position while its market is paused. Reviewed in our own audit with Lend; no third party has audited it. Caps start small.' },
-        { term: 'Risk', text: 'Unaudited. Leverage multiplies a move both ways; a 1.9x long is liquidated after a fall of roughly a quarter, a 2x short after a rise of roughly a fifth, interest included. The prices are the pools\' prices. Read the contract before you trust it with more than you would lose.' },
       ] },
     ],
   },
@@ -400,20 +261,8 @@ export const DOC_SECTIONS: DocSection[] = [
         { term: 'Backtest', text: 'A basket bought at its weights on the first day of the window and held at fixed units, valued at each stock’s daily close in its pool, against SPY over the same days, with best and worst day and the deepest drop. No fees or slippage. On every index, in the vault composer and before you make an index. Past moves are not a promise.' },
         { term: 'Make your own index (/index/create)', text: 'Up to 20 stocks and your weights become fixed units at today’s pool prices, one share worth one dollar at creation, deployed from your wallet through the open index factory on Robinhood Chain or Base. At most 1,000,000 shares. A few name prefixes and tickers starting with VX are reserved by the factory. The creator is the index’s owner, which can only change the share cap.' },
         { term: 'Community indexes (/index/community)', text: `Every index anyone made with the factories, with the wallet that made it. Not curated, not promoted, not reviewed by ${N}: read what is in one before buying it. Each has a page at /index/CHAIN/ADDRESS.` },
-        { term: 'Gift a stock (/gift)', text: `A contract holds a gift under a one-time key carried in the link’s fragment, which never reaches a server. Claiming signs the receiver’s address with that key, so a copied claim can only pay the same receiver; the ${N} server’s relay submits it and pays the gas (when the server has an executor key). After the expiry the sender can take an unclaimed gift back. No owner, no admin, no fee. Whoever has the link can claim the gift: send it privately.` },
-        { term: 'Share cards (/share)', text: 'Your holdings, an index or your holder rank drawn as an image in your browser. Nothing is uploaded.' },
         { term: 'Watchlist and alerts (/watchlist)', text: `Starred stocks and price levels stay in your browser. While a ${N} tab or the installed app is open, the page checks the pools every minute and notifies you when a level is crossed. To trade instead of notify, use Orders without you.` },
-        { term: 'Auto-Invest into any index (/index/auto-invest)', text: 'A recurring buy of any index on Robinhood Chain. The plan fixes each leg’s pool; the executor names only how many shares; the contract caps every leg at the pool’s spot plus 1% and the whole buy at the plan’s amount, sends the shares to you, refunds what was not spent and pays a $0.10 tip. The index router’s 0.25% fee applies. Verified, unaudited.' },
-        { term: 'Index league (/league)', text: 'Every index on both chains ranked by how one share moved over 7 or 30 days, with what it holds and who made it.' },
       ] },
-    ],
-  },
-  {
-    id: 'strategies',
-    title: 'Strategies',
-    blocks: [
-      { kind: 'p', text: `Published allocations you can follow into a vault of your own. A strategy is a set of weights with a change log; following it creates a vault in your wallet at the current version. When the manager publishes a new version, your vault shows the update and adopting it plans the trades; nothing changes until you do.` },
-      { kind: 'p', text: 'Any vault can also be shared as a link. The link carries the weights, the chain and the rule, and nothing about the wallet that made it.' },
     ],
   },
   {
@@ -529,7 +378,7 @@ export const DOC_SECTIONS: DocSection[] = [
     title: 'FAQ',
     blocks: [
       { kind: 'faq', items: [
-        { q: 'Why is Robinhood Chain the default?', a: `Robinhood Chain hosts the deepest pools of tokenized stocks today, and ${N} is native there. Any other supported chain is one tap away in the token picker.` },
+        { q: 'Why is BNB Chain the default?', a: `BNB Chain has the most tokenized stocks with live pools today (bStocks and xStocks on PancakeSwap), with low fees and USDT as the dollar. Any other supported chain is one tap away in the token picker.` },
         { q: 'Why does the fastest route pay a little less?', a: 'Faster routes use solvers and bridges that settle in seconds and charge a small premium for it. Best Return waits a little longer for the route that gives you the most.' },
         { q: 'How long does a bridge take?', a: 'Most bridges settle in under two minutes. Routes through canonical bridges can take longer; the estimated time is shown on every quote.' },
         { q: 'My transfer is pending for a long time. What do I do?', a: 'Open the transfer in the tracker. If the source transaction confirmed, the bridge will complete or refund by itself. If a destination swap failed you receive the bridged token instead.' },

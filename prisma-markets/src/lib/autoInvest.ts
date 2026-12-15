@@ -26,6 +26,7 @@ export type Run = { at: number; txHash: string; chainId: number; fromAmount: str
 export type Plan = { id: string; owner: Address; ticker: string; name: string; logo?: string; target: PlanToken; pay: PlanToken; amountUsd: number; cadence: Cadence; nextRunAt: number; createdAt: number; status: 'active' | 'paused'; history: Run[] }
 
 export const PAY_TOKENS: (PlanToken & { chain: string })[] = [
+  { chainId: 56, chain: 'BNB Chain', address: '0x55d398326f99059fF775485246999027B3197955', symbol: 'USDT', decimals: 18 },
   { chainId: 8453, chain: 'Base', address: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', symbol: 'USDC', decimals: 6 },
   { chainId: 42161, chain: 'Arbitrum', address: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831', symbol: 'USDC', decimals: 6 },
   { chainId: ROBINHOOD, chain: 'Robinhood Chain', address: '0x5fc5360d0400a0fd4f2af552add042d716f1d168', symbol: 'USDG', decimals: 6 },

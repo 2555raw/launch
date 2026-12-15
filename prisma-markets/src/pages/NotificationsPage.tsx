@@ -11,7 +11,7 @@ import { EarlyGate } from '../components/EarlyGate'
 import { Page, PageHero, Panel } from './common'
 
 const WHAT = [
-  ['Orders', 'a limit or stop order fills, on Robinhood Chain or Base'],
+  ['Orders', 'a limit or stop order fills, on BNB Chain or Base'],
   ['Auto-Invest', 'a recurring buy runs, into a stock or into any index'],
   ['Vaults', 'a vault rebalances back to its targets'],
   ['Agent', 'your agent trades within its mandate'],

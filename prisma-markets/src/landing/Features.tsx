@@ -9,13 +9,12 @@ import { ArrowRightIcon, ArrowUpRightIcon, BarsIcon, BuildingIcon, CheckIcon, Ch
 import { Chip, Container, CountUp, Pill, RoundButton, SectionHead, Tag } from '../components/ui'
 import { Wordmark } from '../components/Logo'
 import { WalletVault } from './WalletVault'
-import { useTokenLogo, ARC, ISSUER_INFO, ISSUER_LOGOS, ROBINHOOD, chainLogo, fmtCompact, toolLogo, useAssets, useBaskets, useChains, useTokens, useTools, type Token } from '../lib/api'
+import { useTokenLogo, BASE, BNB, ISSUER_INFO, ISSUER_LOGOS, chainLogo, fmtCompact, toolLogo, useAssets, useBaskets, useChains, useTokens, useTools, type Token } from '../lib/api'
 import { resolveImg } from '../lib/img'
 import { pub } from '../lib/base'
 import { DOC_SECTIONS } from '../data/docs'
 import { actions } from '../store'
 
-const USDG = '0x5fc5360d0400a0fd4f2af552add042d716f1d168'
 const line = `1px solid ${t.color.borderPanel}`
 
 function goSwap(tab: 'swap' | 'private' = 'swap') {
@@ -40,20 +39,20 @@ const TRADE_TABS = [
   { key: 'Stocks', category: 'Stocks', note: 'Tokenized shares, ranked by market cap' },
   { key: 'ETFs', category: 'ETFs and Index Funds', note: 'Index funds and ETFs, ranked by market cap' },
   { key: 'Commodities', category: 'Commodities', note: 'Gold, silver, oil and metals, ranked by market cap' },
-  { key: 'Stablecoins', category: '', note: 'Dollar and euro stablecoins on Arc and Robinhood Chain' },
+  { key: 'Stablecoins', category: '', note: 'Dollar stablecoins on BNB Chain and Base' },
 ] as const
 
 function TradableNow() {
   const [tab, setTab] = useState<(typeof TRADE_TABS)[number]['key']>('Stocks')
-  const { data } = useTokens([ARC, ROBINHOOD])
+  const { data } = useTokens([BNB, BASE])
   const { data: assets } = useAssets()
   const logoOf = useTokenLogo()
-  const pick = (chain: number, symbols: string[]) => symbols.map((s) => data?.tokens[chain]?.find((tk) => (s === 'USDG' ? tk.address.toLowerCase() === USDG : tk.symbol === s))).filter(Boolean) as Token[]
+  const pick = (chain: number, symbols: string[]) => symbols.map((s) => data?.tokens[chain]?.find((tk) => tk.symbol === s)).filter(Boolean) as Token[]
   const current = TRADE_TABS.find((x) => x.key === tab)!
   const inCat = (assets?.assets ?? []).filter((a) => a.category === current.category).sort((a, b) => b.marketCap - a.marketCap)
   const items = current.category
     ? inCat.slice(0, 8).map((a) => ({ id: a.ticker, logo: resolveImg(a.logo), label: a.ticker, sub: a.name, price: a.price }))
-    : [...pick(ARC, ['USDC', 'EURC']), ...pick(ROBINHOOD, ['USDG'])].map((tk) => ({ id: `${tk.chainId}-${tk.address}`, logo: logoOf(tk), label: tk.symbol, sub: tk.name, price: undefined as number | undefined }))
+    : [...pick(BNB, ['USDT', 'USDC', 'BNB']), ...pick(BASE, ['USDC'])].map((tk) => ({ id: `${tk.chainId}-${tk.address}`, logo: logoOf(tk), label: tk.symbol, sub: tk.name, price: undefined as number | undefined }))
   return (
     <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
       <Box>
@@ -87,7 +86,7 @@ function TradableNow() {
             <WChip active>View all {inCat.length || '-'} {current.key === 'ETFs' ? 'ETFs' : current.key.toLowerCase()}</WChip>
           </Link>
         ) : (
-          <WChip>{data?.tokens[ARC]?.length ?? '-'} tokens on Arc</WChip>
+          <WChip>{data?.tokens[BNB]?.length ?? '-'} tokens on BNB Chain</WChip>
         )}
       </Box>
     </Box>
@@ -137,7 +136,7 @@ function RouteCompare() {
   )
 }
 
-const GRID_CHAINS = [ARC, ROBINHOOD, 1, 8453, 42161, 1151111081099710, 20000000000001, 9270000000000000, 56, 999, 10, 137]
+const GRID_CHAINS = [BNB, 8453, 1, 42161, 1151111081099710, 20000000000001, 9270000000000000, 999, 10, 137, 43114, 59144]
 
 function ChainGrid() {
   const { data } = useChains()
@@ -150,7 +149,7 @@ function ChainGrid() {
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(4, 1fr)', sm: 'repeat(6, 1fr)' }, gap: 1.25 }}>
           {shown.map((c) => (
             <StaggerItem key={c!.id} y={12}>
-              <Box title={c!.name} sx={{ aspectRatio: '1', display: 'grid', placeItems: 'center', borderRadius: '12px', border: `1px solid ${c!.id === ARC || c!.id === ROBINHOOD ? 'rgba(90,138,245,.5)' : 'transparent'}`, background: nt[35], transition: `transform .25s ${ease}, background .25s ${ease}`, '&:hover': { transform: 'translateY(-2px)', background: nt[60] } }}>
+              <Box title={c!.name} sx={{ aspectRatio: '1', display: 'grid', placeItems: 'center', borderRadius: '12px', border: `1px solid ${c!.id === BNB ? 'rgba(90,138,245,.5)' : 'transparent'}`, background: nt[35], transition: `transform .25s ${ease}, background .25s ${ease}`, '&:hover': { transform: 'translateY(-2px)', background: nt[60] } }}>
                 <Avatar src={chainLogo(c!)} alt={c!.name} sx={{ width: { xs: 28, sm: 32 }, height: { xs: 28, sm: 32 }, background: 'transparent' }} />
               </Box>
             </StaggerItem>
@@ -682,7 +681,7 @@ function NextSection() {
             <Box sx={{ p: 2, borderRadius: t.radius.card, background: t.color.tile, border: '1px solid rgba(90,138,245,.35)' }}>
               <Typography sx={{ fontSize: 11, color: t.color.textLabel, letterSpacing: '.04em', textTransform: 'uppercase' }}>Order · needs your approval</Typography>
               <Typography sx={{ fontSize: 16, fontWeight: 500, mt: 0.5 }}>Limit buy: $250 below $217</Typography>
-              <Typography sx={{ fontSize: 12, color: t.color.textMuted, mt: 0.5 }}>NVDA on Robinhood Chain · paid in USDG · until cancelled · now $228.92</Typography>
+              <Typography sx={{ fontSize: 12, color: t.color.textMuted, mt: 0.5 }}>NVDA on BNB Chain · paid in USDT · until cancelled · now $228.92</Typography>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 1.5 }}>
                 <Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>Approved</Box>
                 <Typography sx={{ fontSize: 12, color: t.color.textMuted }}>Saved to Orders. The fill is confirmed in your wallet.</Typography>

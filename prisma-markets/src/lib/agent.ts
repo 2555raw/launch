@@ -73,7 +73,8 @@ export function approve(p: Proposal, owner: Address): string {
 }
 
 // The Agent without you page reads a draft from the query string: the contract is signed there, never from here.
-export const mandateUrl = (p: MandateProposal) => `/agent/without-you?${new URLSearchParams({ rule: p.rule, param: String(p.paramBps), tokens: p.tickers.join(','), perTrade: String(p.perTrade), perDay: String(p.perDay), budget: String(p.budget), cooldown: String(p.cooldown), expires: String(p.expires), window: p.hourly ? 'hour' : 'day', perWeek: String(p.perDay * (p.weekX ?? 0)) })}#agent-composer`
+// Mandates (Agent without you) were retired; any stored mandate card points to Orders instead.
+export const mandateUrl = (p: MandateProposal) => (p ? '/orders#orders' : '/orders')
 const MANDATE_RULES = { dip: { name: 'Buy the dips', side: 'buy', dir: 'down' }, trend: { name: 'Buy strength', side: 'buy', dir: 'up' }, profit: { name: 'Take profits', side: 'sell', dir: 'up' }, loss: { name: 'Cut losses', side: 'sell', dir: 'down' }, both: { name: 'Both ways', side: 'both', dir: 'down (buy) or up (sell)' } } as const
 export const SUGGESTION_MANDATE = 'Let the agent buy NVDA and AMD dips with $500'
 
@@ -101,12 +102,12 @@ export function findAssets(assets: Asset[], query: string, limit = 8): Asset[] {
     .map((x) => x.a)
 }
 const SOLANA = 1151111081099710
-const evmIds = (ctx: ToolCtx) => new Set(ctx.chains ? ctx.chains.filter((c) => c.chainType === 'EVM').map((c) => c.id) : [ROBINHOOD, 8453, 42161, 1, 56, 999, 10, 137])
-// The version of an asset to act on: Robinhood Chain first, then the wallet's chain, then any EVM chain.
+const evmIds = (ctx: ToolCtx) => new Set(ctx.chains ? ctx.chains.filter((c) => c.chainType === 'EVM').map((c) => c.id) : [56, 8453, 42161, 1, 999, 10, 137])
+// The version of an asset to act on: BNB Chain first, then the wallet's chain, then any EVM chain.
 export function pickVersion(a: Asset, ctx: ToolCtx): AssetToken | undefined {
   const ids = evmIds(ctx)
   const v = a.tokens.filter((tk) => tk.chainId !== SOLANA && ids.has(tk.chainId))
-  return v.find((tk) => tk.chainId === ROBINHOOD) ?? v.find((tk) => tk.chainId === ctx.account?.chainId) ?? v.find((tk) => PAY_TOKENS.some((p) => p.chainId === tk.chainId)) ?? v[0]
+  return v.find((tk) => tk.chainId === 56) ?? v.find((tk) => tk.chainId === ctx.account?.chainId) ?? v.find((tk) => PAY_TOKENS.some((p) => p.chainId === tk.chainId)) ?? v[0]
 }
 const toPlanToken = (v: AssetToken): PlanToken => ({ chainId: v.chainId, address: v.address, symbol: v.symbol, decimals: v.decimals, issuer: v.issuer })
 const chainName = (ctx: ToolCtx, id: number, fallback?: string) => ctx.chains?.find((c) => c.id === id)?.name ?? fallback ?? `chain ${id}`
@@ -137,7 +138,6 @@ export const TOOLS: { name: string; description: string; schema: Schema; label: 
   { name: 'list_activity', description: "The user's existing Auto-Invest plans, limit and stop orders, and vaults on this device.", schema: obj({}), label: () => 'Reading plans, orders and vaults' },
   { name: 'propose_order', description: 'Queue a limit or stop order for the user to approve. Buy below = limit buy, buy above = stop buy, sell above = limit sell, sell below = stop-loss. Buys need amount_usd, sells need units. Returns the proposal; the user must approve the card before anything is placed.', schema: obj({ ticker: str('Ticker from search_assets'), side: str('buy or sell', ['buy', 'sell']), trigger: str('below or above the price level', ['below', 'above']), price: { type: 'number', description: 'Trigger price in USD' }, amount_usd: numOrNull('For buys: how much to spend, in USD. null for sells'), units: numOrNull('For sells: how many units to sell. null for buys'), expiry: str('How long the order lives', ['gtc', 'day', 'week', 'month']) }), label: (i) => `Drafting ${i.side} order on ${i.ticker}` },
   { name: 'propose_plan', description: 'Queue a recurring Auto-Invest buy for the user to approve: a fixed USD amount of one asset on a cadence, paid in the stablecoin of the asset\'s chain. Returns the proposal; nothing is scheduled until the user approves.', schema: obj({ ticker: str('Ticker from search_assets'), amount_usd: { type: 'number', description: 'USD per buy' }, cadence: str('day, week, two (every two weeks) or month', ['day', 'week', 'two', 'month']), buy_now: { type: 'boolean', description: 'true to make the first buy right after approval, false to wait for the first scheduled date' } }), label: (i) => `Drafting a ${i.cadence === 'two' ? 'two-week' : `${i.cadence}ly`} plan for ${i.ticker}` },
-  { name: 'propose_mandate', description: 'Queue a mandate for Agent without you: a budget and rules in a contract on Robinhood Chain that the Verdex executor works 24/7 without the user. Rules: dip (buy a stock when it is down param% or more), trend (buy when up), profit (sell a slice when up), loss (sell when down), both (buy the dips and take the profits in one mandate). The move is measured on the day, or in the last hour with window=hour. Caps in USD: per_trade, per_day, an optional weekly cap as a multiple of the day cap, and for buy and both rules a total budget. Returns the proposal; the user must approve the card, which opens the mandate for their wallet to sign.', schema: obj({ rule: str('dip, trend, profit, loss or both', ['dip', 'trend', 'profit', 'loss', 'both']), window: str('day: the move on the day (default); hour: the move in the last hour', ['day', 'hour']), weekly_cap_x: { type: 'number', description: 'Weekly cap as a multiple of the day cap: 0 for none (default), 2, 3 or 5', enum: [0, 2, 3, 5] }, tickers: { type: 'array', items: { type: 'string' }, description: 'Tickers from search_assets, 1 to 12, on Robinhood Chain' }, param_pct: { type: 'number', description: 'Size of the day move that fires the rule: 2, 3, 5 or 10', enum: [2, 3, 5, 10] }, per_trade_usd: { type: 'number', description: 'USD per trade: 25, 50, 100, 250 or 500', enum: [25, 50, 100, 250, 500] }, trades_per_day: { type: 'number', description: 'At most this many trades worth per day: 1, 2, 3 or 5', enum: [1, 2, 3, 5] }, budget_usd: numOrNull('For buy rules: USD in all, 100, 250, 500, 1000 or 2500. null for sell rules'), cooldown: str('Least time between two trades on the same stock', ['6h', 'day', '3d', 'week']), expires: str('How long the mandate lives', ['month', 'quarter', 'never']) }), label: (i) => `Drafting a mandate: ${MANDATE_RULES[(i.rule as keyof typeof MANDATE_RULES) ?? 'dip']?.name ?? i.rule}` },
   { name: 'propose_vault', description: 'Queue a vault for the user to approve: a target allocation across up to 12 listed assets on one chain, kept on target by rebalances the wallet confirms. Give explicit weights, or a template id (mag7, ai, core, balanced, hard, space) with an empty weights list. Returns the proposal; nothing is created until the user approves.', schema: obj({ name: str('Short name for the vault'), template: { type: ['string', 'null'], description: 'Template id or null' }, weights: { type: 'array', description: 'Assets and relative weights; they are normalised to 100', items: obj({ ticker: str('Ticker from search_assets'), weight: { type: 'number', description: 'Relative weight' } }) }, rule: str('When to rebalance: week, month, quarter, or drift (only when off target)', ['week', 'month', 'quarter', 'drift']), threshold: { type: 'number', description: 'Drift threshold in percentage points: 2, 5 or 10', enum: [2, 5, 10] } }), label: (i) => `Drafting vault ${i.name}` },
 ]
 export const toolLabel = (name: string, input: Record<string, unknown>) => TOOLS.find((t) => t.name === name)?.label(input) ?? name
@@ -263,7 +263,7 @@ export async function runTool(name: string, raw: unknown, ctx: ToolCtx, emit: (e
       const given = Array.isArray(input.weights) ? (input.weights as { ticker?: unknown; weight?: unknown }[]).map((w) => [String(w?.ticker ?? ''), Number(w?.weight ?? 0)] as [string, number]).filter((w) => w[0]) : []
       const weights = given.length ? given : (tpl?.weights ?? [])
       if (!weights.length) return fail('Give weights or a template id.')
-      const chainId = ROBINHOOD
+      const chainId = 56 // BNB Chain
       const assets: VaultAsset[] = []
       const dropped: string[] = []
       for (const [tk, w] of weights.slice(0, 12)) {
@@ -272,13 +272,13 @@ export async function runTool(name: string, raw: unknown, ctx: ToolCtx, emit: (e
         if (va) assets.push(va)
         else dropped.push(tk)
       }
-      if (assets.length < 2) return fail(`Only ${assets.length} of those assets exist on ${chainName(ctx, chainId, 'Robinhood Chain')}; a vault needs at least two. Dropped: ${dropped.join(', ') || 'none'}.`)
+      if (assets.length < 2) return fail(`Only ${assets.length} of those assets exist on ${chainName(ctx, chainId, 'BNB Chain')}; a vault needs at least two. Dropped: ${dropped.join(', ') || 'none'}.`)
       const rule = (RULES.some((x) => x.key === s('rule')) ? s('rule') : (tpl?.rule ?? 'month')) as Rule
       const threshold = [2, 5, 10].includes(n('threshold') ?? -1) ? n('threshold')! : (tpl?.threshold ?? 5)
       const quote = defaultQuote(chainId)
       const name = s('name') || tpl?.name || assets.map((a) => a.ticker).join(' / ')
       const norm = normalise(assets)
-      const p: VaultProposal = { id: pid(), kind: 'vault', status: 'pending', name, template: tpl?.id, chainId, chain: chainName(ctx, chainId, 'Robinhood Chain'), quote: { chainId: quote.chainId, address: quote.address, symbol: quote.symbol, decimals: quote.decimals }, assets: norm, rule, threshold, summary: `${name}: ${norm.map((a) => `${a.ticker} ${a.weight.toFixed(0)}%`).join(', ')}` }
+      const p: VaultProposal = { id: pid(), kind: 'vault', status: 'pending', name, template: tpl?.id, chainId, chain: chainName(ctx, chainId, 'BNB Chain'), quote: { chainId: quote.chainId, address: quote.address, symbol: quote.symbol, decimals: quote.decimals }, assets: norm, rule, threshold, summary: `${name}: ${norm.map((a) => `${a.ticker} ${a.weight.toFixed(0)}%`).join(', ')}` }
       emit({ type: 'proposal', proposal: p })
       return JSON.stringify({ proposal_id: p.id, summary: p.summary, chain: p.chain, rule, threshold_pct: threshold, dropped: dropped.length ? dropped : undefined, note: "Queued for the user's approval; nothing is created yet. Funding happens on the Vaults page after approval." })
     }
@@ -291,17 +291,16 @@ function systemPrompt(ctx: ToolCtx) {
   const wallet = ctx.account ? `Connected wallet ${ctx.account.address} on ${chainName(ctx, ctx.account.chainId)}. ${PLATFORM_FEE > 0 ? `A ${(PLATFORM_FEE * 100).toFixed(2)}% Assetra fee applies on every trade.` : 'Assetra adds no fee to trades.'}` : 'No wallet connected: the user can still ask and get proposals, but must connect to approve them.'
   return `You are Assetra Agent, the assistant inside Assetra (${location.host}), a non-custodial marketplace for tokenized stocks, ETFs, commodities and treasuries on EVM chains. You help the user act on those markets from their own wallet.
 
-You work only through tools. Read with search_assets, get_price, get_holdings and list_activity. Act with propose_order, propose_plan, propose_vault and propose_mandate: each queues a card the user must approve. A mandate (Agent without you) is the one thing that then works without the user: a budget and rules in a contract on Robinhood Chain, worked by The default executor 24/7 inside caps the contract enforces; propose one when the user wants something done for them while they are away, with limits. You never place, schedule, execute or cancel anything yourself, and after approval the wallet still confirms every trade.
+You work only through tools. Read with search_assets, get_price, get_holdings and list_activity. Act with propose_order, propose_plan and propose_vault: each queues a card the user must approve. You never place, schedule, execute or cancel anything yourself, and after approval the wallet still confirms every trade.
 
 Rules:
 - Call search_assets before proposing anything so the ticker and chain are right, and use the ticker it returns.
 - One clear proposal per request unless the user asks for several. Fill sensible defaults and say what you assumed: limit buys default to $250 and until cancelled; plans default to weekly, paid in the chain's stablecoin; vaults default to Robinhood Chain, monthly, 5% threshold.
 - "If it drops 5%" means a buy below today's price less 5%: read the price first, then propose. A stop-loss is a sell below. Sells need units: read get_holdings when the user does not say how many.
-- Mandates default to buy the dips at 3% on the day, $100 a trade, two trades a day, no weekly cap, $500 in all, a day between trades on the same stock, for 30 days. Rules v2: both (dips and profits in one mandate), window=hour (the last hour's move instead of the day's), weekly_cap_x (a cap that resets every seven days, on top of the daily one). Say that the contract keeps the limits and the executor keeps the rule, and that nothing is signed until they open the page.
 - Keep replies to two or three short sentences in plain words, no headers or bullet lists unless comparing options. Prices in USD.
 - After a proposal, say what it does and that the card needs their approval. Never say something is placed, scheduled or done.
 - Describe assets and order types freely, but do not give personal investment advice or predictions. Never ask for keys, seed phrases or passwords.
-- Supported chains for orders and plans: Robinhood Chain (default), Base, Arbitrum, Ethereum, and where issued, BNB Chain and HyperEVM. Assetra lists ${ctx.assets.length} assets.
+- Supported chains for orders and plans: BNB Chain (default), Base, Arbitrum, Ethereum, and where issued, Robinhood Chain and HyperEVM. Assetra lists ${ctx.assets.length} assets.
 
 Today is ${new Date().toDateString()}. ${wallet}`
 }
@@ -492,15 +491,6 @@ async function demoReply(text: string, ctx: ToolCtx, emit: (e: AgentEvent) => vo
     const r = await call('propose_plan', { ticker: tickers[0], amount_usd: amount, cadence, buy_now: /\b(now|today|right away|immediately|starting now)\b/.test(lower) })
     if (r.error) return `${r.error}`
     return `Drafted: ${r.summary}, paid with ${r.pays_with}, first buy ${r.first_buy === 'right after approval' ? 'right after you approve' : `on ${new Date(r.first_buy as string).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`}. ${r.ticker ?? tickers[0]} is at ${usd(r.current_price_usd as number)} now. Review the card and approve it to schedule the plan.`
-  }
-  if (/\b(mandate|agent|without me|while i sleep|24\/7|on its own|automatically|autopilot|the dips|buy dips|dip[s]?\b|take profits?|cut (my )?losses|trailing)\b/.test(lower) && tickers.length) {
-    const ruleKey = /\bboth ways\b|\bdips? and (take )?profits?\b/.test(lower) ? 'both' : /\b(take profits?|profits?)\b/.test(lower) ? 'profit' : /\b(cut|losses?|stop)\b/.test(lower) ? 'loss' : /\b(strength|momentum|breakout|trend|rips?|green)\b/.test(lower) ? 'trend' : 'dip'
-    const pctM = /\b(2|3|5|10)\s?%/.exec(lower)
-    const per = amounts.find((v) => [25, 50, 100, 250, 500].includes(v))
-    const bud = amounts.find((v) => [100, 250, 500, 1000, 2500].includes(v) && v !== per)
-    const r = await call('propose_mandate', { rule: ruleKey, tickers, window: /\b(last )?hour(ly)?\b/.test(lower) ? 'hour' : 'day', weekly_cap_x: /\bweekly\b|\bper week\b|\ba week cap\b/.test(lower) ? 3 : 0, param_pct: pctM ? Number(pctM[1]) : 3, per_trade_usd: per ?? 100, trades_per_day: 2, budget_usd: bud ?? (per ? Math.max(500, per * 5) : 500), cooldown: /\bweek/.test(lower) ? 'week' : /\b6 ?h|six hours/.test(lower) ? '6h' : 'day', expires: /\b(90|quarter|three months)\b/.test(lower) ? 'quarter' : /\b(never|until i (stop|close))\b/.test(lower) ? 'never' : 'month' })
-    if (r.error) return `${r.error}`
-    return `Drafted a mandate: ${r.summary}; ${r.caps}; the same stock at most once a ${r.cooldown === '6h' ? 'quarter day' : r.cooldown === 'week' ? 'week' : r.cooldown === '3d' ? 'three days' : 'day'}. Approve the card and it opens on the Agent without you page, where your wallet signs it; the contract keeps the limits and the executor keeps the rule.`
   }
   if (/\b(vault|portfolio|allocation|basket|split|rebalanc\w*)\b/.test(lower)) {
     const template = /\bmag(nificent)?\s?7\b/.test(lower) ? 'mag7' : /\b60\s?\/\s?40\b|balanced/.test(lower) ? 'balanced' : /\bhard assets?\b|commodit/.test(lower) ? 'hard' : /\bspace\b|frontier/.test(lower) ? 'space' : /\bcore\b|index/.test(lower) && !tickers.length ? 'core' : /\bai\b/.test(lower) && !tickers.length ? 'ai' : null

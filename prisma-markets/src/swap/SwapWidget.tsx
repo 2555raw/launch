@@ -7,7 +7,7 @@ import { ArrowsUpDownIcon, ChevronDownIcon, ExternalIcon, SettingsIcon, WalletIc
 import { useSearchParams } from 'react-router-dom'
 import { pub } from '../lib/base'
 import { PLATFORM_FEE } from '../lib/autoInvest'
-import { ARC, ROBINHOOD, chainLogo, useBaskets, useTokenLogo, useChains, type Chain, type Token } from '../lib/api'
+import { BASE, BNB, ROBINHOOD, chainLogo, useBaskets, useTokenLogo, useChains, type Chain, type Token } from '../lib/api'
 import { assertPreview, chainMeta, describeError, fetchQuoteWithFee, fmtAmount, fmtDuration, isNative, quoteHasFee, readAllowance, readBalance, routeFeesUsd, useQuote, waitForTx as waitFor, type Quote } from '../lib/lifi'
 import { TOKEN_LOGOS, resolveImg } from '../lib/img'
 import { useWallet } from '../components/wallet/WalletProvider'
@@ -16,8 +16,11 @@ import { TokenPicker } from './TokenPicker'
 import { Sk } from '../components/Skeleton'
 
 const USDG_RH: Token = { chainId: ROBINHOOD, address: '0x5fc5360d0400a0fd4f2af552add042d716f1d168', symbol: 'USDG', name: 'Global Dollar', decimals: 6, logoURI: TOKEN_LOGOS.USDG }
-const ETH_RH: Token = { chainId: ROBINHOOD, address: '0x0000000000000000000000000000000000000000', symbol: 'ETH', name: 'ETH', decimals: 18, logoURI: TOKEN_LOGOS.ETH }
-const USDC_ARC: Token = { chainId: ARC, address: '0x3600000000000000000000000000000000000000', symbol: 'USDC', name: 'USD Coin', decimals: 6, logoURI: TOKEN_LOGOS.USDC }
+const USDT_BSC: Token = { chainId: BNB, address: '0x55d398326f99059ff775485246999027b3197955', symbol: 'USDT', name: 'Tether USD', decimals: 18, logoURI: TOKEN_LOGOS.USDT }
+const BNB_NATIVE: Token = { chainId: BNB, address: '0x0000000000000000000000000000000000000000', symbol: 'BNB', name: 'BNB', decimals: 18, logoURI: TOKEN_LOGOS.BNB }
+const USDC_BASE: Token = { chainId: BASE, address: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', symbol: 'USDC', name: 'USD Coin', decimals: 6, logoURI: TOKEN_LOGOS.USDC }
+// The stablecoin a tokenized stock is bought with on each chain.
+const STABLE: Record<number, Token> = { [BNB]: USDT_BSC, [ROBINHOOD]: USDG_RH, [BASE]: USDC_BASE }
 
 type Side = { chain?: Chain; token?: Token }
 type Phase = 'idle' | 'approving' | 'sending' | 'done' | 'failed'
@@ -56,24 +59,24 @@ export function SwapWidget() {
   const [error, setError] = useState<string | null>(null)
   const [balance, setBalance] = useState<bigint | null>(null)
 
-  // Defaults: swap on Robinhood Chain, bridge Robinhood → Arc.
+  // Defaults: swap BNB → USDT on BNB Chain, bridge BNB Chain → Base.
   useEffect(() => {
     if (!chains) return
-    const rh = chains.find((c) => c.id === ROBINHOOD)
-    const arc = chains.find((c) => c.id === ARC)
-    if (!from.chain && rh) setFrom({ chain: rh, token: ETH_RH })
+    const bsc = chains.find((c) => c.id === BNB)
+    const base = chains.find((c) => c.id === BASE)
+    if (!from.chain && bsc) setFrom({ chain: bsc, token: BNB_NATIVE })
     if (!to.chain) {
-      if (tab === 'bridge' && arc) setTo({ chain: arc, token: USDC_ARC })
-      else if (rh) setTo({ chain: rh, token: USDG_RH })
+      if (tab === 'bridge' && base) setTo({ chain: base, token: USDC_BASE })
+      else if (bsc) setTo({ chain: bsc, token: USDT_BSC })
     }
   }, [chains, from.chain, to.chain, tab])
 
   useEffect(() => {
     if (!chains) return
-    const rh = chains.find((c) => c.id === ROBINHOOD)
-    const arc = chains.find((c) => c.id === ARC)
-    if (tab === 'bridge' && arc && to.chain?.id === from.chain?.id) setTo({ chain: arc, token: USDC_ARC })
-    if (tab !== 'bridge' && rh && from.chain?.id === ROBINHOOD && to.chain?.id !== ROBINHOOD) setTo({ chain: rh, token: USDG_RH })
+    const bsc = chains.find((c) => c.id === BNB)
+    const base = chains.find((c) => c.id === BASE)
+    if (tab === 'bridge' && base && to.chain?.id === from.chain?.id) setTo({ chain: base, token: USDC_BASE })
+    if (tab !== 'bridge' && bsc && from.chain?.id === BNB && to.chain?.id !== BNB) setTo({ chain: bsc, token: USDT_BSC })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab])
 
@@ -86,10 +89,10 @@ export function SwapWidget() {
     if (!buy || !chains) return
     // /?buy=0xTOKEN&chain=ID&sym=TICKER&dec=18 preselects a tokenized stock, paid with the chain's stablecoin.
     if (isAddress(buy)) {
-      const id = Number(params.get('chain') ?? ROBINHOOD)
+      const id = Number(params.get('chain') ?? BNB)
       const chain = chains.find((c) => c.id === id)
       if (!chain) return
-      const quote: Token = id === ROBINHOOD ? USDG_RH : { chainId: 8453, address: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', symbol: 'USDC', name: 'USD Coin', decimals: 6, logoURI: TOKEN_LOGOS.USDC }
+      const quote: Token = STABLE[id] ?? USDC_BASE
       setFrom({ chain, token: quote })
       setTo({ chain, token: { chainId: id, address: buy, symbol: params.get('sym') ?? 'Stock', name: params.get('sym') ?? 'Stock', decimals: Number(params.get('dec') ?? 18) } })
       actions.setSwapTab('swap')
@@ -188,7 +191,7 @@ export function SwapWidget() {
     return { label: tab === 'bridge' || from.chain?.id !== to.chain?.id ? 'Bridge' : 'Swap', onClick: execute, disabled: false }
   })()
 
-  const explorer = from.chain?.id === ROBINHOOD ? 'https://robin.etherscan.io' : from.chain?.id === 8453 ? 'https://basescan.org' : from.chain?.id === 1 ? 'https://etherscan.io' : undefined
+  const explorer = from.chain?.id === BNB ? 'https://bscscan.com' : from.chain?.id === ROBINHOOD ? 'https://robin.etherscan.io' : from.chain?.id === 8453 ? 'https://basescan.org' : from.chain?.id === 1 ? 'https://etherscan.io' : undefined
 
   return (
     <Box id="verdex-swap-widget" sx={{ position: 'relative', boxSizing: 'content-box', width: '100%', minWidth: { xs: 0, sm: 416 }, maxWidth: 416, background: t.color.panel, borderRadius: t.radius.card, zIndex: 1, fontFamily: fonts.sans }}>

@@ -7,8 +7,8 @@
 html{scroll-behavior:smooth}
 html,body,#root{min-height:100dvh;margin:0}
 html[data-private-mode=true],html[data-private-mode=true] body{background:#000!important}
-body{color:#fff;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background:#060606;overflow-x:hidden;font-family:Geist,-apple-system,system-ui,"Segoe UI",sans-serif;letter-spacing:-0.02em}
-::selection{background:rgba(90,138,245,.45)}
+body{color:var(--c-text,#0A0B10);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background:var(--c-page,#fff);overflow-x:hidden;font-family:Geist,-apple-system,system-ui,"Segoe UI",sans-serif;letter-spacing:-0.02em}
+::selection{background:rgba(90,138,245,.35)}
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--tabbar:0px}
 @media (max-width:899.95px){:root{--tabbar:calc(60px + var(--sab))}body{padding-bottom:var(--tabbar)}}
 *{-webkit-tap-highlight-color:transparent}

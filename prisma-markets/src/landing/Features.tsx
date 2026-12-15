@@ -241,7 +241,7 @@ function MarketsSection() {
       />
       <Box sx={{ display: 'grid', gap: '16px', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '2fr 1fr' } }}>
         <Reveal y={20}>
-          <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: t.radius.card, minHeight: { xs: 340, md: 400 }, p: { xs: 2.5, md: 3 }, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+          <Box className="force-dark" sx={{ position: 'relative', overflow: 'hidden', borderRadius: t.radius.card, minHeight: { xs: 340, md: 400 }, p: { xs: 2.5, md: 3 }, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
             <Box component="img" src={pub('/wallstreet.webp')} alt="" loading="lazy" sx={{ ...cover, filter: 'grayscale(1) brightness(1.55) contrast(1.1)' }} />
             {/* Always in the brand blue: the photo is lifted, then recoloured in the accent. */}
             <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: t.color.accent, mixBlendMode: 'color' }} />
@@ -293,7 +293,7 @@ function ServicesSection() {
           const on = open === i
           const Icon = s.icon
           return (
-            <Box key={s.n} sx={{ borderTop: line, background: on ? 'rgba(255,255,255,.015)' : 'transparent', transition: `background ${t.motion.base}` }}>
+            <Box key={s.n} sx={{ borderTop: line, background: on ? 'rgba(var(--ink),.015)' : 'transparent', transition: `background ${t.motion.base}` }}>
               <Container>
                 <Box component="button" type="button" aria-expanded={on} onClick={() => setOpen(on ? -1 : i)} sx={{ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 3, pt: { xs: 3, md: 4 }, pb: on ? 3 : { xs: 3, md: 4 } }}>
                   <Box sx={{ minWidth: 0 }}>
@@ -354,7 +354,7 @@ function ProcessSection() {
             <Box sx={{ ...In, height: 250, display: 'grid', placeItems: 'center' }}>
               <Box sx={{ position: 'relative', width: 140, height: 140, borderRadius: '50%', overflow: 'hidden', display: 'grid', placeItems: 'center' }}>
                 <BlueField lines={false} />
-                <Typography sx={{ ...t.type.h1, position: 'relative', color: 'rgba(255,255,255,.85)', lineHeight: 1 }}>{s.n}</Typography>
+                <Typography sx={{ ...t.type.h1, position: 'relative', color: 'rgba(var(--ink),.85)', lineHeight: 1 }}>{s.n}</Typography>
               </Box>
             </Box>
             <Box sx={{ textAlign: 'center', mt: 3, px: 2 }}>
@@ -388,7 +388,7 @@ function BasketsSection() {
       <SectionHead id="baskets" label="Tokenized Baskets" title="Invest in a theme. Not one stock at a time." action={<Button component={Link} to="/rwa-baskets" sx={Bt}>Explore Baskets</Button>} />
       <Box sx={{ position: 'relative' }}>
         {baskets.map((b, i) => (
-          <Box key={b.address} component={Link} to="/rwa-baskets" sx={{ position: 'sticky', top: { xs: 88, md: 100 }, display: 'block', mb: { xs: 2, md: 3 }, height: { xs: 560, md: 'min(720px, calc(100vh - 140px))' }, borderRadius: t.radius.card, overflow: 'hidden', textDecoration: 'none', color: 'inherit', boxShadow: '0 -10px 40px rgba(0,0,0,.5)' }}>
+          <Box className="force-dark" key={b.address} component={Link} to="/rwa-baskets" sx={{ position: 'sticky', top: { xs: 88, md: 100 }, display: 'block', mb: { xs: 2, md: 3 }, height: { xs: 560, md: 'min(720px, calc(100vh - 140px))' }, borderRadius: t.radius.card, overflow: 'hidden', textDecoration: 'none', color: 'inherit', boxShadow: '0 -10px 40px rgba(0,0,0,.5)' }}>
             <Box component="img" src={pub('/design/gradient.webp')} alt="" loading="lazy" sx={{ ...cover, filter: `hue-rotate(${i * 55}deg) saturate(1.1)`, transform: 'scale(1.02)' }} />
             <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'radial-gradient(60% 60% at 50% 40%, rgba(6,6,6,0) 0%, rgba(6,6,6,.55) 100%)' }} />
             <Box sx={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', px: { xs: 2, md: 4 }, py: { xs: 3, md: 5 }, gap: { xs: 1.5, md: 2.5 } }}>
@@ -418,7 +418,7 @@ function BasketsSection() {
                   </Box>
                 </Box>
               </Box>
-              <Typography sx={{ ...t.type.h1, color: 'rgba(255,255,255,.6)' }}>{String(total).padStart(2, '0')}</Typography>
+              <Typography sx={{ ...t.type.h1, color: 'rgba(var(--ink),.6)' }}>{String(total).padStart(2, '0')}</Typography>
             </Box>
           </Box>
         ))}
@@ -557,7 +557,7 @@ function IssuersSection() {
           const n = count(name)
           return (
             <Box key={name} sx={{ ...In, background: t.color.raised, borderRadius: '12px', width: 300, flexShrink: 0, scrollSnapAlign: 'start', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-              <Box sx={{ position: 'relative', height: 220, display: 'grid', placeItems: 'center' }}>
+              <Box className="force-dark" sx={{ position: 'relative', height: 220, display: 'grid', placeItems: 'center' }}>
                 <Box component="img" src={pub('/design/gradient.webp')} alt="" loading="lazy" sx={{ ...cover, opacity: 0.55, filter: `hue-rotate(${i * 30}deg)` }} />
                 <Typography sx={{ ...t.type.overline, position: 'absolute', left: 18, top: 16, color: t.color.text }}>
                   {String(i + 1).padStart(2, '0')} / {String(names.length).padStart(2, '0')}

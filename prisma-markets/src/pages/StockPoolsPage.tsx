@@ -453,7 +453,7 @@ export default function StockPoolsPage() {
       <Panel sx={{ mt: { xs: 8, md: 12 }, p: { xs: 3, md: 5 }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 4, alignItems: 'center' }}>
         <Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Box sx={{ width: 40, height: 40, borderRadius: '10px', background: '#000', border: `1px solid ${t.color.borderStrong}`, display: 'grid', placeItems: 'center' }}>
+            <Box sx={{ width: 40, height: 40, borderRadius: '10px', background: t.color.page, border: `1px solid ${t.color.borderStrong}`, display: 'grid', placeItems: 'center' }}>
               <MarkIcon size={22} />
             </Box>
             <Box sx={{ ...Vg, ml: 0 }}>Non-custodial</Box>

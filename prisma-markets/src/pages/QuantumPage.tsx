@@ -137,7 +137,7 @@ function Checker() {
       <Typography sx={{ ...t.type.lead, color: t.color.text, m: 0 }}>Quantum exposure checker</Typography>
       <Typography sx={{ ...body, mt: 1 }}>An address’s public key becomes visible on-chain the first time it sends a transaction. Those are the keys a future quantum computer could attack. Check any address; nothing is stored.</Typography>
       <Box sx={{ display: 'flex', gap: 1.5, mt: 2.5, flexWrap: 'wrap' }}>
-        <Box component="input" value={input} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInput(e.target.value)} placeholder={account?.address ?? '0x… wallet address'} spellCheck={false} sx={{ flex: '1 1 320px', minWidth: 0, height: 46, px: 2, borderRadius: '10px', border: `1px solid ${t.color.border}`, background: 'rgba(255,255,255,.03)', color: t.color.text, font: 'inherit', fontSize: 15, outline: 'none', '&:focus': { borderColor: t.color.mark } }} />
+        <Box component="input" value={input} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInput(e.target.value)} placeholder={account?.address ?? '0x… wallet address'} spellCheck={false} sx={{ flex: '1 1 320px', minWidth: 0, height: 46, px: 2, borderRadius: '10px', border: `1px solid ${t.color.border}`, background: 'rgba(var(--ink),.03)', color: t.color.text, font: 'inherit', fontSize: 15, outline: 'none', '&:focus': { borderColor: t.color.mark } }} />
         <Button onClick={run} disabled={busy || !isAddress(addr)} sx={{ ...Bt, height: 46 }}>
           {busy ? 'Checking…' : account && !input ? 'Check my wallet' : 'Check'}
         </Button>
@@ -241,7 +241,7 @@ export default function QuantumPage() {
         </Box>
         <Box>
           <Typography component="h2" sx={h2}>Verify it yourself</Typography>
-          <Box component="pre" sx={{ mt: 3, p: 2.5, borderRadius: '12px', border: `1px solid ${t.color.border}`, background: '#050507', color: t.color.textSoft, fontSize: 12.5, lineHeight: 1.6, overflowX: 'auto', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }} className="notranslate" translate="no">
+          <Box component="pre" sx={{ mt: 3, p: 2.5, borderRadius: '12px', border: `1px solid ${t.color.border}`, background: t.color.panel, color: t.color.textSoft, fontSize: 12.5, lineHeight: 1.6, overflowX: 'auto', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }} className="notranslate" translate="no">
             {SNIPPET}
           </Box>
         </Box>

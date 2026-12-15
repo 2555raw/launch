@@ -21,7 +21,7 @@ function CopyButton({ address }: { address: string }) {
           setTimeout(() => setDone(false), 1200)
         })
       }}
-      sx={{ all: 'unset', cursor: 'pointer', display: 'flex', p: 0.5, borderRadius: '6px', color: z.textMuted, '&:hover': { color: z.text, background: 'rgba(255,255,255,.06)' } }}
+      sx={{ all: 'unset', cursor: 'pointer', display: 'flex', p: 0.5, borderRadius: '6px', color: z.textMuted, '&:hover': { color: z.text, background: 'rgba(var(--ink),.06)' } }}
     >
       {done ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
     </Box>

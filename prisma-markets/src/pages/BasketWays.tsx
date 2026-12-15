@@ -28,12 +28,12 @@ function PixelField({ seed }: { seed: number }) {
 }
 
 const code = { fontFamily: fonts.code, fontSize: 13, lineHeight: '24px' } as const
-const C = { key: '#9DB4FF', num: '#5A8AF5', dim: 'rgba(255,255,255,.4)', text: '#fff' }
+const C = { key: '#9DB4FF', num: '#5A8AF5', dim: 'rgba(var(--ink),.4)', text: '#fff' }
 
 function Window({ title, badge, children }: { title: string; badge?: string; children: ReactNode }) {
   return (
-    <Box sx={{ position: 'absolute', left: '9%', right: 0, top: '12%', bottom: 0, borderRadius: '8px 0 0 0', background: '#0A0A0A', border: '1px solid rgba(255,255,255,.12)', borderRight: 0, borderBottom: 0, overflow: 'hidden' }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 2, py: 1.25, borderBottom: '1px solid rgba(255,255,255,.08)' }}>
+    <Box className="force-dark" sx={{ position: 'absolute', left: '9%', right: 0, top: '12%', bottom: 0, borderRadius: '8px 0 0 0', background: '#0A0A0A', border: '1px solid rgba(var(--ink),.12)', borderRight: 0, borderBottom: 0, overflow: 'hidden' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 2, py: 1.25, borderBottom: '1px solid rgba(var(--ink),.08)' }}>
         <Typography sx={{ ...code, color: C.text }}>{title}</Typography>
         {badge && <Box sx={{ ...code, fontSize: 11, lineHeight: '18px', px: 0.75, borderRadius: '4px', color: C.key, border: '1px solid rgba(157,180,255,.4)', background: 'rgba(19,70,231,.18)' }}>{badge}</Box>}
       </Box>
@@ -53,9 +53,9 @@ function Ln({ n, active, children }: { n?: number; active?: boolean; children: R
 
 function Note({ title, body }: { title: string; body: string }) {
   return (
-    <Box sx={{ mx: 2, mt: 1.5, p: 1.5, borderRadius: '6px', border: '1px solid rgba(255,255,255,.1)', background: '#111' }}>
+    <Box sx={{ mx: 2, mt: 1.5, p: 1.5, borderRadius: '6px', border: '1px solid rgba(var(--ink),.1)', background: '#111' }}>
       <Typography sx={{ fontSize: 12, fontWeight: 600, color: C.text }}>{title}</Typography>
-      <Typography sx={{ fontSize: 12, color: 'rgba(255,255,255,.6)', mt: 0.5 }}>{body}</Typography>
+      <Typography sx={{ fontSize: 12, color: 'rgba(var(--ink),.6)', mt: 0.5 }}>{body}</Typography>
     </Box>
   )
 }

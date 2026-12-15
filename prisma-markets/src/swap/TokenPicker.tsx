@@ -35,7 +35,7 @@ export function TokenPicker({ open, onClose, chainId, onSelect, only, exclude }:
       </Box>
       <Box sx={{ display: 'flex', gap: 0.75, px: 2, pb: 1.5, overflowX: 'auto', flexShrink: 0, '&::-webkit-scrollbar': { display: 'none' } }}>
         {ordered.length > 1 && ordered.slice(0, 14).map((c) => (
-          <Box key={c.id} component="button" title={c.name} onClick={() => setSelChain(c.id)} sx={{ all: 'unset', cursor: 'pointer', flexShrink: 0, width: 36, height: 36, borderRadius: '10px', display: 'grid', placeItems: 'center', border: `1px solid ${c.id === active ? t.color.green : 'transparent'}`, background: c.id === active ? t.color.greenFill : 'rgba(255,255,255,.03)', '&:hover': { background: 'rgba(255,255,255,.06)' } }}>
+          <Box key={c.id} component="button" title={c.name} onClick={() => setSelChain(c.id)} sx={{ all: 'unset', cursor: 'pointer', flexShrink: 0, width: 36, height: 36, borderRadius: '10px', display: 'grid', placeItems: 'center', border: `1px solid ${c.id === active ? t.color.green : 'transparent'}`, background: c.id === active ? t.color.greenFill : 'rgba(var(--ink),.03)', '&:hover': { background: 'rgba(var(--ink),.06)' } }}>
             <Avatar src={chainLogo(c)} alt={c.name} sx={{ width: 22, height: 22, background: 'transparent' }} />
           </Box>
         ))}

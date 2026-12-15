@@ -86,9 +86,9 @@ export function InstallSheet() {
       sx={{ zIndex: 1450 }}
       slotProps={{ paper: { sx: { background: t.color.menu, backgroundImage: 'none', borderRadius: '22px 22px 0 0', border: `1px solid ${t.color.border}`, borderBottom: 0, px: 2.5, pt: 1.5, pb: 'calc(20px + var(--sab))' } } }}
     >
-      <Box sx={{ width: 40, height: 4, borderRadius: 2, background: 'rgba(255,255,255,.18)', mx: 'auto', mb: 2.5 }} />
+      <Box sx={{ width: 40, height: 4, borderRadius: 2, background: 'rgba(var(--ink),.18)', mx: 'auto', mb: 2.5 }} />
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-        <Box sx={{ width: 58, height: 58, flexShrink: 0, borderRadius: '14px', background: '#000', border: `1px solid ${t.color.borderStrong}`, display: 'grid', placeItems: 'center' }}>
+        <Box sx={{ width: 58, height: 58, flexShrink: 0, borderRadius: '14px', background: t.color.page, border: `1px solid ${t.color.borderStrong}`, display: 'grid', placeItems: 'center' }}>
           <MarkIcon size={34} />
         </Box>
         <Box>
@@ -106,7 +106,7 @@ export function InstallSheet() {
         <Box sx={{ mt: 3, display: 'grid', gap: 1 }}>
           {steps.map(([icon, text], i) => (
             <Box key={text} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 1.5, py: 1.25, borderRadius: t.radius.panel, background: t.color.tile }}>
-              <Box sx={{ width: 24, height: 24, borderRadius: '50%', background: 'rgba(255,255,255,.1)', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 600, color: t.color.textSoft, flexShrink: 0 }}>{i + 1}</Box>
+              <Box sx={{ width: 24, height: 24, borderRadius: '50%', background: 'rgba(var(--ink),.1)', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 600, color: t.color.textSoft, flexShrink: 0 }}>{i + 1}</Box>
               <Box sx={{ display: 'flex', color: t.color.mark }}>{icon}</Box>
               <Typography sx={{ ...t.type.small, color: t.color.text }}>{text}</Typography>
             </Box>

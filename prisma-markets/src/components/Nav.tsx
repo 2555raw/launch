@@ -10,6 +10,7 @@ import { NAV_GROUPS, groupMatches, itemActive, scrollToId, type NavGroup, type N
 import { actions, useStore } from '../store'
 import { Wordmark } from './Logo'
 import { WalletButton } from './wallet/WalletButton'
+import { ThemeToggle } from './ThemeToggle'
 import { currentLang, setLang } from '../lib/translate'
 
 export function useNavSelect() {
@@ -290,7 +291,7 @@ export function Nav() {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        background: 'rgba(6,6,6,.82)',
+        background: 'rgba(var(--page-rgb),.82)',
         backdropFilter: 'blur(14px)',
         WebkitBackdropFilter: 'blur(14px)',
         borderBottom: onLanding ? 'none' : `1px solid ${t.color.border}`,
@@ -333,6 +334,7 @@ export function Nav() {
         <Box component="button" type="button" className="notranslate" translate="no" onClick={() => setLang(currentLang() === 'zh' ? 'en' : 'zh')} aria-label={currentLang() === 'zh' ? 'Switch to English' : '切换到中文'} sx={{ border: 0, background: 'none', cursor: 'pointer', color: t.color.textMuted, fontFamily: 'inherit', fontSize: 14, whiteSpace: 'nowrap', flexShrink: 0, px: 1.25, py: 0.75, borderRadius: '8px', transition: 'color .15s', '&:hover': { color: t.color.text } }}>
           {currentLang() === 'zh' ? 'EN' : '中文'}
         </Box>
+        <ThemeToggle />
         {onLanding ? (
           <Button
             onClick={() => {

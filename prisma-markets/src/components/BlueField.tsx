@@ -2,7 +2,7 @@ import { Box } from '@mui/material'
 
 // Film grain, drawn once as an SVG turbulence tile.
 const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`
-const LINE = 'rgba(255,255,255,.16)'
+const LINE = 'rgba(var(--ink),.16)'
 
 // The site's one panel background: brand blue with soft light, grain and a few hairline rules.
 // Only black, white and blue; content sits on it directly or in a dark glass card.
@@ -17,4 +17,4 @@ export function BlueField({ lines = true, lineX = ['14%', '22%', '86%'], lineY =
 }
 
 // The dark glass card that sits on a BlueField.
-export const glass = { background: 'rgba(8,10,24,.55)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', border: '1px solid rgba(255,255,255,.08)' } as const
+export const glass = { background: 'rgba(8,10,24,.55)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', border: '1px solid rgba(var(--ink),.08)' } as const

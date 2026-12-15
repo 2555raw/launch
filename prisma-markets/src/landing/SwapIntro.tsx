@@ -49,7 +49,7 @@ export function SwapIntro() {
         textAlign: 'center',
         px: t.layout.gutter,
         pb: { xs: 'calc(40px + var(--tabbar))', md: '9vh' },
-        background: `linear-gradient(to bottom, rgba(6,6,6,0) 0%, rgba(6,6,6,0) 30%, rgba(6,6,6,.7) 44%, ${t.color.page} 56%, ${t.color.page} 100%)`,
+        background: `linear-gradient(to bottom, rgba(var(--page-rgb),0) 0%, rgba(var(--page-rgb),0) 30%, rgba(var(--page-rgb),.7) 44%, ${t.color.page} 56%, ${t.color.page} 100%)`,
       }}
     >
       <Pill sx={{ mb: 3 }}>Multi-Chain Liquidity Aggregator</Pill>

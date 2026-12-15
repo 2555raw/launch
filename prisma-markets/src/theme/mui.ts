@@ -1,22 +1,33 @@
 import { createTheme } from '@mui/material/styles'
-import { fonts, t } from './tokens'
+import { DARK, LIGHT, fonts } from './tokens'
 
 export const theme = createTheme({
   cssVariables: { colorSchemeSelector: 'class' },
   colorSchemes: {
+    light: {
+      palette: {
+        mode: 'light',
+        primary: { main: LIGHT.accent, contrastText: LIGHT.onAccent },
+        secondary: { main: LIGHT.green },
+        error: { main: LIGHT.red },
+        background: { default: LIGHT.page, paper: LIGHT.menu },
+        text: { primary: LIGHT.text, secondary: LIGHT.textSecondary },
+        divider: LIGHT.border,
+      },
+    },
     dark: {
       palette: {
         mode: 'dark',
-        primary: { main: t.color.accent, contrastText: t.color.onAccent },
-        secondary: { main: t.color.green },
-        error: { main: t.color.red },
-        background: { default: t.color.page, paper: t.color.menu },
-        text: { primary: t.color.text, secondary: t.color.textSecondary },
-        divider: t.color.border,
+        primary: { main: DARK.accent, contrastText: DARK.onAccent },
+        secondary: { main: DARK.green },
+        error: { main: DARK.red },
+        background: { default: DARK.page, paper: DARK.menu },
+        text: { primary: DARK.text, secondary: DARK.textSecondary },
+        divider: DARK.border,
       },
     },
   },
-  defaultColorScheme: 'dark',
+  defaultColorScheme: 'light',
   spacing: 8,
   shape: { borderRadius: 12 },
   typography: {

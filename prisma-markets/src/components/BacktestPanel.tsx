@@ -45,8 +45,8 @@ export function BacktestPanel({ ic, legs, compact }: { ic: IndexChain; legs: { t
       {bt ? (
         <>
           <Box component="svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" sx={{ width: '100%', height: H, display: 'block', mt: 1.5 }} role="img" aria-label={`Basket ${sign(bt.ret)} against SPY ${spy ? sign(spy.ret) : ''} over ${bt.days.length - 1} days`}>
-            <line x1={0} x2={W} y1={6 + (1 - (100 - lo) / (hi - lo || 1)) * (H - 12)} y2={6 + (1 - (100 - lo) / (hi - lo || 1)) * (H - 12)} stroke="rgba(255,255,255,.12)" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
-            {spy && <path d={path(spy.value.slice(-bt.value.length), lo, hi)} fill="none" stroke="rgba(255,255,255,.35)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />}
+            <line x1={0} x2={W} y1={6 + (1 - (100 - lo) / (hi - lo || 1)) * (H - 12)} y2={6 + (1 - (100 - lo) / (hi - lo || 1)) * (H - 12)} stroke="rgba(var(--ink),.12)" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
+            {spy && <path d={path(spy.value.slice(-bt.value.length), lo, hi)} fill="none" stroke="rgba(var(--ink),.35)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />}
             <path d={path(bt.value, lo, hi)} fill="none" stroke={t.color.mark} strokeWidth={2.5} vectorEffect="non-scaling-stroke" />
           </Box>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(4, 1fr)' }, gap: 1, mt: 1.5 }}>

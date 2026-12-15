@@ -7,7 +7,7 @@ const shimmer = {
   display: 'inline-block',
   verticalAlign: 'middle',
   borderRadius: '6px',
-  background: 'linear-gradient(90deg, rgba(255,255,255,.05) 0%, rgba(255,255,255,.11) 50%, rgba(255,255,255,.05) 100%)',
+  background: 'linear-gradient(90deg, rgba(var(--ink),.05) 0%, rgba(var(--ink),.11) 50%, rgba(var(--ink),.05) 100%)',
   backgroundSize: '200% 100%',
   animation: 'sk-shimmer 1.4s ease-in-out infinite',
   '@keyframes sk-shimmer': { '0%': { backgroundPosition: '100% 0' }, '100%': { backgroundPosition: '-100% 0' } },

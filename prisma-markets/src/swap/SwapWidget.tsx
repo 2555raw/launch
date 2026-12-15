@@ -215,7 +215,7 @@ export function SwapWidget() {
         <Box sx={{ mx: 3, mb: 1.5, p: 1.5, borderRadius: '12px', background: t.color.raised, display: 'flex', alignItems: 'center', gap: 1 }}>
           <Typography sx={{ fontSize: 13, color: t.color.textMuted, flex: 1 }}>Max slippage</Typography>
           {[0.1, 0.5, 1].map((s) => (
-            <Box key={s} component="button" onClick={() => setSlippage(s)} sx={{ all: 'unset', cursor: 'pointer', px: 1.25, py: 0.5, borderRadius: '8px', fontSize: 12, fontWeight: 500, color: slippage === s ? t.color.onAccent : t.color.text, background: slippage === s ? t.color.accent : 'rgba(255,255,255,.06)' }}>
+            <Box key={s} component="button" onClick={() => setSlippage(s)} sx={{ all: 'unset', cursor: 'pointer', px: 1.25, py: 0.5, borderRadius: '8px', fontSize: 12, fontWeight: 500, color: slippage === s ? t.color.onAccent : t.color.text, background: slippage === s ? t.color.accent : 'rgba(var(--ink),.06)' }}>
               {s}%
             </Box>
           ))}
@@ -314,7 +314,7 @@ function RouteSummary({ q }: { q: Quote }) {
         <Typography sx={{ fontSize: 12, color: t.color.textMuted, flex: 1 }}>Route</Typography>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
           {steps.map((s, i) => (
-            <Box key={i} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, px: 1, py: 0.25, borderRadius: '6px', background: 'rgba(255,255,255,.06)', fontWeight: 500 }}>
+            <Box key={i} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, px: 1, py: 0.25, borderRadius: '6px', background: 'rgba(var(--ink),.06)', fontWeight: 500 }}>
               <Avatar src={resolveImg(s.toolDetails.logoURI)} sx={{ width: 14, height: 14, background: z.surface2 }} />
               {s.toolDetails.name}
             </Box>

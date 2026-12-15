@@ -26,7 +26,7 @@ function Aggregator() {
           <Pill>The Aggregator</Pill>
         </Box>
         <Typography component="h2" sx={{ ...t.type.h2, color: t.color.text }}>
-          Every Issuer. Every Chain. One Order.
+          Every Issuer. BNB Chain. One Order.
         </Typography>
         <Typography sx={{ ...t.type.lead, color: t.color.textMuted, mt: 3, maxWidth: 560 }}>{BRAND.name} unifies tokenized stock baskets across issuers on BNB Chain, so a diversified portfolio is a single decision.</Typography>
         <Box sx={{ display: 'grid', gap: 3, mt: 4 }}>
@@ -129,7 +129,6 @@ export default function BasketsPage() {
   const auto = useMemo(() => [...(a?.baskets ?? [])].sort((x, y) => y.tvlUsd - x.tvlUsd), [a])
   const [cat, setCat] = useState('All')
   const stockCount = useMemo(() => new Set(strategies.flatMap((x) => x.holdings.map((h) => h.ticker))).size, [strategies])
-  const chains = new Set([...index.map((x) => x.chain), ...strategies.map((x) => x.chain), ...auto.flatMap((x) => x.chains)]).size
   const cats = ['All', ...Object.keys(AUTO_CATEGORIES)]
   const counts = Object.fromEntries(cats.map((c) => [c, c === 'All' ? auto.length : auto.filter((x) => autoCategory(x) === c).length]))
   const grouped = (cat === 'All' ? Object.keys(AUTO_CATEGORIES) : [cat]).map((c) => ({ c, items: auto.filter((x) => autoCategory(x) === c) })).filter((x) => x.items.length)
@@ -146,7 +145,7 @@ export default function BasketsPage() {
             Not One Stock at a Time.
           </>
         }
-        lead={`${index.length + strategies.length} baskets. ${stockCount} tokenized stocks. ${chains} chains. Every issuer, unified in one place.`}
+        lead={`${index.length + strategies.length} baskets. ${stockCount} tokenized stocks. All on BNB Chain. Every issuer, unified in one place.`}
       />
       <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1.5, flexWrap: 'wrap' }}>
         <Button onClick={() => scrollToId('baskets')} sx={Bt}>

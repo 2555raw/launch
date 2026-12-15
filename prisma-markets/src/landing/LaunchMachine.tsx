@@ -12,8 +12,8 @@ const S = 34 // px per world unit
 const C30 = Math.cos(Math.PI / 6)
 const FLOOR = -5
 
-const LINE = 'rgba(255,255,255,0.86)'
-const FILL = '#050505'
+const LINE = 'rgba(var(--ink),0.86)'
+const FILL = 'var(--c-page)'
 // The keys on the front block, in the reference's own blues: an indigo READY tile, a vivid LAUNCH key.
 const READY = '#2A3594'
 const READY_EDGE = '#A9B3FF'
@@ -303,16 +303,16 @@ export function LaunchMachine() {
 
   return (
     <Box ref={ref} aria-hidden sx={{ width: '100%', maxWidth: { xs: 560, md: 'min(100%, calc((100svh - 360px) * 1.12))' }, mx: 'auto', WebkitMaskImage: 'linear-gradient(to bottom, #000 55%, transparent 88%)', maskImage: 'linear-gradient(to bottom, #000 55%, transparent 88%)' }}>
-      <svg viewBox={`${f(VIEW.minX)} ${f(VIEW.minY)} ${f(VIEW.w)} ${f(VIEW.h)}`} width="100%" style={{ display: 'block', overflow: 'visible', filter: 'drop-shadow(0 0 5px rgba(255,255,255,.14))' }}>
+      <svg viewBox={`${f(VIEW.minX)} ${f(VIEW.minY)} ${f(VIEW.w)} ${f(VIEW.h)}`} width="100%" style={{ display: 'block', overflow: 'visible', filter: 'drop-shadow(0 0 5px rgba(var(--ink),.14))' }}>
         <defs>
           <linearGradient id="lm-face-l" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#101010" />
-            <stop offset="0.5" stopColor="#080808" />
-            <stop offset="1" stopColor="#050505" />
+            <stop offset="0.5" stopColor="var(--c-panel)" />
+            <stop offset="1" stopColor="var(--c-page)" />
           </linearGradient>
           <linearGradient id="lm-face-r" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#0b0b0b" />
-            <stop offset="1" stopColor="#050505" />
+            <stop offset="0" stopColor="var(--c-panel)" />
+            <stop offset="1" stopColor="var(--c-page)" />
           </linearGradient>
           <linearGradient id="lm-edge" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#fff" stopOpacity="0.8" />
@@ -343,10 +343,10 @@ export function LaunchMachine() {
         <Label at={[0.41, 5.55, -0.03]} text="READY" size={5.6} rise />
         <Poly p={[[0.18, 5.2, -0.03], [0.64, 5.2, -0.03], [0.64, 5.9, -0.03], [0.18, 5.9, -0.03]]} fill="none" stroke={READY_EDGE} width={0.7} />
         <Box3 at={[0.82, 5.14, -0.1]} size={[1.35, 0.82, 0.05]} />
-        <Poly p={[[0.92, 5.24, -0.05], [2.07, 5.24, -0.05], [2.07, 5.86, -0.05], [0.92, 5.86, -0.05]]} fill="#020205" stroke="rgba(255,255,255,.8)" width={0.8} />
+        <Poly p={[[0.92, 5.24, -0.05], [2.07, 5.24, -0.05], [2.07, 5.86, -0.05], [0.92, 5.86, -0.05]]} fill="var(--c-page)" stroke="rgba(var(--ink),.8)" width={0.8} />
         <polyline points={pts(wave)} fill="none" stroke={WAVE} strokeWidth={0.9} strokeLinejoin="round" />
         <Column at={[2.3, 5.05, -0.1]} size={[0.82, 0.82, 0]} />
-        <Line a={[1.95, 6.1, -0.1]} b={[1.95, 6.1, -3.2]} stroke="rgba(255,255,255,.28)" width={0.8} />
+        <Line a={[1.95, 6.1, -0.1]} b={[1.95, 6.1, -3.2]} stroke="rgba(var(--ink),.28)" width={0.8} />
         <Box3 at={[2.36, 5.11, -0.1]} size={[0.7, 0.7, 0.18]} top={LAUNCH} left="#2448d6" right="#1d3cb8" stroke={LAUNCH_EDGE} />
         <Label at={[2.71, 5.46, 0.08]} text="LAUNCH" size={4.6} />
 

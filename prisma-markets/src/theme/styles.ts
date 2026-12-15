@@ -31,7 +31,7 @@ export const Lt: SxProps<Theme> = {
   height: 44,
   gap: '8px',
   borderRadius: t.radius.button,
-  background: 'rgba(255,255,255,.1)',
+  background: 'rgba(var(--ink),.1)',
   backdropFilter: 'blur(15px)',
   WebkitBackdropFilter: 'blur(15px)',
   border: 0,
@@ -44,7 +44,7 @@ export const Lt: SxProps<Theme> = {
   whiteSpace: 'nowrap',
   transition: `background ${t.motion.base}, transform ${t.motion.base}`,
   '& .btn-arrow': { transition: `transform ${t.motion.base}` },
-  '&:hover': { background: 'rgba(255,255,255,.16)', transform: 'translateY(-1px)' },
+  '&:hover': { background: 'rgba(var(--ink),.16)', transform: 'translateY(-1px)' },
   '&:hover .btn-arrow': { transform: 'translateX(3px)' },
 }
 
@@ -96,7 +96,7 @@ export const Vg = {
   lineHeight: 1.2,
   letterSpacing: '-0.04em',
   color: t.color.textSoft,
-  background: 'rgba(255,255,255,.1)',
+  background: 'rgba(var(--ink),.1)',
 } as const
 
 // "Beta" tag on the logo.
@@ -110,7 +110,7 @@ export const pte = {
   fontWeight: 600,
   lineHeight: '14px',
   letterSpacing: '0.04em',
-  color: '#000',
+  color: t.color.page,
   background: t.color.green,
   pointerEvents: 'none',
 } as const
@@ -175,7 +175,7 @@ export const tag = {
   px: '10px',
   py: '5px',
   borderRadius: '4px',
-  background: 'rgba(255,255,255,.1)',
+  background: 'rgba(var(--ink),.1)',
   color: t.color.textSoft,
   fontSize: 12,
   lineHeight: 1.2,
@@ -197,7 +197,7 @@ export const roundBtn = {
   background: t.color.chip,
   color: t.color.text,
   transition: `background ${t.motion.base}, color ${t.motion.base}, transform ${t.motion.base}`,
-  '&:hover': { background: '#2A2A2A' },
+  '&:hover': { background: 'rgba(var(--ink),.14)' },
   '&:focus-visible': { outline: `1px solid ${t.color.borderButtonHover}`, outlineOffset: 2 },
 } as const
 

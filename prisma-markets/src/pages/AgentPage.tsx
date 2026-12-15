@@ -218,7 +218,7 @@ export default function AgentPage() {
         <Panel sx={{ p: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', minHeight: 560 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, px: { xs: 2.5, md: 3 }, py: 2, borderBottom: `1px solid ${t.color.border}` }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
-              <Box sx={{ width: 32, height: 32, borderRadius: '9px', background: '#000', border: `1px solid ${t.color.borderStrong}`, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+              <Box sx={{ width: 32, height: 32, borderRadius: '9px', background: t.color.page, border: `1px solid ${t.color.borderStrong}`, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                 <MarkIcon size={16} />
               </Box>
               <Box sx={{ minWidth: 0 }}>
@@ -390,7 +390,7 @@ export default function AgentPage() {
       <Panel sx={{ mt: { xs: 8, md: 12 }, p: { xs: 3, md: 5 }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 4, alignItems: 'center' }}>
         <Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Box sx={{ width: 40, height: 40, borderRadius: '10px', background: '#000', border: `1px solid ${t.color.borderStrong}`, display: 'grid', placeItems: 'center' }}>
+            <Box sx={{ width: 40, height: 40, borderRadius: '10px', background: t.color.page, border: `1px solid ${t.color.borderStrong}`, display: 'grid', placeItems: 'center' }}>
               <MarkIcon size={22} />
             </Box>
             <Box sx={{ ...Vg, ml: 0 }}>Bring your own key</Box>

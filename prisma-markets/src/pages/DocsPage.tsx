@@ -127,8 +127,8 @@ function Block({ b }: { b: DocBlock }) {
       return (
         <Box sx={{ display: 'grid', gap: 1 }}>
           {b.items.map((s, i) => (
-            <Box key={s.title} sx={{ display: 'flex', gap: 2, p: 2, borderRadius: '12px', border: `1px solid ${z.borderSoft}`, background: 'rgba(255,255,255,.03)' }}>
-              <Box sx={{ width: 28, height: 28, flexShrink: 0, borderRadius: '8px', display: 'grid', placeItems: 'center', fontSize: 14, fontWeight: 500, background: i === b.items.length - 1 ? z.accent : 'rgba(255,255,255,.06)', color: i === b.items.length - 1 ? z.primaryText : z.text }}>{i + 1}</Box>
+            <Box key={s.title} sx={{ display: 'flex', gap: 2, p: 2, borderRadius: '12px', border: `1px solid ${z.borderSoft}`, background: 'rgba(var(--ink),.03)' }}>
+              <Box sx={{ width: 28, height: 28, flexShrink: 0, borderRadius: '8px', display: 'grid', placeItems: 'center', fontSize: 14, fontWeight: 500, background: i === b.items.length - 1 ? z.accent : 'rgba(var(--ink),.06)', color: i === b.items.length - 1 ? z.primaryText : z.text }}>{i + 1}</Box>
               <Box>
                 <Typography sx={{ fontSize: 14, fontWeight: 500 }}>{s.title}</Typography>
                 <Typography sx={{ fontSize: 14, color: t.color.textMuted, mt: 0.5, lineHeight: 1.5 }}>{s.text}</Typography>
@@ -161,7 +161,7 @@ function Block({ b }: { b: DocBlock }) {
           </Typography>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0,1fr))', sm: 'repeat(3, minmax(0,1fr))', md: 'repeat(4, minmax(0,1fr))' }, gap: 1 }}>
             {list.map((c) => (
-              <Box key={c.id} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, p: 1.25, borderRadius: '10px', border: `1px solid ${z.borderSoft}`, background: 'rgba(255,255,255,.03)' }}>
+              <Box key={c.id} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, p: 1.25, borderRadius: '10px', border: `1px solid ${z.borderSoft}`, background: 'rgba(var(--ink),.03)' }}>
                 <Avatar src={chainLogo(c)} alt="" sx={{ width: 24, height: 24, background: 'transparent' }} />
                 <Box sx={{ minWidth: 0 }}>
                   <Typography noWrap sx={{ fontSize: 13, fontWeight: 500 }}>

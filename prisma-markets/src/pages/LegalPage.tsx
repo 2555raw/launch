@@ -410,7 +410,7 @@ export default function LegalPage({ kind }: { kind: 'terms' | 'privacy' }) {
 
         <Box component="article" sx={{ maxWidth: 780, minWidth: 0 }}>
           {d.notice && (
-            <Box sx={{ p: { xs: 2.5, md: 3 }, borderRadius: '12px', border: `1px solid ${t.color.border}`, borderLeft: `3px solid ${t.color.mark}`, background: 'rgba(255,255,255,.02)', mb: 4 }}>
+            <Box sx={{ p: { xs: 2.5, md: 3 }, borderRadius: '12px', border: `1px solid ${t.color.border}`, borderLeft: `3px solid ${t.color.mark}`, background: 'rgba(var(--ink),.02)', mb: 4 }}>
               <Typography sx={{ ...body, color: t.color.text }}>{d.notice}</Typography>
             </Box>
           )}

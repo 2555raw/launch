@@ -61,7 +61,7 @@ export default function IssuersPage() {
                         <Box key={c} component="img" src={CHAIN_NAME_LOGOS[c]} title={c} sx={{ width: 18, height: 18, borderRadius: '50%', ml: k ? '-6px' : 0, border: `1.5px solid ${t.color.page}`, background: t.color.menu }} />
                       ))}
                     </Box>
-                    {i.chains.length} chains
+                    {i.chains.join(', ')}
                   </>
                 )}
               </Box>

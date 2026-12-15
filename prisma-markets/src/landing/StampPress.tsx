@@ -25,10 +25,10 @@ const HIT = 0.6
 const UP_START = 0.68
 const UP_END = 0.94
 
-const LINE = 'rgba(255,255,255,0.82)'
-const LINE_MID = 'rgba(255,255,255,0.5)'
-const LINE_SOFT = 'rgba(255,255,255,0.26)'
-const FILL = '#060606'
+const LINE = 'rgba(var(--ink),0.82)'
+const LINE_MID = 'rgba(var(--ink),0.5)'
+const LINE_SOFT = 'rgba(var(--ink),0.26)'
+const FILL = 'var(--c-page)'
 const BLUE = '#1346E7'
 const BLUE_LIGHT = '#5A8AF5'
 
@@ -217,7 +217,7 @@ export function StampPress() {
           <Box3 at={[beltStart, -BELT_W - 0.12, -0.2]} size={[beltEnd - beltStart, 0.12, 0.2]} stroke={LINE_MID} />
           <g>
             {ribs.map((r) => (
-              <Line key={r.toFixed(3)} a={[r, -BELT_W, 0]} b={[r, BELT_W, 0]} stroke="rgba(255,255,255,0.34)" />
+              <Line key={r.toFixed(3)} a={[r, -BELT_W, 0]} b={[r, BELT_W, 0]} stroke="rgba(var(--ink),0.34)" />
             ))}
           </g>
           <Box3 at={[beltStart, BELT_W, -0.2]} size={[beltEnd - beltStart, 0.12, 0.2]} stroke={LINE_MID} />

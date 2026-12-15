@@ -49,7 +49,7 @@ export function TabBar() {
         height: 60,
         pb: 'var(--sab)',
         boxSizing: 'content-box',
-        background: 'rgba(6,6,6,.88)',
+        background: 'rgba(var(--page-rgb),.88)',
         backdropFilter: 'blur(18px)',
         WebkitBackdropFilter: 'blur(18px)',
         borderTop: `1px solid ${t.color.border}`,

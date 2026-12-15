@@ -10,7 +10,7 @@ import { Pill } from '../components/ui'
 const RANK_CARDS = [
   { title: 'Most Traded', sub: 'Highest onchain volume today.', tag: '24h', key: 'volume24h' as const },
   { title: 'Top Assets', sub: 'Largest by combined onchain market cap.', tag: 'Mkt cap', key: 'marketCap' as const },
-  { title: 'Most Available', sub: 'On the most issuers and chains.', tag: 'Reach', key: 'reach' as const },
+  { title: 'Most Available', sub: 'Issued by the most issuers on BNB Chain.', tag: 'Reach', key: 'reach' as const },
 ]
 
 function reach(a: Asset) {
@@ -113,7 +113,7 @@ export default function AssetsPage() {
                   </Box>
                   <Box sx={{ textAlign: 'right' }}>
                     <Typography sx={{ fontSize: 14, fontWeight: 500 }}>{fmtUsd(a.price)}</Typography>
-                    <Typography sx={{ fontSize: 12, color: t.color.textMuted }}>{c.key === 'reach' ? `${a.issuers.length} issuers · ${new Set(a.tokens.map((x) => x.chainId)).size} chains` : fmtCompact(a[c.key])}</Typography>
+                    <Typography sx={{ fontSize: 12, color: t.color.textMuted }}>{c.key === 'reach' ? `${a.issuers.length} issuer${a.issuers.length === 1 ? '' : 's'} · ${a.tokens.length} token${a.tokens.length === 1 ? '' : 's'}` : fmtCompact(a[c.key])}</Typography>
                   </Box>
                 </Box>
               ))}

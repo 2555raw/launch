@@ -201,7 +201,7 @@ function VaultCard({ vault, chain, chains, holder, prices, busy, onBusy, strateg
             </Avatar>
             <Typography sx={{ fontSize: 13, fontWeight: 500 }}>{h.ticker}</Typography>
             <Box sx={{ position: 'relative', height: 8, borderRadius: 4, background: t.color.tile, overflow: 'hidden' }}>
-              <Box sx={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.min(100, h.weight)}%`, background: 'rgba(255,255,255,.12)' }} />
+              <Box sx={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.min(100, h.weight)}%`, background: 'rgba(var(--ink),.12)' }} />
               <Box sx={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.min(100, empty ? 0 : h.actual)}%`, background: PALETTE[i % PALETTE.length], transition: 'width .4s ease' }} />
             </Box>
             <Typography sx={{ fontSize: 12, color: t.color.textMuted, textAlign: 'right', whiteSpace: 'nowrap' }}>
@@ -266,7 +266,7 @@ function VaultCard({ vault, chain, chains, holder, prices, busy, onBusy, strateg
           <Box sx={{ display: 'flex', alignItems: 'center', height: 40, borderRadius: t.radius.input, background: t.color.tile, pl: 1.5, overflow: 'hidden' }}>
             <Typography sx={{ fontSize: 14, color: t.color.textLabel }}>$</Typography>
             <InputBase type="number" inputMode="decimal" value={deposit} onChange={(e) => setDeposit(e.target.value)} placeholder="Add" inputProps={{ 'aria-label': 'Amount to add' }} sx={{ width: 72, fontSize: 14, fontWeight: 500, color: t.color.text, px: 0.75, '& input::placeholder': { color: t.color.textLabel, opacity: 1 } }} />
-            <Button onClick={() => preview(Math.max(0, Number(deposit) || 0))} disabled={!!running || busy || vault.status === 'paused' || !(Number(deposit) > 0)} sx={{ ...Lt, height: 40, px: '14px', fontSize: 14, backdropFilter: 'none', borderRadius: 0, background: 'rgba(255,255,255,.06)' }}>
+            <Button onClick={() => preview(Math.max(0, Number(deposit) || 0))} disabled={!!running || busy || vault.status === 'paused' || !(Number(deposit) > 0)} sx={{ ...Lt, height: 40, px: '14px', fontSize: 14, backdropFilter: 'none', borderRadius: 0, background: 'rgba(var(--ink),.06)' }}>
               Add {vault.quote.symbol}
             </Button>
           </Box>

@@ -6,8 +6,9 @@ import { createPublicClient, encodeDeployData, fallback, http, keccak256, parseA
 import factoryArtifact from '../../contracts/VerdexIndexFactory.json'
 import routerCLArtifact from '../../contracts/VerdexIndexRouterCL.json'
 import routerPCSArtifact from '../../contracts/VerdexIndexRouterPCS.json'
+import quantumVaultArtifact from '../../contracts/RodraQuantumVault.json'
 
-export type RegistryContract = { kind: 'own' | 'external'; name: string; address: string; role: string; artifact?: 'factory' | 'router-pcs' | 'router-cl'; source?: string }
+export type RegistryContract = { kind: 'own' | 'external'; name: string; address: string; role: string; artifact?: 'factory' | 'router-pcs' | 'router-cl' | 'quantum-vault'; source?: string }
 export type RegistryChain = { id: number; key: string; name: string; explorer: string; rpc: string[]; contracts: RegistryContract[] }
 export type Registry = { note: string; chains: RegistryChain[] }
 
@@ -24,6 +25,7 @@ export type Check = {
 const ARTIFACTS = {
   factory: { abi: factoryArtifact.abi, bytecode: factoryArtifact.bytecode as Hex },
   'router-pcs': { abi: routerPCSArtifact.abi, bytecode: routerPCSArtifact.bytecode as Hex },
+  'quantum-vault': { abi: quantumVaultArtifact.abi, bytecode: quantumVaultArtifact.bytecode as Hex },
   'router-cl': { abi: routerCLArtifact.abi, bytecode: routerCLArtifact.bytecode as Hex },
 } as const
 export const artifactHash = (a: keyof typeof ARTIFACTS) => keccak256(ARTIFACTS[a].bytecode)
@@ -69,7 +71,10 @@ export async function checkContract(chain: RegistryChain, c: RegistryContract): 
   const art = ARTIFACTS[c.artifact]
   try {
     let data: Hex
-    if (c.artifact === 'factory') {
+    if (c.artifact === 'quantum-vault') {
+      data = art.bytecode
+      out.facts = [{ k: 'Owner', v: 'None' }, { k: 'Signatures', v: 'Lamport over keccak256 (post-quantum)' }]
+    } else if (c.artifact === 'factory') {
       data = art.bytecode
       const n = await client.readContract({ address, abi: factoryReads, functionName: 'count' })
       out.facts = [{ k: 'Indexes created', v: n.toString() }]

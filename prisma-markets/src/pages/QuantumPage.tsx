@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { VAULT_ADDRESS } from '../lib/quantumVault'
 import { Box, Button, Typography } from '@mui/material'
 import { createPublicClient, http, isAddress, type Address, type Chain } from 'viem'
 import { arbitrum, base, bsc, mainnet, optimism, polygon } from 'viem/chains'
@@ -174,13 +176,40 @@ const TODAY = [
   { h: 'Open verification', p: 'The public key is published at /api/pq/key and every API response carries its signature in the x-pq-sig header, so anyone can verify our data independently.' },
 ]
 
-const ROADMAP = [
-  { when: 'Live', h: 'ML-DSA-65 signatures on all data and the public API, verified in the browser; quantum exposure checker.' },
-  { when: 'Live', h: 'Private channel: personal requests sealed with hybrid ML-KEM-768 + X25519 and AES-256-GCM, replies sealed too; encrypted storage on your device.' },
-  { when: 'Live', h: 'Signed transaction previews: every swap route is signed with ML-DSA-65, and your browser refuses to send a transaction that differs from it in contract, value, calldata or spender.' },
-  { when: 'Next', h: 'Hybrid X25519 + ML-KEM-768 at the TLS layer on every connection to our domain, so all traffic recorded today cannot be decrypted later.' },
-  { when: 'Later', h: 'Post-quantum smart accounts, as networks and wallets add support for quantum-resistant signatures.' },
-]
+// The key exchange of this very connection, as the edge in front of the site reports it (Cloudflare's
+// /cdn-cgi/trace names it, e.g. kex=X25519MLKEM768). Where no such edge answers it stays unknown.
+type Kex = { state: 'checking' } | { state: 'known'; kex: string; pq: boolean } | { state: 'unknown' }
+function useTlsKex(): Kex {
+  const [k, setK] = useState<Kex>({ state: 'checking' })
+  useEffect(() => {
+    let off = false
+    fetch('/cdn-cgi/trace', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.text() : ''))
+      .then((txt) => {
+        const kex = /^kex=(.+)$/m.exec(txt)?.[1]?.trim()
+        if (!off) setK(kex ? { state: 'known', kex, pq: /MLKEM|Kyber/i.test(kex) } : { state: 'unknown' })
+      })
+      .catch(() => !off && setK({ state: 'unknown' }))
+    return () => { off = true }
+  }, [])
+  return k
+}
+
+function roadmap(kex: Kex) {
+  const tls = kex.state === 'known' && kex.pq
+    ? { when: 'Live', h: `Hybrid X25519 + ML-KEM-768 at the TLS layer: your connection to this site right now uses ${kex.kex}, so traffic recorded today cannot be decrypted later by a quantum computer.` }
+    : { when: 'Next', h: `Hybrid X25519 + ML-KEM-768 at the TLS layer on every connection to our domain, so traffic recorded today cannot be decrypted later. ${kex.state === 'known' ? `Your connection right now uses ${kex.kex}, which is not post-quantum yet (your browser may not support ML-KEM).` : kex.state === 'checking' ? 'Checking your connection…' : 'Your connection is checked here live as soon as it is switched on for the domain.'}` }
+  const vault = VAULT_ADDRESS
+    ? { when: 'Live', h: 'Post-quantum accounts: the Quantum Vault on BNB Chain moves funds only with a hash-based Lamport signature made on your device; your normal wallet only pays gas.', link: '/quantum/vault' }
+    : { when: 'Ready', h: 'Post-quantum accounts: the Quantum Vault contract (hash-based Lamport signatures over keccak256) is written and tested, and goes live once it is deployed on BNB Chain. You can create your key today.', link: '/quantum/vault' }
+  return [
+    { when: 'Live', h: 'ML-DSA-65 signatures on all data and the public API, verified in the browser; quantum exposure checker.' },
+    { when: 'Live', h: 'Private channel: personal requests sealed with hybrid ML-KEM-768 + X25519 and AES-256-GCM, replies sealed too; encrypted storage on your device.' },
+    { when: 'Live', h: 'Signed transaction previews: every swap route is signed with ML-DSA-65, and your browser refuses to send a transaction that differs from it in contract, value, calldata or spender.' },
+    tls,
+    vault,
+  ] as { when: string; h: string; link?: string }[]
+}
 
 const SNIPPET = `import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js'
 
@@ -192,6 +221,7 @@ const pk = Uint8Array.from(atob(key.publicKey), c => c.charCodeAt(0))
 ml_dsa65.verify(sig, body, pk) // true`
 
 export default function QuantumPage() {
+  const kex = useTlsKex()
   return (
     <Page>
       <PageHero label="Quantum security" title="Built for the post-quantum era." lead={`${BRAND.name} signs everything it serves with NIST’s post-quantum standard and verifies it in your browser, and shows you where your own wallet stands.`} />
@@ -231,10 +261,13 @@ export default function QuantumPage() {
         <Box>
           <Typography component="h2" sx={h2}>Roadmap</Typography>
           <Box sx={{ mt: 3 }}>
-            {ROADMAP.map((r, i) => (
+            {roadmap(kex).map((r, i) => (
               <Box key={i} sx={{ display: 'grid', gridTemplateColumns: '64px 1fr', gap: 2, py: 2, borderTop: `1px solid ${t.color.border}` }}>
                 <Typography sx={{ ...t.type.small, color: r.when === 'Live' ? '#4ADE80' : t.color.textLabel, m: 0 }}>{r.when}</Typography>
-                <Typography sx={{ ...body, color: r.when === 'Live' ? t.color.text : t.color.textMuted, m: 0 }}>{r.h}</Typography>
+                <Typography sx={{ ...body, color: r.when === 'Live' ? t.color.text : t.color.textMuted, m: 0 }}>
+                  {r.h}
+                  {r.link && <> <Box component={Link} to={r.link} sx={{ color: t.color.mark, textDecoration: 'none', whiteSpace: 'nowrap' }}>Open the Quantum Vault →</Box></>}
+                </Typography>
               </Box>
             ))}
           </Box>

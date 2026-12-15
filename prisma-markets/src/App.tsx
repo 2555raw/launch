@@ -36,6 +36,8 @@ const DocsPage = lazy(() => import('./pages/DocsPage'))
 const LegalPage = lazy(() => import('./pages/LegalPage'))
 const QuantumPage = lazy(() => import('./pages/QuantumPage'))
 const DeployIndexPage = lazy(() => import('./pages/DeployIndexPage'))
+const QuantumVaultPage = lazy(() => import('./pages/QuantumVaultPage'))
+const DeployVaultPage = lazy(() => import('./pages/DeployVaultPage'))
 const ContractsPage = lazy(() => import('./pages/ContractsPage'))
 const ChangelogPage = lazy(() => import('./pages/ChangelogPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
@@ -77,6 +79,8 @@ const TITLES: [string, string][] = [
   ['/agent', 'Agent'],
   ['/docs', 'Docs'],
   ['/quantum', 'Quantum security'],
+  ['/quantum/vault', 'Quantum Vault'],
+  ['/deploy/vault', 'Deploy the Quantum Vault'],
   ['/contracts', 'Verify the smart contracts'],
   ['/deploy/index', 'Deploy Index'],
   ['/changelog', 'What’s new'],
@@ -137,6 +141,7 @@ export default function App() {
             <Route path="/agent" element={<EarlyGate path="/agent"><AgentPage /></EarlyGate>} />
             <Route path="/docs" element={<DocsPage />} />
             <Route path="/quantum" element={<QuantumPage />} />
+            <Route path="/quantum/vault" element={<QuantumVaultPage />} />
             <Route path="/changelog" element={<ChangelogPage />} />
             <Route path="/terms" element={<LegalPage kind="terms" />} />
             <Route path="/privacy" element={<LegalPage kind="privacy" />} />
@@ -146,6 +151,7 @@ export default function App() {
           <Route path="/deploy/agent" element={<Navigate to="/" replace />} />
           <Route path="/deploy/auto-invest" element={<Navigate to="/" replace />} />
           <Route path="/deploy/index" element={<DeployIndexPage />} />
+          <Route path="/deploy/vault" element={<DeployVaultPage />} />
           <Route path="/deploy/index/:chainKey" element={<Navigate to="/deploy/index" replace />} />
           <Route path="/contracts" element={<ContractsPage />} />
           <Route path="/deploy/lend" element={<Navigate to="/" replace />} />

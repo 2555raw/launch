@@ -104,51 +104,40 @@ const band = (cx: number, cy: number, z: number, r: number) => {
 
 // ---------- the R on the press ----------
 
-// The R is the press's own relief: a solid, squared letter standing on the housing. It is drawn upright
-// for the viewer (u to the right on screen, v down the screen) and turned into the world, where those two
-// directions are the plate's diagonals. A stem on the left, a squared bowl with rounded outer corners and
-// a counter cut through it, and a leg running from the bowl down to the right.
+// The R is the press's own relief: three low solids standing on the housing, laid along the grid
+// and read from the viewer's corner. A stem runs diagonally across the plate, from the back edge
+// to the front; a squared bowl with one rounded corner sits on its right; a small wedge sits
+// to the stem's left, its long side parallel to the stem. Coordinates are world units from the
+// housing's centre. Each piece is extruded from the housing top (z0) to its own height (z1).
 const arc = (cx: number, cy: number, r: number, a0: number, a1: number, n: number): P2[] =>
   Array.from({ length: n + 1 }, (_, i) => { const a = ((a0 + ((a1 - a0) * i) / n) * Math.PI) / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)] as P2 })
-const R_GLYPH: P2[] = [
-  [-0.75, -1.05], [0.3, -1.05], ...arc(0.3, -0.6, 0.45, -90, 0, 8), [0.75, -0.25], ...arc(0.3, -0.25, 0.45, 0, 90, 8),
-  [0.25, 0.2], [0.8, 1.05], [0.33, 1.05], [-0.2, 0.2], [-0.3, 0.2], [-0.3, 1.05], [-0.75, 1.05],
-]
-const R_COUNTER: P2[] = [[-0.3, -0.62], [0.2, -0.62], ...arc(0.2, -0.41, 0.21, -90, 90, 8), [-0.3, -0.2]]
-const toWorld = ([u, v]: P2): P2 => [(0.95 * (u + v)) / Math.SQRT2, (0.95 * (v - u)) / Math.SQRT2]
-const R_OUTLINE = R_GLYPH.map(toWorld)
-const R_HOLE = R_COUNTER.map(toWorld)
+// The bowl is squared off: from the stem's top it runs straight along +x, turns one rounded corner and
+// runs straight along +y back to the stem (the line y = x), so it reads as a block, not a half-disc.
+const BOWL_X = 0.7 // the bowl's outer side
+const BOWL_Y = -0.8 // the bowl's top side, level with the stem's top
+const BOWL_CORNER = 0.5 // radius of its one rounded corner
+const R_STEM_BOWL: P2[] = [[-0.8, -0.16], [-0.8, BOWL_Y], ...arc(BOWL_X - BOWL_CORNER, BOWL_Y + BOWL_CORNER, BOWL_CORNER, -90, 0, 12), [BOWL_X, BOWL_X], [1.16, 1.16], [0.52, 1.16]]
+const R_WEDGE: P2[] = [[-0.8, 1.08], [-0.8, 0.3], [-0.02, 1.08]]
 
-// One extruded piece with optional holes: walls facing the viewer back to front, then the top. Curved
-// walls read as one smooth surface: seams between arc steps are hidden and vertical edges are drawn only
-// at real corners and at the silhouette.
-function Solid({ ring: raw, holes = [], cx, cy, z0, z1 }: { ring: P2[]; holes?: P2[][]; cx: number; cy: number; z0: number; z1: number }) {
-  const place = (r: P2[]) => r.map(([x, y]) => [cx + x, cy + y] as P2)
-  const area = (r: P2[]) => r.reduce((s, p, j) => { const q = r[(j + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1] }, 0)
-  const outer = place(raw)
-  const so = Math.sign(area(outer))
-  // Holes wind the other way, so every wall's outward normal points away from the solid.
-  const rings = [outer, ...holes.map(place).map((h) => (Math.sign(area(h)) === so ? [...h].reverse() : h))]
-  type Wall = { a: P2; b: P2; ea: boolean; eb: boolean; depth: number }
-  const walls: Wall[] = []
-  for (const ring of rings) {
-    const n = ring.length
-    const dir = (j: number) => { const p = ring[j]; const q = ring[(j + 1) % n]; return [q[0] - p[0], q[1] - p[1]] }
-    const vis = (j: number) => { const [dx, dy] = dir(j); return (dy - dx) * so > 0.0001 }
-    const edge = (j: number) => {
-      const i = (j - 1 + n) % n
-      if (vis(i) !== vis(j)) return true
-      const [ax, ay] = dir(i)
-      const [bx, by] = dir(j)
-      return (ax * bx + ay * by) / (Math.hypot(ax, ay) * Math.hypot(bx, by) || 1) < 0.9
-    }
-    ring.forEach((p, j) => {
-      const q = ring[(j + 1) % n]
-      if (vis(j)) walls.push({ a: p, b: q, ea: edge(j), eb: edge((j + 1) % n), depth: p[0] + p[1] + q[0] + q[1] })
-    })
+// One extruded piece: walls facing the viewer back to front, then the top. The bowl's wall is one
+// smooth surface: seams between arc steps are hidden and vertical edges are drawn only at real
+// corners and at the silhouette.
+function Solid({ ring: raw, cx, cy, z0, z1 }: { ring: P2[]; cx: number; cy: number; z0: number; z1: number }) {
+  const ring = raw.map(([x, y]) => [cx + x, cy + y] as P2)
+  const area = ring.reduce((s, p, j) => { const q = ring[(j + 1) % ring.length]; return s + p[0] * q[1] - q[0] * p[1] }, 0)
+  const so = Math.sign(area)
+  const n = ring.length
+  const dir = (j: number) => { const p = ring[j]; const q = ring[(j + 1) % n]; return [q[0] - p[0], q[1] - p[1]] }
+  const vis = (j: number) => { const [dx, dy] = dir(j); return (dy - dx) * so > 0.0001 }
+  const edge = (j: number) => {
+    const i = (j - 1 + n) % n
+    if (vis(i) !== vis(j)) return true
+    const [ax, ay] = dir(i)
+    const [bx, by] = dir(j)
+    return (ax * bx + ay * by) / (Math.hypot(ax, ay) * Math.hypot(bx, by) || 1) < 0.9
   }
+  const walls = ring.flatMap((p, j) => (vis(j) ? [{ a: p, b: ring[(j + 1) % n], ea: edge(j), eb: edge((j + 1) % n), depth: p[0] + p[1] + ring[(j + 1) % n][0] + ring[(j + 1) % n][1] }] : []))
   walls.sort((x, y) => x.depth - y.depth)
-  const top = (r: P2[]) => 'M' + r.map((p) => { const [x, y] = iso([p[0], p[1], z1]); return `${f(x)} ${f(y)}` }).join(' L') + 'Z'
   return (
     <g>
       {z1 - z0 > 0.004 && walls.map((s, i) => (
@@ -159,13 +148,19 @@ function Solid({ ring: raw, holes = [], cx, cy, z0, z1 }: { ring: P2[]; holes?: 
           {s.eb && <Line a={[s.b[0], s.b[1], z0]} b={[s.b[0], s.b[1], z1]} />}
         </g>
       ))}
-      <path d={rings.map(top).join(' ')} fillRule="evenodd" fill={FILL} stroke={LINE} strokeWidth={1} strokeLinejoin="round" />
+      <Poly p={ring.map(([x, y]) => [x, y, z1] as V3)} />
     </g>
   )
 }
 
-function PressR({ cx, cy, z0, z1 }: { cx: number; cy: number; z0: number; z1: number }) {
-  return <Solid ring={R_OUTLINE} holes={[R_HOLE]} cx={cx} cy={cy} z0={z0} z1={z1} />
+// The R's pieces, back to front, each at its own height.
+function PressR({ cx, cy, z0, tops }: { cx: number; cy: number; z0: number; tops: [number, number] }) {
+  return (
+    <g>
+      <Solid ring={R_STEM_BOWL} cx={cx} cy={cy} z0={z0} z1={tops[0]} />
+      <Solid ring={R_WEDGE} cx={cx} cy={cy} z0={z0} z1={tops[1]} />
+    </g>
+  )
 }
 
 // ---------- the rocket's nose cone ----------
@@ -294,7 +289,8 @@ export function LaunchMachine() {
   const H = 1.0 // top of the housing
   // The R breathes: one slow rise and fall per cycle (a cosine, so it eases at both ends), a soft
   // second harmonic that makes the rise a little quicker than the fall, and a slow drift on a period
-  // that is not a multiple of the cycle, so no two breaths are quite the same.
+  // that is not a multiple of the cycle, so no two breaths are quite the same. The wedge follows the
+  // stem a beat later, so the letter never moves as one rigid block.
   const breath = (q: number) => (Math.cos(2 * Math.PI * q) + 0.14 * Math.sin(4 * Math.PI * q + 0.9) + 0.07 * Math.sin((2 * Math.PI * now) / (CYCLE * 3.7))) / 1.21
   const rTop = (lag: number) => H + R_RELIEF + R_SWING * breath(p - lag)
 
@@ -363,7 +359,7 @@ export function LaunchMachine() {
         <Box3 at={[0.7, 0.7, 0]} size={[3.6, 3.6, 0.3]} />
         <Box3 at={[1.15, 1.15, 0.3]} size={[2.7, 2.7, H - 0.3]} />
         <Poly p={[[3.85, 2.15, 0.3], [3.85, 2.85, 0.3], [3.85, 2.85, 0.85], [3.85, 2.15, 0.85]]} />
-        <PressR cx={2.5} cy={2.5} z0={H} z1={rTop(0)} />
+        <PressR cx={2.5} cy={2.5} z0={H} tops={[rTop(0), rTop(0.035)]} />
 
         {/* Out belt towards the tower */}
         <Belt x0={4.3} x1={9.4} y0={2.15} y1={2.85} z={0.3} />

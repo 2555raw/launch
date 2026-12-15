@@ -137,6 +137,7 @@ const server = http.createServer((req, res) => {
 // link shared to X, Telegram or iMessage shows what it points to.
 const PAGES = [
   ['/contracts', 'Verify the smart contracts', 'Every smart contract Rodra deploys or sends your transactions to, rebuilt from source and checked byte for byte against the chain in your browser.'],
+  ['/quantum/vault', 'Quantum Vault', 'A post-quantum account on BNB Chain: funds move only with a hash-based signature made on your device. Your wallet only pays the gas.'],
   ['/quantum', 'Quantum security', 'Every price and chart signed with ML-DSA-65, NIST’s post-quantum standard, and verified in your browser. Check your wallet’s quantum exposure.'],
   ['/changelog', 'What’s new', 'Everything Rodra ships that you can see, newest first.'],
   ['/assets', 'All tokenized assets', 'Tokenized stocks, ETFs, commodities and treasuries from every issuer, side by side, with the best price on BNB Chain.'],

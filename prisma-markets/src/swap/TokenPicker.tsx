@@ -6,7 +6,7 @@ import { CloseIcon, SearchIcon } from '../components/icons'
 import { chainLogo, useChains, useTokenLogo, type Chain, type Token } from '../lib/api'
 import { useChainTokens } from '../lib/lifi'
 
-const PINNED = [4663, 5042, 1, 8453, 42161, 56, 137, 10, 43114, 999, 1151111081099710]
+const PINNED = [56, 8453, 1, 42161, 5042, 137, 10, 43114, 999, 1151111081099710]
 
 export function TokenPicker({ open, onClose, chainId, onSelect }: { open: boolean; onClose: () => void; chainId?: number; onSelect: (chain: Chain, token: Token) => void }) {
   const { data: chains } = useChains()

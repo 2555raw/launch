@@ -7,7 +7,7 @@ import { ArrowsUpDownIcon, ChevronDownIcon, ExternalIcon, SettingsIcon, WalletIc
 import { useSearchParams } from 'react-router-dom'
 import { pub } from '../lib/base'
 import { PLATFORM_FEE } from '../lib/autoInvest'
-import { BASE, BNB, ROBINHOOD, chainLogo, useBaskets, useTokenLogo, useChains, type Chain, type Token } from '../lib/api'
+import { BASE, BNB, chainLogo, useBaskets, useTokenLogo, useChains, type Chain, type Token } from '../lib/api'
 import { assertPreview, chainMeta, describeError, fetchQuoteWithFee, fmtAmount, fmtDuration, isNative, quoteHasFee, readAllowance, readBalance, routeFeesUsd, useQuote, waitForTx as waitFor, type Quote } from '../lib/lifi'
 import { TOKEN_LOGOS, resolveImg } from '../lib/img'
 import { useWallet } from '../components/wallet/WalletProvider'
@@ -15,12 +15,11 @@ import { actions, useStore } from '../store'
 import { TokenPicker } from './TokenPicker'
 import { Sk } from '../components/Skeleton'
 
-const USDG_RH: Token = { chainId: ROBINHOOD, address: '0x5fc5360d0400a0fd4f2af552add042d716f1d168', symbol: 'USDG', name: 'Global Dollar', decimals: 6, logoURI: TOKEN_LOGOS.USDG }
 const USDT_BSC: Token = { chainId: BNB, address: '0x55d398326f99059ff775485246999027b3197955', symbol: 'USDT', name: 'Tether USD', decimals: 18, logoURI: TOKEN_LOGOS.USDT }
 const BNB_NATIVE: Token = { chainId: BNB, address: '0x0000000000000000000000000000000000000000', symbol: 'BNB', name: 'BNB', decimals: 18, logoURI: TOKEN_LOGOS.BNB }
 const USDC_BASE: Token = { chainId: BASE, address: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', symbol: 'USDC', name: 'USD Coin', decimals: 6, logoURI: TOKEN_LOGOS.USDC }
 // The stablecoin a tokenized stock is bought with on each chain.
-const STABLE: Record<number, Token> = { [BNB]: USDT_BSC, [ROBINHOOD]: USDG_RH, [BASE]: USDC_BASE }
+const STABLE: Record<number, Token> = { [BNB]: USDT_BSC, [BASE]: USDC_BASE }
 
 type Side = { chain?: Chain; token?: Token }
 type Phase = 'idle' | 'approving' | 'sending' | 'done' | 'failed'
@@ -191,7 +190,7 @@ export function SwapWidget() {
     return { label: tab === 'bridge' || from.chain?.id !== to.chain?.id ? 'Bridge' : 'Swap', onClick: execute, disabled: false }
   })()
 
-  const explorer = from.chain?.id === BNB ? 'https://bscscan.com' : from.chain?.id === ROBINHOOD ? 'https://robin.etherscan.io' : from.chain?.id === 8453 ? 'https://basescan.org' : from.chain?.id === 1 ? 'https://etherscan.io' : undefined
+  const explorer = from.chain?.id === BNB ? 'https://bscscan.com' : from.chain?.id === 8453 ? 'https://basescan.org' : from.chain?.id === 1 ? 'https://etherscan.io' : undefined
 
   return (
     <Box id="verdex-swap-widget" sx={{ position: 'relative', boxSizing: 'content-box', width: '100%', minWidth: { xs: 0, sm: 416 }, maxWidth: 416, background: t.color.panel, borderRadius: t.radius.card, zIndex: 1, fontFamily: fonts.sans }}>

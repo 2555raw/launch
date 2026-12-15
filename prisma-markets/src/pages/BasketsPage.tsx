@@ -46,7 +46,7 @@ function Aggregator() {
           <Box>
             <Typography sx={{ fontSize: 14, fontWeight: 500 }}>Issuers and Chains</Typography>
             <Typography sx={{ ...t.type.small, color: t.color.textMuted }}>Real stock exposure from every issuer, on the chains you already use.</Typography>
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1 }}>{['Ondo', 'Coinbase', 'Robinhood'].map((n) => pill(n, ISSUER_LOGOS[n]))}</Box>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1 }}>{['Ondo', 'bStocks', 'xStocks', 'Coinbase'].map((n) => pill(n, ISSUER_LOGOS[n]))}</Box>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1 }}>{['BNB Chain', 'Base', 'Ethereum', 'Arbitrum'].map((n) => pill(n, CHAIN_NAME_LOGOS[n]))}</Box>
           </Box>
         </Box>

@@ -9,7 +9,7 @@ const dexName = (d: string) => d.replace(/uniswap v(\d)/i, 'Uniswap V$1').replac
 
 export default function PoolsPage() {
   const { data } = useRwaPools()
-  const pools = useMemo(() => data?.pools ?? [], [data])
+  const pools = useMemo(() => (data?.pools ?? []).filter((p) => p.chain !== 'Robinhood Chain'), [data])
   const [q, setQ] = useState('')
   const [chain, setChain] = useState('All chains')
   const [page, setPage] = useState(0)
@@ -20,7 +20,7 @@ export default function PoolsPage() {
     return pools.filter((p) => chain === 'All chains' || p.chain === chain).filter((p) => !s || p.name.toLowerCase().includes(s) || p.dex.toLowerCase().includes(s) || p.chain.toLowerCase().includes(s)).sort((a, b) => b.liquidityUsd - a.liquidityUsd)
   }, [pools, q, chain])
   const pages = Math.ceil(rows.length / perPage)
-  const issuerOf = (p: (typeof pools)[number]) => (p.chain === 'Robinhood Chain' ? 'Robinhood' : p.chain === 'Base' ? 'Coinbase' : 'Ondo')
+  const issuerOf = (p: (typeof pools)[number]) => (p.chain === 'Base' ? 'Coinbase' : p.chain === 'BNB Chain' ? 'bStocks' : 'Ondo')
   return (
     <Page>
       <PageHero

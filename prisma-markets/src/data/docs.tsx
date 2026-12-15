@@ -17,9 +17,9 @@ export const DOC_SECTIONS: DocSection[] = [
     id: 'overview',
     title: 'Overview',
     blocks: [
-      { kind: 'p', text: `${N} is the unified marketplace for real-world assets. Stock tokens from Ondo, xStocks, Robinhood, Coinbase and bStocks trade in one place, alone or as whole baskets. Every swap and bridge is priced across bridges, exchanges and intent solvers, and you sign from your own address.` },
+      { kind: 'p', text: `${N} is the unified marketplace for real-world assets. Stock tokens from bStocks, xStocks, Ondo and Coinbase trade in one place, alone or as whole baskets. Every swap and bridge is priced across bridges, exchanges and intent solvers, and you sign from your own address.` },
       { kind: 'p', text: `${N} never holds your funds. Transfers go from your own address through audited routing contracts to the destination address you choose.` },
-      { kind: 'p', text: 'Tokenized Baskets are live: index baskets you hold as one token, and strategy baskets you hold stock by stock. Tokenized Pools lists the liquidity pools of tokenized stocks across chains, and Stock Pools lets you provide liquidity to the ones on Robinhood Chain from your wallet. Lend and Borrow lets you earn on tokenized stocks, borrow against them, or hold more of one with Multiply.' },
+      { kind: 'p', text: 'Tokenized Baskets are live: index baskets you hold as one token, and strategy baskets you hold stock by stock. Tokenized Pools lists the liquidity pools of tokenized stocks across chains, and Stock Pools lets you provide liquidity to the ones on BNB Chain (PancakeSwap v3) from your wallet. Lend and Borrow lets you earn on tokenized stocks, borrow against them, or hold more of one with Multiply.' },
     ],
   },
   {
@@ -84,11 +84,11 @@ export const DOC_SECTIONS: DocSection[] = [
     title: 'Automated baskets',
     sub: true,
     blocks: [
-      { kind: 'p', text: 'Automated baskets are ready-made portfolios that keep themselves on target: stocks by theme, the trades of well-known investors, crypto, gold and yield. Each one is held in your own account and rebalanced to its target weights on a schedule, so you never have to trade the holdings yourself. Baskets trade on BNB Chain, Base, Ethereum, Arbitrum and Robinhood Chain.' },
+      { kind: 'p', text: 'Automated baskets are ready-made portfolios that keep themselves on target: stocks by theme, the trades of well-known investors, crypto, gold and yield. Each one is held in your own account and rebalanced to its target weights on a schedule, so you never have to trade the holdings yourself. Baskets trade on BNB Chain, Base, Ethereum and Arbitrum.' },
       { kind: 'steps', items: [
         { title: 'Pick a basket', text: 'Filter by group and open a basket to see its holdings, weights, performance, total invested and how often it rebalances.' },
         { title: 'Open your account', text: 'One signature opens your own account for that basket. It costs no gas, and only you can withdraw from it.' },
-        { title: 'Invest', text: 'Send USDT on BNB Chain, USDC on Base, Ethereum or Arbitrum, or USDG on Robinhood Chain. The holdings are bought as soon as the funds arrive.' },
+        { title: 'Invest', text: 'Send USDT on BNB Chain, or USDC on Base, Ethereum or Arbitrum. The holdings are bought as soon as the funds arrive.' },
         { title: 'Let it rebalance', text: 'The basket returns to its target weights on its schedule, daily for most baskets. You can pause and resume rebalancing at any time.' },
         { title: 'Withdraw', text: 'One signature sells every holding and sends the proceeds to your own address in the same stablecoin.' },
       ] },
@@ -106,11 +106,11 @@ export const DOC_SECTIONS: DocSection[] = [
     title: 'Strategy baskets',
     sub: true,
     blocks: [
-      { kind: 'p', text: 'Strategy baskets are themed stock portfolios: investor trackers, AI and chips, energy and resources, and sectors. Each one is a list of stocks with target weights and a one-year return. Most are bought on BNB Chain with stock tokens from Ondo; one is on Robinhood Chain with stock tokens from Robinhood.' },
+      { kind: 'p', text: 'Strategy baskets are themed stock portfolios: investor trackers, AI and chips, energy and resources, and sectors. Each one is a list of stocks with target weights and a one-year return. They are bought on BNB Chain with stock tokens from Ondo.' },
       { kind: 'steps', items: [
         { title: 'Pick a basket', text: 'Filter by category and open a basket to see what it holds, the weights, and the buy and sell card.' },
         { title: 'Set the weights', text: 'Target weights uses the basket’s own weights. Equal weight gives every stock the same share. Or move the slider of any stock; a stock at 0% is left out. If the weights do not add to 100%, the order is split in proportion.' },
-        { title: 'Enter an amount', text: 'You pay with USDT on BNB Chain or USDG on Robinhood Chain. The order is split by the weights and every stock gets its own live quote. A stock with no route at that moment is marked and left out.' },
+        { title: 'Enter an amount', text: 'You pay with USDT on BNB Chain. The order is split by the weights and every stock gets its own live quote. A stock with no route at that moment is marked and left out.' },
         { title: 'Buy', text: 'One approval for the pay token, then one swap per stock, each confirmed by you. The card shows every stock as it goes through, with a link to the transaction. If one swap fails, the others still continue.' },
         { title: 'Sell', text: 'Choose 25%, 50% or 100%. That share of each stock you hold from the basket is swapped back to the pay token, one swap per stock.' },
       ] },
@@ -152,7 +152,7 @@ export const DOC_SECTIONS: DocSection[] = [
     id: 'tokenized-pools',
     title: 'Tokenized Pools',
     blocks: [
-      { kind: 'p', text: 'Tokenized Pools lists the liquidity pools where tokenized stocks trade: 199 Uniswap v4 pools on Robinhood Chain and Base. Every one of them can be deposited into from here.' },
+      { kind: 'p', text: 'Tokenized Pools lists the liquidity pools where tokenized stocks trade, on BNB Chain, Base and Solana. Every one of them can be deposited into from here.' },
       { kind: 'defs', items: [
         { term: 'Liquidity', text: 'The dollar value of both tokens in the pool.' },
         { term: '24h volume', text: 'The dollar value traded in the pool over the last 24 hours.' },
@@ -217,7 +217,7 @@ export const DOC_SECTIONS: DocSection[] = [
         { term: 'GET /api/without-you', text: 'The four contracts that work without you: their addresses, how many plans, orders, vaults and mandates exist, and every buy, fill, rebalance and trade of the last four weeks with its transaction.' },
         { term: 'GET /api/pools, /api/pools/base', text: 'Every tokenized-stock pool against the chain’s stablecoin: price, liquidity, day volume and the day’s move, with the pool and token addresses.' },
         { term: 'GET /api/assets', text: 'The stock list the site uses, with each asset’s tokens per chain.' },
-        { term: 'GET /api/candles/{robinhood|base}/{pool}', text: 'Daily candles of one pool, oldest first: [unix, open, high, low, close, volume in dollars]. Cached thirty minutes.' },
+        { term: 'GET /api/candles/{bsc|base}/{pool}', text: 'Daily candles of one pool, oldest first: [unix, open, high, low, close, volume in dollars]. Cached thirty minutes.' },
         { term: 'Limits', text: 'Sixty-second cache per endpoint; one read in flight per endpoint, so a burst of calls shares one read. Be kind: it runs on the same small server as the executor. Fields may be added; existing ones will not change meaning without a note in the changelog.' },
       ] },
     ],
@@ -226,15 +226,14 @@ export const DOC_SECTIONS: DocSection[] = [
     id: 'verdex-index',
     title: 'Index',
     blocks: [
-      { kind: 'p', text: `An index is a basket of tokenized stocks as one ERC-20 on Robinhood Chain. Each share is backed by a fixed number of units of every stock in it, set when the index is created and never changed, held by the index contract. Buying an index with USDG goes through the router, which buys exactly those units in each stock's Uniswap v3 pool, issues the shares and refunds the USDG it did not need, all in one transaction. Selling does the same in reverse. Redeeming hands you the stocks themselves, with no pool and no fee. The contracts are open source, verified on the explorer, and unaudited.` },
+      { kind: 'p', text: `An index is a basket of tokenized stocks as one ERC-20 on Base. Each share is backed by a fixed number of units of every stock in it, set when the index is created and never changed, held by the index contract. Buying an index with USDC goes through the router, which buys exactly those units in each stock's Aerodrome Slipstream pool, issues the shares and refunds the USDC it did not need, all in one transaction. Selling does the same in reverse. Redeeming hands you the stocks themselves, with no pool and no fee. The contracts are open source, verified on the explorer, and unaudited.` },
       { kind: 'defs', items: [
         { term: 'Units, not weights', text: 'The weights shown are the units at today’s prices. Nothing rebalances and nobody manages the basket. An index created with equal value per stock drifts as prices move, like a buy-and-hold basket would.' },
         { term: 'The price floor', text: 'Every leg of a buy or sell carries a limit the page sets from the pools’ spot prices, one percent by default. A thin or moved pool makes the whole transaction revert instead of filling one leg badly.' },
-        { term: 'The fee', text: `The router contract, deployed by a third party, charges 0.25% of the USDG side of a buy or sell and pays it to the treasury address set on the router. Wallets holding the token named in the contract pay nothing, checked onchain in the same transaction. Redeeming in kind is free for everyone. ${N} takes no part of this fee.` },
+        { term: 'The fee', text: `The router contract, deployed by a third party, charges 0.25% of the USDC side of a buy or sell and pays it to the treasury address set on the router. Wallets holding the token named in the contract pay nothing, checked onchain in the same transaction. Redeeming in kind is free for everyone. ${N} takes no part of this fee.` },
         { term: 'The cap', text: 'Each index has a cap on its share supply, set by whoever created it. It is the only lever the creator has: there is no function in the index contract that moves the stocks anywhere but back to a redeemer. Caps start small while the contracts are new.' },
         { term: 'Who can create one', text: `Anyone can create an index on the factory with their own name, stocks and units. The page lists the ones ${N} created at launch; the explorer lists them all.` },
-        { term: 'On Base', text: `The same indexes exist on Base, made of Coinbase's tokenized stocks and quoted in USDC. The router there fills each leg in the stock's Aerodrome Slipstream pool. The fee-exempt token does not exist on Base, so the 0.25% fee applies to every wallet and goes to the treasury wallet on Robinhood Chain. Switch chains at the top of the Index page; your wallet is moved to Base when you trade.` },
-        { term: 'Risk', text: `The contracts are unaudited. The index holds the stocks behind the shares, so a bug there is a loss of those stocks. The source and compiled bytecode are in the repository, tested on a fork of Robinhood Chain and against Base's live state. Read them before you trust them with more than you would lose. On Solana the risks are Jupiter's routes, the pools behind them and the xStocks terms, none of which are ${N}'s.` },
+        { term: 'Risk', text: `The contracts are unaudited. The index holds the stocks behind the shares, so a bug there is a loss of those stocks. The source and compiled bytecode are in the repository, tested against Base's live state. Read them before you trust them with more than you would lose.` },
       ] },
     ],
   },
@@ -255,11 +254,11 @@ export const DOC_SECTIONS: DocSection[] = [
     id: 'phase-4',
     title: 'Holders, charts, your own index',
     blocks: [
-      { kind: 'p', text: `Phase 4 added the pages that show what is on the chain and let you build on it. Everything below reads Robinhood Chain and Base directly or through the ${N} API.` },
+      { kind: 'p', text: `Phase 4 added the pages that show what is on the chain and let you build on it. Everything below reads BNB Chain and Base directly or through the ${N} API.` },
       { kind: 'defs', items: [
         { term: 'Stock pages and charts (/assets/TICKER)', text: `Daily candles from the stock’s own pool, up to 90 days, the move over 1, 7 and 30 days, the pool, the featured indexes that hold it, and buy, order and Auto-Invest buttons. Candles come from GeckoTerminal’s public record of the pool, cached by the ${N} server.` },
         { term: 'Backtest', text: 'A basket bought at its weights on the first day of the window and held at fixed units, valued at each stock’s daily close in its pool, against SPY over the same days, with best and worst day and the deepest drop. No fees or slippage. On every index, in the vault composer and before you make an index. Past moves are not a promise.' },
-        { term: 'Make your own index (/index/create)', text: 'Up to 20 stocks and your weights become fixed units at today’s pool prices, one share worth one dollar at creation, deployed from your wallet through the open index factory on Robinhood Chain or Base. At most 1,000,000 shares. A few name prefixes and tickers starting with VX are reserved by the factory. The creator is the index’s owner, which can only change the share cap.' },
+        { term: 'Make your own index (/index/create)', text: 'Up to 20 stocks and your weights become fixed units at today’s pool prices, one share worth one dollar at creation, deployed from your wallet through the open index factory on Base. At most 1,000,000 shares. A few name prefixes and tickers starting with VX are reserved by the factory. The creator is the index’s owner, which can only change the share cap.' },
         { term: 'Community indexes (/index/community)', text: `Every index anyone made with the factories, with the wallet that made it. Not curated, not promoted, not reviewed by ${N}: read what is in one before buying it. Each has a page at /index/CHAIN/ADDRESS.` },
         { term: 'Watchlist and alerts (/watchlist)', text: `Starred stocks and price levels stay in your browser. While a ${N} tab or the installed app is open, the page checks the pools every minute and notifies you when a level is crossed. To trade instead of notify, use Orders without you.` },
       ] },

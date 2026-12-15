@@ -12,7 +12,6 @@ import { PHASE_LABEL, stockTokensOn, usePoolsOn, type Phase } from '../lib/pools
 import { INDEX_CHAINS, indexChain } from '../lib/indexChains'
 import { COMMUNITY_CAP, createIndex, createdIndex, planWeights, poolForOn } from '../lib/indexes'
 import { deepEnough } from '../lib/autopilot'
-import { useFeatureOpen } from '../lib/holding'
 import { resolveImg } from '../lib/img'
 import { useWallet } from '../components/wallet/WalletProvider'
 import { BacktestPanel } from '../components/BacktestPanel'
@@ -29,7 +28,6 @@ export default function IndexCreatePage() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const ic = indexChain(params.get('chain') ?? undefined)
-  const baseOpen = useFeatureOpen('/index/community', wallet.account?.address)
   const { data: chains } = useChains()
   const chain = chains?.find((c) => c.id === ic.id) as ChainX | undefined
   const assets = useAssets()
@@ -65,7 +63,7 @@ export default function IndexCreatePage() {
         lead={`Up to 20 tokenized stocks at your weights, as a real ERC-20 on ${ic.name} backed by the stocks themselves. Anyone can buy it, sell it or redeem it for the stocks through the same router as the featured indexes. The units are fixed at creation and nobody can change them, including you. You pay the gas; there is nothing else to pay.`}
         action={<Button component={Link} to="/index/community" sx={{ ...Lt, height: 44, px: 2.5 }}>Community indexes</Button>} />
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 3 }}>
-        {INDEX_CHAINS.filter((c) => c.deployed && (c.key === 'robinhood' || baseOpen)).map((c) => <Box key={c.key} component="button" type="button" onClick={() => { setParams(c.key === 'robinhood' ? {} : { chain: c.key }); setPicked([]) }} aria-pressed={c.key === ic.key} sx={{ all: 'unset', cursor: 'pointer', ...Vg, ml: 0, ...(c.key === ic.key && { background: t.color.accent, color: t.color.onAccent }) }}>{c.name}</Box>)}
+        {INDEX_CHAINS.filter((c) => c.deployed && INDEX_CHAINS.length > 1).map((c) => <Box key={c.key} component="button" type="button" onClick={() => { setParams(c.key === 'robinhood' ? {} : { chain: c.key }); setPicked([]) }} aria-pressed={c.key === ic.key} sx={{ all: 'unset', cursor: 'pointer', ...Vg, ml: 0, ...(c.key === ic.key && { background: t.color.accent, color: t.color.onAccent }) }}>{c.name}</Box>)}
       </Box>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) 420px' }, gap: 2.5, mt: 4, alignItems: 'start' }}>
         <Panel sx={{ p: { xs: 2.5, md: 3 } }}>

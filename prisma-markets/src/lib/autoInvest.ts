@@ -4,7 +4,7 @@
 // confirm the swap. Nothing is custodial: funds leave the wallet only inside that confirmed swap.
 import { useSyncExternalStore } from 'react'
 import { encodeFunctionData, erc20Abi, maxUint256, parseUnits, type Address, type WalletClient } from 'viem'
-import { LIFI, ROBINHOOD, lifiInit, type Chain } from './api'
+import { LIFI, lifiInit, type Chain } from './api'
 import { assertPreview, chainMeta, fetchQuote, isNative, readAllowance, waitForTx, type ChainX, type Quote } from './lifi'
 import { VERDEX_TOKEN } from './holding'
 
@@ -29,7 +29,6 @@ export const PAY_TOKENS: (PlanToken & { chain: string })[] = [
   { chainId: 56, chain: 'BNB Chain', address: '0x55d398326f99059fF775485246999027B3197955', symbol: 'USDT', decimals: 18 },
   { chainId: 8453, chain: 'Base', address: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', symbol: 'USDC', decimals: 6 },
   { chainId: 42161, chain: 'Arbitrum', address: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831', symbol: 'USDC', decimals: 6 },
-  { chainId: ROBINHOOD, chain: 'Robinhood Chain', address: '0x5fc5360d0400a0fd4f2af552add042d716f1d168', symbol: 'USDG', decimals: 6 },
   { chainId: 1, chain: 'Ethereum', address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', symbol: 'USDC', decimals: 6 },
 ]
 

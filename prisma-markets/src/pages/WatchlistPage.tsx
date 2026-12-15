@@ -23,7 +23,7 @@ export default function WatchlistPage() {
   const pools = usePools(assets.data?.assets)
   const stocks = useMemo(() => (assets.data ? stockTokens(assets.data.assets) : []), [assets.data])
   const rows = useMemo(() => s.tickers.map((tk) => { const st = stocks.find((x) => x.ticker === tk); return { tk, st, pool: st && pools.data ? poolFor(st, pools.data) : undefined } }), [s.tickers, stocks, pools.data])
-  const cq = useQueries({ queries: rows.map((r) => ({ queryKey: ['candles', 'robinhood', r.pool?.address.toLowerCase()], queryFn: () => readCandles('robinhood', r.pool!.address), enabled: !!r.pool, staleTime: 15 * 60_000 })) })
+  const cq = useQueries({ queries: rows.map((r) => ({ queryKey: ['candles', 'bsc', r.pool?.address.toLowerCase()], queryFn: () => readCandles('bsc', r.pool!.address), enabled: !!r.pool, staleTime: 15 * 60_000 })) })
   const [q, setQ] = useState('')
   const [form, setForm] = useState<{ tk: string; dir: 'above' | 'below'; level: string } | null>(null)
   const [perm, setPerm] = useState<string>(() => ('Notification' in window ? Notification.permission : 'unsupported'))

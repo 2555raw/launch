@@ -25,7 +25,9 @@ export function useStrategies() {
     queryFn: async () => {
       const r = await fetch(pub('/data/strategies.json'))
       if (!r.ok) throw new Error('strategies')
-      return (await r.json()) as StrategiesFile
+      const f = (await r.json()) as StrategiesFile
+      // Strategies are weights by ticker; they are built on BNB Chain, Assetra's home chain.
+      return { ...f, strategies: f.strategies.map((x) => (x.chainId === 4663 ? { ...x, chainId: 56 } : x)) }
     },
     staleTime: 5 * 60_000,
   })

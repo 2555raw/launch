@@ -1,4 +1,4 @@
-// Every index anyone has made with the open factories, on Robinhood Chain and Base: its stocks, its creator, what it
+// Every index anyone has made with the open factories, on Base: its stocks, its creator, what it
 // holds. Nothing curated, nothing promoted. Verdex's own indexes are on the Index page.
 import { useMemo, useState } from 'react'
 import { Box, Button, Typography } from '@mui/material'
@@ -7,7 +7,7 @@ import { t } from '../theme/tokens'
 import { Bt, Vg } from '../theme/styles'
 import { fmtCompact, useAssets } from '../lib/api'
 import { usePoolsOn } from '../lib/pools'
-import { BASE_INDEX, ROBINHOOD_INDEX } from '../lib/indexChains'
+import { BASE_INDEX } from '../lib/indexChains'
 import { isOfficial, useIndexes, type IndexInfo } from '../lib/indexes'
 import { EarlyGate } from '../components/EarlyGate'
 import { Page, PageHero, Panel, Stats } from './common'
@@ -16,22 +16,20 @@ import { Sk } from '../components/Skeleton'
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`
 export default function CommunityIndexesPage() {
   const assets = useAssets()
-  const rhPools = usePoolsOn(ROBINHOOD_INDEX, assets.data?.assets)
   const basePools = usePoolsOn(BASE_INDEX, assets.data?.assets)
-  const rh = useIndexes(ROBINHOOD_INDEX, assets.data?.assets, rhPools.data)
   const base = useIndexes(BASE_INDEX, assets.data?.assets, basePools.data)
   const [sort, setSort] = useState<'new' | 'tvl'>('new')
   const list = useMemo(() => {
-    const all: IndexInfo[] = [...(rh.data ?? []).slice().reverse(), ...(base.data ?? []).slice().reverse()].filter((x) => !isOfficial(x.address))
+    const all: IndexInfo[] = (base.data ?? []).slice().reverse().filter((x) => !isOfficial(x.address))
     return sort === 'tvl' ? all.sort((a, b) => b.tvlUsd - a.tvlUsd) : all
-  }, [rh.data, base.data, sort])
-  const loading = !rh.data || !base.data
+  }, [base.data, sort])
+  const loading = !base.data
   const creators = new Set(list.map((x) => x.owner.toLowerCase())).size
   return (
     <EarlyGate path="/index/community">
       <Page>
         <PageHero label="Community indexes" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>Live</Box>}
-          title={<>Every index anyone made.<br />Both chains.</>}
+          title={<>Every index anyone made.<br />On Base.</>}
           lead="Each one is a real ERC-20 from the same open factory as the featured indexes, backed by the stocks inside it, with fixed units nobody can change. Listed with the wallet that made it. Nothing here is curated or promoted by Assetra: read what is in an index before you buy it."
           action={<Button component={Link} to="/index/create" sx={{ ...Bt, height: 44, px: 2.5 }}>Make your own</Button>} />
         <Stats items={[{ label: 'Community indexes', value: loading ? <Sk /> : list.length }, { label: 'Creators', value: loading ? <Sk /> : creators }, { label: 'Held in them', value: loading ? <Sk /> : fmtCompact(list.reduce((s, x) => s + x.tvlUsd, 0)) }, { label: 'Chains', value: 2 }]} />

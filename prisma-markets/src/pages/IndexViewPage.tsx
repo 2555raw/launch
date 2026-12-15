@@ -14,7 +14,7 @@ import { Page, Panel } from './common'
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`
 export default function IndexViewPage() {
-  const { chain = 'robinhood', address = '' } = useParams()
+  const { chain = 'base', address = '' } = useParams()
   const ic = indexChain(chain)
   const assets = useAssets()
   const pools = usePoolsOn(ic, assets.data?.assets)

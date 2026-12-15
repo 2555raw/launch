@@ -66,7 +66,7 @@ export const BASE_INDEX = mk({
   factoryAddress: (env('VITE_BASE_INDEX_FACTORY_ADDRESS') || BASE_INDEX_FACTORY_ADDRESS).trim(),
   routerAddress: (env('VITE_BASE_INDEX_ROUTER_ADDRESS') || BASE_INDEX_ROUTER_ADDRESS).trim(),
 })
-export const INDEX_CHAINS: IndexChain[] = [ROBINHOOD_INDEX, BASE_INDEX]
-export const indexChain = (key: string | undefined) => INDEX_CHAINS.find((c) => c.key === key) ?? ROBINHOOD_INDEX
+export const INDEX_CHAINS: IndexChain[] = [BASE_INDEX]
+export const indexChain = (key: string | undefined) => INDEX_CHAINS.find((c) => c.key === key) ?? BASE_INDEX
 // The fee tier the router expects per leg: the v3 fee, or the Slipstream tick spacing.
 export const legTier = (ic: IndexChain, pool: { fee: number; spacing: number }) => (ic.dex === 'slipstream' ? pool.spacing : pool.fee)

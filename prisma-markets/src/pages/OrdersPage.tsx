@@ -19,7 +19,7 @@ const AMOUNTS = [50, 100, 250, 500, 1000]
 const OFFSETS = [-10, -5, -2, 2, 5, 10]
 const DRAFT_KEY = 'verdex-orders-draft'
 type Draft = { ticker: string; version?: string; side: Side; trigger: Trigger; price: string; amount: number; units: string; expiry: string; quote: string }
-const DEFAULT: Draft = { ticker: 'NVDA', side: 'buy', trigger: 'below', price: '', amount: 250, units: '', expiry: 'gtc', quote: '4663' }
+const DEFAULT: Draft = { ticker: 'NVDA', side: 'buy', trigger: 'below', price: '', amount: 250, units: '', expiry: 'gtc', quote: '56' }
 
 function loadDraft(): Draft {
   try {
@@ -170,7 +170,7 @@ export default function OrdersPage() {
   const evmIds = useMemo(() => new Set((chains ?? []).filter((c) => c.chainType === 'EVM').map((c) => c.id)), [chains])
   const asset: Asset | undefined = assets.find((a) => a.ticker === draft.ticker) ?? assets[0]
   const versions = useMemo(() => (asset?.tokens ?? []).filter((v) => evmIds.has(v.chainId)), [asset, evmIds])
-  const version: AssetToken | undefined = versions.find((v) => `${v.chainId}:${v.address}` === draft.version) ?? versions.find((v) => v.chainId === 4663) ?? versions[0]
+  const version: AssetToken | undefined = versions.find((v) => `${v.chainId}:${v.address}` === draft.version) ?? versions.find((v) => v.chainId === 56) ?? versions[0]
   const results = useMemo(() => {
     const s = q.trim().toLowerCase()
     if (!s) return []
@@ -178,7 +178,7 @@ export default function OrdersPage() {
   }, [assets, q])
   const current = version?.price ?? asset?.price ?? 0
   const level = Number(draft.price) || 0
-  const pay = QUOTE_TOKENS.find((p) => `${p.chainId}` === draft.quote) ?? QUOTE_TOKENS[2]
+  const pay = QUOTE_TOKENS.find((p) => `${p.chainId}` === draft.quote) ?? QUOTE_TOKENS[0]
   const receive = version ? defaultQuote(version.chainId) : QUOTE_TOKENS[2]
   const expiry = EXPIRIES.find((e) => e.key === draft.expiry) ?? EXPIRIES[0]
   const mine = useMemo(() => orders.filter((o) => account && o.owner.toLowerCase() === account.address.toLowerCase()), [orders, account])

@@ -279,7 +279,7 @@ function MarketsSection() {
 const SERVICES = [
   { n: '01', title: 'Trade', icon: BarsIcon, tags: ['Stocks', 'ETFs', 'Commodities', 'Stablecoins'], body: 'Tokenized stocks like NVDA and TSLA from every issuer, next to stablecoins and thousands of other tokens.', cta: 'Explore Assets', to: '/assets', widget: <TradableNow /> },
   { n: '02', title: 'Route', icon: SwapIcon, tags: ['DEXs', 'Bridges', 'Solvers'], body: 'Every trade is priced across DEXs, bridges and solvers, and the best return comes first.', cta: 'Swap and Bridge', widget: <RouteCompare /> },
-  { n: '03', title: 'Bridge', icon: LayersIcon, tags: ['EVM', 'Solana', 'Bitcoin', 'Sui'], body: 'Ethereum, Base, Solana, BNB Chain, Robinhood Chain, Bitcoin, Sui and many more, without learning a new bridge.', cta: 'Swap and Bridge', widget: <ChainGrid /> },
+  { n: '03', title: 'Bridge', icon: LayersIcon, tags: ['EVM', 'Solana', 'Bitcoin', 'Sui'], body: 'Ethereum, Base, Solana, BNB Chain, Arbitrum, Bitcoin, Sui and many more, without learning a new bridge.', cta: 'Swap and Bridge', widget: <ChainGrid /> },
   { n: '04', title: 'Track', icon: CheckIcon, tags: ['Approval', 'Send', 'Settle', 'Refunds'], body: `${BRAND.name} follows every transfer from approval to arrival and shows you if anything needs attention.`, cta: 'Swap and Bridge', widget: <TrackedSteps /> },
 ]
 

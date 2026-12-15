@@ -264,5 +264,5 @@ export async function executeRebalance(v: Vault, trades: PlannedTrade[], ctx: { 
 
 // Defaults for a new vault on BNB Chain.
 export const DEFAULT_CHAIN = 56 // BNB Chain
-export const defaultQuote = (chainId: number) => QUOTE_TOKENS.find((q) => q.chainId === chainId) ?? QUOTE_TOKENS[2]
+export const defaultQuote = (chainId: number) => QUOTE_TOKENS.find((q) => q.chainId === chainId) ?? QUOTE_TOKENS[0]
 export const chainsWithQuote = (chains: Chain[] | undefined) => QUOTE_TOKENS.filter((q) => chains?.some((c) => c.id === q.chainId && c.chainType === 'EVM'))

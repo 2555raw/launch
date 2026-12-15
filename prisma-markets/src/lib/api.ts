@@ -61,12 +61,15 @@ async function withFallback<T>(live: () => Promise<T>, snapshot: string): Promis
   }
 }
 
+// Assetra runs on BNB Chain: Robinhood Chain tokens and the Robinhood issuer are left out everywhere.
+const HIDDEN_CHAINS = new Set([4663])
+const HIDDEN_ISSUERS = new Set(['Robinhood'])
 export function useChains() {
   return useQuery({
     queryKey: ['chains'],
     queryFn: async () => {
       const data = await withFallback(() => getJson<{ chains: Chain[] }>(`${LIFI}/chains?chainTypes=EVM,SVM,UTXO,MVM,TVM,STL`), '/api/lifi-chains.json')
-      return data.chains
+      return data.chains.filter((c) => !HIDDEN_CHAINS.has(c.id))
     },
     staleTime: Infinity,
   })
@@ -89,14 +92,21 @@ export function useTokens(chains: number[]) {
 }
 
 // Fill logos the snapshots leave empty with the mirrored company or token logo (see src/lib/logos.ts).
-const withAssetLogos = (f: AssetsFile): AssetsFile => ({ ...f, assets: f.assets.map((a) => (a.logo ? a : { ...a, logo: tickerLogoRef(a.ticker) })) })
+const withAssetLogos = (f: AssetsFile): AssetsFile => ({
+  ...f,
+  issuers: f.issuers.filter((i) => !HIDDEN_ISSUERS.has(i.name)).map((i) => ({ ...i, chains: i.chains.filter((c) => c !== 'Robinhood Chain') })),
+  assets: f.assets
+    .map((a) => ({ ...a, tokens: a.tokens.filter((tk) => !HIDDEN_CHAINS.has(tk.chainId) && !HIDDEN_ISSUERS.has(tk.issuer)), issuers: a.issuers.filter((n) => !HIDDEN_ISSUERS.has(n)) }))
+    .filter((a) => a.tokens.length > 0)
+    .map((a) => (a.logo ? a : { ...a, logo: tickerLogoRef(a.ticker) })),
+})
 const withHoldingLogos = <T extends { baskets: { holdings: { symbol: string; logo?: string | null }[] }[] }>(f: T): T => ({
   ...f,
   baskets: f.baskets.map((b) => ({ ...b, holdings: b.holdings.map((h) => (h.logo ? h : { ...h, logo: tickerLogoRef(h.symbol) })) })),
 })
 const withAutoLogos = (f: { baskets: AutoBasket[]; updatedAt: string }) => ({
   ...f,
-  baskets: f.baskets.map((b) => ({ ...b, holdings: b.holdings.map((h) => ({ ...h, logo: tokenLogoRef(h.chainId, h.address) ?? tickerLogoRef(h.symbol) })) })),
+  baskets: f.baskets.filter((b) => !b.holdings.some((h) => HIDDEN_CHAINS.has(h.chainId))).map((b) => ({ ...b, holdings: b.holdings.map((h) => ({ ...h, logo: tokenLogoRef(h.chainId, h.address) ?? tickerLogoRef(h.symbol) })) })),
 })
 
 export function useAssets() {
@@ -128,7 +138,7 @@ export function useRwaPools() {
   return useQuery({ queryKey: ['rwa-pools'], queryFn: () => getJson<PoolsFile>('/data/rwa-pools.json'), staleTime: Infinity })
 }
 export function useGliderBaskets() {
-  return useQuery({ queryKey: ['glider-baskets'], queryFn: () => getJson<GliderFile>('/data/glider-baskets.json'), staleTime: Infinity })
+  return useQuery({ queryKey: ['glider-baskets'], queryFn: () => getJson<GliderFile>('/data/glider-baskets.json'), staleTime: Infinity, select: (f: GliderFile) => ({ ...f, baskets: f.baskets.filter((b) => !HIDDEN_CHAINS.has(b.chainId)) }) })
 }
 
 export const ASSET_CATEGORIES = ['Stocks', 'ETFs and Index Funds', 'Commodities', 'Private Credit', 'Treasuries'] as const
@@ -137,7 +147,6 @@ export const ISSUER_INFO: Record<string, { by: string; about: string; url: strin
   Ondo: { by: 'Ondo Finance', about: 'Stock and ETF tokens with the suffix “on” (NVDAon), on Ethereum, BNB Chain, Solana and HyperEVM. USDY, a note secured by short-term US Treasuries, on Mantle.', url: 'https://ondo.finance/global-markets' },
   xStocks: { by: 'Backed', about: 'Stock and ETF tokens with the suffix “x” (NVDAx), on Solana and many EVM chains.', url: 'https://xstocks.fi' },
   bStocks: { by: 'A Binance affiliate', about: 'Stock tokens with the suffix “B” (NVDAB), on BNB Chain.', url: 'https://www.bstocks.finance/en' },
-  Robinhood: { by: 'Robinhood', about: 'Stock tokens under the plain ticker (NVDA), on Robinhood Chain.', url: 'https://robinhood.com' },
   Coinbase: { by: 'Coinbase', about: 'Stock tokens with the suffix “c” (NVDAc), on Base.', url: 'https://www.coinbase.com' },
   Tether: { by: 'Tether', about: 'Tether Gold (XAUT): a token backed by physical gold, on Ethereum, BNB Chain, Arbitrum, Polygon and Monad.', url: 'https://gold.tether.to' },
   Paxos: { by: 'Paxos Trust Company', about: 'Pax Gold (PAXG): ownership of LBMA-accredited gold bars, on Ethereum.', url: 'https://paxos.com/pax-gold' },

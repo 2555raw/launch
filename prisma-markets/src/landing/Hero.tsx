@@ -6,13 +6,26 @@ import { Bt, Lt } from '../theme/styles'
 import { Reveal } from '../components/motion'
 import { ArrowRightIcon } from '../components/icons'
 import { Marquee } from '../components/ui'
-import { ISSUER_LOGOS, useAssets } from '../lib/api'
+import { CHAIN_NAME_LOGOS, ISSUER_LOGOS, useAssets } from '../lib/api'
+import { pub } from '../lib/base'
 import { LaunchMachine } from './LaunchMachine'
 import { actions } from '../store'
 
-const PARTNERS = ['Reserve', 'xStocks', 'bStocks', 'Ondo', 'Robinhood', 'Coinbase', 'Backed', 'Tether', 'Paxos', 'Maple', 'USD.AI', 'Ethena', 'Theo', 'Kamino'].map((n) => ({ name: n, logo: ISSUER_LOGOS[n] }))
+// What Assetra is built on and plugs into on BNB Chain: every one of these is used by the site.
+const PARTNERS = [
+  { name: 'BNB Chain', logo: CHAIN_NAME_LOGOS['BNB Chain'] },
+  { name: 'PancakeSwap', logo: pub('/logos/integrations/pancakeswap.png') },
+  { name: 'LI.FI', logo: pub('/logos/integrations/lifi.png') },
+  { name: 'bStocks', logo: ISSUER_LOGOS.bStocks },
+  { name: 'xStocks', logo: ISSUER_LOGOS.xStocks },
+  { name: 'Ondo', logo: ISSUER_LOGOS.Ondo },
+  { name: 'Tether', logo: ISSUER_LOGOS.Tether },
+  { name: 'USDC', logo: pub('/img/tokens/usdc.png') },
+  { name: 'MetaMask', logo: pub('/logos/integrations/metamask.png') },
+  { name: 'Trust Wallet', logo: pub('/logos/integrations/trustwallet.png') },
+]
 
-export function Partners({ label = 'Integration partners:' }: { label?: string }) {
+export function Partners({ label = 'Built on BNB Chain with:' }: { label?: string }) {
   return (
     <Box>
       <Typography sx={{ ...t.type.body, color: t.color.textSoft, textAlign: 'center' }}>{label}</Typography>

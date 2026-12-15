@@ -202,7 +202,7 @@ export default function IndexPage() {
   const { account, openWalletMenu } = wallet
   const [params, setParams] = useSearchParams()
   const ic: IndexChain = indexChain(params.get('chain') ?? undefined)
-  const setChain = (c: IndexChain) => { setParams(c.key === 'robinhood' ? {} : { chain: c.key }, { replace: true }); setPicked(undefined) }
+  const setChain = (c: IndexChain) => { setParams(c.key === 'base' ? {} : { chain: c.key }, { replace: true }); setPicked(undefined) }
   const DEPLOYED = ic.deployed
   const createOpen = useFeatureOpen('/index/create', account?.address)
   const communityOpen = useFeatureOpen('/index/community', account?.address)

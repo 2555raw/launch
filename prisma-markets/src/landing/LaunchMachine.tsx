@@ -14,6 +14,7 @@ const FLOOR = -5
 
 const LINE = 'rgba(var(--ink),0.86)'
 const FILL = 'var(--c-page)'
+const HOLE = 'rgba(0,0,0,0.55)' // the dark inside of an opening
 // The keys on the front block, in the reference's own blues: an indigo READY tile, a vivid LAUNCH key.
 const READY = '#2A3594'
 const READY_EDGE = '#A9B3FF'
@@ -115,14 +116,14 @@ const arc = (cx: number, cy: number, r: number, a0: number, a1: number, n: numbe
 // runs straight along +y back to the stem (the line y = x), so it reads as a block, not a half-disc.
 const BOWL_X = 0.7 // the bowl's outer side
 const BOWL_Y = -0.8 // the bowl's top side, level with the stem's top
-const BOWL_CORNER = 0.5 // radius of its one rounded corner
-const R_STEM_BOWL: P2[] = [[-0.8, -0.16], [-0.8, BOWL_Y], ...arc(BOWL_X - BOWL_CORNER, BOWL_Y + BOWL_CORNER, BOWL_CORNER, -90, 0, 12), [BOWL_X, BOWL_X], [1.16, 1.16], [0.52, 1.16]]
+const BOWL_CORNER = 0.68 // radius of its one rounded corner
+const R_STEM_BOWL: P2[] = [[-0.8, -0.16], [-0.8, BOWL_Y], ...arc(BOWL_X - BOWL_CORNER, BOWL_Y + BOWL_CORNER, BOWL_CORNER, -90, 0, 16), [BOWL_X, BOWL_X], [1.16, 1.16], [0.52, 1.16]]
 const R_WEDGE: P2[] = [[-0.8, 1.08], [-0.8, 0.3], [-0.02, 1.08]]
 
 // One extruded piece: walls facing the viewer back to front, then the top. The bowl's wall is one
 // smooth surface: seams between arc steps are hidden and vertical edges are drawn only at real
 // corners and at the silhouette.
-function Solid({ ring: raw, cx, cy, z0, z1 }: { ring: P2[]; cx: number; cy: number; z0: number; z1: number }) {
+function Solid({ ring: raw, cx, cy, z0, z1, tangents }: { ring: P2[]; cx: number; cy: number; z0: number; z1: number; tangents?: boolean }) {
   const ring = raw.map(([x, y]) => [cx + x, cy + y] as P2)
   const area = ring.reduce((s, p, j) => { const q = ring[(j + 1) % ring.length]; return s + p[0] * q[1] - q[0] * p[1] }, 0)
   const so = Math.sign(area)
@@ -134,7 +135,11 @@ function Solid({ ring: raw, cx, cy, z0, z1 }: { ring: P2[]; cx: number; cy: numb
     if (vis(i) !== vis(j)) return true
     const [ax, ay] = dir(i)
     const [bx, by] = dir(j)
-    return (ax * bx + ay * by) / (Math.hypot(ax, ay) * Math.hypot(bx, by) || 1) < 0.9
+    const la = Math.hypot(ax, ay)
+    const lb = Math.hypot(bx, by)
+    // With tangents on, a rounded corner shows its two seam lines, where the flat side meets the curve.
+    if (tangents && Math.max(la, lb) > 3 * Math.min(la, lb)) return true
+    return (ax * bx + ay * by) / (la * lb || 1) < 0.9
   }
   const walls = ring.flatMap((p, j) => (vis(j) ? [{ a: p, b: ring[(j + 1) % n], ea: edge(j), eb: edge((j + 1) % n), depth: p[0] + p[1] + ring[(j + 1) % n][0] + ring[(j + 1) % n][1] }] : []))
   walls.sort((x, y) => x.depth - y.depth)
@@ -152,6 +157,15 @@ function Solid({ ring: raw, cx, cy, z0, z1 }: { ring: P2[]; cx: number; cy: numb
     </g>
   )
 }
+
+// A square with rounded corners, centred on the origin: the press housing's footprint.
+const roundedSquare = (half: number, r: number): P2[] => [
+  ...arc(half - r, -half + r, r, -90, 0, 6),
+  ...arc(half - r, half - r, r, 0, 90, 6),
+  ...arc(-half + r, half - r, r, 90, 180, 6),
+  ...arc(-half + r, -half + r, r, 180, 270, 6),
+]
+const HOUSING = roundedSquare(1.35, 0.2)
 
 // The R's pieces, back to front, each at its own height.
 function PressR({ cx, cy, z0, tops }: { cx: number; cy: number; z0: number; tops: [number, number] }) {
@@ -286,7 +300,7 @@ export function LaunchMachine() {
   const lift = pulse(p, 0.14, 0.43, 0.62, 0.91) * TIP_LIFT
 
   // Central press
-  const H = 1.0 // top of the housing
+  const H = 1.35 // top of the housing
   // The R breathes: one slow rise and fall per cycle (a cosine, so it eases at both ends), a soft
   // second harmonic that makes the rise a little quicker than the fall, and a slow drift on a period
   // that is not a multiple of the cycle, so no two breaths are quite the same. The wedge follows the
@@ -357,12 +371,18 @@ export function LaunchMachine() {
         {/* Central building, plinth, housing and the mark */}
         <Column at={[0, 0, 0]} size={[5, 5, 0]} />
         <Box3 at={[0.7, 0.7, 0]} size={[3.6, 3.6, 0.3]} />
-        <Box3 at={[1.15, 1.15, 0.3]} size={[2.7, 2.7, H - 0.3]} />
-        <Poly p={[[3.85, 2.15, 0.3], [3.85, 2.85, 0.3], [3.85, 2.85, 0.85], [3.85, 2.15, 0.85]]} />
+        <Solid ring={HOUSING} cx={2.5} cy={2.5} z0={0.3} z1={H} tangents />
+        {/* The opening in the housing's right wall where the belt leaves: a dark recess, its near jamb seen through it */}
+        <clipPath id="lm-door"><polygon points={pts([[3.85, 2.15, 0.3], [3.85, 2.85, 0.3], [3.85, 2.85, 0.82], [3.85, 2.15, 0.82]])} /></clipPath>
+        <Poly p={[[3.85, 2.15, 0.3], [3.85, 2.85, 0.3], [3.85, 2.85, 0.82], [3.85, 2.15, 0.82]]} fill={HOLE} />
+        <g clipPath="url(#lm-door)">
+          <Poly p={[[3.85, 2.15, 0.3], [3.45, 2.15, 0.3], [3.45, 2.15, 0.82], [3.85, 2.15, 0.82]]} fill="rgba(var(--ink),0.06)" stroke="rgba(var(--ink),0.4)" width={0.8} />
+        </g>
+        <Poly p={[[3.85, 2.15, 0.3], [3.85, 2.85, 0.3], [3.85, 2.85, 0.82], [3.85, 2.15, 0.82]]} fill="none" />
         <PressR cx={2.5} cy={2.5} z0={H} tops={[rTop(0), rTop(0.035)]} />
 
         {/* Out belt towards the tower */}
-        <Belt x0={4.3} x1={9.4} y0={2.15} y1={2.85} z={0.3} />
+        <Belt x0={3.85} x1={9.4} y0={2.15} y1={2.85} z={0.3} />
 
         {/* Front block against the press building: READY tile and monitor; the LAUNCH key on its own column */}
         <Column at={[0, 5.0, -0.1]} size={[2.25, 1.1, 0]} />

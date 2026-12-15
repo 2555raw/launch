@@ -1,15 +1,38 @@
 // Post-quantum signatures for everything the server publishes. Each /api response and each data file under
 // /api/ is signed with ML-DSA-65 (NIST FIPS 204), and the browser verifies the signature before it uses
-// the data. The key pair comes from PQ_SEED (32 bytes, hex) so it survives restarts; without it a fresh
-// pair is made at boot, which still lets every visitor verify against the key published at /api/pq/key.
+// the data. The key pair comes from a 32-byte seed so it survives restarts: PQ_SEED (hex) if set, else a
+// seed the server makes once and keeps on its persistent volume (readable only by the server process, it
+// never leaves the machine), else a fresh one at boot, which still lets every visitor verify against the
+// key published at /api/pq/key.
 import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js'
 import { ml_kem768 } from '@noble/post-quantum/ml-kem.js'
 import { x25519 } from '@noble/curves/ed25519.js'
 
 const ALG = 'ML-DSA-65'
 const seedHex = (process.env.PQ_SEED ?? '').trim()
-const seed = /^[0-9a-fA-F]{64}$/.test(seedHex) ? Buffer.from(seedHex, 'hex') : randomBytes(32)
+let seedFrom = 'PQ_SEED'
+function storedSeed() {
+  const dir = process.env.RAILWAY_VOLUME_MOUNT_PATH || process.env.PQ_SEED_DIR
+  if (!dir) return null
+  try {
+    const file = join(dir, '.assetra', 'pq-seed')
+    if (existsSync(file)) {
+      const hex = readFileSync(file, 'utf8').trim()
+      if (/^[0-9a-f]{64}$/.test(hex)) return Buffer.from(hex, 'hex')
+    }
+    const fresh = randomBytes(32)
+    mkdirSync(join(dir, '.assetra'), { recursive: true, mode: 0o700 })
+    writeFileSync(file, fresh.toString('hex'), { mode: 0o600, flag: 'wx' })
+    return fresh
+  } catch (e) {
+    console.log(`[pq] could not use the volume for the seed: ${e.message}`)
+    return null
+  }
+}
+const seed = /^[0-9a-fA-F]{64}$/.test(seedHex) ? Buffer.from(seedHex, 'hex') : (seedFrom = 'volume', storedSeed()) ?? ((seedFrom = 'boot'), randomBytes(32))
 const { publicKey, secretKey } = ml_dsa65.keygen(new Uint8Array(seed))
 const keyId = createHash('sha256').update(publicKey).digest('hex').slice(0, 16)
 // Encryption keys for the private channel, derived from the same seed with their own labels.
@@ -17,7 +40,7 @@ const sub = (label, n) => new Uint8Array(hkdfSync('sha256', seed, Buffer.alloc(0
 const kem = ml_kem768.keygen(sub('ml-kem-768', 64))
 const xSecret = sub('x25519', 32)
 const xPublic = x25519.getPublicKey(xSecret)
-if (!/^[0-9a-fA-F]{64}$/.test(seedHex)) console.log(`[pq] no PQ_SEED: using a key made at boot (${keyId})`)
+console.log(seedFrom === 'boot' ? `[pq] no PQ_SEED and no volume: using a key made at boot (${keyId})` : `[pq] key ${keyId} from ${seedFrom}`)
 
 export function pqKey() {
   return { alg: ALG, keyId, publicKey: Buffer.from(publicKey).toString('base64'), fips: 'FIPS 204', since: BOOT, kem: { alg: 'ML-KEM-768 + X25519', fips: 'FIPS 203', publicKey: Buffer.from(kem.publicKey).toString('base64'), x25519: Buffer.from(xPublic).toString('base64') } }

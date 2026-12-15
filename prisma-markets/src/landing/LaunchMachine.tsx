@@ -106,16 +106,17 @@ const band = (cx: number, cy: number, z: number, r: number) => {
 
 // The R is the press's own relief: three low solids standing on the housing, laid along the grid
 // and read from the viewer's corner. A stem runs diagonally across the plate, from the back edge
-// to the front; a half-disc bowl sits on its right, its flat side on the stem; a small wedge sits
+// to the front; a squared bowl with one rounded corner sits on its right; a small wedge sits
 // to the stem's left, its long side parallel to the stem. Coordinates are world units from the
 // housing's centre. Each piece is extruded from the housing top (z0) to its own height (z1).
 const arc = (cx: number, cy: number, r: number, a0: number, a1: number, n: number): P2[] =>
   Array.from({ length: n + 1 }, (_, i) => { const a = ((a0 + ((a1 - a0) * i) / n) * Math.PI) / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)] as P2 })
-// The bowl's diameter lies on the stem's right side (the line y = x), from (-0.8,-0.8) to (0.7,0.7).
-const BOWL_C = -0.05
-const BOWL_R = 0.75 * Math.SQRT2
-// Angles in the world plane: 225° points back along the stem, 315° out to the right, 45° forward.
-const R_STEM_BOWL: P2[] = [[-0.8, -0.16], ...arc(BOWL_C, BOWL_C, BOWL_R, 225, 405, 28), [1.16, 1.16], [0.52, 1.16]]
+// The bowl is squared off: from the stem's top it runs straight along +x, turns one rounded corner and
+// runs straight along +y back to the stem (the line y = x), so it reads as a block, not a half-disc.
+const BOWL_X = 0.7 // the bowl's outer side
+const BOWL_Y = -0.8 // the bowl's top side, level with the stem's top
+const BOWL_CORNER = 0.5 // radius of its one rounded corner
+const R_STEM_BOWL: P2[] = [[-0.8, -0.16], [-0.8, BOWL_Y], ...arc(BOWL_X - BOWL_CORNER, BOWL_Y + BOWL_CORNER, BOWL_CORNER, -90, 0, 12), [BOWL_X, BOWL_X], [1.16, 1.16], [0.52, 1.16]]
 const R_WEDGE: P2[] = [[-0.8, 1.08], [-0.8, 0.3], [-0.02, 1.08]]
 
 // One extruded piece: walls facing the viewer back to front, then the top. The bowl's wall is one

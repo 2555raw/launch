@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { AppBar, Box, Button, ClickAwayListener, Drawer, Fade, Grow, ListSubheader, MenuItem, MenuList, Paper, Popper, useMediaQuery } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { BRAND, gutterPx, t } from '../theme/tokens'
-import { XLink } from './XLink'
-import { Ct, Vg, roundBtn, tn } from '../theme/styles'
+import { BRAND, SOCIAL, gutterPx, t } from '../theme/tokens'
+import { NavSearch } from './NavSearch'
+import { Ct, Vg, roundBtn } from '../theme/styles'
 import { ChevronDownIcon, CloseIcon, PlusIcon } from './icons'
 import { NAV_GROUPS, groupMatches, itemActive, scrollToId, type NavGroup, type NavItem } from '../navData'
 import { actions, useStore } from '../store'
@@ -273,8 +273,40 @@ function BurgerMenu() {
   )
 }
 
+// Bordered nav control: the X handle, the theme switch, the language switch and Create index share it.
+const outlineBox = { height: 34, borderRadius: '8px', border: `1px solid ${t.color.border}`, background: t.color.page, transition: 'border-color .15s, color .15s', '&:hover': { borderColor: 'rgba(var(--ink),.28)', color: t.color.text } } as const
+const outlineBtn = { ...outlineBox, minWidth: 0, px: 1.5, fontSize: 13, fontWeight: 500, letterSpacing: '-0.02em', color: t.color.text, whiteSpace: 'nowrap', textTransform: 'none', '&:hover': { ...outlineBox['&:hover'], background: t.color.hover } } as const
+
+// The X account as a bordered button with the handle; the glyph alone when space is short.
+function XHandle({ compact }: { compact?: boolean }) {
+  return (
+    <Box component="a" href={SOCIAL.x} target="_blank" rel="noopener noreferrer" aria-label={`${BRAND.name} on X, ${SOCIAL.handle}`} className="notranslate" translate="no" sx={{ ...outlineBox, display: 'inline-flex', alignItems: 'center', gap: 0.75, px: compact ? 1.1 : 1.25, color: t.color.text, fontSize: 13, fontWeight: 500, textDecoration: 'none', whiteSpace: 'nowrap' }}>
+      <svg width={13} height={13} viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+      {!compact && SOCIAL.handle}
+    </Box>
+  )
+}
+
+// 中 | EN, the current language filled in the brand blue.
+function LangSwitch() {
+  const lang = currentLang()
+  const opt = (l: 'zh' | 'en', label: string, aria: string) => (
+    <Box component="button" type="button" onClick={() => lang !== l && setLang(l)} aria-pressed={lang === l} aria-label={aria} sx={{ border: 0, cursor: lang === l ? 'default' : 'pointer', fontFamily: 'inherit', fontSize: 12, fontWeight: 600, minWidth: 26, height: 24, px: 0.75, borderRadius: '5px', background: lang === l ? t.color.mark : 'transparent', color: lang === l ? '#fff' : t.color.textMuted, transition: 'color .15s, background .15s', '&:hover': { color: lang === l ? '#fff' : t.color.text } }}>
+      {label}
+    </Box>
+  )
+  return (
+    <Box className="notranslate" translate="no" role="group" aria-label="Language" sx={{ ...outlineBox, display: 'inline-flex', alignItems: 'center', gap: 0.25, px: '4px', flexShrink: 0 }}>
+      {opt('zh', '中', '切换到中文')}
+      {opt('en', 'EN', 'Switch to English')}
+    </Box>
+  )
+}
+
 export function Nav() {
   const wide = useMediaQuery('(min-width:1240px)')
+  const roomy = useMediaQuery('(min-width:1320px)')
+  const full = useMediaQuery('(min-width:1600px)')
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const welcomeClosed = useStore((s) => s.welcomeScreenClosed)
@@ -328,27 +360,29 @@ export function Nav() {
         </Box>
       )}
       <Box sx={{ display: 'flex', flex: 1, justifyContent: 'flex-end', alignItems: 'center', gap: 1 }}>
+        {roomy && <NavSearch width={full ? 240 : 200} />}
         <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
-          <XLink />
+          <XHandle compact={!full} />
         </Box>
-        <Box component="button" type="button" className="notranslate" translate="no" onClick={() => setLang(currentLang() === 'zh' ? 'en' : 'zh')} aria-label={currentLang() === 'zh' ? 'Switch to English' : '切换到中文'} sx={{ border: 0, background: 'none', cursor: 'pointer', color: t.color.textMuted, fontFamily: 'inherit', fontSize: 14, whiteSpace: 'nowrap', flexShrink: 0, px: 1.25, py: 0.75, borderRadius: '8px', transition: 'color .15s', '&:hover': { color: t.color.text } }}>
-          {currentLang() === 'zh' ? 'EN' : '中文'}
+        <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
+          <ThemeToggle outlined />
         </Box>
-        <ThemeToggle />
-        {onLanding ? (
+        <LangSwitch />
+        {wide && (
           <Button
             onClick={() => {
               actions.closeAllMenus()
-              navigate('/assets')
+              navigate('/index/create')
               window.scrollTo({ top: 0 })
             }}
-            sx={{ ...tn }}
+            sx={outlineBtn}
           >
-            Trade Assets
+            Create index
           </Button>
-        ) : (
-          <WalletButton />
         )}
+        <Box sx={{ display: 'flex', '& > button': { height: 34, fontSize: 13, px: '14px', borderRadius: '8px' } }}>
+          <WalletButton />
+        </Box>
         {!wide && <BurgerMenu />}
       </Box>
     </AppBar>

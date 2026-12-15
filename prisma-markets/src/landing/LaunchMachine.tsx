@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Box } from '@mui/material'
 
 // The hero illustration: an isometric launch line drawn as thin white line art on black. A feed pad
-// sends a belt into the central press, whose housing carries the Rodra mark in relief; a READY
+// sends a belt into the central press, whose housing carries the R in relief; a READY
 // tile, a monitor and a blue LAUNCH key sit on the block in front; a second belt runs on to the
 // launch tower, and two pipes curve round to the rocket's pad. Two parts move, from one clock:
-// the mark sinks into its housing and rises again, and the rocket's nose cone is lifted on three
+// the R breathes, rising from its housing and sinking back, and the rocket's nose cone is lifted on three
 // rods and lowered again. The loop pauses off screen and is a still frame for reduced motion.
 
 const S = 34 // px per world unit
@@ -104,47 +104,39 @@ const band = (cx: number, cy: number, z: number, r: number) => {
 
 // ---------- the R on the press ----------
 
-// The press stamps the R of Rodra: a solid letter in the same white line art as the rest, its outline
-// and counter extruded from the housing. The bowl is a true arc, so its wall is drawn as one smooth
-// surface: seams between arc steps are hidden and vertical edges are drawn only at real corners and
-// at the silhouette. Walls facing the viewer are drawn back to front, then the top.
+// The R is the press's own relief: three low solids standing on the housing, laid along the grid
+// and read from the viewer's corner. A stem runs diagonally across the plate, from the back edge
+// to the front; a half-disc bowl sits on its right, its flat side on the stem; a small wedge sits
+// to the stem's left, its long side parallel to the stem. Coordinates are world units from the
+// housing's centre. Each piece is extruded from the housing top (z0) to its own height (z1).
 const arc = (cx: number, cy: number, r: number, a0: number, a1: number, n: number): P2[] =>
   Array.from({ length: n + 1 }, (_, i) => { const a = ((a0 + ((a1 - a0) * i) / n) * Math.PI) / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)] as P2 })
-const R_OUTER: P2[] = [[8, 6], ...arc(54, 32, 26, -90, 72, 18), [92, 94], [66, 94], [37, 60], [32, 60], [32, 94], [8, 94]]
-const R_HOLE: P2[] = [[32, 25], ...arc(54, 32, 7, -90, 90, 10), [32, 39]]
+// The bowl's diameter lies on the stem's right side (the line y = x), from (-0.8,-0.8) to (0.7,0.7).
+const BOWL_C = -0.05
+const BOWL_R = 0.75 * Math.SQRT2
+// Angles in the world plane: 225° points back along the stem, 315° out to the right, 45° forward.
+const R_STEM_BOWL: P2[] = [[-0.8, -0.16], ...arc(BOWL_C, BOWL_C, BOWL_R, 225, 405, 28), [1.16, 1.16], [0.52, 1.16]]
+const R_WEDGE: P2[] = [[-0.8, 1.08], [-0.8, 0.3], [-0.02, 1.08]]
 
-function Mark3D({ cx, cy, size, z0, z1 }: { cx: number; cy: number; size: number; z0: number; z1: number }) {
-  const k = size / 100
-  // Laid along the grid like a stamp on the plate: the letter's right runs along +x and its foot along +y, so it reads at an angle.
-  const w = (p: P2): P2 => [cx + (p[0] - 50) * k, cy + (p[1] - 50) * k]
-  const area = (r: P2[]) => r.reduce((s, p, j) => { const q = r[(j + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1] }, 0)
-  const outer = R_OUTER.map(w)
-  const hole = R_HOLE.map(w)
-  // Wind the hole opposite to the outline so every edge's outward normal points away from the solid.
-  const holeRing = Math.sign(area(hole)) === Math.sign(area(outer)) ? [...hole].reverse() : hole
-  const so = Math.sign(area(outer))
-  type Wall = { a: P2; b: P2; depth: number; ea: boolean; eb: boolean }
-  const walls: Wall[] = []
-  for (const ring of [outer, holeRing]) {
-    const n = ring.length
-    const dir = (j: number) => { const p = ring[j]; const q = ring[(j + 1) % n]; return [q[0] - p[0], q[1] - p[1]] }
-    const vis = (j: number) => { const [dx, dy] = dir(j); return dy * so - dx * so > 0.0001 }
-    // A vertex shows a vertical edge where the outline turns sharply or the wall turns away from view.
-    const edge = (j: number) => {
-      const i = (j - 1 + n) % n
-      if (vis(i) !== vis(j)) return true
-      const [ax, ay] = dir(i)
-      const [bx, by] = dir(j)
-      const cos = (ax * bx + ay * by) / (Math.hypot(ax, ay) * Math.hypot(bx, by) || 1)
-      return cos < 0.9
-    }
-    ring.forEach((p, j) => {
-      const q = ring[(j + 1) % n]
-      if (vis(j)) walls.push({ a: p, b: q, depth: (p[0] + p[1] + q[0] + q[1]) / 2, ea: edge(j), eb: edge((j + 1) % n) })
-    })
+// One extruded piece: walls facing the viewer back to front, then the top. The bowl's wall is one
+// smooth surface: seams between arc steps are hidden and vertical edges are drawn only at real
+// corners and at the silhouette.
+function Solid({ ring: raw, cx, cy, z0, z1 }: { ring: P2[]; cx: number; cy: number; z0: number; z1: number }) {
+  const ring = raw.map(([x, y]) => [cx + x, cy + y] as P2)
+  const area = ring.reduce((s, p, j) => { const q = ring[(j + 1) % ring.length]; return s + p[0] * q[1] - q[0] * p[1] }, 0)
+  const so = Math.sign(area)
+  const n = ring.length
+  const dir = (j: number) => { const p = ring[j]; const q = ring[(j + 1) % n]; return [q[0] - p[0], q[1] - p[1]] }
+  const vis = (j: number) => { const [dx, dy] = dir(j); return (dy - dx) * so > 0.0001 }
+  const edge = (j: number) => {
+    const i = (j - 1 + n) % n
+    if (vis(i) !== vis(j)) return true
+    const [ax, ay] = dir(i)
+    const [bx, by] = dir(j)
+    return (ax * bx + ay * by) / (Math.hypot(ax, ay) * Math.hypot(bx, by) || 1) < 0.9
   }
+  const walls = ring.flatMap((p, j) => (vis(j) ? [{ a: p, b: ring[(j + 1) % n], ea: edge(j), eb: edge((j + 1) % n), depth: p[0] + p[1] + ring[(j + 1) % n][0] + ring[(j + 1) % n][1] }] : []))
   walls.sort((x, y) => x.depth - y.depth)
-  const top = (r: P2[]) => 'M' + r.map((p) => { const [x, y] = iso([p[0], p[1], z1]); return `${f(x)} ${f(y)}` }).join(' L') + 'Z'
   return (
     <g>
       {z1 - z0 > 0.004 && walls.map((s, i) => (
@@ -155,7 +147,17 @@ function Mark3D({ cx, cy, size, z0, z1 }: { cx: number; cy: number; size: number
           {s.eb && <Line a={[s.b[0], s.b[1], z0]} b={[s.b[0], s.b[1], z1]} />}
         </g>
       ))}
-      <path d={top(outer) + ' ' + top(hole)} fillRule="evenodd" fill={FILL} stroke={LINE} strokeWidth={1} strokeLinejoin="round" />
+      <Poly p={ring.map(([x, y]) => [x, y, z1] as V3)} />
+    </g>
+  )
+}
+
+// The R's pieces, back to front, each at its own height.
+function PressR({ cx, cy, z0, tops }: { cx: number; cy: number; z0: number; tops: [number, number] }) {
+  return (
+    <g>
+      <Solid ring={R_STEM_BOWL} cx={cx} cy={cy} z0={z0} z1={tops[0]} />
+      <Solid ring={R_WEDGE} cx={cx} cy={cy} z0={z0} z1={tops[1]} />
     </g>
   )
 }
@@ -222,7 +224,8 @@ function Tower({ x, y, w, z0, z1 }: { x: number; y: number; w: number; z0: numbe
 // ---------- the clock ----------
 
 const CYCLE = 5800 // ms
-const R_DEPTH = 0.82 // share of the mark's relief that sinks
+const R_RELIEF = 0.46 // the R's resting height above the housing, world units
+const R_SWING = 0.2 // how far it rises and sinks either side of rest
 const TIP_LIFT = 0.42 // world units
 
 // 0 → 1 → 0 over the cycle with eased moves and holds: down/up at a..b, hold, back at c..d.
@@ -278,14 +281,17 @@ export function LaunchMachine() {
 
   const now = useClock(visible && !reduced)
   const p = reduced ? 0 : (now % CYCLE) / CYCLE
-  // The mark goes down, the nose follows a beat later; both hold, then come back the same way.
-  const sink = pulse(p, 0.07, 0.36, 0.55, 0.84)
+  // The nose cone lifts on its rods, holds, and comes back down.
   const lift = pulse(p, 0.14, 0.43, 0.62, 0.91) * TIP_LIFT
 
   // Central press
   const H = 1.0 // top of the housing
-  const RELIEF = 1.2
-  const markTop = H + RELIEF * (1 - R_DEPTH * sink)
+  // The R breathes: one slow rise and fall per cycle (a cosine, so it eases at both ends), a soft
+  // second harmonic that makes the rise a little quicker than the fall, and a slow drift on a period
+  // that is not a multiple of the cycle, so no two breaths are quite the same. The wedge follows the
+  // stem a beat later, so the letter never moves as one rigid block.
+  const breath = (q: number) => (Math.cos(2 * Math.PI * q) + 0.14 * Math.sin(4 * Math.PI * q + 0.9) + 0.07 * Math.sin((2 * Math.PI * now) / (CYCLE * 3.7))) / 1.21
+  const rTop = (lag: number) => H + R_RELIEF + R_SWING * breath(p - lag)
 
   // Rocket
   const RC: [number, number] = [11.2, 5.4]
@@ -352,7 +358,7 @@ export function LaunchMachine() {
         <Box3 at={[0.7, 0.7, 0]} size={[3.6, 3.6, 0.3]} />
         <Box3 at={[1.15, 1.15, 0.3]} size={[2.7, 2.7, H - 0.3]} />
         <Poly p={[[3.85, 2.15, 0.3], [3.85, 2.85, 0.3], [3.85, 2.85, 0.85], [3.85, 2.15, 0.85]]} />
-        <Mark3D cx={2.5} cy={2.5} size={2.45} z0={H} z1={markTop} />
+        <PressR cx={2.5} cy={2.5} z0={H} tops={[rTop(0), rTop(0.035)]} />
 
         {/* Out belt towards the tower */}
         <Belt x0={4.3} x1={9.4} y0={2.15} y1={2.85} z={0.3} />

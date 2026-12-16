@@ -9,7 +9,7 @@ const doc = (label: string, id: string, icon: NavItem['icon']): NavItem => ({ la
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Markets',
-    match: ['/assets', '/issuers', '/watchlist'],
+    match: ['/assets', '/issuers', '/watchlist', '/token'],
     items: [
       { label: 'All markets', icon: GridIcon, path: '/assets' },
       ...([
@@ -19,6 +19,7 @@ export const NAV_GROUPS: NavGroup[] = [
       ] as const).map(([label, category, icon]) => ({ label, icon, path: `/assets?category=${encodeURIComponent(category)}` })),
       { label: 'Watchlist', icon: TargetIcon, path: '/watchlist', divider: true },
       { label: 'Issuers', icon: BuildingIcon, path: '/issuers' },
+      { label: '$RODRA token', icon: GemIcon, path: '/token' },
     ],
   },
   {

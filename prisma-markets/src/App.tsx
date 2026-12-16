@@ -39,6 +39,7 @@ const QuantumVaultPage = lazy(() => import('./pages/QuantumVaultPage'))
 const DeployVaultPage = lazy(() => import('./pages/DeployVaultPage'))
 const ContractsPage = lazy(() => import('./pages/ContractsPage'))
 const ChangelogPage = lazy(() => import('./pages/ChangelogPage'))
+const TokenPage = lazy(() => import('./pages/TokenPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
 function BgLayer() {
@@ -83,6 +84,7 @@ const TITLES: [string, string][] = [
   ['/contracts', 'Verify the smart contracts'],
   ['/deploy/index', 'Deploy Index'],
   ['/changelog', 'What’s new'],
+  ['/token', '$RODRA'],
   ['/terms', 'Terms of Service'],
   ['/privacy', 'Privacy Policy'],
 ]
@@ -142,6 +144,7 @@ export default function App() {
             <Route path="/quantum" element={<QuantumPage />} />
             <Route path="/quantum/vault" element={<QuantumVaultPage />} />
             <Route path="/changelog" element={<ChangelogPage />} />
+            <Route path="/token" element={<TokenPage />} />
             <Route path="/terms" element={<LegalPage kind="terms" />} />
             <Route path="/privacy" element={<LegalPage kind="privacy" />} />
             <Route path="/agent/without-you" element={<Navigate to="/" replace />} />

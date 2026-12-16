@@ -1,11 +1,20 @@
 import { useMemo, useState } from 'react'
-import { Avatar, Box, Typography } from '@mui/material'
+import { Avatar, Box, Button, Typography } from '@mui/material'
 import { Link, useSearchParams } from 'react-router-dom'
 import { t, z } from '../theme/tokens'
 import { ASSET_CATEGORIES, CHAIN_NAME_LOGOS, ISSUER_LOGOS, fmtCompact, fmtUsd, useAssets, type Asset } from '../lib/api'
 import { resolveImg } from '../lib/img'
 import { AvatarStack, Cell, Chips, Page, Pagination, Panel, Row, Search, TableHead } from './common'
 import { Pill } from '../components/ui'
+import { useBnbPools, type PoolInfo } from '../lib/bnbPools'
+import { Bt } from '../theme/styles'
+
+// The BNB Chain token of an asset with the deepest pool, which is the one Buy trades.
+function bestToken(a: Asset, pools?: Record<string, PoolInfo>) {
+  const bnb = a.tokens.filter((tk) => tk.chainId === 56)
+  return [...bnb].sort((x, y) => (pools?.[y.address.toLowerCase()]?.liquidity ?? 0) - (pools?.[x.address.toLowerCase()]?.liquidity ?? 0))[0]
+}
+const buyLink = (tk: Asset['tokens'][number]) => `/?buy=${tk.address}&chain=56&sym=${encodeURIComponent(tk.symbol)}&dec=${tk.decimals}#swap`
 
 const RANK_CARDS = [
   { title: 'Most Traded', sub: 'Highest onchain volume today.', tag: '24h', key: 'volume24h' as const },
@@ -58,6 +67,7 @@ export default function AssetsPage() {
   }, [assets, category, issuer, q, sort])
   const pages = Math.ceil(rows.length / perPage)
   const pageRows = rows.slice(page * perPage, (page + 1) * perPage)
+  const { data: pools, isLoading: poolsLoading } = useBnbPools(pageRows.flatMap((a) => a.tokens.filter((tk) => tk.chainId === 56).map((tk) => tk.address)))
   const counts = Object.fromEntries([['All', assets.length], ...ASSET_CATEGORIES.map((c) => [c, assets.filter((a) => a.category === c).length])]) as Record<string, number>
   const issuerOpts = ['All issuers', ...issuers.map((i) => i.name)]
   const ranked = (key: 'volume24h' | 'marketCap' | 'reach') => [...assets].sort((a, b) => (key === 'reach' ? reach(b) - reach(a) : b[key] - a[key])).slice(0, 5)
@@ -134,7 +144,7 @@ export default function AssetsPage() {
         </Box>
         <Chips options={['All', ...ASSET_CATEGORIES]} value={category} onChange={(v) => { setParams(v === 'All' ? {} : { category: v }); setPage(0) }} counts={counts} />
         <Panel sx={{ mt: 2.5, overflow: 'hidden' }}>
-          <TableHead cols={[{ label: 'Token', grow: true }, { label: 'Price', align: 'right' }, { label: 'Onchain Market Cap', align: 'right', hide: 'xs' }, { label: '24h Volume', align: 'right' }, { label: 'Issuers', hide: 'sm' }, { label: 'Chains', hide: 'sm' }]} />
+          <TableHead cols={[{ label: 'Token', grow: true }, { label: 'Price', align: 'right' }, { label: 'Onchain Market Cap', align: 'right', hide: 'xs' }, { label: '24h Volume', align: 'right' }, { label: 'Issuers', hide: 'sm', w: 90 }, { label: 'Pool', hide: 'sm', w: 140 }, { label: '', w: 72 }]} />
           <Box sx={{ display: 'none' }}>{sortBtn('price', 'Price')}{sortBtn('marketCap', 'Onchain Market Cap')}{sortBtn('volume24h', '24h Volume')}</Box>
           {pageRows.map((a) => (
             <Row key={a.ticker}>
@@ -146,11 +156,27 @@ export default function AssetsPage() {
               <Cell align="right" sx={{ fontWeight: 500 }}>{fmtUsd(a.price)}</Cell>
               <Cell align="right" hide="xs">{fmtCompact(a.marketCap)}</Cell>
               <Cell align="right">{fmtCompact(a.volume24h)}</Cell>
-              <Cell hide="sm">
+              <Cell hide="sm" w={90}>
                 <AvatarStack srcs={a.issuers.map((i) => ISSUER_LOGOS[i])} size={18} max={4} />
               </Cell>
-              <Cell hide="sm">
-                <AvatarStack srcs={[...new Set(a.tokens.map((x) => x.chain))].map((c) => CHAIN_NAME_LOGOS[c])} size={18} max={4} />
+              <Cell hide="sm" w={140}>
+                {(() => {
+                  const tk = bestToken(a, pools)
+                  const pool = tk && pools?.[tk.address.toLowerCase()]
+                  if (!pool) return <Box component="span" sx={{ color: t.color.textLabel }}>{poolsLoading ? '…' : 'Routed by LI.FI'}</Box>
+                  return (
+                    <Box component="a" href={pool.url} target="_blank" rel="noopener noreferrer" title={`${tk!.symbol} pool on ${pool.dex}`} sx={{ display: 'flex', flexDirection: 'column', textDecoration: 'none', color: 'inherit', '&:hover .pl': { color: '#1346E7' } }}>
+                      <Box component="span" className="pl" sx={{ fontWeight: 500, transition: 'color .15s' }}>{fmtCompact(pool.liquidity)} ↗</Box>
+                      <Box component="span" sx={{ fontSize: 11.5, color: t.color.textMuted }}>{tk!.symbol} · {pool.dex}</Box>
+                    </Box>
+                  )
+                })()}
+              </Cell>
+              <Cell w={72} align="right">
+                {(() => {
+                  const tk = bestToken(a, pools)
+                  return tk ? <Button component={Link} to={buyLink(tk)} sx={{ ...Bt, height: 32, minWidth: 0, px: 1.75, fontSize: 13 }}>Buy</Button> : null
+                })()}
               </Cell>
             </Row>
           ))}

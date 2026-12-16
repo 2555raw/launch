@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Avatar, Box, ClickAwayListener, Paper, Popper } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
@@ -79,7 +80,7 @@ export function NavSearch({ width = 240 }: { width?: number }) {
             component="input"
             ref={input}
             value={q}
-            placeholder={width < 240 ? "Search stocks" : "Search stocks, indexes"}
+            placeholder={width < 240 ? tr("Search stocks", "搜索股票") : tr("Search stocks, indexes", "搜索股票、指数")}
             aria-label="Search stocks and indexes"
             role="combobox"
             aria-expanded={open}

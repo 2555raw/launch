@@ -1,3 +1,4 @@
+import { T } from '../../lib/i18n'
 import { useState } from 'react'
 import { Avatar, Box, Button, Dialog, Divider, Menu, MenuItem, Typography } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
@@ -138,7 +139,7 @@ export function WalletButton({ full }: { full?: boolean } = {}) {
         }}
         sx={{ ...tn, ...(full && { width: '100%', height: 44, fontSize: 16 }) }}
       >
-        Connect wallet
+        <T en="Connect wallet" zh="连接钱包" />
       </Button>
     )
   }

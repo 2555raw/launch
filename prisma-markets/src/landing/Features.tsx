@@ -7,6 +7,7 @@ import { Bt, In, Lt, Vg, fH, tn } from '../theme/styles'
 import { Reveal, Stagger, StaggerItem } from '../components/motion'
 import { ArrowRightIcon, ArrowUpRightIcon, BarsIcon, BuildingIcon, CheckIcon, CloseIcon, LayersIcon, LockIcon, MinusIcon, PlusIcon, SwapIcon, UsersIcon } from '../components/icons'
 import { Chip, Container, CountUp, Pill, SectionHead, Tag } from '../components/ui'
+import { T } from '../lib/i18n'
 import { Wordmark } from '../components/Logo'
 import { WalletVault } from './WalletVault'
 import { useTokenLogo, BNB, ISSUER_INFO, ISSUER_LOGOS, chainLogo, toolLogo, useAssets, useChains, useTokens, useTools, type Token } from '../lib/api'
@@ -225,17 +226,16 @@ function MarketsSection() {
     <Container>
       <SectionHead
         id="markets"
-        label="Markets"
+        label={<T en="Markets" zh="行情" />}
         title={
-          <>
-            Every issuer. One chain.
-            <br />
-            Best price.
-          </>
+          <T
+            en={<>Every issuer. One chain.<br />Best price.</>}
+            zh={<>所有发行方，一条链。<br />最优价格。</>}
+          />
         }
         action={
           <Button onClick={() => navigate('/assets')} sx={Bt}>
-            Explore Assets
+            <T en="Explore Assets" zh="浏览资产" />
           </Button>
         }
       />
@@ -287,7 +287,7 @@ function ServicesSection() {
   return (
     <Box>
       <Container>
-        <SectionHead id="trade" center label="Trade" title="Every stock on BNB Chain, best price on every trade." />
+        <SectionHead id="trade" center label={<T en="Trade" zh="交易" />} title={<T en="Every stock on BNB Chain, best price on every trade." zh="BNB Chain 上的每一只股票，每一笔交易都是最优价格。" />} />
       </Container>
       <Box sx={{ borderBottom: line }}>
         {SERVICES.map((s, i) => {
@@ -348,7 +348,7 @@ const STEPS = [
 function ProcessSection() {
   return (
     <Container>
-      <SectionHead id="how-it-works" center label="How it works" title="Getting the best price without the guesswork." />
+      <SectionHead id="how-it-works" center label={<T en="How it works" zh="如何运作" />} title={<T en="Getting the best price without the guesswork." zh="无需猜测，自动拿到最优价格。" />} />
       <Box sx={{ display: 'grid', gap: '16px', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(3, minmax(0, 1fr))' } }}>
         {STEPS.map((s, i) => (
           <Reveal key={s.n} delay={i * 0.08} y={20}>
@@ -398,7 +398,7 @@ function SecuritySection() {
     <Container>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 0.8fr)' }, alignItems: 'center', columnGap: { md: 10 }, pt: t.layout.sectionTop }}>
         <Box>
-          <SectionHead label="Post-quantum security" title="Your keys never leave your wallet." sx={{ pt: 0 }} />
+          <SectionHead label={<T en="Post-quantum security" zh="后量子安全" />} title={<T en="Your keys never leave your wallet." zh="你的私钥永远不会离开你的钱包。" />} sx={{ pt: 0 }} />
           <Stagger stagger={0.08} style={{ display: 'grid', gap: 28 }}>
             {SAFE.map((s) => (
               <StaggerItem key={s.h} y={12}>
@@ -433,7 +433,7 @@ function SecuritySection() {
 function WhySection() {
   return (
     <Container>
-      <SectionHead id="why" center label={`Why ${BRAND.name}`} title="This is what makes it actually different." />
+      <SectionHead id="why" center label={<T en={`Why ${BRAND.name}`} zh={`为什么选择 ${BRAND.name}`} />} title={<T en="This is what makes it actually different." zh="这就是我们真正不同的地方。" />} />
       <Reveal y={20}>
         <Box sx={{ position: 'relative', maxWidth: 910, mx: 'auto', background: t.color.chip, borderRadius: '18px', p: '5px', display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' }, gap: '5px' }}>
           <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: t.radius.card, p: { xs: 3, md: 3.5 }, minHeight: { md: 370 }, display: 'flex', flexDirection: 'column', gap: { xs: 4, md: 9 } }}>
@@ -485,9 +485,9 @@ function IssuersSection() {
       <Container>
         <SectionHead
           id="issuers"
-          label="Issuers"
-          title="The issuers behind every asset."
-          action={<Button component={Link} to="/issuers" sx={Bt}>All issuers</Button>}
+          label={<T en="Issuers" zh="发行方" />}
+          title={<T en="The issuers behind every asset." zh="每一个资产背后的发行方。" />}
+          action={<Button component={Link} to="/issuers" sx={Bt}><T en="All issuers" zh="全部发行方" /></Button>}
         />
       <Box sx={{ display: { xs: 'flex', lg: 'grid' }, gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 2, overflowX: { xs: 'auto', lg: 'visible' }, scrollSnapType: 'x mandatory', mx: { xs: `-${t.layout.gutter.xs}`, sm: `-${t.layout.gutter.sm}`, lg: 0 }, px: { xs: t.layout.gutter.xs, sm: t.layout.gutter.sm, lg: 0 }, pb: { xs: 1, lg: 0 }, scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>
         {names.map((name, i) => {
@@ -554,7 +554,7 @@ function FaqSection() {
   const [open, setOpen] = useState<number | null>(0)
   return (
     <Container>
-      <SectionHead id="faq" center label="FAQ" title="Answers to what you're wondering about." />
+      <SectionHead id="faq" center label={<T en="FAQ" zh="常见问题" />} title={<T en="Answers to what you're wondering about." zh="你想知道的，都在这里。" />} />
       <Box sx={{ maxWidth: 700, mx: 'auto', display: 'grid', gap: 2 }}>
         {FAQ_ITEMS.map((f, i) => (
           <Reveal key={f.q} delay={Math.min(i, 5) * 0.04} y={14}>

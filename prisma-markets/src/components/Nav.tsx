@@ -13,6 +13,7 @@ import { Wordmark } from './Logo'
 import { WalletButton } from './wallet/WalletButton'
 import { ThemeToggle } from './ThemeToggle'
 import { currentLang, setLang } from '../lib/translate'
+import { T, navLabel } from '../lib/i18n'
 
 export function useNavSelect() {
   const navigate = useNavigate()
@@ -85,7 +86,7 @@ function NavGroupButton({ group, active }: { group: NavGroup; active?: boolean }
         }}
         sx={{ ...linkSx, color: isActive ? t.color.text : t.color.textSoft }}
       >
-        {group.label}
+        {navLabel(group.label)}
       </Button>
     )
   }
@@ -110,7 +111,7 @@ function NavGroupButton({ group, active }: { group: NavGroup; active?: boolean }
         onClick={(e) => (e.detail === 0 ? setOpen((v) => !v) : show())}
         sx={{ ...linkSx, gap: 0.5, color: isActive || open ? t.color.text : t.color.textSoft, '& .nav-chevron': { transition: `transform ${t.motion.base}`, transform: open ? 'rotate(180deg)' : 'none' } }}
       >
-        {group.label}
+        {navLabel(group.label)}
         <Box component="span" className="nav-chevron" sx={{ display: 'flex', opacity: 0.6 }}>
           <ChevronDownIcon size={t.icon.inline} />
         </Box>
@@ -158,7 +159,7 @@ function NavGroupButton({ group, active }: { group: NavGroup; active?: boolean }
                       <Box component="span" className="nav-icon" sx={{ display: 'flex', flexShrink: 0 }}>
                         <Icon size={t.icon.list} />
                       </Box>
-                      {item.label}
+                      {navLabel(item.label)}
                       {item.soon && (
                         <Box component="span" sx={{ ...Vg, ml: 'auto' }}>
                           Soon
@@ -188,7 +189,7 @@ function MobileMenuList({ onSelect }: { onSelect: () => void }) {
     <MenuList autoFocusItem={false} sx={{ py: 1 }}>
       {NAV_GROUPS.map((g) => [
         <ListSubheader key={g.label} disableSticky sx={{ background: 'transparent', px: 3, pt: 2.5, pb: 0.75, ...t.type.overline, color: t.color.textLabel }}>
-          {g.link ? null : g.label}
+          {g.link ? null : navLabel(g.label)}
         </ListSubheader>,
         ...(g.link ? [g.link] : g.items).map((item) => {
           const on = item.action === 'swap' ? pathname === '/' && welcomeClosed : itemActive(item, pathname, search, hash)
@@ -198,7 +199,7 @@ function MobileMenuList({ onSelect }: { onSelect: () => void }) {
               <Box sx={{ display: 'flex', color: on ? t.color.green : t.color.textLabel }}>
                 <Icon size={t.icon.list} />
               </Box>
-              <Box sx={{ ...t.type.body, color: item.soon ? t.color.textLabel : on ? t.color.text : t.color.textSecondary }}>{item.label}</Box>
+              <Box sx={{ ...t.type.body, color: item.soon ? t.color.textLabel : on ? t.color.text : t.color.textSecondary }}>{navLabel(item.label)}</Box>
               {item.soon && (
                 <Box component="span" sx={Vg}>
                   Soon
@@ -368,7 +369,7 @@ export function Nav() {
             }}
             sx={outlineBtn}
           >
-            Create index
+            <T en="Create index" zh="创建指数" />
           </Button>
         )}
         <Box sx={{ display: 'flex', '& > button': { height: 34, fontSize: 13, px: '14px', borderRadius: '8px' } }}>

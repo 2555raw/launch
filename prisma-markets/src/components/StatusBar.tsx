@@ -7,6 +7,7 @@ import { currentLang, setLang } from '../lib/translate'
 import { SOCIAL, t } from '../theme/tokens'
 import { useStore } from '../store'
 import { X_PATH } from './XLink'
+import { T, tr } from '../lib/i18n'
 import { pub } from '../lib/base'
 import { CHAIN_NAME_LOGOS, useAssets } from '../lib/api'
 import { resolveImg } from '../lib/img'
@@ -39,7 +40,7 @@ export function StatusBar() {
   const all = data?.assets ?? []
   // Gold, silver and oil, then the three largest Chinese stocks by onchain market cap.
   const pick = [
-    ...([['XAUT', 'Gold'], ['SLV', 'Silver'], ['USO', 'Oil']] as const).map(([tk, label]) => ({ a: all.find((x) => x.ticker === tk), label })),
+    ...([['XAUT', tr('Gold', '黄金')], ['SLV', tr('Silver', '白银')], ['USO', tr('Oil', '原油')]] as const).map(([tk, label]) => ({ a: all.find((x) => x.ticker === tk), label })),
     ...all.filter((x) => x.category === 'Stocks').sort((x, y) => y.marketCap - x.marketCap).slice(0, 3).map((a) => ({ a, label: a.ticker })),
   ].filter((x): x is { a: NonNullable<typeof x.a>; label: string } => !!x.a && x.a.price > 0)
   const tokenOf = (a: (typeof pick)[number]['a']) => a.tokens.find((tk) => tk.chainId === 56)?.address.toLowerCase()
@@ -49,7 +50,7 @@ export function StatusBar() {
   return (
     <>
     <Box aria-hidden sx={{ display: { xs: 'none', md: 'block' }, height: STATUS_BAR_H }} />
-    <Box component="aside" aria-label="Market status" sx={{ display: { xs: 'none', md: 'flex' }, position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 1200, height: STATUS_BAR_H, alignItems: 'center', gap: 2, px: 2, background: 'rgba(var(--page-rgb),.92)', backdropFilter: 'blur(10px)', borderTop: `1px solid ${t.color.border}`, fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
+    <Box component="aside" aria-label="Market status" className="notranslate" translate="no" sx={{ display: { xs: 'none', md: 'flex' }, position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 1200, height: STATUS_BAR_H, alignItems: 'center', gap: 2, px: 2, background: 'rgba(var(--page-rgb),.92)', backdropFilter: 'blur(10px)', borderTop: `1px solid ${t.color.border}`, fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
       <Box sx={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 2.25, overflow: 'hidden', whiteSpace: 'nowrap', }}>
         {!!bnb && (
           <Box component="span" title="BNB" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, fontWeight: 600, color: t.color.text }}>
@@ -73,7 +74,7 @@ export function StatusBar() {
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75, flexShrink: 0, color: t.color.textMuted }}>
         <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, fontWeight: 600, color: isSuccess ? '#16A34A' : t.color.textMuted }}>
           <Box component="span" sx={{ width: 7, height: 7, borderRadius: '50%', background: 'currentColor', '@keyframes livePulse': { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.35 } }, animation: isSuccess ? 'livePulse 2s ease-in-out infinite' : 'none' }} />
-          {isSuccess ? 'Live' : 'Connecting'}
+          <T en={isSuccess ? 'Live' : 'Connecting'} zh={isSuccess ? '实时' : '连接中'} />
         </Box>
         <Box component="span" sx={{ width: '1px', height: 14, background: t.color.border }} />
         <Box component="a" href={RODRA_TOKEN_CA ? `https://flap.sh/bnb/${RODRA_TOKEN_CA}` : 'https://flap.sh'} target="_blank" rel="noopener noreferrer" aria-label={RODRA_TOKEN_CA ? 'Rodra token on Flap' : 'Flap'} title={RODRA_TOKEN_CA ? `Rodra on Flap: ${RODRA_TOKEN_CA}` : 'Rodra on Flap, soon'} sx={{ ...linkSx, display: 'inline-flex' }}>
@@ -83,9 +84,9 @@ export function StatusBar() {
           <svg width={12} height={12} viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d={X_PATH} /></svg>
         </Box>
         <Box component="span" sx={{ width: '1px', height: 14, background: t.color.border }} />
-        <Box component={Link} to="/privacy" sx={linkSx}>Privacy</Box>
-        <Box component={Link} to="/terms" sx={linkSx}>Terms</Box>
-        <Box component={Link} to="/docs" sx={linkSx}>Docs</Box>
+        <Box component={Link} to="/privacy" sx={linkSx}><T en="Privacy" zh="隐私" /></Box>
+        <Box component={Link} to="/terms" sx={linkSx}><T en="Terms" zh="条款" /></Box>
+        <Box component={Link} to="/docs" sx={linkSx}><T en="Docs" zh="文档" /></Box>
         <Box component="span" sx={{ width: '1px', height: 14, background: t.color.border }} />
         <Box className="notranslate" translate="no" sx={{ display: 'inline-flex', gap: 0.5 }}>
           {(['en', 'zh'] as const).map((l, i) => (

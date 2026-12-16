@@ -1,6 +1,7 @@
 import { Box, Typography } from '@mui/material'
 import { Link } from 'react-router-dom'
 import { Container } from '../components/ui'
+import { currentLang } from '../lib/translate'
 
 const line = 'rgba(255,255,255,.22)'
 const COMMODITIES = `/assets?category=${encodeURIComponent('Commodities')}`
@@ -60,6 +61,7 @@ const ITEMS = [
 
 // Closing panel: a blue field with white grid lines and three commodities, each a way into the commodities list.
 export function CtaPanel() {
+  const zh = currentLang() === 'zh'
   return (
     <Container sx={{ py: { xs: 6, md: 10 } }}>
       <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: { xs: '16px', md: '20px' }, background: '#1346E7', border: '1px solid #1346E7', minHeight: { xs: 260, md: 420 }, display: 'grid', placeItems: 'center', py: { xs: 4, md: 6 } }}>
@@ -73,10 +75,11 @@ export function CtaPanel() {
           {ITEMS.map((it) => (
             <Box key={it.en} component={Link} to={COMMODITIES} aria-label={`${it.en}: see all commodities`} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: { xs: 1.5, md: 2.5 }, textDecoration: 'none', color: '#FFFFFF', borderRadius: '16px', p: { xs: 1, md: 2 }, transition: 'transform .25s, background .25s', '& svg': { width: it.size }, '&:hover, &:focus-visible': { transform: 'translateY(-6px)', background: 'rgba(255,255,255,.1)', outline: 'none' } }}>
               <Pixels sprite={it.sprite} />
-              <Typography component="span" sx={{ fontSize: { xs: 15, md: 20 }, fontWeight: 600, letterSpacing: '-0.02em', display: 'flex', gap: 1, alignItems: 'baseline' }}>
-                {it.en}
-                <Box component="span" className="notranslate" translate="no" lang="zh-CN" sx={{ fontSize: '0.85em', opacity: 0.8 }}>{it.zh}</Box>
-              </Typography>
+              {zh ? (
+                <Typography component="span" className="notranslate" translate="no" lang="zh-CN" sx={{ fontSize: { xs: 15, md: 20 }, fontWeight: 600 }}>{it.zh}</Typography>
+              ) : (
+                <Typography component="span" sx={{ fontSize: { xs: 15, md: 20 }, fontWeight: 600, letterSpacing: '-0.02em' }}>{it.en}</Typography>
+              )}
             </Box>
           ))}
         </Box>

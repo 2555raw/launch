@@ -257,14 +257,14 @@ export default function QuantumPage() {
         </Box>
       </Box>
 
-      <Box sx={{ mt: { xs: 8, md: 12 }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: { xs: 4, md: 6 } }}>
+      <Box sx={{ mt: { xs: 8, md: 12 }, display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: { xs: 4, md: 6 } }}>
         <Box>
           <Typography component="h2" sx={h2}>Roadmap</Typography>
           <Box sx={{ mt: 3 }}>
             {roadmap(kex).map((r, i) => (
-              <Box key={i} sx={{ display: 'grid', gridTemplateColumns: '64px 1fr', gap: 2, py: 2, borderTop: `1px solid ${t.color.border}` }}>
+              <Box key={i} sx={{ display: 'grid', gridTemplateColumns: '64px minmax(0, 1fr)', gap: 2, py: 2, borderTop: `1px solid ${t.color.border}` }}>
                 <Typography sx={{ ...t.type.small, color: r.when === 'Live' ? '#4ADE80' : t.color.textLabel, m: 0 }}>{r.when}</Typography>
-                <Typography sx={{ ...body, color: r.when === 'Live' ? t.color.text : t.color.textMuted, m: 0 }}>
+                <Typography sx={{ ...body, color: r.when === 'Live' ? t.color.text : t.color.textMuted, m: 0, overflowWrap: 'anywhere' }}>
                   {r.h}
                   {r.link && <> <Box component={Link} to={r.link} sx={{ color: t.color.mark, textDecoration: 'none', whiteSpace: 'nowrap' }}>Open the Quantum Vault →</Box></>}
                 </Typography>

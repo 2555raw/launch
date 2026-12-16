@@ -9,6 +9,7 @@ import { Marquee } from '../components/ui'
 import { CHAIN_NAME_LOGOS, ISSUER_INFO, ISSUER_LOGOS, useAssets } from '../lib/api'
 import { pub } from '../lib/base'
 import { LaunchMachine } from './LaunchMachine'
+import { PriceTicker } from './PriceTicker'
 import { actions } from '../store'
 
 // What Rodra is built on and plugs into on BNB Chain: every one of these is used by the site.
@@ -48,11 +49,14 @@ export function Hero() {
   const pq = usePq()
   const counts = assets.data ? `${assets.data.assets.length} assets from ${assets.data.issuers.length} issuers` : 'Chinese stocks and commodities'
   return (
-    <Box component="section" sx={{ position: 'relative', overflow: 'hidden', minHeight: { md: `calc(100svh - ${t.layout.navHeight.md}px)` }, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', pt: { xs: 5, md: 3 } }}>
+    <Box component="section" sx={{ position: 'relative', overflow: 'hidden', minHeight: { md: `calc(100svh - ${t.layout.navHeight.md}px)` }, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
       <Box aria-hidden sx={{ position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none' }}>
-        <Box sx={{ position: 'absolute', left: 0, right: 0, top: 24, borderTop: `1px dashed rgba(19,70,231,.35)` }} />
+        <Box sx={{ position: 'absolute', left: 0, right: 0, top: 36, borderTop: `1px dashed rgba(19,70,231,.35)` }} />
         <Box sx={{ position: 'absolute', top: 0, bottom: 0, left: { xs: 12, md: `calc(50% - min(${t.layout.heroFrame.md}, ${t.layout.heroFrame.max}px) / 2)`, xl: `calc(50% - min(${t.layout.heroFrame.xl}, ${t.layout.heroFrame.max}px) / 2)` }, borderLeft: `1px dashed rgba(19,70,231,.35)` }} />
         <Box sx={{ position: 'absolute', top: 0, bottom: 0, right: { xs: 12, md: `calc(50% - min(${t.layout.heroFrame.md}, ${t.layout.heroFrame.max}px) / 2)`, xl: `calc(50% - min(${t.layout.heroFrame.xl}, ${t.layout.heroFrame.max}px) / 2)` }, borderLeft: `1px dashed rgba(19,70,231,.35)` }} />
+      </Box>
+      <Box sx={{ position: 'relative', zIndex: 1, mb: { xs: 4, md: 2 } }}>
+        <PriceTicker />
       </Box>
       <Box sx={{ position: 'relative', zIndex: 1, boxSizing: 'border-box', width: { xs: '100%', md: t.layout.heroFrame.md, xl: t.layout.heroFrame.xl }, maxWidth: t.layout.heroFrame.max, mx: 'auto', px: { xs: '20px', sm: '40px', md: '28px' }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 0.95fr) minmax(0, 1.05fr)' }, alignItems: 'center', columnGap: { md: 6, xl: 10 }, rowGap: 5, flex: 1 }}>
         <Box sx={{ textAlign: { xs: 'center', md: 'left' }, display: 'flex', flexDirection: 'column', alignItems: { xs: 'center', md: 'flex-start' } }}>

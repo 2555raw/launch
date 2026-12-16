@@ -79,8 +79,8 @@ export const TEMPLATES: Template[] = [
 // Chinese stocks and commodities only; on BNB Chain each leg trades in a PancakeSwap v3 pool quoted in USDT.
 export const BSC_TEMPLATES: Template[] = [
   { name: 'China Leaders', symbol: 'RCN', tickers: ['BABA', 'PDD', 'FXI'], blurb: 'Alibaba, PDD and the China large-cap ETF, equal weight at creation.' },
-  { name: 'Gold and Silver', symbol: 'RAU', tickers: ['XAUT', 'GLD', 'SLV'], blurb: 'Gold and silver, equal weight at creation.' },
-  { name: 'Hard Assets', symbol: 'RHARD', tickers: ['XAUT', 'SLV', 'USO', 'COPX'], blurb: 'Gold, silver, oil and copper.' },
+  { name: 'China and Gold', symbol: 'RCG', tickers: ['BABA', 'PDD', 'FXI', 'XAUT'], blurb: 'The China leaders with gold beside them, equal weight at creation.' },
+  { name: 'Alibaba and Gold', symbol: 'RBG', tickers: ['BABA', 'XAUT'], blurb: 'Alibaba and gold, the two deepest pools on BNB Chain, half and half at creation.' },
 ]
 export const BASE_TEMPLATES: Template[] = [
   { name: 'China Leaders', symbol: 'RCN', tickers: ['BABA', 'PDD', 'FXI'], blurb: 'Alibaba, PDD and the China large-cap ETF, equal weight at creation.' },
@@ -91,6 +91,7 @@ export const templatesFor = (ic: IndexChain) => (ic.key === 'base' ? BASE_TEMPLA
 // The indexes Verdex made. Anything else from the factories is a community index, shown with its creator.
 export const OFFICIAL_INDEXES = new Set([
   '0x7809595cc37a464e973211eae8bbaffa4c5712d9', '0x5f9850cb867f3d4fbf00ceb25d6e07a2ecd2e697', '0xbdccaa07729fe69ce10177b19c9ba7bb40c57bda', '0x0356b1cbbb5fb810aba76ccf0d2c2f130fa21f87',
+  '0x4b2427281b2e99e094c869f23b026d0f96762a82',
   '0x9df7ab3a7b453339e6f5d63db0bef0f362c5a8bc', '0xa9f80aed4aa270c73ce65b3fb979b05898f88bf1', '0x571c69aead2a5dbe7c384a868c8522bf86f94628',
 ])
 export const isOfficial = (a: string) => OFFICIAL_INDEXES.has(a.toLowerCase())

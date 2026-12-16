@@ -8,7 +8,9 @@ import { SOCIAL, t } from '../theme/tokens'
 import { useStore } from '../store'
 import { X_PATH } from './XLink'
 import { pub } from '../lib/base'
-import { CHAIN_NAME_LOGOS } from '../lib/api'
+import { CHAIN_NAME_LOGOS, useAssets } from '../lib/api'
+import { resolveImg } from '../lib/img'
+import { useBnbPools } from '../lib/bnbPools'
 import { RODRA_TOKEN_CA } from '../../scripts/rodra-token.mjs'
 
 // BNB in USD, from the same aggregator the swap uses.
@@ -33,6 +35,15 @@ export function StatusBar() {
   const { pathname } = useLocation()
   const welcomeClosed = useStore((s) => s.welcomeScreenClosed)
   const { data: bnb, isSuccess } = useBnbUsd()
+  const { data } = useAssets()
+  const all = data?.assets ?? []
+  // Gold, silver and oil, then the three largest Chinese stocks by onchain market cap.
+  const pick = [
+    ...([['XAUT', 'Gold'], ['SLV', 'Silver'], ['USO', 'Oil']] as const).map(([tk, label]) => ({ a: all.find((x) => x.ticker === tk), label })),
+    ...all.filter((x) => x.category === 'Stocks').sort((x, y) => y.marketCap - x.marketCap).slice(0, 3).map((a) => ({ a, label: a.ticker })),
+  ].filter((x): x is { a: NonNullable<typeof x.a>; label: string } => !!x.a && x.a.price > 0)
+  const tokenOf = (a: (typeof pick)[number]['a']) => a.tokens.find((tk) => tk.chainId === 56)?.address.toLowerCase()
+  const { data: pools } = useBnbPools(pick.map((x) => tokenOf(x.a)).filter((x): x is string => !!x))
   if (pathname === '/' && !welcomeClosed) return null
   const lang = currentLang()
   return (
@@ -47,6 +58,17 @@ export function StatusBar() {
             {fmt(bnb)}
           </Box>
         )}
+        {pick.map(({ a, label }) => {
+          const ch = pools?.[tokenOf(a) ?? '']?.change24h
+          return (
+            <Box key={a.ticker} component={Link} to={`/assets/${a.ticker}`} title={a.name} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, fontWeight: 600, color: t.color.text, textDecoration: 'none', '&:hover .lb': { color: '#1346E7' } }}>
+              {a.logo && <Box component="img" src={resolveImg(a.logo)} alt="" sx={{ width: 14, height: 14, borderRadius: '50%', objectFit: 'cover' }} />}
+              <Box component="span" className="lb notranslate" translate="no" sx={{ color: t.color.textMuted, transition: 'color .15s' }}>{label}</Box>
+              {fmt(a.price)}
+              {ch != null && <Box component="span" sx={{ fontWeight: 500, color: ch >= 0 ? '#16A34A' : '#DC2626' }}>{ch >= 0 ? '+' : ''}{ch.toFixed(2)}%</Box>}
+            </Box>
+          )
+        })}
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75, flexShrink: 0, color: t.color.textMuted }}>
         <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, fontWeight: 600, color: isSuccess ? '#16A34A' : t.color.textMuted }}>

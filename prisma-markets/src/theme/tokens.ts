@@ -108,7 +108,7 @@ export const Z_LIGHT: Record<keyof typeof Z_DARK, string> = {
 const vars = (c: Record<string, string>, zz: Record<string, string>, ink: string) =>
   [...Object.entries(c).map(([k, v]) => `--c-${k}:${v}`), ...Object.entries(zz).map(([k, v]) => `--z-${k}:${v}`), `--ink:${ink}`].join(';')
 // .force-dark keeps a block dark in both schemes: cards drawn over photos and the dark product illustrations.
-export const THEME_CSS = `:root.light{color-scheme:light;--page-rgb:255,255,255;${vars(LIGHT, Z_LIGHT, '10,12,20')}}:root,:root.dark,.force-dark{color-scheme:dark;--page-rgb:6,6,6;${vars(DARK, Z_DARK, '255,255,255')}}.force-dark{color:var(--c-text)}html.light img[src$="/logos/issuers/ondo.png"]{filter:invert(1)}html.light .force-dark img[src$="/logos/issuers/ondo.png"]{filter:none}`
+export const THEME_CSS = `:root.light{color-scheme:light;--page-rgb:255,255,255;${vars(LIGHT, Z_LIGHT, '10,12,20')}}:root,:root.dark,.force-dark{color-scheme:dark;--page-rgb:6,6,6;${vars(DARK, Z_DARK, '255,255,255')}}.force-dark{color:var(--c-text)}`
 
 // Design tokens for Rodra: near-black surfaces, LT Remark display type, Geist UI type, and the
 // project blue (#5A8AF5 on dark, #1346E7 as its deep tone) as the one accent.

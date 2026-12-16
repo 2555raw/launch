@@ -7,5 +7,5 @@ export const BASE_INDEX_FACTORY_ADDRESS = '0xE9BAd629a6FCC15F3D4C8a3622f169A4ec8
 export const BASE_INDEX_ROUTER_ADDRESS = '0x52FDfD6fB5df470dd72109d27544D444D5E47f6E'
 // BNB Chain: PancakeSwap v3 router (contracts/VerdexIndexRouterPCS.sol), quoted in USDT. Filled in after the
 // deployment from the wallet at /deploy/index.
-export const BSC_INDEX_FACTORY_ADDRESS = ''
-export const BSC_INDEX_ROUTER_ADDRESS = ''
+export const BSC_INDEX_FACTORY_ADDRESS = '0x180053ca604ef797141A1A8801fBF86825dbdE47'
+export const BSC_INDEX_ROUTER_ADDRESS = '0x1B40711bee182dB336599B256875Bb781971A179'

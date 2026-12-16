@@ -46,7 +46,7 @@ export function Hero() {
   const navigate = useNavigate()
   const assets = useAssets()
   const pq = usePq()
-  const counts = assets.data ? `${assets.data.assets.length} assets from ${assets.data.issuers.length} issuers` : 'Stocks, ETFs, commodities, treasuries'
+  const counts = assets.data ? `${assets.data.assets.length} assets from ${assets.data.issuers.length} issuers` : 'Chinese stocks and commodities'
   return (
     <Box component="section" sx={{ position: 'relative', overflow: 'hidden', minHeight: { md: `calc(100svh - ${t.layout.navHeight.md}px)` }, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', pt: { xs: 5, md: 3 } }}>
       <Box aria-hidden sx={{ position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none' }}>
@@ -70,11 +70,11 @@ export function Hero() {
           </Reveal>
           <Reveal onMount delay={0.06} y={20}>
             <Typography component="h1" sx={{ fontFamily: fonts.sans, fontWeight: 400, fontSize: { xs: 44, sm: 60, md: 'clamp(48px, min(4.4vw, 8.4svh), 88px)' }, lineHeight: 1.02, letterSpacing: '-0.05em', color: t.color.text, mt: { xs: 3, md: 3.5 }, mb: 0, maxWidth: { md: 840 } }}>
-              Tokenized assets for the post‑quantum era.
+              Chinese stocks and commodities for the post‑quantum era.
             </Typography>
           </Reveal>
           <Reveal onMount delay={0.12} y={16}>
-            <Typography sx={{ ...t.type.heroLead, color: t.color.textMuted, mt: { xs: 2.5, md: 3.5 }, maxWidth: { xs: 520, md: 600, xl: 660 }, fontSize: { xs: 16, md: 18, xl: 20 } }}>Trade tokenized stocks, ETFs and commodities on BNB Chain, from your own wallet. Every price is signed and every private request encrypted with NIST’s post-quantum standards.</Typography>
+            <Typography sx={{ ...t.type.heroLead, color: t.color.textMuted, mt: { xs: 2.5, md: 3.5 }, maxWidth: { xs: 520, md: 600, xl: 660 }, fontSize: { xs: 16, md: 18, xl: 20 } }}>Trade tokenized Alibaba, PDD, the China large-cap ETF, gold, silver and oil on BNB Chain, from your own wallet. Every price is signed and every private request encrypted with NIST’s post-quantum standards.</Typography>
           </Reveal>
           <Reveal onMount delay={0.18} y={12}>
             <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', justifyContent: { xs: 'center', md: 'flex-start' }, mt: { xs: 4, md: 'min(40px, 4svh)' }, '& .MuiButton-root': { md: { height: 50, px: 3, fontSize: 16 } } }}>

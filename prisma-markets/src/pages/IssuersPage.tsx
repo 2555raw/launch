@@ -18,7 +18,7 @@ export default function IssuersPage() {
         title="Every Issuer. One Aggregator."
         lead={
           <>
-            The names bringing Wall Street onchain. <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{issuers.length} issuers</Box>, <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{assets.length} assets</Box>, one order.
+            The issuers bringing Chinese stocks and commodities onchain. <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{issuers.length} issuers</Box>, <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{assets.length} assets</Box>, one order.
           </>
         }
       />

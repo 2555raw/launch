@@ -77,7 +77,7 @@ export default function AssetsPage() {
           Explore <Box component="span" sx={{ color: t.color.mark }}>Tokenized Real-World Assets</Box>
         </Typography>
         <Typography sx={{ ...t.type.lead, color: t.color.textMuted, mt: 3, maxWidth: 680, mx: 'auto' }}>
-          <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{assets.length} assets</Box> from <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{issuers.length} issuers</Box>. Stocks, ETFs, commodities, private credit and treasuries. One place.
+          <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{assets.length} assets</Box> from <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{issuers.length} issuers</Box>. Chinese stocks, the China ETF and commodities. One place.
         </Typography>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1, mt: 4 }}>
           {issuers.map((i) => (
@@ -88,7 +88,7 @@ export default function AssetsPage() {
           ))}
         </Box>
         <Box sx={{ display: 'flex', justifyContent: 'center', mt: 5 }}>
-          <Search value={q} onChange={(v) => { setQ(v); setPage(0) }} placeholder="Search AAPL, gold, SpaceX…" />
+          <Search value={q} onChange={(v) => { setQ(v); setPage(0) }} placeholder="Search BABA, gold, Alibaba…" />
         </Box>
       </Box>
 

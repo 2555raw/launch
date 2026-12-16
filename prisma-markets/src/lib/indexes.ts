@@ -72,22 +72,20 @@ const ONE = 10n ** 18n
 // The indexes Verdex creates at launch: equal value per component, one share worth one USDG at creation.
 export type Template = { name: string; symbol: string; tickers: string[]; blurb: string }
 export const TEMPLATES: Template[] = [
-  { name: 'Magnificent Seven', symbol: 'VX7', tickers: ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA', 'META', 'TSLA'], blurb: 'The seven, equal weight at creation.' },
-  { name: 'AI Infrastructure', symbol: 'VXAI', tickers: ['NVDA', 'MU', 'AMD', 'TSM', 'INTC', 'MSFT', 'GOOGL', 'AMZN'], blurb: 'The chips, the memory, the foundry and the clouds that rent them.' },
-  { name: 'Semis', symbol: 'VXSEMI', tickers: ['NVDA', 'MU', 'AMD', 'TSM', 'INTC'], blurb: 'The chip stack and nothing else.' },
-  { name: 'Frontier', symbol: 'VXFRONT', tickers: ['SPCX', 'CRCL', 'MSTR', 'PLTR', 'RDDT'], blurb: 'SpaceX, Circle, Strategy, Palantir, Reddit.' },
+  { name: 'China Leaders', symbol: 'RCN', tickers: ['BABA', 'PDD', 'FXI'], blurb: 'Alibaba, PDD and the China large-cap ETF, equal weight at creation.' },
+  { name: 'Gold and Silver', symbol: 'RAU', tickers: ['XAUT', 'GLD', 'SLV'], blurb: 'Gold and silver, equal weight at creation.' },
+  { name: 'Hard Assets', symbol: 'RHARD', tickers: ['XAUT', 'SLV', 'USO', 'COPX'], blurb: 'Gold, silver, oil and copper.' },
 ]
-// On Base the stocks are Coinbase's, quoted in USDC in Aerodrome pools; fewer names, the same idea.
-// On BNB Chain the stocks are bStocks and xStocks in PancakeSwap v3 pools, quoted in USDT.
+// Chinese stocks and commodities only; on BNB Chain each leg trades in a PancakeSwap v3 pool quoted in USDT.
 export const BSC_TEMPLATES: Template[] = [
-  { name: 'Magnificent Seven', symbol: 'AX7', tickers: ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA', 'META', 'TSLA'], blurb: 'The seven, equal weight at creation.' },
-  { name: 'AI Infrastructure', symbol: 'AXAI', tickers: ['NVDA', 'AMD', 'TSM', 'MU', 'MSFT', 'GOOGL', 'AMZN'], blurb: 'The chips, the foundry and the clouds that rent them.' },
-  { name: 'Frontier', symbol: 'AXFRONT', tickers: ['CRCL', 'MSTR', 'PLTR', 'COIN', 'TSLA'], blurb: 'Circle, Strategy, Palantir, Coinbase, Tesla.' },
+  { name: 'China Leaders', symbol: 'RCN', tickers: ['BABA', 'PDD', 'FXI'], blurb: 'Alibaba, PDD and the China large-cap ETF, equal weight at creation.' },
+  { name: 'Gold and Silver', symbol: 'RAU', tickers: ['XAUT', 'GLD', 'SLV'], blurb: 'Gold and silver, equal weight at creation.' },
+  { name: 'Hard Assets', symbol: 'RHARD', tickers: ['XAUT', 'SLV', 'USO', 'COPX'], blurb: 'Gold, silver, oil and copper.' },
 ]
 export const BASE_TEMPLATES: Template[] = [
-  { name: 'Magnificent Seven', symbol: 'VX7', tickers: ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA', 'META', 'TSLA'], blurb: 'The seven, equal weight at creation.' },
-  { name: 'Frontier', symbol: 'VXFRONT', tickers: ['SPCX', 'MSTR', 'PLTR', 'TSLA'], blurb: 'SpaceX, Strategy, Palantir, Tesla.' },
-  { name: 'AI Infrastructure', symbol: 'VXAI', tickers: ['NVDA', 'MSFT', 'GOOGL', 'AMZN', 'META', 'SNDK'], blurb: 'The chips, the clouds that rent them and the memory they fill.' },
+  { name: 'China Leaders', symbol: 'RCN', tickers: ['BABA', 'PDD', 'FXI'], blurb: 'Alibaba, PDD and the China large-cap ETF, equal weight at creation.' },
+  { name: 'Gold and Silver', symbol: 'RAU', tickers: ['XAUT', 'GLD', 'SLV'], blurb: 'Gold and silver, equal weight at creation.' },
+  { name: 'Hard Assets', symbol: 'RHARD', tickers: ['XAUT', 'SLV', 'USO', 'COPX'], blurb: 'Gold, silver, oil and copper.' },
 ]
 export const templatesFor = (ic: IndexChain) => (ic.key === 'base' ? BASE_TEMPLATES : ic.key === 'bsc' ? BSC_TEMPLATES : TEMPLATES)
 // The indexes Verdex made. Anything else from the factories is a community index, shown with its creator.

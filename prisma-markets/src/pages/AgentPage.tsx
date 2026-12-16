@@ -281,7 +281,7 @@ export default function AgentPage() {
               <Box sx={{ display: 'flex', color: t.color.textLabel }}>
                 <SearchIcon size={16} />
               </Box>
-              <InputBase value={text} onChange={(e) => setText(e.target.value)} placeholder={ready(config) ? 'Buy $250 of NVDA below $200' : 'Add a key in Setup, or pick No key to try it'} inputProps={{ 'aria-label': 'Ask the agent' }} disabled={busy} sx={{ flex: 1, fontSize: 15, color: t.color.text, '& input::placeholder': { color: t.color.textLabel, opacity: 1 } }} />
+              <InputBase value={text} onChange={(e) => setText(e.target.value)} placeholder={ready(config) ? 'Buy $250 of BABA below $105' : 'Add a key in Setup, or pick No key to try it'} inputProps={{ 'aria-label': 'Ask the agent' }} disabled={busy} sx={{ flex: 1, fontSize: 15, color: t.color.text, '& input::placeholder': { color: t.color.textLabel, opacity: 1 } }} />
             </Box>
             <Button type="submit" disabled={busy || !text.trim()} sx={{ ...Bt, height: 48, px: '18px', gap: 1 }}>
               Send
@@ -381,7 +381,7 @@ export default function AgentPage() {
       <Box sx={{ mt: { xs: 8, md: 12 } }}>
         <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text }}>How it works</Typography>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0,1fr))' }, gap: 2.5, mt: 4 }}>
-          <Step n={1} icon={<SparkIcon size={20} />} title="Ask in plain words" text="Buy NVDA if it drops 5%. A hundred dollars of SPY every week. An AI vault with three names. The agent looks up the assets, reads the price and your balances, and asks when something is missing." />
+          <Step n={1} icon={<SparkIcon size={20} />} title="Ask in plain words" text="Buy BABA if it drops 5%. A hundred dollars of gold every week. A China vault with three names. The agent looks up the assets, reads the price and your balances, and asks when something is missing." />
           <Step n={2} icon={<CheckIcon size={20} />} title="Review the card" text="Every action comes back as a proposal with every field filled in: asset, chain, level, size, cadence, weights. Approve it or dismiss it. Nothing exists until you approve." />
           <Step n={3} icon={<LockIcon size={20} />} title="Your wallet confirms" text={`Approving saves the order, plan or vault on this device, exactly as if you had built it by hand. Each trade still runs through the best route and is confirmed in your wallet. ${BRAND.name} never holds keys or funds.`} />
         </Box>

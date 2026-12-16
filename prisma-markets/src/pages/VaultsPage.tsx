@@ -18,7 +18,7 @@ import { Sk } from '../components/Skeleton'
 
 const DRAFT_KEY = 'verdex-vaults-draft'
 type Draft = { name: string; template?: string; chainId: number; weights: [string, number][]; rule: Rule; threshold: number }
-const DEFAULT: Draft = { name: 'Magnificent 7', template: 'mag7', chainId: DEFAULT_CHAIN, weights: TEMPLATES[0].weights, rule: TEMPLATES[0].rule, threshold: TEMPLATES[0].threshold }
+const DEFAULT: Draft = { name: 'China Leaders', template: 'china', chainId: DEFAULT_CHAIN, weights: TEMPLATES[0].weights, rule: TEMPLATES[0].rule, threshold: TEMPLATES[0].threshold }
 
 function loadDraft(): Draft {
   try {
@@ -406,7 +406,7 @@ export default function VaultsPage() {
             Kept on target.
           </>
         }
-        lead="Pick a strategy or set your own weights across tokenized stocks, ETFs and commodities. The vault lives in your wallet. When it drifts or its date comes, Rodra plans the trades to bring it back and you confirm them in one sitting."
+        lead="Pick a strategy or set your own weights across tokenized Chinese stocks and commodities. The vault lives in your wallet. When it drifts or its date comes, Rodra plans the trades to bring it back and you confirm them in one sitting."
       />
 
       <Box>
@@ -604,7 +604,7 @@ export default function VaultsPage() {
       <Box sx={{ mt: { xs: 8, md: 12 } }}>
         <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text }}>How it works</Typography>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0,1fr))' }, gap: 2.5, mt: 4 }}>
-          <Step n={1} icon={<PieIcon size={20} />} title="Set the targets" text="A curated strategy or your own weights across any tokenized stocks, ETFs and commodities on the chain you choose. Up to twelve assets." />
+          <Step n={1} icon={<PieIcon size={20} />} title="Set the targets" text="A curated strategy or your own weights across any tokenized Chinese stocks and commodities on the chain you choose. Up to twelve assets." />
           <Step n={2} icon={<RefreshIcon size={20} />} title="Rodra watches the drift" text="Balances and prices are read live from the chain. When an asset moves past your threshold, or the schedule comes round, the vault is marked due and you are reminded." />
           <Step n={3} icon={<RouteIcon size={20} />} title="Rebalance in one sitting" text="Sells of the overweight assets, then buys of the underweight ones, each priced through the best route and confirmed in your wallet. Tokens never leave it." />
         </Box>

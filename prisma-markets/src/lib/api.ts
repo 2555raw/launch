@@ -145,7 +145,7 @@ export function useGliderBaskets() {
   return useQuery({ queryKey: ['glider-baskets'], queryFn: () => getJson<GliderFile>('/data/glider-baskets.json'), staleTime: Infinity, select: (f: GliderFile) => ({ ...f, baskets: f.baskets.filter((b) => onHome(b.chainId)) }) })
 }
 
-export const ASSET_CATEGORIES = ['Stocks', 'ETFs and Index Funds', 'Commodities', 'Private Credit', 'Treasuries'] as const
+export const ASSET_CATEGORIES = ['Stocks', 'ETFs and Index Funds', 'Commodities'] as const
 
 export const ISSUER_INFO: Record<string, { by: string; about: string; url: string }> = {
   Ondo: { by: 'Ondo Finance', about: 'Stock and ETF tokens with the suffix “on” (NVDAon), here on BNB Chain.', url: 'https://ondo.finance/global-markets' },

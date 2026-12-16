@@ -36,7 +36,7 @@ export default function WatchlistPage() {
           lead="The stocks you care about in one place, priced from their own pools, and alerts that notify you when a pool crosses your level. Your list and your levels stay in this browser. Keep a Rodra tab open or install Rodra as an app: the page checks the pools every minute." />
         {perm !== 'granted' && <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 2 }}>{perm === 'denied' ? 'Notifications are blocked for this site in your browser settings; alerts will still show here.' : perm === 'unsupported' ? 'This browser cannot show notifications; alerts will show here.' : 'Notifications are asked for when you set your first alert.'}</Typography>}
         <Panel sx={{ mt: 3, p: { xs: 2.5, md: 3 } }}>
-          <InputBase value={q} onChange={(e) => setQ(e.target.value)} placeholder="Add a stock: NVDA, Tesla, SPY…" inputProps={{ 'aria-label': 'Add a stock' }} sx={{ width: '100%', height: 44, px: 1.5, borderRadius: t.radius.input, background: t.color.hover, fontSize: 14 }} />
+          <InputBase value={q} onChange={(e) => setQ(e.target.value)} placeholder="Add a stock: BABA, Alibaba, gold…" inputProps={{ 'aria-label': 'Add a stock' }} sx={{ width: '100%', height: 44, px: 1.5, borderRadius: t.radius.input, background: t.color.hover, fontSize: 14 }} />
           {found.length > 0 && <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', mt: 1.5 }}>{found.map((x) => <Box key={x.address} component="button" type="button" onClick={() => { if (!s.tickers.includes(x.ticker)) watch.toggle(x.ticker); setQ('') }} sx={{ all: 'unset', cursor: 'pointer', ...Vg, ml: 0 }}>★ {x.ticker}</Box>)}</Box>}
           <Box sx={{ display: 'grid', gap: 0.75, mt: 2.5 }}>
             {rows.map((r, i) => {

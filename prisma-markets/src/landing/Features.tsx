@@ -36,9 +36,9 @@ function WChip({ children, active }: { children: ReactNode; active?: boolean }) 
 
 
 const TRADE_TABS = [
-  { key: 'Stocks', category: 'Stocks', note: 'Tokenized shares, ranked by market cap' },
-  { key: 'ETFs', category: 'ETFs and Index Funds', note: 'Index funds and ETFs, ranked by market cap' },
-  { key: 'Commodities', category: 'Commodities', note: 'Gold, silver, oil and metals, ranked by market cap' },
+  { key: 'Stocks', category: 'Stocks', note: 'Chinese companies, ranked by market cap' },
+  { key: 'ETFs', category: 'ETFs and Index Funds', note: 'The iShares China Large-Cap ETF' },
+  { key: 'Commodities', category: 'Commodities', note: 'Gold, silver, oil, copper and metals, ranked by market cap' },
   { key: 'Stablecoins', category: '', note: 'Dollar stablecoins on BNB Chain' },
 ] as const
 
@@ -251,13 +251,13 @@ function MarketsSection() {
             <Box sx={{ position: 'relative' }}>
               <Typography sx={{ ...t.type.stat, color: t.color.text }}>{assetCount ? <CountUp value={`${assetCount}+`} /> : '-'}</Typography>
               <Typography sx={{ ...t.type.body, color: t.color.text, mt: 1.5 }}>Tokenized assets</Typography>
-              <Typography sx={{ ...t.type.small, color: t.color.textMuted, mt: 0.5, maxWidth: 520 }}>Stocks, ETFs, commodities, private credit and treasuries from every issuer, on BNB Chain.</Typography>
+              <Typography sx={{ ...t.type.small, color: t.color.textMuted, mt: 0.5, maxWidth: 520 }}>Chinese stocks, the China ETF and commodities from every issuer, on BNB Chain.</Typography>
             </Box>
           </Box>
         </Box>
         <Reveal delay={0.1} y={20} style={{ height: '100%' }}>
           <Box sx={{ background: t.color.raised, borderRadius: t.radius.card, p: { xs: 3, md: 3.25 }, minHeight: { md: 400 }, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 4 }}>
-            <Typography sx={{ ...t.type.body, color: t.color.textSoft }}>Tokenized stocks, stablecoins and any other token, priced across every DEX, bridge and solver, and the best return comes first.</Typography>
+            <Typography sx={{ ...t.type.body, color: t.color.textSoft }}>Tokenized Chinese stocks, gold, oil and any other token, priced across every DEX, bridge and solver, and the best return comes first.</Typography>
             <Box>
               {rows.map((r) => (
                 <Box key={r.label} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, py: 2, borderTop: line }}>
@@ -274,7 +274,7 @@ function MarketsSection() {
 }
 
 const SERVICES = [
-  { n: '01', title: 'Trade', icon: BarsIcon, tags: ['Stocks', 'ETFs', 'Commodities', 'Stablecoins'], body: 'Tokenized stocks like NVDA and TSLA from every issuer, next to stablecoins and thousands of other tokens.', cta: 'Explore Assets', to: '/assets', widget: <TradableNow /> },
+  { n: '01', title: 'Trade', icon: BarsIcon, tags: ['Chinese stocks', 'China ETF', 'Commodities', 'Stablecoins'], body: 'Tokenized Chinese stocks like Alibaba and PDD, gold, silver and oil, from every issuer, next to stablecoins.', cta: 'Explore Assets', to: '/assets', widget: <TradableNow /> },
   { n: '02', title: 'Route', icon: SwapIcon, tags: ['DEXs', 'Bridges', 'Solvers'], body: 'Every trade is priced across DEXs, bridges and solvers, and the best return comes first.', cta: 'Swap and Bridge', widget: <RouteCompare /> },
   { n: '03', title: 'Bridge in', icon: LayersIcon, tags: ['Ethereum', 'Base', 'Arbitrum', 'More'], body: 'Already holding funds on Ethereum, Base or Arbitrum? Bring them to BNB Chain in one step, without learning a new bridge.', cta: 'Swap and Bridge', widget: <ChainGrid /> },
   { n: '04', title: 'Track', icon: CheckIcon, tags: ['Approval', 'Send', 'Settle', 'Refunds'], body: `${BRAND.name} follows every transfer from approval to arrival and shows you if anything needs attention.`, cta: 'Swap and Bridge', widget: <TrackedSteps /> },
@@ -340,7 +340,7 @@ function ServicesSection() {
 }
 
 const STEPS = [
-  { n: '01', title: 'Connect and pick', tag: 'Any wallet', body: 'Connect a wallet and pick any tokenized stock, ETF, commodity or token on BNB Chain.' },
+  { n: '01', title: 'Connect and pick', tag: 'Any wallet', body: 'Connect a wallet and pick a tokenized Chinese stock, the China ETF or a commodity on BNB Chain.' },
   { n: '02', title: 'Compare and swap', tag: 'One signature', body: 'Every route is priced live across DEXs, bridges and solvers. The best return comes first.' },
   { n: '03', title: 'Track and hold', tag: 'Non-custodial', body: 'Tracked until it lands. Then add it to an index or a basket, from your own address.' },
 ]
@@ -659,16 +659,16 @@ function NextSection() {
             </Box>
           </Box>
           <Box sx={{ display: 'grid', gap: 1.25 }}>
-            <Box sx={{ justifySelf: 'end', maxWidth: '85%', px: 2, py: 1.25, borderRadius: '16px 16px 4px 16px', background: t.color.accent, color: t.color.onAccent, fontSize: 14, fontWeight: 500 }}>Buy $250 of NVDA if it drops 5%</Box>
-            {['Pricing NVDA', 'Drafting buy order on NVDA'].map((l) => (
+            <Box sx={{ justifySelf: 'end', maxWidth: '85%', px: 2, py: 1.25, borderRadius: '16px 16px 4px 16px', background: t.color.accent, color: t.color.onAccent, fontSize: 14, fontWeight: 500 }}>Buy $250 of BABA if it drops 5%</Box>
+            {['Pricing BABA', 'Drafting buy order on BABA'].map((l) => (
               <Typography key={l} sx={{ fontSize: 12, color: t.color.textLabel, display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', background: t.color.mark }} /> {l}
               </Typography>
             ))}
             <Box sx={{ p: 2, borderRadius: t.radius.card, background: t.color.tile, border: '1px solid rgba(90,138,245,.35)' }}>
               <Typography sx={{ fontSize: 11, color: t.color.textLabel, letterSpacing: '.04em', textTransform: 'uppercase' }}>Order · needs your approval</Typography>
-              <Typography sx={{ fontSize: 16, fontWeight: 500, mt: 0.5 }}>Limit buy: $250 below $217</Typography>
-              <Typography sx={{ fontSize: 12, color: t.color.textMuted, mt: 0.5 }}>NVDA on BNB Chain · paid in USDT · until cancelled · now $228.92</Typography>
+              <Typography sx={{ fontSize: 16, fontWeight: 500, mt: 0.5 }}>Limit buy: $250 below $106</Typography>
+              <Typography sx={{ fontSize: 12, color: t.color.textMuted, mt: 0.5 }}>BABA on BNB Chain · paid in USDT · until cancelled · now $111.57</Typography>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 1.5 }}>
                 <Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>Approved</Box>
                 <Typography sx={{ fontSize: 12, color: t.color.textMuted }}>Saved to Orders. The fill is confirmed in your wallet.</Typography>

@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { BankIcon, BarsIcon, BoltIcon, BookIcon, BriefcaseIcon, BuildingIcon, CalendarIcon, CheckIcon, DocIcon, GemIcon, GridIcon, HelpIcon, LayersIcon, LockIcon, PieIcon, ReceiptIcon, RefreshIcon, SearchIcon, ShieldIcon, SparkIcon, SwapIcon, TargetIcon, UsersIcon, VaultIcon } from './components/icons'
+import { BarsIcon, BoltIcon, BookIcon, BriefcaseIcon, BuildingIcon, CalendarIcon, CheckIcon, DocIcon, GemIcon, GridIcon, HelpIcon, LayersIcon, LockIcon, PieIcon, ReceiptIcon, ShieldIcon, SparkIcon, SwapIcon, TargetIcon, UsersIcon, VaultIcon } from './components/icons'
 
 export type NavItem = { label: string; icon: ComponentType<{ size?: number }>; path: string; soon?: boolean; divider?: boolean; action?: 'swap' | 'private' }
 export type NavGroup = { label: string; match: string[]; items: NavItem[]; link?: NavItem }
@@ -14,12 +14,10 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: 'All assets', icon: GridIcon, path: '/assets' },
       { label: 'Watchlist', icon: TargetIcon, path: '/watchlist' },
       ...([
-        ['Stocks', BarsIcon],
-        ['ETFs and Index Funds', PieIcon],
-        ['Commodities', GemIcon],
-        ['Private Credit', DocIcon],
-        ['Treasuries', BankIcon],
-      ] as const).map(([label, icon]) => ({ label, icon, path: `/assets?category=${encodeURIComponent(label)}` })),
+        ['Chinese stocks', 'Stocks', BarsIcon],
+        ['China ETF', 'ETFs and Index Funds', PieIcon],
+        ['Commodities', 'Commodities', GemIcon],
+      ] as const).map(([label, category, icon]) => ({ label, icon, path: `/assets?category=${encodeURIComponent(category)}` })),
       { label: 'Issuers', icon: BuildingIcon, path: '/issuers', divider: true },
     ],
   },
@@ -30,9 +28,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: 'Index', icon: PieIcon, path: '/index' },
       { label: 'Make your own index', icon: PieIcon, path: '/index/create' },
       { label: 'Community indexes', icon: UsersIcon, path: '/index/community' },
-      { label: 'Automated Baskets', icon: RefreshIcon, path: '/rwa-baskets#automated', divider: true },
-      { label: 'Index Baskets', icon: LayersIcon, path: '/rwa-baskets#baskets' },
-      { label: 'Discover all Baskets', icon: SearchIcon, path: '/rwa-baskets/discover' },
       { label: 'Vaults', icon: VaultIcon, path: '/vaults', divider: true },
     ],
   },

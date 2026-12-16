@@ -127,7 +127,7 @@ export const DOC_SECTIONS: DocSection[] = [
     title: 'Issuers and chains',
     sub: true,
     blocks: [
-      { kind: 'p', text: `Every asset on ${N} is a token from a third-party issuer: stocks and ETFs, gold, private credit and treasuries. How each token is backed is set out by its issuer.` },
+      { kind: 'p', text: `Every asset on ${N} is a token from a third-party issuer: Chinese stocks, the China large-cap ETF, gold, silver, oil and other commodities. How each token is backed is set out by its issuer.` },
       { kind: 'issuers' },
       { kind: 'p', text: 'Issuers decide who may hold their tokens. Tokenized stocks are generally not available to residents of the United States and of sanctioned countries. Each basket page carries the issuer’s own description and risk list.' },
     ],
@@ -210,7 +210,7 @@ export const DOC_SECTIONS: DocSection[] = [
       { kind: 'p', text: `Phase 4 added the pages that show what is on the chain and let you build on it. Everything below reads BNB Chain directly or through the ${N} API.` },
       { kind: 'defs', items: [
         { term: 'Stock pages and charts (/assets/TICKER)', text: `Daily candles from the stock’s own pool, up to 90 days, the move over 1, 7 and 30 days, the pool, the featured indexes that hold it, and buy, order and Auto-Invest buttons. Candles come from GeckoTerminal’s public record of the pool, cached by the ${N} server.` },
-        { term: 'Backtest', text: 'A basket bought at its weights on the first day of the window and held at fixed units, valued at each stock’s daily close in its pool, against SPY over the same days, with best and worst day and the deepest drop. No fees or slippage. On every index, in the vault composer and before you make an index. Past moves are not a promise.' },
+        { term: 'Backtest', text: 'A basket bought at its weights on the first day of the window and held at fixed units, valued at each stock’s daily close in its pool, against FXI, the China large-cap ETF, over the same days, with best and worst day and the deepest drop. No fees or slippage. On every index, in the vault composer and before you make an index. Past moves are not a promise.' },
         { term: 'Make your own index (/index/create)', text: 'Up to 20 stocks and your weights become fixed units at today’s pool prices, one share worth one dollar at creation, deployed from your wallet through the open index factory on BNB Chain. At most 1,000,000 shares. A few name prefixes and tickers starting with VX are reserved by the factory. The creator is the index’s owner, which can only change the share cap.' },
         { term: 'Community indexes (/index/community)', text: `Every index anyone made with the factories, with the wallet that made it. Not curated, not promoted, not reviewed by ${N}: read what is in one before buying it. Each has a page at /index/CHAIN/ADDRESS.` },
         { term: 'Watchlist and alerts (/watchlist)', text: `Starred stocks and price levels stay in your browser. While a ${N} tab or the installed app is open, the page checks the pools every minute and notifies you when a level is crossed. To trade instead of notify, use Orders without you.` },

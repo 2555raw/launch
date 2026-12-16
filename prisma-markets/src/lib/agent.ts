@@ -54,7 +54,7 @@ export type Proposal = OrderProposal | PlanProposal | VaultProposal | MandatePro
 export type AgentEvent = { type: 'text'; text: string } | { type: 'tool'; name: string; label: string } | { type: 'proposal'; proposal: Proposal } | { type: 'error'; message: string }
 export type ToolCtx = { assets: Asset[]; chains: ChainX[] | undefined; account?: { address: Address; chainId: number }; holder: boolean }
 
-export const SUGGESTIONS = ['Buy $250 of NVDA if it drops 5%', 'Let the agent buy NVDA and AMD dips with $500', 'Every week put $100 into SPY', 'Set a stop-loss on my TSLA at $380', 'Build an AI vault: NVDA 40, AMD 30, TSM 30', 'What do I hold?', "What's gold trading at?"]
+export const SUGGESTIONS = ['Buy $250 of BABA if it drops 5%', 'Let the agent buy BABA and PDD dips with $500', 'Every week put $100 into gold', 'Set a stop-loss on my PDD at $70', 'Build a China vault: BABA 40, PDD 30, FXI 30', 'What do I hold?', "What's gold trading at?"]
 
 // Approve a proposal: the same store the page buttons write to, so the card shows up where it belongs.
 export function approve(p: Proposal, owner: Address): string {
@@ -76,10 +76,10 @@ export function approve(p: Proposal, owner: Address): string {
 // Mandates (Agent without you) were retired; any stored mandate card points to Orders instead.
 export const mandateUrl = (p: MandateProposal) => (p ? '/orders#orders' : '/orders')
 const MANDATE_RULES = { dip: { name: 'Buy the dips', side: 'buy', dir: 'down' }, trend: { name: 'Buy strength', side: 'buy', dir: 'up' }, profit: { name: 'Take profits', side: 'sell', dir: 'up' }, loss: { name: 'Cut losses', side: 'sell', dir: 'down' }, both: { name: 'Both ways', side: 'both', dir: 'down (buy) or up (sell)' } } as const
-export const SUGGESTION_MANDATE = 'Let the agent buy NVDA and AMD dips with $500'
+export const SUGGESTION_MANDATE = 'Let the agent buy BABA and PDD dips with $500'
 
 // Asset lookup. Plain words map to the ticker people mean.
-const ALIASES: Record<string, string> = { nvidia: 'NVDA', apple: 'AAPL', microsoft: 'MSFT', google: 'GOOGL', alphabet: 'GOOGL', amazon: 'AMZN', meta: 'META', facebook: 'META', tesla: 'TSLA', gold: 'GLD', silver: 'SLV', bitcoin: 'IBIT', btc: 'IBIT', 'sp500': 'SPY', 's&p': 'SPY', 's&p500': 'SPY', 'the s&p 500': 'SPY', 's&p 500': 'SPY', nasdaq: 'QQQ', 'nasdaq 100': 'QQQ', treasuries: 'SGOV', treasury: 'SGOV', 'treasury bills': 'SGOV', tbills: 'SGOV', 't-bills': 'SGOV', oil: 'USO', spacex: 'SPCX', coinbase: 'COIN', microstrategy: 'MSTR', strategy: 'MSTR', palantir: 'PLTR', broadcom: 'AVGO', tsmc: 'TSM', micron: 'MU', netflix: 'NFLX', costco: 'COST', lilly: 'LLY', 'eli lilly': 'LLY', crowdstrike: 'CRWD', 'rocket lab': 'RKLB', robinhood: 'HOOD', circle: 'CRCL', berkshire: 'BRK.B', jpmorgan: 'JPM', 'jp morgan': 'JPM', intel: 'INTC', qualcomm: 'QCOM', shopify: 'SHOP', alibaba: 'BABA', asml: 'ASML', 'applied materials': 'AMAT' }
+const ALIASES: Record<string, string> = { alibaba: 'BABA', '阿里巴巴': 'BABA', '阿里': 'BABA', pdd: 'PDD', pinduoduo: 'PDD', temu: 'PDD', '拼多多': 'PDD', bilibili: 'BILI', 'b站': 'BILI', '哔哩哔哩': 'BILI', futu: 'FUTU', moomoo: 'FUTU', '富途': 'FUTU', 'trip.com': 'TCOM', ctrip: 'TCOM', '携程': 'TCOM', nio: 'NIO', '蔚来': 'NIO', china: 'FXI', 'china etf': 'FXI', '中国': 'FXI', gold: 'XAUT', '黄金': 'XAUT', silver: 'SLV', '白银': 'SLV', oil: 'USO', '原油': 'USO', '石油': 'USO', copper: 'COPX', '铜': 'COPX', uranium: 'URA', '铀': 'URA', 'rare earths': 'REMX', '稀土': 'REMX', platinum: 'PPLT', '铂金': 'PPLT', palladium: 'PALL', '钯金': 'PALL' }
 export function findAssets(assets: Asset[], query: string, limit = 8): Asset[] {
   const q = query.trim().toLowerCase().replace(/^\$/, '')
   if (!q) return []
@@ -132,7 +132,7 @@ const obj = (properties: Record<string, unknown>): Schema => ({ type: 'object', 
 const str = (description: string, e?: string[]) => ({ type: 'string', description, ...(e && { enum: e }) })
 const numOrNull = (description: string) => ({ type: ['number', 'null'], description })
 export const TOOLS: { name: string; description: string; schema: Schema; label: (input: Record<string, unknown>) => string }[] = [
-  { name: 'search_assets', description: 'Find tokenized assets Rodra lists (stocks, ETFs, commodities, treasuries) by ticker, company or fund name. Returns up to 8 matches with price, category and the chains each is issued on. Call this before proposing anything so the ticker is right.', schema: obj({ query: str('Ticker or name, e.g. NVDA, Apple, gold, S&P 500') }), label: (i) => `Searching ${i.query}` },
+  { name: 'search_assets', description: 'Find tokenized assets Rodra lists (Chinese stocks, the China ETF and commodities) by ticker, company or fund name. Returns up to 8 matches with price, category and the chains each is issued on. Call this before proposing anything so the ticker is right.', schema: obj({ query: str('Ticker or name, e.g. NVDA, Apple, gold, S&P 500') }), label: (i) => `Searching ${i.query}` },
   { name: 'get_price', description: 'Live USD price of one listed asset from the onchain feed, with the market snapshot as fallback.', schema: obj({ ticker: str('Ticker as returned by search_assets') }), label: (i) => `Pricing ${i.ticker}` },
   { name: 'get_holdings', description: "What the connected wallet holds: the stablecoins Rodra pays with on each supported chain, plus any listed assets you name. Returns units and USD value. Needs a connected wallet.", schema: obj({ tickers: { type: 'array', items: { type: 'string' }, description: 'Tickers to check, up to 12. Leave empty to check only stables and the assets in the user\'s plans, orders and vaults.' } }), label: () => 'Reading wallet balances' },
   { name: 'list_activity', description: "The user's existing Auto-Invest plans, limit and stop orders, and vaults on this device.", schema: obj({}), label: () => 'Reading plans, orders and vaults' },
@@ -289,7 +289,7 @@ export async function runTool(name: string, raw: unknown, ctx: ToolCtx, emit: (e
 
 function systemPrompt(ctx: ToolCtx) {
   const wallet = ctx.account ? `Connected wallet ${ctx.account.address} on ${chainName(ctx, ctx.account.chainId)}. ${PLATFORM_FEE > 0 ? `A ${(PLATFORM_FEE * 100).toFixed(2)}% Rodra fee applies on every trade.` : 'Rodra adds no fee to trades.'}` : 'No wallet connected: the user can still ask and get proposals, but must connect to approve them.'
-  return `You are Rodra Agent, the assistant inside Rodra (${location.host}), a non-custodial marketplace for tokenized stocks, ETFs, commodities and treasuries on EVM chains. You help the user act on those markets from their own wallet.
+  return `You are Rodra Agent, the assistant inside Rodra (${location.host}), a non-custodial marketplace for tokenized Chinese stocks and commodities on BNB Chain. You help the user act on those markets from their own wallet.
 
 You work only through tools. Read with search_assets, get_price, get_holdings and list_activity. Act with propose_order, propose_plan and propose_vault: each queues a card the user must approve. You never place, schedule, execute or cancel anything yourself, and after approval the wallet still confirms every trade.
 
@@ -461,7 +461,7 @@ async function demoReply(text: string, ctx: ToolCtx, emit: (e: AgentEvent) => vo
   }
   const tickers = findTickers(text, ctx.assets)
   const amounts = [...text.matchAll(/\$\s?([\d,]+(?:\.\d+)?k?)|\b([\d,]+(?:\.\d+)?k?)\s?(?:dollars|usd|bucks)\b/gi)].map((m) => money(m[1] ?? m[2])).filter((v) => v > 0)
-  const help = 'I can draft orders, recurring buys and vaults from one sentence, and read your wallet. Try "buy $250 of NVDA below $200", "every week put $100 into SPY", "stop-loss on my TSLA at $380", "build a vault: NVDA 40, AMD 30, TSM 30", or "what do I hold?".'
+  const help = 'I can draft orders, recurring buys and vaults from one sentence, and read your wallet. Try "buy $250 of BABA below $105", "every week put $100 into gold", "stop-loss on my PDD at $70", "build a vault: NVDA 40, AMD 30, TSM 30", or "what do I hold?".'
 
   if (/\b(my|open|active|current|running|existing)\b[^.]*\b(orders?|plans?|vaults?|activity)\b|what('s| is) running|list (orders|plans|vaults)/.test(lower)) {
     const r = await call('list_activity', {})
@@ -493,21 +493,21 @@ async function demoReply(text: string, ctx: ToolCtx, emit: (e: AgentEvent) => vo
     return `Drafted: ${r.summary}, paid with ${r.pays_with}, first buy ${r.first_buy === 'right after approval' ? 'right after you approve' : `on ${new Date(r.first_buy as string).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`}. ${r.ticker ?? tickers[0]} is at ${usd(r.current_price_usd as number)} now. Review the card and approve it to schedule the plan.`
   }
   if (/\b(vault|portfolio|allocation|basket|split|rebalanc\w*)\b/.test(lower)) {
-    const template = /\bmag(nificent)?\s?7\b/.test(lower) ? 'mag7' : /\b60\s?\/\s?40\b|balanced/.test(lower) ? 'balanced' : /\bhard assets?\b|commodit/.test(lower) ? 'hard' : /\bspace\b|frontier/.test(lower) ? 'space' : /\bcore\b|index/.test(lower) && !tickers.length ? 'core' : /\bai\b/.test(lower) && !tickers.length ? 'ai' : null
+    const template = /china and gold|china.?gold/.test(lower) ? 'china-gold' : /\bconsumer\b/.test(lower) ? 'china-consumer' : /precious|metals?\b/.test(lower) && !tickers.length ? 'metals' : /\bhard assets?\b|commodit/.test(lower) ? 'hard' : /\bgold\b/.test(lower) && !tickers.length ? 'gold' : /\bchina\b|中国/.test(lower) && !tickers.length ? 'china' : null
     const weights = tickers.map((tk) => {
       const m = new RegExp(`\\b${tk.replace('.', '\\.')}\\b\\s*:?\\s*(\\d{1,3})\\s?%?|(\\d{1,3})\\s?%\\s*(?:in|of|to)?\\s*\\b${tk.replace('.', '\\.')}\\b`, 'i').exec(text)
       return { ticker: tk, weight: Number(m?.[1] ?? m?.[2] ?? 0) || 1 }
     })
-    if (!template && weights.length < 2) return 'Name at least two assets with weights, like "NVDA 40, AMD 30, TSM 30", or a template: Magnificent 7, AI Leaders, Core Index, Balanced 60/40, Hard Assets, or Space and Frontier.'
+    if (!template && weights.length < 2) return 'Name at least two assets with weights, like "BABA 40, PDD 30, FXI 30", or a template: China Leaders, China Consumer, Gold, Precious Metals, Hard Assets, or Space and Frontier.'
     const rule: Rule = /\bweek/.test(lower) ? 'week' : /\bquarter/.test(lower) ? 'quarter' : /\bdrift|only when/.test(lower) ? 'drift' : 'month'
     const threshold = /\b(2|5|10)\s?%\s*(drift|threshold|off)/.exec(lower)?.[1]
     const nameM = /\b(?:called|named|name it)\s+"?([^"]+?)"?(?:[.,]|$)/i.exec(text)
-    const r = await call('propose_vault', { name: nameM?.[1]?.trim() ?? (template ? TEMPLATES.find((t) => t.id === template)!.name : /\bai\b/.test(lower) ? 'AI vault' : weights.map((w) => w.ticker).join(' / ')), template, weights: template && !weights.length ? [] : weights, rule, threshold: threshold ? Number(threshold) : 5 })
+    const r = await call('propose_vault', { name: nameM?.[1]?.trim() ?? (template ? TEMPLATES.find((t) => t.id === template)!.name : /\bchina\b/.test(lower) ? 'China vault' : weights.map((w) => w.ticker).join(' / ')), template, weights: template && !weights.length ? [] : weights, rule, threshold: threshold ? Number(threshold) : 5 })
     if (r.error) return `${r.error}`
     return `Drafted: ${r.summary} on ${r.chain}, rebalanced ${RULES.find((x) => x.key === r.rule)!.label.toLowerCase()} with a ${r.threshold_pct}% drift threshold${r.dropped ? ` (not on that chain: ${(r.dropped as string[]).join(', ')})` : ''}. Approve the card to create it, then fund it on the Vaults page.`
   }
   if (/\b(buy|sell|limit|stop|stop-loss|stop loss|take profit|take-profit)\b/.test(lower)) {
-    if (!tickers.length) return `Which asset? For example: "buy $250 of NVDA below $200" or "sell 2 TSLA above $450".`
+    if (!tickers.length) return `Which asset? For example: "buy $250 of BABA below $105" or "sell 2 PDD above $90".`
     const ticker = tickers[0]
     const side: Side = /\b(sell|stop-loss|stop loss|take profit|take-profit)\b/.test(lower) ? 'sell' : 'buy'
     const lvl = /\b(below|under|beneath|drops? to|falls? to|dips? to|at|above|over|breaks?|hits?|reaches|rises? to|climbs? to)\s*\$?\s?([\d,]+(?:\.\d+)?k?)\b/i.exec(text)

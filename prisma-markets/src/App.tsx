@@ -13,8 +13,6 @@ import { Landing } from './landing/Landing'
 
 const AssetsPage = lazy(() => import('./pages/AssetsPage'))
 const IssuersPage = lazy(() => import('./pages/IssuersPage'))
-const BasketsPage = lazy(() => import('./pages/BasketsPage'))
-const DiscoverPage = lazy(() => import('./pages/DiscoverPage'))
 const PortfolioPage = lazy(() => import('./pages/PortfolioPage'))
 const AutoInvestPage = lazy(() => import('./pages/AutoInvestPage'))
 const VaultsPage = lazy(() => import('./pages/VaultsPage'))
@@ -87,7 +85,7 @@ const TITLES: [string, string][] = [
   ['/terms', 'Terms of Service'],
   ['/privacy', 'Privacy Policy'],
 ]
-const BASE_TITLE = 'Rodra: one marketplace for tokenized assets'
+const BASE_TITLE = 'Rodra: Chinese stocks and commodities onchain'
 function RouteTitle() {
   const { pathname } = useLocation()
   useEffect(() => {
@@ -121,8 +119,8 @@ export default function App() {
             <Route path="/assets" element={<AssetsPage />} />
             <Route path="/assets/:ticker" element={<EarlyGate path="/stock"><StockPage /></EarlyGate>} />
             <Route path="/issuers" element={<IssuersPage />} />
-            <Route path="/rwa-baskets" element={<BasketsPage />} />
-            <Route path="/rwa-baskets/discover" element={<DiscoverPage />} />
+            <Route path="/rwa-baskets" element={<Navigate to="/index" replace />} />
+            <Route path="/rwa-baskets/discover" element={<Navigate to="/index" replace />} />
             <Route path="/rwa-pools" element={<Navigate to="/pools" replace />} />
             <Route path="/pools" element={<EarlyGate path="/pools"><StockPoolsPage /></EarlyGate>} />
             <Route path="/private-markets" element={<Navigate to="/assets" replace />} />

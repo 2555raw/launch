@@ -404,7 +404,7 @@ export default function StockPoolsPage() {
             <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text, flex: 1 }}>Pools</Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, height: 38, px: 1.5, borderRadius: t.radius.input, background: t.color.chip, width: 260 }}>
               <SearchIcon size={14} />
-              <InputBase value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search NVDA, SPY, ETH…" inputProps={{ 'aria-label': 'Search pools' }} sx={{ flex: 1, fontSize: 14, color: t.color.text, '& input::placeholder': { color: t.color.textLabel, opacity: 1 } }} />
+              <InputBase value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search BABA, gold, PDD…" inputProps={{ 'aria-label': 'Search pools' }} sx={{ flex: 1, fontSize: 14, color: t.color.text, '& input::placeholder': { color: t.color.textLabel, opacity: 1 } }} />
             </Box>
           </Box>
           <Panel sx={{ overflow: 'hidden' }}>

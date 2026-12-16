@@ -15,7 +15,7 @@ import { Page, PageHero, Panel } from './common'
 const AMOUNTS = [25, 50, 100, 250, 500]
 const DRAFT_KEY = 'verdex-auto-invest-draft'
 type Draft = { ticker: string; version?: string; amount: number; cadence: Cadence; pay: string }
-const DEFAULT: Draft = { ticker: 'NVDA', amount: 100, cadence: 'week', pay: '8453' }
+const DEFAULT: Draft = { ticker: 'BABA', amount: 100, cadence: 'week', pay: '8453' }
 const payKey = (p: PlanToken) => `${p.chainId}`
 
 function loadDraft(): Draft {

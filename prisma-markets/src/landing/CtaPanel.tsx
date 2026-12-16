@@ -2,56 +2,10 @@ import { Box, Typography } from '@mui/material'
 import { Link } from 'react-router-dom'
 import { Container } from '../components/ui'
 import { currentLang } from '../lib/translate'
+import { GOLD, OIL, Pixels, SILVER } from '../components/PixelSprite'
 
 const line = 'rgba(255,255,255,.22)'
 const COMMODITIES = `/assets?category=${encodeURIComponent('Commodities')}`
-
-// Pixel sprites drawn for Rodra: one character per pixel, '.' is transparent.
-type Sprite = { rows: string[]; palette: Record<string, string> }
-const INGOT = [
-  '.....ooooooooooo..',
-  '....ohhhhhhhhhhlo.',
-  '...ohllllllllllmo.',
-  '..ohllllllllllmmdo',
-  '.ooooooooooooomddo',
-  '.ommmmmmmmmmmmoddo',
-  '.omllmmmmmmmmmodo.',
-  '.ommmmmmmmmmmmoo..',
-  '.oddddddddddddo...',
-  '.oooooooooooooo...',
-]
-const GOLD: Sprite = { rows: INGOT, palette: { o: '#6B3F00', h: '#FFF3B0', l: '#FFD447', m: '#F2B705', d: '#B87900' } }
-const SILVER: Sprite = { rows: INGOT, palette: { o: '#3A3D44', h: '#FFFFFF', l: '#E3E6EB', m: '#B9BEC7', d: '#7E848F' } }
-const OIL: Sprite = {
-  rows: [
-    '..oooooo..ooo.',
-    '..ol..lo..ogo.',
-    '.oollllooooggo',
-    'ohlllllllllldo',
-    'ohlmmmmmmmmldo',
-    'ohlmdmmmmdmldo',
-    'ohlmmdmmdmmldo',
-    'ohlmmmddmmmldo',
-    'ohlmmmddmmmldo',
-    'ohlmmdmmdmmldo',
-    'ohlmdmmmmdmldo',
-    'ohlmmmmmmmmldo',
-    'ohlllllllllldo',
-    'oddddddddddddo',
-    '.oooooooooooo.',
-  ],
-  palette: { o: '#3B0B0B', h: '#F08A7A', l: '#D2473A', m: '#B02222', d: '#741313', g: '#9AA0A8' },
-}
-
-function Pixels({ sprite }: { sprite: Sprite }) {
-  const w = sprite.rows[0].length
-  const h = sprite.rows.length
-  return (
-    <Box component="svg" viewBox={`0 0 ${w} ${h}`} aria-hidden sx={{ display: 'block', height: 'auto', shapeRendering: 'crispEdges', filter: 'drop-shadow(0 10px 14px rgba(5,15,60,.35))' }}>
-      {sprite.rows.flatMap((row, y) => [...row].map((c, x) => (c === '.' ? null : <rect key={`${x}-${y}`} x={x} y={y} width={1.02} height={1.02} fill={sprite.palette[c]} />)))}
-    </Box>
-  )
-}
 
 const ITEMS = [
   { sprite: GOLD, en: 'Gold', zh: '黄金', size: { xs: 84, md: 150 } },

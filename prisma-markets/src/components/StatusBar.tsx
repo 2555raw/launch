@@ -12,6 +12,7 @@ import { pub } from '../lib/base'
 import { CHAIN_NAME_LOGOS, useAssets } from '../lib/api'
 import { resolveImg } from '../lib/img'
 import { useBnbPools } from '../lib/bnbPools'
+import { GOLD, OIL, Pixels, SILVER, type Sprite } from './PixelSprite'
 import { RODRA_TOKEN_CA } from '../../scripts/rodra-token.mjs'
 
 // BNB in USD, from the same aggregator the swap uses.
@@ -29,6 +30,12 @@ function useBnbUsd() {
 }
 
 export const STATUS_BAR_H = 30
+const WBNB = '0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c'
+const SPRITES: Record<string, Sprite> = { XAUT: GOLD, SLV: SILVER, USO: OIL }
+const fmtBig = (n: number) => `$${n >= 1e9 ? (n / 1e9).toFixed(2) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : (n / 1e3).toFixed(0) + 'K'}`
+const Change = ({ ch }: { ch: number }) => (
+  <Box component="span" sx={{ fontWeight: 500, color: ch >= 0 ? '#16A34A' : '#DC2626' }}>{ch >= 0 ? '▲' : '▼'} {Math.abs(ch).toFixed(2)}%</Box>
+)
 const fmt = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 const linkSx = { color: t.color.textMuted, textDecoration: 'none', transition: 'color .15s', '&:hover': { color: t.color.text } } as const
 
@@ -44,7 +51,8 @@ export function StatusBar() {
     ...all.filter((x) => x.category === 'Stocks').sort((x, y) => y.marketCap - x.marketCap).slice(0, 3).map((a) => ({ a, label: a.ticker })),
   ].filter((x): x is { a: NonNullable<typeof x.a>; label: string } => !!x.a && x.a.price > 0)
   const tokenOf = (a: (typeof pick)[number]['a']) => a.tokens.find((tk) => tk.chainId === 56)?.address.toLowerCase()
-  const { data: pools } = useBnbPools(pick.map((x) => tokenOf(x.a)).filter((x): x is string => !!x))
+  const { data: pools } = useBnbPools([WBNB, ...pick.map((x) => tokenOf(x.a)).filter((x): x is string => !!x)])
+  const bnbPool = pools?.[WBNB]
   if (pathname === '/' && !welcomeClosed) return null
   const lang = currentLang()
   return (
@@ -57,16 +65,18 @@ export function StatusBar() {
             <Box component="img" src={CHAIN_NAME_LOGOS['BNB Chain']} alt="" sx={{ width: 14, height: 14, borderRadius: '50%' }} />
             <Box component="span" className="notranslate" translate="no" sx={{ color: t.color.textMuted }}>BNB</Box>
             {fmt(bnb)}
+            {bnbPool?.change24h != null && <Change ch={bnbPool.change24h} />}
+            {!!bnbPool?.volume24h && <Box component="span" title={tr('24h volume on the main BNB/USDT pool', 'BNB/USDT 主池 24 小时成交量')} sx={{ fontWeight: 500, color: t.color.textMuted }}>{tr('Vol', '成交量')} {fmtBig(bnbPool.volume24h)}</Box>}
           </Box>
         )}
         {pick.map(({ a, label }) => {
           const ch = pools?.[tokenOf(a) ?? '']?.change24h
           return (
             <Box key={a.ticker} component={Link} to={`/assets/${a.ticker}`} title={a.name} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, fontWeight: 600, color: t.color.text, textDecoration: 'none', '&:hover .lb': { color: '#1346E7' } }}>
-              {a.logo && <Box component="img" src={resolveImg(a.logo)} alt="" sx={{ width: 14, height: 14, borderRadius: '50%', objectFit: 'cover' }} />}
+              {SPRITES[a.ticker] ? <Pixels sprite={SPRITES[a.ticker]} small /> : a.logo && <Box component="img" src={resolveImg(a.logo)} alt="" sx={{ width: 14, height: 14, borderRadius: '50%', objectFit: 'cover' }} />}
               <Box component="span" className="lb notranslate" translate="no" sx={{ color: t.color.textMuted, transition: 'color .15s' }}>{label}</Box>
               {fmt(a.price)}
-              {ch != null && <Box component="span" sx={{ fontWeight: 500, color: ch >= 0 ? '#16A34A' : '#DC2626' }}>{ch >= 0 ? '+' : ''}{ch.toFixed(2)}%</Box>}
+              {ch != null && <Change ch={ch} />}
             </Box>
           )
         })}

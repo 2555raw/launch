@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 
-export type PoolInfo = { address: string; change24h: number | null; liquidity: number; dex: string; pair: string; url: string }
-type Pair = { dexId?: string; pairAddress?: string; url?: string; baseToken?: { address?: string }; priceChange?: { h24?: number }; liquidity?: { usd?: number } }
+export type PoolInfo = { address: string; change24h: number | null; liquidity: number; dex: string; pair: string; url: string; volume24h: number }
+type Pair = { dexId?: string; pairAddress?: string; url?: string; baseToken?: { address?: string }; priceChange?: { h24?: number }; liquidity?: { usd?: number }; volume?: { h24?: number } }
 
 const DEX_NAMES: Record<string, string> = { pancakeswap: 'PancakeSwap', uniswap: 'Uniswap', thena: 'Thena', biswap: 'Biswap', apeswap: 'ApeSwap', sushiswap: 'SushiSwap' }
 export const dexName = (id: string) => DEX_NAMES[id] ?? id.charAt(0).toUpperCase() + id.slice(1)
@@ -23,7 +23,7 @@ export function useBnbPools(addrs: string[]) {
           const a = p.baseToken?.address?.toLowerCase()
           const liq = p.liquidity?.usd ?? 0
           if (!a || !list.includes(a) || (out[a] && out[a].liquidity >= liq)) continue
-          out[a] = { address: a, change24h: p.priceChange?.h24 ?? null, liquidity: liq, dex: dexName(p.dexId ?? ''), pair: p.pairAddress ?? '', url: p.url ?? `https://dexscreener.com/bsc/${a}` }
+          out[a] = { address: a, change24h: p.priceChange?.h24 ?? null, liquidity: liq, dex: dexName(p.dexId ?? ''), pair: p.pairAddress ?? '', url: p.url ?? `https://dexscreener.com/bsc/${a}`, volume24h: p.volume?.h24 ?? 0 }
         }
       }
       return out

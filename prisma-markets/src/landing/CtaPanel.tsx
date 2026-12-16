@@ -2,7 +2,7 @@ import { Box, Typography } from '@mui/material'
 import { Link } from 'react-router-dom'
 import { Container } from '../components/ui'
 
-const line = 'rgba(19,70,231,.16)'
+const line = 'rgba(255,255,255,.22)'
 const COMMODITIES = `/assets?category=${encodeURIComponent('Commodities')}`
 
 // Pixel sprites drawn for Rodra: one character per pixel, '.' is transparent.
@@ -46,7 +46,7 @@ function Pixels({ sprite }: { sprite: Sprite }) {
   const w = sprite.rows[0].length
   const h = sprite.rows.length
   return (
-    <Box component="svg" viewBox={`0 0 ${w} ${h}`} aria-hidden sx={{ display: 'block', height: 'auto', shapeRendering: 'crispEdges', filter: 'drop-shadow(0 10px 14px rgba(10,12,20,.18))' }}>
+    <Box component="svg" viewBox={`0 0 ${w} ${h}`} aria-hidden sx={{ display: 'block', height: 'auto', shapeRendering: 'crispEdges', filter: 'drop-shadow(0 10px 14px rgba(5,15,60,.35))' }}>
       {sprite.rows.flatMap((row, y) => [...row].map((c, x) => (c === '.' ? null : <rect key={`${x}-${y}`} x={x} y={y} width={1.02} height={1.02} fill={sprite.palette[c]} />)))}
     </Box>
   )
@@ -58,11 +58,11 @@ const ITEMS = [
   { sprite: OIL, en: 'Oil', zh: '原油', size: { xs: 56, md: 100 } },
 ]
 
-// Closing panel: a white field with blue grid lines and three commodities, each a way into the commodities list.
+// Closing panel: a blue field with white grid lines and three commodities, each a way into the commodities list.
 export function CtaPanel() {
   return (
     <Container sx={{ py: { xs: 6, md: 10 } }}>
-      <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: { xs: '16px', md: '20px' }, background: '#FFFFFF', border: '1px solid rgba(19,70,231,.22)', minHeight: { xs: 260, md: 420 }, display: 'grid', placeItems: 'center', py: { xs: 4, md: 6 } }}>
+      <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: { xs: '16px', md: '20px' }, background: '#1346E7', border: '1px solid #1346E7', minHeight: { xs: 260, md: 420 }, display: 'grid', placeItems: 'center', py: { xs: 4, md: 6 } }}>
         <Box aria-hidden sx={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
           {['19%', '28%', '84%'].map((x) => (
             <Box key={x} sx={{ position: 'absolute', top: 0, bottom: 0, left: x, borderLeft: `1px solid ${line}`, display: { xs: x === '28%' ? 'none' : 'block', md: 'block' } }} />
@@ -71,11 +71,11 @@ export function CtaPanel() {
         </Box>
         <Box sx={{ position: 'relative', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: { xs: 2, sm: 5, md: 9 }, flexWrap: 'wrap', px: 2 }}>
           {ITEMS.map((it) => (
-            <Box key={it.en} component={Link} to={COMMODITIES} aria-label={`${it.en}: see all commodities`} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: { xs: 1.5, md: 2.5 }, textDecoration: 'none', color: '#1346E7', borderRadius: '16px', p: { xs: 1, md: 2 }, transition: 'transform .25s, background .25s', '& svg': { width: it.size }, '&:hover, &:focus-visible': { transform: 'translateY(-6px)', background: 'rgba(19,70,231,.05)', outline: 'none' } }}>
+            <Box key={it.en} component={Link} to={COMMODITIES} aria-label={`${it.en}: see all commodities`} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: { xs: 1.5, md: 2.5 }, textDecoration: 'none', color: '#FFFFFF', borderRadius: '16px', p: { xs: 1, md: 2 }, transition: 'transform .25s, background .25s', '& svg': { width: it.size }, '&:hover, &:focus-visible': { transform: 'translateY(-6px)', background: 'rgba(255,255,255,.1)', outline: 'none' } }}>
               <Pixels sprite={it.sprite} />
               <Typography component="span" sx={{ fontSize: { xs: 15, md: 20 }, fontWeight: 600, letterSpacing: '-0.02em', display: 'flex', gap: 1, alignItems: 'baseline' }}>
                 {it.en}
-                <Box component="span" className="notranslate" translate="no" lang="zh-CN" sx={{ fontSize: '0.85em', opacity: 0.7 }}>{it.zh}</Box>
+                <Box component="span" className="notranslate" translate="no" lang="zh-CN" sx={{ fontSize: '0.85em', opacity: 0.8 }}>{it.zh}</Box>
               </Typography>
             </Box>
           ))}

@@ -50,7 +50,6 @@ export function Hero() {
   return (
     <Box component="section" sx={{ position: 'relative', overflow: 'hidden', minHeight: { md: `calc(100svh - ${t.layout.navHeight.md}px)` }, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', pt: { xs: 5, md: 3 } }}>
       <Box aria-hidden sx={{ position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none' }}>
-        <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, height: '2px', background: `linear-gradient(90deg, rgba(19,70,231,0) 0%, ${t.color.accent} 20%, ${t.color.mark} 50%, ${t.color.accent} 80%, rgba(19,70,231,0) 100%)` }} />
         <Box sx={{ position: 'absolute', left: 0, right: 0, top: 24, borderTop: `1px dashed rgba(19,70,231,.35)` }} />
         <Box sx={{ position: 'absolute', top: 0, bottom: 0, left: { xs: 12, md: `calc(50% - min(${t.layout.heroFrame.md}, ${t.layout.heroFrame.max}px) / 2)`, xl: `calc(50% - min(${t.layout.heroFrame.xl}, ${t.layout.heroFrame.max}px) / 2)` }, borderLeft: `1px dashed rgba(19,70,231,.35)` }} />
         <Box sx={{ position: 'absolute', top: 0, bottom: 0, right: { xs: 12, md: `calc(50% - min(${t.layout.heroFrame.md}, ${t.layout.heroFrame.max}px) / 2)`, xl: `calc(50% - min(${t.layout.heroFrame.xl}, ${t.layout.heroFrame.max}px) / 2)` }, borderLeft: `1px dashed rgba(19,70,231,.35)` }} />

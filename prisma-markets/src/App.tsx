@@ -7,6 +7,7 @@ import { Nav } from './components/Nav'
 import { Footer } from './components/Footer'
 import { WalletDialog } from './components/wallet/WalletButton'
 import { TabBar } from './components/TabBar'
+import { StatusBar } from './components/StatusBar'
 import { InstallSheet } from './components/InstallSheet'
 import { DueBuys } from './components/DueBuys'
 import { Landing } from './landing/Landing'
@@ -178,6 +179,7 @@ export default function App() {
         </ErrorBoundary>
       </Box>
       <Footer />
+      <StatusBar />
       <TabBar />
       <InstallSheet />
       <AlertWatcher />

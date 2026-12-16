@@ -14,9 +14,9 @@ import { scrollToId } from '../navData'
 const GROUPS: { title: string; ids: string[] }[] = [
   { title: 'Get started', ids: ['overview', 'fees', 'safety', 'faq'] },
   { title: 'Trade', ids: ['swap-and-bridge', 'private-swaps', 'tracking-a-transfer', 'supported-chains', 'auto-invest', 'orders', 'agent'] },
-  { title: 'Invest', ids: ['tokenized-baskets', 'verdex-index', 'vaults', 'phase-4'] },
+  { title: 'Invest', ids: ['issuers-and-chains', 'verdex-index', 'vaults', 'phase-4'] },
   { title: 'Earn', ids: ['verdex-pools'] },
-  { title: 'Developers', ids: ['api', 'audit'] },
+  { title: 'Developers', ids: ['contracts', 'api'] },
 ]
 
 // Each top-level section with the sub-sections that follow it in the source.

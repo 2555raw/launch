@@ -151,7 +151,7 @@ export default function BasketsPage() {
         <Button onClick={() => scrollToId('baskets')} sx={Bt}>
           Explore Baskets <ArrowRightIcon size={14} />
         </Button>
-        <Button component={Link} to="/docs#tokenized-baskets" sx={Lt}>
+        <Button component={Link} to="/docs#verdex-index" sx={Lt}>
           How Baskets Work
         </Button>
       </Box>

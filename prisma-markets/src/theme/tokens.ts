@@ -237,7 +237,7 @@ export const SOCIAL = { x: (import.meta.env.VITE_X_URL as string | undefined) ||
 export const LEGAL = {
   entity: '', // registered company name, e.g. "Rodra Ltd."
   jurisdiction: '', // governing law and courts, e.g. "England and Wales"
-  email: '', // contact for legal and privacy requests, e.g. "legal@assetra.xyz"
+  email: '', // contact for legal and privacy requests, e.g. "legal@rodra.xyz"
   updated: '12 December 2026',
 }
 

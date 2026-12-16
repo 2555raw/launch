@@ -346,7 +346,7 @@ export function Nav() {
       {wide && (
         <Box sx={{ display: 'flex', flex: 1, ml: 4, mr: 1, gap: 0.25 }}>
           {NAV_GROUPS.map((g) => (
-            <NavGroupButton key={g.label} group={g} active={g.label === 'Trade' ? tradeActive : undefined} />
+            <NavGroupButton key={g.label} group={g} active={g.label === 'Trade' ? tradeActive || ['/orders', '/auto-invest', '/agent'].some((m) => pathname.startsWith(m)) : undefined} />
           ))}
         </Box>
       )}

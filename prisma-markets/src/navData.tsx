@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { BarsIcon, BoltIcon, BookIcon, BriefcaseIcon, BuildingIcon, CalendarIcon, CheckIcon, DocIcon, GemIcon, GridIcon, HelpIcon, LayersIcon, LockIcon, PieIcon, ReceiptIcon, ShieldIcon, SparkIcon, SwapIcon, TargetIcon, UsersIcon, VaultIcon } from './components/icons'
+import { BarsIcon, BoltIcon, BookIcon, BriefcaseIcon, BuildingIcon, CalendarIcon, DocIcon, GemIcon, GridIcon, HelpIcon, LayersIcon, LockIcon, PieIcon, ShieldIcon, SparkIcon, SwapIcon, TargetIcon, VaultIcon } from './components/icons'
 
 export type NavItem = { label: string; icon: ComponentType<{ size?: number }>; path: string; soon?: boolean; divider?: boolean; action?: 'swap' | 'private' }
 export type NavGroup = { label: string; match: string[]; items: NavItem[]; link?: NavItem }
@@ -9,63 +9,49 @@ const doc = (label: string, id: string, icon: NavItem['icon']): NavItem => ({ la
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Markets',
-    match: ['/assets', '/issuers'],
+    match: ['/assets', '/issuers', '/watchlist'],
     items: [
-      { label: 'All assets', icon: GridIcon, path: '/assets' },
-      { label: 'Watchlist', icon: TargetIcon, path: '/watchlist' },
+      { label: 'All markets', icon: GridIcon, path: '/assets' },
       ...([
         ['Chinese stocks', 'Stocks', BarsIcon],
-        ['China ETF', 'ETFs and Index Funds', PieIcon],
+        ['ETFs', 'ETFs and Index Funds', PieIcon],
         ['Commodities', 'Commodities', GemIcon],
       ] as const).map(([label, category, icon]) => ({ label, icon, path: `/assets?category=${encodeURIComponent(category)}` })),
-      { label: 'Issuers', icon: BuildingIcon, path: '/issuers', divider: true },
+      { label: 'Watchlist', icon: TargetIcon, path: '/watchlist', divider: true },
+      { label: 'Issuers', icon: BuildingIcon, path: '/issuers' },
     ],
-  },
-  {
-    label: 'Baskets',
-    match: ['/index', '/rwa-baskets', '/vaults'],
-    items: [
-      { label: 'Index', icon: PieIcon, path: '/index' },
-      { label: 'Make your own index', icon: PieIcon, path: '/index/create' },
-      { label: 'Community indexes', icon: UsersIcon, path: '/index/community' },
-      { label: 'Vaults', icon: VaultIcon, path: '/vaults', divider: true },
-    ],
-  },
-  {
-    label: 'Earn',
-    match: ['/pools', '/earn'],
-    items: [{ label: 'Stock Pools', icon: BoltIcon, path: '/pools' }],
   },
   {
     label: 'Trade',
-    match: ['/'],
+    match: ['/', '/orders', '/auto-invest', '/agent'],
     items: [
-      { label: 'Swap and Bridge', icon: SwapIcon, path: '/', action: 'swap' },
-      { label: 'Swap to another wallet', icon: LockIcon, path: '/', action: 'private' },
-      { label: 'Auto-Invest', icon: CalendarIcon, path: '/auto-invest', divider: true },
-      { label: 'Orders', icon: TargetIcon, path: '/orders' },
-      { label: 'Agent', icon: SparkIcon, path: '/agent' },
-      { label: 'The Rodra app', icon: SparkIcon, path: '/app', divider: true },
-      { label: 'Notifications', icon: SparkIcon, path: '/notifications' },
+      { label: 'Swap', icon: SwapIcon, path: '/', action: 'swap' },
+      { label: 'Send to another wallet', icon: LockIcon, path: '/', action: 'private' },
+      { label: 'Limit orders', icon: TargetIcon, path: '/orders', divider: true },
+      { label: 'Auto-invest', icon: CalendarIcon, path: '/auto-invest' },
+      { label: 'AI agent', icon: SparkIcon, path: '/agent' },
+    ],
+  },
+  {
+    label: 'Invest',
+    match: ['/index', '/rwa-baskets', '/vaults', '/pools', '/earn'],
+    items: [
+      { label: 'Indexes', icon: PieIcon, path: '/index' },
+      { label: 'Create an index', icon: LayersIcon, path: '/index/create' },
+      { label: 'Vaults', icon: VaultIcon, path: '/vaults', divider: true },
+      { label: 'Stock pools', icon: BoltIcon, path: '/pools' },
     ],
   },
   { label: 'Portfolio', match: ['/portfolio', '/profile'], items: [], link: { label: 'Portfolio', icon: BriefcaseIcon, path: '/portfolio' } },
   {
-    label: 'Docs',
-    match: ['/docs'],
+    label: 'Learn',
+    match: ['/docs', '/quantum', '/contracts', '/changelog'],
     items: [
+      doc('Docs', 'overview', BookIcon),
       { label: 'Quantum security', icon: ShieldIcon, path: '/quantum' },
-      { label: 'Smart contracts', icon: ShieldIcon, path: '/contracts' },
-      { label: 'What’s new', icon: SparkIcon, path: '/changelog' },
-      doc('Overview', 'overview', BookIcon),
-      doc('Tokenized Baskets', 'tokenized-baskets', LayersIcon),
-      doc('Stock Pools', 'verdex-pools', BoltIcon),
-      doc('Index', 'verdex-index', PieIcon),
-      doc('API', 'api', DocIcon),
-      doc('Fees', 'fees', ReceiptIcon),
-      doc('Safety', 'safety', ShieldIcon),
-      doc('Audit', 'audit', CheckIcon),
+      { label: 'Smart contracts', icon: DocIcon, path: '/contracts' },
       doc('FAQ', 'faq', HelpIcon),
+      { label: 'What’s new', icon: SparkIcon, path: '/changelog', divider: true },
     ],
   },
 ]

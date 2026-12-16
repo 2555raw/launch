@@ -2,7 +2,7 @@ import { Box, useMediaQuery } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { t } from '../theme/tokens'
-import { BriefcaseIcon, GridIcon, LayersIcon, PieIcon, SwapIcon } from './icons'
+import { BriefcaseIcon, GridIcon, PieIcon, SwapIcon } from './icons'
 import { actions, useStore } from '../store'
 
 type Tab = { label: string; icon: React.ComponentType<{ size?: number }>; path: string; match: (pathname: string, tradeActive: boolean) => boolean; trade?: boolean }
@@ -10,8 +10,7 @@ type Tab = { label: string; icon: React.ComponentType<{ size?: number }>; path: 
 const TABS: Tab[] = [
   { label: 'Markets', icon: GridIcon, path: '/assets', match: (p) => p.startsWith('/assets') || p.startsWith('/issuers') },
   { label: 'Trade', icon: SwapIcon, path: '/', match: (_, trade) => trade, trade: true },
-  { label: 'Baskets', icon: LayersIcon, path: '/rwa-baskets', match: (p) => p.startsWith('/rwa-baskets') },
-  { label: 'Index', icon: PieIcon, path: '/index', match: (p) => p.startsWith('/index') },
+  { label: 'Invest', icon: PieIcon, path: '/index', match: (p) => ['/index', '/vaults', '/pools'].some((m) => p.startsWith(m)) },
   { label: 'Portfolio', icon: BriefcaseIcon, path: '/portfolio', match: (p) => p.startsWith('/portfolio') },
 ]
 

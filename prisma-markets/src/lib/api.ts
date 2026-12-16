@@ -148,9 +148,9 @@ export function useGliderBaskets() {
 export const ASSET_CATEGORIES = ['Stocks', 'ETFs and Index Funds', 'Commodities'] as const
 
 export const ISSUER_INFO: Record<string, { by: string; about: string; url: string }> = {
-  Ondo: { by: 'Ondo Finance', about: 'Stock and ETF tokens with the suffix “on” (NVDAon), here on BNB Chain.', url: 'https://ondo.finance/global-markets' },
-  xStocks: { by: 'Backed', about: 'Stock and ETF tokens with the suffix “x” (NVDAx), here on BNB Chain.', url: 'https://xstocks.fi' },
-  bStocks: { by: 'A Binance affiliate', about: 'Stock tokens with the suffix “B” (NVDAB), on BNB Chain.', url: 'https://www.bstocks.finance/en' },
+  Ondo: { by: 'Ondo Finance', about: 'Stock and ETF tokens with the suffix “on” (PDDon), here on BNB Chain.', url: 'https://ondo.finance/global-markets' },
+  xStocks: { by: 'Backed', about: 'Stock and ETF tokens with the suffix “x” (GLDx), here on BNB Chain.', url: 'https://xstocks.fi' },
+  bStocks: { by: 'A Binance affiliate', about: 'Stock tokens with the suffix “B” (BABAB), on BNB Chain.', url: 'https://www.bstocks.finance/en' },
   Tether: { by: 'Tether', about: 'Tether Gold (XAUT): a token backed by physical gold, here on BNB Chain.', url: 'https://gold.tether.to' },
   Maple: { by: 'Maple Finance', about: 'syrupUSDT: yield from overcollateralized loans to institutions, here on BNB Chain.', url: 'https://maple.finance' },
 }

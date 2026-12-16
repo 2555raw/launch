@@ -32,7 +32,7 @@ export function Partners({ label = 'Built on BNB Chain with:' }: { label?: strin
       <Marquee duration={40} sx={{ mt: 2.5 }}>
         {PARTNERS.map((p) => (
           <Box key={p.name} component="a" href={p.url} target="_blank" rel="noopener noreferrer" title={`${p.name} website`} sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.25, flexShrink: 0, mx: { xs: 1.25, md: 2 }, px: { xs: 1.25, md: 1.5 }, py: 0.75, borderRadius: '12px', textDecoration: 'none', color: t.color.text, opacity: 0.9, transition: 'opacity .25s, background .25s, transform .25s', '&:hover, &:focus-visible': { opacity: 1, background: t.color.hover, transform: 'translateY(-1px)', outline: 'none' } }}>
-            <Box component="img" src={p.logo} alt="" sx={{ width: 26, height: 26, borderRadius: '7px', objectFit: 'cover', flexShrink: 0 }} />
+            <Box component="img" src={p.logo} alt="" sx={{ width: 26, height: 26, borderRadius: '7px', objectFit: 'cover', flexShrink: 0, ...(p.name === 'Ondo' && { 'html.light &': { filter: 'invert(1)' } }) }} />
             <Typography component="span" sx={{ fontSize: { xs: 17, md: 20 }, fontWeight: 600, letterSpacing: '-0.03em', whiteSpace: 'nowrap' }}>{p.name}</Typography>
           </Box>
         ))}

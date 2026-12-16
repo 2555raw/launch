@@ -26,7 +26,7 @@ export const DOC_SECTIONS: DocSection[] = [
     id: 'swap-and-bridge',
     title: 'Swap and Bridge',
     blocks: [
-      { kind: 'defs', items: [{ term: 'Swap', text: 'On BNB Chain. Trade one token for another, e.g. BNB → USDT or USDT → NVDAB.' }, { term: 'Bridge', text: 'Into BNB Chain. Bring funds you hold on another chain to BNB Chain, swapping on the way if needed, e.g. USDC on Ethereum → USDT on BNB Chain.' }] },
+      { kind: 'defs', items: [{ term: 'Swap', text: 'On BNB Chain. Trade one token for another, e.g. BNB → USDT or USDT → BABAB.' }, { term: 'Bridge', text: 'Into BNB Chain. Bring funds you hold on another chain to BNB Chain, swapping on the way if needed, e.g. USDC on Ethereum → USDT on BNB Chain.' }] },
       { kind: 'p', text: 'The Swap tab trades on BNB Chain. The Bridge tab lets you pick the chain you are coming from; the destination is always BNB Chain.' },
     ],
   },

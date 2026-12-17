@@ -55,8 +55,6 @@ export function NavSearch({ width = 240 }: { width?: number }) {
     return [...stocks, ...pages]
   }, [q, data])
 
-  useEffect(() => setSel(0), [q])
-
   const go = (h: Hit | undefined) => {
     if (!h) return
     setOpen(false)
@@ -89,6 +87,7 @@ export function NavSearch({ width = 240 }: { width?: number }) {
             onFocus={() => setOpen(true)}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
               setQ(e.target.value)
+              setSel(0)
               setOpen(true)
             }}
             onKeyDown={(e: React.KeyboardEvent) => {

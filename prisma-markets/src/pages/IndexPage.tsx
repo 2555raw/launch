@@ -1,5 +1,6 @@
 // Verdex Index: baskets of tokenized stocks as one token each. The page lists the indexes the factory
 // holds, prices them from the pools, and buys or sells shares through the router in one transaction.
+import { T } from '../lib/i18n'
 import { useEffect, useMemo, useState } from 'react'
 import { Avatar, Box, Button, InputBase, Typography } from '@mui/material'
 import { Link } from 'react-router-dom'
@@ -232,7 +233,7 @@ export default function IndexPage() {
       <PageHero
         label="Index"
         badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>{DEPLOYED ? 'Live' : 'Contracts not deployed'}</Box>}
-        title={<>A basket<br />becomes a token.</>}
+        title={<T en={<>A basket<br />becomes a token.</>} zh={<>一篮子股票，<br />变成一个代币。</>} />}
         lead={`An index is one ERC-20 backed by a fixed number of units of each stock behind it, held by a contract on ${ic.name}. Buy it with ${q} and one transaction buys every stock and issues your shares; sell it and the same happens in reverse. Or redeem it for the stocks themselves, any time. The contract holds the stocks and nothing else. No issuer, no manager${ic.key === 'robinhood' ? '. The router waives its fee for holders of the token named in its contract' : ''}.`}
         action={
           <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>

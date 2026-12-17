@@ -64,6 +64,9 @@ const SECURITY = {
   'cross-origin-opener-policy': 'same-origin-allow-popups',
   'x-dns-prefetch-control': 'off',
 }
+// The caller's IP for rate limits: the right-most X-Forwarded-For entry is the one the platform's proxy
+// added, so a client cannot dodge a limit by sending its own X-Forwarded-For with made-up addresses.
+const clientIp = (req) => String(req.headers['x-forwarded-for'] ?? '').split(',').map((s) => s.trim()).filter(Boolean).pop() ?? req.socket.remoteAddress ?? ''
 const server = http.createServer((req, res) => {
   for (const [k, v] of Object.entries(SECURITY)) res.setHeader(k, v)
   res.setHeader('content-security-policy', "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'")
@@ -72,7 +75,7 @@ const server = http.createServer((req, res) => {
   if (req.method === 'POST' && req.url === '/api/gift/claim') {
     let raw = ''
     req.on('data', (d) => { raw += d; if (raw.length > 32768) req.destroy() })
-    req.on('end', () => { const { body, seal } = readBody(raw); const ip = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? '').split(',')[0].trim(); relayClaim(key, ip, body).then((r) => { res.writeHead(r.status, { 'content-type': 'application/json', 'access-control-allow-origin': '*' }); res.end(JSON.stringify(seal(r.body))) }) })
+    req.on('end', () => { const { body, seal } = readBody(raw); const ip = clientIp(req); relayClaim(key, ip, body).then((r) => { res.writeHead(r.status, { 'content-type': 'application/json', 'access-control-allow-origin': '*' }); res.end(JSON.stringify(seal(r.body))) }) })
     return
   }
   const PUSH = { '/api/push/subscribe': pushSubscribe, '/api/push/unsubscribe': pushUnsubscribe, '/api/push/test': pushTest }
@@ -99,7 +102,7 @@ const server = http.createServer((req, res) => {
   if (req.method === 'GET' && req.url === '/api/pq/key') { res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-cache' }); return res.end(JSON.stringify(pqKey())) }
   if (req.method === 'GET' && req.url === '/api/push/key') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ key: pushKey() })) }
   if (req.method === 'GET' && req.url.startsWith('/api/quote?')) {
-    const ip = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? '').split(',')[0].trim()
+    const ip = clientIp(req)
     return signedQuote(req.url.slice('/api/quote'.length), ip).then((r) => {
       res.writeHead(r.status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...(r.status === 200 ? pqSign(r.body) : {}) })
       res.end(r.body)

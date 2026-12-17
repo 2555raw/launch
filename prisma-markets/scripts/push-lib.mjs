@@ -49,7 +49,7 @@ export async function sendTo(addr, payload) {
 export async function test(body) {
   const s = subs.get(String(body?.endpoint ?? ''))
   if (!s) return { ok: false, error: 'not subscribed' }
-  await webpush.sendNotification(s.sub, JSON.stringify({ title: 'Verdex', body: 'Notifications are on. You will hear from us when something runs.', url: '/notifications' })).catch(() => null)
+  await webpush.sendNotification(s.sub, JSON.stringify({ title: 'Rodra', body: 'Notifications are on. You will hear from us when something runs.', url: '/notifications' })).catch(() => null)
   return { ok: true }
 }
 

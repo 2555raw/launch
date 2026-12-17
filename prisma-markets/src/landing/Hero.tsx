@@ -11,6 +11,7 @@ import { pub } from '../lib/base'
 import { LaunchMachine } from './LaunchMachine'
 import { T, isZh, tr } from '../lib/i18n'
 import { actions } from '../store'
+import { TokenCa } from './TokenCa'
 
 // What Rodra is built on and plugs into on BNB Chain: every one of these is used by the site.
 const PARTNERS = [
@@ -94,6 +95,9 @@ export function Hero() {
               <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', background: pq.verified ? '#4ADE80' : t.color.textLabel, flexShrink: 0 }} />
               {pq.verified ? (isZh() ? <span className="notranslate" translate="no">{counts} · {pq.verified} 个数据源已在你的浏览器中完成后量子验证</span> : `${counts} · ${pq.verified} data feed${pq.verified === 1 ? "" : "s"} verified post-quantum in your browser`) : isZh() ? <span className="notranslate" translate="no">{counts}</span> : counts}
             </Typography>
+          </Reveal>
+          <Reveal onMount delay={0.3} y={8}>
+            <TokenCa />
           </Reveal>
         </Box>
         <Reveal onMount delay={0.2} y={20}>

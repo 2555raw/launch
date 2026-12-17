@@ -88,10 +88,11 @@ export function CountUp({ value }: { value: string }) {
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [inView, parsed, reduced])
-  if (!parsed) return <span ref={ref}>{value}</span>
+  if (!parsed) return <span ref={ref} className="notranslate" translate="no">{value}</span>
   const shown = reduced ? parsed.target : n
+  // Kept out of browser translation: a translator swaps the text node and the count then freezes at 0.
   return (
-    <span ref={ref}>
+    <span ref={ref} className="notranslate" translate="no">
       {parsed.prefix}
       {parsed.grouped ? shown.toLocaleString('en-US') : String(shown)}
       {parsed.suffix}

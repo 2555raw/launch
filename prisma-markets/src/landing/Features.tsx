@@ -218,9 +218,9 @@ function MarketsSection() {
   const routes = (tools?.bridges.length ?? 0) + (tools?.exchanges.length ?? 0)
   const issuers = new Set((assets?.assets ?? []).flatMap((a) => a.issuers)).size || '-'
   const rows = [
-    { label: 'Chains you can bring funds from', value: mainnet ? `${mainnet}` : '-' },
-    { label: 'Bridges and DEXs', value: routes ? `${routes}` : '-' },
-    { label: 'Issuers side by side', value: `${issuers}` },
+    { label: <T en="Chains you can bring funds from" zh="可转入资金的链" />, key: 'chains', value: mainnet ? `${mainnet}` : '-' },
+    { label: <T en="Bridges and DEXs" zh="跨链桥与 DEX" />, key: 'routes', value: routes ? `${routes}` : '-' },
+    { label: <T en="Issuers side by side" zh="并列比较的发行方" />, key: 'issuers', value: `${issuers}` },
   ]
   return (
     <Container>
@@ -250,17 +250,17 @@ function MarketsSection() {
             <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(6,6,6,0) 45%, rgba(6,6,6,.55) 75%, rgba(6,6,6,.88) 100%)' }} />
             <Box sx={{ position: 'relative' }}>
               <Typography sx={{ ...t.type.stat, color: t.color.text }}>{assetCount ? <CountUp value={`${assetCount}+`} /> : '-'}</Typography>
-              <Typography sx={{ ...t.type.body, color: t.color.text, mt: 1.5 }}>Tokenized assets</Typography>
-              <Typography sx={{ ...t.type.small, color: t.color.textMuted, mt: 0.5, maxWidth: 520 }}>Chinese stocks, the China ETF and commodities from every issuer, on BNB Chain.</Typography>
+              <Typography sx={{ ...t.type.body, color: t.color.text, mt: 1.5 }}><T en="Tokenized assets" zh="代币化资产" /></Typography>
+              <Typography sx={{ ...t.type.small, color: t.color.textMuted, mt: 0.5, maxWidth: 520 }}><T en="Chinese stocks, the China ETF and commodities from every issuer, on BNB Chain." zh="BNB Chain 上来自所有发行方的中国股票、中国 ETF 和大宗商品。" /></Typography>
             </Box>
           </Box>
         </Box>
         <Reveal delay={0.1} y={20} style={{ height: '100%' }}>
           <Box sx={{ background: t.color.raised, borderRadius: t.radius.card, p: { xs: 3, md: 3.25 }, minHeight: { md: 400 }, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 4 }}>
-            <Typography sx={{ ...t.type.body, color: t.color.textSoft }}>Tokenized Chinese stocks, gold, oil and any other token, priced across every DEX, bridge and solver, and the best return comes first.</Typography>
+            <Typography sx={{ ...t.type.body, color: t.color.textSoft }}><T en="Tokenized Chinese stocks, gold, oil and any other token, priced across every DEX, bridge and solver, and the best return comes first." zh="代币化的中国股票、黄金、原油及任何其他代币，在所有 DEX、跨链桥和求解器之间比价，最优回报排在最前。" /></Typography>
             <Box>
               {rows.map((r) => (
-                <Box key={r.label} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, py: 2, borderTop: line }}>
+                <Box key={r.key} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, py: 2, borderTop: line }}>
                   <Typography sx={{ ...t.type.lead, color: t.color.text }}>{r.label}</Typography>
                   <Typography sx={{ ...t.type.lead, color: t.color.textLabel, whiteSpace: 'nowrap' }}>{r.value === '-' ? '-' : <CountUp value={r.value} />}</Typography>
                 </Box>

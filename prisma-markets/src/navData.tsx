@@ -9,7 +9,7 @@ const doc = (label: string, id: string, icon: NavItem['icon']): NavItem => ({ la
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Markets',
-    match: ['/assets', '/issuers', '/watchlist', '/token'],
+    match: ['/assets', '/issuers', '/watchlist'],
     items: [
       { label: 'All markets', icon: GridIcon, path: '/assets' },
       ...([
@@ -44,6 +44,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   { label: 'Portfolio', match: ['/portfolio', '/profile'], items: [], link: { label: 'Portfolio', icon: BriefcaseIcon, path: '/portfolio' } },
+  { label: '$RODRA', match: ['/token'], items: [], link: { label: '$RODRA', icon: GemIcon, path: '/token' } },
   {
     label: 'Learn',
     match: ['/docs', '/quantum', '/contracts', '/changelog'],

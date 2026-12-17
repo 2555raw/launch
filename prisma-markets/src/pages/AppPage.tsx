@@ -1,4 +1,4 @@
-// The Verdex app: install it on a phone or a computer, and what it does once installed.
+// The Rodra app: install it on a phone or a computer, and what it does once installed.
 import { useEffect, useState } from 'react'
 import { Box, Button, Typography } from '@mui/material'
 import { Link as RouterLink } from 'react-router-dom'

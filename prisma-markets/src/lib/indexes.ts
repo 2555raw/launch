@@ -1,4 +1,4 @@
-// Verdex Index: baskets of tokenized stocks as one ERC-20 each. An index holds a fixed number of units of
+// Rodra Index: baskets of tokenized stocks as one ERC-20 each. An index holds a fixed number of units of
 // every component per share; the router buys
 // those units with USDG in the stocks' Uniswap v3 pools and issues the shares in one transaction, or
 // redeems and sells them back. This module reads the indexes, prices them from the pools, builds the
@@ -6,22 +6,14 @@
 import { useQuery } from '@tanstack/react-query'
 import { decodeEventLog, encodeDeployData, encodeFunctionData, erc20Abi, formatUnits, parseAbi, type Address, type ContractFunctionParameters } from 'viem'
 import factoryArtifact from '../../contracts/VerdexIndexFactory.json'
-import routerArtifact from '../../contracts/VerdexIndexRouter.json'
-import routerCLArtifact from '../../contracts/VerdexIndexRouterCL.json'
 import routerPCSArtifact from '../../contracts/VerdexIndexRouterPCS.json'
 import type { Asset } from './api'
-import { ROBINHOOD_INDEX, legTier, type IndexChain } from './indexChains'
+import { legTier, type IndexChain } from './indexChains'
 import { waitForTx } from './lifi'
 import { deepEnough } from './autopilot'
 import { MULTICALL3, USDG, clientFor, ensureChainOn, sendTx, stockTokensOn, type Pool, type StockToken, type TxCtx } from './pools'
 
-// Robinhood Chain, for the modules that only read there (the treasury's fee tally).
-export const FACTORY_ADDRESS = ROBINHOOD_INDEX.factoryAddress
-export const ROUTER_ADDRESS = ROBINHOOD_INDEX.routerAddress
-export const DEPLOYED = ROBINHOOD_INDEX.deployed
 const ZERO = '0x0000000000000000000000000000000000000000' as Address
-export const FACTORY = ROBINHOOD_INDEX.factory
-export const ROUTER = ROBINHOOD_INDEX.router
 export const DEAD = '0x000000000000000000000000000000000000dEaD' as Address
 
 export const factoryAbi = parseAbi([
@@ -48,7 +40,7 @@ export const indexAbi = parseAbi([
   'function setMaxSupply(uint256 maxSupply_)',
 ])
 export const routerAbi = parseAbi([
-  'constructor(address factory_,address usdg_,address verdex_,address treasury_,uint16 feeBps_)',
+  'constructor(address factory_,address usdg_,address feeToken_,address treasury_,uint16 feeBps_)',
   'function spotIn(address index,uint256 shares,uint24[] fees) view returns (uint256 total,uint256[] perLeg)',
   'function spotOut(address index,uint256 shares,uint24[] fees) view returns (uint256 total,uint256[] perLeg)',
   'function buy(address index,uint256 shares,uint256 maxIn,uint24[] fees,uint256[] maxInPerLeg,address to) returns (uint256)',
@@ -60,35 +52,23 @@ export const routerAbi = parseAbi([
   'event Sold(address indexed index,address indexed seller,address indexed to,uint256 shares,uint256 usdgOut,uint256 fee)',
 ])
 export const FACTORY_BYTECODE = factoryArtifact.bytecode as `0x${string}`
-export const ROUTER_BYTECODE = routerArtifact.bytecode as `0x${string}`
-export const ROUTER_CL_BYTECODE = routerCLArtifact.bytecode as `0x${string}`
 export const ROUTER_PCS_BYTECODE = routerPCSArtifact.bytecode as `0x${string}`
-export const routerBytecodeFor = (ic: IndexChain) => (ic.dex === 'slipstream' ? ROUTER_CL_BYTECODE : ic.dex === 'pancake-v3' ? ROUTER_PCS_BYTECODE : ROUTER_BYTECODE)
+export const routerBytecodeFor = (ic: IndexChain) => { void ic; return ROUTER_PCS_BYTECODE }
 export const DEFAULT_FEE_BPS = 25
 export const DEFAULT_SLIPPAGE_BPS = 100
 export const DEFAULT_CAP = 25_000n * 10n ** 18n
 const ONE = 10n ** 18n
 
-// The indexes Verdex creates at launch: equal value per component, one share worth one USDG at creation.
+// The indexes created at launch: equal value per component, one share worth one USDG at creation.
 export type Template = { name: string; symbol: string; tickers: string[]; blurb: string }
-export const TEMPLATES: Template[] = [
-  { name: 'China Leaders', symbol: 'RCN', tickers: ['BABA', 'PDD', 'FXI'], blurb: 'Alibaba, PDD and the China large-cap ETF, equal weight at creation.' },
-  { name: 'Gold and Silver', symbol: 'RAU', tickers: ['XAUT', 'GLD', 'SLV'], blurb: 'Gold and silver, equal weight at creation.' },
-  { name: 'Hard Assets', symbol: 'RHARD', tickers: ['XAUT', 'SLV', 'USO', 'COPX'], blurb: 'Gold, silver, oil and copper.' },
-]
 // Chinese stocks and commodities only; on BNB Chain each leg trades in a PancakeSwap v3 pool quoted in USDT.
 export const BSC_TEMPLATES: Template[] = [
   { name: 'China Leaders', symbol: 'RCN', tickers: ['BABA', 'PDD', 'FXI'], blurb: 'Alibaba, PDD and the China large-cap ETF, equal weight at creation.' },
   { name: 'China and Gold', symbol: 'RCG', tickers: ['BABA', 'PDD', 'FXI', 'XAUT'], blurb: 'The China leaders with gold beside them, equal weight at creation.' },
   { name: 'Alibaba and Gold', symbol: 'RBG', tickers: ['BABA', 'XAUT'], blurb: 'Alibaba and gold, the two deepest pools on BNB Chain, half and half at creation.' },
 ]
-export const BASE_TEMPLATES: Template[] = [
-  { name: 'China Leaders', symbol: 'RCN', tickers: ['BABA', 'PDD', 'FXI'], blurb: 'Alibaba, PDD and the China large-cap ETF, equal weight at creation.' },
-  { name: 'Gold and Silver', symbol: 'RAU', tickers: ['XAUT', 'GLD', 'SLV'], blurb: 'Gold and silver, equal weight at creation.' },
-  { name: 'Hard Assets', symbol: 'RHARD', tickers: ['XAUT', 'SLV', 'USO', 'COPX'], blurb: 'Gold, silver, oil and copper.' },
-]
-export const templatesFor = (ic: IndexChain) => (ic.key === 'base' ? BASE_TEMPLATES : ic.key === 'bsc' ? BSC_TEMPLATES : TEMPLATES)
-// The indexes Verdex made. Anything else from the factories is a community index, shown with its creator.
+export const templatesFor = (ic: IndexChain) => { void ic; return BSC_TEMPLATES }
+// The official indexes. Anything else from the factories is a community index, shown with its creator.
 export const OFFICIAL_INDEXES = new Set([
   '0x7809595cc37a464e973211eae8bbaffa4c5712d9', '0x5f9850cb867f3d4fbf00ceb25d6e07a2ecd2e697', '0xbdccaa07729fe69ce10177b19c9ba7bb40c57bda', '0x0356b1cbbb5fb810aba76ccf0d2c2f130fa21f87',
   '0x4b2427281b2e99e094c869f23b026d0f96762a82',
@@ -134,7 +114,7 @@ export type IndexInfo = {
   components: IndexComponent[]
   navUsd: number // one share, from the pools' spot prices
   tvlUsd: number
-  fees: number[] // the router's tier per component: the fee of the deepest quote pool, or its tick spacing on Slipstream
+  fees: number[] // the router's tier per component: the fee of the deepest quote pool
   tradable: boolean // every component has a deep enough quote pool
   official: boolean // listed by Rodra: made by the router's owner, or one of the launch indexes
   chain: IndexChain
@@ -198,13 +178,13 @@ export function useIndexes(ic: IndexChain, assets: Asset[] | undefined, pools: P
   return useQuery({ queryKey: ['indexes', ic.key, pools?.length ?? 0], queryFn: () => readIndexes(ic, assets!, pools!), enabled: ic.deployed && !!assets && !!pools, staleTime: 30_000, refetchInterval: 60_000, retry: 1 })
 }
 
-export type IndexWallet = { shares: Record<string, bigint>; usdg: bigint; usdgAllowance: bigint; verdex: bigint; feeBps: number }
+export type IndexWallet = { shares: Record<string, bigint>; usdg: bigint; usdgAllowance: bigint; exempt: bigint; feeBps: number }
 export async function readWallet(ic: IndexChain, owner: Address, indexes: Address[]): Promise<IndexWallet> {
   const c = clientFor(ic)
   const contracts: ContractFunctionParameters[] = [
     { address: ic.quote.address, abi: erc20Abi, functionName: 'balanceOf', args: [owner] },
     { address: ic.quote.address, abi: erc20Abi, functionName: 'allowance', args: [owner, ic.router] },
-    { address: ic.verdex === ZERO ? ic.quote.address : ic.verdex, abi: erc20Abi, functionName: 'balanceOf', args: [ic.verdex === ZERO ? ZERO : owner] },
+    { address: ic.feeToken === ZERO ? ic.quote.address : ic.feeToken, abi: erc20Abi, functionName: 'balanceOf', args: [ic.feeToken === ZERO ? ZERO : owner] },
     { address: ic.router, abi: routerAbi, functionName: 'feeBps' },
     ...indexes.map((address): ContractFunctionParameters => ({ address, abi: indexAbi, functionName: 'balanceOf', args: [owner] })),
   ]
@@ -212,7 +192,7 @@ export async function readWallet(ic: IndexChain, owner: Address, indexes: Addres
   const v = (k: number) => (res[k].status === 'success' ? (res[k].result as bigint) : 0n)
   const shares: Record<string, bigint> = {}
   indexes.forEach((a, i) => (shares[lc(a)] = v(4 + i)))
-  return { shares, usdg: v(0), usdgAllowance: v(1), verdex: ic.verdex === ZERO ? 0n : v(2), feeBps: Number(v(3)) }
+  return { shares, usdg: v(0), usdgAllowance: v(1), exempt: ic.feeToken === ZERO ? 0n : v(2), feeBps: Number(v(3)) }
 }
 export function useIndexWallet(ic: IndexChain, owner: Address | undefined, indexes: Address[] | undefined) {
   return useQuery({ queryKey: ['index-wallet', ic.key, owner?.toLowerCase(), indexes?.length ?? 0], queryFn: () => readWallet(ic, owner!, indexes!), enabled: ic.deployed && !!owner && !!indexes, staleTime: 10_000, retry: 1 })
@@ -308,8 +288,8 @@ export async function deployFactory(ctx0: TxCtx, ic: IndexChain) {
   ctx.onPhase('done')
   return { hash, address: receipt.contractAddress as Address }
 }
-// The router's constructor: the DEX factory, the quote token, VERDEX (zero where it does not exist), the treasury and the fee.
-export const routerArgs = (ic: IndexChain, treasury: Address, feeBps: number) => [ic.dexFactory, ic.quote.address, ic.verdex, treasury, feeBps] as const
+// The router's constructor: the DEX factory, the quote token, the fee-exempt token (zero: none on BNB Chain), the treasury and the fee.
+export const routerArgs = (ic: IndexChain, treasury: Address, feeBps: number) => [ic.dexFactory, ic.quote.address, ic.feeToken, treasury, feeBps] as const
 export async function deployRouter(ctx0: TxCtx, ic: IndexChain, treasury: Address, feeBps: number) {
   const ctx = onChain(ctx0, ic)
   await ensureChainOn(ctx, ic)

@@ -4,7 +4,7 @@
 // and kept in IndexedDB: page scripts can use it but can never read it out. localStorage only ever holds
 // ciphertext. Where IndexedDB is unavailable (some private windows) values stay in memory for the session.
 const PREFIX = 'sec:'
-const LEGACY = ['verdex-agent-key', 'verdex-push-follow'] // stored in plain text by earlier versions
+const LEGACY: string[] = [] // keys stored in plain text by earlier versions
 const mem = new Map<string, string>()
 let key: CryptoKey | null = null
 let state: 'off' | 'encrypted' | 'memory' = 'off'

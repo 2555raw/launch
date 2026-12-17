@@ -53,7 +53,7 @@ export const DOC_SECTIONS: DocSection[] = [
     ],
   },
   {
-    id: 'verdex-pools',
+    id: 'rodra-pools',
     title: 'Stock Pools',
     blocks: [
       { kind: 'p', text: `Stock Pools is where you provide that liquidity. It reads every PancakeSwap v3 pool of a tokenized stock on BNB Chain from the factory, against USDT, USDC and BNB at every fee tier, and lets you open, top up, collect from and close positions from ${N}, signed in your own wallet. ${N} adds no contract and takes no fee on it.` },
@@ -95,7 +95,7 @@ export const DOC_SECTIONS: DocSection[] = [
     ],
   },
   {
-    id: 'verdex-index',
+    id: 'rodra-index',
     title: 'Index',
     blocks: [
       { kind: 'p', text: `An index is a basket of tokenized stocks as one ERC-20 on BNB Chain, bought and sold with USDT through PancakeSwap v3 pools. Each share is backed by a fixed number of units of every stock in it, set when the index is created and never changed, held by the index contract. Buying an index goes through the router, which buys exactly those units in each stock's PancakeSwap v3 pool, issues the shares and refunds the USDT it did not need, all in one transaction. Selling does the same in reverse. Redeeming hands you the stocks themselves, with no pool and no fee. The contracts are open source, verified on Sourcify, and unaudited.` },

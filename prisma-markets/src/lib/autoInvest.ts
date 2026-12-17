@@ -6,10 +6,7 @@ import { useSyncExternalStore } from 'react'
 import { encodeFunctionData, erc20Abi, maxUint256, parseUnits, type Address, type WalletClient } from 'viem'
 import { LIFI, lifiInit, type Chain } from './api'
 import { assertPreview, chainMeta, fetchQuote, isNative, readAllowance, waitForTx, type ChainX, type Quote } from './lifi'
-import { VERDEX_TOKEN } from './holding'
 
-export { VERDEX_TOKEN }
-// Verdex fee on scheduled buys for wallets that do not hold the token, as a fraction. Holders pay none.
 // Platform fee on trades, as a fraction, collected by LI.FI for the integrator in lib/lifi.ts. Zero
 // unless VITE_PLATFORM_FEE is set and that integrator has a fee wallet registered with LI.FI.
 export const PLATFORM_FEE = Number(import.meta.env.VITE_PLATFORM_FEE ?? 0)
@@ -31,7 +28,7 @@ export const PAY_TOKENS: (PlanToken & { chain: string })[] = [
 ]
 
 // Store: plans live in localStorage, keyed by nothing but filtered by owner when shown.
-const KEY = 'verdex-auto-invest-plans'
+const KEY = 'rodra-auto-invest-plans'
 let plans: Plan[] = load()
 const listeners = new Set<() => void>()
 function load(): Plan[] {
@@ -130,7 +127,7 @@ export async function tokenPrice(token: PlanToken) {
   return price
 }
 
-// Quote for one buy of the plan. Non-holders carry the Verdex fee; if the route rejects the fee, the buy still goes through without it.
+// Quote for one buy of the plan. Buys carry the platform fee; if the route rejects the fee, the buy still goes through without it.
 export async function quotePlan(plan: Plan, fromAddress: Address, holder: boolean, signal?: AbortSignal): Promise<{ quote: Quote; fromAmount: string }> {
   const price = await tokenPrice(plan.pay)
   const units = (plan.amountUsd / price).toFixed(Math.min(plan.pay.decimals, 8))

@@ -1,4 +1,4 @@
-// Verdex Vaults: a target allocation across tokenized assets, held in the user's own wallet and kept on
+// Rodra Vaults: a target allocation across tokenized assets, held in the user's own wallet and kept on
 // target by rebalances the wallet confirms. A vault is a list of assets with weights, a chain, a quote
 // token to fund it with, and a rebalance rule (a schedule, a drift threshold, or both). Balances and
 // prices are read live; when the vault drifts past its threshold or its date comes, the app plans the
@@ -41,7 +41,7 @@ export const QUOTE_TOKENS = PAY_TOKENS
 export const MAX_ASSETS = 12
 
 // Store: vaults live in localStorage, filtered by owner when shown.
-const KEY = 'verdex-vaults'
+const KEY = 'rodra-vaults'
 let vaults: Vault[] = load()
 const listeners = new Set<() => void>()
 function load(): Vault[] {
@@ -195,7 +195,7 @@ export const PHASE_LABEL: Record<Phase, string> = { idle: '', switching: 'Switch
 export type Progress = { phase: Phase; step: number; steps: number; trade?: PlannedTrade; error?: string }
 
 // Execute a planned rebalance trade by trade. Each trade is a LI.FI swap on the vault's chain, approved
-// once per token, confirmed in the wallet. Non-holders carry the Verdex fee; when the route rejects it,
+// once per token, confirmed in the wallet. Swaps carry the platform fee; when the route rejects it,
 // the trade still goes through without it.
 export async function executeRebalance(v: Vault, trades: PlannedTrade[], ctx: { walletClient: WalletClient; account: { address: Address; chainId: number }; chain: ChainX; switchChain: (chainId: number, meta?: ReturnType<typeof chainMeta>) => Promise<void>; holder: boolean; driftBefore: number; onProgress: (p: Progress) => void }): Promise<Rebalance> {
   const steps = trades.length

@@ -7,7 +7,7 @@
 // helper answers the common requests so the flow can be tried.
 import { formatUnits, type Address } from 'viem'
 import type Anthropic from '@anthropic-ai/sdk'
-import { ROBINHOOD, type Asset, type AssetToken } from './api'
+import { BNB, type Asset, type AssetToken } from './api'
 import { readBalance, type ChainX } from './lifi'
 import { CADENCES, PAY_TOKENS, PLATFORM_FEE, addPlan, firstRunAt, getPlans, tokenPrice, type Cadence, type PlanToken } from './autoInvest'
 import { EXPIRIES, addOrder, describe, getOrders, isLive, nowMs, type Side, type Trigger } from './orders'
@@ -22,7 +22,7 @@ export const PROVIDERS: { key: Provider; label: string; model: string; hint: str
   { key: 'openai', label: 'OpenAI', model: 'gpt-5', hint: 'sk-…', keysUrl: 'https://platform.openai.com/api-keys' },
   { key: 'demo', label: 'No key', model: '', hint: '' },
 ]
-const KEY = 'verdex-agent-key'
+const KEY = 'rodra-agent-key'
 export function loadConfig(): AgentConfig {
   try {
     const raw = getSecure(KEY)
@@ -244,8 +244,8 @@ export async function runTool(name: string, raw: unknown, ctx: ToolCtx, emit: (e
       const rule = MANDATE_RULES[ruleKey]
       const given = (Array.isArray(input.tickers) ? (input.tickers as unknown[]).map(String) : []).slice(0, 12)
       const tickers: string[] = [], dropped: string[] = []
-      for (const tk of given) { const a = findAssets(ctx.assets, tk, 1)[0]; const v = a?.tokens.find((x) => x.chainId === ROBINHOOD); if (a && v && !tickers.includes(a.ticker)) tickers.push(a.ticker); else dropped.push(tk) }
-      if (!tickers.length) return fail(`None of those stocks is on Robinhood Chain${dropped.length ? ` (${dropped.join(', ')})` : ''}. Use search_assets and pick ones issued there.`)
+      for (const tk of given) { const a = findAssets(ctx.assets, tk, 1)[0]; const v = a?.tokens.find((x) => x.chainId === BNB); if (a && v && !tickers.includes(a.ticker)) tickers.push(a.ticker); else dropped.push(tk) }
+      if (!tickers.length) return fail(`None of those stocks is on BNB Chain${dropped.length ? ` (${dropped.join(', ')})` : ''}. Use search_assets and pick ones issued there.`)
       const paramPct = [2, 3, 5, 10].includes(n('param_pct') ?? -1) ? n('param_pct')! : 3
       const perTrade = [25, 50, 100, 250, 500].includes(n('per_trade_usd') ?? -1) ? n('per_trade_usd')! : 100
       const perDayX = [1, 2, 3, 5].includes(n('trades_per_day') ?? -1) ? n('trades_per_day')! : 2
@@ -254,7 +254,7 @@ export async function runTool(name: string, raw: unknown, ctx: ToolCtx, emit: (e
       const cooldown = ({ '6h': 21_600, day: 86_400, '3d': 259_200, week: 604_800 } as Record<string, number>)[s('cooldown')] ?? 86_400
       const expires = ({ month: 30 * 86_400, quarter: 90 * 86_400, never: 0 } as Record<string, number>)[s('expires')] ?? 30 * 86_400
       const joined = tickers.length <= 1 ? tickers.join('') : `${tickers.slice(0, -1).join(', ')} or ${tickers[tickers.length - 1]}`
-      const p: MandateProposal = { id: pid(), kind: 'mandate', status: 'pending', rule: ruleKey, ruleName: rule.name, side: rule.side, hourly, weekX, paramBps: paramPct * 100, tickers, perTrade, perDay: perTrade * perDayX, budget, cooldown, expires, chain: chainName(ctx, ROBINHOOD, 'Robinhood Chain'), summary: `${rule.name}: ${rule.side === 'buy' ? usd(perTrade) : `up to ${usd(perTrade)}`} of ${joined} when one is ${paramPct}% ${rule.dir} ${hourly ? 'in the last hour' : 'on the day'}` }
+      const p: MandateProposal = { id: pid(), kind: 'mandate', status: 'pending', rule: ruleKey, ruleName: rule.name, side: rule.side, hourly, weekX, paramBps: paramPct * 100, tickers, perTrade, perDay: perTrade * perDayX, budget, cooldown, expires, chain: chainName(ctx, BNB, 'Robinhood Chain'), summary: `${rule.name}: ${rule.side === 'buy' ? usd(perTrade) : `up to ${usd(perTrade)}`} of ${joined} when one is ${paramPct}% ${rule.dir} ${hourly ? 'in the last hour' : 'on the day'}` }
       emit({ type: 'proposal', proposal: p })
       return JSON.stringify({ proposal_id: p.id, summary: p.summary, caps: `${usd(perTrade)} a trade, ${usd(perTrade * perDayX)} a day${weekX ? `, ${usd(perTrade * perDayX * weekX)} a week` : ''}${budget ? `, ${usd(budget)} in all` : ''}`, cooldown: s('cooldown') || 'day', expires: s('expires') || 'month', dropped: dropped.length ? dropped : undefined, note: "Queued for the user's approval. Approving opens the mandate on the Agent without you page, where their wallet signs it; nothing is on the chain yet." })
     }

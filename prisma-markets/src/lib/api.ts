@@ -6,12 +6,9 @@ import { pub } from './base'
 import { verifiedJson } from './pq'
 
 export const ARC = 5042
-export const ROBINHOOD = 4663
 export const BNB = 56
-export const BASE = 8453
 // The home chain: swaps, stock pages and pools default to BNB Chain.
 export const HOME_CHAIN = BNB
-export const LIVE_CHAINS = [BNB, BASE]
 export const LIFI = 'https://li.quest/v1'
 // Optional LI.FI API key (VITE_LIFI_API_KEY) lifts the public per-IP rate limit on quotes and token lists.
 export const lifiInit = (): RequestInit => (import.meta.env.VITE_LIFI_API_KEY ? { headers: { 'x-lifi-api-key': String(import.meta.env.VITE_LIFI_API_KEY) } } : {})
@@ -61,7 +58,6 @@ async function withFallback<T>(live: () => Promise<T>, snapshot: string): Promis
   }
 }
 
-// Rodra runs on BNB Chain: Robinhood Chain tokens and the Robinhood issuer are left out everywhere.
 // The site runs on BNB Chain only: every asset, basket and issuer shown is the BNB Chain one.
 export const HOME_CHAIN_ID = 56
 const HIDDEN_CHAINS = new Set([4663])
@@ -89,7 +85,7 @@ export function useTools() {
 export function useTokens(chains: number[]) {
   return useQuery({
     queryKey: ['tokens', chains.join(',')],
-    queryFn: () => withFallback(() => getJson<{ tokens: Record<string, Token[]> }>(`${LIFI}/tokens?chains=${chains.join(',')}`), '/api/lifi-tokens-arc-robinhood.json'),
+    queryFn: () => withFallback(() => getJson<{ tokens: Record<string, Token[]> }>(`${LIFI}/tokens?chains=${chains.join(',')}`), '/api/lifi-tokens-bsc.json'),
     staleTime: 5 * 60_000,
   })
 }
@@ -170,7 +166,6 @@ const issuerLogoFiles: Record<string, string> = {
   Theo: '/logos/issuers/theo.png',
   Backed: '/logos/issuers/backed.png',
   Kamino: '/img/cdn_kamino_finance__kamino.svg',
-  Verdex: '/favicon-verdex.svg',
 }
 export const ISSUER_LOGOS: Record<string, string> = Object.fromEntries(Object.entries(issuerLogoFiles).map(([k, v]) => [k, pub(v)]))
 
@@ -178,7 +173,6 @@ const chainNameLogoFiles: Record<string, string> = {
   'BNB Chain': '/logos/chains/56.svg',
   Base: '/logos/chains/8453.svg',
   Ethereum: '/logos/chains/1.svg',
-  'Robinhood Chain': '/logos/chains/4663.svg',
   Solana: '/logos/chains/1151111081099710.svg',
   HyperEVM: '/logos/chains/999.svg',
   Arbitrum: '/logos/chains/42161.svg',

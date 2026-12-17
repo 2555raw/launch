@@ -1,5 +1,5 @@
 // Every index anyone has made with the open factory, on BNB Chain: its stocks, its creator, what it
-// holds. Nothing curated, nothing promoted. Verdex's own indexes are on the Index page.
+// holds. Nothing curated, nothing promoted. Rodra's own indexes are on the Index page.
 import { useMemo, useState } from 'react'
 import { Box, Button, Typography } from '@mui/material'
 import { Link } from 'react-router-dom'

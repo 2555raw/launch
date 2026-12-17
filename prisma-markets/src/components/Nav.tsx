@@ -336,7 +336,7 @@ export function Nav() {
     >
       <Box
         component="a"
-        id="verdex-logo"
+        id="rodra-logo"
         href="/"
         aria-label={`${BRAND.name} home`}
         onClick={(e: React.MouseEvent) => {

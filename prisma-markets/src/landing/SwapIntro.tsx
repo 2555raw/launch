@@ -5,7 +5,7 @@ import { Bt } from '../theme/styles'
 import { Pill } from '../components/ui'
 import { useChains, useTools } from '../lib/api'
 
-const KEY = 'verdex-swap-intro-seen'
+const KEY = 'rodra-swap-intro-seen'
 
 export function SwapIntro() {
   const [seen, setSeen] = useState(() => {

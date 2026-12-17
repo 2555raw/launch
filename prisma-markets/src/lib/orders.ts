@@ -1,5 +1,5 @@
 // Orders: limit and stop orders on tokenized assets, kept on this device and filled from the user's own
-// wallet. An order names an asset, a side, a trigger price and a size. While Verdex is open the price is
+// wallet. An order names an asset, a side, a trigger price and a size. While Rodra is open the price is
 // watched; when it crosses the trigger the order is marked triggered, the user is reminded, and one tap
 // prices the swap through LI.FI and asks the wallet to confirm it. Nothing is custodial and nothing
 // moves before that confirmation.
@@ -28,7 +28,7 @@ export const explain = (side: Side, trigger: Trigger) =>
   side === 'buy' ? (trigger === 'below' ? 'Buys when the price falls to your level or lower.' : 'Buys when the price breaks above your level.') : trigger === 'above' ? 'Sells when the price rises to your level or higher.' : 'Sells when the price falls to your level or lower: a stop-loss.'
 
 // Store, like plans and vaults.
-const KEY = 'verdex-orders'
+const KEY = 'rodra-orders'
 let orders: Order[] = load()
 const listeners = new Set<() => void>()
 function load(): Order[] {
@@ -120,7 +120,7 @@ export type Phase = 'idle' | 'switching' | 'pricing' | 'approving' | 'confirming
 export const PHASE_LABEL: Record<Phase, string> = { idle: '', switching: 'Switch network in your wallet…', pricing: 'Finding the best route…', approving: 'Approve once in your wallet…', confirming: 'Confirm the fill in your wallet…', pending: 'Waiting for the network…', done: 'Filled', failed: 'Failed' }
 
 // Fill an order: buys spend the quote token for the asset, sells spend the asset for the quote token.
-// Non-holders carry the Verdex fee; when the route rejects the fee, the fill still goes through without it.
+// Fills carry the platform fee; when the route rejects the fee, the fill still goes through without it.
 export async function fillOrder(o: Order, ctx: { walletClient: WalletClient; account: { address: Address; chainId: number }; chains: Chain[]; switchChain: (chainId: number, meta?: ReturnType<typeof chainMeta>) => Promise<void>; holder: boolean; onPhase: (p: Phase) => void }): Promise<Run> {
   const from = o.side === 'buy' ? o.quote : o.asset
   const to = o.side === 'buy' ? o.asset : o.quote

@@ -3,7 +3,7 @@
 import { pqPost } from './pqChannel'
 import { getSecure, setSecure } from './secureStore'
 
-export const PUSH_FOLLOW_KEY = 'verdex-push-follow'
+export const PUSH_FOLLOW_KEY = 'rodra-push-follow'
 const KEY = PUSH_FOLLOW_KEY
 export const pushSupported = () => typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
 // The followed wallets are kept encrypted on this device (secureStore).

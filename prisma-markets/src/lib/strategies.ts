@@ -15,7 +15,6 @@ export type Strategy = { id: string; manager: Manager; name: string; tagline: st
 export type StrategiesFile = { updatedAt: string; about: string; strategies: Strategy[] }
 
 export const SITE = typeof location === 'undefined' ? '' : location.origin
-export const REPO = 'https://github.com/useverdex/verdex'
 export const versionOf = (s: Strategy) => s.history.length
 export const current = (s: Strategy) => s.history[s.history.length - 1]
 

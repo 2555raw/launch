@@ -6,7 +6,7 @@ import { Bt, Lt } from '../theme/styles'
 import { MarkIcon } from './Logo'
 import { INSTALL_EVENT, canPromptInstall, isIOS, isStandalone, onInstallPromptChange, promptInstall } from '../lib/pwa'
 
-const KEY = 'verdex-install-seen'
+const KEY = 'rodra-install-seen'
 const AUTO_DELAY = 12000
 
 function ShareIcon({ size = 16 }: { size?: number }) {
@@ -28,7 +28,7 @@ function PlusSquareIcon({ size = 16 }: { size?: number }) {
   )
 }
 
-// Bottom sheet inviting phone visitors to keep Verdex on their home screen. Opens once by itself,
+// Bottom sheet inviting phone visitors to keep Rodra on their home screen. Opens once by itself,
 // and whenever a "Get the app" link fires the install event.
 export function InstallSheet() {
   const theme = useTheme()

@@ -20,7 +20,7 @@ import { Page, PageHero, Panel } from './common'
 
 type Tx = { phase: Phase; hash?: string; error?: string }
 const Label = ({ children }: { children: React.ReactNode }) => <Typography sx={{ ...t.type.overline, color: t.color.textLabel, mb: 1.25 }}>{children}</Typography>
-const nameProblem = (n: string) => (n.trim().length < 3 ? 'At least 3 characters.' : n.length > 40 ? 'At most 40 characters.' : /^\s*verdex/i.test(n) ? 'This name prefix is reserved by the index factory.' : null)
+const nameProblem = (n: string) => (n.trim().length < 3 ? 'At least 3 characters.' : n.length > 40 ? 'At most 40 characters.' : /^\s*rodra/i.test(n) ? 'This name prefix is reserved by the index factory.' : null)
 const symbolProblem = (s: string) => (!/^[A-Z0-9]{2,8}$/.test(s) ? '2 to 8 letters or digits.' : /^VX/.test(s) ? 'Tickers starting with VX are reserved by the index factory.' : null)
 
 export default function IndexCreatePage() {

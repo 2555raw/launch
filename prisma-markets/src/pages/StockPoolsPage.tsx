@@ -345,8 +345,8 @@ export default function StockPoolsPage() {
     return { n: d.length, liq, vol, fees }
   }, [pools.data])
   const refresh = () => {
-    qc.invalidateQueries({ queryKey: ['verdex-positions'] })
-    qc.invalidateQueries({ queryKey: ['verdex-pools'] })
+    qc.invalidateQueries({ queryKey: ['rodra-positions'] })
+    qc.invalidateQueries({ queryKey: ['rodra-pools'] })
   }
   const pick = (p: Pool) => {
     setSel(p.address)

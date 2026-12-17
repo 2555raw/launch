@@ -103,7 +103,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let saved: string | null = null
     try {
-      saved = localStorage.getItem('assetra.wallet') ?? localStorage.getItem('verdex.wallet')
+      saved = localStorage.getItem('assetra.wallet')
     } catch {
       /* ignore */
     }
@@ -128,7 +128,6 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     setAccount(null)
     try {
       localStorage.removeItem('assetra.wallet')
-      localStorage.removeItem('verdex.wallet')
     } catch {
       /* ignore */
     }

@@ -122,7 +122,7 @@ export default function ContractsPage() {
           The source is in the repository under contracts/. Build it with solc 0.8.28, optimizer on with 1,000 runs, via-IR, EVM version paris, and compare the runtime code with the chain, or open the address on the explorer and Sourcify. Creation code hashes of what this page compares against:
         </Typography>
         <Box component="pre" className="notranslate" translate="no" sx={{ ...mono, m: 0, mt: 1.5, p: 2, borderRadius: t.radius.input, background: t.color.raised, fontSize: 12, overflowX: 'auto' }}>
-          {`VerdexIndexFactory    ${artifactHash('factory')}\nVerdexIndexRouterPCS  ${artifactHash('router-pcs')}\nVerdexIndexRouterCL   ${artifactHash('router-cl')}\n\ncast code <address> --rpc-url https://bsc-rpc.publicnode.com`}
+          {`VerdexIndexFactory    ${artifactHash('factory')}\nVerdexIndexRouterPCS  ${artifactHash('router-pcs')}\n\ncast code <address> --rpc-url https://bsc-rpc.publicnode.com`}
         </Box>
         <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 1.5 }}>A matching byte check proves what the code is, not that it is safe: these contracts have not been audited by a third party.</Typography>
       </Panel>

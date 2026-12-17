@@ -1,13 +1,12 @@
 // Stock Pools: liquidity for tokenized stocks through concentrated-liquidity DEXes already deployed on
-// each chain: PancakeSwap v3 on BNB Chain (the default) and Uniswap v3 on Robinhood Chain. The pool list
+// BNB Chain: PancakeSwap v3. The pool list
 // is discovered from the factory for every stock token the site knows, market figures come from
 // DexScreener, the price and tick from the pool itself, and positions from the position manager. Every
 // transaction is built here and signed in the wallet.
 import { useQuery } from '@tanstack/react-query'
 import { encodeFunctionData, erc20Abi, formatUnits, maxUint256, parseAbi, type Address, type WalletClient } from 'viem'
-import { BNB, ROBINHOOD, type Asset } from './api'
+import { BNB, type Asset } from './api'
 import { chainMeta, publicClientFor, waitForTx, type ChainX } from './lifi'
-import { readEthUsd } from './token'
 import type { IndexChain } from './indexChains'
 
 export const MULTICALL3 = '0xcA11bde05977b3631167028862bE2a173976CA11' as Address
@@ -55,26 +54,8 @@ export const BSC_NET: PoolNet = {
   dexscreener: 'bsc',
   feeProtocol32: true,
 }
-export const RH_NET: PoolNet = {
-  id: ROBINHOOD,
-  key: 'robinhood',
-  name: 'Robinhood Chain',
-  rpc: ['https://rpc.mainnet.chain.robinhood.com/'],
-  explorer: 'https://robin.etherscan.io',
-  dexName: 'Uniswap v3',
-  factory: '0x1f7d7550B1b028f7571E69A784071F0205FD2EfA',
-  positionManager: '0x73991a25C818Bf1f1128dEAaB1492D45638DE0D3',
-  quotes: [USDG, { address: '0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73', symbol: 'WETH', decimals: 18 }],
-  wrapped: { address: '0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73', symbol: 'WETH', decimals: 18 },
-  native: 'ETH',
-  tiers: [100, 500, 3000, 10000],
-  spacing: { 100: 1, 500: 10, 3000: 60, 10000: 200 },
-  dexscreener: 'robinhood',
-  feeProtocol32: false,
-}
 // The chain Stock Pools runs on.
 export const POOL_NET = BSC_NET
-export const netOf = (chainId: number) => (chainId === ROBINHOOD ? RH_NET : BSC_NET)
 export const POSITION_MANAGER = POOL_NET.positionManager
 
 const factoryAbi = parseAbi(['function getPool(address,address,uint24) view returns (address)'])
@@ -120,8 +101,8 @@ export type Pool = {
 }
 export type StockToken = { address: Address; symbol: string; decimals: number; ticker: string; name: string; logo?: string }
 
-// A read client for a pool chain; Robinhood Chain by default, for the index and auto-invest contracts there.
-export const client = (net: PoolNet = RH_NET) => publicClientFor({ id: net.id, key: net.key, name: net.name, chainType: 'EVM', logoURI: '', mainnet: true, metamask: { rpcUrls: net.rpc } })
+// A read client for a pool chain, BNB Chain by default.
+export const client = (net: PoolNet = BSC_NET) => publicClientFor({ id: net.id, key: net.key, name: net.name, chainType: 'EVM', logoURI: '', mainnet: true, metamask: { rpcUrls: net.rpc } })
 const lc = (a: string) => a.toLowerCase()
 const sortTokens = (a: PoolToken, b: PoolToken): [PoolToken, PoolToken] => (lc(a.address) < lc(b.address) ? [a, b] : [b, a])
 
@@ -170,16 +151,15 @@ export async function discoverPools(stocks: StockToken[], net: PoolNet = POOL_NE
 }
 
 type MarketRow = { priceUsd: number; liquidityUsd: number; volume24hUsd: number; txns24h: number }
-// The native coin's USD price (ETH on Robinhood Chain, BNB on BNB Chain), from LI.FI.
+// The native coin's USD price (BNB), from LI.FI.
 async function readNativeUsd(net: PoolNet) {
-  if (net.id === ROBINHOOD) return readEthUsd()
   const r = await fetch(`https://li.quest/v1/token?chain=${net.id}&token=0x0000000000000000000000000000000000000000`)
   return Number(((await r.json()) as { priceUSD?: string }).priceUSD ?? 0)
 }
 
 export function usePools(assets: Asset[] | undefined, net: PoolNet = POOL_NET, on = true) {
   const stocks = assets ? stockTokens(assets, net.id) : []
-  return useQuery({ queryKey: ['verdex-pools', net.key, stocks.length], queryFn: () => discoverPools(stocks, net), enabled: on && stocks.length > 0, staleTime: 60_000, refetchInterval: 60_000, retry: 2 })
+  return useQuery({ queryKey: ['rodra-pools', net.key, stocks.length], queryFn: () => discoverPools(stocks, net), enabled: on && stocks.length > 0, staleTime: 60_000, refetchInterval: 60_000, retry: 2 })
 }
 
 // Price maths. Prices inside are "raw": token1 base units per token0 base unit.
@@ -259,7 +239,7 @@ export type Position = {
   band: [number, number]
 }
 export async function readPositions(owner: Address, pools: Pool[]): Promise<Position[]> {
-  const net = netOf(pools[0]?.chainId ?? POOL_NET.id)
+  const net = BSC_NET
   const POSITION_MANAGER = net.positionManager
   const c = client(net)
   const n = await c.readContract({ address: POSITION_MANAGER, abi: positionManagerAbi, functionName: 'balanceOf', args: [owner] })
@@ -292,7 +272,7 @@ export async function readPositions(owner: Address, pools: Pool[]): Promise<Posi
   return out.sort((a, b) => b.valueUsd - a.valueUsd)
 }
 export function usePositions(owner: Address | undefined, pools: Pool[] | undefined) {
-  return useQuery({ queryKey: ['verdex-positions', owner?.toLowerCase(), pools?.length ?? 0], queryFn: () => readPositions(owner!, pools!), enabled: !!owner && !!pools?.length, staleTime: 30_000, retry: 1 })
+  return useQuery({ queryKey: ['rodra-positions', owner?.toLowerCase(), pools?.length ?? 0], queryFn: () => readPositions(owner!, pools!), enabled: !!owner && !!pools?.length, staleTime: 30_000, retry: 1 })
 }
 
 // Transactions. Each one switches to the pool's chain if needed, approves once per token when the
@@ -302,21 +282,21 @@ export const PHASE_LABEL: Record<Phase, string> = { idle: '', switching: 'Switch
 export type TxCtx = { walletClient: WalletClient; account: { address: Address; chainId: number }; chain: ChainX | undefined; switchChain: (chainId: number, meta?: ReturnType<typeof chainMeta>) => Promise<void>; onPhase: (p: Phase) => void }
 const SLIPPAGE = 0.005
 const deadline = () => BigInt(Math.floor(Date.now() / 1000) + 20 * 60)
-const isWrapped = (t: PoolToken) => [BSC_NET, RH_NET].some((n) => lc(t.address) === lc(n.wrapped.address))
+const isWrapped = (t: PoolToken) => lc(t.address) === lc(BSC_NET.wrapped.address)
 // The chain a transaction waits on: the given pool chain, or else the chain the caller passed in.
 const chainX = (ctx: TxCtx, given?: PoolNet): ChainX => {
   if (!given && ctx.chain) return ctx.chain
-  const net = given ?? RH_NET
+  const net = given ?? BSC_NET
   return ctx.chain && ctx.chain.id === net.id ? ctx.chain : ({ id: net.id, key: net.key, name: net.name, chainType: 'EVM', logoURI: '', mainnet: true, metamask: { chainName: net.name, rpcUrls: net.rpc, blockExplorerUrls: [net.explorer], nativeCurrency: { name: net.native, symbol: net.native, decimals: 18 } } } as ChainX)
 }
 
-export async function ensureChain(ctx: TxCtx, net: PoolNet = RH_NET) {
+export async function ensureChain(ctx: TxCtx, net: PoolNet = BSC_NET) {
   if (ctx.account.chainId !== net.id) {
     ctx.onPhase('switching')
     await ctx.switchChain(net.id, chainMeta(chainX(ctx, net)))
   }
 }
-export async function approveIfNeeded(ctx: TxCtx, token: Address, amount: bigint, spender: Address = RH_NET.positionManager, net: PoolNet = RH_NET) {
+export async function approveIfNeeded(ctx: TxCtx, token: Address, amount: bigint, spender: Address = BSC_NET.positionManager, net: PoolNet = BSC_NET) {
   const c = client(net)
   const allowance = await c.readContract({ address: token, abi: erc20Abi, functionName: 'allowance', args: [ctx.account.address, spender] })
   if (allowance >= amount) return
@@ -332,12 +312,12 @@ export async function sendTx(ctx: TxCtx, to: Address, data: `0x${string}`, value
   ctx.onPhase('done')
   return hash
 }
-const send = (ctx: TxCtx, pool: Pool, data: `0x${string}`, value?: bigint) => sendTx(ctx, netOf(pool.chainId).positionManager, data, value, netOf(pool.chainId))
+const send = (ctx: TxCtx, _pool: Pool, data: `0x${string}`, value?: bigint) => sendTx(ctx, BSC_NET.positionManager, data, value, BSC_NET)
 
-// Adds a new position. The WETH side is paid in ETH from the wallet and any unused ETH is refunded
+// Adds a new position. The WBNB side is paid in BNB from the wallet and any unused BNB is refunded
 // in the same transaction.
 export async function addLiquidity(ctx: TxCtx, pool: Pool, lower: number, upper: number, amount0: bigint, amount1: bigint) {
-  const net = netOf(pool.chainId)
+  const net = BSC_NET
   await ensureChain(ctx, net)
   const sp = sqrtRaw(pool.sqrtPriceX96)
   const L = liquidityFor(sp, lower, upper, Number(amount0), Number(amount1))
@@ -355,7 +335,7 @@ export async function addLiquidity(ctx: TxCtx, pool: Pool, lower: number, upper:
 // Removes part or all of a position and collects everything owed, WETH unwrapped to ETH. Removing
 // all of it also burns the empty position.
 export async function removeLiquidity(ctx: TxCtx, p: Position, pct: number) {
-  await ensureChain(ctx, netOf(p.pool.chainId))
+  await ensureChain(ctx, BSC_NET)
   const share = Math.min(100, Math.max(0, pct))
   const liquidity = share >= 100 ? p.liquidity : (p.liquidity * BigInt(Math.round(share * 100))) / 10_000n
   const exp = amountsFor(sqrtRaw(p.pool.sqrtPriceX96), p.lower, p.upper, Number(liquidity))
@@ -366,7 +346,7 @@ export async function removeLiquidity(ctx: TxCtx, p: Position, pct: number) {
   return send(ctx, p.pool, encodeFunctionData({ abi: positionManagerAbi, functionName: 'multicall', args: [calls] }))
 }
 export async function collectFees(ctx: TxCtx, p: Position) {
-  await ensureChain(ctx, netOf(p.pool.chainId))
+  await ensureChain(ctx, BSC_NET)
   return send(ctx, p.pool, encodeFunctionData({ abi: positionManagerAbi, functionName: 'multicall', args: [collectCalls(ctx, p)] }))
 }
 function collectCalls(ctx: TxCtx, p: Position): `0x${string}`[] {
@@ -382,7 +362,7 @@ function collectCalls(ctx: TxCtx, p: Position): `0x${string}`[] {
 }
 
 export async function readBalances(owner: Address, pool: Pool): Promise<[bigint, bigint]> {
-  const c = client(netOf(pool.chainId))
+  const c = client(BSC_NET)
   const one = (t: PoolToken) => (isWrapped(t) ? c.getBalance({ address: owner }) : c.readContract({ address: t.address, abi: erc20Abi, functionName: 'balanceOf', args: [owner] }))
   return Promise.all([one(pool.token0), one(pool.token1)])
 }
@@ -391,11 +371,8 @@ export const fmtPrice = (n: number) => (n >= 1000 ? n.toLocaleString('en-US', { 
 export const fmtQty = (n: number, d = 4) => (n === 0 ? '0' : n < 0.000001 ? '<0.000001' : n >= 1000 ? n.toLocaleString('en-US', { maximumFractionDigits: 0 }) : n >= 1 ? n.toFixed(Math.min(d, 4)) : n.toFixed(6))
 export { formatUnits }
 
-// ----- Other chains (Verdex Index on Base) -----
-// The same discovery for one quote token on a chain from src/lib/indexChains.ts. Slipstream pools are
-// keyed by tick spacing and carry their fee as a separate read.
-const clPoolAbi = parseAbi(['function liquidity() view returns (uint128)', 'function slot0() view returns (uint160 sqrtPriceX96,int24 tick,uint16,uint16,uint16,bool)', 'function fee() view returns (uint24)'])
-const clFactoryAbi = parseAbi(['function getPool(address,address,int24) view returns (address)'])
+// ----- Index chain -----
+// The same discovery, for the index chain's quote token.
 export const clientFor = (ic: IndexChain) => publicClientFor({ id: ic.id, key: ic.key, name: ic.name, chainType: 'EVM', logoURI: '', mainnet: true, metamask: { rpcUrls: ic.rpcUrls } })
 export function stockTokensOn(assets: Asset[], chainId: number): StockToken[] {
   const out: StockToken[] = []
@@ -409,35 +386,7 @@ export function stockTokensOn(assets: Asset[], chainId: number): StockToken[] {
   return out
 }
 export async function discoverPoolsOn(ic: IndexChain, stocks: StockToken[]): Promise<Pool[]> {
-  if (ic.dex === 'uniswap-v3' && ic.id === ROBINHOOD) return (await discoverPools(stocks, RH_NET)).filter((p) => lc(p.quote.address) === lc(ic.quote.address))
-  if (ic.dex === 'pancake-v3') return (await discoverPools(stocks, BSC_NET)).filter((p) => lc(p.quote.address) === lc(ic.quote.address))
-  const c = clientFor(ic)
-  const q: PoolToken = ic.quote
-  const combos = stocks.flatMap((s) => ic.tiers.map((tier) => ({ s, tier })))
-  const found = await c.multicall({ multicallAddress: MULTICALL3, batchSize: 4096, contracts: combos.map(({ s, tier }) => ({ address: ic.dexFactory, abi: clFactoryAbi, functionName: 'getPool' as const, args: [s.address, q.address, tier] as const })) })
-  const cands = combos.map((x, i) => ({ ...x, address: found[i].status === 'success' ? (found[i].result as Address) : undefined })).filter((x): x is typeof x & { address: Address } => !!x.address && x.address !== '0x0000000000000000000000000000000000000000')
-  if (!cands.length) return []
-  const state = await c.multicall({ multicallAddress: MULTICALL3, batchSize: 4096, contracts: cands.flatMap((p) => [{ address: p.address, abi: clPoolAbi, functionName: 'liquidity' as const }, { address: p.address, abi: clPoolAbi, functionName: 'slot0' as const }, { address: p.address, abi: clPoolAbi, functionName: 'fee' as const }]) })
-  const market = await readMarketOn(ic.dexscreener, cands.map((p) => p.address))
-  const pools: Pool[] = []
-  cands.forEach((p, i) => {
-    const liq = state[i * 3], s0 = state[i * 3 + 1], f = state[i * 3 + 2]
-    if (liq.status !== 'success' || s0.status !== 'success') return
-    const liquidity = liq.result as bigint
-    if (liquidity === 0n) return
-    const [sqrtPriceX96, tick] = s0.result as unknown as [bigint, number]
-    const fee = f.status === 'success' ? Number(f.result) : 0
-    const stock: PoolToken = { address: p.s.address, symbol: p.s.symbol, decimals: p.s.decimals }
-    const [token0, token1] = sortTokens(stock, q)
-    const stockIsToken0 = lc(token0.address) === lc(stock.address)
-    const price = stockPrice(sqrtPriceX96, token0, token1, stockIsToken0)
-    const m = market.get(lc(p.address))
-    const priceUsd = m?.priceUsd || price
-    const liquidityUsd = m?.liquidityUsd ?? 0
-    const volume24hUsd = m?.volume24hUsd ?? 0
-    pools.push({ chainId: ic.id, address: p.address, fee, spacing: p.tier, token0, token1, stockIsToken0, ticker: p.s.ticker, name: p.s.name, logo: p.s.logo, quote: q, sqrtPriceX96, tick, liquidity, price, priceUsd, quoteUsd: 1, liquidityUsd, volume24hUsd, feeApr: liquidityUsd > 0 ? ((volume24hUsd * (fee / 1_000_000) * 365) / liquidityUsd) * 100 : 0, txns24h: m?.txns24h ?? 0 })
-  })
-  return pools.sort((a, b) => b.liquidityUsd - a.liquidityUsd)
+  return (await discoverPools(stocks, BSC_NET)).filter((p) => lc(p.quote.address) === lc(ic.quote.address))
 }
 async function readMarketOn(chainKey: string, addresses: Address[]): Promise<Map<string, MarketRow>> {
   const out = new Map<string, MarketRow>()
@@ -455,9 +404,9 @@ async function readMarketOn(chainKey: string, addresses: Address[]): Promise<Map
 }
 export function usePoolsOn(ic: IndexChain, assets: Asset[] | undefined) {
   const stocks = assets ? stockTokensOn(assets, ic.id) : []
-  return useQuery({ queryKey: ['verdex-pools-on', ic.key, stocks.length], queryFn: () => discoverPoolsOn(ic, stocks), enabled: stocks.length > 0, staleTime: 60_000, refetchInterval: 60_000, retry: 2 })
+  return useQuery({ queryKey: ['rodra-pools-on', ic.key, stocks.length], queryFn: () => discoverPoolsOn(ic, stocks), enabled: stocks.length > 0, staleTime: 60_000, refetchInterval: 60_000, retry: 2 })
 }
-// Switch the wallet to a chain other than Robinhood Chain.
+// Switch the wallet to the index chain.
 export async function ensureChainOn(ctx: TxCtx, ic: IndexChain) {
   if (ctx.account.chainId !== ic.id) {
     ctx.onPhase('switching')

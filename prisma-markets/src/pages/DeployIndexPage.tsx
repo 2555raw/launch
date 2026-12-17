@@ -40,7 +40,7 @@ export default function DeployIndexPage() {
   const plans = useMemo(() => templatesFor(ic).map((tpl) => planTemplate(ic, tpl, stocks, pools.data ?? [])), [ic, stocks, pools.data])
   const routerBytecode = routerBytecodeFor(ic)
   const q = ic.quote.symbol
-  const P = ic.key === 'bsc' ? 'BSC_' : 'BASE_'
+  const P = 'BSC_'
   const lines = `export const ${P}INDEX_FACTORY_ADDRESS = '${fx.address ?? (isAddress(factory) ? factory : '')}'\nexport const ${P}INDEX_ROUTER_ADDRESS = '${rx.address ?? ''}'`
 
   const doFactory = async () => {
@@ -87,8 +87,8 @@ export default function DeployIndexPage() {
       <Panel sx={{ p: { xs: 3, md: 4 }, mt: 2.5, display: 'grid', gap: 2 }}>
         <Typography sx={{ fontSize: 16, fontWeight: 500 }}>2. Router</Typography>
         <Box sx={{ fontSize: 13, color: t.color.textMuted, display: 'grid', gap: 0.5 }}>
-          <span>Bytecode: {(routerBytecode.length - 2) / 2} bytes, keccak {keccak256(routerBytecode).slice(0, 18)}… ({ic.dex === 'slipstream' ? 'Slipstream router, Aerodrome Slipstream pools keyed by tick spacing' : ic.dex === 'pancake-v3' ? 'PancakeSwap v3 router, contracts/VerdexIndexRouterPCS.sol' : 'Uniswap v3 router'})</span>
-          <span>Constructor: {ic.dexName} factory {ic.dexFactory}, {q} {ic.quote.address}, {ic.verdex === '0x0000000000000000000000000000000000000000' ? 'no fee-exempt token on this chain (fee never waived)' : 'the fee-exempt token'}, the treasury below, fee {DEFAULT_FEE_BPS} bps</span>
+          <span>Bytecode: {(routerBytecode.length - 2) / 2} bytes, keccak {keccak256(routerBytecode).slice(0, 18)}… (PancakeSwap v3 router)</span>
+          <span>Constructor: {ic.dexName} factory {ic.dexFactory}, {q} {ic.quote.address}, {ic.feeToken === '0x0000000000000000000000000000000000000000' ? 'no fee-exempt token on this chain (fee never waived)' : 'the fee-exempt token'}, the treasury below, fee {DEFAULT_FEE_BPS} bps</span>
           <span>Currently configured: {ic.routerAddress || 'none'}</span>
         </Box>
         <Field label={`Treasury address (receives the fee in ${q})`} value={treasury} onChange={setTreasury} placeholder="0x…" />

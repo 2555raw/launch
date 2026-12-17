@@ -1,13 +1,13 @@
 // One tokenized stock: its chart from its own pool, the moves over 1, 7 and 30 days, its pools on each chain, the
-// Verdex indexes that hold it, and every way to act on it from here.
+// Rodra indexes that hold it, and every way to act on it from here.
 import { useMemo, useState } from 'react'
 import { Avatar, Box, Button, Typography } from '@mui/material'
 import { Link, useParams } from 'react-router-dom'
 import { t, z } from '../theme/tokens'
 import { Bt, Lt, Vg } from '../theme/styles'
 import { fmtCompact, useAssets } from '../lib/api'
-import { BSC_NET, stockTokensOn, usePools, usePoolsOn } from '../lib/pools'
-import { BASE_INDEX, BSC_INDEX, DEFAULT_INDEX_CHAIN } from '../lib/indexChains'
+import { BSC_NET, stockTokensOn, usePools } from '../lib/pools'
+import { BSC_INDEX, DEFAULT_INDEX_CHAIN } from '../lib/indexChains'
 import { useIndexes } from '../lib/indexes'
 import { poolFor } from '../lib/autopilot'
 import { moveOver, useCandles, type ChainKey } from '../lib/candles'
@@ -19,7 +19,7 @@ import { useWatch, watch } from '../lib/watch'
 import { useFeatureOpen } from '../lib/holding'
 import { Sk } from '../components/Skeleton'
 
-type ViewKey = 'bsc' | 'base'
+type ViewKey = 'bsc'
 type View = { key: ViewKey; id: number; name: string; dexName: string; explorer: string }
 const VIEWS: View[] = [
   { key: 'bsc', id: BSC_NET.id, name: BSC_NET.name, dexName: BSC_NET.dexName, explorer: BSC_NET.explorer },
@@ -40,9 +40,7 @@ export default function StockPage() {
   const onChains = useMemo(() => VIEWS.filter((v) => asset?.tokens.some((tk) => tk.chainId === v.id)), [asset])
   const [pick, setPick] = useState<ViewKey | null>(null)
   const ic = onChains.find((c) => c.key === pick) ?? onChains[0] ?? VIEWS[0]
-  const bscPools = usePools(assets.data?.assets, BSC_NET, ic.key === 'bsc')
-  const basePools = usePoolsOn(BASE_INDEX, ic.key === 'base' ? assets.data?.assets : undefined)
-  const pools = ic.key === 'bsc' ? bscPools : basePools
+  const pools = usePools(assets.data?.assets, BSC_NET, true)
   // An asset can have several tokens on one chain (bStocks and xStocks on BNB Chain): use the one with the deepest pool.
   const { stock, pool } = useMemo(() => {
     const mine = assets.data && asset ? stockTokensOn(assets.data.assets, ic.id).filter((s) => s.ticker === asset.ticker) : []
@@ -53,7 +51,7 @@ export default function StockPage() {
   const [win, setWin] = useState<30 | 90>(90)
   const cs = useMemo(() => (candles.data ?? []).slice(-win), [candles.data, win])
   // The indexes on BNB Chain, once the Index contracts are live there.
-  const idxChain = ic.key === 'bsc' ? BSC_INDEX : BASE_INDEX
+  const idxChain = BSC_INDEX
   const idxOn = idxChain.deployed
   const idx = useIndexes(idxChain, idxOn ? assets.data?.assets : undefined, idxOn ? pools.data?.filter((p) => p.quote.address.toLowerCase() === idxChain.quote.address.toLowerCase()) : undefined)
   const holdingIt = (idx.data ?? []).filter((x) => x.components.some((c) => stock && c.token.toLowerCase() === stock.address.toLowerCase()))

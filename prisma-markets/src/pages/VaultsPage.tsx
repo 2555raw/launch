@@ -16,7 +16,7 @@ import { AllocBar, PALETTE, fmtPctPlain } from '../components/alloc'
 import { adoptUpdate, pendingUpdate, unfollow, useStrategies, versionOf, current as currentChange, type Strategy } from '../lib/strategies'
 import { Sk } from '../components/Skeleton'
 
-const DRAFT_KEY = 'verdex-vaults-draft'
+const DRAFT_KEY = 'rodra-vaults-draft'
 type Draft = { name: string; template?: string; chainId: number; weights: [string, number][]; rule: Rule; threshold: number }
 const DEFAULT: Draft = { name: 'China Leaders', template: 'china', chainId: DEFAULT_CHAIN, weights: TEMPLATES[0].weights, rule: TEMPLATES[0].rule, threshold: TEMPLATES[0].threshold }
 

@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { verifiedJson } from './pq'
 
 export type Candle = { t: number; o: number; h: number; l: number; c: number; v: number }
-export type ChainKey = 'bsc' | 'robinhood' | 'base'
+export type ChainKey = 'bsc'
 export async function readCandles(chain: ChainKey, pool: string): Promise<Candle[]> {
   const r = await fetch(`/api/candles/${chain}/${pool}`)
   if (!r.ok) throw new Error(`candles ${r.status}`)

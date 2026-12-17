@@ -1,4 +1,4 @@
-// Verdex Index: baskets of tokenized stocks as one token each. The page lists the indexes the factory
+// Rodra Index: baskets of tokenized stocks as one token each. The page lists the indexes the factory
 // holds, prices them from the pools, and buys or sells shares through the router in one transaction.
 import { T } from '../lib/i18n'
 import { useEffect, useMemo, useState } from 'react'
@@ -223,7 +223,7 @@ export default function IndexPage() {
   const composerList = (indexes.data ?? []).filter((x) => x.official || x.address.toLowerCase() === picked?.toLowerCase())
   const tvl = list.reduce((s, x) => s + x.tvlUsd, 0)
   const mine = list.reduce((s, x) => s + (Number(w.data?.shares[x.address.toLowerCase()] ?? 0n) / 1e18) * x.navUsd, 0)
-  const holder = (w.data?.verdex ?? 0n) > 0n
+  const holder = (w.data?.exempt ?? 0n) > 0n
   const feeBps = w.data?.feeBps ?? 25
   const q = ic.quote.symbol
   const pick = (x: IndexInfo, s: 'buy' | 'sell') => { setPicked(x.address); setSide(s); document.getElementById('index-composer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
@@ -234,7 +234,7 @@ export default function IndexPage() {
         label="Index"
         badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>{DEPLOYED ? 'Live' : 'Contracts not deployed'}</Box>}
         title={<T en={<>A basket<br />becomes a token.</>} zh={<>一篮子股票，<br />变成一个代币。</>} />}
-        lead={`An index is one ERC-20 backed by a fixed number of units of each stock behind it, held by a contract on ${ic.name}. Buy it with ${q} and one transaction buys every stock and issues your shares; sell it and the same happens in reverse. Or redeem it for the stocks themselves, any time. The contract holds the stocks and nothing else. No issuer, no manager${ic.key === 'robinhood' ? '. The router waives its fee for holders of the token named in its contract' : ''}.`}
+        lead={`An index is one ERC-20 backed by a fixed number of units of each stock behind it, held by a contract on ${ic.name}. Buy it with ${q} and one transaction buys every stock and issues your shares; sell it and the same happens in reverse. Or redeem it for the stocks themselves, any time. The contract holds the stocks and nothing else. No issuer, no manager.`}
         action={
           <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
             <Button onClick={() => (account ? document.getElementById('index-composer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) : openWalletMenu())} sx={{ ...Bt, gap: 1 }}>
@@ -260,7 +260,7 @@ export default function IndexPage() {
       </Box>}
       <Stats items={[{ label: 'Indexes', value: indexes.data ? list.length : DEPLOYED ? <Sk /> : '0' }, { label: 'Held in them', value: indexes.data ? fmtCompact(tvl) : DEPLOYED ? <Sk /> : '$0' }, { label: 'Yours', value: account ? (w.data ? fmtUsd(mine, 0) : <Sk />) : '-' }, { label: 'Router fee', value: holder ? '0%' : `${(feeBps / 100).toFixed(2)}%` }]} />
       <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>
-        Read from the Index contracts on {ic.name}{ic.deployed ? <>, factory <Box component="a" href={`${ic.explorer}/address/${ic.factory}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{ic.factory.slice(0, 6)}…{ic.factory.slice(-4)}</Box> and router <Box component="a" href={`${ic.explorer}/address/${ic.router}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{ic.router.slice(0, 6)}…{ic.router.slice(-4)}</Box></> : ''}. Prices come from each stock's deepest {q} pool on {ic.dexName}, as you look.{ic.key === 'base' ? ' The stocks on Base are Coinbase\'s tokenized shares.' : ''}
+        Read from the Index contracts on {ic.name}{ic.deployed ? <>, factory <Box component="a" href={`${ic.explorer}/address/${ic.factory}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{ic.factory.slice(0, 6)}…{ic.factory.slice(-4)}</Box> and router <Box component="a" href={`${ic.explorer}/address/${ic.router}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>{ic.router.slice(0, 6)}…{ic.router.slice(-4)}</Box></> : ''}. Prices come from each stock's deepest {q} pool on {ic.dexName}, as you look.
       </Typography>
 
       {!DEPLOYED && (
@@ -309,7 +309,7 @@ export default function IndexPage() {
           </Typography>
         </Box>
         <Box sx={{ display: 'grid', gap: 1.5 }}>
-          {[[<ShieldIcon key="a" size={16} />, 'The index holds only the stocks behind the shares. There is no function to send them elsewhere.'], [<WalletIcon key="b" size={16} />, `The router keeps no balance. ${q} in, shares out, in one transaction; what is left over is refunded.`], [<CheckIcon key="c" size={16} />, ic.key === 'robinhood' ? 'The router is a third-party contract: it charges 0.25% on buys and sells, nothing for wallets holding the token named in the contract. Redeeming in kind is free for everyone.' : `The fee on ${ic.name} is ${(feeBps / 100).toFixed(2)}% on buys and sells and goes to the treasury wallet. Redeeming in kind is free for everyone.`]].map(([icon, text], i) => (
+          {[[<ShieldIcon key="a" size={16} />, 'The index holds only the stocks behind the shares. There is no function to send them elsewhere.'], [<WalletIcon key="b" size={16} />, `The router keeps no balance. ${q} in, shares out, in one transaction; what is left over is refunded.`], [<CheckIcon key="c" size={16} />, `The fee on ${ic.name} is ${(feeBps / 100).toFixed(2)}% on buys and sells and goes to the treasury wallet. Redeeming in kind is free for everyone.`]].map(([icon, text], i) => (
             <Box key={i} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', p: 2, borderRadius: t.radius.panel, background: t.color.raised }}>
               <Box sx={{ color: t.color.mark, mt: 0.25 }}>{icon}</Box>
               <Typography sx={{ fontSize: 14, color: t.color.textSoft }}>{text}</Typography>

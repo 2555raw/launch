@@ -198,7 +198,7 @@ export function SwapWidget() {
   const explorer = from.chain?.id === BNB ? 'https://bscscan.com' : from.chain?.id === 8453 ? 'https://basescan.org' : from.chain?.id === 1 ? 'https://etherscan.io' : undefined
 
   return (
-    <Box id="verdex-swap-widget" sx={{ position: 'relative', boxSizing: 'content-box', width: '100%', minWidth: { xs: 0, sm: 416 }, maxWidth: 416, background: t.color.panel, borderRadius: t.radius.card, zIndex: 1, fontFamily: fonts.sans }}>
+    <Box id="rodra-swap-widget" sx={{ position: 'relative', boxSizing: 'content-box', width: '100%', minWidth: { xs: 0, sm: 416 }, maxWidth: 416, background: t.color.panel, borderRadius: t.radius.card, zIndex: 1, fontFamily: fonts.sans }}>
       <Box sx={{ display: 'flex', alignItems: 'center', px: 3, pt: 2.5, pb: 1 }}>
         <Box role="tablist" aria-label="tabs" sx={{ display: 'flex', gap: 0.5 }}>
           {(['swap', 'bridge', 'private'] as const).map((k) => (

@@ -1,7 +1,7 @@
 import type { SxProps, Theme } from '@mui/material/styles'
 import { fonts, nt, t, z } from './tokens'
 
-// Primary button: white pill with black text, as in Verdex; blue stays on accents.
+// Primary button: white pill with black text; blue stays on accents.
 export const Bt: SxProps<Theme> = {
   border: 0,
   px: '19px',

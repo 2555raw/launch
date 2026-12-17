@@ -14,8 +14,8 @@ import { scrollToId } from '../navData'
 const GROUPS: { title: string; ids: string[] }[] = [
   { title: 'Get started', ids: ['overview', 'fees', 'safety', 'faq'] },
   { title: 'Trade', ids: ['swap-and-bridge', 'private-swaps', 'tracking-a-transfer', 'supported-chains', 'auto-invest', 'orders', 'agent'] },
-  { title: 'Invest', ids: ['issuers-and-chains', 'verdex-index', 'vaults', 'phase-4'] },
-  { title: 'Earn', ids: ['verdex-pools'] },
+  { title: 'Invest', ids: ['issuers-and-chains', 'rodra-index', 'vaults', 'phase-4'] },
+  { title: 'Earn', ids: ['rodra-pools'] },
   { title: 'Developers', ids: ['contracts', 'api'] },
 ]
 

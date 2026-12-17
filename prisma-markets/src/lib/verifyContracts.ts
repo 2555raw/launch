@@ -4,11 +4,10 @@
 // byte with the code at the address. Third-party contracts are checked to exist, with their code hash.
 import { createPublicClient, encodeDeployData, fallback, http, keccak256, parseAbi, type Address, type Hex } from 'viem'
 import factoryArtifact from '../../contracts/VerdexIndexFactory.json'
-import routerCLArtifact from '../../contracts/VerdexIndexRouterCL.json'
 import routerPCSArtifact from '../../contracts/VerdexIndexRouterPCS.json'
 import quantumVaultArtifact from '../../contracts/RodraQuantumVault.json'
 
-export type RegistryContract = { kind: 'own' | 'external'; name: string; address: string; role: string; artifact?: 'factory' | 'router-pcs' | 'router-cl' | 'quantum-vault'; source?: string }
+export type RegistryContract = { kind: 'own' | 'external'; name: string; address: string; role: string; artifact?: 'factory' | 'router-pcs' | 'quantum-vault'; source?: string }
 export type RegistryChain = { id: number; key: string; name: string; explorer: string; rpc: string[]; contracts: RegistryContract[] }
 export type Registry = { note: string; chains: RegistryChain[] }
 
@@ -26,14 +25,13 @@ const ARTIFACTS = {
   factory: { abi: factoryArtifact.abi, bytecode: factoryArtifact.bytecode as Hex },
   'router-pcs': { abi: routerPCSArtifact.abi, bytecode: routerPCSArtifact.bytecode as Hex },
   'quantum-vault': { abi: quantumVaultArtifact.abi, bytecode: quantumVaultArtifact.bytecode as Hex },
-  'router-cl': { abi: routerCLArtifact.abi, bytecode: routerCLArtifact.bytecode as Hex },
 } as const
 export const artifactHash = (a: keyof typeof ARTIFACTS) => keccak256(ARTIFACTS[a].bytecode)
 
 const routerReads = parseAbi([
   'function factory() view returns (address)',
   'function usdg() view returns (address)',
-  'function verdex() view returns (address)',
+  'function verdex() view returns (address)', // the fee-exempt token slot, named so in the deployed bytecode
   'function treasury() view returns (address)',
   'function feeBps() view returns (uint16)',
   'function owner() view returns (address)',
@@ -79,10 +77,10 @@ export async function checkContract(chain: RegistryChain, c: RegistryContract): 
       const n = await client.readContract({ address, abi: factoryReads, functionName: 'count' })
       out.facts = [{ k: 'Indexes created', v: n.toString() }]
     } else {
-      const [factory, usdg, verdex, treasury, feeBps, owner] = await Promise.all(
+      const [factory, usdg, feeToken, treasury, feeBps, owner] = await Promise.all(
         (['factory', 'usdg', 'verdex', 'treasury', 'feeBps', 'owner'] as const).map((fn) => client.readContract({ address, abi: routerReads, functionName: fn })),
       ) as [Address, Address, Address, Address, number, Address]
-      data = encodeDeployData({ abi: art.abi, bytecode: art.bytecode, args: [factory, usdg, verdex, treasury, feeBps] })
+      data = encodeDeployData({ abi: art.abi, bytecode: art.bytecode, args: [factory, usdg, feeToken, treasury, feeBps] })
       out.facts = [
         { k: 'Owner', v: short(owner) },
         { k: 'Treasury', v: short(treasury) },

@@ -13,8 +13,8 @@ export type Quote = {
   estimate: { fromAmount: string; toAmount: string; toAmountMin: string; approvalAddress: string; executionDuration: number; fromAmountUSD?: string; toAmountUSD?: string; gasCosts?: { amountUSD: string }[]; feeCosts?: { name: string; amountUSD: string }[] }
   transactionRequest?: { to: Address; data: `0x${string}`; value?: string; gasLimit?: string; gasPrice?: string; chainId: number; from?: Address }
   includedSteps?: { tool: string; toolDetails: { name: string; logoURI: string }; type: string }[]
-  // Set by fetchQuoteWithFee when LI.FI accepted the Verdex fee parameter, so the UI can name it.
-  verdexFee?: number
+  // Set by fetchQuoteWithFee when LI.FI accepted the platform fee parameter, so the UI can name it.
+  platformFee?: number
   // The post-quantum signed preview of the transaction, when the quote came through our server.
   preview?: Preview
 }
@@ -108,7 +108,7 @@ export async function fetchQuote(p: { fromChain: number; toChain: number; fromTo
   return (await r.json()) as Quote
 }
 
-// A quote that carries the Verdex fee for wallets that owe it. When LI.FI rejects the fee parameter
+// A quote that carries the platform fee for wallets that owe it. When LI.FI rejects the fee parameter
 // (the integrator has no fee wallet configured yet) the same quote is fetched without it, so a fee
 // problem never blocks a trade, and the parameter is left off for a while to avoid paying two
 // requests per quote.
@@ -117,7 +117,7 @@ export async function fetchQuoteWithFee(p: Parameters<typeof fetchQuote>[0], fee
   if (!fee || Date.now() < feeOffUntil) return fetchQuote(p)
   try {
     const q = await fetchQuote({ ...p, fee })
-    return { ...q, verdexFee: fee }
+    return { ...q, platformFee: fee }
   } catch (e) {
     if (p.signal?.aborted) throw e
     if (/not configured for collecting fees/i.test((e as Error).message)) feeOffUntil = Date.now() + 10 * 60_000
@@ -125,15 +125,15 @@ export async function fetchQuoteWithFee(p: Parameters<typeof fetchQuote>[0], fee
   }
 }
 
-// True when LI.FI accepted the Verdex fee on this quote. LI.FI adds its own fixed fee step to quotes
+// True when LI.FI accepted the platform fee on this quote. LI.FI adds its own fixed fee step to quotes
 // as well, so the step list cannot tell the two apart; the flag set at fetch time can.
-export const quoteHasFee = (q: Quote) => !!q.verdexFee
+export const quoteHasFee = (q: Quote) => !!q.platformFee
 
-// Fees the route itself charges, in USD, from the quote's own fee list, without the Verdex fee.
+// Fees the route itself charges, in USD, from the quote's own fee list, without the platform fee.
 export function routeFeesUsd(q: Quote) {
   const all = q.estimate.feeCosts?.reduce((s, f) => s + Number(f.amountUSD || 0), 0) ?? 0
-  const verdex = q.verdexFee && q.estimate.fromAmountUSD ? Number(q.estimate.fromAmountUSD) * q.verdexFee : 0
-  return Math.max(0, all - verdex)
+  const platform = q.platformFee && q.estimate.fromAmountUSD ? Number(q.estimate.fromAmountUSD) * q.platformFee : 0
+  return Math.max(0, all - platform)
 }
 
 export function useQuote(p: { fromChain?: number; toChain?: number; fromToken?: Token; toToken?: Token; amount: string; fromAddress?: string; toAddress?: string; slippage: number; fee?: number }) {
@@ -164,8 +164,8 @@ export function useChainTokens(chainId?: number) {
         const j = (await r.json()) as { tokens: Record<string, Token[]> }
         return j.tokens[String(chainId)] ?? []
       } catch (e) {
-        // Robinhood Chain and Arc ship with a token list snapshot for when LI.FI is unreachable or rate-limited.
-        const r = await fetch(pub('/api/lifi-tokens-arc-robinhood.json'))
+        // BNB Chain ships with a token list snapshot for when LI.FI is unreachable or rate-limited.
+        const r = await fetch(pub('/api/lifi-tokens-bsc.json'))
         const j = (await r.json()) as { tokens: Record<string, Token[]> }
         if (j.tokens[String(chainId)]) return j.tokens[String(chainId)]
         throw e
@@ -222,7 +222,7 @@ export function describeError(e: unknown) {
   return msg.length > 220 ? msg.slice(0, 220) + '…' : msg
 }
 
-const EXPLORERS: Record<number, string> = { 1: 'https://etherscan.io', 8453: 'https://basescan.org', 42161: 'https://arbiscan.io', 4663: 'https://robin.etherscan.io', 10: 'https://optimistic.etherscan.io', 137: 'https://polygonscan.com', 56: 'https://bscscan.com' }
+const EXPLORERS: Record<number, string> = { 1: 'https://etherscan.io', 8453: 'https://basescan.org', 42161: 'https://arbiscan.io', 10: 'https://optimistic.etherscan.io', 137: 'https://polygonscan.com', 56: 'https://bscscan.com' }
 export function explorerTx(chain: ChainX | undefined, chainId: number, hash: string) {
   const base = chain?.metamask?.blockExplorerUrls?.[0]?.replace(/\/$/, '') ?? EXPLORERS[chainId]
   return base ? `${base}/tx/${hash}` : undefined

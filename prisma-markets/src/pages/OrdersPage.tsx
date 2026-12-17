@@ -17,7 +17,7 @@ import { Sk } from '../components/Skeleton'
 
 const AMOUNTS = [50, 100, 250, 500, 1000]
 const OFFSETS = [-10, -5, -2, 2, 5, 10]
-const DRAFT_KEY = 'verdex-orders-draft'
+const DRAFT_KEY = 'rodra-orders-draft'
 type Draft = { ticker: string; version?: string; side: Side; trigger: Trigger; price: string; amount: number; units: string; expiry: string; quote: string }
 const DEFAULT: Draft = { ticker: 'BABA', side: 'buy', trigger: 'below', price: '', amount: 250, units: '', expiry: 'gtc', quote: '56' }
 

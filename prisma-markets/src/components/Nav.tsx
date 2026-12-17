@@ -281,17 +281,21 @@ const outlineBox = { height: 34, borderRadius: '8px', border: `1px solid ${t.col
 const outlineBtn = { ...outlineBox, minWidth: 0, px: 1.5, fontSize: 13, fontWeight: 500, letterSpacing: '-0.02em', color: t.color.text, whiteSpace: 'nowrap', textTransform: 'none', '&:hover': { ...outlineBox['&:hover'], background: t.color.hover } } as const
 
 // 中 | EN, the current language filled in the brand blue.
+// One link to the other language, as "中文" in English and "English" in Chinese.
 function LangSwitch() {
-  const lang = currentLang()
-  const opt = (l: 'zh' | 'en', label: string, aria: string) => (
-    <Box component="button" type="button" onClick={() => lang !== l && setLang(l)} aria-pressed={lang === l} aria-label={aria} sx={{ border: 0, cursor: lang === l ? 'default' : 'pointer', fontFamily: 'inherit', fontSize: 12, fontWeight: 600, minWidth: 26, height: 24, px: 0.75, borderRadius: '5px', background: lang === l ? t.color.mark : 'transparent', color: lang === l ? '#fff' : t.color.textMuted, transition: 'color .15s, background .15s', '&:hover': { color: lang === l ? '#fff' : t.color.text } }}>
-      {label}
-    </Box>
-  )
+  const zh = currentLang() === 'zh'
   return (
-    <Box className="notranslate" translate="no" role="group" aria-label="Language" sx={{ ...outlineBox, display: 'inline-flex', alignItems: 'center', gap: 0.25, px: '4px', flexShrink: 0 }}>
-      {opt('zh', '中', '切换到中文')}
-      {opt('en', 'EN', 'Switch to English')}
+    <Box
+      component="button"
+      type="button"
+      onClick={() => setLang(zh ? 'en' : 'zh')}
+      lang={zh ? 'en' : 'zh-CN'}
+      aria-label={zh ? 'Switch to English' : '切换到中文'}
+      className="notranslate"
+      translate="no"
+      sx={{ border: 0, background: 'transparent', cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, fontWeight: 500, height: 34, px: 1, flexShrink: 0, borderRadius: '8px', color: t.color.textSoft, whiteSpace: 'nowrap', transition: 'color .15s, background .15s', '&:hover': { color: t.color.text, background: t.color.hover }, '&:focus-visible': { outline: `2px solid ${t.color.mark}`, outlineOffset: 2 } }}
+    >
+      {zh ? 'English' : '中文'}
     </Box>
   )
 }

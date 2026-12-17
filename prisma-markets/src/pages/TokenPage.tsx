@@ -72,7 +72,6 @@ function LiveChart({ pool }: { pool: string }) {
 const BEFORE = [
   { en: 'Check the address character by character. Copies with similar names appear after every launch.', zh: '请逐字核对合约地址。每次发行后都会出现名称相似的仿冒代币。' },
   { en: `We post the address only here and on ${SOCIAL.handle}. We will never DM you an address or ask for your wallet’s keys.`, zh: `合约地址只在本页和 ${SOCIAL.handle} 发布。我们绝不会私信你地址，也不会索要你的钱包私钥。` },
-  { en: 'The contracts are not audited. Nothing here is financial advice. Token prices can go to zero.', zh: '合约未经审计。本页内容不构成投资建议。代币价格可能归零。' },
 ]
 
 export default function TokenPage() {

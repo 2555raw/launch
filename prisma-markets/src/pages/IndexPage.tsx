@@ -72,7 +72,7 @@ function IndexCard({ x, shares, selected, onPick, wallet, chain, onChanged }: { 
     try { const hash = await redeemIndex(txCtx(wallet, chain, (p) => setTx((s) => ({ ...s, phase: p }))), x, shares); setTx({ phase: 'done', hash }); onChanged() } catch (e) { setTx({ phase: 'failed', error: describeError(e) }) }
   }
   return (
-    <Panel sx={{ p: 2.5, borderColor: selected ? 'rgba(253,154,116,.45)' : undefined }}>
+    <Panel sx={{ p: 2.5, borderColor: selected ? 'rgba(176,123,87,.45)' : undefined }}>
       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, flexWrap: 'wrap' }}>
         <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.mark, flexShrink: 0 }}><PieIcon size={20} /></Box>
         <Box sx={{ flex: 1, minWidth: 200 }}>
@@ -187,7 +187,7 @@ function Composer({ indexes, index, side, setIndex, setSide, wallet, chain, feeB
       </Button>
       {tx.phase === 'failed' && <Typography sx={{ fontSize: 12, color: t.color.red, mt: 1.5 }}>{tx.error}</Typography>}
       {tx.phase === 'done' && tx.hash && chain && (
-        <Box sx={{ mt: 2, p: 2, borderRadius: t.radius.panel, background: 'rgba(253,154,116,.10)', border: '1px solid rgba(253,154,116,.3)' }}>
+        <Box sx={{ mt: 2, p: 2, borderRadius: t.radius.panel, background: 'rgba(176,123,87,.10)', border: '1px solid rgba(176,123,87,.3)' }}>
           <Typography sx={{ fontSize: 14, fontWeight: 500, display: 'flex', alignItems: 'center', gap: 1 }}><CheckIcon size={16} /> {side === 'buy' ? 'The shares are in your wallet.' : `Sold. The ${q.symbol} is in your wallet.`}</Typography>
           <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 0.5 }}>{side === 'buy' ? `One transaction bought every stock behind them and issued the shares. Unspent ${q.symbol} came back.` : 'One transaction redeemed the stocks and sold each one in its pool.'}</Typography>
           <Box component="a" href={explorerTx(chain, index?.chain.id ?? 0, tx.hash)} target="_blank" rel="noopener noreferrer" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, mt: 1, fontSize: 13, color: t.color.text, textDecoration: 'none' }}>Transaction <ExternalIcon size={12} /></Box>
@@ -232,7 +232,7 @@ export default function IndexPage() {
     <Page>
       <PageHero
         label="Index"
-        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(253,154,116,.16)', color: t.color.mark }}>{DEPLOYED ? 'Live' : 'Contracts not deployed'}</Box>}
+        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>{DEPLOYED ? 'Live' : 'Contracts not deployed'}</Box>}
         title={<T en={<>A basket<br />becomes a token.</>} zh={<>一篮子股票，<br />变成一个代币。</>} />}
         lead={`An index is one ERC-20 backed by a fixed number of units of each stock behind it, held by a contract on ${ic.name}. Buy it with ${q} and one transaction buys every stock and issues your shares; sell it and the same happens in reverse. Or redeem it for the stocks themselves, any time. The contract holds the stocks and nothing else. No issuer, no manager.`}
         action={

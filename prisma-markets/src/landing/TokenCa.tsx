@@ -54,10 +54,10 @@ export function TokenCa() {
         color: 'rgba(255,255,255,.72)',
         transition: 'background .15s, color .15s',
         '&:hover': { background: '#1E1E1E', color: '#fff' },
-        '&:focus-visible': { outline: '2px solid #FC784A', outlineOffset: 2 },
+        '&:focus-visible': { outline: '2px solid #70452D', outlineOffset: 2 },
       }}
     >
-      <Box component="span" sx={{ fontWeight: 700, color: '#FDB295', letterSpacing: '.04em' }}>CA</Box>
+      <Box component="span" sx={{ fontWeight: 700, color: '#D29C74', letterSpacing: '.04em' }}>CA</Box>
       <Box component="span">{short(ca)}</Box>
       <Box component="span" sx={{ display: 'inline-flex', color: copied ? '#22C55E' : 'rgba(255,255,255,.5)' }}>{copied ? <CheckIcon /> : <CopyIcon />}</Box>
     </Box>

@@ -26,7 +26,7 @@ export default function AppPage() {
   return (
     <EarlyGate path="/app">
       <Page>
-        <PageHero label="The Tael app" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(253,154,116,.16)', color: t.color.mark }}>New</Box>}
+        <PageHero label="The Tael app" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>New</Box>}
           title={<>Tael,<br />in your pocket.</>}
           lead="Install Tael on your phone in two taps: no app store, no account, nothing to download but the app itself. It opens full screen from your home screen and tells you when your orders fill, your plans run and your agent trades." />
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) minmax(0,1fr)' }, gap: 2.5, mt: 4, alignItems: 'start' }}>

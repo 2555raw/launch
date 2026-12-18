@@ -58,7 +58,7 @@ export default function IndexCreatePage() {
   }
   const page = (
     <Page>
-      <PageHero label="Make your own index" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(253,154,116,.16)', color: t.color.mark }}>New</Box>}
+      <PageHero label="Make your own index" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>New</Box>}
         title={<>Your stocks. Your ticker.<br />Your index.</>}
         lead={`Up to 20 tokenized stocks at your weights, as a real ERC-20 on ${ic.name} backed by the stocks themselves. Anyone can buy it, sell it or redeem it for the stocks through the same router as the featured indexes. The units are fixed at creation and nobody can change them, including you. You pay the gas; there is nothing else to pay.`}
         action={<Button component={Link} to="/index/community" sx={{ ...Lt, height: 44, px: 2.5 }}>Community indexes</Button>} />

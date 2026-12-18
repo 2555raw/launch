@@ -18,7 +18,7 @@ export function CtaPanel() {
   const zh = currentLang() === 'zh'
   return (
     <Container sx={{ py: { xs: 6, md: 10 } }}>
-      <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: { xs: '16px', md: '20px' }, background: '#FC784A', border: '1px solid #FC784A', minHeight: { xs: 260, md: 420 }, display: 'grid', placeItems: 'center', py: { xs: 4, md: 6 } }}>
+      <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: { xs: '16px', md: '20px' }, background: '#70452D', border: '1px solid #70452D', minHeight: { xs: 260, md: 420 }, display: 'grid', placeItems: 'center', py: { xs: 4, md: 6 } }}>
         <Box aria-hidden sx={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
           {['19%', '28%', '84%'].map((x) => (
             <Box key={x} sx={{ position: 'absolute', top: 0, bottom: 0, left: x, borderLeft: `1px solid ${line}`, display: { xs: x === '28%' ? 'none' : 'block', md: 'block' } }} />

@@ -357,7 +357,7 @@ export default function StockPoolsPage() {
     <Page>
       <PageHero
         label="Stock Pools"
-        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(253,154,116,.16)', color: t.color.mark }}>Live</Box>}
+        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>Live</Box>}
         title={
           <>
             Liquidity for tokenized stocks.

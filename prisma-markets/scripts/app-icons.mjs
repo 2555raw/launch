@@ -11,7 +11,7 @@ const MARK_PATH = src.match(/MARK_PATH\s*=\s*'([^']+)'/)?.[1] ?? src.match(/MARK
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--force-color-profile=srgb'] })
 const page = await browser.newPage({ viewport: { width: 1024, height: 1024 } })
 // Regular icons fill the tile with the mark at 60%; the maskable one keeps it inside the 80% safe zone.
-const html = (markPct) => `<!doctype html><body style="margin:0;background:#FC784A"><div style="width:1024px;height:1024px;display:grid;place-items:center"><svg viewBox="0 0 100 100" width="${1024 * markPct}" height="${1024 * markPct}" fill="#FFFFFF"><path d="${MARK_PATH}"/></svg></div></body>`
+const html = (markPct) => `<!doctype html><body style="margin:0;background:#70452D"><div style="width:1024px;height:1024px;display:grid;place-items:center"><svg viewBox="0 0 100 100" width="${1024 * markPct}" height="${1024 * markPct}" fill="#FFFFFF"><path d="${MARK_PATH}"/></svg></div></body>`
 const out = (name) => path.join(root, 'public/icons', name)
 await page.setContent(html(0.6))
 await page.screenshot({ path: out('icon-1024.png') })

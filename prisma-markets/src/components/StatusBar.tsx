@@ -72,7 +72,7 @@ export function StatusBar() {
         {pick.map(({ a, label }) => {
           const ch = pools?.[tokenOf(a) ?? '']?.change24h
           return (
-            <Box key={a.ticker} component={Link} to={`/assets/${a.ticker}`} title={a.name} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, fontWeight: 600, color: t.color.text, textDecoration: 'none', '&:hover .lb': { color: '#FC784A' } }}>
+            <Box key={a.ticker} component={Link} to={`/assets/${a.ticker}`} title={a.name} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, fontWeight: 600, color: t.color.text, textDecoration: 'none', '&:hover .lb': { color: '#70452D' } }}>
               {SPRITES[a.ticker] ? <Pixels sprite={SPRITES[a.ticker]} small /> : a.logo && <Box component="img" src={resolveImg(a.logo)} alt="" sx={{ width: 14, height: 14, borderRadius: '50%', objectFit: 'cover' }} />}
               <Box component="span" className="lb notranslate" translate="no" sx={{ color: t.color.textMuted, transition: 'color .15s' }}>{label}</Box>
               {fmt(a.price)}
@@ -102,7 +102,7 @@ export function StatusBar() {
           {(['en', 'zh'] as const).map((l, i) => (
             <Box key={l} component="span" sx={{ display: 'inline-flex', gap: 0.5 }}>
               {i > 0 && <span>/</span>}
-              <Box component="button" type="button" onClick={() => lang !== l && setLang(l)} aria-pressed={lang === l} sx={{ border: 0, p: 0, background: 'none', font: 'inherit', cursor: lang === l ? 'default' : 'pointer', fontWeight: lang === l ? 700 : 400, color: lang === l ? '#FC784A' : t.color.textMuted, '&:hover': { color: lang === l ? '#FC784A' : t.color.text } }}>
+              <Box component="button" type="button" onClick={() => lang !== l && setLang(l)} aria-pressed={lang === l} sx={{ border: 0, p: 0, background: 'none', font: 'inherit', cursor: lang === l ? 'default' : 'pointer', fontWeight: lang === l ? 700 : 400, color: lang === l ? '#70452D' : t.color.textMuted, '&:hover': { color: lang === l ? '#70452D' : t.color.text } }}>
                 {l === 'en' ? 'EN' : '中文'}
               </Box>
             </Box>

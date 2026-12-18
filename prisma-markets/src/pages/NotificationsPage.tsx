@@ -40,7 +40,7 @@ export default function NotificationsPage() {
   return (
     <EarlyGate path="/notifications">
       <Page>
-        <PageHero label="Notifications" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(253,154,116,.16)', color: t.color.mark }}>New</Box>}
+        <PageHero label="Notifications" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>New</Box>}
           title={<>Know when<br />it runs.</>}
           lead="Everything that runs without you can now tell you when it ran. Turn on notifications and this phone or computer gets one when an order fills, a plan buys, a vault rebalances, your agent trades, or a loan or an option of yours moves. No account and no email: the device follows wallet addresses, nothing else." />
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) minmax(0,1fr)' }, gap: 2.5, mt: 4, alignItems: 'start' }}>

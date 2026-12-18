@@ -1,15 +1,15 @@
 // Both palettes, raw. The tokens below point at CSS variables, so every sx style follows the active
 // scheme (the class MUI puts on <html>: dark by default, light when picked) without re-rendering.
 export const DARK = {
-  page: '#0B0806',
-  panel: '#15100C',
-  panelHover: '#19130F',
-  raised: '#19130F',
-  tile: '#1F1813',
+  page: '#060606',
+  panel: '#0F0F0F',
+  panelHover: '#121212',
+  raised: '#121212',
+  tile: '#171717',
   hover: 'rgba(var(--ink),.06)',
   active: 'rgba(var(--ink),.1)',
-  menu: '#19130F',
-  chip: '#261E18',
+  menu: '#121212',
+  chip: '#1E1E1E',
   border: 'rgba(var(--ink),.08)',
   borderPanel: 'rgba(var(--ink),.1)',
   borderStrong: 'rgba(var(--ink),.14)',
@@ -21,19 +21,19 @@ export const DARK = {
   textMuted: 'rgba(var(--ink),.6)',
   textLabel: 'rgba(var(--ink),.5)',
   textFaint: 'rgba(var(--ink),.3)',
-  accent: '#FC784A',
-  accentHover: '#E8663A',
+  accent: '#70452D',
+  accentHover: '#85543A',
   onAccent: '#FFFFFF',
-  button: '#FC784A',
+  button: '#FFFFFF',
   onButton: '#000000',
-  cream: '#FFF7F3',
-  green: '#FD9A74',
-  mark: '#FC784A',
-  markBg: '#3A170B',
-  green200: '#E8663A',
-  green300: '#9E3F1E',
-  green400: '#5A2412',
-  greenFill: 'rgba(253,154,116,.2)',
+  cream: '#F7F1EC',
+  green: '#B07B57',
+  mark: '#70452D',
+  markBg: '#1F140C',
+  green200: '#85543A',
+  green300: '#4F301F',
+  green400: '#33200F',
+  greenFill: 'rgba(176,123,87,.2)',
   up: '#4ADE80',
   red: '#F87171',
 } as const
@@ -58,19 +58,19 @@ export const LIGHT: Record<keyof typeof DARK, string> = {
   textMuted: 'rgba(10,11,16,.62)',
   textLabel: 'rgba(10,11,16,.52)',
   textFaint: 'rgba(10,11,16,.3)',
-  accent: '#FC784A',
-  accentHover: '#E8663A',
+  accent: '#70452D',
+  accentHover: '#85543A',
   onAccent: '#FFFFFF',
-  button: '#FC784A',
+  button: '#0A0B10',
   onButton: '#FFFFFF',
-  cream: '#3A170B',
-  green: '#FC784A',
-  mark: '#FC784A',
-  markBg: '#FFF0EA',
-  green200: '#E8663A',
-  green300: '#FDC3AC',
-  green400: '#FEDDD0',
-  greenFill: 'rgba(252,120,74,.12)',
+  cream: '#1F140C',
+  green: '#70452D',
+  mark: '#70452D',
+  markBg: '#F1E6DC',
+  green200: '#85543A',
+  green300: '#C9A68B',
+  green400: '#E0C9B7',
+  greenFill: 'rgba(112,69,45,.12)',
   up: '#16A34A',
   red: '#DC2626',
 }
@@ -84,7 +84,7 @@ export const Z_DARK = {
   textMuted: 'rgba(var(--ink),.5)',
   borderSoft: 'rgba(var(--ink),.08)',
   borderPill: 'rgba(var(--ink),.14)',
-  accent: '#FD9A74',
+  accent: '#B07B57',
   primaryBg: '#1346E7',
   primaryText: '#FFFFFF',
   error: '#F87171',
@@ -99,8 +99,8 @@ export const Z_LIGHT: Record<keyof typeof Z_DARK, string> = {
   textMuted: 'rgba(10,11,16,.55)',
   borderSoft: 'rgba(10,12,20,.09)',
   borderPill: 'rgba(10,12,20,.16)',
-  accent: '#FC784A',
-  primaryBg: '#FC784A',
+  accent: '#70452D',
+  primaryBg: '#70452D',
   primaryText: '#FFFFFF',
   error: '#DC2626',
 }
@@ -108,10 +108,10 @@ export const Z_LIGHT: Record<keyof typeof Z_DARK, string> = {
 const vars = (c: Record<string, string>, zz: Record<string, string>, ink: string) =>
   [...Object.entries(c).map(([k, v]) => `--c-${k}:${v}`), ...Object.entries(zz).map(([k, v]) => `--z-${k}:${v}`), `--ink:${ink}`].join(';')
 // .force-dark keeps a block dark in both schemes: cards drawn over photos and the dark product illustrations.
-export const THEME_CSS = `:root.light{color-scheme:light;--page-rgb:255,255,255;${vars(LIGHT, Z_LIGHT, '10,12,20')}}:root,:root.dark,.force-dark{color-scheme:dark;--page-rgb:11,8,6;${vars(DARK, Z_DARK, '255,255,255')}}.force-dark{color:var(--c-text)}`
+export const THEME_CSS = `:root.light{color-scheme:light;--page-rgb:255,255,255;${vars(LIGHT, Z_LIGHT, '10,12,20')}}:root,:root.dark,.force-dark{color-scheme:dark;--page-rgb:6,6,6;${vars(DARK, Z_DARK, '255,255,255')}}.force-dark{color:var(--c-text)}`
 
 // Design tokens for Tael: near-black surfaces, LT Remark display type, Geist UI type, and the
-// project orange (#FD9A74 on dark, #FC784A as its deep tone) as the one accent.
+// project brown (#B07B57 on dark, #70452D as its deep tone) as the one accent.
 export const t = {
   color: {
     page: 'var(--c-page)',

@@ -1,4 +1,4 @@
-// Every contract Rodra deploys or sends transactions to, per chain: the list /contracts checks live in the
+// Every contract Tael deploys or sends transactions to, per chain: the list /contracts checks live in the
 // browser. Served by the API as /api/contracts, signed with ML-DSA-65 like every API response, so the page
 // can prove the list came from this server unaltered. Own contracts carry the artifact to rebuild them from.
 import { BSC_INDEX_FACTORY_ADDRESS, BSC_INDEX_ROUTER_ADDRESS } from './index-addresses.mjs'

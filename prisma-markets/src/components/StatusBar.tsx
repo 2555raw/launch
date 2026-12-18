@@ -87,10 +87,10 @@ export function StatusBar() {
           <T en={isSuccess ? 'Live' : 'Connecting'} zh={isSuccess ? '实时' : '连接中'} />
         </Box>
         <Box component="span" sx={{ width: '1px', height: 14, background: t.color.border }} />
-        <Box component="a" href={RODRA_TOKEN_CA ? `https://flap.sh/bnb/${RODRA_TOKEN_CA}` : 'https://flap.sh'} target="_blank" rel="noopener noreferrer" aria-label={RODRA_TOKEN_CA ? 'Rodra token on Flap' : 'Flap'} title={RODRA_TOKEN_CA ? `Rodra on Flap: ${RODRA_TOKEN_CA}` : 'Rodra on Flap, soon'} sx={{ ...linkSx, display: 'inline-flex' }}>
+        <Box component="a" href={RODRA_TOKEN_CA ? `https://flap.sh/bnb/${RODRA_TOKEN_CA}` : 'https://flap.sh'} target="_blank" rel="noopener noreferrer" aria-label={RODRA_TOKEN_CA ? '$RODRA token on Flap' : 'Flap'} title={RODRA_TOKEN_CA ? `$RODRA on Flap: ${RODRA_TOKEN_CA}` : 'Tael on Flap, soon'} sx={{ ...linkSx, display: 'inline-flex' }}>
           <Box component="span" aria-hidden sx={{ width: 13, height: 13, background: 'currentColor', WebkitMask: `url(${pub('/logos/integrations/flap.svg')}) center / contain no-repeat`, mask: `url(${pub('/logos/integrations/flap.svg')}) center / contain no-repeat` }} />
         </Box>
-        <Box component="a" href={SOCIAL.x} target="_blank" rel="noopener noreferrer" aria-label="Rodra on X" sx={{ ...linkSx, display: 'inline-flex' }}>
+        <Box component="a" href={SOCIAL.x} target="_blank" rel="noopener noreferrer" aria-label="Tael on X" sx={{ ...linkSx, display: 'inline-flex' }}>
           <svg width={12} height={12} viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d={X_PATH} /></svg>
         </Box>
         <Box component="span" sx={{ width: '1px', height: 14, background: t.color.border }} />

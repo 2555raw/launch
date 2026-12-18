@@ -38,26 +38,26 @@ export const DARK = {
   red: '#F87171',
 } as const
 export const LIGHT: Record<keyof typeof DARK, string> = {
-  page: '#FDFAF6',
-  panel: '#F6F0EA',
-  panelHover: '#EFE6DD',
-  raised: '#F3ECE5',
-  tile: '#EADFD4',
-  hover: 'rgba(40,24,14,.05)',
-  active: 'rgba(40,24,14,.08)',
+  page: '#FFFFFF',
+  panel: '#F6F7F9',
+  panelHover: '#EFF1F4',
+  raised: '#F1F3F6',
+  tile: '#EAEDF1',
+  hover: 'rgba(10,12,20,.05)',
+  active: 'rgba(10,12,20,.08)',
   menu: '#FFFFFF',
-  chip: '#EEE4DA',
-  border: 'rgba(40,24,14,.09)',
-  borderPanel: 'rgba(40,24,14,.1)',
-  borderStrong: 'rgba(40,24,14,.14)',
-  borderButton: 'rgba(40,24,14,.16)',
-  borderButtonHover: 'rgba(40,24,14,.4)',
-  text: '#1C130D',
-  textSecondary: 'rgba(28,19,13,.82)',
-  textSoft: 'rgba(28,19,13,.72)',
-  textMuted: 'rgba(28,19,13,.62)',
-  textLabel: 'rgba(28,19,13,.52)',
-  textFaint: 'rgba(28,19,13,.3)',
+  chip: '#E9ECF1',
+  border: 'rgba(10,12,20,.09)',
+  borderPanel: 'rgba(10,12,20,.1)',
+  borderStrong: 'rgba(10,12,20,.14)',
+  borderButton: 'rgba(10,12,20,.16)',
+  borderButtonHover: 'rgba(10,12,20,.4)',
+  text: '#0A0B10',
+  textSecondary: 'rgba(10,11,16,.82)',
+  textSoft: 'rgba(10,11,16,.72)',
+  textMuted: 'rgba(10,11,16,.62)',
+  textLabel: 'rgba(10,11,16,.52)',
+  textFaint: 'rgba(10,11,16,.3)',
   accent: '#70452D',
   accentHover: '#85543A',
   onAccent: '#FFFFFF',
@@ -75,30 +75,30 @@ export const LIGHT: Record<keyof typeof DARK, string> = {
   red: '#DC2626',
 }
 export const Z_DARK = {
-  bg: '#0B0806',
-  surface1: '#15100C',
+  bg: '#060606',
+  surface1: '#0F0F0F',
   surface2: 'rgba(var(--ink),.06)',
-  surface3: '#1F1813',
+  surface3: '#171717',
   text: '#FFFFFF',
   textSecondary: 'rgba(var(--ink),.7)',
   textMuted: 'rgba(var(--ink),.5)',
   borderSoft: 'rgba(var(--ink),.08)',
   borderPill: 'rgba(var(--ink),.14)',
   accent: '#B07B57',
-  primaryBg: '#70452D',
+  primaryBg: '#1346E7',
   primaryText: '#FFFFFF',
   error: '#F87171',
 } as const
 export const Z_LIGHT: Record<keyof typeof Z_DARK, string> = {
-  bg: '#FDFAF6',
-  surface1: '#F6F0EA',
-  surface2: 'rgba(40,24,14,.05)',
-  surface3: '#EADFD4',
-  text: '#1C130D',
-  textSecondary: 'rgba(28,19,13,.72)',
-  textMuted: 'rgba(28,19,13,.55)',
-  borderSoft: 'rgba(40,24,14,.09)',
-  borderPill: 'rgba(40,24,14,.16)',
+  bg: '#FFFFFF',
+  surface1: '#F6F7F9',
+  surface2: 'rgba(10,12,20,.05)',
+  surface3: '#EAEDF1',
+  text: '#0A0B10',
+  textSecondary: 'rgba(10,11,16,.72)',
+  textMuted: 'rgba(10,11,16,.55)',
+  borderSoft: 'rgba(10,12,20,.09)',
+  borderPill: 'rgba(10,12,20,.16)',
   accent: '#70452D',
   primaryBg: '#70452D',
   primaryText: '#FFFFFF',
@@ -108,9 +108,9 @@ export const Z_LIGHT: Record<keyof typeof Z_DARK, string> = {
 const vars = (c: Record<string, string>, zz: Record<string, string>, ink: string) =>
   [...Object.entries(c).map(([k, v]) => `--c-${k}:${v}`), ...Object.entries(zz).map(([k, v]) => `--z-${k}:${v}`), `--ink:${ink}`].join(';')
 // .force-dark keeps a block dark in both schemes: cards drawn over photos and the dark product illustrations.
-export const THEME_CSS = `:root.light{color-scheme:light;--page-rgb:253,250,246;${vars(LIGHT, Z_LIGHT, '40,24,14')}}:root,:root.dark,.force-dark{color-scheme:dark;--page-rgb:11,8,6;${vars(DARK, Z_DARK, '255,255,255')}}.force-dark{color:var(--c-text)}`
+export const THEME_CSS = `:root.light{color-scheme:light;--page-rgb:255,255,255;${vars(LIGHT, Z_LIGHT, '10,12,20')}}:root,:root.dark,.force-dark{color-scheme:dark;--page-rgb:11,8,6;${vars(DARK, Z_DARK, '255,255,255')}}.force-dark{color:var(--c-text)}`
 
-// Design tokens for Rodra: near-black surfaces, LT Remark display type, Geist UI type, and the
+// Design tokens for Tael: near-black surfaces, LT Remark display type, Geist UI type, and the
 // project brown (#B07B57 on dark, #70452D as its deep tone) as the one accent.
 export const t = {
   color: {
@@ -225,8 +225,8 @@ export const gutterPx = {
 
 // The product's own name. Change it here and every page, title and card follows.
 export const BRAND = {
-  name: 'Rodra',
-  wordmark: 'RODRA',
+  name: 'Tael',
+  wordmark: 'TAEL',
 } as const
 
 // The company's X (Twitter) profile; set VITE_X_URL to the account link.
@@ -235,7 +235,7 @@ export const SOCIAL = { x: (import.meta.env.VITE_X_URL as string | undefined) ||
 // The company behind the site, as named in the Terms of Service and the Privacy Policy. Fill these in
 // before launch; while a value is empty the legal pages use neutral wording in its place.
 export const LEGAL = {
-  entity: '', // registered company name, e.g. "Rodra Ltd."
+  entity: '', // registered company name, e.g. "Tael Ltd."
   jurisdiction: '', // governing law and courts, e.g. "England and Wales"
   email: '', // contact for legal and privacy requests, e.g. "legal@rodra.xyz"
   updated: '12 December 2026',

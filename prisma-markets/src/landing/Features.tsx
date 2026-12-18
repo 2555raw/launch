@@ -11,6 +11,7 @@ import { T } from '../lib/i18n'
 import { Wordmark } from '../components/Logo'
 import { useTokenLogo, BNB, ISSUER_INFO, ISSUER_LOGOS, chainLogo, toolLogo, useAssets, useChains, useTokens, useTools, type Token } from '../lib/api'
 import { resolveImg } from '../lib/img'
+import { pub } from '../lib/base'
 import { DOC_SECTIONS } from '../data/docs'
 import { actions } from '../store'
 
@@ -205,79 +206,65 @@ function TrackedSteps() {
 
 const cover = { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' } as const
 
-// Markets: a mosaic of every listed asset's logo on the brown field, a split of the list by kind, and the
-// three live counts in a row.
-const KINDS: { key: string; en: string; zh: string }[] = [
-  { key: 'Stocks', en: 'Chinese stocks', zh: '中国股票' },
-  { key: 'Commodities', en: 'Commodities', zh: '大宗商品' },
-  { key: 'ETFs and Index Funds', en: 'ETFs', zh: 'ETF' },
-]
+// Sentira "About" block: image card with the headline number, text card with three live stats.
 function MarketsSection() {
   const navigate = useNavigate()
   const { data: assets } = useAssets()
   const { data: chains } = useChains()
   const { data: tools } = useTools()
-  const list = assets?.assets ?? []
-  const assetCount = list.length
+  const assetCount = assets?.assets.length ?? 0
   const mainnet = (chains ?? []).filter((c) => c.mainnet && c.chainType === 'EVM').length
   const routes = (tools?.bridges.length ?? 0) + (tools?.exchanges.length ?? 0)
-  const issuers = new Set(list.flatMap((a) => a.issuers)).size || '-'
-  const stats = [
-    { key: 'chains', value: mainnet ? `${mainnet}` : '-', label: <T en="networks you can fund from" zh="可转入资金的网络" /> },
-    { key: 'routes', value: routes ? `${routes}` : '-', label: <T en="DEXs and bridges compared" zh="参与比价的 DEX 与跨链桥" /> },
-    { key: 'issuers', value: `${issuers}`, label: <T en="issuers, side by side" zh="家发行方并列比较" /> },
+  const issuers = new Set((assets?.assets ?? []).flatMap((a) => a.issuers)).size || '-'
+  const rows = [
+    { label: <T en="Chains you can bring funds from" zh="可转入资金的链" />, key: 'chains', value: mainnet ? `${mainnet}` : '-' },
+    { label: <T en="Bridges and DEXs" zh="跨链桥与 DEX" />, key: 'routes', value: routes ? `${routes}` : '-' },
+    { label: <T en="Issuers side by side" zh="并列比较的发行方" />, key: 'issuers', value: `${issuers}` },
   ]
-  const kinds = KINDS.map((k) => ({ ...k, n: list.filter((a) => a.category === k.key).length }))
   return (
     <Container>
       <SectionHead
         id="markets"
         label={<T en="Markets" zh="行情" />}
-        title={<T en={<>Every issuer,<br />on one screen.</>} zh={<>所有发行方，<br />一屏看全。</>} />}
-        lead={<T en="The same stock often comes from more than one issuer. We line them up and send your order to whichever pays you back the most." zh="同一只股票往往有多个发行方。我们把它们并排列出，把你的订单交给回报最高的那一个。" />}
-        action={<Button onClick={() => navigate('/assets')} sx={Bt}><T en="Open the markets" zh="打开行情" /></Button>}
+        title={
+          <T
+            en={<>Every issuer. One chain.<br />Best price.</>}
+            zh={<>所有发行方，一条链。<br />最优价格。</>}
+          />
+        }
+        action={
+          <Button onClick={() => navigate('/assets')} sx={Bt}>
+            <T en="Explore Assets" zh="浏览资产" />
+          </Button>
+        }
       />
-      <Box sx={{ display: 'grid', gap: '16px', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '1.25fr 1fr' }, gridTemplateRows: { md: 'auto auto' } }}>
-        <Box className="force-dark" sx={{ position: 'relative', overflow: 'hidden', isolation: 'isolate', borderRadius: t.radius.card, gridRow: { md: '1 / 3' }, minHeight: { xs: 380, md: 460 }, p: { xs: 2.5, md: 3.5 }, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 3 }}>
-          <BlueField lines={false} />
-          <Box sx={{ position: 'relative', display: 'grid', gridTemplateColumns: { xs: 'repeat(6, 1fr)', md: 'repeat(7, 1fr)' }, gap: { xs: 1, md: 1.5 } }}>
-            {list.map((a, i) => (
-              <Box key={a.ticker} component={Link} to={`/assets/${a.ticker}`} title={a.name} sx={{ aspectRatio: '1', borderRadius: '50%', display: 'grid', placeItems: 'center', background: '#FFF8F2', boxShadow: '0 6px 18px rgba(24,14,9,.35)', transition: 'transform .25s', transform: i % 2 ? 'translateY(8px)' : 'none', '&:hover': { transform: 'scale(1.08)' } }}>
-                <Avatar src={resolveImg(a.logo)} alt={a.ticker} sx={{ width: '72%', height: '72%', background: 'transparent', color: '#70452D', fontSize: 14 }}>{a.ticker[0]}</Avatar>
-              </Box>
-            ))}
-          </Box>
-          <Box sx={{ position: 'relative' }}>
-            <Typography sx={{ ...t.type.stat, color: '#FFF8F2' }}>{assetCount ? <CountUp value={`${assetCount}`} /> : '-'}</Typography>
-            <Typography sx={{ ...t.type.lead, color: '#FFF8F2', mt: 1 }}><T en="assets you can hold on BNB Chain" zh="可在 BNB Chain 上持有的资产" /></Typography>
+      <Box sx={{ display: 'grid', gap: '16px', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '2fr 1fr' } }}>
+        <Box>
+          <Box className="force-dark" sx={{ position: 'relative', overflow: 'hidden', isolation: 'isolate', background: '#060606', borderRadius: t.radius.card, minHeight: { xs: 340, md: 400 }, p: { xs: 2.5, md: 3 }, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+            <Box component="img" src={pub('/wallstreet.webp')} alt="" loading="lazy" sx={{ ...cover, filter: 'grayscale(1) brightness(1.55) contrast(1.1)' }} />
+            {/* Always in the brand brown on black, in both schemes: the card has its own black ground and is isolated,
+                so the blend never reaches the page behind it and the fade-in does not change its colour. */}
+            <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: t.color.accent, mixBlendMode: 'color' }} />
+            <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'rgba(112,69,45,.22)', mixBlendMode: 'screen' }} />
+            <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(6,6,6,0) 45%, rgba(6,6,6,.55) 75%, rgba(6,6,6,.88) 100%)' }} />
+            <Box sx={{ position: 'relative' }}>
+              <Typography sx={{ ...t.type.stat, color: t.color.text }}>{assetCount ? <CountUp value={`${assetCount}+`} /> : '-'}</Typography>
+              <Typography sx={{ ...t.type.body, color: t.color.text, mt: 1.5 }}><T en="Tokenized assets" zh="代币化资产" /></Typography>
+              <Typography sx={{ ...t.type.small, color: t.color.textMuted, mt: 0.5, maxWidth: 520 }}><T en="Chinese stocks, the China ETF and commodities from every issuer, on BNB Chain." zh="BNB Chain 上来自所有发行方的中国股票、中国 ETF 和大宗商品。" /></Typography>
+            </Box>
           </Box>
         </Box>
-        <Reveal delay={0.08} y={18}>
-          <Box sx={{ background: t.color.raised, borderRadius: t.radius.card, p: { xs: 2.5, md: 3 }, height: '100%', boxSizing: 'border-box' }}>
-            <Typography sx={{ ...t.type.overline, color: t.color.textLabel }}><T en="What is listed" zh="上架品类" /></Typography>
-            <Box sx={{ display: 'grid', gap: 2, mt: 2.5 }}>
-              {kinds.map((k) => (
-                <Box key={k.key}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', ...t.type.body, color: t.color.text }}>
-                    <T en={k.en} zh={k.zh} />
-                    <span className="notranslate" translate="no">{k.n || '-'}</span>
-                  </Box>
-                  <Box sx={{ mt: 0.75, height: 10, borderRadius: 99, background: t.color.tile, overflow: 'hidden' }}>
-                    <Box sx={{ height: '100%', width: assetCount ? `${Math.max(6, (k.n / assetCount) * 100)}%` : 0, borderRadius: 99, background: t.color.accent, transition: 'width .8s ease' }} />
-                  </Box>
+        <Reveal delay={0.1} y={20} style={{ height: '100%' }}>
+          <Box sx={{ background: t.color.raised, borderRadius: t.radius.card, p: { xs: 3, md: 3.25 }, minHeight: { md: 400 }, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 4 }}>
+            <Typography sx={{ ...t.type.body, color: t.color.textSoft }}><T en="Tokenized Chinese stocks, gold, oil and any other token, priced across every DEX, bridge and solver, and the best return comes first." zh="代币化的中国股票、黄金、原油及任何其他代币，在所有 DEX、跨链桥和求解器之间比价，最优回报排在最前。" /></Typography>
+            <Box>
+              {rows.map((r) => (
+                <Box key={r.key} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, py: 2, borderTop: line }}>
+                  <Typography sx={{ ...t.type.lead, color: t.color.text }}>{r.label}</Typography>
+                  <Typography sx={{ ...t.type.lead, color: t.color.textLabel, whiteSpace: 'nowrap' }}>{r.value === '-' ? '-' : <CountUp value={r.value} />}</Typography>
                 </Box>
               ))}
             </Box>
-          </Box>
-        </Reveal>
-        <Reveal delay={0.14} y={18}>
-          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '16px', height: '100%' }}>
-            {stats.map((r) => (
-              <Box key={r.key} sx={{ border: `1px solid ${t.color.borderPanel}`, borderRadius: t.radius.card, p: { xs: 1.75, md: 2.25 }, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 2 }}>
-                <Typography sx={{ fontFamily: fonts.serif, fontSize: { xs: 34, md: 44 }, lineHeight: 1, color: t.color.mark }}>{r.value === '-' ? '-' : <CountUp value={r.value} />}</Typography>
-                <Typography sx={{ ...t.type.small, color: t.color.textMuted }}>{r.label}</Typography>
-              </Box>
-            ))}
           </Box>
         </Reveal>
       </Box>

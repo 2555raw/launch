@@ -28,7 +28,7 @@ function PlusSquareIcon({ size = 16 }: { size?: number }) {
   )
 }
 
-// Bottom sheet inviting phone visitors to keep Rodra on their home screen. Opens once by itself,
+// Bottom sheet inviting phone visitors to keep Tael on their home screen. Opens once by itself,
 // and whenever a "Get the app" link fires the install event.
 export function InstallSheet() {
   const theme = useTheme()

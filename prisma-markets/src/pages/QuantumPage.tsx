@@ -14,7 +14,7 @@ import { pub } from '../lib/base'
 import { useWallet } from '../components/wallet/WalletProvider'
 import { ShieldIcon } from '../components/icons'
 
-// Quantum security: what the quantum threat means for a crypto wallet, what Rodra does about it today
+// Quantum security: what the quantum threat means for a crypto wallet, what Tael does about it today
 // (post-quantum signatures on all of its data, verified live in the browser), a checker that shows whether
 // a wallet's public key is already exposed on-chain, and the roadmap.
 

@@ -1,4 +1,4 @@
-// Rodra app shell. Navigations go network first and fall back to the cached shell offline;
+// Tael app shell. Navigations go network first and fall back to the cached shell offline;
 // hashed bundles, logos and images are served from the cache and refreshed in the background.
 // Prices, quotes and wallet traffic never touch the cache.
 const CACHE = 'assetra-shell-v2'
@@ -48,7 +48,7 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('push', (event) => {
   let d = {}
   try { d = event.data ? event.data.json() : {} } catch { d = { body: event.data && event.data.text() } }
-  event.waitUntil(self.registration.showNotification(d.title || 'Rodra', { body: d.body || '', icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', data: { url: d.url || '/' } }))
+  event.waitUntil(self.registration.showNotification(d.title || 'Tael', { body: d.body || '', icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', data: { url: d.url || '/' } }))
 })
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()

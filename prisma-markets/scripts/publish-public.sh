@@ -26,7 +26,7 @@ if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
   exit 1
 fi
 
-AUTHOR_NAME="${PUBLIC_AUTHOR_NAME:-Rodra}"
+AUTHOR_NAME="${PUBLIC_AUTHOR_NAME:-Tael}"
 AUTHOR_EMAIL="${PUBLIC_AUTHOR_EMAIL:-noreply@rodra.xyz}"
 MESSAGE="${PUBLIC_MESSAGE:-Sync from private repository}"
 

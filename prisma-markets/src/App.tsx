@@ -72,7 +72,7 @@ const TITLES: [string, string][] = [
   ['/index/create', 'Make your own index'],
   ['/index/community', 'Community indexes'],
   ['/notifications', 'Notifications'],
-  ['/app', 'The Rodra app'],
+  ['/app', 'The Tael app'],
   ['/watchlist', 'Watchlist'],
   ['/vaults', 'Vaults'],
   ['/orders', 'Orders'],
@@ -88,12 +88,12 @@ const TITLES: [string, string][] = [
   ['/terms', 'Terms of Service'],
   ['/privacy', 'Privacy Policy'],
 ]
-const BASE_TITLE = 'Rodra: Chinese stocks and commodities onchain'
+const BASE_TITLE = 'Tael: Chinese stocks and commodities onchain'
 function RouteTitle() {
   const { pathname } = useLocation()
   useEffect(() => {
     const hit = TITLES.find(([p]) => pathname === p || pathname.startsWith(p + '/'))
-    document.title = hit ? `${hit[1]} · Rodra` : BASE_TITLE
+    document.title = hit ? `${hit[1]} · Tael` : BASE_TITLE
   }, [pathname])
   return null
 }

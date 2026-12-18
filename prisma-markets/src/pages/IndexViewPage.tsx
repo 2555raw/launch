@@ -1,4 +1,4 @@
-// One index, Rodra's or the community's: what is in it, its backtest, who made it, and a buy button.
+// One index, Tael's or the community's: what is in it, its backtest, who made it, and a buy button.
 import { Avatar, Box, Button, Typography } from '@mui/material'
 import { Link, useParams } from 'react-router-dom'
 import { t, z } from '../theme/tokens'

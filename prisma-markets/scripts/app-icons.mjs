@@ -1,4 +1,4 @@
-// Renders the app icons (PWA manifest, Apple touch icon) from the Rodra mark.
+// Renders the app icons (PWA manifest, Apple touch icon) from the Tael mark.
 // Usage: node scripts/app-icons.mjs
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs'
 import fs from 'node:fs'

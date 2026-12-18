@@ -251,7 +251,7 @@ export const DOC_SECTIONS: DocSection[] = [
         { q: 'What do I hold after buying an index?', a: 'One ERC-20 token, backed by fixed units of every asset inside it and held by the index contract. You can sell it for USDT or redeem it for the assets themselves at any time.' },
         { q: 'Why does a stock show no route?', a: 'No pool or solver could price that token at that moment, most often outside the trading hours of the stock behind it. Try again later.' },
         { q: 'Why was my quote refused?', a: 'Some sources refuse VPN and proxy connections, and issuers restrict certain residents. Turn the VPN off and try again; if it persists the source is unavailable in your region.' },
-        { q: 'Are Rodra’s contracts audited?', a: 'No. They are open source, verified on Sourcify and checked byte for byte on the /contracts page, but no third party has audited them. Use small amounts while they are new.' },
+        { q: 'Are Tael’s contracts audited?', a: 'No. They are open source, verified on Sourcify and checked byte for byte on the /contracts page, but no third party has audited them. Use small amounts while they are new.' },
         { q: 'Can I add liquidity to a tokenized stock pool?', a: 'Yes. Open the pool under Stock Pools and choose Add. Set a price range and the amounts, approve each token once, and one transaction adds the position.' },
         { q: 'Do I need an account?', a: `No. ${N} is non-custodial: connect a wallet and sign each transaction. There is nothing to register and no data to hand over.` },
       ] },

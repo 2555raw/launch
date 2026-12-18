@@ -1,4 +1,4 @@
-// Web push for Rodra: a browser subscribes with the wallets it follows, so a notification can be sent to the
+// Web push for Tael: a browser subscribes with the wallets it follows, so a notification can be sent to the
 // people it concerns. Subscriptions live on this server (a file in the temp dir); the app re-sends its
 // subscription every time it opens, so a redeploy only pauses pushes until each phone opens the app once.
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -40,6 +40,6 @@ export async function sendTo(addr, payload) {
 export async function test(body) {
   const s = subs.get(String(body?.endpoint ?? ''))
   if (!s) return { ok: false, error: 'not subscribed' }
-  await webpush.sendNotification(s.sub, JSON.stringify({ title: 'Rodra', body: 'Notifications are on. You will hear from us when something runs.', url: '/notifications' })).catch(() => null)
+  await webpush.sendNotification(s.sub, JSON.stringify({ title: 'Tael', body: 'Notifications are on. You will hear from us when something runs.', url: '/notifications' })).catch(() => null)
   return { ok: true }
 }

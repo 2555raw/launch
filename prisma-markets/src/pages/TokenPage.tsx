@@ -1,4 +1,4 @@
-// $RODRA: the Rodra token on BNB Chain, launched on Flap. Before the launch the page says so and warns
+// $RODRA: the $RODRA token on BNB Chain, launched on Flap. Before the launch the page says so and warns
 // against copies; once the contract address is set in scripts/rodra-token.mjs it shows the address,
 // a live chart on 1-second candles and the swap to buy it.
 import { useEffect, useState, type ReactNode } from 'react'
@@ -93,8 +93,8 @@ export default function TokenPage() {
         label="Token"
         title={<span className="notranslate" translate="no">$RODRA</span>}
         lead={ca
-          ? <T en="The Rodra token, live on BNB Chain and launched via Flap. This is the only official contract address." zh="Rodra 代币，已在 BNB Chain 上线，通过 Flap 发行。这是唯一的官方合约地址。" />
-          : <T en="The Rodra token on BNB Chain, launching via Flap. The contract address will be posted here." zh="Rodra 代币，即将通过 Flap 在 BNB Chain 上发行。合约地址将在此公布。" />}
+          ? <T en="The $RODRA token, live on BNB Chain and launched via Flap. This is the only official contract address." zh="$RODRA 代币，已在 BNB Chain 上线，通过 Flap 发行。这是唯一的官方合约地址。" />
+          : <T en="The $RODRA token on BNB Chain, launching via Flap. The contract address will be posted here." zh="$RODRA 代币，即将通过 Flap 在 BNB Chain 上发行。合约地址将在此公布。" />}
       />
 
       <Box sx={{ maxWidth: 840 }}>

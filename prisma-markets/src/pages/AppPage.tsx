@@ -26,7 +26,7 @@ export default function AppPage() {
   return (
     <EarlyGate path="/app">
       <Page>
-        <PageHero label="The Rodra app" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>New</Box>}
+        <PageHero label="The Rodra app" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>New</Box>}
           title={<>Rodra,<br />in your pocket.</>}
           lead="Install Rodra on your phone in two taps: no app store, no account, nothing to download but the app itself. It opens full screen from your home screen and tells you when your orders fill, your plans run and your agent trades." />
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) minmax(0,1fr)' }, gap: 2.5, mt: 4, alignItems: 'start' }}>

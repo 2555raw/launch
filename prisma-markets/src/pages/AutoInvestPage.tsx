@@ -69,7 +69,7 @@ function PlanCard({ plan, chains, onRun, running }: { plan: Plan; chains: ChainX
   const payChain = chains?.find((c) => c.id === plan.pay.chainId)
   const targetChain = chains?.find((c) => c.id === plan.target.chainId)
   return (
-    <Panel sx={{ p: { xs: 2.5, md: 3 }, borderColor: due ? 'rgba(90,138,245,.35)' : 'transparent' }}>
+    <Panel sx={{ p: { xs: 2.5, md: 3 }, borderColor: due ? 'rgba(176,123,87,.35)' : 'transparent' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
         <Avatar src={resolveImg(plan.logo)} alt="" sx={{ width: 40, height: 40, background: z.surface2, fontSize: 13 }}>
           {plan.ticker[0]}
@@ -84,7 +84,7 @@ function PlanCard({ plan, chains, onRun, running }: { plan: Plan; chains: ChainX
             <Avatar src={chainLogo(targetChain)} alt="" sx={{ width: 14, height: 14, background: 'transparent' }} /> {plan.target.symbol} on {targetChain?.name ?? plan.target.chainId}
           </Typography>
         </Box>
-        <Box sx={{ ...Vg, ml: 0, ...(due && { background: 'rgba(90,138,245,.16)', color: t.color.mark }) }}>{plan.status === 'paused' ? 'Paused' : due ? 'Due now' : `Next ${fmtDate(plan.nextRunAt)}`}</Box>
+        <Box sx={{ ...Vg, ml: 0, ...(due && { background: 'rgba(176,123,87,.16)', color: t.color.mark }) }}>{plan.status === 'paused' ? 'Paused' : due ? 'Due now' : `Next ${fmtDate(plan.nextRunAt)}`}</Box>
       </Box>
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 2.5 }}>
         <Button onClick={() => onRun(plan)} disabled={busy || plan.status === 'paused'} sx={{ ...Bt, height: 40, px: '16px', fontSize: 14, gap: 1 }}>
@@ -202,7 +202,7 @@ export default function AutoInvestPage() {
     <Page>
       <PageHero
         label="Auto-Invest"
-        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>New</Box>}
+        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>New</Box>}
         title={
           <>
             Buy the market.

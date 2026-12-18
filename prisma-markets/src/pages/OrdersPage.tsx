@@ -89,7 +89,7 @@ function OrderCard({ order, chains, onFill, running }: { order: Order; chains: C
   const link = order.fill ? explorerTx(chains?.find((c) => c.id === order.fill!.chainId), order.fill.chainId, order.fill.txHash) : undefined
   const size = order.side === 'buy' ? fmtUsd(order.amountUsd ?? 0, 0) : `${fmtUnits(order.units ?? 0)} ${order.ticker}`
   return (
-    <Panel sx={{ p: { xs: 2.5, md: 3 }, borderColor: order.status === 'triggered' ? 'rgba(90,138,245,.35)' : 'transparent', opacity: live ? 1 : 0.75 }}>
+    <Panel sx={{ p: { xs: 2.5, md: 3 }, borderColor: order.status === 'triggered' ? 'rgba(176,123,87,.35)' : 'transparent', opacity: live ? 1 : 0.75 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
         <Avatar src={resolveImg(order.logo)} alt="" sx={{ width: 40, height: 40, background: z.surface2, fontSize: 13 }}>
           {order.ticker[0]}
@@ -102,7 +102,7 @@ function OrderCard({ order, chains, onFill, running }: { order: Order; chains: C
             <Avatar src={chainLogo(chain)} alt="" sx={{ width: 14, height: 14, background: 'transparent' }} /> {order.asset.symbol} on {chain?.name ?? order.asset.chainId} · {order.side === 'buy' ? `paid in ${order.quote.symbol}` : `into ${order.quote.symbol}`} · {order.expiresAt ? `until ${fmtDate(order.expiresAt)}` : 'until cancelled'}
           </Typography>
         </Box>
-        <Box sx={{ ...Vg, ml: 0, ...(order.status === 'triggered' && { background: 'rgba(90,138,245,.16)', color: t.color.mark }), ...(order.status === 'filled' && { background: 'rgba(90,138,245,.1)', color: t.color.green }) }}>{STATUS[order.status]}</Box>
+        <Box sx={{ ...Vg, ml: 0, ...(order.status === 'triggered' && { background: 'rgba(176,123,87,.16)', color: t.color.mark }), ...(order.status === 'filled' && { background: 'rgba(176,123,87,.1)', color: t.color.green }) }}>{STATUS[order.status]}</Box>
       </Box>
       {live && (
         <>
@@ -264,7 +264,7 @@ export default function OrdersPage() {
     <Page>
       <PageHero
         label="Orders"
-        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>New</Box>}
+        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>New</Box>}
         title={
           <>
             Name your price.

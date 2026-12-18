@@ -66,10 +66,10 @@ function Step({ n, icon, title, text }: { n: number; icon: React.ReactNode; titl
 function TemplateCard({ tpl, on, count, onClick }: { tpl: Template; on: boolean; count: number; onClick: () => void }) {
   const ws = normalise(tpl.weights.map(([ticker, weight]) => ({ ticker, weight }) as VaultAsset))
   return (
-    <Box component="button" type="button" onClick={onClick} aria-pressed={on} sx={{ all: 'unset', cursor: 'pointer', boxSizing: 'border-box', display: 'block', width: '100%', p: 2.5, borderRadius: t.radius.card, background: t.color.panel, border: `1px solid ${on ? 'rgba(90,138,245,.45)' : t.color.border}`, transition: `border-color ${t.motion.base}, background ${t.motion.base}`, '&:hover': { background: t.color.panelHover } }}>
+    <Box component="button" type="button" onClick={onClick} aria-pressed={on} sx={{ all: 'unset', cursor: 'pointer', boxSizing: 'border-box', display: 'block', width: '100%', p: 2.5, borderRadius: t.radius.card, background: t.color.panel, border: `1px solid ${on ? 'rgba(176,123,87,.45)' : t.color.border}`, transition: `border-color ${t.motion.base}, background ${t.motion.base}`, '&:hover': { background: t.color.panelHover } }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
         <Typography sx={{ fontSize: 17, fontWeight: 500, letterSpacing: '-0.02em' }}>{tpl.name}</Typography>
-        <Box sx={{ ...Vg, ml: 0, ...(on && { background: 'rgba(90,138,245,.16)', color: t.color.mark }) }}>{count} assets</Box>
+        <Box sx={{ ...Vg, ml: 0, ...(on && { background: 'rgba(176,123,87,.16)', color: t.color.mark }) }}>{count} assets</Box>
       </Box>
       <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 0.5 }}>{tpl.tagline}</Typography>
       <Box sx={{ mt: 2 }}>
@@ -167,7 +167,7 @@ function VaultCard({ vault, chain, chains, holder, prices, busy, onBusy, strateg
   }
 
   return (
-    <Panel sx={{ p: { xs: 2.5, md: 3 }, borderColor: due ? 'rgba(90,138,245,.35)' : 'transparent' }}>
+    <Panel sx={{ p: { xs: 2.5, md: 3 }, borderColor: due ? 'rgba(176,123,87,.35)' : 'transparent' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
         <Box sx={{ width: 40, height: 40, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.mark, flexShrink: 0 }}>
           <VaultIcon size={20} />
@@ -179,7 +179,7 @@ function VaultCard({ vault, chain, chains, holder, prices, busy, onBusy, strateg
           </Typography>
           {(vault.follow || vault.sharedBy) && <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 0.25 }}>{vault.follow ? `Follows ${vault.follow.name} by ${vault.follow.manager} · v${vault.follow.version}` : `Shared by ${vault.sharedBy}`}</Typography>}
         </Box>
-        <Box sx={{ ...Vg, ml: 0, ...(due && { background: 'rgba(90,138,245,.16)', color: t.color.mark }) }}>{vault.status === 'paused' ? 'Paused' : due ? 'Rebalance due' : hasDate(vault) ? `Next ${fmtDate(vault.nextRunAt)}` : 'On target'}</Box>
+        <Box sx={{ ...Vg, ml: 0, ...(due && { background: 'rgba(176,123,87,.16)', color: t.color.mark }) }}>{vault.status === 'paused' ? 'Paused' : due ? 'Rebalance due' : hasDate(vault) ? `Next ${fmtDate(vault.nextRunAt)}` : 'On target'}</Box>
       </Box>
 
       <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 2, mt: 2.5, flexWrap: 'wrap' }}>
@@ -212,7 +212,7 @@ function VaultCard({ vault, chain, chains, holder, prices, busy, onBusy, strateg
         ))}
       </Box>
       {update && (
-        <Box sx={{ mt: 2.5, p: 2, borderRadius: t.radius.panel, background: 'rgba(90,138,245,.08)', border: '1px solid rgba(90,138,245,.25)' }}>
+        <Box sx={{ mt: 2.5, p: 2, borderRadius: t.radius.panel, background: 'rgba(176,123,87,.08)', border: '1px solid rgba(176,123,87,.25)' }}>
           <Typography sx={{ fontSize: 13, fontWeight: 500 }}>
             {update.manager.name} updated {update.name} to v{versionOf(update)}
           </Typography>
@@ -398,7 +398,7 @@ export default function VaultsPage() {
     <Page>
       <PageHero
         label="Vaults"
-        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>New</Box>}
+        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>New</Box>}
         title={
           <>
             Your allocation.

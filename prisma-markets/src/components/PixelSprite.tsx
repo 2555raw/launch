@@ -41,7 +41,7 @@ export function Pixels({ sprite, small }: { sprite: Sprite; small?: boolean }) {
   const w = sprite.rows[0].length
   const h = sprite.rows.length
   return (
-    <Box component="svg" viewBox={`0 0 ${w} ${h}`} aria-hidden sx={{ display: 'block', height: 'auto', shapeRendering: 'crispEdges', filter: small ? 'none' : 'drop-shadow(0 10px 14px rgba(5,15,60,.35))', ...(small && { width: 14, height: 14, objectFit: 'contain' }) }}>
+    <Box component="svg" viewBox={`0 0 ${w} ${h}`} aria-hidden sx={{ display: 'block', height: 'auto', shapeRendering: 'crispEdges', filter: small ? 'none' : 'drop-shadow(0 10px 14px rgba(40,22,12,.35))', ...(small && { width: 14, height: 14, objectFit: 'contain' }) }}>
       {sprite.rows.flatMap((row, y) => [...row].map((c, x) => (c === '.' ? null : <rect key={`${x}-${y}`} x={x} y={y} width={1.02} height={1.02} fill={sprite.palette[c]} />)))}
     </Box>
   )

@@ -2,7 +2,7 @@ import { Box, Typography } from '@mui/material'
 import { t } from '../theme/tokens'
 
 // Colours for allocation segments, in the order the assets are listed.
-export const PALETTE = ['#5A8AF5', '#1346E7', '#F2F5FF', '#9DB9F9', '#2F4F99', '#C9D8FC', '#B9B2A8', '#7A9FF7', '#7A7F73', '#E4D8C8', '#4A73D1', '#1A2B55']
+export const PALETTE = ['#B07B57', '#70452D', '#F7F1EC', '#C9A68B', '#4F301F', '#E0C9B7', '#B9B2A8', '#B08363', '#7A7F73', '#E4D8C8', '#85543A', '#33200F']
 export const fmtPctPlain = (n: number) => `${n.toFixed(n >= 10 ? 0 : 1)}%`
 
 // A stacked allocation bar: one segment per asset, sized by target weight.

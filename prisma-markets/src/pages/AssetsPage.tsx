@@ -165,7 +165,7 @@ export default function AssetsPage() {
                   const pool = tk && pools?.[tk.address.toLowerCase()]
                   if (!pool) return <Box component="span" sx={{ color: t.color.textLabel }}>{poolsLoading ? '…' : 'Routed by LI.FI'}</Box>
                   return (
-                    <Box component="a" href={pool.url} target="_blank" rel="noopener noreferrer" title={`${tk!.symbol} pool on ${pool.dex}`} sx={{ display: 'flex', flexDirection: 'column', textDecoration: 'none', color: 'inherit', '&:hover .pl': { color: '#1346E7' } }}>
+                    <Box component="a" href={pool.url} target="_blank" rel="noopener noreferrer" title={`${tk!.symbol} pool on ${pool.dex}`} sx={{ display: 'flex', flexDirection: 'column', textDecoration: 'none', color: 'inherit', '&:hover .pl': { color: '#70452D' } }}>
                       <Box component="span" className="pl" sx={{ fontWeight: 500, transition: 'color .15s' }}>{fmtCompact(pool.liquidity)} ↗</Box>
                       <Box component="span" sx={{ fontSize: 11.5, color: t.color.textMuted }}>{tk!.symbol} · {pool.dex}</Box>
                     </Box>

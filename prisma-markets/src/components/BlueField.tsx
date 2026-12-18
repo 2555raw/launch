@@ -8,7 +8,7 @@ const LINE = 'rgba(var(--ink),.16)'
 // Only black, white and blue; content sits on it directly or in a dark glass card.
 export function BlueField({ lines = true, lineX = ['14%', '22%', '86%'], lineY = ['88%'] }: { lines?: boolean; lineX?: string[]; lineY?: string[] }) {
   return (
-    <Box aria-hidden sx={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', background: 'radial-gradient(70% 90% at 12% 20%, #3B66F0 0%, rgba(59,102,240,0) 60%), radial-gradient(60% 80% at 88% 85%, #0F37C4 0%, rgba(15,55,196,0) 65%), #1346E7' }}>
+    <Box aria-hidden sx={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', background: 'radial-gradient(70% 90% at 12% 20%, #9A6A4A 0%, rgba(154,106,74,0) 60%), radial-gradient(60% 80% at 88% 85%, #4F301F 0%, rgba(79,48,31,0) 65%), #70452D' }}>
       <Box sx={{ position: 'absolute', inset: 0, backgroundImage: GRAIN, opacity: 0.35, mixBlendMode: 'overlay' }} />
       {lines && lineX.map((x) => <Box key={x} sx={{ position: 'absolute', top: 0, bottom: 0, left: x, borderLeft: `1px solid ${LINE}` }} />)}
       {lines && lineY.map((y) => <Box key={y} sx={{ position: 'absolute', left: 0, right: 0, top: y, borderTop: `1px solid ${LINE}` }} />)}
@@ -17,4 +17,4 @@ export function BlueField({ lines = true, lineX = ['14%', '22%', '86%'], lineY =
 }
 
 // The dark glass card that sits on a BlueField.
-export const glass = { background: 'rgba(8,10,24,.55)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', border: '1px solid rgba(var(--ink),.08)' } as const
+export const glass = { background: 'rgba(24,14,9,.55)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', border: '1px solid rgba(var(--ink),.08)' } as const

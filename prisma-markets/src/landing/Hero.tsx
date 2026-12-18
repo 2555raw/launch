@@ -52,7 +52,7 @@ const BOARD = ['BABA', 'TCENT', 'XIAO', 'PDD', 'XAUT', 'JD', 'USO', 'MEIT']
 function Tile({ a }: { a: Asset }) {
   const zh = isZh()
   return (
-    <Box component={Link} to={`/assets/${a.ticker}`} sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, p: { xs: 1.75, md: 2.25 }, borderRadius: '14px', textDecoration: 'none', color: '#FFF8F2', background: 'rgba(24,14,9,.38)', border: '1px solid rgba(255,240,228,.12)', backdropFilter: 'blur(10px)', transition: 'transform .25s, background .25s, border-color .25s', '&:hover, &:focus-visible': { transform: 'translateY(-3px)', background: 'rgba(24,14,9,.55)', borderColor: 'rgba(255,240,228,.3)', outline: 'none' } }}>
+    <Box component={Link} to={`/assets/${a.ticker}`} sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, p: { xs: 1.75, md: 2.25 }, borderRadius: '14px', textDecoration: 'none', color: '#FFF8F2', background: 'rgba(70,26,10,.38)', border: '1px solid rgba(255,240,228,.12)', backdropFilter: 'blur(10px)', transition: 'transform .25s, background .25s, border-color .25s', '&:hover, &:focus-visible': { transform: 'translateY(-3px)', background: 'rgba(90,30,8,.28)', borderColor: 'rgba(255,240,228,.3)', outline: 'none' } }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
         <Avatar src={resolveImg(a.logo)} alt={a.ticker} sx={{ width: { xs: 30, md: 36 }, height: { xs: 30, md: 36 }, background: '#FFF8F2', fontSize: 14 }}>{a.ticker[0]}</Avatar>
         <Typography className="notranslate" translate="no" sx={{ fontFamily: fonts.code, fontSize: 12, color: 'rgba(255,248,242,.6)' }}>{a.ticker}</Typography>
@@ -66,7 +66,7 @@ function Tile({ a }: { a: Asset }) {
 }
 
 // Centred hero: a large serif headline, the lead and actions in one row beneath it, then the live board
-// of assets on a brown field.
+// of assets on an orange field.
 export function Hero() {
   const navigate = useNavigate()
   const assets = useAssets()
@@ -122,7 +122,7 @@ export function Hero() {
             </Box>
             <Box sx={{ position: 'relative', display: 'grid', gap: { xs: 1.25, md: 2 }, gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' } }}>
               {tiles.map((a) => <Tile key={a.ticker} a={a} />)}
-              {!tiles.length && Array.from({ length: 8 }, (_, i) => <Box key={i} sx={{ height: { xs: 120, md: 150 }, borderRadius: '14px', background: 'rgba(24,14,9,.3)' }} />)}
+              {!tiles.length && Array.from({ length: 8 }, (_, i) => <Box key={i} sx={{ height: { xs: 120, md: 150 }, borderRadius: '14px', background: 'rgba(70,26,10,.3)' }} />)}
             </Box>
             <Box component={Link} to="/assets" sx={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 1, mt: { xs: 2, md: 3 }, color: '#FFF8F2', fontSize: 15, fontWeight: 500, textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
               <T en="Every asset and issuer" zh="全部资产与发行方" /> <ArrowRightIcon size={13} />

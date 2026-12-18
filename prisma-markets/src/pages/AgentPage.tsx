@@ -52,7 +52,7 @@ function ProposalCard({ p, connected, onApprove, onDismiss }: { p: Proposal; con
   const where = p.kind === 'order' ? '/orders#orders' : p.kind === 'plan' ? '/auto-invest#plans' : p.kind === 'mandate' ? mandateUrl(p) : '/vaults#vaults'
   const whereLabel = p.kind === 'order' ? 'Orders' : p.kind === 'plan' ? 'Auto-Invest' : p.kind === 'mandate' ? 'Agent without you' : 'Vaults'
   return (
-    <Box sx={{ mt: 1.5, p: 2.5, borderRadius: t.radius.card, background: t.color.tile, border: `1px solid ${p.status === 'approved' ? 'rgba(176,123,87,.35)' : t.color.border}`, opacity: p.status === 'dismissed' ? 0.55 : 1 }}>
+    <Box sx={{ mt: 1.5, p: 2.5, borderRadius: t.radius.card, background: t.color.tile, border: `1px solid ${p.status === 'approved' ? 'rgba(253,154,116,.35)' : t.color.border}`, opacity: p.status === 'dismissed' ? 0.55 : 1 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
         {p.kind === 'vault' || p.kind === 'mandate' ? (
           <Box sx={{ width: 36, height: 36, borderRadius: '10px', background: z.surface2, display: 'grid', placeItems: 'center', color: t.color.mark }}>
@@ -67,7 +67,7 @@ function ProposalCard({ p, connected, onApprove, onDismiss }: { p: Proposal; con
           <Typography sx={{ fontSize: 12, color: t.color.textLabel, letterSpacing: '.04em', textTransform: 'uppercase' }}>{kind} · needs your approval</Typography>
           <Typography sx={{ fontSize: 16, fontWeight: 500, lineHeight: 1.25, mt: 0.25 }}>{p.summary}</Typography>
         </Box>
-        <Box sx={{ ...Vg, ml: 0, ...(p.status === 'approved' && { background: 'rgba(176,123,87,.16)', color: t.color.mark }) }}>{p.status === 'pending' ? 'Proposed' : p.status === 'approved' ? 'Approved' : 'Dismissed'}</Box>
+        <Box sx={{ ...Vg, ml: 0, ...(p.status === 'approved' && { background: 'rgba(253,154,116,.16)', color: t.color.mark }) }}>{p.status === 'pending' ? 'Proposed' : p.status === 'approved' ? 'Approved' : 'Dismissed'}</Box>
       </Box>
       {p.kind === 'order' && (
         <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 1.5, display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
@@ -203,7 +203,7 @@ export default function AgentPage() {
     <Page>
       <PageHero
         label="Agent"
-        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>New</Box>}
+        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(253,154,116,.16)', color: t.color.mark }}>New</Box>}
         title={
           <>
             Say it.

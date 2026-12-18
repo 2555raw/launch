@@ -29,7 +29,7 @@ export default function CommunityIndexesPage() {
   return (
     <EarlyGate path="/index/community">
       <Page>
-        <PageHero label="Community indexes" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>{on ? 'Live' : 'Launching on BNB Chain'}</Box>}
+        <PageHero label="Community indexes" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(253,154,116,.16)', color: t.color.mark }}>{on ? 'Live' : 'Launching on BNB Chain'}</Box>}
           title={<>Every index anyone made.<br />On BNB Chain.</>}
           lead="Each one is a real ERC-20 from the same open factory as the featured indexes, backed by the stocks inside it, with fixed units nobody can change. Listed with the wallet that made it. Nothing here is curated or promoted by Tael: read what is in an index before you buy it."
           action={<Button component={Link} to="/index/create" sx={{ ...Bt, height: 44, px: 2.5 }}>Make your own</Button>} />

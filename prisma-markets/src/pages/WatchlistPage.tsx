@@ -32,7 +32,7 @@ export default function WatchlistPage() {
   return (
     <EarlyGate path="/watchlist">
       <Page>
-        <PageHero label="Watchlist" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>New</Box>} title={<>Star it.<br />Set a level.</>}
+        <PageHero label="Watchlist" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(253,154,116,.16)', color: t.color.mark }}>New</Box>} title={<>Star it.<br />Set a level.</>}
           lead="The stocks you care about in one place, priced from their own pools, and alerts that notify you when a pool crosses your level. Your list and your levels stay in this browser. Keep a Tael tab open or install Tael as an app: the page checks the pools every minute." />
         {perm !== 'granted' && <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 2 }}>{perm === 'denied' ? 'Notifications are blocked for this site in your browser settings; alerts will still show here.' : perm === 'unsupported' ? 'This browser cannot show notifications; alerts will show here.' : 'Notifications are asked for when you set your first alert.'}</Typography>}
         <Panel sx={{ mt: 3, p: { xs: 2.5, md: 3 } }}>

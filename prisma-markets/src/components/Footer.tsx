@@ -13,13 +13,13 @@ import { BlueField } from './BlueField'
 import { T } from '../lib/i18n'
 import { actions } from '../store'
 
-// The footer: a brown closing band with the two main actions, then the link groups beside the brand,
+// The footer: an orange closing band with the two main actions, then the link groups beside the brand,
 // the risk notice in its own box and a short bottom bar.
 const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items).filter((i) => !i.soon)
 const pick = (...labels: string[]) => labels.map((l) => ALL_ITEMS.find((i) => i.label === l)).filter((i): i is NavItem => Boolean(i))
 
 const groups: { en: string; zh: string; items: NavItem[] }[] = [
-  { en: 'Explore', zh: '浏览', items: pick('All markets', 'Watchlist', 'Issuers', '$RODRA token') },
+  { en: 'Explore', zh: '浏览', items: pick('All markets', 'Watchlist', 'Issuers', '$TAEL token') },
   { en: 'Grow', zh: '投资', items: pick('Indexes', 'Create an index', 'Vaults', 'Stock pools') },
   { en: 'Trade', zh: '交易', items: pick('Swap', 'Limit orders', 'Auto-invest', 'AI agent') },
   { en: 'Learn', zh: '了解', items: pick('Docs', 'Quantum security', 'Smart contracts', 'FAQ', 'What’s new') },
@@ -48,7 +48,7 @@ export function Footer() {
             </Typography>
           </Box>
           <Box sx={{ position: 'relative', display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center' }}>
-            <Button onClick={() => navigate('/assets')} sx={{ ...Bt, background: '#FFF8F2', color: '#70452D', '&:hover': { background: '#FFFFFF' } }}><T en="See the markets" zh="查看行情" /></Button>
+            <Button onClick={() => navigate('/assets')} sx={{ ...Bt, background: '#FFF8F2', color: '#FC784A', '&:hover': { background: '#FFFFFF' } }}><T en="See the markets" zh="查看行情" /></Button>
             <Button onClick={swap} sx={{ ...Bt, background: 'transparent', color: '#FFF8F2', border: '1px solid rgba(255,248,242,.4)', '&:hover': { background: 'rgba(255,248,242,.1)' } }}><T en="Start a swap" zh="开始兑换" /></Button>
           </Box>
         </Box>

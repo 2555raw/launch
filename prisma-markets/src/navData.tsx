@@ -19,7 +19,7 @@ export const NAV_GROUPS: NavGroup[] = [
       ] as const).map(([label, category, icon]) => ({ label, icon, path: `/assets?category=${encodeURIComponent(category)}` })),
       { label: 'Watchlist', icon: TargetIcon, path: '/watchlist', divider: true },
       { label: 'Issuers', icon: BuildingIcon, path: '/issuers' },
-      { label: '$RODRA token', icon: GemIcon, path: '/token' },
+      { label: '$TAEL token', icon: GemIcon, path: '/token' },
     ],
   },
   {
@@ -44,7 +44,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   { label: 'Portfolio', match: ['/portfolio', '/profile'], items: [], link: { label: 'Portfolio', icon: BriefcaseIcon, path: '/portfolio' } },
-  { label: '$RODRA', match: ['/token'], items: [], link: { label: '$RODRA', icon: GemIcon, path: '/token' } },
+  { label: '$TAEL', match: ['/token'], items: [], link: { label: '$TAEL', icon: GemIcon, path: '/token' } },
   {
     label: 'Learn',
     match: ['/docs', '/quantum', '/contracts', '/changelog'],

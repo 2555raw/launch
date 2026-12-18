@@ -148,7 +148,7 @@ function ChainGrid() {
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(4, 1fr)', sm: 'repeat(6, 1fr)' }, gap: 1.25 }}>
           {shown.map((c) => (
             <StaggerItem key={c!.id} y={12}>
-              <Box title={c!.name} sx={{ aspectRatio: '1', display: 'grid', placeItems: 'center', borderRadius: '12px', border: `1px solid ${c!.id === BNB ? 'rgba(176,123,87,.5)' : 'transparent'}`, background: nt[35], transition: `transform .25s ${ease}, background .25s ${ease}`, '&:hover': { transform: 'translateY(-2px)', background: nt[60] } }}>
+              <Box title={c!.name} sx={{ aspectRatio: '1', display: 'grid', placeItems: 'center', borderRadius: '12px', border: `1px solid ${c!.id === BNB ? 'rgba(253,154,116,.5)' : 'transparent'}`, background: nt[35], transition: `transform .25s ${ease}, background .25s ${ease}`, '&:hover': { transform: 'translateY(-2px)', background: nt[60] } }}>
                 <Avatar src={chainLogo(c!)} alt={c!.name} sx={{ width: { xs: 28, sm: 32 }, height: { xs: 28, sm: 32 }, background: 'transparent' }} />
               </Box>
             </StaggerItem>
@@ -242,10 +242,10 @@ function MarketsSection() {
         <Box>
           <Box className="force-dark" sx={{ position: 'relative', overflow: 'hidden', isolation: 'isolate', background: '#060606', borderRadius: t.radius.card, minHeight: { xs: 340, md: 400 }, p: { xs: 2.5, md: 3 }, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
             <Box component="img" src={pub('/wallstreet.webp')} alt="" loading="lazy" sx={{ ...cover, filter: 'grayscale(1) brightness(1.55) contrast(1.1)' }} />
-            {/* Always in the brand brown on black, in both schemes: the card has its own black ground and is isolated,
+            {/* Always in the brand orange on black, in both schemes: the card has its own black ground and is isolated,
                 so the blend never reaches the page behind it and the fade-in does not change its colour. */}
             <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: t.color.accent, mixBlendMode: 'color' }} />
-            <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'rgba(112,69,45,.22)', mixBlendMode: 'screen' }} />
+            <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'rgba(252,120,74,.22)', mixBlendMode: 'screen' }} />
             <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(6,6,6,0) 45%, rgba(6,6,6,.55) 75%, rgba(6,6,6,.88) 100%)' }} />
             <Box sx={{ position: 'relative' }}>
               <Typography sx={{ ...t.type.stat, color: t.color.text }}>{assetCount ? <CountUp value={`${assetCount}+`} /> : '-'}</Typography>
@@ -392,8 +392,8 @@ function SecuritySection() {
           {FLOW.map((f, i) => {
             const Icon = f.icon
             return [
-              <Box key={f.en} sx={{ position: 'relative', textAlign: 'center', p: { xs: 2, md: 2.5 }, borderRadius: '16px', background: 'rgba(24,14,9,.45)', border: '1px solid rgba(255,240,228,.14)' }}>
-                <Box sx={{ width: 56, height: 56, mx: 'auto', borderRadius: '50%', display: 'grid', placeItems: 'center', background: '#FFF8F2', color: '#70452D' }}><Icon size={24} /></Box>
+              <Box key={f.en} sx={{ position: 'relative', textAlign: 'center', p: { xs: 2, md: 2.5 }, borderRadius: '16px', background: 'rgba(70,26,10,.45)', border: '1px solid rgba(255,240,228,.14)' }}>
+                <Box sx={{ width: 56, height: 56, mx: 'auto', borderRadius: '50%', display: 'grid', placeItems: 'center', background: '#FFF8F2', color: '#FC784A' }}><Icon size={24} /></Box>
                 <Typography sx={{ fontFamily: fonts.serif, fontSize: { xs: 22, md: 26 }, color: '#FFF8F2', mt: 1.5 }}><T en={f.en} zh={f.zh} /></Typography>
                 <Typography sx={{ ...t.type.small, color: 'rgba(255,248,242,.7)', mt: 0.5 }}><T en={f.sub.en} zh={f.sub.zh} /></Typography>
               </Box>,
@@ -498,7 +498,7 @@ function IssuersSection() {
           return (
             <Box key={name} sx={{ ...In, background: t.color.raised, borderRadius: '12px', width: { xs: 260, lg: 'auto' }, minWidth: 0, flexShrink: 0, scrollSnapAlign: 'start', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
               <Box className="force-dark" sx={{ position: 'relative', height: 180, display: 'grid', placeItems: 'center' }}>
-                <Box aria-hidden sx={{ ...cover, background: `linear-gradient(${135 + i * 25}deg, #70452D 0%, #A9714F 55%, #E0C9B7 100%)` }} />
+                <Box aria-hidden sx={{ ...cover, background: `linear-gradient(${135 + i * 25}deg, #FC784A 0%, #A9714F 55%, #FEDDD0 100%)` }} />
                 <Typography sx={{ ...t.type.overline, position: 'absolute', left: 18, top: 16, color: t.color.text }}>
                   {String(i + 1).padStart(2, '0')} / {String(names.length).padStart(2, '0')}
                 </Typography>
@@ -592,7 +592,7 @@ function NextSection() {
           <Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
               <Pill>Agent</Pill>
-              <Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>New</Box>
+              <Box sx={{ ...Vg, ml: 0, background: 'rgba(253,154,116,.16)', color: t.color.mark }}>New</Box>
             </Box>
             <Typography component="h2" sx={{ ...t.type.h2, color: t.color.text, mt: 3 }}>
               <T en="Ask in plain words. Sign when ready." zh="用大白话提问，准备好再签名。" />
@@ -616,12 +616,12 @@ function NextSection() {
                 <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', background: t.color.mark }} /> {l}
               </Typography>
             ))}
-            <Box sx={{ p: 2, borderRadius: t.radius.card, background: t.color.tile, border: '1px solid rgba(176,123,87,.35)' }}>
+            <Box sx={{ p: 2, borderRadius: t.radius.card, background: t.color.tile, border: '1px solid rgba(253,154,116,.35)' }}>
               <Typography sx={{ fontSize: 11, color: t.color.textLabel, letterSpacing: '.04em', textTransform: 'uppercase' }}>Order · needs your approval</Typography>
               <Typography sx={{ fontSize: 16, fontWeight: 500, mt: 0.5 }}>Limit buy: $250 below $106</Typography>
               <Typography sx={{ fontSize: 12, color: t.color.textMuted, mt: 0.5 }}>BABA on BNB Chain · paid in USDT · until cancelled · now $111.57</Typography>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 1.5 }}>
-                <Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>Approved</Box>
+                <Box sx={{ ...Vg, ml: 0, background: 'rgba(253,154,116,.16)', color: t.color.mark }}>Approved</Box>
                 <Typography sx={{ fontSize: 12, color: t.color.textMuted }}>Saved to Orders. The fill is confirmed in your wallet.</Typography>
               </Box>
             </Box>

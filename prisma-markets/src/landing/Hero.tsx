@@ -161,6 +161,11 @@ export function Hero() {
                 <span>{tr('for updates', '获取最新动态')}</span>
                 <ArrowUpRightIcon size={12} />
               </Box>
+              <Box component="button" type="button" onClick={() => navigate('/quantum')} title={tr('Every price is signed with ML-DSA-65 (NIST FIPS 204) and checked in your browser', '每个价格都以 ML-DSA-65（NIST FIPS 204）签名，并在你的浏览器中验证')} sx={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 0.9, ml: 1, mt: { xs: 1, sm: 0 }, px: 1.25, py: 0.4, verticalAlign: 'top', borderRadius: '999px', background: 'rgba(255,255,255,.16)', border: '1px solid rgba(255,255,255,.35)', backdropFilter: 'blur(8px)', fontSize: 11.5, color: white, '&:hover': { background: 'rgba(255,255,255,.26)' }, '&:focus-visible': { outline: '2px solid #fff', outlineOffset: 2 } }}>
+                <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', background: pq.verified ? '#4ADE80' : 'rgba(255,255,255,.7)', boxShadow: pq.verified ? '0 0 6px #4ADE80' : 'none' }} />
+                <span>{pq.verified ? tr('Post-quantum signed · verified in your browser', '后量子签名 · 已在浏览器中验证') : tr('Post-quantum signed prices', '后量子签名价格')}</span>
+                <ArrowUpRightIcon size={12} />
+              </Box>
             </Reveal>
             <Reveal onMount delay={0.06} y={18}>
               <Typography component="h1" sx={{ fontFamily: HERO_FONT, fontWeight: 300, fontSize: { xs: 38, sm: 50, md: 'clamp(44px, min(4vw, 7.4svh), 72px)' }, lineHeight: 1.06, letterSpacing: '-0.02em', color: white, mt: 2.5, mb: 0, maxWidth: 680, textShadow: '0 1px 24px rgba(50,30,20,.14)' }}>

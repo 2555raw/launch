@@ -216,6 +216,7 @@ function MobileMenuList({ onSelect }: { onSelect: () => void }) {
 
 // Round "+" button that opens the menu panel (Sentira style); turns into a cross while open.
 function BurgerMenu() {
+  const navigate = useNavigate()
   const theme = useTheme()
   const md = useMediaQuery(theme.breakpoints.up('md'))
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null)
@@ -259,7 +260,9 @@ function BurgerMenu() {
       ) : (
         <Drawer anchor="top" open={open} onClose={close} transitionDuration={300} slots={{ transition: Fade }} sx={{ zIndex: 1500 }} slotProps={{ paper: { square: true, sx: { maxHeight: '100dvh', width: '100%', background: t.color.page, backgroundImage: 'none', overflowY: 'auto', borderBottom: `1px solid ${t.color.border}` } } }}>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: t.layout.gutter.xs, height: t.layout.navHeight.xs }}>
-            <Wordmark size={24} />
+            <Box component="a" href="/" aria-label={`${BRAND.name} home`} onClick={(e: React.MouseEvent) => { e.preventDefault(); close(); actions.setWelcomeScreenClosed(false); navigate('/'); window.scrollTo({ top: 0 }) }} sx={{ display: 'flex', textDecoration: 'none', color: t.color.text }}>
+              <Wordmark size={24} />
+            </Box>
             <Box component="button" type="button" aria-label="Close menu" onClick={close} sx={roundBtn}>
               <CloseIcon size={16} />
             </Box>
@@ -344,6 +347,7 @@ export function Nav() {
           actions.closeAllMenus()
           actions.setWelcomeScreenClosed(false)
           navigate('/')
+          window.scrollTo({ top: 0, behavior: 'smooth' })
         }}
         sx={{ position: 'relative', display: 'flex', alignItems: 'center', textDecoration: 'none', color: t.color.text }}
       >

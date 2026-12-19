@@ -245,7 +245,7 @@ function MarketsSection() {
             <Box component="img" src={pub('/wallstreet.webp')} alt="" loading="lazy" sx={{ ...cover, filter: 'grayscale(1) brightness(1.55) contrast(1.1)' }} />
             {/* Always in the brand brown on black, in both schemes: the card has its own black ground and is isolated,
                 so the blend never reaches the page behind it and the fade-in does not change its colour. */}
-            <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: t.color.accent, mixBlendMode: 'color' }} />
+            <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: t.color.accentGrad, mixBlendMode: 'color' }} />
             <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'rgba(112,69,45,.22)', mixBlendMode: 'screen' }} />
             <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(6,6,6,0) 45%, rgba(6,6,6,.55) 75%, rgba(6,6,6,.88) 100%)' }} />
             <Box sx={{ position: 'relative' }}>
@@ -353,7 +353,7 @@ function ProcessSection() {
         {STEPS.map((s, i) => (
           <Reveal key={s.n} delay={i * 0.08} y={20}>
             <Box sx={{ ...In, height: 250, display: 'grid', placeItems: 'center' }}>
-              <Box sx={{ position: 'relative', width: 140, height: 140, borderRadius: '50%', overflow: 'hidden', display: 'grid', placeItems: 'center' }}>
+              <Box className="force-dark" sx={{ position: 'relative', width: 140, height: 140, borderRadius: '50%', overflow: 'hidden', display: 'grid', placeItems: 'center' }}>
                 <BlueField lines={false} />
                 <Typography sx={{ ...t.type.h1, position: 'relative', color: 'rgba(var(--ink),.85)', lineHeight: 1 }}>{s.n}</Typography>
               </Box>
@@ -436,7 +436,7 @@ function WhySection() {
       <SectionHead id="why" center label={<T en={`Why ${BRAND.name}`} zh={`为什么选择 ${BRAND.name}`} />} title={<T en="This is what makes it actually different." zh="这就是我们真正不同的地方。" />} />
       <Reveal y={20}>
         <Box sx={{ position: 'relative', maxWidth: 910, mx: 'auto', background: t.color.chip, borderRadius: '18px', p: '5px', display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' }, gap: '5px' }}>
-          <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: t.radius.card, p: { xs: 3, md: 3.5 }, minHeight: { md: 370 }, display: 'flex', flexDirection: 'column', gap: { xs: 4, md: 9 } }}>
+          <Box className="force-dark" sx={{ position: 'relative', overflow: 'hidden', borderRadius: t.radius.card, p: { xs: 3, md: 3.5 }, minHeight: { md: 370 }, display: 'flex', flexDirection: 'column', gap: { xs: 4, md: 9 } }}>
             <BlueField lineX={['86%']} lineY={['82%']} />
             <Typography sx={{ ...t.type.h4, color: t.color.text, position: 'relative' }}>With {BRAND.name}</Typography>
             <Stagger stagger={0.08} style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -465,7 +465,7 @@ function WhySection() {
               ))}
             </Stagger>
           </Box>
-          <Box aria-hidden sx={{ position: 'absolute', left: '50%', top: { xs: '50%', md: 'calc(50% - 12px)' }, transform: 'translate(-50%, -50%)', px: '14px', pt: '5px', pb: '4px', borderRadius: '11px', background: t.color.accent, color: t.color.onAccent, ...t.type.lead, fontSize: 18 }}>
+          <Box aria-hidden sx={{ position: 'absolute', left: '50%', top: { xs: '50%', md: 'calc(50% - 12px)' }, transform: 'translate(-50%, -50%)', px: '14px', pt: '5px', pb: '4px', borderRadius: '11px', background: t.color.accentGrad, color: '#FFFFFF', ...t.type.lead, fontSize: 18 }}>
             VS
           </Box>
         </Box>
@@ -562,7 +562,7 @@ function FaqSection() {
           </Reveal>
         ))}
         <Reveal y={16}>
-          <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: t.radius.panel, px: 3.25, py: 4 }}>
+          <Box className="force-dark" sx={{ position: 'relative', overflow: 'hidden', borderRadius: t.radius.panel, px: 3.25, py: 4 }}>
             <BlueField lineX={['70%', '78%']} lineY={[]} />
             <Box sx={{ position: 'relative' }}>
               <Typography component="h3" sx={{ ...t.type.h4, fontSize: 26, color: t.color.text }}>
@@ -608,7 +608,7 @@ function NextSection() {
             </Box>
           </Box>
           <Box sx={{ display: 'grid', gap: 1.25 }}>
-            <Box sx={{ justifySelf: 'end', maxWidth: '85%', px: 2, py: 1.25, borderRadius: '16px 16px 4px 16px', background: t.color.accent, color: t.color.onAccent, fontSize: 14, fontWeight: 500 }}>Buy $250 of BABA if it drops 5%</Box>
+            <Box sx={{ justifySelf: 'end', maxWidth: '85%', px: 2, py: 1.25, borderRadius: '16px 16px 4px 16px', background: t.color.accentGrad, color: '#FFFFFF', fontSize: 14, fontWeight: 500 }}>Buy $250 of BABA if it drops 5%</Box>
             {['Pricing BABA', 'Drafting buy order on BABA'].map((l) => (
               <Typography key={l} sx={{ fontSize: 12, color: t.color.textLabel, display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', background: t.color.mark }} /> {l}

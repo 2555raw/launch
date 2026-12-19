@@ -63,7 +63,7 @@ export default function IndexCreatePage() {
         lead={`Up to 20 tokenized stocks at your weights, as a real ERC-20 on ${ic.name} backed by the stocks themselves. Anyone can buy it, sell it or redeem it for the stocks through the same router as the featured indexes. The units are fixed at creation and nobody can change them, including you. You pay the gas; there is nothing else to pay.`}
         action={<Button component={Link} to="/index/community" sx={{ ...Lt, height: 44, px: 2.5 }}>Community indexes</Button>} />
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 3 }}>
-        {INDEX_CHAINS.filter((c) => c.deployed && INDEX_CHAINS.length > 1).map((c) => <Box key={c.key} component="button" type="button" onClick={() => { setParams(c.key === DEFAULT_INDEX_CHAIN.key ? {} : { chain: c.key }); setPicked([]) }} aria-pressed={c.key === ic.key} sx={{ all: 'unset', cursor: 'pointer', ...Vg, ml: 0, ...(c.key === ic.key && { background: t.color.accent, color: t.color.onAccent }) }}>{c.name}</Box>)}
+        {INDEX_CHAINS.filter((c) => c.deployed && INDEX_CHAINS.length > 1).map((c) => <Box key={c.key} component="button" type="button" onClick={() => { setParams(c.key === DEFAULT_INDEX_CHAIN.key ? {} : { chain: c.key }); setPicked([]) }} aria-pressed={c.key === ic.key} sx={{ all: 'unset', cursor: 'pointer', ...Vg, ml: 0, ...(c.key === ic.key && { background: t.color.accentGrad, color: '#FFFFFF' }) }}>{c.name}</Box>)}
       </Box>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) 420px' }, gap: 2.5, mt: 4, alignItems: 'start' }}>
         <Panel sx={{ p: { xs: 2.5, md: 3 } }}>
@@ -71,7 +71,7 @@ export default function IndexCreatePage() {
           <InputBase value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a ticker or a name" inputProps={{ 'aria-label': 'Search stocks' }} sx={{ width: '100%', height: 40, px: 1.5, borderRadius: t.radius.input, background: t.color.hover, fontSize: 14 }} />
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 1.5 }}>
             {shown.map((s) => { const on = picked.some((x) => x.ticker === s.ticker); return (
-              <Box key={s.address} component="button" type="button" onClick={() => toggle(s.ticker)} aria-pressed={on} sx={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 0.75, height: 32, px: 1.25, borderRadius: t.radius.input, fontSize: 13, fontWeight: 500, background: on ? t.color.accent : t.color.chip, color: on ? t.color.onAccent : t.color.text }}>
+              <Box key={s.address} component="button" type="button" onClick={() => toggle(s.ticker)} aria-pressed={on} sx={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 0.75, height: 32, px: 1.25, borderRadius: t.radius.input, fontSize: 13, fontWeight: 500, background: on ? t.color.accentGrad : t.color.chip, color: on ? '#FFFFFF' : t.color.text }}>
                 <Avatar src={resolveImg(s.logo)} sx={{ width: 16, height: 16, background: z.surface2, fontSize: 8 }}>{s.ticker[0]}</Avatar>{s.ticker}
               </Box>) })}
             {!pools.data && <Typography sx={{ fontSize: 13, color: t.color.textMuted }}>Reading the pools on {ic.name}…</Typography>}

@@ -34,7 +34,7 @@ export default function CommunityIndexesPage() {
           lead="Each one is a real ERC-20 from the same open factory as the featured indexes, backed by the stocks inside it, with fixed units nobody can change. Listed with the wallet that made it. Nothing here is curated or promoted by Baoqi: read what is in an index before you buy it."
           action={<Button component={Link} to="/index/create" sx={{ ...Bt, height: 44, px: 2.5 }}>Make your own</Button>} />
         <Stats items={[{ label: 'Community indexes', value: loading ? <Sk /> : list.length }, { label: 'Creators', value: loading ? <Sk /> : creators }, { label: 'Held in them', value: loading ? <Sk /> : fmtCompact(list.reduce((s, x) => s + x.tvlUsd, 0)) }, { label: 'Chains', value: 2 }]} />
-        <Box sx={{ display: 'flex', gap: 1, mt: 4 }}>{(['new', 'tvl'] as const).map((k) => <Box key={k} component="button" type="button" onClick={() => setSort(k)} aria-pressed={sort === k} sx={{ all: 'unset', cursor: 'pointer', ...Vg, ml: 0, ...(sort === k && { background: t.color.accent, color: t.color.onAccent }) }}>{k === 'new' ? 'Newest' : 'Most held'}</Box>)}</Box>
+        <Box sx={{ display: 'flex', gap: 1, mt: 4 }}>{(['new', 'tvl'] as const).map((k) => <Box key={k} component="button" type="button" onClick={() => setSort(k)} aria-pressed={sort === k} sx={{ all: 'unset', cursor: 'pointer', ...Vg, ml: 0, ...(sort === k && { background: t.color.accentGrad, color: '#FFFFFF' }) }}>{k === 'new' ? 'Newest' : 'Most held'}</Box>)}</Box>
         <Box sx={{ display: 'grid', gap: 1.25, mt: 2 }}>
           {list.map((x) => (
             <Panel key={x.address} sx={{ p: 0 }}>

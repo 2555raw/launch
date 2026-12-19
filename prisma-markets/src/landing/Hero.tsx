@@ -105,7 +105,7 @@ function Tape({ list }: { list: Asset[] }) {
   return (
     <Box sx={{ position: 'relative', borderTop: '1px solid rgba(255,255,255,.35)', display: 'flex', alignItems: 'center', gap: 3, py: 1.5, px: { xs: '20px', md: '28px' } }}>
       <Typography sx={{ fontFamily: fonts.code, fontSize: 11, letterSpacing: '.12em', color: 'rgba(255,255,255,.7)', flexShrink: 0 }}>{tr('MARKETS', '行情')}</Typography>
-      <Marquee duration={60} sx={{ flex: 1, minWidth: 0 }}>
+      <Marquee duration={120} slow={0.04} sx={{ flex: 1, minWidth: 0 }}>
         {list.map((a) => (
           <Box key={a.ticker} component={Link} to={`/assets/${a.ticker}`} className="notranslate" translate="no" sx={{ display: 'inline-flex', gap: 1, mx: 2.5, fontSize: 13, color: '#fff', textDecoration: 'none', whiteSpace: 'nowrap', '&:hover': { textDecoration: 'underline' } }}>
             <span style={{ opacity: 0.85 }}>{isZh() ? ZH_NAME[a.ticker] ?? a.name : EN_NAME[a.ticker] ?? a.name}</span>

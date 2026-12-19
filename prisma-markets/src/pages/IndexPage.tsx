@@ -33,7 +33,7 @@ function Label({ children }: { children: React.ReactNode }) {
 }
 function Choice({ on, onClick, children, disabled }: { on: boolean; onClick: () => void; children: React.ReactNode; disabled?: boolean }) {
   return (
-    <Box component="button" type="button" onClick={onClick} disabled={disabled} aria-pressed={on} sx={{ all: 'unset', cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.4 : 1, display: 'inline-flex', alignItems: 'center', gap: '8px', height: 34, px: '12px', borderRadius: t.radius.input, fontSize: 13, fontWeight: 500, background: on ? t.color.accent : t.color.chip, color: on ? t.color.onAccent : t.color.text, '&:hover': { background: on ? t.color.accentHover : t.color.hover } }}>
+    <Box component="button" type="button" onClick={onClick} disabled={disabled} aria-pressed={on} sx={{ all: 'unset', cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.4 : 1, display: 'inline-flex', alignItems: 'center', gap: '8px', height: 34, px: '12px', borderRadius: t.radius.input, fontSize: 13, fontWeight: 500, background: on ? t.color.accentGrad : t.color.chip, color: on ? '#FFFFFF' : t.color.text, '&:hover': { background: on ? t.color.accentHover : t.color.hover } }}>
       {children}
     </Box>
   )
@@ -90,7 +90,7 @@ function IndexCard({ x, shares, selected, onPick, wallet, chain, onChanged }: { 
         </Box>
       </Box>
       <Box sx={{ mt: 2, height: 6, borderRadius: 3, background: t.color.hover, overflow: 'hidden' }}>
-        <Box sx={{ width: `${Math.min(100, pct)}%`, height: '100%', background: t.color.mark, borderRadius: 3 }} />
+        <Box sx={{ width: `${Math.min(100, pct)}%`, height: '100%', background: t.color.accentGrad, borderRadius: 3 }} />
       </Box>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 2 }}>
         {x.components.map((c) => (

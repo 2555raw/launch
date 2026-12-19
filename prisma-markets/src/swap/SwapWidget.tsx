@@ -215,7 +215,7 @@ export function SwapWidget() {
         <Box sx={{ mx: 3, mb: 1.5, p: 1.5, borderRadius: '12px', background: t.color.raised, display: 'flex', alignItems: 'center', gap: 1 }}>
           <Typography sx={{ fontSize: 13, color: t.color.textMuted, flex: 1 }}>Max slippage</Typography>
           {[0.1, 0.5, 1].map((s) => (
-            <Box key={s} component="button" onClick={() => setSlippage(s)} sx={{ all: 'unset', cursor: 'pointer', px: 1.25, py: 0.5, borderRadius: '8px', fontSize: 12, fontWeight: 500, color: slippage === s ? t.color.onAccent : t.color.text, background: slippage === s ? t.color.accent : 'rgba(var(--ink),.06)' }}>
+            <Box key={s} component="button" onClick={() => setSlippage(s)} sx={{ all: 'unset', cursor: 'pointer', px: 1.25, py: 0.5, borderRadius: '8px', fontSize: 12, fontWeight: 500, color: slippage === s ? '#FFFFFF' : t.color.text, background: slippage === s ? t.color.accentGrad : 'rgba(var(--ink),.06)' }}>
               {s}%
             </Box>
           ))}

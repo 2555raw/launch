@@ -138,6 +138,8 @@ export const t = {
     accent: 'var(--c-accent)',
     accentHover: 'var(--c-accentHover)',
     onAccent: 'var(--c-onAccent)',
+    // Filled accents take the hero's sky: blue into warm white into brown.
+    accentGrad: 'linear-gradient(115deg, #3F82C4 0%, #8FB4D6 34%, #B4927A 66%, #70452D 100%)',
     button: 'var(--c-button)',
     onButton: 'var(--c-onButton)',
     cream: 'var(--c-cream)',

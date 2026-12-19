@@ -23,7 +23,7 @@ export function Pill({ children, icon = true, sx }: { children: ReactNode; icon?
 
 export function Chip({ children, active, sx }: { children: ReactNode; active?: boolean; sx?: Sx }) {
   return (
-    <Box component="span" sx={{ ...chip, ...(active && { background: t.color.accent, color: t.color.onAccent }), ...sx }}>
+    <Box component="span" sx={{ ...chip, ...(active && { background: t.color.accentGrad, color: '#FFFFFF' }), ...sx }}>
       {children}
     </Box>
   )

@@ -40,7 +40,7 @@ export function BacktestPanel({ ic, legs, compact }: { ic: IndexChain; legs: { t
     <Box>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
         <Typography sx={{ fontSize: 13, fontWeight: 500 }}>Backtest, held from {bt ? day(bt.days[0]) : <Sk />}</Typography>
-        <Box sx={{ display: 'flex', gap: 0.75 }}>{([30, 90] as const).map((w) => <Box key={w} component="button" type="button" onClick={() => setWin(w)} aria-pressed={win === w} sx={{ all: 'unset', cursor: 'pointer', ...Vg, ml: 0, fontSize: 12, ...(win === w && { background: t.color.accent, color: t.color.onAccent }) }}>{w} days</Box>)}</Box>
+        <Box sx={{ display: 'flex', gap: 0.75 }}>{([30, 90] as const).map((w) => <Box key={w} component="button" type="button" onClick={() => setWin(w)} aria-pressed={win === w} sx={{ all: 'unset', cursor: 'pointer', ...Vg, ml: 0, fontSize: 12, ...(win === w && { background: t.color.accentGrad, color: '#FFFFFF' }) }}>{w} days</Box>)}</Box>
       </Box>
       {bt ? (
         <>

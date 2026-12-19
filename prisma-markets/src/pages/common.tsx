@@ -59,7 +59,7 @@ export function Chips<T extends string>({ options, value, onChange, counts, logo
       {options.map((o) => {
         const on = o === value
         return (
-          <Box key={o} component="button" onClick={() => onChange(o)} sx={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 0.75, height: 34, px: 1.75, borderRadius: t.radius.chip, fontSize: 14, fontWeight: 500, letterSpacing: '-0.04em', color: on ? t.color.onAccent : t.color.textSecondary, background: on ? t.color.accent : t.color.chip, transition: `color ${t.motion.base}, background ${t.motion.base}`, '&:hover': { color: on ? t.color.onAccent : t.color.text, background: on ? t.color.cream : '#2A2A2A' } }}>
+          <Box key={o} component="button" onClick={() => onChange(o)} sx={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 0.75, height: 34, px: 1.75, borderRadius: t.radius.chip, fontSize: 14, fontWeight: 500, letterSpacing: '-0.04em', color: on ? '#FFFFFF' : t.color.textSecondary, background: on ? t.color.accentGrad : t.color.chip, transition: `color ${t.motion.base}, background ${t.motion.base}`, '&:hover': { color: on ? '#FFFFFF' : t.color.text, background: on ? t.color.accentGrad : '#2A2A2A', opacity: on ? 0.92 : 1 } }}>
             {logos?.[o] && <Avatar src={logos[o]} sx={{ width: 16, height: 16, background: 'transparent' }} />}
             {o}
             {counts?.[o] != null && (

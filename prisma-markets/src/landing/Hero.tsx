@@ -62,11 +62,14 @@ const BLOBS = [
   { c: '#7C4E33', x: '-12%', y: '48%', s: '44vw', d: -9 },
   { c: '#F6EEE7', x: '40%', y: '58%', s: '50vw', d: -15 },
   { c: '#B07A58', x: '58%', y: '28%', s: '30vw', d: -18 },
+  // Third tone: the dark brown of the brows and lashes, kept to the edges.
+  { c: '#2A1A12', x: '-18%', y: '-26%', s: '40vw', d: -7 },
+  { c: '#3A2418', x: '84%', y: '66%', s: '34vw', d: -14 },
 ]
 
 function Cloud() {
   return (
-    <Box aria-hidden sx={{ position: 'absolute', inset: 0, overflow: 'hidden', background: 'linear-gradient(120deg, #A26C4E 0%, #D8C6B6 52%, #9A6A4C 100%)', '@keyframes heroDrift': { '0%': { transform: 'translate3d(0,0,0) scale(1)' }, '50%': { transform: 'translate3d(4%, -3%, 0) scale(1.08)' }, '100%': { transform: 'translate3d(0,0,0) scale(1)' } } }}>
+    <Box aria-hidden sx={{ position: 'absolute', inset: 0, overflow: 'hidden', background: 'linear-gradient(120deg, #4A2E1F 0%, #A26C4E 22%, #D8C6B6 54%, #9A6A4C 86%, #3A2418 100%)', '@keyframes heroDrift': { '0%': { transform: 'translate3d(0,0,0) scale(1)' }, '50%': { transform: 'translate3d(4%, -3%, 0) scale(1.08)' }, '100%': { transform: 'translate3d(0,0,0) scale(1)' } } }}>
       {BLOBS.map((b, i) => (
         <Box key={i} sx={{ position: 'absolute', left: b.x, top: b.y, width: b.s, height: b.s, borderRadius: '50%', background: `radial-gradient(circle at 50% 50%, ${b.c} 0%, ${b.c}cc 30%, transparent 68%)`, filter: 'blur(40px)', animation: `heroDrift ${22 + i * 3}s ease-in-out ${b.d}s infinite`, '@media (prefers-reduced-motion: reduce)': { animation: 'none' } }} />
       ))}

@@ -9,6 +9,7 @@ const SKY = [
   { c: '#F3E9E0', x: '35%', y: '30%', s: '55%' },
   { c: '#8A5739', x: '55%', y: '40%', s: '80%' },
   { c: '#A87150', x: '30%', y: '-40%', s: '60%' },
+  { c: '#2A1A12', x: '70%', y: '-35%', s: '55%' },
 ]
 
 // The site's one panel background: brand blue with soft light, grain and a few hairline rules.

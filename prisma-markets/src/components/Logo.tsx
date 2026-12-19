@@ -3,7 +3,7 @@ import { Box } from '@mui/material'
 import { BRAND, t } from '../theme/tokens'
 import { pub } from '../lib/base'
 import { useId } from 'react'
-import { MARK_PARTS, MARK_PATH } from './logoPath'
+import { MARK_BLOCKS, MARK_BLOCKS_TRANSFORM, MARK_PATH } from './logoPath'
 
 export const MARK_SRC = pub('/brand/prisma-mark.svg')
 
@@ -25,41 +25,36 @@ export function MarkTile({ size = 26 }: { size?: number }) {
   )
 }
 
-// The mark in pieces with a gooey filter: on hover of the parent .bq-logo the outer blocks are drawn into the
-// centre and released again, melting into the body as they meet.
+// The mark as six blocks under a gooey filter: at rest it shows the crisp path; on hover of the parent .bq-logo the
+// blocks drift apart like drops and melt back together.
 function AnimatedMark({ size, color }: { size: number; color: string }) {
   const id = 'goo' + useId().replace(/:/g, '')
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" fill={color} aria-hidden className="bq-mark" style={{ display: 'block', flexShrink: 0, overflow: 'visible', ['--goo' as string]: `url(#${id})` }}>
+    <svg width={size} height={size} viewBox="0 0 100 100" fill={color} aria-hidden className="bq-mark" style={{ display: 'block', flexShrink: 0, overflow: 'visible' }}>
       <defs>
-        <filter id={id} x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="3.2" result="b" />
-          <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" />
+        <filter id={id} x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b" />
+          <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" />
         </filter>
       </defs>
-      <g className="bq-goo">
-        <path className="bq-body" d={MARK_PARTS.body} fillRule="evenodd" />
-        <path className="bq-top" d={MARK_PARTS.top} />
-        <path className="bq-left" d={MARK_PARTS.left} />
-        <path className="bq-right" d={MARK_PARTS.right} />
+      <path className="bq-still" d={MARK_PATH} fillRule="evenodd" />
+      <g className="bq-goo" filter={`url(#${id})`} transform={MARK_BLOCKS_TRANSFORM}>
+        {MARK_BLOCKS.map((b, i) => (
+          <rect key={i} className="bq-block" x={b.x - 1.4} y={b.y - 1.4} width={b.w + 2.8} height={b.h + 2.8} rx={6.5}
+            style={{ ['--dx' as string]: `${b.dx}px`, ['--dy' as string]: `${b.dy}px`, animationDelay: `${b.delay}s` }} />
+        ))}
       </g>
     </svg>
   )
 }
 
-const ease = 'cubic-bezier(.65,0,.3,1)'
 const logoMotion = {
-  '@keyframes bqTop': { '0%, 100%': { transform: 'translate(0, 0)' }, '42%': { transform: 'translate(0, 30px)' }, '62%': { transform: 'translate(0, -4px)' } },
-  '@keyframes bqLeft': { '0%, 100%': { transform: 'translate(0, 0)' }, '42%': { transform: 'translate(30px, 0)' }, '62%': { transform: 'translate(-4px, 0)' } },
-  '@keyframes bqRight': { '0%, 100%': { transform: 'translate(0, 0)' }, '42%': { transform: 'translate(-30px, 0)' }, '62%': { transform: 'translate(4px, 0)' } },
-  '@keyframes bqBody': { '0%, 100%': { transform: 'rotate(0deg) scale(1)' }, '42%': { transform: 'rotate(45deg) scale(.8)' }, '62%': { transform: 'rotate(40deg) scale(1.04)' }, '80%': { transform: 'rotate(0deg) scale(1)' } },
-  '& .bq-body': { transformOrigin: '50px 49px' },
+  '@keyframes bqDrift': { '0%, 100%': { transform: 'translate(0, 0)' }, '45%': { transform: 'translate(var(--dx), var(--dy))' }, '70%': { transform: 'translate(calc(var(--dx) * -0.15), calc(var(--dy) * -0.15))' } },
+  '& .bq-goo': { display: 'none' },
   '@media (hover: hover) and (prefers-reduced-motion: no-preference)': {
-    '&:hover .bq-goo': { filter: 'var(--goo)' },
-    '&:hover .bq-top': { animation: `bqTop 1.6s ${ease} infinite` },
-    '&:hover .bq-left': { animation: `bqLeft 1.6s ${ease} infinite` },
-    '&:hover .bq-right': { animation: `bqRight 1.6s ${ease} infinite` },
-    '&:hover .bq-body': { animation: `bqBody 1.6s ${ease} infinite` },
+    '&:hover .bq-still': { display: 'none' },
+    '&:hover .bq-goo': { display: 'inline' },
+    '&:hover .bq-block': { animation: 'bqDrift 1.5s cubic-bezier(.6,0,.3,1) infinite' },
   },
 } as const
 

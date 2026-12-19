@@ -8,7 +8,7 @@ import { ArrowRightIcon } from '../components/icons'
 import { Marquee } from '../components/ui'
 import { CHAIN_NAME_LOGOS, ISSUER_INFO, ISSUER_LOGOS, useAssets } from '../lib/api'
 import { pub } from '../lib/base'
-import { LaunchMachine } from './LaunchMachine'
+import { ConceptMachine } from './ConceptMachine'
 import { T, isZh, tr } from '../lib/i18n'
 import { actions } from '../store'
 import { TokenCa } from './TokenCa'
@@ -101,7 +101,7 @@ export function Hero() {
           </Reveal>
         </Box>
         <Reveal onMount delay={0.2} y={20}>
-          <LaunchMachine />
+          <ConceptMachine />
         </Reveal>
       </Box>
       <Box sx={{ position: 'relative', zIndex: 1, mt: { xs: 6, md: 2 }, pb: { xs: 3, md: 2 }, maxWidth: t.layout.heroFrame.max, mx: 'auto', width: { xs: '100%', md: t.layout.heroFrame.md, xl: t.layout.heroFrame.xl } }}>

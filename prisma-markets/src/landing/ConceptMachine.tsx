@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Box } from '@mui/material'
 
 // The hero illustration: a minimal conceptual machine in axonometric line drawing. Four white volumes
-// of different heights (a low intake slab, a cube, a long low channel and one tall cylinder) stand
-// apart on the floor, joined by an arched tube, a narrow walkway and two curved conduits. Beads run
-// through the tubes, a block crosses the walkway, pieces slide along the channel and a collar climbs
-// the cylinder, all from one clock. The loop pauses off screen and is a still frame for reduced motion.
+// of different heights (a low intake slab, a cube, a long low channel and one tall rocket) stand
+// apart on the floor, joined by an arched tube, a narrow walkway and two curved conduits; the tall
+// piece is a small rocket on its pad. Beads run through the tubes, a block crosses the walkway, pieces
+// slide along the channel's sunken slot and the rocket lifts off its pad and settles, all from one clock. The loop pauses off screen and is a still frame for reduced motion.
 
 const S = 30 // px per world unit
 const C30 = Math.cos(Math.PI / 6)
@@ -123,6 +123,65 @@ function Bead({ at, r = 2.3 }: { at: V3; r?: number }) {
   return <circle cx={f(x)} cy={f(y)} r={r} fill="url(#cm-bead)" stroke={LINE} strokeWidth={0.8} />
 }
 
+// ---------- the rocket ----------
+
+const ogive = (t: number) => Math.pow(Math.max(0, 1 - t), 0.6) // radius share at height share t
+
+function NoseCone({ cx, cy, z0, r, h }: { cx: number; cy: number; z0: number; r: number; h: number }) {
+  const side = (sign: number) => Array.from({ length: 25 }, (_, i) => {
+    const t = i / 24
+    const [x, y] = iso([cx, cy, z0 + t * h])
+    return `${f(x + sign * RX * r * ogive(t))} ${f(y)}`
+  })
+  const [bx, by] = iso([cx, cy, z0])
+  const d = `M${side(-1).join(' L')} L${side(1).reverse().join(' L')} A${f(RX * r)} ${f(RY * r)} 0 0 1 ${f(bx - RX * r)} ${f(by)} Z`
+  return (
+    <g>
+      <path d={d} fill={FILL} stroke="none" />
+      <path d={d} fill="url(#cm-rocket)" stroke={LINE} strokeLinejoin="round" />
+    </g>
+  )
+}
+
+// A thin fin in the vertical plane at angle a round the body.
+function Fin({ cx, cy, r, z0, a }: { cx: number; cy: number; r: number; z0: number; a: number }) {
+  const at = (d: number, z: number): V3 => [cx + d * Math.cos(a), cy + d * Math.sin(a), z]
+  const p = [at(r, z0 + 1.5), at(r + 0.58, z0 + 0.3), at(r + 0.58, z0 - 0.12), at(r, z0 + 0.12)]
+  return <Face p={p} shade={a === 0 ? SHADE_R : SHADE_L} />
+}
+
+// The front half of a flat circle: a band drawn round a cylinder.
+const band = (cx: number, cy: number, z: number, r: number) => {
+  const [x, y] = iso([cx, cy, z])
+  return `M${f(x - RX * r)} ${f(y)} A${f(RX * r)} ${f(RY * r)} 0 0 0 ${f(x + RX * r)} ${f(y)}`
+}
+
+function Rocket({ cx, cy, lift }: { cx: number; cy: number; lift: number }) {
+  const r = ROCKET.r
+  const z0 = ROCKET.pad + 0.12 + lift
+  const top = z0 + ROCKET.body
+  const [px, py] = iso([cx + r * 0.7071, cy + r * 0.7071, z0 + 3.1])
+  return (
+    <g>
+      <Disc c={[cx + 1.0, cy + 0.7, 0]} r={1.25} fill={FLOOR_SHADOW} stroke="none" />
+      <Cylinder cx={cx} cy={cy} r={0.95} z0={0} z1={ROCKET.pad} id="cm-pad" />
+      <Disc c={[cx, cy, ROCKET.pad]} r={0.62} fill="rgba(var(--ink),0.05)" stroke={THIN} />
+      {/* Thin exhaust lines while it hovers */}
+      <g opacity={Math.min(1, lift / 0.2)}>
+        {[-0.22, 0, 0.22].map((o) => <Line key={o} a={[cx + o, cy - o, ROCKET.pad + 0.05]} b={[cx + o, cy - o, z0 - 0.06]} stroke={THIN} width={0.8} dash="2 3" />)}
+      </g>
+      <Fin cx={cx} cy={cy} r={r} z0={z0} a={(-3 * Math.PI) / 4} />
+      <Cylinder cx={cx} cy={cy} r={r} z0={z0} z1={top} id="cm-body" />
+      {[z0 + 0.45, top - 0.55].map((z) => <path key={z} d={band(cx, cy, z, r)} fill="none" stroke={THIN} />)}
+      <circle cx={f(px)} cy={f(py)} r={5} fill={FILL} stroke={LINE} strokeWidth={0.9} />
+      <circle cx={f(px)} cy={f(py)} r={2.8} fill="rgba(var(--ink),0.07)" stroke={THIN} strokeWidth={0.8} />
+      <Fin cx={cx} cy={cy} r={r} z0={z0} a={0} />
+      <Fin cx={cx} cy={cy} r={r} z0={z0} a={Math.PI / 2} />
+      <NoseCone cx={cx} cy={cy} z0={top} r={r} h={1.7} />
+    </g>
+  )
+}
+
 // ---------- the clock ----------
 
 const CYCLE = 7200 // ms
@@ -152,13 +211,18 @@ const fade = (t: number) => Math.min(1, t / 0.08, (1 - t) / 0.08)
 const SLAB = { at: [-7.2, -0.6, 0] as V3, size: [3.0, 3.0, 0.7] as V3 } // low intake, back left
 const CUBE = { at: [-0.6, -0.8, 0] as V3, size: [2.6, 2.6, 2.6] as V3 } // the cube, centre
 const BAR = { at: [1.6, 4.4, 0] as V3, size: [5.6, 1.2, 0.9] as V3 } // long low channel, front
-const COL = { cx: 6.6, cy: -0.4, r: 0.55, h: 7.2 } // the tall cylinder, right
+const COL = { cx: 6.6, cy: -0.4, r: 0.48, h: 7.4 } // the rocket's axis, right
+const ROCKET = { r: 0.48, pad: 0.42, body: 4.4 }
+// The channel's sunken slot and its two hoppers
+const SLOT = { x0: 2.7, x1: 6.1, depth: 0.24 }
+const HOPPERS: V3[] = [[1.8, 4.6, 0.9], [6.35, 4.6, 0.9]]
+const HOPPER: V3 = [0.7, 0.8, 0.5]
 
 // The connections
 const ARCH = sample([[-5.7, 0.9, 0.7], [-5.7, 0.9, 4.4], [0.7, 0.5, 5.4], [0.7, 0.5, 2.6]]) // slab → cube, over the top
-const WALK = { y0: 0.05, y1: 0.75, z: 1.7, x0: 2.0, x1: COL.cx - COL.r * 0.9 } // cube → cylinder
-const DROP = sample([[COL.cx - 0.1, COL.cy + 0.5, 0.6], [COL.cx - 0.1, 2.6, 0.6], [6.2, 3.4, 2.6], [6.2, 5.0, 0.9]]) // cylinder → channel
-const FEED = sample([[0.7, 1.8, 0.9], [0.7, 3.6, 0.9], [1.9, 4.2, 2.4], [2.6, 5.0, 0.9]]) // cube → channel
+const WALK = { y0: 0.05, y1: 0.75, z: 1.7, x0: 2.0, x1: COL.cx - 0.15 } // cube → rocket
+const DROP = sample([[COL.cx, COL.cy + 0.95, 0.22], [COL.cx, 2.4, 0.22], [6.7, 3.6, 2.8], [6.7, 5.0, 1.4]]) // rocket pad → right hopper
+const FEED = sample([[0.7, 1.8, 0.9], [0.7, 3.6, 0.9], [2.15, 4.0, 2.6], [2.15, 5.0, 1.4]]) // cube → left hopper
 
 const VIEW = (() => {
   const corners: V3[] = [[-7.4, -0.8, 0], [-7.4, 2.6, 0], [-5.7, 0.9, 4.2], [7.4, 5.8, 0], [1.4, 5.8, 0], [COL.cx + 0.8, COL.cy, COL.h + 0.6], [COL.cx + 1.6, COL.cy + 1.4, 0], [0.7, 0.5, 5.2]]
@@ -203,18 +267,25 @@ export function ConceptMachine() {
   const walkT = loop(0.1)
   const walkX = WALK.x0 + 0.2 + (WALK.x1 - WALK.x0 - 0.9) * smooth(walkT)
   // Pieces along the channel's groove
-  const groove = [0, 0.25, 0.5, 0.75].map((o) => loop(o))
-  // The collar on the cylinder rises and sinks
-  const collarZ = 1.6 + 4.2 * (0.5 - 0.5 * Math.cos(2 * Math.PI * p))
+  const groove = [0, 0.33, 0.66].map((o) => loop(o))
+  // The rocket lifts off its pad, hovers and settles back
+  const lift = 0.55 * smooth(Math.min(1, Math.max(0, Math.sin(2 * Math.PI * p) * 1.4)))
 
   const [cxs, cys] = [COL.cx, COL.cy]
   const barTop = BAR.at[2] + BAR.size[2]
   const grooveY = BAR.at[1] + BAR.size[1] / 2
+  const slotA = grooveY - 0.22
+  const slotB = grooveY + 0.22
 
   return (
     <Box ref={ref} aria-hidden sx={{ width: '100%', maxWidth: { xs: 560, md: 'min(100%, calc((100svh - 300px) * 1.25))' }, mx: 'auto' }}>
       <svg viewBox={`${f(VIEW.minX)} ${f(VIEW.minY)} ${f(VIEW.w)} ${f(VIEW.h)}`} width="100%" style={{ display: 'block', overflow: 'visible' }}>
         <defs>
+          <linearGradient id="cm-rocket" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="rgb(var(--ink))" stopOpacity="0.02" />
+            <stop offset="0.55" stopColor="rgb(var(--ink))" stopOpacity="0.05" />
+            <stop offset="1" stopColor="rgb(var(--ink))" stopOpacity="0.11" />
+          </linearGradient>
           <radialGradient id="cm-bead" cx="0.35" cy="0.35" r="0.75">
             <stop offset="0" stopColor="var(--c-page)" />
             <stop offset="1" stopColor="rgb(var(--ink))" stopOpacity="0.18" />
@@ -243,7 +314,7 @@ export function ConceptMachine() {
         <Disc c={[0.7, 0.5, 2.6]} r={0.2} />
         <Disc c={[-5.7, 0.9, 0.7]} r={0.2} />
 
-        {/* Walkway from the cube to the cylinder: a thin deck with a rail */}
+        {/* Walkway from the cube to the rocket: a thin deck with a rail */}
         <Poly p={[[WALK.x0, WALK.y0, WALK.z], [WALK.x1, WALK.y0, WALK.z], [WALK.x1, WALK.y1, WALK.z], [WALK.x0, WALK.y1, WALK.z]]} />
         <Poly p={[[WALK.x0, WALK.y1, WALK.z - 0.08], [WALK.x1, WALK.y1, WALK.z - 0.08], [WALK.x1, WALK.y1, WALK.z], [WALK.x0, WALK.y1, WALK.z]]} fill={SHADE_L} />
         <Line a={[WALK.x0, WALK.y0, WALK.z + 0.45]} b={[WALK.x1, WALK.y0, WALK.z + 0.45]} width={0.8} />
@@ -252,18 +323,26 @@ export function ConceptMachine() {
           <Block at={[walkX, WALK.y0 + 0.15, WALK.z]} size={[0.5, 0.4, 0.32]} shadow={false} />
         </g>
 
-        {/* The tall cylinder, with a collar that climbs and sinks */}
-        <Disc c={[cxs + 0.9, cys + 0.6, 0]} r={1.1} fill={FLOOR_SHADOW} stroke="none" />
-        <Cylinder cx={cxs} cy={cys} r={COL.r} z0={0} z1={COL.h} id="cm-col" />
-        <Disc c={[cxs, cys, COL.h]} r={0.22} fill="rgba(var(--ink),0.06)" />
-        <Cylinder cx={cxs} cy={cys} r={COL.r + 0.16} z0={collarZ} z1={collarZ + 0.28} id="cm-collar" />
+        {/* The rocket on its pad */}
+        <Rocket cx={cxs} cy={cys} lift={lift} />
 
-        {/* The channel in front, with a groove along its top */}
+        {/* The channel in front: a sunken slot along its top, pieces riding in it, a hopper at each end */}
         <Block {...BAR} />
-        <Poly p={[[BAR.at[0] + 0.3, grooveY - 0.17, barTop], [BAR.at[0] + BAR.size[0] - 0.3, grooveY - 0.17, barTop], [BAR.at[0] + BAR.size[0] - 0.3, grooveY + 0.17, barTop], [BAR.at[0] + 0.3, grooveY + 0.17, barTop]]} fill="rgba(var(--ink),0.06)" />
+        <Poly p={[[SLOT.x0, slotA, barTop - SLOT.depth], [SLOT.x1, slotA, barTop - SLOT.depth], [SLOT.x1, slotB, barTop - SLOT.depth], [SLOT.x0, slotB, barTop - SLOT.depth]]} fill="rgba(var(--ink),0.09)" stroke={THIN} />
+        <Face p={[[SLOT.x0, slotA, barTop - SLOT.depth], [SLOT.x1, slotA, barTop - SLOT.depth], [SLOT.x1, slotA, barTop], [SLOT.x0, slotA, barTop]]} shade="rgba(var(--ink),0.11)" />
+        <Face p={[[SLOT.x0, slotA, barTop - SLOT.depth], [SLOT.x0, slotB, barTop - SLOT.depth], [SLOT.x0, slotB, barTop], [SLOT.x0, slotA, barTop]]} shade={SHADE_L} />
         {groove.map((t, i) => (
           <g key={i} opacity={fade(t)}>
-            <Block at={[BAR.at[0] + 0.35 + (BAR.size[0] - 1.0) * t, grooveY - 0.13, barTop]} size={[0.3, 0.26, 0.22]} shadow={false} />
+            <Block at={[SLOT.x0 + 0.08 + (SLOT.x1 - SLOT.x0 - 0.5) * t, grooveY - 0.15, barTop - SLOT.depth]} size={[0.34, 0.3, 0.36]} shadow={false} />
+          </g>
+        ))}
+        {/* The slot's near lip, redrawn over the pieces so they sit inside it */}
+        <Face p={[[BAR.at[0], slotB, barTop], [BAR.at[0] + BAR.size[0], slotB, barTop], [BAR.at[0] + BAR.size[0], BAR.at[1] + BAR.size[1], barTop], [BAR.at[0], BAR.at[1] + BAR.size[1], barTop]]} />
+        <Face p={[[BAR.at[0], BAR.at[1] + BAR.size[1], 0], [BAR.at[0] + BAR.size[0], BAR.at[1] + BAR.size[1], 0], [BAR.at[0] + BAR.size[0], BAR.at[1] + BAR.size[1], barTop], [BAR.at[0], BAR.at[1] + BAR.size[1], barTop]]} shade={SHADE_L} />
+        {HOPPERS.map((h, i) => (
+          <g key={i}>
+            <Block at={h} size={HOPPER} shadow={false} />
+            <Disc c={[h[0] + HOPPER[0] / 2, h[1] + HOPPER[1] / 2, h[2] + HOPPER[2]]} r={0.22} fill="rgba(var(--ink),0.08)" />
           </g>
         ))}
 
@@ -273,7 +352,7 @@ export function ConceptMachine() {
         {feedBeads.map((t, i) => <g key={i} opacity={fade(t)}><Bead at={along(FEED, t)} r={1.9} /></g>)}
         <Tube vs={DROP} w={5} />
         {dropBeads.map((t, i) => <g key={i} opacity={fade(t)}><Bead at={along(DROP, t)} r={1.9} /></g>)}
-        {[FEED[FEED.length - 1], DROP[DROP.length - 1]].map((c, i) => <Disc key={i} c={c} r={0.16} />)}
+        {[FEED[FEED.length - 1], DROP[DROP.length - 1]].map((c, i) => <Disc key={i} c={c} r={0.13} />)}
         {(() => { const [x, y] = iso(DROP[0]); return <circle cx={f(x)} cy={f(y)} r={3.6} fill={FILL} stroke={LINE} strokeWidth={0.9} /> })()}
       </svg>
     </Box>

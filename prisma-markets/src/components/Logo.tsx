@@ -1,5 +1,6 @@
+import '@fontsource-variable/source-sans-3'
 import { Box } from '@mui/material'
-import { BRAND, fonts, t } from '../theme/tokens'
+import { BRAND, t } from '../theme/tokens'
 import { pub } from '../lib/base'
 import { MARK_PATH } from './logoPath'
 
@@ -27,8 +28,8 @@ export function MarkTile({ size = 26 }: { size?: number }) {
 export function Wordmark({ size = 26, color = t.color.text }: { size?: number; color?: string }) {
   return (
     <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: `${Math.round(size * 0.35)}px`, color }}>
-      <MarkTile size={size} />
-      <Box component="span" className="notranslate" translate="no" sx={{ fontFamily: fonts.serif, fontWeight: 600, fontSize: size + 2, lineHeight: 1, letterSpacing: '-0.04em', color, whiteSpace: 'nowrap' }}>
+      <MarkIcon size={Math.round(size * 0.92)} color={color} />
+      <Box component="span" className="notranslate" translate="no" sx={{ fontFamily: '"Source Sans 3 Variable", "Source Sans 3", -apple-system, system-ui, sans-serif', fontWeight: 600, fontSize: size, lineHeight: 1, letterSpacing: '-0.025em', color, whiteSpace: 'nowrap' }}>
         {BRAND.name}
       </Box>
     </Box>

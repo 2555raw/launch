@@ -14,11 +14,20 @@ export function MarkIcon({ size = 16, color = t.color.mark }: { size?: number; c
   )
 }
 
+// The mark in off-white on a near-black rounded tile, as used beside the name.
+export function MarkTile({ size = 26 }: { size?: number }) {
+  return (
+    <Box aria-hidden sx={{ width: size, height: size, borderRadius: `${Math.round(size * 0.24)}px`, background: '#0E0B09', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+      <MarkIcon size={Math.round(size * 0.64)} color="#F6F1EA" />
+    </Box>
+  )
+}
+
 // Mark + wordmark, as shown in the nav and footer.
 export function Wordmark({ size = 26, color = t.color.text }: { size?: number; color?: string }) {
   return (
     <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: `${Math.round(size * 0.35)}px`, color }}>
-      <MarkIcon size={size} />
+      <MarkTile size={size} />
       <Box component="span" className="notranslate" translate="no" sx={{ fontFamily: fonts.serif, fontWeight: 600, fontSize: size + 2, lineHeight: 1, letterSpacing: '-0.04em', color, whiteSpace: 'nowrap' }}>
         {BRAND.name}
       </Box>

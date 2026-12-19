@@ -182,6 +182,66 @@ function Rocket({ cx, cy, lift }: { cx: number; cy: number; lift: number }) {
   )
 }
 
+// ---------- the console ----------
+
+const KEY = { ready: '#5A3522', readyL: '#3E2517', readyR: '#34200F', readyEdge: '#C9A68B', launch: '#8A5535', launchL: '#74452B', launchR: '#633A24', launchEdge: '#D2B49C', wave: '#A06A48' }
+
+// Text printed flat on a top face, running along +x, or along -y with rise.
+function Label({ at, text, size, rise = false }: { at: V3; text: string; size: number; rise?: boolean }) {
+  const [x, y] = iso(at)
+  const m = rise ? `${f(C30)} -0.5 ${f(C30)} 0.5` : `${f(C30)} 0.5 ${f(-C30)} 0.5`
+  return (
+    <text transform={`translate(${f(x)} ${f(y)}) matrix(${m} 0 0)`} textAnchor="middle" dominantBaseline="central" fontSize={size} fontWeight={700} letterSpacing="0.06em" fill="#fff" style={{ fontFamily: 'Geist, system-ui, sans-serif' }}>
+      {text}
+    </text>
+  )
+}
+
+// A plain box with its own colours, for the keys.
+function Key({ at, size, top, left, right, edge }: { at: V3; size: V3; top: string; left: string; right: string; edge: string }) {
+  const [x, y, z] = at
+  const [w, d, h] = size
+  return (
+    <g>
+      <Poly p={[[x, y + d, z], [x + w, y + d, z], [x + w, y + d, z + h], [x, y + d, z + h]]} fill={left} stroke={edge} />
+      <Poly p={[[x + w, y, z], [x + w, y + d, z], [x + w, y + d, z + h], [x + w, y, z + h]]} fill={right} stroke={edge} />
+      <Poly p={[[x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h]]} fill={top} stroke={edge} />
+    </g>
+  )
+}
+
+// A low console: a READY tile, a monitor with a voice-note trace, and the LAUNCH key.
+// sec drives the trace; press (0..1) sinks the LAUNCH key.
+const BEAT = [0, 0, 0.04, -0.04, 0, 0.22, -0.2, 0.12, 0, 0, 0.05, -0.05, 0, 0.2, -0.18, 0.06, 0, 0]
+function Console({ sec, press, still }: { sec: number; press: number; still: boolean }) {
+  const [x0, y0] = [CONSOLE.at[0], CONSOLE.at[1]]
+  const top = CONSOLE.at[2] + CONSOLE.size[2]
+  const N = 35
+  const mx0 = x0 + 0.94
+  const mw = 0.9
+  const wave: V3[] = Array.from({ length: N }, (_, i) => {
+    const q = (((i / (N - 1)) * (BEAT.length - 1) + sec * 9) % BEAT.length + BEAT.length) % BEAT.length
+    const k = Math.floor(q)
+    const d = BEAT[k] + (BEAT[(k + 1) % BEAT.length] - BEAT[k]) * (q - k)
+    const level = still ? 1 : 0.55 + 0.45 * Math.abs(Math.sin(sec * 3.2 + i * 0.25))
+    return [mx0 + 0.05 + (i / (N - 1)) * (mw - 0.1), y0 + 0.55 - d * level, top + 0.05]
+  })
+  const kh = 0.18 - 0.11 * press
+  return (
+    <g>
+      <Block {...CONSOLE} />
+      <Key at={[x0 + 0.14, y0 + 0.13, top]} size={[0.62, 0.84, 0.07]} top={KEY.ready} left={KEY.readyL} right={KEY.readyR} edge={KEY.readyEdge} />
+      <Poly p={[[x0 + 0.21, y0 + 0.2, top + 0.07], [x0 + 0.69, y0 + 0.2, top + 0.07], [x0 + 0.69, y0 + 0.9, top + 0.07], [x0 + 0.21, y0 + 0.9, top + 0.07]]} fill="none" stroke={KEY.readyEdge} width={0.7} />
+      <Label at={[x0 + 0.45, y0 + 0.55, top + 0.07]} text="READY" size={5.4} rise />
+      <Block at={[mx0 - 0.06, y0 + 0.12, top]} size={[mw + 0.12, 0.86, 0.05]} shadow={false} />
+      <Poly p={[[mx0, y0 + 0.2, top + 0.05], [mx0 + mw, y0 + 0.2, top + 0.05], [mx0 + mw, y0 + 0.9, top + 0.05], [mx0, y0 + 0.9, top + 0.05]]} fill={FILL} stroke={THIN} width={0.8} />
+      <polyline points={pts(wave)} fill="none" stroke={KEY.wave} strokeWidth={1} strokeLinejoin="round" />
+      <Key at={[x0 + 2.04, y0 + 0.17, top]} size={[0.62, 0.7, kh]} top={KEY.launch} left={KEY.launchL} right={KEY.launchR} edge={KEY.launchEdge} />
+      <Label at={[x0 + 2.35, y0 + 0.52, top + kh]} text="LAUNCH" size={4.4} />
+    </g>
+  )
+}
+
 // ---------- the clock ----------
 
 const CYCLE = 7200 // ms
@@ -213,6 +273,10 @@ const CUBE = { at: [-0.6, -0.8, 0] as V3, size: [2.6, 2.6, 2.6] as V3 } // the c
 const BAR = { at: [1.6, 4.4, 0] as V3, size: [5.6, 1.2, 0.9] as V3 } // long low channel, front
 const COL = { cx: 6.6, cy: -0.4, r: 0.48, h: 7.4 } // the rocket's axis, right
 const ROCKET = { r: 0.48, pad: 0.42, body: 4.4 }
+// The console, front left
+const CONSOLE = { at: [-2.9, 3.5, 0] as V3, size: [2.85, 1.1, 0.55] as V3 }
+// A thin cable from the console into the channel
+const SIGNAL = sample([[-0.05, 4.1, 0.28], [0.9, 4.1, 0.28], [1.2, 4.6, 1.5], [1.9, 4.7, 0.9]])
 // The channel's sunken slot and its two hoppers
 const SLOT = { x0: 2.7, x1: 6.1, depth: 0.24 }
 const HOPPERS: V3[] = [[1.8, 4.6, 0.9], [6.35, 4.6, 0.9]]
@@ -272,6 +336,9 @@ export function ConceptMachine() {
   const lift = 0.55 * smooth(Math.min(1, Math.max(0, Math.sin(2 * Math.PI * p) * 1.4)))
 
   const [cxs, cys] = [COL.cx, COL.cy]
+  // The LAUNCH key goes down just before the rocket lifts, and comes back up as it rises
+  const press = p > 0.9 ? smooth((p - 0.9) / 0.1) : p < 0.08 ? 1 - smooth(p / 0.08) : 0
+  const sec = reduced ? 0 : now / 1000
   const barTop = BAR.at[2] + BAR.size[2]
   const grooveY = BAR.at[1] + BAR.size[1] / 2
   const slotA = grooveY - 0.22
@@ -313,6 +380,11 @@ export function ConceptMachine() {
         {archBeads.map((t, i) => <g key={i} opacity={fade(t)}><Bead at={along(ARCH, t)} /></g>)}
         <Disc c={[0.7, 0.5, 2.6]} r={0.2} />
         <Disc c={[-5.7, 0.9, 0.7]} r={0.2} />
+
+        {/* The console with READY, the voice-note monitor and LAUNCH */}
+        <Console sec={sec} press={press} still={reduced} />
+        <Tube vs={SIGNAL} w={3.4} />
+        {(() => { const t = loop(0.4, 1.5); return <g opacity={fade(t)}><Bead at={along(SIGNAL, t)} r={1.4} /></g> })()}
 
         {/* Walkway from the cube to the rocket: a thin deck with a rail */}
         <Poly p={[[WALK.x0, WALK.y0, WALK.z], [WALK.x1, WALK.y0, WALK.z], [WALK.x1, WALK.y1, WALK.z], [WALK.x0, WALK.y1, WALK.z]]} />

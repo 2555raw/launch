@@ -14,6 +14,7 @@ import { resolveImg } from '../lib/img'
 import { useBnbPools } from '../lib/bnbPools'
 import { GOLD, OIL, Pixels, SILVER, type Sprite } from './PixelSprite'
 import { RODRA_TOKEN_CA } from '../../scripts/rodra-token.mjs'
+import { isStandalone } from '../lib/pwa'
 
 // BNB in USD, from the same aggregator the swap uses.
 function useBnbUsd() {
@@ -87,11 +88,19 @@ export function StatusBar() {
           <T en={isSuccess ? 'Live' : 'Connecting'} zh={isSuccess ? '实时' : '连接中'} />
         </Box>
         <Box component="span" sx={{ width: '1px', height: 14, background: t.color.border }} />
-        <Box component="a" href={RODRA_TOKEN_CA ? `https://flap.sh/bnb/${RODRA_TOKEN_CA}` : 'https://flap.sh'} target="_blank" rel="noopener noreferrer" aria-label={RODRA_TOKEN_CA ? '$BAOQI token on Flap' : 'Flap'} title={RODRA_TOKEN_CA ? `$BAOQI on Flap: ${RODRA_TOKEN_CA}` : 'Baoqi on Flap, soon'} sx={{ ...linkSx, display: 'inline-flex' }}>
-          <Box component="span" aria-hidden sx={{ width: 13, height: 13, background: 'currentColor', WebkitMask: `url(${pub('/logos/integrations/flap.svg')}) center / contain no-repeat`, mask: `url(${pub('/logos/integrations/flap.svg')}) center / contain no-repeat` }} />
+        {!isStandalone() && (
+          <Box component={Link} to="/app" aria-label={tr('Get the app', '下载应用')} title={tr('Get the app', '下载应用')} sx={{ ...linkSx, display: 'inline-flex' }}>
+            <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></svg>
+          </Box>
+        )}
+        <Box component={Link} to="/notifications" aria-label={tr('Notifications', '通知')} title={tr('Notifications', '通知')} sx={{ ...linkSx, display: 'inline-flex' }}>
+          <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16ZM10 20.5a2.2 2.2 0 0 0 4 0" /></svg>
         </Box>
         <Box component="a" href={SOCIAL.x} target="_blank" rel="noopener noreferrer" aria-label="Baoqi on X" sx={{ ...linkSx, display: 'inline-flex' }}>
           <svg width={12} height={12} viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d={X_PATH} /></svg>
+        </Box>
+        <Box component="a" href={RODRA_TOKEN_CA ? `https://flap.sh/bnb/${RODRA_TOKEN_CA}` : 'https://flap.sh'} target="_blank" rel="noopener noreferrer" aria-label={RODRA_TOKEN_CA ? '$BAOQI token on Flap' : 'Flap'} title={RODRA_TOKEN_CA ? `$BAOQI on Flap: ${RODRA_TOKEN_CA}` : 'Baoqi on Flap, soon'} sx={{ ...linkSx, display: 'inline-flex' }}>
+          <Box component="span" aria-hidden sx={{ width: 13, height: 13, background: 'currentColor', WebkitMask: `url(${pub('/logos/integrations/flap.svg')}) center / contain no-repeat`, mask: `url(${pub('/logos/integrations/flap.svg')}) center / contain no-repeat` }} />
         </Box>
         <Box component="span" sx={{ width: '1px', height: 14, background: t.color.border }} />
         <Box component={Link} to="/privacy" sx={linkSx}><T en="Privacy" zh="隐私" /></Box>

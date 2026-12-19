@@ -11,8 +11,8 @@ import { Page, PageHero, Panel } from './common'
 
 const FEATURES = [
   ['On your home screen', `Opens full screen, like any app, straight into ${BRAND.name}. The shell is cached, so it opens fast even on a bad connection.`],
-  ['Notifications', 'A push when an order fills, a plan runs, a vault rebalances, your agent trades, or a loan or option of yours moves.'],
-  ['Shortcuts', 'Long-press the icon for Portfolio, Notifications, Term loans and Options.'],
+  ['Notifications', 'A push when an order fills, a plan runs, a vault rebalances or your agent trades.'],
+  ['Shortcuts', 'Long-press the icon for Markets, Portfolio, Index and $BAOQI.'],
   ['Same wallet, same keys', 'Connect the wallet app you already use. Baoqi never holds your keys or your funds.'],
 ]
 

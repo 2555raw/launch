@@ -99,18 +99,16 @@ function Card({ a }: { a: Asset }) {
   )
 }
 
-// The ticker band along the bottom of the hero: every listed asset with its price.
-function Tape({ list }: { list: Asset[] }) {
-  if (!list.length) return null
+// The band along the bottom of the hero: the networks, apps and issuers Baoqi is built with.
+function Built() {
   return (
-    <Box sx={{ position: 'relative', borderTop: '1px solid rgba(255,255,255,.35)', display: 'flex', alignItems: 'center', gap: 3, py: 1.5, px: { xs: '20px', md: '28px' } }}>
-      <Typography sx={{ fontFamily: fonts.code, fontSize: 11, letterSpacing: '.12em', color: 'rgba(255,255,255,.7)', flexShrink: 0 }}>{tr('MARKETS', '行情')}</Typography>
-      <Marquee duration={120} slow={0.04} sx={{ flex: 1, minWidth: 0 }}>
-        {list.map((a) => (
-          <Box key={a.ticker} component={Link} to={`/assets/${a.ticker}`} className="notranslate" translate="no" sx={{ display: 'inline-flex', gap: 1, mx: 2.5, fontSize: 13, color: '#fff', textDecoration: 'none', whiteSpace: 'nowrap', '&:hover': { textDecoration: 'underline' } }}>
-            <span style={{ opacity: 0.85 }}>{isZh() ? ZH_NAME[a.ticker] ?? a.name : EN_NAME[a.ticker] ?? a.name}</span>
-            <span style={{ fontWeight: 600 }}>{a.ticker}</span>
-            <span>{a.price ? usd(a.price) : '-'}</span>
+    <Box sx={{ position: 'relative', borderTop: '1px solid rgba(255,255,255,.35)', background: 'rgba(28,22,18,.26)', backdropFilter: 'blur(6px)', textShadow: '0 1px 8px rgba(0,0,0,.25)', display: 'flex', alignItems: 'center', gap: { xs: 1.5, md: 3 }, py: 1.25, px: { xs: '20px', md: '28px' } }}>
+      <Typography className={isZh() ? 'notranslate' : undefined} translate={isZh() ? 'no' : undefined} sx={{ fontSize: 12.5, color: 'rgba(255,255,255,.8)', flexShrink: 0, display: { xs: 'none', sm: 'block' } }}>{tr('Built on BNB Chain with:', '构建于 BNB Chain，接入：')}</Typography>
+      <Marquee duration={90} slow={0.04} sx={{ flex: 1, minWidth: 0 }}>
+        {PARTNERS.map((p) => (
+          <Box key={p.name} component="a" href={p.url} target="_blank" rel="noopener noreferrer" title={`${p.name} website`} sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, flexShrink: 0, mx: { xs: 1.25, md: 1.75 }, px: 1.25, py: 0.6, borderRadius: '10px', textDecoration: 'none', color: '#FFFFFF', transition: 'background .25s', '&:hover, &:focus-visible': { background: 'rgba(255,255,255,.16)', outline: 'none' } }}>
+            <Box component="img" src={p.logo} alt="" sx={{ width: 22, height: 22, borderRadius: '6px', objectFit: 'cover', flexShrink: 0 }} />
+            <Typography component="span" sx={{ fontSize: { xs: 15, md: 17 }, fontWeight: 600, letterSpacing: '-0.03em', whiteSpace: 'nowrap' }}>{p.name}</Typography>
           </Box>
         ))}
       </Marquee>
@@ -193,12 +191,7 @@ export function Hero() {
             {!shown.length && Array.from({ length: 5 }, (_, i) => <Box key={i} sx={{ height: 96, borderRadius: '8px', background: 'rgba(255,255,255,.5)' }} />)}
           </Box>
         </Box>
-        <Tape list={list} />
-      </Box>
-      <Box sx={{ mt: { xs: 5, md: 6 }, maxWidth: t.layout.heroFrame.max, mx: 'auto', width: { xs: '100%', md: t.layout.heroFrame.md, xl: t.layout.heroFrame.xl } }}>
-        <Reveal y={10}>
-          <Partners />
-        </Reveal>
+        <Built />
       </Box>
     </>
   )

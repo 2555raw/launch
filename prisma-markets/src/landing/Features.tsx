@@ -8,7 +8,7 @@ import { Reveal, Stagger, StaggerItem } from '../components/motion'
 import { ArrowRightIcon, ArrowUpRightIcon, BarsIcon, BuildingIcon, CheckIcon, CloseIcon, LayersIcon, LockIcon, MinusIcon, PlusIcon, SwapIcon, UsersIcon } from '../components/icons'
 import { Chip, Container, CountUp, Pill, SectionHead, Tag } from '../components/ui'
 import { T } from '../lib/i18n'
-import { Wordmark } from '../components/Logo'
+import { MarkIcon, Wordmark } from '../components/Logo'
 import { WalletVault } from './WalletVault'
 import { useTokenLogo, BNB, ISSUER_INFO, ISSUER_LOGOS, chainLogo, toolLogo, useAssets, useChains, useTokens, useTools, type Token } from '../lib/api'
 import { resolveImg } from '../lib/img'
@@ -339,33 +339,132 @@ function ServicesSection() {
   )
 }
 
-const STEPS = [
-  { n: '01', title: 'Connect and pick', tag: 'Any wallet', body: 'Connect a wallet and pick a tokenized Chinese stock, the China ETF or a commodity on BNB Chain.' },
-  { n: '02', title: 'Compare and swap', tag: 'One signature', body: 'Every route is priced live across DEXs, bridges and solvers. The best return comes first.' },
-  { n: '03', title: 'Track and hold', tag: 'Non-custodial', body: 'Tracked until it lands. Then add it to an index or a basket, from your own address.' },
+// The sky palette as a pixel mosaic: blue, warm white and brown, drawn once per card as an SVG of squares.
+const SKY_STOPS: [number, number, number][] = [[63, 130, 196], [120, 170, 214], [196, 218, 236], [243, 233, 224], [201, 168, 143], [138, 87, 57], [112, 69, 45]]
+function skyAt(v: number) {
+  const x = Math.max(0, Math.min(0.999, v)) * (SKY_STOPS.length - 1)
+  const i = Math.floor(x)
+  const f = x - i
+  const [a, b] = [SKY_STOPS[i], SKY_STOPS[i + 1]]
+  return `rgb(${a.map((c, k) => Math.round(c + (b[k] - c) * f)).join(',')})`
+}
+function mosaic(seed: number, angle: number) {
+  const cols = 22
+  const rows = 16
+  let r = seed * 9301 + 49297
+  const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280)
+  const [ca, sa] = [Math.cos(angle), Math.sin(angle)]
+  let rects = ''
+  for (let y = 0; y < rows; y++)
+    for (let x = 0; x < cols; x++) {
+      const u = x / (cols - 1) - 0.5
+      const w = y / (rows - 1) - 0.5
+      const v = 0.5 + (u * ca + w * sa) * 0.95 + Math.sin(x * 0.7 + seed) * 0.05 + (rnd() - 0.5) * 0.12
+      rects += `<rect x='${x}' y='${y}' width='1.02' height='1.02' fill='${skyAt(v)}'/>`
+    }
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${cols} ${rows}' preserveAspectRatio='none' shape-rendering='crispEdges'>${rects}</svg>`)}")`
+}
+
+type Row = { k: string; v: ReactNode; hi?: 'warm' | 'cool' }
+const STEPS: { title: ReactNode; tag: ReactNode; body: ReactNode; foot: ReactNode; win: string; badge: string; note: [ReactNode, ReactNode]; seed: number; angle: number }[] = [
+  {
+    title: <T en="Connect and pick" zh="连接并选择" />, tag: <T en="Any wallet" zh="任意钱包" />, foot: <T en="Connect" zh="连接" />,
+    body: <T en="Connect a wallet and pick a tokenized Chinese stock, the China ETF or a commodity on BNB Chain." zh="连接钱包，在 BNB Chain 上选择代币化的中国股票、中国 ETF 或大宗商品。" />,
+    win: 'wallet.connect', badge: 'BSC', seed: 3, angle: 0.5,
+    note: [<T en="Nothing to sign yet" zh="此时无需签名" />, <T en="Connecting only reads your address. Nothing moves until you confirm a swap." zh="连接只读取你的地址。在你确认兑换之前，资产不会有任何变动。" />],
+  },
+  {
+    title: <T en="Compare and swap" zh="比较并兑换" />, tag: <T en="One signature" zh="一次签名" />, foot: <T en="Swap" zh="兑换" />,
+    body: <T en="Every route is priced live across DEXs, bridges and solvers. The best return comes first." zh="每条路径都在 DEX、跨链桥和求解器之间实时报价，最优回报排在最前。" />,
+    win: 'route USDT → BABA', badge: 'LIVE', seed: 11, angle: 2.2,
+    note: [<T en="Preview first, then sign" zh="先预览，再签名" />, <T en="Price, slippage and fees are shown before you confirm." zh="确认前会显示价格、滑点和费用。" />],
+  },
+  {
+    title: <T en="Track and hold" zh="跟踪并持有" />, tag: <T en="Non-custodial" zh="非托管" />, foot: <T en="Hold" zh="持有" />,
+    body: <T en="Tracked until it lands. Then add it to an index or a basket, from your own address." zh="全程跟踪直到到账。之后可从你自己的地址加入指数或组合。" />,
+    win: 'order.status', badge: 'BSC', seed: 29, angle: 4.1,
+    note: [<T en="Your keys, your assets" zh="你的私钥，你的资产" />, <T en="Tokens land at your own address. Every step can be checked on BscScan." zh="代币直接到达你自己的地址，每一步都可在 BscScan 上查看。" />],
+  },
 ]
 
+function Terminal({ title, badge, rows, note }: { title: string; badge: string; rows: Row[]; note: [ReactNode, ReactNode] }) {
+  const hi = { warm: 'rgba(176,123,87,.22)', cool: 'rgba(79,141,203,.24)' }
+  return (
+    <Box sx={{ position: 'absolute', left: { xs: 18, md: 24 }, top: { xs: 22, md: 26 }, right: -1, bottom: -1, borderRadius: '10px 0 0 0', background: 'rgba(14,16,20,.92)', backdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,.1)', borderRight: 0, borderBottom: 0, boxShadow: '0 20px 50px rgba(10,20,40,.35)', color: '#E8E8EA', overflow: 'hidden', fontFamily: fonts.code, fontSize: 12.5 }}>
+      <Box className="notranslate" translate="no" sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 1.75, py: 1.25, borderBottom: '1px solid rgba(255,255,255,.08)' }}>
+        <Box component="span" sx={{ color: '#9DC0E0' }}>◇</Box>
+        <Box component="span" sx={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</Box>
+        <Box component="span" sx={{ fontSize: 10.5, px: 0.75, py: 0.25, borderRadius: '4px', color: '#F3E9E0', background: 'rgba(176,123,87,.35)' }}>{badge}</Box>
+      </Box>
+      <Box className="notranslate" translate="no" sx={{ py: 1 }}>
+        {rows.map((r, i) => (
+          <Box key={i} sx={{ display: 'grid', gridTemplateColumns: '22px 64px 1fr', alignItems: 'center', px: 1.75, py: 0.4, background: r.hi ? hi[r.hi] : 'transparent' }}>
+            <Box component="span" sx={{ color: 'rgba(255,255,255,.3)' }}>{i + 1}</Box>
+            <Box component="span" sx={{ color: '#9DC0E0' }}>{r.k}</Box>
+            <Box component="span" sx={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.v}</Box>
+          </Box>
+        ))}
+      </Box>
+      <Box sx={{ mx: 1.75, mt: 0.5, p: 1.5, borderRadius: '6px', background: 'rgba(255,255,255,.05)', border: '1px solid rgba(255,255,255,.08)', fontFamily: fonts.sans }}>
+        <Typography sx={{ fontSize: 12.5, fontWeight: 600, color: '#FFFFFF' }}>{note[0]}</Typography>
+        <Typography sx={{ fontSize: 12, lineHeight: 1.5, color: 'rgba(255,255,255,.7)', mt: 0.5 }}>{note[1]}</Typography>
+      </Box>
+    </Box>
+  )
+}
+
 function ProcessSection() {
+  const assets = useAssets().data?.assets ?? []
+  const px = (k: string) => {
+    const p = assets.find((a) => a.ticker === k)?.price
+    return p ? `≈$${p >= 1000 ? p.toLocaleString('en-US', { maximumFractionDigits: 0 }) : p.toFixed(2)}` : ''
+  }
+  const dim = (x: ReactNode) => <Box component="span" sx={{ color: 'rgba(255,255,255,.45)' }}>{x}</Box>
+  const tan = (x: ReactNode) => <Box component="span" sx={{ color: '#E0B793' }}>{x}</Box>
+  const rows: Row[][] = [
+    [
+      { k: 'wallet', v: <>MetaMask {dim('·')} Trust Wallet</> },
+      { k: 'network', v: <>BNB Chain {dim('(56)')}</> },
+      { k: 'pick', v: <>{tan('BABA')} Alibaba {dim(px('BABA'))}</>, hi: 'warm' },
+      { k: 'pick', v: <>{tan('XAUT')} Gold {dim(px('XAUT'))}</> },
+    ],
+    [
+      { k: 'from', v: <>USDT {dim('· BNB Chain')}</> },
+      { k: 'to', v: <>{tan('BABA')} {dim(px('BABA'))}</> },
+      { k: 'route', v: <>PancakeSwap {dim('· best')}</>, hi: 'cool' },
+      { k: 'route', v: <>LI.FI {dim('· compared')}</> },
+    ],
+    [
+      { k: '✓', v: <>signed {dim('in your wallet')}</> },
+      { k: '✓', v: <>sent {dim('to BNB Chain')}</> },
+      { k: '✓', v: <>confirmed {dim('on BscScan')}</> },
+      { k: '→', v: <>{tan('BABA')} at your address</>, hi: 'warm' },
+    ],
+  ]
   return (
     <Container>
       <SectionHead id="how-it-works" center label={<T en="How it works" zh="如何运作" />} title={<T en="Getting the best price without the guesswork." zh="无需猜测，自动拿到最优价格。" />} />
       <Box sx={{ display: 'grid', gap: '16px', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(3, minmax(0, 1fr))' } }}>
         {STEPS.map((s, i) => (
-          <Reveal key={s.n} delay={i * 0.08} y={20}>
-            <Box sx={{ ...In, height: 250, display: 'grid', placeItems: 'center' }}>
-              <Box className="force-dark" sx={{ position: 'relative', width: 140, height: 140, borderRadius: '50%', overflow: 'hidden', display: 'grid', placeItems: 'center' }}>
-                <BlueField lines={false} />
-                <Typography sx={{ ...t.type.h1, position: 'relative', color: 'rgba(var(--ink),.85)', lineHeight: 1 }}>{s.n}</Typography>
+          <Reveal key={i} delay={i * 0.08} y={20}>
+            <Box sx={{ background: t.color.panel, border: `1px solid ${t.color.borderPanel}`, borderRadius: t.radius.card, p: '10px', display: 'flex', flexDirection: 'column', height: '100%', boxSizing: 'border-box', transition: 'transform .3s, box-shadow .3s', '&:hover': { transform: 'translateY(-3px)', boxShadow: '0 18px 40px rgba(20,30,50,.1)' } }}>
+              <Box sx={{ px: 1, pt: 0.75, pb: 1.75 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap' }}>
+                  <Typography component="h3" sx={{ ...t.type.cardTitle, color: t.color.text }}>{s.title}</Typography>
+                  <Tag>{s.tag}</Tag>
+                </Box>
+                <Typography sx={{ ...t.type.body, fontSize: 14, color: t.color.textMuted, mt: 0.75 }}>{s.body}</Typography>
               </Box>
-            </Box>
-            <Box sx={{ textAlign: 'center', mt: 3, px: 2 }}>
-              <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.25 }}>
-                <Typography component="h3" sx={{ ...t.type.cardTitle, color: t.color.text }}>
-                  {s.title}
-                </Typography>
-                <Tag>{s.tag}</Tag>
+              <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: '8px', height: { xs: 270, md: 290 }, mt: 'auto', backgroundImage: mosaic(s.seed, s.angle), backgroundSize: '100% 100%' }}>
+                <Terminal title={s.win} badge={s.badge} rows={rows[i]} note={s.note} />
               </Box>
-              <Typography sx={{ ...t.type.body, color: t.color.textMuted, mt: 1, maxWidth: 320, mx: 'auto' }}>{s.body}</Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 1, pt: 1.5, pb: 0.5 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <MarkIcon size={16} />
+                  <Typography className="notranslate" translate="no" sx={{ fontSize: 12, fontWeight: 600, letterSpacing: '.06em', color: t.color.text }}>{String(i + 1).padStart(2, '0')}</Typography>
+                </Box>
+                <Typography sx={{ fontSize: 12.5, color: t.color.textMuted }}>{s.foot}</Typography>
+              </Box>
             </Box>
           </Reveal>
         ))}

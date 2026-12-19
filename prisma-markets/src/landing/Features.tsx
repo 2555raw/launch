@@ -340,7 +340,7 @@ function ServicesSection() {
 }
 
 // The sky palette as a pixel mosaic: blue, warm white and brown, drawn once per card as an SVG of squares.
-const SKY_STOPS: [number, number, number][] = [[30, 33, 32], [78, 82, 80], [160, 163, 161], [243, 233, 224], [201, 168, 143], [138, 87, 57], [112, 69, 45]]
+const SKY_STOPS: [number, number, number][] = [[154, 100, 71], [190, 140, 108], [222, 196, 176], [243, 233, 224], [201, 168, 143], [138, 87, 57], [112, 69, 45]]
 function skyAt(v: number) {
   const x = Math.max(0, Math.min(0.999, v)) * (SKY_STOPS.length - 1)
   const i = Math.floor(x)
@@ -388,11 +388,11 @@ const STEPS: { title: ReactNode; tag: ReactNode; body: ReactNode; foot: ReactNod
 ]
 
 function Terminal({ title, badge, rows, note }: { title: string; badge: string; rows: Row[]; note: [ReactNode, ReactNode] }) {
-  const hi = { warm: 'rgba(176,123,87,.22)', cool: 'rgba(160,165,162,.18)' }
+  const hi = { warm: 'rgba(176,123,87,.22)', cool: 'rgba(201,162,133,.2)' }
   return (
     <Box sx={{ position: 'absolute', left: { xs: 18, md: 24 }, top: { xs: 22, md: 26 }, right: -1, bottom: -1, borderRadius: '10px 0 0 0', background: 'rgba(14,16,20,.92)', backdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,.1)', borderRight: 0, borderBottom: 0, boxShadow: '0 20px 50px rgba(10,20,40,.35)', color: '#E8E8EA', overflow: 'hidden', fontFamily: fonts.code, fontSize: 12.5 }}>
       <Box className="notranslate" translate="no" sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 1.75, py: 1.25, borderBottom: '1px solid rgba(255,255,255,.08)' }}>
-        <Box component="span" sx={{ color: '#B8BCBA' }}>◇</Box>
+        <Box component="span" sx={{ color: '#E8D3C2' }}>◇</Box>
         <Box component="span" sx={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</Box>
         <Box component="span" sx={{ fontSize: 10.5, px: 0.75, py: 0.25, borderRadius: '4px', color: '#F3E9E0', background: 'rgba(176,123,87,.35)' }}>{badge}</Box>
       </Box>
@@ -400,7 +400,7 @@ function Terminal({ title, badge, rows, note }: { title: string; badge: string; 
         {rows.map((r, i) => (
           <Box key={i} sx={{ display: 'grid', gridTemplateColumns: '22px 64px 1fr', alignItems: 'center', px: 1.75, py: 0.4, background: r.hi ? hi[r.hi] : 'transparent' }}>
             <Box component="span" sx={{ color: 'rgba(255,255,255,.3)' }}>{i + 1}</Box>
-            <Box component="span" sx={{ color: '#B8BCBA' }}>{r.k}</Box>
+            <Box component="span" sx={{ color: '#E8D3C2' }}>{r.k}</Box>
             <Box component="span" sx={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.v}</Box>
           </Box>
         ))}

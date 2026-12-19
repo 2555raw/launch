@@ -31,7 +31,7 @@ const render = () =>
   createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider theme={theme} defaultMode="dark" modeStorageKey="rodra-theme">
+      <ThemeProvider theme={theme} defaultMode="light" modeStorageKey="rodra-theme">
         <CssBaseline />
         <WalletProvider>
           <Router>

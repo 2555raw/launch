@@ -52,7 +52,7 @@ function Step({ n, icon, title, text }: { n: number; icon: React.ReactNode; titl
   return (
     <Panel sx={{ p: 3 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.mark }}>{icon}</Box>
+        <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.text }}>{icon}</Box>
         <Typography sx={{ ...t.type.caption, color: t.color.textFaint }}>0{n}</Typography>
       </Box>
       <Typography sx={{ ...t.type.cardTitle, color: t.color.text, mt: 2.5 }}>{title}</Typography>
@@ -84,7 +84,7 @@ function PlanCard({ plan, chains, onRun, running }: { plan: Plan; chains: ChainX
             <Avatar src={chainLogo(targetChain)} alt="" sx={{ width: 14, height: 14, background: 'transparent' }} /> {plan.target.symbol} on {targetChain?.name ?? plan.target.chainId}
           </Typography>
         </Box>
-        <Box sx={{ ...Vg, ml: 0, ...(due && { background: 'rgba(176,123,87,.16)', color: t.color.mark }) }}>{plan.status === 'paused' ? 'Paused' : due ? 'Due now' : `Next ${fmtDate(plan.nextRunAt)}`}</Box>
+        <Box sx={{ ...Vg, ml: 0, ...(due && { background: 'rgba(176,123,87,.16)', color: t.color.text }) }}>{plan.status === 'paused' ? 'Paused' : due ? 'Due now' : `Next ${fmtDate(plan.nextRunAt)}`}</Box>
       </Box>
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 2.5 }}>
         <Button onClick={() => onRun(plan)} disabled={busy || plan.status === 'paused'} sx={{ ...Bt, height: 40, px: '16px', fontSize: 14, gap: 1 }}>
@@ -98,7 +98,7 @@ function PlanCard({ plan, chains, onRun, running }: { plan: Plan; chains: ChainX
         </Button>
       </Box>
       {running?.id === plan.id && running.error && <Typography sx={{ fontSize: 13, color: t.color.red, mt: 1.5 }}>{running.error}</Typography>}
-      {running?.id === plan.id && running.phase === 'done' && <Typography sx={{ fontSize: 13, color: t.color.mark, mt: 1.5 }}>Bought. The tokens are in your wallet, and the next buy is {fmtDate(plan.nextRunAt)}.</Typography>}
+      {running?.id === plan.id && running.phase === 'done' && <Typography sx={{ fontSize: 13, color: t.color.text, mt: 1.5 }}>Bought. The tokens are in your wallet, and the next buy is {fmtDate(plan.nextRunAt)}.</Typography>}
       <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 1.5 }}>{PLATFORM_FEE > 0 ? `${BRAND.name} fee ${(PLATFORM_FEE * 100).toFixed(2)}% per buy.` : `No ${BRAND.name} fee per buy.`}</Typography>
       {plan.history.length > 0 && (
         <Box sx={{ mt: 2, pt: 2, borderTop: `1px solid ${t.color.border}`, display: 'grid', gap: 0.75 }}>
@@ -202,7 +202,7 @@ export default function AutoInvestPage() {
     <Page>
       <PageHero
         label="Auto-Invest"
-        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>New</Box>}
+        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.text }}>New</Box>}
         title={
           <>
             Buy the market.

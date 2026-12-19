@@ -75,7 +75,7 @@ function WalletList() {
   ]
   const missingAll = rows.every((r) => !r.w)
   const tag = (
-    <Box component="span" sx={{ fontSize: 11, fontWeight: 500, color: t.color.mark, border: `1px solid ${t.color.mark}`, borderRadius: '6px', px: '6px', py: '1px', ml: 1 }}>
+    <Box component="span" sx={{ fontSize: 11, fontWeight: 500, color: t.color.text, border: `1px solid ${t.color.mark}`, borderRadius: '6px', px: '6px', py: '1px', ml: 1 }}>
       Recommended
     </Box>
   )

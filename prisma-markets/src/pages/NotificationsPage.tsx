@@ -40,7 +40,7 @@ export default function NotificationsPage() {
   return (
     <EarlyGate path="/notifications">
       <Page>
-        <PageHero label="Notifications" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>New</Box>}
+        <PageHero label="Notifications" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.text }}>New</Box>}
           title={<>Know when<br />it runs.</>}
           lead="Everything that runs without you can now tell you when it ran. Turn on notifications and this phone or computer gets one when an order fills, a plan buys, a vault rebalances, your agent trades, or a loan or an option of yours moves. No account and no email: the device follows wallet addresses, nothing else." />
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) minmax(0,1fr)' }, gap: 2.5, mt: 4, alignItems: 'start' }}>
@@ -63,7 +63,7 @@ export default function NotificationsPage() {
               {on && <Button onClick={() => void sendTest()} sx={{ ...Lt, backdropFilter: 'none', height: 44, px: 2 }}>Send a test</Button>}
               {on && <Button disabled={busy} onClick={() => void off()} sx={{ ...Lt, backdropFilter: 'none', height: 44, px: 2 }}>Turn off</Button>}
             </Box>
-            {msg && <Typography sx={{ fontSize: 12, color: msg.ok ? t.color.mark : t.color.red, mt: 1.5 }}>{msg.text}</Typography>}
+            {msg && <Typography sx={{ fontSize: 12, color: msg.ok ? t.color.text : t.color.red, mt: 1.5 }}>{msg.text}</Typography>}
           </Panel>
           <Panel sx={{ p: { xs: 2.5, md: 3 } }}>
             <Typography sx={{ fontSize: 16, fontWeight: 500 }}>What you hear about</Typography>

@@ -273,17 +273,17 @@ export function SwapWidget() {
         {quote.error && buyBasket && to.token?.address === buyBasket.address && (
           <Box sx={{ ...card, gap: 1 }}>
             <Typography sx={{ fontSize: 13, color: t.color.textSoft, lineHeight: 1.4 }}>Index baskets are minted from their underlying stocks, so DEX routes are often too thin. Mint {buyBasket.symbol} directly on Reserve instead.</Typography>
-            <Box component="a" href={`https://app.reserve.org/${buyBasket.chainId === 56 ? 'bnb' : buyBasket.chainId === 8453 ? 'base' : 'ethereum'}/index-dtf/${buyBasket.address}/overview`} target="_blank" rel="noopener noreferrer" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: 13, fontWeight: 500, color: t.color.text, textDecoration: 'none', '&:hover': { color: t.color.green } }}>
+            <Box component="a" href={`https://app.reserve.org/${buyBasket.chainId === 56 ? 'bnb' : buyBasket.chainId === 8453 ? 'base' : 'ethereum'}/index-dtf/${buyBasket.address}/overview`} target="_blank" rel="noopener noreferrer" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: 13, fontWeight: 500, color: t.color.text, textDecoration: 'none', '&:hover': { color: t.color.text } }}>
               Mint on Reserve <ExternalIcon size={12} />
             </Box>
           </Box>
         )}
         {error && <Typography sx={{ fontSize: 12, color: t.color.red, lineHeight: 1.4 }}>{error}</Typography>}
         {txHash && (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: 12, color: phase === 'done' ? t.color.green : t.color.textMuted }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: 12, color: phase === 'done' ? t.color.text : t.color.textMuted }}>
             {phase === 'done' ? 'Transfer confirmed.' : 'Transaction submitted, waiting for confirmation…'}
             {explorer && (
-              <Box component="a" href={`${explorer}/tx/${txHash}`} target="_blank" rel="noopener noreferrer" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, color: t.color.text, textDecoration: 'none', '&:hover': { color: t.color.mark } }}>
+              <Box component="a" href={`${explorer}/tx/${txHash}`} target="_blank" rel="noopener noreferrer" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, color: t.color.text, textDecoration: 'none', '&:hover': { color: t.color.text } }}>
                 View <ExternalIcon size={12} />
               </Box>
             )}

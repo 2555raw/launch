@@ -55,7 +55,7 @@ export function SwapIntro() {
       <Pill sx={{ mb: 3 }}>Multi-Chain Liquidity Aggregator</Pill>
       <Typography component="h2" sx={{ ...t.type.h2, color: t.color.text, maxWidth: 980 }}>
         Swap Any Asset Across{' '}
-        <Box component="span" sx={{ color: t.color.green, whiteSpace: 'nowrap' }}>
+        <Box component="span" sx={{ color: t.color.text, whiteSpace: 'nowrap' }}>
           50+ Chains.
         </Box>
       </Typography>

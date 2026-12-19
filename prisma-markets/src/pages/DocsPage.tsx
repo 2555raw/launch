@@ -66,7 +66,7 @@ function DocsNav({ active }: { active: string }) {
                 {g.families.map(({ head }) => {
                   const current = head.id === activeHead
                   return (
-                    <Box key={head.id} component="a" href={`#${head.id}`} aria-current={current ? 'location' : undefined} onClick={(e: React.MouseEvent) => { e.preventDefault(); scrollToId(head.id) }} sx={{ fontSize: 13.5, lineHeight: '18px', py: 0.6, color: current ? t.color.mark : t.color.textLabel, textDecoration: 'none', transition: `color ${t.motion.base}`, '&:hover': { color: t.color.text } }}>
+                    <Box key={head.id} component="a" href={`#${head.id}`} aria-current={current ? 'location' : undefined} onClick={(e: React.MouseEvent) => { e.preventDefault(); scrollToId(head.id) }} sx={{ fontSize: 13.5, lineHeight: '18px', py: 0.6, color: current ? t.color.text : t.color.textLabel, textDecoration: 'none', transition: `color ${t.motion.base}`, '&:hover': { color: t.color.text } }}>
                       {head.title}
                     </Box>
                   )

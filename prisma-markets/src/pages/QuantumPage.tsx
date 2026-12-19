@@ -247,7 +247,7 @@ export default function QuantumPage() {
         <Box sx={{ mt: 4, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' }, gap: 2.5 }}>
           {TODAY.map((x) => (
             <Box key={x.h} sx={{ ...In, p: 3 }}>
-              <Box sx={{ color: t.color.mark, display: 'flex' }}>
+              <Box sx={{ color: t.color.text, display: 'flex' }}>
                 <ShieldIcon size={20} />
               </Box>
               <Typography sx={{ ...t.type.lead, color: t.color.text, mt: 2, mb: 0 }}>{x.h}</Typography>
@@ -266,7 +266,7 @@ export default function QuantumPage() {
                 <Typography sx={{ ...t.type.small, color: r.when === 'Live' ? '#4ADE80' : t.color.textLabel, m: 0 }}>{r.when}</Typography>
                 <Typography sx={{ ...body, color: r.when === 'Live' ? t.color.text : t.color.textMuted, m: 0, overflowWrap: 'anywhere' }}>
                   {r.h}
-                  {r.link && <> <Box component={Link} to={r.link} sx={{ color: t.color.mark, textDecoration: 'none', whiteSpace: 'nowrap' }}>Open the Quantum Vault →</Box></>}
+                  {r.link && <> <Box component={Link} to={r.link} sx={{ color: t.color.text, textDecoration: 'none', whiteSpace: 'nowrap' }}>Open the Quantum Vault →</Box></>}
                 </Typography>
               </Box>
             ))}

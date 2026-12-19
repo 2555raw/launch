@@ -50,7 +50,7 @@ function Step({ n, icon, title, text }: { n: number; icon: React.ReactNode; titl
   return (
     <Panel sx={{ p: 3 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.mark }}>{icon}</Box>
+        <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.text }}>{icon}</Box>
         <Typography sx={{ ...t.type.caption, color: t.color.textFaint }}>0{n}</Typography>
       </Box>
       <Typography sx={{ ...t.type.cardTitle, color: t.color.text, mt: 2.5 }}>{title}</Typography>
@@ -74,7 +74,7 @@ function IndexCard({ x, shares, selected, onPick, wallet, chain, onChanged }: { 
   return (
     <Panel sx={{ p: 2.5, borderColor: selected ? 'rgba(176,123,87,.45)' : undefined }}>
       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, flexWrap: 'wrap' }}>
-        <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.mark, flexShrink: 0 }}><PieIcon size={20} /></Box>
+        <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.text, flexShrink: 0 }}><PieIcon size={20} /></Box>
         <Box sx={{ flex: 1, minWidth: 200 }}>
           <Typography sx={{ fontSize: 16, fontWeight: 500, display: 'flex', alignItems: 'center', gap: 1 }}>
             {x.name}
@@ -112,7 +112,7 @@ function IndexCard({ x, shares, selected, onPick, wallet, chain, onChanged }: { 
       {bt && btOpen && <Box sx={{ mt: 2.5 }}><BacktestPanel ic={x.chain} legs={x.components.map((c) => ({ ticker: c.stock?.ticker ?? c.token, weight: c.weight }))} compact /></Box>}
       {!x.tradable && <Typography sx={{ fontSize: 12, color: t.color.red, mt: 1 }}>One of the pools behind this index is too thin to trade through right now. Redeeming in kind still works.</Typography>}
       {tx.phase === 'failed' && <Typography sx={{ fontSize: 12, color: t.color.red, mt: 1 }}>{tx.error}</Typography>}
-      {tx.phase === 'done' && tx.hash && chain && <Typography sx={{ fontSize: 12, color: t.color.mark, mt: 1 }}>Redeemed. The stocks are in your wallet. <Box component="a" href={explorerTx(chain, x.chain.id, tx.hash)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>Transaction</Box></Typography>}
+      {tx.phase === 'done' && tx.hash && chain && <Typography sx={{ fontSize: 12, color: t.color.text, mt: 1 }}>Redeemed. The stocks are in your wallet. <Box component="a" href={explorerTx(chain, x.chain.id, tx.hash)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>Transaction</Box></Typography>}
     </Panel>
   )
 }
@@ -232,7 +232,7 @@ export default function IndexPage() {
     <Page>
       <PageHero
         label="Index"
-        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>{DEPLOYED ? 'Live' : 'Contracts not deployed'}</Box>}
+        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.text }}>{DEPLOYED ? 'Live' : 'Contracts not deployed'}</Box>}
         title={<T en={<>A basket<br />becomes a token.</>} zh={<>一篮子股票，<br />变成一个代币。</>} />}
         lead={`An index is one ERC-20 backed by a fixed number of units of each stock behind it, held by a contract on ${ic.name}. Buy it with ${q} and one transaction buys every stock and issues your shares; sell it and the same happens in reverse. Or redeem it for the stocks themselves, any time. The contract holds the stocks and nothing else. No issuer, no manager.`}
         action={
@@ -311,7 +311,7 @@ export default function IndexPage() {
         <Box sx={{ display: 'grid', gap: 1.5 }}>
           {[[<ShieldIcon key="a" size={16} />, 'The index holds only the stocks behind the shares. There is no function to send them elsewhere.'], [<WalletIcon key="b" size={16} />, `The router keeps no balance. ${q} in, shares out, in one transaction; what is left over is refunded.`], [<CheckIcon key="c" size={16} />, `The fee on ${ic.name} is ${(feeBps / 100).toFixed(2)}% on buys and sells and goes to the treasury wallet. Redeeming in kind is free for everyone.`]].map(([icon, text], i) => (
             <Box key={i} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', p: 2, borderRadius: t.radius.panel, background: t.color.raised }}>
-              <Box sx={{ color: t.color.mark, mt: 0.25 }}>{icon}</Box>
+              <Box sx={{ color: t.color.text, mt: 0.25 }}>{icon}</Box>
               <Typography sx={{ fontSize: 14, color: t.color.textSoft }}>{text}</Typography>
             </Box>
           ))}

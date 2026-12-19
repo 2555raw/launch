@@ -77,7 +77,7 @@ export function TabBar() {
               height: 60,
               color: on ? t.color.text : t.color.textLabel,
               transition: `color ${t.motion.base}, transform ${t.motion.fast}`,
-              '& .tab-icon': { display: 'flex', color: on ? t.color.mark : 'inherit', transition: `color ${t.motion.base}, transform ${t.motion.base}` },
+              '& .tab-icon': { display: 'flex', color: on ? t.color.text : 'inherit', transition: `color ${t.motion.base}, transform ${t.motion.base}` },
               '&:active': { transform: 'scale(0.92)' },
               '&:focus-visible': { outline: `1px solid ${t.color.borderButtonHover}`, outlineOffset: -6, borderRadius: '12px' },
             }}

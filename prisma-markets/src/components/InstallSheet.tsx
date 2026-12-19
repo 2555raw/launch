@@ -107,7 +107,7 @@ export function InstallSheet() {
           {steps.map(([icon, text], i) => (
             <Box key={text} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 1.5, py: 1.25, borderRadius: t.radius.panel, background: t.color.tile }}>
               <Box sx={{ width: 24, height: 24, borderRadius: '50%', background: 'rgba(var(--ink),.1)', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 600, color: t.color.textSoft, flexShrink: 0 }}>{i + 1}</Box>
-              <Box sx={{ display: 'flex', color: t.color.mark }}>{icon}</Box>
+              <Box sx={{ display: 'flex', color: t.color.text }}>{icon}</Box>
               <Typography sx={{ ...t.type.small, color: t.color.text }}>{text}</Typography>
             </Box>
           ))}

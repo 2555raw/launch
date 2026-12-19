@@ -69,7 +69,7 @@ export default function DeployIndexPage() {
   const TxLine = ({ x }: { x: Tx }) => (
     <>
       {x.phase === 'failed' && <Typography sx={{ fontSize: 12, color: t.color.red }}>{x.error}</Typography>}
-      {x.phase === 'done' && x.hash && <Typography sx={{ fontSize: 12, color: t.color.mark }}>{x.address ? `Deployed at ${x.address}. ` : 'Done. '}<Box component="a" href={explorerTx(chain, ic.id, x.hash)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>Transaction</Box></Typography>}
+      {x.phase === 'done' && x.hash && <Typography sx={{ fontSize: 12, color: t.color.text }}>{x.address ? `Deployed at ${x.address}. ` : 'Done. '}<Box component="a" href={explorerTx(chain, ic.id, x.hash)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>Transaction</Box></Typography>}
     </>
   )
   return (

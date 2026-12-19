@@ -35,7 +35,7 @@ function Step({ n, icon, title, text }: { n: number; icon: React.ReactNode; titl
   return (
     <Panel sx={{ p: 3 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.mark }}>{icon}</Box>
+        <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.text }}>{icon}</Box>
         <Typography sx={{ ...t.type.caption, color: t.color.textFaint }}>0{n}</Typography>
       </Box>
       <Typography sx={{ ...t.type.cardTitle, color: t.color.text, mt: 2.5 }}>{title}</Typography>
@@ -55,7 +55,7 @@ function ProposalCard({ p, connected, onApprove, onDismiss }: { p: Proposal; con
     <Box sx={{ mt: 1.5, p: 2.5, borderRadius: t.radius.card, background: t.color.tile, border: `1px solid ${p.status === 'approved' ? 'rgba(176,123,87,.35)' : t.color.border}`, opacity: p.status === 'dismissed' ? 0.55 : 1 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
         {p.kind === 'vault' || p.kind === 'mandate' ? (
-          <Box sx={{ width: 36, height: 36, borderRadius: '10px', background: z.surface2, display: 'grid', placeItems: 'center', color: t.color.mark }}>
+          <Box sx={{ width: 36, height: 36, borderRadius: '10px', background: z.surface2, display: 'grid', placeItems: 'center', color: t.color.text }}>
             <SparkIcon size={18} />
           </Box>
         ) : (
@@ -67,7 +67,7 @@ function ProposalCard({ p, connected, onApprove, onDismiss }: { p: Proposal; con
           <Typography sx={{ fontSize: 12, color: t.color.textLabel, letterSpacing: '.04em', textTransform: 'uppercase' }}>{kind} · needs your approval</Typography>
           <Typography sx={{ fontSize: 16, fontWeight: 500, lineHeight: 1.25, mt: 0.25 }}>{p.summary}</Typography>
         </Box>
-        <Box sx={{ ...Vg, ml: 0, ...(p.status === 'approved' && { background: 'rgba(176,123,87,.16)', color: t.color.mark }) }}>{p.status === 'pending' ? 'Proposed' : p.status === 'approved' ? 'Approved' : 'Dismissed'}</Box>
+        <Box sx={{ ...Vg, ml: 0, ...(p.status === 'approved' && { background: 'rgba(176,123,87,.16)', color: t.color.text }) }}>{p.status === 'pending' ? 'Proposed' : p.status === 'approved' ? 'Approved' : 'Dismissed'}</Box>
       </Box>
       {p.kind === 'order' && (
         <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 1.5, display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
@@ -203,7 +203,7 @@ export default function AgentPage() {
     <Page>
       <PageHero
         label="Agent"
-        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>New</Box>}
+        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.text }}>New</Box>}
         title={
           <>
             Say it.
@@ -405,7 +405,7 @@ export default function AgentPage() {
             ['No platform fee', PLATFORM_FEE > 0 ? `A ${(PLATFORM_FEE * 100).toFixed(2)}% ${BRAND.name} fee on each trade, shown before you confirm.` : `${BRAND.name} adds no fee to the trades the agent drafts.`],
           ].map(([k, v]) => (
             <Box key={k} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', p: 2, borderRadius: t.radius.panel, background: t.color.tile }}>
-              <Box sx={{ mt: '3px', color: t.color.mark, display: 'flex' }}>
+              <Box sx={{ mt: '3px', color: t.color.text, display: 'flex' }}>
                 <CheckIcon size={16} />
               </Box>
               <Box>

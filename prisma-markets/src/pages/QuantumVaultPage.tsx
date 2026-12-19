@@ -55,7 +55,7 @@ export default function QuantumVaultPage() {
     <>
       {busy && <Typography sx={{ fontSize: 13, color: t.color.textMuted }}>{PHASE_LABEL[tx.phase]}</Typography>}
       {tx.phase === 'failed' && <Typography role="alert" sx={{ fontSize: 13, color: t.color.red }}>{tx.error}</Typography>}
-      {tx.phase === 'done' && tx.hash && <Typography sx={{ fontSize: 13, color: t.color.mark }}>Done. <Box component="a" href={explorerTx(chain, VAULT_CHAIN.id, tx.hash)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>Transaction</Box></Typography>}
+      {tx.phase === 'done' && tx.hash && <Typography sx={{ fontSize: 13, color: t.color.text }}>Done. <Box component="a" href={explorerTx(chain, VAULT_CHAIN.id, tx.hash)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>Transaction</Box></Typography>}
     </>
   )
 

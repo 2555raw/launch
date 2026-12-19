@@ -84,7 +84,7 @@ export default function AssetsPage() {
           <Pill>Assets</Pill>
         </Box>
         <Typography component="h1" sx={{ ...t.type.h2, color: t.color.text, m: 0 }}>
-          Explore <Box component="span" sx={{ color: t.color.mark }}>Tokenized Real-World Assets</Box>
+          Explore <Box component="span" sx={{ color: t.color.text }}>Tokenized Real-World Assets</Box>
         </Typography>
         <Typography sx={{ ...t.type.lead, color: t.color.textMuted, mt: 3, maxWidth: 680, mx: 'auto' }}>
           <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{assets.length} assets</Box> from <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{issuers.length} issuers</Box>. Chinese stocks, the China ETF and commodities. One place.
@@ -165,7 +165,7 @@ export default function AssetsPage() {
                   const pool = tk && pools?.[tk.address.toLowerCase()]
                   if (!pool) return <Box component="span" sx={{ color: t.color.textLabel }}>{poolsLoading ? '…' : 'Routed by LI.FI'}</Box>
                   return (
-                    <Box component="a" href={pool.url} target="_blank" rel="noopener noreferrer" title={`${tk!.symbol} pool on ${pool.dex}`} sx={{ display: 'flex', flexDirection: 'column', textDecoration: 'none', color: 'inherit', '&:hover .pl': { color: '#70452D' } }}>
+                    <Box component="a" href={pool.url} target="_blank" rel="noopener noreferrer" title={`${tk!.symbol} pool on ${pool.dex}`} sx={{ display: 'flex', flexDirection: 'column', textDecoration: 'none', color: 'inherit', '&:hover .pl': { textDecoration: 'underline' } }}>
                       <Box component="span" className="pl" sx={{ fontWeight: 500, transition: 'color .15s' }}>{fmtCompact(pool.liquidity)} ↗</Box>
                       <Box component="span" sx={{ fontSize: 11.5, color: t.color.textMuted }}>{tk!.symbol} · {pool.dex}</Box>
                     </Box>

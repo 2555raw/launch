@@ -37,7 +37,7 @@ function Step({ n, icon, title, text }: { n: number; icon: React.ReactNode; titl
   return (
     <Panel sx={{ p: 3 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.mark }}>{icon}</Box>
+        <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.text }}>{icon}</Box>
         <Typography sx={{ ...t.type.caption, color: t.color.textFaint }}>0{n}</Typography>
       </Box>
       <Typography sx={{ ...t.type.cardTitle, color: t.color.text, mt: 2.5 }}>{title}</Typography>
@@ -196,8 +196,8 @@ function AddPanel({ pool, chain, onDone, onClose }: { pool: Pool; chain: ChainX 
         <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 1.5 }}>
           {preset === 4 || (preset === PRESETS.length && !(Number(lo) > 0 && Number(hi) > Number(lo))) ? `Earns at every price. Your tokens are never all in one side, and the fee share is the smallest.` : `From ${fmtPrice(band[0])} to ${fmtPrice(band[1])} ${quoteName(pool)} per ${pool.ticker}. Fees accrue while the price is inside; outside it, the position holds one token and waits.`}
         </Typography>
-        {below && <Typography sx={{ fontSize: 13, color: t.color.mark, mt: 1 }}>The price is below this range, so only {pool.stockIsToken0 ? pool.ticker : quoteName(pool)} is deposited.</Typography>}
-        {above && <Typography sx={{ fontSize: 13, color: t.color.mark, mt: 1 }}>The price is above this range, so only {pool.stockIsToken0 ? quoteName(pool) : pool.ticker} is deposited.</Typography>}
+        {below && <Typography sx={{ fontSize: 13, color: t.color.text, mt: 1 }}>The price is below this range, so only {pool.stockIsToken0 ? pool.ticker : quoteName(pool)} is deposited.</Typography>}
+        {above && <Typography sx={{ fontSize: 13, color: t.color.text, mt: 1 }}>The price is above this range, so only {pool.stockIsToken0 ? quoteName(pool) : pool.ticker} is deposited.</Typography>}
       </Box>
 
       <Box sx={{ mt: 3, display: 'grid', gap: 1.25 }}>
@@ -222,7 +222,7 @@ function AddPanel({ pool, chain, onDone, onClose }: { pool: Pool; chain: ChainX 
 
       {error && <Typography sx={{ fontSize: 12, color: t.color.red, mt: 1.5, lineHeight: 1.4 }}>{error}</Typography>}
       {tx && (
-        <Typography sx={{ fontSize: 12, color: t.color.green, mt: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Typography sx={{ fontSize: 12, color: t.color.text, mt: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
           Position added.
           <Box component="a" href={explorerTx(chain, BNB, tx)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text, display: 'inline-flex', alignItems: 'center', gap: 0.5, textDecoration: 'none' }}>
             View <ExternalIcon size={12} />
@@ -268,7 +268,7 @@ function PositionCard({ p, chain, onChanged }: { p: Position; chain: ChainX | un
         <Box sx={{ flex: 1, minWidth: 200 }}>
           <Typography sx={{ fontSize: 15, fontWeight: 500, display: 'flex', alignItems: 'center', gap: 1 }}>
             {p.pool.ticker}/{quoteName(p.pool)} <Fee fee={p.pool.fee} />
-            <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, fontSize: 12, color: p.inRange ? t.color.green : t.color.textMuted, fontWeight: 400 }}>
+            <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, fontSize: 12, color: p.inRange ? t.color.text : t.color.textMuted, fontWeight: 400 }}>
               <Box sx={{ width: 7, height: 7, borderRadius: '50%', background: p.inRange ? t.color.green : t.color.textLabel }} /> {p.inRange ? 'In range' : 'Out of range'}
             </Box>
           </Typography>
@@ -285,7 +285,7 @@ function PositionCard({ p, chain, onChanged }: { p: Position; chain: ChainX | un
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 2, pt: 2, borderTop: `1px solid ${t.color.border}`, flexWrap: 'wrap' }}>
         <Typography sx={{ fontSize: 13, color: t.color.textMuted, flex: 1, minWidth: 180 }}>
-          Fees earned, uncollected: <Box component="span" sx={{ color: t.color.mark, fontWeight: 500 }}>{fmtUsd(p.feesUsd, p.feesUsd < 1 ? 4 : 2)}</Box> · {fmtQty(p.pool.stockIsToken0 ? p.fees0 : p.fees1)} {p.pool.ticker} + {fmtQty(p.pool.stockIsToken0 ? p.fees1 : p.fees0)} {quoteName(p.pool)}
+          Fees earned, uncollected: <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{fmtUsd(p.feesUsd, p.feesUsd < 1 ? 4 : 2)}</Box> · {fmtQty(p.pool.stockIsToken0 ? p.fees0 : p.fees1)} {p.pool.ticker} + {fmtQty(p.pool.stockIsToken0 ? p.fees1 : p.fees0)} {quoteName(p.pool)}
         </Typography>
         <Button onClick={() => run('collect')} disabled={busy || p.feesUsd <= 0} sx={{ ...Lt, backdropFilter: 'none', height: 36, px: 2 }}>
           {busy && what === 'collect' ? PHASE_LABEL[phase] : 'Collect fees'}
@@ -313,7 +313,7 @@ function PositionCard({ p, chain, onChanged }: { p: Position; chain: ChainX | un
       )}
       {error && <Typography sx={{ fontSize: 12, color: t.color.red, mt: 1.5 }}>{error}</Typography>}
       {tx && (
-        <Typography sx={{ fontSize: 12, color: t.color.green, mt: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Typography sx={{ fontSize: 12, color: t.color.text, mt: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
           {what === 'collect' ? 'Fees collected.' : 'Liquidity removed.'}
           <Box component="a" href={explorerTx(chain, BNB, tx)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text, display: 'inline-flex', alignItems: 'center', gap: 0.5, textDecoration: 'none' }}>
             View <ExternalIcon size={12} />
@@ -357,7 +357,7 @@ export default function StockPoolsPage() {
     <Page>
       <PageHero
         label="Stock Pools"
-        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>Live</Box>}
+        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.text }}>Live</Box>}
         title={
           <>
             Liquidity for tokenized stocks.
@@ -429,7 +429,7 @@ export default function StockPoolsPage() {
                 {!selected && <Cell align="right" hide="sm" sx={{ fontWeight: 500 }}>{fmtUsd(p.priceUsd)}</Cell>}
                 <Cell align="right" hide="xs" sx={{ fontWeight: 500 }}>{p.liquidityUsd ? fmtUsd(p.liquidityUsd, 0) : '-'}</Cell>
                 {!selected && <Cell align="right" hide="sm" sx={{ fontWeight: 500 }}>{p.volume24hUsd ? fmtUsd(p.volume24hUsd, 0) : '-'}</Cell>}
-                <Cell align="right" sx={{ color: p.feeApr ? t.color.green : t.color.textMuted, fontWeight: 500 }}>{p.feeApr ? `${Math.round(p.feeApr)}%` : '-'}</Cell>
+                <Cell align="right" sx={{ color: p.feeApr ? t.color.text : t.color.textMuted, fontWeight: 500 }}>{p.feeApr ? `${Math.round(p.feeApr)}%` : '-'}</Cell>
                 <Cell align="right" hide="xs">
                   <Box component="span" sx={{ ...Vg, ml: 0, background: sel === p.address ? t.color.text : undefined, color: sel === p.address ? t.color.page : undefined }}>Add</Box>
                 </Cell>
@@ -468,7 +468,7 @@ export default function StockPoolsPage() {
             [<BoltIcon size={18} />, 'Fee APR is today, not tomorrow', 'One day of the pool fee at the current volume, times 365, divided by the liquidity. It moves with volume and with how much liquidity is in range.'],
           ].map(([icon, title, text]) => (
             <Box key={title as string} sx={{ display: 'flex', gap: 1.5, p: 2, borderRadius: t.radius.panel, background: t.color.raised }}>
-              <Box sx={{ color: t.color.mark, mt: 0.25, flexShrink: 0 }}>{icon}</Box>
+              <Box sx={{ color: t.color.text, mt: 0.25, flexShrink: 0 }}>{icon}</Box>
               <Box>
                 <Typography sx={{ fontSize: 14, fontWeight: 500 }}>{title}</Typography>
                 <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 0.25 }}>{text}</Typography>

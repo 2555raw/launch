@@ -124,7 +124,7 @@ export const Zg = {
   color: t.color.text,
   textDecoration: 'none',
   transition: `color ${t.motion.base}`,
-  '&:hover': { color: t.color.green },
+  '&:hover': { color: t.color.text },
 } as const
 
 export const monoChip = {

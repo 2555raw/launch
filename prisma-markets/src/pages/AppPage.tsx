@@ -26,7 +26,7 @@ export default function AppPage() {
   return (
     <EarlyGate path="/app">
       <Page>
-        <PageHero label="The Baoqi app" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>New</Box>}
+        <PageHero label="The Baoqi app" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.text }}>New</Box>}
           title={<>Baoqi,<br />in your pocket.</>}
           lead="Install Baoqi on your phone in two taps: no app store, no account, nothing to download but the app itself. It opens full screen from your home screen and tells you when your orders fill, your plans run and your agent trades." />
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) minmax(0,1fr)' }, gap: 2.5, mt: 4, alignItems: 'start' }}>
@@ -47,7 +47,7 @@ export default function AppPage() {
                 {canPromptInstall() && <Button onClick={() => void install()} sx={{ ...Bt, height: 44, px: 2.5, mt: 2 }}>Install Baoqi</Button>}
               </>
             )}
-            {msg && <Typography sx={{ fontSize: 12, color: t.color.mark, mt: 1.5 }}>{msg}</Typography>}
+            {msg && <Typography sx={{ fontSize: 12, color: t.color.text, mt: 1.5 }}>{msg}</Typography>}
             <Box sx={{ display: 'flex', gap: 1, mt: 2.5, flexWrap: 'wrap' }}>
               <Button component={RouterLink} to="/notifications" sx={{ ...(installed || !ios ? Bt : Lt), backdropFilter: 'none', height: 40, px: 2 }}>{pushSupported() ? 'Turn on notifications' : 'Notifications'}</Button>
               <Button component={RouterLink} to="/portfolio" sx={{ ...Lt, backdropFilter: 'none', height: 40, px: 2 }}>Portfolio</Button>

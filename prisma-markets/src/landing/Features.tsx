@@ -420,7 +420,7 @@ function ProcessSection() {
     return p ? `≈$${p >= 1000 ? p.toLocaleString('en-US', { maximumFractionDigits: 0 }) : p.toFixed(2)}` : ''
   }
   const dim = (x: ReactNode) => <Box component="span" sx={{ color: 'rgba(255,255,255,.45)' }}>{x}</Box>
-  const tan = (x: ReactNode) => <Box component="span" sx={{ color: '#E0B793' }}>{x}</Box>
+  const tan = (x: ReactNode) => <Box component="span" sx={{ color: '#FFFFFF', fontWeight: 600 }}>{x}</Box>
   const rows: Row[][] = [
     [
       { k: 'wallet', v: <>MetaMask {dim('·')} Trust Wallet</> },
@@ -502,7 +502,7 @@ function SecuritySection() {
             {SAFE.map((s) => (
               <StaggerItem key={s.h} y={12}>
                 <Box sx={{ display: 'flex', gap: 2 }}>
-                  <Box sx={{ width: 36, height: 36, flexShrink: 0, borderRadius: '10px', display: 'grid', placeItems: 'center', border: `1px solid ${t.color.border}`, color: t.color.mark }}>
+                  <Box sx={{ width: 36, height: 36, flexShrink: 0, borderRadius: '10px', display: 'grid', placeItems: 'center', border: `1px solid ${t.color.border}`, color: t.color.text }}>
                     <LockIcon size={16} />
                   </Box>
                   <Box>
@@ -610,10 +610,10 @@ function IssuersSection() {
                 </Typography>
                 <Typography sx={{ ...t.type.small, color: t.color.textMuted, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{info.about}</Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mt: 'auto', pt: 1.5 }}>
-                  <Box component="a" href={info.url} target="_blank" rel="noopener noreferrer" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, ...t.type.caption, fontSize: 13, color: t.color.text, textDecoration: 'none', '&:hover': { color: t.color.green } }}>
+                  <Box component="a" href={info.url} target="_blank" rel="noopener noreferrer" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, ...t.type.caption, fontSize: 13, color: t.color.text, textDecoration: 'none', '&:hover': { color: t.color.text } }}>
                     <ArrowUpRightIcon size={13} /> Website
                   </Box>
-                  <Box component={Link} to="/issuers" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, ...t.type.caption, fontSize: 13, color: t.color.text, textDecoration: 'none', '&:hover': { color: t.color.green } }}>
+                  <Box component={Link} to="/issuers" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, ...t.type.caption, fontSize: 13, color: t.color.text, textDecoration: 'none', '&:hover': { color: t.color.text } }}>
                     <UsersIcon size={13} /> {n ? `${n} asset${n === 1 ? '' : 's'}` : 'Assets'}
                   </Box>
                 </Box>
@@ -689,7 +689,7 @@ function NextSection() {
           <Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
               <Pill>Agent</Pill>
-              <Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>New</Box>
+              <Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.text }}>New</Box>
             </Box>
             <Typography component="h2" sx={{ ...t.type.h2, color: t.color.text, mt: 3 }}>
               Say it. Approve it.
@@ -718,13 +718,13 @@ function NextSection() {
               <Typography sx={{ fontSize: 16, fontWeight: 500, mt: 0.5 }}>Limit buy: $250 below $106</Typography>
               <Typography sx={{ fontSize: 12, color: t.color.textMuted, mt: 0.5 }}>BABA on BNB Chain · paid in USDT · until cancelled · now $111.57</Typography>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 1.5 }}>
-                <Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>Approved</Box>
+                <Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.text }}>Approved</Box>
                 <Typography sx={{ fontSize: 12, color: t.color.textMuted }}>Saved to Orders. The fill is confirmed in your wallet.</Typography>
               </Box>
             </Box>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', px: 0.5, pt: 0.5, fontSize: 13, color: t.color.textMuted }}>
               <span>Proposes. Never places.</span>
-              <Box component="span" sx={{ color: t.color.mark, fontWeight: 500 }}>You sign every trade</Box>
+              <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>You sign every trade</Box>
             </Box>
           </Box>
         </Box>

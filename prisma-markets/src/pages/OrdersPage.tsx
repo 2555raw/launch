@@ -55,7 +55,7 @@ function Step({ n, icon, title, text }: { n: number; icon: React.ReactNode; titl
   return (
     <Panel sx={{ p: 3 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.mark }}>{icon}</Box>
+        <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.text }}>{icon}</Box>
         <Typography sx={{ ...t.type.caption, color: t.color.textFaint }}>0{n}</Typography>
       </Box>
       <Typography sx={{ ...t.type.cardTitle, color: t.color.text, mt: 2.5 }}>{title}</Typography>
@@ -102,14 +102,14 @@ function OrderCard({ order, chains, onFill, running }: { order: Order; chains: C
             <Avatar src={chainLogo(chain)} alt="" sx={{ width: 14, height: 14, background: 'transparent' }} /> {order.asset.symbol} on {chain?.name ?? order.asset.chainId} · {order.side === 'buy' ? `paid in ${order.quote.symbol}` : `into ${order.quote.symbol}`} · {order.expiresAt ? `until ${fmtDate(order.expiresAt)}` : 'until cancelled'}
           </Typography>
         </Box>
-        <Box sx={{ ...Vg, ml: 0, ...(order.status === 'triggered' && { background: 'rgba(176,123,87,.16)', color: t.color.mark }), ...(order.status === 'filled' && { background: 'rgba(176,123,87,.1)', color: t.color.green }) }}>{STATUS[order.status]}</Box>
+        <Box sx={{ ...Vg, ml: 0, ...(order.status === 'triggered' && { background: 'rgba(176,123,87,.16)', color: t.color.text }), ...(order.status === 'filled' && { background: 'rgba(176,123,87,.1)', color: t.color.text }) }}>{STATUS[order.status]}</Box>
       </Box>
       {live && (
         <>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', mt: 2, gap: 2 }}>
             <Typography sx={{ fontSize: 13, color: t.color.textMuted }}>
               Now {price ? fmtUsd(price) : <Sk />}
-              {dist != null && <Box component="span" sx={{ color: order.status === 'triggered' ? t.color.mark : t.color.textLabel }}> · your level is {fmtPct(dist)} from here</Box>}
+              {dist != null && <Box component="span" sx={{ color: order.status === 'triggered' ? t.color.text : t.color.textLabel }}> · your level is {fmtPct(dist)} from here</Box>}
             </Typography>
             <Typography sx={{ fontSize: 13, color: t.color.textLabel }}>Level {fmtUsd(order.price)}</Typography>
           </Box>
@@ -143,7 +143,7 @@ function OrderCard({ order, chains, onFill, running }: { order: Order; chains: C
         )}
       </Box>
       {running?.id === order.id && running.error && <Typography sx={{ fontSize: 13, color: t.color.red, mt: 1.5 }}>{running.error}</Typography>}
-      {running?.id === order.id && running.phase === 'done' && <Typography sx={{ fontSize: 13, color: t.color.mark, mt: 1.5 }}>Filled. The tokens are in your wallet.</Typography>}
+      {running?.id === order.id && running.phase === 'done' && <Typography sx={{ fontSize: 13, color: t.color.text, mt: 1.5 }}>Filled. The tokens are in your wallet.</Typography>}
       {live && <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 1.5 }}>{PLATFORM_FEE > 0 ? `${BRAND.name} fee ${(PLATFORM_FEE * 100).toFixed(2)}% on the fill.` : `No ${BRAND.name} fee on the fill.`}</Typography>}
     </Panel>
   )
@@ -264,7 +264,7 @@ export default function OrdersPage() {
     <Page>
       <PageHero
         label="Orders"
-        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>New</Box>}
+        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.text }}>New</Box>}
         title={
           <>
             Name your price.

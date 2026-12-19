@@ -153,8 +153,8 @@ function NavGroupButton({ group, active }: { group: NavGroup; active?: boolean }
                         whiteSpace: 'nowrap',
                         cursor: item.soon ? 'default' : 'pointer',
                         transition: `color ${t.motion.base}, background ${t.motion.base}`,
-                        '& .nav-icon': { color: on ? t.color.green : t.color.textLabel, transition: `color ${t.motion.base}` },
-                        ...(!item.soon && { '&:hover, &:focus-visible': { color: t.color.text, background: t.color.hover, outline: 'none', '& .nav-icon': { color: t.color.green } } }),
+                        '& .nav-icon': { color: on ? t.color.text : t.color.textLabel, transition: `color ${t.motion.base}` },
+                        ...(!item.soon && { '&:hover, &:focus-visible': { color: t.color.text, background: t.color.hover, outline: 'none', '& .nav-icon': { color: t.color.text } } }),
                       }}
                     >
                       <Box component="span" className="nav-icon" sx={{ display: 'flex', flexShrink: 0 }}>
@@ -197,7 +197,7 @@ function MobileMenuList({ onSelect }: { onSelect: () => void }) {
           const Icon = item.icon
           return (
             <MenuItem key={g.label + item.label} onClick={() => !item.soon && go(item)} aria-disabled={item.soon || undefined} sx={{ gap: 1.5, minHeight: 44, borderRadius: t.radius.panel, mx: 1.5, background: on ? t.color.active : 'transparent', cursor: item.soon ? 'default' : 'pointer', '&:hover': { background: item.soon ? 'transparent' : t.color.hover } }}>
-              <Box sx={{ display: 'flex', color: on ? t.color.green : t.color.textLabel }}>
+              <Box sx={{ display: 'flex', color: on ? t.color.text : t.color.textLabel }}>
                 <Icon size={t.icon.list} />
               </Box>
               <Box sx={{ ...t.type.body, color: item.soon ? t.color.textLabel : on ? t.color.text : t.color.textSecondary }}>{navLabel(item.label)}</Box>

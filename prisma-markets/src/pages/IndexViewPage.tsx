@@ -28,7 +28,7 @@ export default function IndexViewPage() {
       <Box sx={{ pt: { xs: 4, md: 7 } }}>
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
           <Box sx={{ ...Vg, ml: 0 }}>{ic.name}</Box>
-          <Box sx={{ ...Vg, ml: 0, ...(official ? { background: 'rgba(176,123,87,.16)', color: t.color.mark } : {}) }}>{official ? 'Featured index' : 'Community index'}</Box>
+          <Box sx={{ ...Vg, ml: 0, ...(official ? { background: 'rgba(176,123,87,.16)', color: t.color.text } : {}) }}>{official ? 'Featured index' : 'Community index'}</Box>
         </Box>
         <Typography component="h1" sx={{ ...t.type.h2, color: t.color.text, mt: 2 }}>{x?.name ?? 'Reading the index…'} <Box component="span" sx={{ color: t.color.textMuted }}>{x?.symbol}</Box></Typography>
         <Typography sx={{ fontSize: 14, color: t.color.textMuted, mt: 1 }}>

@@ -34,7 +34,7 @@ export default function DeployVaultPage() {
         {x.phase === 'failed' && <Typography sx={{ fontSize: 13, color: t.color.red }}>{x.error}</Typography>}
         {x.phase === 'done' && x.address && (
           <>
-            <Typography sx={{ fontSize: 13, color: t.color.mark }}>Deployed at {x.address}. {x.hash && <Box component="a" href={explorerTx(chain, VAULT_CHAIN.id, x.hash)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>Transaction</Box>}</Typography>
+            <Typography sx={{ fontSize: 13, color: t.color.text }}>Deployed at {x.address}. {x.hash && <Box component="a" href={explorerTx(chain, VAULT_CHAIN.id, x.hash)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>Transaction</Box>}</Typography>
             <Box component="pre" className="notranslate" translate="no" sx={{ m: 0, p: 2, borderRadius: '10px', background: t.color.hover, fontSize: 12, overflowX: 'auto' }}>{`export const QUANTUM_VAULT_ADDRESS = '${x.address}'`}</Box>
             <Typography sx={{ fontSize: 13, color: t.color.textMuted }}>Send this line to whoever maintains the site (it is public, not secret). Once it is in scripts/quantum-vault-address.mjs the Quantum Vault page goes live and the contracts page checks it.</Typography>
           </>

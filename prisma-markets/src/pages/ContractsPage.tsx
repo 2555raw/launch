@@ -54,7 +54,7 @@ function ContractCard({ chain, c, run }: { chain: RegistryChain; c: RegistryCont
     <Panel sx={{ p: { xs: 2.5, md: 3 } }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
         <Typography sx={{ fontSize: 16, fontWeight: 500 }}>{c.name}</Typography>
-        <Box component="span" sx={{ fontSize: 11, px: 1, py: 0.25, borderRadius: 99, fontWeight: 600, background: c.kind === 'own' ? 'rgba(176,123,87,.16)' : 'rgba(22,163,74,.14)', color: c.kind === 'own' ? t.color.mark : '#15803D' }}>{c.kind === 'own' ? 'Baoqi' : 'Third party'}</Box>
+        <Box component="span" sx={{ fontSize: 11, px: 1, py: 0.25, borderRadius: 99, fontWeight: 600, background: c.kind === 'own' ? 'rgba(176,123,87,.16)' : 'rgba(22,163,74,.14)', color: c.kind === 'own' ? t.color.text : '#15803D' }}>{c.kind === 'own' ? 'Baoqi' : 'Third party'}</Box>
       </Box>
       <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 0.75 }}>{c.role}</Typography>
       <Box sx={{ mt: 1.5 }}>

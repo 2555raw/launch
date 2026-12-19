@@ -12,7 +12,7 @@ export function Pill({ children, icon = true, sx }: { children: ReactNode; icon?
   return (
     <Box component="span" sx={{ ...pill, ...sx }}>
       {icon && (
-        <Box component="span" sx={{ display: 'flex', color: t.color.green }}>
+        <Box component="span" sx={{ display: 'flex', color: t.color.text }}>
           <MarkIcon size={14} />
         </Box>
       )}

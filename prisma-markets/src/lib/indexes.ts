@@ -1,4 +1,4 @@
-// Tael Index: baskets of tokenized stocks as one ERC-20 each. An index holds a fixed number of units of
+// Baoqi Index: baskets of tokenized stocks as one ERC-20 each. An index holds a fixed number of units of
 // every component per share; the router buys
 // those units with USDG in the stocks' Uniswap v3 pools and issues the shares in one transaction, or
 // redeems and sells them back. This module reads the indexes, prices them from the pools, builds the
@@ -116,7 +116,7 @@ export type IndexInfo = {
   tvlUsd: number
   fees: number[] // the router's tier per component: the fee of the deepest quote pool
   tradable: boolean // every component has a deep enough quote pool
-  official: boolean // listed by Tael: made by the router's owner, or one of the launch indexes
+  official: boolean // listed by Baoqi: made by the router's owner, or one of the launch indexes
   chain: IndexChain
 }
 

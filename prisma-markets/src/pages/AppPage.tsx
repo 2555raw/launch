@@ -1,4 +1,4 @@
-// The Tael app: install it on a phone or a computer, and what it does once installed.
+// The Baoqi app: install it on a phone or a computer, and what it does once installed.
 import { useEffect, useState } from 'react'
 import { Box, Button, Typography } from '@mui/material'
 import { Link as RouterLink } from 'react-router-dom'
@@ -13,7 +13,7 @@ const FEATURES = [
   ['On your home screen', `Opens full screen, like any app, straight into ${BRAND.name}. The shell is cached, so it opens fast even on a bad connection.`],
   ['Notifications', 'A push when an order fills, a plan runs, a vault rebalances, your agent trades, or a loan or option of yours moves.'],
   ['Shortcuts', 'Long-press the icon for Portfolio, Notifications, Term loans and Options.'],
-  ['Same wallet, same keys', 'Connect the wallet app you already use. Tael never holds your keys or your funds.'],
+  ['Same wallet, same keys', 'Connect the wallet app you already use. Baoqi never holds your keys or your funds.'],
 ]
 
 export default function AppPage() {
@@ -22,29 +22,29 @@ export default function AppPage() {
   const installed = isStandalone()
   const ios = isIOS()
   const [msg, setMsg] = useState('')
-  const install = async () => { const r = await promptInstall(); setMsg(r === 'accepted' ? 'Installed. Open Tael from your home screen.' : r === 'dismissed' ? 'Maybe later.' : 'Use your browser menu: Install app, or Add to Home Screen.') }
+  const install = async () => { const r = await promptInstall(); setMsg(r === 'accepted' ? 'Installed. Open Baoqi from your home screen.' : r === 'dismissed' ? 'Maybe later.' : 'Use your browser menu: Install app, or Add to Home Screen.') }
   return (
     <EarlyGate path="/app">
       <Page>
-        <PageHero label="The Tael app" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>New</Box>}
-          title={<>Tael,<br />in your pocket.</>}
-          lead="Install Tael on your phone in two taps: no app store, no account, nothing to download but the app itself. It opens full screen from your home screen and tells you when your orders fill, your plans run and your agent trades." />
+        <PageHero label="The Baoqi app" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.mark }}>New</Box>}
+          title={<>Baoqi,<br />in your pocket.</>}
+          lead="Install Baoqi on your phone in two taps: no app store, no account, nothing to download but the app itself. It opens full screen from your home screen and tells you when your orders fill, your plans run and your agent trades." />
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) minmax(0,1fr)' }, gap: 2.5, mt: 4, alignItems: 'start' }}>
           <Panel sx={{ p: { xs: 2.5, md: 3 } }}>
             <Typography sx={{ fontSize: 16, fontWeight: 500 }}>{installed ? 'You are in the app' : 'Install it'}</Typography>
             {installed ? (
-              <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 1 }}>Tael is running from your home screen. Turn on notifications next.</Typography>
+              <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 1 }}>Baoqi is running from your home screen. Turn on notifications next.</Typography>
             ) : ios ? (
               <Box component="ol" sx={{ fontSize: 14, color: t.color.textMuted, pl: 2.5, mt: 1.5, display: 'grid', gap: 1 }}>
                 <li>Open {location.host} in Safari.</li>
                 <li>Tap the Share button at the bottom.</li>
                 <li>Tap Add to Home Screen, then Add.</li>
-                <li>Open Tael from the home screen and turn on notifications.</li>
+                <li>Open Baoqi from the home screen and turn on notifications.</li>
               </Box>
             ) : (
               <>
                 <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 1 }}>{canPromptInstall() ? 'One tap and it is on your home screen or in your dock.' : 'On Android, open the browser menu and tap Install app. On a computer, use the install icon in the address bar.'}</Typography>
-                {canPromptInstall() && <Button onClick={() => void install()} sx={{ ...Bt, height: 44, px: 2.5, mt: 2 }}>Install Tael</Button>}
+                {canPromptInstall() && <Button onClick={() => void install()} sx={{ ...Bt, height: 44, px: 2.5, mt: 2 }}>Install Baoqi</Button>}
               </>
             )}
             {msg && <Typography sx={{ fontSize: 12, color: t.color.mark, mt: 1.5 }}>{msg}</Typography>}

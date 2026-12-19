@@ -14,7 +14,7 @@ const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items).filter((i) => !i.soon)
 const pick = (...labels: string[]) => labels.map((l) => ALL_ITEMS.find((i) => i.label === l)).filter((i): i is NavItem => Boolean(i))
 
 const columns: { title: string; items: NavItem[] }[] = [
-  { title: 'Markets', items: pick('All markets', 'Watchlist', 'Issuers', '$TAEL token') },
+  { title: 'Markets', items: pick('All markets', 'Watchlist', 'Issuers', '$BAOQI token') },
   { title: 'Invest', items: pick('Indexes', 'Create an index', 'Vaults', 'Stock pools') },
   { title: 'Trade', items: pick('Swap', 'Limit orders', 'Auto-invest', 'AI agent') },
   { title: 'Resources', items: pick('Docs', 'Quantum security', 'Smart contracts', 'FAQ', 'What’s new') },

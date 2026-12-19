@@ -1,4 +1,4 @@
-// Tael Vaults: a target allocation across tokenized assets, held in the user's own wallet and kept on
+// Baoqi Vaults: a target allocation across tokenized assets, held in the user's own wallet and kept on
 // target by rebalances the wallet confirms. A vault is a list of assets with weights, a chain, a quote
 // token to fund it with, and a rebalance rule (a schedule, a drift threshold, or both). Balances and
 // prices are read live; when the vault drifts past its threshold or its date comes, the app plans the

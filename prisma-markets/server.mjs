@@ -126,19 +126,19 @@ const server = http.createServer((req, res) => {
 // Client routes get index.html with a title, description and absolute share-image URLs for that page, so a
 // link shared to X, Telegram or iMessage shows what it points to.
 const PAGES = [
-  ['/contracts', 'Verify the smart contracts', 'Every smart contract Tael deploys or sends your transactions to, rebuilt from source and checked byte for byte against the chain in your browser.'],
+  ['/contracts', 'Verify the smart contracts', 'Every smart contract Baoqi deploys or sends your transactions to, rebuilt from source and checked byte for byte against the chain in your browser.'],
   ['/quantum/vault', 'Quantum Vault', 'A post-quantum account on BNB Chain: funds move only with a hash-based signature made on your device. Your wallet only pays the gas.'],
   ['/quantum', 'Quantum security', 'Every price and chart signed with ML-DSA-65, NIST’s post-quantum standard, and verified in your browser. Check your wallet’s quantum exposure.'],
-  ['/changelog', 'What’s new', 'Everything Tael ships that you can see, newest first.'],
+  ['/changelog', 'What’s new', 'Everything Baoqi ships that you can see, newest first.'],
   ['/assets', 'All tokenized assets', 'Tokenized Chinese stocks and commodities from every issuer, side by side, with the best price on BNB Chain.'],
   ['/rwa-baskets', 'Baskets', 'Build, buy and automate baskets of tokenized assets in one transaction.'],
   ['/issuers', 'Issuers', 'Every issuer of tokenized assets, side by side.'],
   ['/index', 'Index', 'Baskets of tokenized Chinese stocks and commodities as one token on BNB Chain, bought and sold with USDT.'],
   ['/pools', 'Stock Pools', 'Provide liquidity to tokenized stock pools on PancakeSwap v3, BNB Chain.'],
   ['/portfolio', 'Portfolio', 'Everything you hold on BNB Chain.'],
-  ['/docs', 'Docs', 'How Tael works.'],
-  ['/terms', 'Terms of Service', 'The terms on which you may use Tael.'],
-  ['/privacy', 'Privacy Policy', 'How Tael handles information.'],
+  ['/docs', 'Docs', 'How Baoqi works.'],
+  ['/terms', 'Terms of Service', 'The terms on which you may use Baoqi.'],
+  ['/privacy', 'Privacy Policy', 'How Baoqi handles information.'],
 ]
 let assetIndex = null
 function assetMeta(ticker) {
@@ -159,7 +159,7 @@ function sendPage(req, res, path) {
   let html = readFileSync(file, 'utf8')
   if (hit) {
     const [title, desc] = hit
-    const full = `${title} · Tael`
+    const full = `${title} · Baoqi`
     html = html
       .replace(/<title>[^<]*<\/title>/, `<title>${esc(full)}</title>`)
       .replace(/(<meta name="description" content=")[^"]*/, `$1${esc(desc)}`)

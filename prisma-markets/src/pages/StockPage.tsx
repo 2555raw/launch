@@ -1,5 +1,5 @@
 // One tokenized stock: its chart from its own pool, the moves over 1, 7 and 30 days, its pools on each chain, the
-// Tael indexes that hold it, and every way to act on it from here.
+// Baoqi indexes that hold it, and every way to act on it from here.
 import { useMemo, useState } from 'react'
 import { Avatar, Box, Button, Typography } from '@mui/material'
 import { Link, useParams } from 'react-router-dom'

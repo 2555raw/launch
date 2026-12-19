@@ -1,4 +1,4 @@
-// The Tael API: the same reads the site makes in the browser, made by the server and served as JSON with a
+// The Baoqi API: the same reads the site makes in the browser, made by the server and served as JSON with a
 // sixty-second cache. Nothing is stored; every call reads the chain again
 // when the cache expires. Used by server.mjs.
 import { createPublicClient, http, formatUnits, parseAbi } from 'viem'
@@ -110,7 +110,7 @@ const readerFor = (path) => { if (READERS[path]) return READERS[path]; const m =
 const TTL = 60_000
 const cache = new Map()
 const READERS = {
-  '/api': async () => ({ name: 'Tael API', cache: 'sixty seconds', chain: 'BNB Chain', endpoints: ['/api/indexes', '/api/pools', '/api/assets', '/api/contracts', '/api/candles/bsc/{pool}', '/api/pq/key'], signatures: 'Every response carries an ML-DSA-65 (NIST FIPS 204) signature of its body in the x-pq-sig header; verify it with the public key at /api/pq/key.' }),
+  '/api': async () => ({ name: 'Baoqi API', cache: 'sixty seconds', chain: 'BNB Chain', endpoints: ['/api/indexes', '/api/pools', '/api/assets', '/api/contracts', '/api/candles/bsc/{pool}', '/api/pq/key'], signatures: 'Every response carries an ML-DSA-65 (NIST FIPS 204) signature of its body in the x-pq-sig header; verify it with the public key at /api/pq/key.' }),
   '/api/indexes': () => indexes('bsc'),
   '/api/pools': () => pools('bsc'),
   '/api/assets': async () => assets(),

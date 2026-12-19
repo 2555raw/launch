@@ -110,7 +110,7 @@ const vars = (c: Record<string, string>, zz: Record<string, string>, ink: string
 // .force-dark keeps a block dark in both schemes: cards drawn over photos and the dark product illustrations.
 export const THEME_CSS = `:root.light{color-scheme:light;--page-rgb:255,255,255;${vars(LIGHT, Z_LIGHT, '10,12,20')}}:root,:root.dark,.force-dark{color-scheme:dark;--page-rgb:6,6,6;${vars(DARK, Z_DARK, '255,255,255')}}.force-dark{color:var(--c-text)}`
 
-// Design tokens for Tael: near-black surfaces, LT Remark display type, Geist UI type, and the
+// Design tokens for Baoqi: near-black surfaces, LT Remark display type, Geist UI type, and the
 // project brown (#B07B57 on dark, #70452D as its deep tone) as the one accent.
 export const t = {
   color: {
@@ -225,8 +225,8 @@ export const gutterPx = {
 
 // The product's own name. Change it here and every page, title and card follows.
 export const BRAND = {
-  name: 'Tael',
-  wordmark: 'TAEL',
+  name: 'Baoqi',
+  wordmark: 'BAOQI',
 } as const
 
 // The company's X (Twitter) profile; set VITE_X_URL to the account link.
@@ -235,7 +235,7 @@ export const SOCIAL = { x: (import.meta.env.VITE_X_URL as string | undefined) ||
 // The company behind the site, as named in the Terms of Service and the Privacy Policy. Fill these in
 // before launch; while a value is empty the legal pages use neutral wording in its place.
 export const LEGAL = {
-  entity: '', // registered company name, e.g. "Tael Ltd."
+  entity: '', // registered company name, e.g. "Baoqi Ltd."
   jurisdiction: '', // governing law and courts, e.g. "England and Wales"
   email: '', // contact for legal and privacy requests, e.g. "legal@rodra.xyz"
   updated: '12 December 2026',

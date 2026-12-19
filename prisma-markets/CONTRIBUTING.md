@@ -1,6 +1,6 @@
-# Contributing to Tael
+# Contributing to Baoqi
 
-Thanks for helping. Tael is a non-custodial front end for tokenized real-world assets, and every change
+Thanks for helping. Baoqi is a non-custodial front end for tokenized real-world assets, and every change
 should keep it that way: the site never holds funds or keys, never signs anything on the user's behalf, and
 every transaction is prepared in the open and confirmed in the user's own wallet.
 

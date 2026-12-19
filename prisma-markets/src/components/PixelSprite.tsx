@@ -1,6 +1,6 @@
 import { Box } from '@mui/material'
 
-// Pixel sprites drawn for Tael: one character per pixel, '.' is transparent.
+// Pixel sprites drawn for Baoqi: one character per pixel, '.' is transparent.
 export type Sprite = { rows: string[]; palette: Record<string, string> }
 const INGOT = [
   '.....ooooooooooo..',

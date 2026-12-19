@@ -1,4 +1,4 @@
-// Tael Index: baskets of tokenized stocks as one token each. The page lists the indexes the factory
+// Baoqi Index: baskets of tokenized stocks as one token each. The page lists the indexes the factory
 // holds, prices them from the pools, and buys or sells shares through the router in one transaction.
 import { T } from '../lib/i18n'
 import { useEffect, useMemo, useState } from 'react'

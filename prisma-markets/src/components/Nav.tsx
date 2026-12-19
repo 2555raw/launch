@@ -84,8 +84,8 @@ function NavGroupButton({ group, active }: { group: NavGroup; active?: boolean }
           e.preventDefault()
           select(link)
         }}
-        sx={{ ...linkSx, color: isActive ? t.color.text : t.color.textSoft, ...(group.label === '$TAEL' && { fontWeight: 600, color: t.color.text, borderRadius: 999, px: 1.75, background: isActive ? t.color.hover : 'transparent', '&:hover': { background: t.color.hover } }) }}
-        className={group.label === '$TAEL' ? 'notranslate' : undefined}
+        sx={{ ...linkSx, color: isActive ? t.color.text : t.color.textSoft, ...(group.label === '$BAOQI' && { fontWeight: 600, color: t.color.text, borderRadius: 999, px: 1.75, background: isActive ? t.color.hover : 'transparent', '&:hover': { background: t.color.hover } }) }}
+        className={group.label === '$BAOQI' ? 'notranslate' : undefined}
       >
         {navLabel(group.label)}
       </Button>

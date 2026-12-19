@@ -13,7 +13,7 @@ import { T, isZh, tr } from '../lib/i18n'
 import { actions } from '../store'
 import { TokenCa } from './TokenCa'
 
-// What Tael is built on and plugs into on BNB Chain: every one of these is used by the site.
+// What Baoqi is built on and plugs into on BNB Chain: every one of these is used by the site.
 const PARTNERS = [
   { name: 'BNB Chain', logo: CHAIN_NAME_LOGOS['BNB Chain'], url: 'https://www.bnbchain.org/zh-CN' },
   { name: 'PancakeSwap', logo: pub('/logos/integrations/pancakeswap.png'), url: 'https://pancakeswap.finance' },

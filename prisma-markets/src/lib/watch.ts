@@ -1,5 +1,5 @@
 // Watchlist and price alerts, kept in this browser only (localStorage). A watcher mounted by the app checks the pools
-// every minute while Tael is open and notifies when a stock crosses a level.
+// every minute while Baoqi is open and notifies when a stock crosses a level.
 import { useSyncExternalStore } from 'react'
 
 export type Alert = { id: string; ticker: string; dir: 'above' | 'below'; level: number; createdAt: number; firedAt?: number }

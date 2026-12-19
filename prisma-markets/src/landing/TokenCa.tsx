@@ -1,4 +1,4 @@
-// The $TAEL contract address on the landing hero: a small dark chip that copies the address on click.
+// The $BAOQI contract address on the landing hero: a small dark chip that copies the address on click.
 // Shown only once the address is set in scripts/rodra-token.mjs, so before the launch nothing appears.
 import { useState } from 'react'
 import { Box } from '@mui/material'

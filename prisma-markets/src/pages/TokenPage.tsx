@@ -1,4 +1,4 @@
-// $TAEL: the $TAEL token on BNB Chain, launched on Flap. Before the launch the page says so and warns
+// $BAOQI: the $BAOQI token on BNB Chain, launched on Flap. Before the launch the page says so and warns
 // against copies; once the contract address is set in scripts/rodra-token.mjs it shows the address,
 // a live chart on 1-second candles and the swap to buy it.
 import { useEffect, useState, type ReactNode } from 'react'
@@ -66,7 +66,7 @@ function LiveChart({ pool }: { pool: string }) {
   const { mode, systemMode } = useColorScheme()
   const light = (mode === 'system' ? systemMode : mode) !== 'dark'
   const src = `https://www.geckoterminal.com/bsc/pools/${pool}?embed=1&info=0&swaps=0&grayscale=0&light_chart=${light ? 1 : 0}&chart_type=price&resolution=1s`
-  return <Box component="iframe" title="$TAEL live chart" src={src} allow="clipboard-write" sx={{ display: 'block', width: '100%', height: { xs: 440, md: 560 }, border: `1px solid ${t.color.border}`, borderRadius: '12px', background: t.color.raised }} />
+  return <Box component="iframe" title="$BAOQI live chart" src={src} allow="clipboard-write" sx={{ display: 'block', width: '100%', height: { xs: 440, md: 560 }, border: `1px solid ${t.color.border}`, borderRadius: '12px', background: t.color.raised }} />
 }
 
 const BEFORE = [
@@ -84,17 +84,17 @@ export default function TokenPage() {
   // The swap widget reads ?buy= to preselect the token, so the page carries it while a CA is set.
   const [params, setParams] = useSearchParams()
   useEffect(() => {
-    if (ca && params.get('buy') !== ca) setParams({ buy: ca, chain: '56', sym: 'TAEL', dec: '18' }, { replace: true })
+    if (ca && params.get('buy') !== ca) setParams({ buy: ca, chain: '56', sym: 'BAOQI', dec: '18' }, { replace: true })
   }, [ca, params, setParams])
 
   return (
     <Page maxWidth={ca ? 1200 : 880}>
       <PageHero
         label="Token"
-        title={<span className="notranslate" translate="no">$TAEL</span>}
+        title={<span className="notranslate" translate="no">$BAOQI</span>}
         lead={ca
-          ? <T en="The $TAEL token, live on BNB Chain and launched via Flap. This is the only official contract address." zh="$TAEL 代币，已在 BNB Chain 上线，通过 Flap 发行。这是唯一的官方合约地址。" />
-          : <T en="The $TAEL token on BNB Chain, launching via Flap. The contract address will be posted here." zh="$TAEL 代币，即将通过 Flap 在 BNB Chain 上发行。合约地址将在此公布。" />}
+          ? <T en="The $BAOQI token, live on BNB Chain and launched via Flap. This is the only official contract address." zh="$BAOQI 代币，已在 BNB Chain 上线，通过 Flap 发行。这是唯一的官方合约地址。" />
+          : <T en="The $BAOQI token on BNB Chain, launching via Flap. The contract address will be posted here." zh="$BAOQI 代币，即将通过 Flap 在 BNB Chain 上发行。合约地址将在此公布。" />}
       />
 
       <Box sx={{ maxWidth: 840 }}>
@@ -135,7 +135,7 @@ export default function TokenPage() {
               ) : (
                 <Box sx={{ p: { xs: 3, md: 4 }, minHeight: { md: 360 }, borderRadius: '12px', border: `1px solid ${t.color.border}`, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'flex-start', gap: 2 }}>
                   <Typography sx={{ fontSize: 18, fontWeight: 500 }}>{isLoading ? <T en="Loading chart…" zh="正在加载图表…" /> : <T en="Trading on Flap’s bonding curve" zh="正在 Flap 联合曲线上交易" />}</Typography>
-                  {!isLoading && <Typography sx={{ fontSize: 14, color: t.color.textSoft, lineHeight: 1.6, maxWidth: 520 }}><T en="The live chart appears here as soon as $TAEL has a PancakeSwap pool. Until then, the chart and trading are on Flap." zh="$TAEL 一旦拥有 PancakeSwap 资金池，实时图表就会显示在这里。在此之前，图表和交易都在 Flap 上。" /></Typography>}
+                  {!isLoading && <Typography sx={{ fontSize: 14, color: t.color.textSoft, lineHeight: 1.6, maxWidth: 520 }}><T en="The live chart appears here as soon as $BAOQI has a PancakeSwap pool. Until then, the chart and trading are on Flap." zh="$BAOQI 一旦拥有 PancakeSwap 资金池，实时图表就会显示在这里。在此之前，图表和交易都在 Flap 上。" /></Typography>}
                   {!isLoading && <Button component="a" href={flap} target="_blank" rel="noopener noreferrer" className="notranslate" translate="no" sx={pill}><FlapMark size={16} /> Trade on Flap ↗</Button>}
                 </Box>
               )}

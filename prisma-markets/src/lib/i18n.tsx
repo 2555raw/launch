@@ -27,7 +27,7 @@ const NAV_ZH: Record<string, string> = {
   Commodities: '大宗商品',
   Watchlist: '自选',
   Issuers: '发行方',
-  '$TAEL token': '$TAEL 代币',
+  '$BAOQI token': '$BAOQI 代币',
   Swap: '兑换',
   'Send to another wallet': '转到其他钱包',
   'Limit orders': '限价单',

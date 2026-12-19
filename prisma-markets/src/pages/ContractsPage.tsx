@@ -1,6 +1,6 @@
-// Verify the contracts: every contract Tael deploys or sends transactions to, checked live in the
+// Verify the contracts: every contract Baoqi deploys or sends transactions to, checked live in the
 // browser. The list comes from /api/contracts and its ML-DSA-65 signature is verified before it is used;
-// Tael's own contracts are rebuilt from the repository's source and compared byte for byte.
+// Baoqi's own contracts are rebuilt from the repository's source and compared byte for byte.
 import { useState } from 'react'
 import { Box, Button, Typography } from '@mui/material'
 import { useQuery } from '@tanstack/react-query'
@@ -54,7 +54,7 @@ function ContractCard({ chain, c, run }: { chain: RegistryChain; c: RegistryCont
     <Panel sx={{ p: { xs: 2.5, md: 3 } }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
         <Typography sx={{ fontSize: 16, fontWeight: 500 }}>{c.name}</Typography>
-        <Box component="span" sx={{ fontSize: 11, px: 1, py: 0.25, borderRadius: 99, fontWeight: 600, background: c.kind === 'own' ? 'rgba(176,123,87,.16)' : 'rgba(22,163,74,.14)', color: c.kind === 'own' ? t.color.mark : '#15803D' }}>{c.kind === 'own' ? 'Tael' : 'Third party'}</Box>
+        <Box component="span" sx={{ fontSize: 11, px: 1, py: 0.25, borderRadius: 99, fontWeight: 600, background: c.kind === 'own' ? 'rgba(176,123,87,.16)' : 'rgba(22,163,74,.14)', color: c.kind === 'own' ? t.color.mark : '#15803D' }}>{c.kind === 'own' ? 'Baoqi' : 'Third party'}</Box>
       </Box>
       <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 0.75 }}>{c.role}</Typography>
       <Box sx={{ mt: 1.5 }}>
@@ -99,7 +99,7 @@ export default function ContractsPage() {
       <PageHero
         label="Smart contracts"
         title={<>Don’t trust us.<br />Check every smart contract.</>}
-        lead="Every smart contract Tael deploys or sends your transactions to, checked live against the chain in your browser, not on our server. Our own smart contracts are rebuilt here from the source code in the repository and compared byte for byte with what is deployed."
+        lead="Every smart contract Baoqi deploys or sends your transactions to, checked live against the chain in your browser, not on our server. Our own smart contracts are rebuilt here from the source code in the repository and compared byte for byte with what is deployed."
       />
       <Panel sx={{ p: { xs: 2.5, md: 3 }, mt: 3, display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
         <Box sx={{ color: list.data?.signed ? GOOD : t.color.textMuted, display: 'inline-flex' }}><ShieldIcon size={18} /></Box>

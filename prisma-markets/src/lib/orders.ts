@@ -1,5 +1,5 @@
 // Orders: limit and stop orders on tokenized assets, kept on this device and filled from the user's own
-// wallet. An order names an asset, a side, a trigger price and a size. While Tael is open the price is
+// wallet. An order names an asset, a side, a trigger price and a size. While Baoqi is open the price is
 // watched; when it crosses the trigger the order is marked triggered, the user is reminded, and one tap
 // prices the swap through LI.FI and asks the wallet to confirm it. Nothing is custodial and nothing
 // moves before that confirmation.

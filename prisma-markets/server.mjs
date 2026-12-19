@@ -165,8 +165,10 @@ function sendPage(req, res, path) {
       .replace(/(<meta name="description" content=")[^"]*/, `$1${esc(desc)}`)
       .replace(/(<meta property="og:title" content=")[^"]*/, `$1${esc(full)}`)
       .replace(/(<meta property="og:description" content=")[^"]*/, `$1${esc(desc)}`)
+      .replace(/(<meta name="twitter:title" content=")[^"]*/, `$1${esc(full)}`)
+      .replace(/(<meta name="twitter:description" content=")[^"]*/, `$1${esc(desc)}`)
   }
-  if (origin) html = html.replace(/content="\/brand\/og\.jpg"/g, `content="${origin}/brand/og.jpg"`).replace('<meta property="og:type"', `<meta property="og:url" content="${esc(origin + path)}" />\n    <meta property="og:type"`)
+  if (origin) html = html.replace(/content="\/brand\/og-baoqi\.jpg"/g, `content="${origin}/brand/og-baoqi.jpg"`).replace('<meta property="og:type"', `<meta property="og:url" content="${esc(origin + path)}" />\n    <meta property="og:type"`)
   const headers = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff' }
   if (/\bgzip\b/.test(req.headers['accept-encoding'] ?? '')) {
     const buf = gzipSync(html)
@@ -176,7 +178,7 @@ function sendPage(req, res, path) {
   res.writeHead(200, { ...headers, 'content-length': Buffer.byteLength(html) })
   return req.method === 'HEAD' ? res.end() : res.end(html)
 }
-server.listen(PORT, () => { console.log(`rodra serving ${ROOT} on :${PORT}`); if (!process.env.NO_WARM) setTimeout(warmCandles, 20_000) })
+server.listen(PORT, () => { console.log(`baoqi serving ${ROOT} on :${PORT}`); if (!process.env.NO_WARM) setTimeout(warmCandles, 20_000) })
 // Keep every stock pool's daily candles in the cache, so charts, backtests and the league load at once. The fetches
 // are paced inside the API library; a full round takes a few minutes and runs every twenty-five.
 async function warmCandles() {

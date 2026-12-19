@@ -10,13 +10,13 @@ import { GOLD, OIL, Pixels, SILVER, type Sprite } from '../components/PixelSprit
 
 const line = 'rgba(255,255,255,.22)'
 
-// The three best-known Chinese stocks on the site, then gold, silver and oil as pixel sprites.
+// Two rows of three, stocks and commodities mixed: Alibaba, silver, Tencent on top; gold, PDD, oil below.
 const ITEMS: { ticker: string; en: string; zh: string; sprite?: Sprite; w?: { xs: number; md: number } }[] = [
   { ticker: 'BABA', en: 'Alibaba', zh: '阿里巴巴' },
-  { ticker: 'TCENT', en: 'Tencent', zh: '腾讯' },
-  { ticker: 'PDD', en: 'PDD', zh: '拼多多' },
-  { ticker: 'XAUT', en: 'Gold', zh: '黄金', sprite: GOLD, w: { xs: 78, md: 124 } },
   { ticker: 'SLV', en: 'Silver', zh: '白银', sprite: SILVER, w: { xs: 78, md: 124 } },
+  { ticker: 'TCENT', en: 'Tencent', zh: '腾讯' },
+  { ticker: 'XAUT', en: 'Gold', zh: '黄金', sprite: GOLD, w: { xs: 78, md: 124 } },
+  { ticker: 'PDD', en: 'PDD', zh: '拼多多' },
   { ticker: 'USO', en: 'Oil', zh: '原油', sprite: OIL, w: { xs: 50, md: 80 } },
 ]
 const usd = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: n < 1000 ? 2 : 0, maximumFractionDigits: n < 1000 ? 2 : 0 })
@@ -35,7 +35,7 @@ export function CtaPanel() {
           ))}
           <Box sx={{ position: 'absolute', left: 0, right: 0, top: '61%', borderTop: `1px solid ${line}` }} />
         </Box>
-        <Box sx={{ position: 'relative', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', columnGap: { xs: 1, sm: 3, md: 3.5 }, rowGap: { xs: 2, md: 3 }, flexWrap: 'wrap', px: 2, maxWidth: { xs: 360, sm: 'none' } }}>
+        <Box sx={{ position: 'relative', display: 'grid', gridTemplateColumns: 'repeat(3, auto)', justifyContent: 'center', alignItems: 'end', columnGap: { xs: 1.5, sm: 6, md: 10 }, rowGap: { xs: 2, md: 4 }, px: 2 }}>
           {ITEMS.map((it) => {
             const a = data?.assets.find((x) => x.ticker === it.ticker)
             return (

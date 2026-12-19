@@ -329,6 +329,8 @@ export function Nav() {
         borderBottom: onLanding ? 'none' : `1px solid ${t.color.border}`,
         boxShadow: 'none',
         zIndex: 1300,
+        // Everything in the bar a step smaller on desktop.
+        '@media (min-width: 900px)': { '& > *': { zoom: 0.88 } },
         height: { xs: `calc(${t.layout.navHeight.xs}px + var(--sat))`, md: `calc(${t.layout.navHeight.md}px + var(--sat))` },
         px: onLanding
           ? { xs: gutterPx.xs, sm: gutterPx.sm, md: `calc((100vw - min(${t.layout.heroFrame.md}, ${t.layout.heroFrame.max}px)) / 2 + 28px)`, xl: `calc((100vw - min(${t.layout.heroFrame.xl}, ${t.layout.heroFrame.max}px)) / 2 + 28px)` }

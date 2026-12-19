@@ -139,7 +139,7 @@ export const t = {
     accentHover: 'var(--c-accentHover)',
     onAccent: 'var(--c-onAccent)',
     // Filled accents take the hero's sky: blue into warm white into brown.
-    accentGrad: 'linear-gradient(115deg, #3F82C4 0%, #8FB4D6 34%, #B4927A 66%, #70452D 100%)',
+    accentGrad: 'linear-gradient(115deg, #1E2120 0%, #6E7270 34%, #B4927A 66%, #70452D 100%)',
     button: 'var(--c-button)',
     onButton: 'var(--c-onButton)',
     cream: 'var(--c-cream)',
@@ -180,7 +180,7 @@ export const t = {
     gutter: { xs: '20px', sm: '40px', lg: '64px' },
     sectionTop: { xs: '100px', md: '160px' },
     sectionBottom: '80px',
-    navHeight: { xs: 64, md: 68 },
+    navHeight: { xs: 64, md: 60 },
     // The landing hero and its nav use a wider frame than the rest of the site.
     heroFrame: { md: '90vw', xl: '85vw', max: 1800 },
   },

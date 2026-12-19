@@ -55,18 +55,18 @@ const COMMODITY = new Set(['XAUT', 'USO', 'SLV', 'BNO', 'GLD', 'IAU', 'COPX'])
 // The background: soft blue and coral clouds behind frosted glass, drifting slowly, with a fine grain.
 const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`
 const BLOBS = [
-  { c: '#3E8BCB', x: '4%', y: '8%', s: '58vw', d: 0 },
-  { c: '#78B4E2', x: '38%', y: '-18%', s: '46vw', d: -6 },
+  { c: '#1E2120', x: '4%', y: '8%', s: '58vw', d: 0 },
+  { c: '#5C615F', x: '38%', y: '-18%', s: '46vw', d: -6 },
   { c: '#8E5B3D', x: '62%', y: '-10%', s: '42vw', d: -12 },
   { c: '#B88A6A', x: '78%', y: '36%', s: '52vw', d: -3 },
   { c: '#7C4E33', x: '-12%', y: '48%', s: '44vw', d: -9 },
   { c: '#F6EEE7', x: '40%', y: '58%', s: '50vw', d: -15 },
-  { c: '#5FA3D8', x: '58%', y: '28%', s: '30vw', d: -18 },
+  { c: '#3A3E3C', x: '58%', y: '28%', s: '30vw', d: -18 },
 ]
 
 function Cloud() {
   return (
-    <Box aria-hidden sx={{ position: 'absolute', inset: 0, overflow: 'hidden', background: 'linear-gradient(120deg, #5B9AD0 0%, #D8C6B6 52%, #9A6A4C 100%)', '@keyframes heroDrift': { '0%': { transform: 'translate3d(0,0,0) scale(1)' }, '50%': { transform: 'translate3d(4%, -3%, 0) scale(1.08)' }, '100%': { transform: 'translate3d(0,0,0) scale(1)' } } }}>
+    <Box aria-hidden sx={{ position: 'absolute', inset: 0, overflow: 'hidden', background: 'linear-gradient(120deg, #2A2D2C 0%, #D8C6B6 52%, #9A6A4C 100%)', '@keyframes heroDrift': { '0%': { transform: 'translate3d(0,0,0) scale(1)' }, '50%': { transform: 'translate3d(4%, -3%, 0) scale(1.08)' }, '100%': { transform: 'translate3d(0,0,0) scale(1)' } } }}>
       {BLOBS.map((b, i) => (
         <Box key={i} sx={{ position: 'absolute', left: b.x, top: b.y, width: b.s, height: b.s, borderRadius: '50%', background: `radial-gradient(circle at 50% 50%, ${b.c} 0%, ${b.c}cc 30%, transparent 68%)`, filter: 'blur(40px)', animation: `heroDrift ${22 + i * 3}s ease-in-out ${b.d}s infinite`, '@media (prefers-reduced-motion: reduce)': { animation: 'none' } }} />
       ))}
@@ -85,7 +85,7 @@ function Row({ a, last }: { a: Asset; last: boolean }) {
   const sym = a.tokens?.[0]?.symbol ?? a.ticker
   const code = HK[a.ticker] ?? (COMMODITY.has(a.ticker) ? tr('Commodity', '大宗商品') : a.ticker)
   return (
-    <Box component={Link} to={`/assets/${a.ticker}`} className="notranslate" translate="no" sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 1, py: 0.85, mx: -1, borderRadius: '6px', borderBottom: last ? 'none' : '1px solid rgba(0,0,0,.07)', textDecoration: 'none', color: '#111', transition: 'background .2s', '&:hover, &:focus-visible': { background: 'rgba(63,130,196,.07)', outline: 'none' } }}>
+    <Box component={Link} to={`/assets/${a.ticker}`} className="notranslate" translate="no" sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 1, py: 0.85, mx: -1, borderRadius: '6px', borderBottom: last ? 'none' : '1px solid rgba(0,0,0,.07)', textDecoration: 'none', color: '#111', transition: 'background .2s', '&:hover, &:focus-visible': { background: 'rgba(30,33,32,.06)', outline: 'none' } }}>
       <Avatar variant="rounded" src={resolveImg(a.logo)} alt="" sx={{ width: 22, height: 22, borderRadius: '5px', background: '#F2F2F2', color: '#111', fontSize: 11 }}>{a.ticker[0]}</Avatar>
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <Typography noWrap sx={{ fontSize: 12.5, fontWeight: 400, color: '#111', lineHeight: 1.3 }}>{name}</Typography>

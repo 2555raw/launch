@@ -1,14 +1,13 @@
-import { Box, Button, Typography } from '@mui/material'
-import { useNavigate } from 'react-router-dom'
+import { Avatar, Box, Button, Typography } from '@mui/material'
+import { Link, useNavigate } from 'react-router-dom'
 import { usePq } from '../lib/pq'
 import { fonts, t } from '../theme/tokens'
-import { Bt, Lt } from '../theme/styles'
 import { Reveal } from '../components/motion'
-import { ArrowRightIcon } from '../components/icons'
+import { ArrowUpRightIcon } from '../components/icons'
 import { Marquee } from '../components/ui'
-import { CHAIN_NAME_LOGOS, ISSUER_INFO, ISSUER_LOGOS, useAssets } from '../lib/api'
+import { CHAIN_NAME_LOGOS, ISSUER_INFO, ISSUER_LOGOS, useAssets, type Asset } from '../lib/api'
+import { resolveImg } from '../lib/img'
 import { pub } from '../lib/base'
-import { ConceptMachine } from './ConceptMachine'
 import { T, isZh, tr } from '../lib/i18n'
 import { actions } from '../store'
 import { TokenCa } from './TokenCa'
@@ -43,72 +42,164 @@ export function Partners({ label = tr('Built on BNB Chain with:', '构建于 BNB
   )
 }
 
-// Split hero: headline, lead and actions on the left; the stamping press animation on the right.
+const usd = (v: number) => (v >= 1000 ? `$${v.toLocaleString('en-US', { maximumFractionDigits: 0 })}` : `$${v.toFixed(2)}`)
+const ZH_NAME: Record<string, string> = { BABA: '阿里巴巴', TCENT: '腾讯', XIAO: '小米', PDD: '拼多多', JD: '京东', MEIT: '美团', BIDU: '百度', NIO: '蔚来', XAUT: '黄金', SLV: '白银', USO: '原油', COPX: '铜矿', FXI: '中国大盘 ETF', GLD: '黄金 ETF', LI: '理想汽车', NTES: '网易', TCOM: '携程', BILI: '哔哩哔哩', FUTU: '富途', KWEB: '中概互联 ETF', IAU: '黄金 ETF', BNO: '布伦特原油' }
+const EN_NAME: Record<string, string> = { XAUT: 'Gold', USO: 'Crude oil', SLV: 'Silver', BNO: 'Brent crude' }
+// The cards on the right: the best-known Chinese stocks and two commodities, in this order when listed.
+const CARDS = ['BABA', 'TCENT', 'XIAO', 'XAUT', 'USO']
+const COMMODITY = new Set(['XAUT', 'USO', 'SLV', 'BNO', 'GLD', 'IAU', 'COPX'])
+
+// The background: soft blue and coral clouds behind frosted glass, drifting slowly, with a fine grain.
+const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`
+const BLOBS = [
+  { c: '#3E8BCB', x: '4%', y: '8%', s: '58vw', d: 0 },
+  { c: '#78B4E2', x: '38%', y: '-18%', s: '46vw', d: -6 },
+  { c: '#8E5B3D', x: '62%', y: '-10%', s: '42vw', d: -12 },
+  { c: '#B88A6A', x: '78%', y: '36%', s: '52vw', d: -3 },
+  { c: '#7C4E33', x: '-12%', y: '48%', s: '44vw', d: -9 },
+  { c: '#F6EEE7', x: '40%', y: '58%', s: '50vw', d: -15 },
+  { c: '#5FA3D8', x: '58%', y: '28%', s: '30vw', d: -18 },
+]
+
+function Cloud() {
+  return (
+    <Box aria-hidden sx={{ position: 'absolute', inset: 0, overflow: 'hidden', background: 'linear-gradient(120deg, #5B9AD0 0%, #D8C6B6 52%, #9A6A4C 100%)', '@keyframes heroDrift': { '0%': { transform: 'translate3d(0,0,0) scale(1)' }, '50%': { transform: 'translate3d(4%, -3%, 0) scale(1.08)' }, '100%': { transform: 'translate3d(0,0,0) scale(1)' } } }}>
+      {BLOBS.map((b, i) => (
+        <Box key={i} sx={{ position: 'absolute', left: b.x, top: b.y, width: b.s, height: b.s, borderRadius: '50%', background: `radial-gradient(circle at 50% 50%, ${b.c} 0%, ${b.c}cc 30%, transparent 68%)`, filter: 'blur(40px)', animation: `heroDrift ${22 + i * 3}s ease-in-out ${b.d}s infinite`, '@media (prefers-reduced-motion: reduce)': { animation: 'none' } }} />
+      ))}
+      <Box sx={{ position: 'absolute', inset: 0, backdropFilter: 'blur(28px)', WebkitBackdropFilter: 'blur(28px)', background: 'rgba(255,255,255,.06)' }} />
+      <Box sx={{ position: 'absolute', inset: 0, backgroundImage: GRAIN, opacity: 0.22, mixBlendMode: 'overlay' }} />
+    </Box>
+  )
+}
+
+function Card({ a }: { a: Asset }) {
+  const zh = isZh()
+  const name = zh ? ZH_NAME[a.ticker] ?? a.name : EN_NAME[a.ticker] ?? a.name
+  const kind = COMMODITY.has(a.ticker) ? tr('Commodity', '大宗商品') : tr('Stock', '股票')
+  return (
+    <Box component={Link} to={`/assets/${a.ticker}`} sx={{ display: 'block', p: { xs: 1.75, md: 2 }, borderRadius: '8px', background: 'rgba(255,255,255,.97)', color: '#111', textDecoration: 'none', boxShadow: '0 10px 30px rgba(45,28,18,.12)', transition: 'transform .25s, box-shadow .25s', '&:hover, &:focus-visible': { transform: 'translateY(-3px)', boxShadow: '0 16px 40px rgba(45,28,18,.2)', outline: 'none' } }}>
+      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
+        <Avatar variant="rounded" src={resolveImg(a.logo)} alt="" sx={{ width: 32, height: 32, borderRadius: '8px', background: '#F2F2F2', color: '#111', fontSize: 13 }}>{a.ticker[0]}</Avatar>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
+            <Typography noWrap className="notranslate" translate="no" sx={{ fontSize: 14, fontWeight: 500, color: '#111' }}>{name}</Typography>
+            <Typography className="notranslate" translate="no" sx={{ fontFamily: fonts.code, fontSize: 11, color: 'rgba(0,0,0,.5)', flexShrink: 0 }}>${a.ticker}</Typography>
+          </Box>
+          <Typography noWrap className="notranslate" translate="no" sx={{ fontSize: 11.5, color: 'rgba(0,0,0,.5)', mt: 0.25 }}>
+            {kind} · {zh ? `BNB Chain · ${a.issuers.length} 家发行方` : `BNB Chain · ${a.issuers.length} issuer${a.issuers.length === 1 ? '' : 's'}`}
+          </Typography>
+        </Box>
+      </Box>
+      <Box sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', mt: 1.5 }}>
+        <Typography className="notranslate" translate="no" sx={{ fontSize: { xs: 22, md: 24 }, fontWeight: 300, letterSpacing: '-0.02em', color: '#111', lineHeight: 1 }}>{a.price ? usd(a.price) : '-'}</Typography>
+        <Typography className="notranslate" translate="no" sx={{ fontSize: 11, color: t.color.mark, fontWeight: 500 }}>{tr('Trade →', '交易 →')}</Typography>
+      </Box>
+    </Box>
+  )
+}
+
+// The ticker band along the bottom of the hero: every listed asset with its price.
+function Tape({ list }: { list: Asset[] }) {
+  if (!list.length) return null
+  return (
+    <Box sx={{ position: 'relative', borderTop: '1px solid rgba(255,255,255,.35)', display: 'flex', alignItems: 'center', gap: 3, py: 1.5, px: { xs: '20px', md: '28px' } }}>
+      <Typography sx={{ fontFamily: fonts.code, fontSize: 11, letterSpacing: '.12em', color: 'rgba(255,255,255,.7)', flexShrink: 0 }}>{tr('MARKETS', '行情')}</Typography>
+      <Marquee duration={60} sx={{ flex: 1, minWidth: 0 }}>
+        {list.map((a) => (
+          <Box key={a.ticker} component={Link} to={`/assets/${a.ticker}`} className="notranslate" translate="no" sx={{ display: 'inline-flex', gap: 1, mx: 2.5, fontSize: 13, color: '#fff', textDecoration: 'none', whiteSpace: 'nowrap', '&:hover': { textDecoration: 'underline' } }}>
+            <span style={{ opacity: 0.85 }}>{isZh() ? ZH_NAME[a.ticker] ?? a.name : EN_NAME[a.ticker] ?? a.name}</span>
+            <span style={{ fontWeight: 600 }}>{a.ticker}</span>
+            <span>{a.price ? usd(a.price) : '-'}</span>
+          </Box>
+        ))}
+      </Marquee>
+    </Box>
+  )
+}
+
+// Full-bleed hero on a frosted cloud: headline, lead, actions and live numbers on the left; the best-known
+// Chinese stocks and two commodities as cards on the right; a price tape along the bottom.
 export function Hero() {
   const navigate = useNavigate()
   const assets = useAssets()
   const pq = usePq()
-  const counts = assets.data ? tr(`${assets.data.assets.length} assets from ${assets.data.issuers.length} issuers`, `${assets.data.assets.length} 种资产，来自 ${assets.data.issuers.length} 家发行方`) : tr('Chinese stocks and commodities', '中国股票与大宗商品')
+  const list = assets.data?.assets ?? []
+  const cards = CARDS.map((k) => list.find((a) => a.ticker === k)).filter((a): a is Asset => Boolean(a))
+  const shown = cards.length >= 3 ? cards : [...list].sort((a, b) => b.marketCap - a.marketCap).slice(0, 5)
+  const stats = [
+    { v: list.length ? `${list.length}` : '-', l: tr('assets listed', '种上线资产') },
+    { v: assets.data ? `${assets.data.issuers.length}` : '-', l: tr('issuers compared', '家发行方比价') },
+    { v: 'BNB Chain', l: tr('one network', '一条链') },
+    { v: pq.verified ? 'ML-DSA-65' : 'ML-DSA-65', l: tr('signed prices', '价格签名') },
+  ]
+  const frame = { boxSizing: 'border-box', width: { xs: '100%', md: t.layout.heroFrame.md, xl: t.layout.heroFrame.xl }, maxWidth: t.layout.heroFrame.max, mx: 'auto', px: { xs: '20px', sm: '40px', md: '28px' } } as const
+  const white = '#FFFFFF'
   return (
-    <Box component="section" sx={{ position: 'relative', overflow: 'hidden', minHeight: { md: `calc(100svh - ${t.layout.navHeight.md}px)` }, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', pt: { xs: 5, md: 3 } }}>
-      <Box aria-hidden sx={{ position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none' }}>
-        <Box sx={{ position: 'absolute', left: 0, right: 0, top: 24, borderTop: `1px dashed rgba(112,69,45,.35)` }} />
-        <Box sx={{ position: 'absolute', top: 0, bottom: 0, left: { xs: 12, md: `calc(50% - min(${t.layout.heroFrame.md}, ${t.layout.heroFrame.max}px) / 2)`, xl: `calc(50% - min(${t.layout.heroFrame.xl}, ${t.layout.heroFrame.max}px) / 2)` }, borderLeft: `1px dashed rgba(112,69,45,.35)` }} />
-        <Box sx={{ position: 'absolute', top: 0, bottom: 0, right: { xs: 12, md: `calc(50% - min(${t.layout.heroFrame.md}, ${t.layout.heroFrame.max}px) / 2)`, xl: `calc(50% - min(${t.layout.heroFrame.xl}, ${t.layout.heroFrame.max}px) / 2)` }, borderLeft: `1px dashed rgba(112,69,45,.35)` }} />
-      </Box>
-      <Box sx={{ position: 'relative', zIndex: 1, boxSizing: 'border-box', width: { xs: '100%', md: t.layout.heroFrame.md, xl: t.layout.heroFrame.xl }, maxWidth: t.layout.heroFrame.max, mx: 'auto', px: { xs: '20px', sm: '40px', md: '28px' }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 0.95fr) minmax(0, 1.05fr)' }, alignItems: 'center', columnGap: { md: 6, xl: 10 }, rowGap: 5, flex: 1 }}>
-        <Box sx={{ textAlign: { xs: 'center', md: 'left' }, display: 'flex', flexDirection: 'column', alignItems: { xs: 'center', md: 'flex-start' } }}>
-          <Reveal onMount y={12}>
-            <Box component="button" type="button" onClick={() => navigate('/quantum')} sx={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 1, pl: 0.5, pr: 1.25, py: 0.5, borderRadius: '999px', border: `1px solid ${t.color.border}`, background: 'rgba(var(--ink),.03)', fontSize: { xs: 13, xl: 14 }, color: t.color.textSoft, transition: 'border-color .2s', '&:hover': { borderColor: t.color.borderStrong }, '&:focus-visible': { outline: `2px solid ${t.color.mark}`, outlineOffset: 2 } }}>
-              <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, px: 1, py: 0.25, borderRadius: '999px', background: t.color.accent, color: t.color.onAccent, fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>
-                <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', background: pq.verified ? '#4ADE80' : 'rgba(var(--ink),.7)', boxShadow: pq.verified ? '0 0 6px #4ADE80' : 'none' }} />
-                <T en="Post-quantum" zh="后量子" />
+    <>
+      <Box component="section" className="force-dark" sx={{ position: 'relative', overflow: 'hidden', isolation: 'isolate', minHeight: { md: `calc(100svh - ${t.layout.navHeight.md}px)` }, display: 'flex', flexDirection: 'column', color: white }}>
+        <Cloud />
+        {/* A hairline down the left edge of the content */}
+        <Box aria-hidden sx={{ position: 'absolute', top: 0, bottom: 0, left: { xs: 12, md: `calc(50% - min(${t.layout.heroFrame.md}, ${t.layout.heroFrame.max}px) / 2 - 1px)`, xl: `calc(50% - min(${t.layout.heroFrame.xl}, ${t.layout.heroFrame.max}px) / 2 - 1px)` }, borderLeft: '1px solid rgba(255,255,255,.4)', display: { xs: 'none', md: 'block' } }} />
+        <Box sx={{ ...frame, position: 'relative', flex: 1, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.25fr) minmax(280px, 0.75fr)' }, alignItems: 'center', columnGap: { md: 8, xl: 12 }, rowGap: 5, py: { xs: 6, md: 8 } }}>
+          <Box>
+            <Reveal onMount y={10}>
+              <Box component="button" type="button" onClick={() => navigate('/quantum')} sx={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 1, px: 1.5, py: 0.6, borderRadius: '999px', background: 'rgba(30,30,40,.32)', backdropFilter: 'blur(8px)', fontSize: 12.5, color: white, '&:hover': { background: 'rgba(30,30,40,.45)' }, '&:focus-visible': { outline: '2px solid #fff', outlineOffset: 2 } }}>
+                <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', background: pq.verified ? '#4ADE80' : 'rgba(255,255,255,.7)', boxShadow: pq.verified ? '0 0 6px #4ADE80' : 'none' }} />
+                <T en="Every price signed with NIST post-quantum standards" zh="每一个价格都经过 NIST 后量子标准签名" />
+                <ArrowUpRightIcon size={12} />
               </Box>
-              <Box component="span" sx={{ color: t.color.text, fontWeight: 500, display: { xs: 'none', sm: 'inline' } }}><T en="Secured with ML-DSA and ML-KEM, NIST’s new standards" zh="采用 NIST 最新标准 ML-DSA 与 ML-KEM 保护" /></Box>
-              <Box component="span" sx={{ color: t.color.text, fontWeight: 500, display: { xs: 'inline', sm: 'none' }, whiteSpace: 'nowrap' }}>NIST ML-DSA + ML-KEM</Box>
-              <ArrowRightIcon size={12} />
-            </Box>
-          </Reveal>
-          <Reveal onMount delay={0.06} y={20}>
-            <Typography component="h1" sx={{ fontFamily: fonts.sans, fontWeight: 400, fontSize: { xs: 44, sm: 60, md: 'clamp(48px, min(4.4vw, 8.4svh), 88px)' }, lineHeight: 1.02, letterSpacing: '-0.05em', color: t.color.text, mt: { xs: 3, md: 3.5 }, mb: 0, maxWidth: { md: 840 } }}>
-              <T en="Chinese stocks and commodities for the post‑quantum era." zh="后量子时代的中国股票与大宗商品。" />
-            </Typography>
-          </Reveal>
-          <Reveal onMount delay={0.12} y={16}>
-            <Typography sx={{ ...t.type.heroLead, color: t.color.textMuted, mt: { xs: 2.5, md: 3.5 }, maxWidth: { xs: 520, md: 600, xl: 660 }, fontSize: { xs: 16, md: 18, xl: 20 } }}><T en="The onchain market for Chinese stocks and commodities, on BNB Chain and from your own wallet. Every price signed with NIST’s post-quantum standards." zh="BNB Chain 上的链上中国股票与大宗商品市场，用你自己的钱包直接交易。每一个价格都经过 NIST 后量子标准签名。" /></Typography>
-          </Reveal>
-          <Reveal onMount delay={0.18} y={12}>
-            <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', justifyContent: { xs: 'center', md: 'flex-start' }, mt: { xs: 4, md: 'min(40px, 4svh)' }, '& .MuiButton-root': { md: { height: 50, px: 3, fontSize: 16 } } }}>
-              <Button onClick={() => navigate('/assets')} sx={Bt}>
-                <T en="Explore Assets" zh="浏览资产" />
-              </Button>
-              <Button onClick={() => actions.setWelcomeScreenClosed(true)} sx={Lt}>
-                <T en="Swap and Bridge" zh="兑换与跨链" />
-                <Box component="span" className="btn-arrow" sx={{ display: 'grid', placeItems: 'center', width: 18, height: 18, borderRadius: '50%', background: t.color.text, color: t.color.page }}>
-                  <ArrowRightIcon size={11} strokeWidth={2.5} />
-                </Box>
-              </Button>
-            </Box>
-          </Reveal>
-          <Reveal onMount delay={0.24} y={8}>
-            <Typography sx={{ mt: 2.5, fontSize: 13, color: t.color.textMuted, display: 'flex', alignItems: 'center', justifyContent: { xs: 'center', md: 'flex-start' }, textAlign: { xs: 'center', md: 'left' }, gap: 1 }}>
-              <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', background: pq.verified ? '#4ADE80' : t.color.textLabel, flexShrink: 0 }} />
-              {pq.verified ? (isZh() ? <span className="notranslate" translate="no">{counts} · {pq.verified} 个数据源已在你的浏览器中完成后量子验证</span> : `${counts} · ${pq.verified} data feed${pq.verified === 1 ? "" : "s"} verified post-quantum in your browser`) : isZh() ? <span className="notranslate" translate="no">{counts}</span> : counts}
-            </Typography>
-          </Reveal>
-          <Reveal onMount delay={0.3} y={8}>
-            <TokenCa />
-          </Reveal>
+            </Reveal>
+            <Reveal onMount delay={0.06} y={18}>
+              <Typography component="h1" sx={{ fontFamily: fonts.sans, fontWeight: 400, fontSize: { xs: 38, sm: 60, md: 'clamp(52px, min(4.8vw, 8.8svh), 92px)' }, lineHeight: 1.04, letterSpacing: '-0.045em', color: white, mt: 3, mb: 0, maxWidth: 820, textShadow: '0 1px 24px rgba(50,30,20,.14)' }}>
+                <T en={<>Chinese stocks and commodities, onchain.</>} zh={<>中国股票与大宗商品，<br />上链交易。</>} />
+              </Typography>
+            </Reveal>
+            <Reveal onMount delay={0.12} y={14}>
+              <Typography sx={{ fontSize: { xs: 15.5, md: 17 }, lineHeight: 1.6, color: 'rgba(255,255,255,.9)', mt: 3, maxWidth: 560 }}>
+                <T en="Alibaba, Tencent, Xiaomi, gold and oil as tokens on BNB Chain. Compare every issuer side by side, swap at the best route and keep everything in your own wallet." zh="阿里巴巴、腾讯、小米、黄金和原油，以代币形式在 BNB Chain 上交易。并排比较所有发行方，走最优路径兑换，资产始终留在你自己的钱包里。" />
+              </Typography>
+            </Reveal>
+            <Reveal onMount delay={0.18} y={10}>
+              <Box sx={{ display: 'flex', gap: 1.25, flexWrap: 'wrap', mt: 4 }}>
+                <Button onClick={() => navigate('/assets')} sx={{ height: 40, px: 2.25, borderRadius: '6px', background: white, color: '#111', fontSize: 14, fontWeight: 500, textTransform: 'none', gap: 1, '&:hover': { background: 'rgba(255,255,255,.88)' } }}>
+                  <T en="Explore assets" zh="浏览资产" /> <ArrowUpRightIcon size={13} />
+                </Button>
+                <Button onClick={() => actions.setWelcomeScreenClosed(true)} sx={{ height: 40, px: 2.25, borderRadius: '6px', background: 'rgba(255,255,255,.18)', border: '1px solid rgba(255,255,255,.55)', color: white, fontSize: 14, fontWeight: 500, textTransform: 'none', backdropFilter: 'blur(8px)', '&:hover': { background: 'rgba(255,255,255,.28)' } }}>
+                  <T en="Swap and bridge" zh="兑换与跨链" />
+                </Button>
+              </Box>
+            </Reveal>
+            <Reveal onMount delay={0.24} y={8}>
+              <Box className="notranslate" translate="no" sx={{ display: 'flex', flexWrap: 'wrap', columnGap: { xs: 3, md: 4.5 }, rowGap: 2, mt: 4.5 }}>
+                {stats.map((s) => (
+                  <Box key={s.l}>
+                    <Typography sx={{ fontSize: 16, fontWeight: 500, color: white }}>{s.v}</Typography>
+                    <Typography sx={{ fontSize: 12, color: 'rgba(255,255,255,.75)', mt: 0.25 }}>{s.l}</Typography>
+                  </Box>
+                ))}
+              </Box>
+            </Reveal>
+            <Reveal onMount delay={0.3} y={8}>
+              <TokenCa />
+            </Reveal>
+          </Box>
+          <Box sx={{ display: 'grid', gap: 1.25, width: '100%', maxWidth: { xs: 420, md: 320 }, justifySelf: { xs: 'center', md: 'end' } }}>
+            {shown.map((a, i) => (
+              <Reveal key={a.ticker} onMount delay={0.15 + i * 0.07} y={16}>
+                <Card a={a} />
+              </Reveal>
+            ))}
+            {!shown.length && Array.from({ length: 5 }, (_, i) => <Box key={i} sx={{ height: 96, borderRadius: '8px', background: 'rgba(255,255,255,.5)' }} />)}
+          </Box>
         </Box>
-        <Reveal onMount delay={0.2} y={20}>
-          <ConceptMachine />
-        </Reveal>
+        <Tape list={list} />
       </Box>
-      <Box sx={{ position: 'relative', zIndex: 1, mt: { xs: 6, md: 2 }, pb: { xs: 3, md: 2 }, maxWidth: t.layout.heroFrame.max, mx: 'auto', width: { xs: '100%', md: t.layout.heroFrame.md, xl: t.layout.heroFrame.xl } }}>
-        <Reveal onMount delay={0.3} y={10}>
+      <Box sx={{ mt: { xs: 5, md: 6 }, maxWidth: t.layout.heroFrame.max, mx: 'auto', width: { xs: '100%', md: t.layout.heroFrame.md, xl: t.layout.heroFrame.xl } }}>
+        <Reveal y={10}>
           <Partners />
         </Reveal>
       </Box>
-    </Box>
+    </>
   )
 }

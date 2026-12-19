@@ -100,7 +100,7 @@ export const Z_LIGHT: Record<keyof typeof Z_DARK, string> = {
   borderSoft: 'rgba(10,12,20,.09)',
   borderPill: 'rgba(10,12,20,.16)',
   accent: '#70452D',
-  primaryBg: '#70452D',
+  primaryBg: '#0E0B09',
   primaryText: '#FFFFFF',
   error: '#DC2626',
 }
@@ -138,8 +138,8 @@ export const t = {
     accent: 'var(--c-accent)',
     accentHover: 'var(--c-accentHover)',
     onAccent: 'var(--c-onAccent)',
-    // Filled accents take the hero's sky: blue into warm white into brown.
-    accentGrad: 'linear-gradient(115deg, #9A6447 0%, #C9A285 34%, #B4927A 66%, #70452D 100%)',
+    // Filled accents: near-black with a hint of the dark brow brown, white text on top.
+    accentGrad: 'linear-gradient(115deg, #0E0B09 0%, #1E140F 60%, #2A1A12 100%)',
     button: 'var(--c-button)',
     onButton: 'var(--c-onButton)',
     cream: 'var(--c-cream)',

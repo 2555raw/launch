@@ -138,8 +138,8 @@ export const t = {
     accent: 'var(--c-accent)',
     accentHover: 'var(--c-accentHover)',
     onAccent: 'var(--c-onAccent)',
-    // Filled accents: the leather tones of the brand photo, reddish brown into the dark of the brows.
-    accentGrad: 'linear-gradient(115deg, #A26E5D 0%, #8F5340 35%, #643627 75%, #2F211A 100%)',
+    // Filled accents: near-black with a hint of the dark brow brown, white text on top.
+    accentGrad: 'linear-gradient(115deg, #0E0B09 0%, #1E140F 60%, #2A1A12 100%)',
     button: 'var(--c-button)',
     onButton: 'var(--c-onButton)',
     cream: 'var(--c-cream)',

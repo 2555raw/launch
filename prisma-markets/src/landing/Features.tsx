@@ -340,7 +340,7 @@ function ServicesSection() {
 }
 
 // The sky palette as a pixel mosaic: blue, warm white and brown, drawn once per card as an SVG of squares.
-const SKY_STOPS: [number, number, number][] = [[154, 100, 71], [190, 140, 108], [222, 196, 176], [243, 233, 224], [201, 168, 143], [138, 87, 57], [112, 69, 45]]
+const SKY_STOPS: [number, number, number][] = [[143, 83, 64], [162, 110, 93], [200, 150, 128], [222, 184, 164], [132, 69, 51], [100, 54, 39], [47, 33, 26]]
 function skyAt(v: number) {
   const x = Math.max(0, Math.min(0.999, v)) * (SKY_STOPS.length - 1)
   const i = Math.floor(x)

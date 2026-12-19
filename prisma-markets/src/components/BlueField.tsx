@@ -5,10 +5,10 @@ const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 const LINE = 'rgba(255,255,255,.22)'
 // Blue, warm white and brown clouds, as on the hero.
 const SKY = [
-  { c: '#9A6447', x: '-20%', y: '-30%', s: '90%' },
-  { c: '#F3E9E0', x: '35%', y: '30%', s: '55%' },
-  { c: '#8A5739', x: '55%', y: '40%', s: '80%' },
-  { c: '#A87150', x: '30%', y: '-40%', s: '60%' },
+  { c: '#8F5340', x: '-20%', y: '-30%', s: '90%' },
+  { c: '#D2A893', x: '35%', y: '30%', s: '55%' },
+  { c: '#6F4031', x: '55%', y: '40%', s: '80%' },
+  { c: '#844533', x: '30%', y: '-40%', s: '60%' },
   { c: '#2A1A12', x: '70%', y: '-35%', s: '55%' },
 ]
 
@@ -16,7 +16,7 @@ const SKY = [
 // Only black, white and blue; content sits on it directly or in a dark glass card.
 export function BlueField({ lines = true, lineX = ['14%', '22%', '86%'], lineY = ['88%'] }: { lines?: boolean; lineX?: string[]; lineY?: string[] }) {
   return (
-    <Box aria-hidden sx={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', background: 'linear-gradient(125deg, #A26C4E 0%, #D9BFA9 42%, #C9A88F 70%, #7A4C32 100%)' }}>
+    <Box aria-hidden sx={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', background: 'linear-gradient(125deg, #8F5340 0%, #C08F7A 42%, #A26E5D 70%, #4E2A1D 100%)' }}>
       {SKY.map((b, i) => <Box key={i} sx={{ position: 'absolute', left: b.x, top: b.y, width: b.s, aspectRatio: '1', borderRadius: '50%', background: `radial-gradient(circle, ${b.c} 0%, transparent 66%)`, filter: 'blur(24px)' }} />)}
       <Box sx={{ position: 'absolute', inset: 0, background: 'rgba(60,30,18,.1)' }} />
       <Box sx={{ position: 'absolute', inset: 0, backgroundImage: GRAIN, opacity: 0.35, mixBlendMode: 'overlay' }} />

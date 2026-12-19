@@ -49,7 +49,7 @@ const usd = (v: number) => (v >= 1000 ? `$${v.toLocaleString('en-US', { maximumF
 const ZH_NAME: Record<string, string> = { BABA: '阿里巴巴', TCENT: '腾讯', XIAO: '小米', PDD: '拼多多', JD: '京东', MEIT: '美团', BIDU: '百度', NIO: '蔚来', XAUT: '黄金', SLV: '白银', USO: '原油', COPX: '铜矿', FXI: '中国大盘 ETF', GLD: '黄金 ETF', LI: '理想汽车', NTES: '网易', TCOM: '携程', BILI: '哔哩哔哩', FUTU: '富途', KWEB: '中概互联 ETF', IAU: '黄金 ETF', BNO: '布伦特原油' }
 const EN_NAME: Record<string, string> = { XAUT: 'Gold', USO: 'Crude oil', SLV: 'Silver', BNO: 'Brent crude' }
 // The cards on the right: the best-known Chinese stocks and two commodities, in this order when listed.
-const CARDS = ['BABA', 'TCENT', 'XIAO', 'JD', 'MEIT', 'PDD', 'NIO', 'XAUT', 'USO']
+const CARDS = ['BABA', 'TCENT', 'MEIT', 'PDD', 'BILI', 'FUTU', 'FXI', 'XAUT']
 const COMMODITY = new Set(['XAUT', 'USO', 'SLV', 'BNO', 'GLD', 'IAU', 'COPX'])
 
 // The background: soft blue and coral clouds behind frosted glass, drifting slowly, with a fine grain.
@@ -77,7 +77,7 @@ function Cloud() {
 }
 
 // Hong Kong listing codes for the Chinese stocks that trade there too.
-const HK: Record<string, string> = { BABA: '9988', TCENT: '0700', XIAO: '1810', JD: '9618', MEIT: '3690', BIDU: '9888', NIO: '9866', LI: '2015', BILI: '9626', NTES: '9999', BANKC: '3988' }
+const HK: Record<string, string> = { FXI: 'ETF', BABA: '9988', TCENT: '0700', XIAO: '1810', JD: '9618', MEIT: '3690', BIDU: '9888', NIO: '9866', LI: '2015', BILI: '9626', NTES: '9999', BANKC: '3988' }
 
 function Row({ a, last }: { a: Asset; last: boolean }) {
   const zh = isZh()
@@ -105,7 +105,7 @@ function PickList({ list }: { list: Asset[] }) {
       </Box>
       <Box sx={{ px: 1, mx: -1 }}>
         {list.map((a, i) => <Row key={a.ticker} a={a} last={i === list.length - 1} />)}
-        {!list.length && Array.from({ length: 9 }, (_, i) => <Box key={i} sx={{ height: 44, my: 0.5, borderRadius: '6px', background: 'rgba(0,0,0,.04)' }} />)}
+        {!list.length && Array.from({ length: 8 }, (_, i) => <Box key={i} sx={{ height: 44, my: 0.5, borderRadius: '6px', background: 'rgba(0,0,0,.04)' }} />)}
       </Box>
     </Box>
   )
@@ -136,7 +136,7 @@ export function Hero() {
   const pq = usePq()
   const list = assets.data?.assets ?? []
   const cards = CARDS.map((k) => list.find((a) => a.ticker === k)).filter((a): a is Asset => Boolean(a))
-  const shown = cards.length >= 3 ? cards : [...list].sort((a, b) => b.marketCap - a.marketCap).slice(0, 9)
+  const shown = cards.length >= 3 ? cards : [...list].sort((a, b) => b.marketCap - a.marketCap).slice(0, 8)
   const stats = [
     { v: list.length ? `${list.length}` : '-', l: tr('assets listed', '种上线资产') },
     { v: assets.data ? `${assets.data.issuers.length}` : '-', l: tr('issuers compared', '家发行方比价') },
@@ -169,7 +169,7 @@ export function Hero() {
             </Reveal>
             <Reveal onMount delay={0.12} y={14}>
               <Typography sx={{ fontSize: { xs: 14.5, md: 15 }, fontWeight: 400, lineHeight: 1.6, color: 'rgba(255,255,255,.9)', mt: 2.25, maxWidth: 500 }}>
-                <T en="Alibaba, Tencent, Xiaomi, gold and oil as tokens on BNB Chain. Compare every issuer side by side, swap at the best route and keep everything in your own wallet." zh="阿里巴巴、腾讯、小米、黄金和原油，以代币形式在 BNB Chain 上交易。并排比较所有发行方，走最优路径兑换，资产始终留在你自己的钱包里。" />
+                <T en="Alibaba, Tencent, PDD and gold as tokens on BNB Chain. Compare every issuer side by side, swap at the best route and keep everything in your own wallet." zh="阿里巴巴、腾讯、拼多多和黄金，以代币形式在 BNB Chain 上交易。并排比较所有发行方，走最优路径兑换，资产始终留在你自己的钱包里。" />
               </Typography>
             </Reveal>
             <Reveal onMount delay={0.18} y={10}>

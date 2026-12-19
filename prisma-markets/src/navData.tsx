@@ -44,7 +44,6 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   { label: 'Portfolio', match: ['/portfolio', '/profile'], items: [], link: { label: 'Portfolio', icon: BriefcaseIcon, path: '/portfolio' } },
-  { label: '$BAOQI', match: ['/token'], items: [], link: { label: '$BAOQI', icon: GemIcon, path: '/token' } },
   {
     label: 'Learn',
     match: ['/docs', '/quantum', '/contracts', '/changelog'],
@@ -56,6 +55,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: 'What’s new', icon: SparkIcon, path: '/changelog', divider: true },
     ],
   },
+  { label: '$BAOQI', match: ['/token'], items: [], link: { label: '$BAOQI', icon: GemIcon, path: '/token' } },
 ]
 
 

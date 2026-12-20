@@ -9,7 +9,7 @@ export function Page({ children, maxWidth = t.layout.maxWidth }: { children: Rea
   return <Box sx={{ maxWidth, mx: 'auto', px: t.layout.gutter, boxSizing: 'content-box', pt: { xs: 5, md: 9 } }}>{children}</Box>
 }
 
-export function PageHero({ label, title, lead, center, action, badges }: { label: string; title: ReactNode; lead?: ReactNode; center?: boolean; action?: ReactNode; badges?: ReactNode }) {
+export function PageHero({ label, title, lead, center, action, badges }: { label: ReactNode; title: ReactNode; lead?: ReactNode; center?: boolean; action?: ReactNode; badges?: ReactNode }) {
   return (
     <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: center ? 'column' : 'row' }, justifyContent: 'space-between', alignItems: center ? 'center' : { xs: 'flex-start', md: 'flex-end' }, gap: 3, pb: { xs: 4, md: 6 }, textAlign: center ? 'center' : 'left' }}>
       <Box sx={{ maxWidth: center ? 760 : 640, mx: center ? 'auto' : 0, display: 'flex', flexDirection: 'column', alignItems: center ? 'center' : 'flex-start' }}>
@@ -31,11 +31,11 @@ export function Panel({ children, sx }: { children: ReactNode; sx?: Record<strin
   return <Box sx={{ ...In, ...sx }}>{children}</Box>
 }
 
-export function Stats({ items }: { items: { label: string; value: ReactNode }[] }) {
+export function Stats({ items }: { items: { label: ReactNode; value: ReactNode }[] }) {
   return (
     <Box sx={{ ...In, display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0,1fr))', md: `repeat(${items.length}, minmax(0,1fr))` }, overflow: 'hidden' }}>
       {items.map((s, i) => (
-        <Box key={s.label} sx={{ p: { xs: 2.5, md: 3 }, borderLeft: { md: i ? `1px solid ${t.color.border}` : 'none' }, borderTop: { xs: i >= 2 ? `1px solid ${t.color.border}` : 'none', md: 'none' } }}>
+        <Box key={i} sx={{ p: { xs: 2.5, md: 3 }, borderLeft: { md: i ? `1px solid ${t.color.border}` : 'none' }, borderTop: { xs: i >= 2 ? `1px solid ${t.color.border}` : 'none', md: 'none' } }}>
           <Typography sx={{ ...t.type.label, color: t.color.textMuted }}>{s.label}</Typography>
           <Typography sx={{ ...t.type.stat, fontSize: { xs: 34, md: 44 }, color: t.color.text, mt: 1.5 }}>{s.value}</Typography>
         </Box>
@@ -63,7 +63,7 @@ export function Chips<T extends string>({ options, value, onChange, counts, logo
             {logos?.[o] && <Avatar src={logos[o]} sx={{ width: 16, height: 16, background: 'transparent' }} />}
             {o}
             {counts?.[o] != null && (
-              <Box component="span" sx={{ color: on ? 'rgba(0,0,0,.5)' : t.color.textLabel, fontWeight: 500 }}>
+              <Box component="span" sx={{ color: on ? 'rgba(255,255,255,.72)' : t.color.textLabel, fontWeight: 500 }}>
                 {counts[o]}
               </Box>
             )}

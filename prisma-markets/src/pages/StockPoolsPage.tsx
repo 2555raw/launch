@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { T, tr } from '../lib/i18n'
 import { Avatar, Box, Button, InputBase, Typography } from '@mui/material'
 import { useQueryClient } from '@tanstack/react-query'
 import { type Address } from 'viem'
@@ -350,13 +351,14 @@ export default function StockPoolsPage() {
   }
   const pick = (p: Pool) => {
     setSel(p.address)
-    if (window.innerWidth < 900) document.getElementById('add-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    // The panel only renders once selected: wait a frame, then bring it into view (it sits below the fold).
+    setTimeout(() => document.getElementById(window.innerWidth < 900 ? 'add-panel' : 'pools-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
   }
 
   return (
     <Page>
       <PageHero
-        label="Stock Pools"
+        label={<T en="Stock Pools" zh="股票流动性池" />}
         badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.text }}>Live</Box>}
         title={
           <>
@@ -369,18 +371,18 @@ export default function StockPoolsPage() {
         action={
           <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
             <Button onClick={() => (pools.data?.[0] ? pick(pools.data[0]) : undefined)} sx={{ ...Bt, gap: 1 }}>
-              <DropIcon size={15} /> Add liquidity
+              <DropIcon size={15} /> <T en="Add liquidity" zh="添加流动性" />
             </Button>
             {!account && (
               <Button onClick={openWalletMenu} sx={{ ...Lt, backdropFilter: 'none', gap: 1 }}>
-                <WalletIcon size={14} /> See my positions
+                <WalletIcon size={14} /> <T en="See my positions" zh="查看我的仓位" />
               </Button>
             )}
           </Box>
         }
       />
 
-      <Stats items={[{ label: 'Pools', value: pools.data ? totals.n : <Sk /> }, { label: 'Liquidity', value: pools.data ? fmtCompact(totals.liq) : <Sk /> }, { label: '24h volume', value: pools.data ? fmtCompact(totals.vol) : <Sk /> }, { label: '24h fees to LPs', value: pools.data ? fmtCompact(totals.fees) : <Sk /> }]} />
+      <Stats items={[{ label: <T en="Pools" zh="流动性池" />, value: pools.data ? totals.n : <Sk /> }, { label: 'Liquidity', value: pools.data ? fmtCompact(totals.liq) : <Sk /> }, { label: '24h volume', value: pools.data ? fmtCompact(totals.vol) : <Sk /> }, { label: '24h fees to LPs', value: pools.data ? fmtCompact(totals.fees) : <Sk /> }]} />
       <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>Pools from the PancakeSwap v3 factory on BNB Chain for every stock {BRAND.name} lists, against USDT, USDC and BNB. Volume and liquidity in dollars from DexScreener, price and tick from each pool, refreshed every minute.</Typography>
 
       {account && (
@@ -398,17 +400,17 @@ export default function StockPoolsPage() {
         </Box>
       )}
 
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: selected ? 'minmax(0,1fr) 400px' : 'minmax(0,1fr)' }, gap: 2.5, mt: { xs: 5, md: 7 }, alignItems: 'start' }}>
+      <Box id="pools-grid" sx={{ scrollMarginTop: 80, display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: selected ? 'minmax(0,1fr) 400px' : 'minmax(0,1fr)' }, gap: 2.5, mt: { xs: 5, md: 7 }, alignItems: 'start' }}>
         <Box sx={{ minWidth: 0 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2, flexWrap: 'wrap' }}>
-            <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text, flex: 1 }}>Pools</Typography>
+            <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text, flex: 1 }}><T en="Pools" zh="流动性池" /></Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, height: 38, px: 1.5, borderRadius: t.radius.input, background: t.color.chip, width: 260 }}>
               <SearchIcon size={14} />
               <InputBase value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search BABA, gold, PDD…" inputProps={{ 'aria-label': 'Search pools' }} sx={{ flex: 1, fontSize: 14, color: t.color.text, '& input::placeholder': { color: t.color.textLabel, opacity: 1 } }} />
             </Box>
           </Box>
           <Panel sx={{ overflow: 'hidden' }}>
-            <TableHead cols={selected ? [{ label: 'Pool', grow: true }, { label: 'Liquidity', align: 'right', hide: 'xs' }, { label: 'Fee APR', align: 'right' }, { label: '', align: 'right', hide: 'xs' }] : [{ label: 'Pool', grow: true }, { label: 'Price', align: 'right', hide: 'sm' }, { label: 'Liquidity', align: 'right', hide: 'xs' }, { label: '24h volume', align: 'right', hide: 'sm' }, { label: 'Fee APR', align: 'right' }, { label: '', align: 'right', hide: 'xs' }]} />
+            <TableHead cols={selected ? [{ label: tr('Pool', '流动性池'), grow: true }, { label: 'Liquidity', align: 'right', hide: 'xs' }, { label: 'Fee APR', align: 'right' }, { label: '', align: 'right', hide: 'xs' }] : [{ label: tr('Pool', '流动性池'), grow: true }, { label: 'Price', align: 'right', hide: 'sm' }, { label: 'Liquidity', align: 'right', hide: 'xs' }, { label: '24h volume', align: 'right', hide: 'sm' }, { label: 'Fee APR', align: 'right' }, { label: '', align: 'right', hide: 'xs' }]} />
             {pools.isLoading && <Typography sx={{ p: 3, fontSize: 14, color: t.color.textMuted }}>Reading the factory…</Typography>}
             {pools.isError && <Typography sx={{ p: 3, fontSize: 14, color: t.color.red }}>The chain did not answer. Try again in a moment.</Typography>}
             {list.map((p) => (
@@ -438,7 +440,7 @@ export default function StockPoolsPage() {
             {pools.data && list.length === 0 && <Typography sx={{ p: 3, fontSize: 14, color: t.color.textMuted }}>No pool matches.</Typography>}
           </Panel>
         </Box>
-        <Box id="add-panel" sx={{ minWidth: 0 }}>{selected && <AddPanel key={selected.address} pool={selected} chain={chain} onDone={refresh} onClose={() => setSel(null)} />}</Box>
+        <Box id="add-panel" sx={{ minWidth: 0, scrollMarginTop: 80 }}>{selected && <AddPanel key={selected.address} pool={selected} chain={chain} onDone={refresh} onClose={() => setSel(null)} />}</Box>
       </Box>
 
       <Box sx={{ mt: { xs: 8, md: 12 } }}>

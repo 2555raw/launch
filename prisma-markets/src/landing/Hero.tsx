@@ -59,17 +59,17 @@ const BLOBS = [
   { c: '#B98572', x: '38%', y: '-18%', s: '46vw', d: -6 },
   { c: '#6F4031', x: '62%', y: '-10%', s: '42vw', d: -12 },
   { c: '#A26E5D', x: '78%', y: '36%', s: '52vw', d: -3 },
-  { c: '#4E2A1D', x: '-12%', y: '48%', s: '44vw', d: -9 },
+  { c: '#7E4B38', x: '-12%', y: '48%', s: '44vw', d: -9 },
   { c: '#D2A893', x: '40%', y: '58%', s: '50vw', d: -15 },
   { c: '#844533', x: '58%', y: '28%', s: '30vw', d: -18 },
   // Third tone: the dark brown of the brows and lashes, kept to the edges.
-  { c: '#2A1A12', x: '-18%', y: '-26%', s: '40vw', d: -7 },
-  { c: '#3A2418', x: '84%', y: '66%', s: '34vw', d: -14 },
+  { c: '#6A3F2F', x: '-18%', y: '-26%', s: '40vw', d: -7 },
+  { c: '#74463A', x: '84%', y: '66%', s: '34vw', d: -14 },
 ]
 
 function Cloud() {
   return (
-    <Box aria-hidden sx={{ position: 'absolute', inset: 0, overflow: 'hidden', background: 'linear-gradient(120deg, #2F211A 0%, #8F5340 22%, #C08F7A 54%, #643627 86%, #1A140E 100%)', '@keyframes heroDrift': { '0%': { transform: 'translate3d(0,0,0) scale(1)' }, '50%': { transform: 'translate3d(4%, -3%, 0) scale(1.08)' }, '100%': { transform: 'translate3d(0,0,0) scale(1)' } } }}>
+    <Box aria-hidden sx={{ position: 'absolute', inset: 0, overflow: 'hidden', background: 'linear-gradient(120deg, #7A4A39 0%, #9A5E49 22%, #C69884 54%, #8A5440 86%, #6E4232 100%)', '@keyframes heroDrift': { '0%': { transform: 'translate3d(0,0,0) scale(1)' }, '50%': { transform: 'translate3d(4%, -3%, 0) scale(1.08)' }, '100%': { transform: 'translate3d(0,0,0) scale(1)' } } }}>
       {BLOBS.map((b, i) => (
         <Box key={i} sx={{ position: 'absolute', left: b.x, top: b.y, width: b.s, height: b.s, borderRadius: '50%', background: `radial-gradient(circle at 50% 50%, ${b.c} 0%, ${b.c}cc 30%, transparent 68%)`, filter: 'blur(40px)', animation: `heroDrift ${22 + i * 3}s ease-in-out ${b.d}s infinite`, '@media (prefers-reduced-motion: reduce)': { animation: 'none' } }} />
       ))}

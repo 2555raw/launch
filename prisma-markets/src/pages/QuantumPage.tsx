@@ -239,6 +239,14 @@ export default function QuantumPage() {
           <Typography sx={body}>Wallets today sign transactions with elliptic-curve cryptography (ECDSA and Ed25519). It cannot be broken by any existing computer. A large enough quantum computer, running Shor’s algorithm, could derive a private key from its public key.</Typography>
           <Typography sx={body}>No such machine exists yet, and estimates of when one might range from years to decades. But blockchains are permanent records and migrations take years, so the work starts now. In 2024 NIST published the first post-quantum standards: ML-KEM for encryption (FIPS 203) and ML-DSA and SLH-DSA for signatures (FIPS 204 and 205).</Typography>
           <Typography sx={body}>Your wallet’s own signatures are set by each blockchain and wallet, not by any app. What an app can do is protect everything it controls with post-quantum cryptography today, and help you understand your exposure. That is what {BRAND.name} does.</Typography>
+          <Typography sx={body}>The wider industry is preparing too. In December 2026 Binance published its post-quantum readiness plan: moving cold-wallet funds to addresses whose public keys have never appeared on chain, and a support programme for projects that need to migrate. It also notes there is no public evidence that today’s quantum computers can break the signatures Bitcoin or Ethereum use.</Typography>
+          <Box component="a" href="https://www.binance.com/en/post-quantum-security" target="_blank" rel="noopener noreferrer" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 2.25, borderRadius: t.radius.panel, border: `1px solid ${t.color.border}`, background: t.color.panel, color: t.color.text, textDecoration: 'none', transition: 'background .15s, border-color .15s', '&:hover': { background: t.color.panelHover, borderColor: 'rgba(var(--ink),.28)' } }}>
+            <Box>
+              <Typography sx={{ fontSize: 12, color: t.color.textLabel, m: 0, letterSpacing: '.04em', textTransform: 'uppercase' }}>Further reading · binance.com</Typography>
+              <Typography sx={{ fontSize: 16, fontWeight: 600, m: 0, mt: 0.5 }}>Binance: securing your assets in a post-quantum world</Typography>
+            </Box>
+            <Box component="span" aria-hidden sx={{ fontSize: 18, color: t.color.textMuted }}>↗</Box>
+          </Box>
         </Box>
       </Box>
 

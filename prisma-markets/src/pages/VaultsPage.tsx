@@ -12,7 +12,7 @@ import { resolveImg } from '../lib/img'
 import { useWallet } from '../components/wallet/WalletProvider'
 import { ExternalIcon, LockIcon, PieIcon, RefreshIcon, RouteIcon, SearchIcon, VaultIcon } from '../components/icons'
 import { Page, PageHero, Panel } from './common'
-import { AllocBar, PALETTE, fmtPctPlain } from '../components/alloc'
+import { AllocBar, colorFor, fmtPctPlain } from '../components/alloc'
 import { adoptUpdate, pendingUpdate, unfollow, useStrategies, versionOf, current as currentChange, type Strategy } from '../lib/strategies'
 import { Sk } from '../components/Skeleton'
 
@@ -78,7 +78,7 @@ function TemplateCard({ tpl, on, count, onClick }: { tpl: Template; on: boolean;
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px', mt: 1.25 }}>
         {ws.map((w, i) => (
           <Typography key={w.ticker} sx={{ fontSize: 12, color: t.color.textMuted, display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
-            <Box component="span" sx={{ width: 7, height: 7, borderRadius: '50%', background: PALETTE[i % PALETTE.length], display: 'inline-block' }} /> {w.ticker} {fmtPctPlain(w.weight)}
+            <Box component="span" sx={{ width: 7, height: 7, borderRadius: '50%', background: colorFor(w.ticker, i), display: 'inline-block' }} /> {w.ticker} {fmtPctPlain(w.weight)}
           </Typography>
         ))}
       </Box>
@@ -202,7 +202,7 @@ function VaultCard({ vault, chain, chains, holder, prices, busy, onBusy, strateg
             <Typography sx={{ fontSize: 13, fontWeight: 500 }}>{h.ticker}</Typography>
             <Box sx={{ position: 'relative', height: 8, borderRadius: 4, background: t.color.tile, overflow: 'hidden' }}>
               <Box sx={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.min(100, h.weight)}%`, background: 'rgba(var(--ink),.12)' }} />
-              <Box sx={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.min(100, empty ? 0 : h.actual)}%`, background: PALETTE[i % PALETTE.length], transition: 'width .4s ease' }} />
+              <Box sx={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.min(100, empty ? 0 : h.actual)}%`, background: colorFor(h.ticker, i), transition: 'width .4s ease' }} />
             </Box>
             <Typography sx={{ fontSize: 12, color: t.color.textMuted, textAlign: 'right', whiteSpace: 'nowrap' }}>
               {empty ? '0' : h.actual.toFixed(1)}% <Box component="span" sx={{ color: t.color.textFaint }}>/ {fmtPctPlain(h.weight)}</Box>{' '}
@@ -454,7 +454,7 @@ export default function VaultsPage() {
             <Box sx={{ display: 'grid', gap: 0.75 }}>
               {rows.map((r, i) => (
                 <Box key={r.ticker} sx={{ display: 'grid', gridTemplateColumns: '28px 1fr 84px 28px', alignItems: 'center', gap: 1.25, px: 1.5, py: 1, borderRadius: t.radius.panel, background: t.color.tile, opacity: r.asset ? 1 : 0.55 }}>
-                  <Avatar src={resolveImg(r.asset?.logo)} alt="" sx={{ width: 28, height: 28, background: z.surface2, fontSize: 11, border: `2px solid ${PALETTE[i % PALETTE.length]}` }}>
+                  <Avatar src={resolveImg(r.asset?.logo)} alt="" sx={{ width: 28, height: 28, background: z.surface2, fontSize: 11, border: `2px solid ${colorFor(r.ticker, i)}` }}>
                     {r.ticker[0]}
                   </Avatar>
                   <Box sx={{ minWidth: 0 }}>
@@ -542,7 +542,7 @@ export default function VaultsPage() {
               const asset = onChain.find((x) => x.ticker === a.ticker)
               return (
                 <Box key={a.ticker} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 1.5, py: 1, borderRadius: t.radius.panel, background: i === 0 ? t.color.tile : 'transparent' }}>
-                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: PALETTE[i % PALETTE.length], flexShrink: 0 }} />
+                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: colorFor(a.ticker, i), flexShrink: 0 }} />
                   <Avatar src={resolveImg(asset?.logo)} alt="" sx={{ width: 22, height: 22, background: z.surface2, fontSize: 9 }}>
                     {a.ticker[0]}
                   </Avatar>

@@ -24,7 +24,7 @@ const ENTRIES: Entry[] = [
   { date: '12 December 2026', tag: 'Improved', title: 'Terms of Service and Privacy Policy', body: 'Rewritten in full, with numbered clauses, a contents rail and a plain-language risk disclosure.', to: '/terms' },
 ]
 
-const TAG: Record<Entry['tag'], string> = { New: t.color.mark, Improved: '#A1A1AA', Security: '#4ADE80' }
+const TAG: Record<Entry['tag'], string> = { New: t.color.mark, Improved: '#A1A1AA', Security: t.color.up }
 
 export default function ChangelogPage() {
   return (

@@ -21,7 +21,7 @@ export function CandleChart({ candles: raw, height = 300 }: { candles: Candle[];
   return (
     <Box>
       <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', fontSize: 12, color: t.color.textMuted, minHeight: 18 }}>
-        <span>{day(cur.t)}</span><span>O {money(cur.o)}</span><span>H {money(cur.h)}</span><span>L {money(cur.l)}</span><span style={{ color: cur.c >= cur.o ? UP : DOWN }}>C {money(cur.c)}</span>
+        <span>{day(cur.t)}</span><span>O {money(cur.o)}</span><span>H {money(cur.h)}</span><span>L {money(cur.l)}</span><span style={{ color: cur.c >= cur.o ? t.color.up : t.color.red }}>C {money(cur.c)}</span>
       </Box>
       <Box component="svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" sx={{ width: '100%', height, display: 'block', mt: 1, cursor: 'crosshair' }} role="img" aria-label={`Daily candles from ${day(candles[0].t)} to ${day(candles[n - 1].t)}, low ${money(lo)}, high ${money(hi)}`}
         onMouseMove={(e) => { const r = (e.currentTarget as SVGSVGElement).getBoundingClientRect(); setHover(Math.min(n - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * n)))) }} onMouseLeave={() => setHover(null)}>

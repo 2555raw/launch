@@ -113,7 +113,7 @@ function Live() {
         </Box>
         {note && <Typography sx={{ ...t.type.small, color: t.color.textMuted, m: 0 }}>{note}</Typography>}
       </Box>
-      {chan && <Typography sx={{ ...t.type.small, color: chan.startsWith('Round trip') ? '#4ADE80' : t.color.textMuted, mt: 1.5, mb: 0 }}>{chan}</Typography>}
+      {chan && <Typography sx={{ ...t.type.small, color: chan.startsWith('Round trip') ? t.color.up : t.color.textMuted, mt: 1.5, mb: 0 }}>{chan}</Typography>}
     </Box>
   )
 }
@@ -157,7 +157,7 @@ function Checker() {
             {res.rows.map((r) => (
               <Box key={r.name} sx={{ display: 'flex', justifyContent: 'space-between', py: 1.1, borderTop: `1px solid ${t.color.border}`, ...t.type.small }}>
                 <span style={{ color: t.color.textMuted }}>{r.name}</span>
-                <span style={{ color: r.error ? t.color.textLabel : (r.sent ?? 0) > 0 ? '#FBBF24' : '#4ADE80' }}>{r.error ? 'Could not read' : (r.sent ?? 0) > 0 ? `Exposed · ${r.sent} sent` : 'Not exposed'}</span>
+                <span style={{ color: r.error ? t.color.textLabel : (r.sent ?? 0) > 0 ? '#FBBF24' : t.color.up }}>{r.error ? 'Could not read' : (r.sent ?? 0) > 0 ? `Exposed · ${r.sent} sent` : 'Not exposed'}</span>
               </Box>
             ))}
           </Box>
@@ -263,7 +263,7 @@ export default function QuantumPage() {
           <Box sx={{ mt: 3 }}>
             {roadmap(kex).map((r, i) => (
               <Box key={i} sx={{ display: 'grid', gridTemplateColumns: '64px minmax(0, 1fr)', gap: 2, py: 2, borderTop: `1px solid ${t.color.border}` }}>
-                <Typography sx={{ ...t.type.small, color: r.when === 'Live' ? '#4ADE80' : t.color.textLabel, m: 0 }}>{r.when}</Typography>
+                <Typography sx={{ ...t.type.small, color: r.when === 'Live' ? t.color.up : t.color.textLabel, m: 0 }}>{r.when}</Typography>
                 <Typography sx={{ ...body, color: r.when === 'Live' ? t.color.text : t.color.textMuted, m: 0, overflowWrap: 'anywhere' }}>
                   {r.h}
                   {r.link && <> <Box component={Link} to={r.link} sx={{ color: t.color.text, textDecoration: 'none', whiteSpace: 'nowrap' }}>Open the Quantum Vault →</Box></>}

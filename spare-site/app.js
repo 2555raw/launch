@@ -1,4 +1,4 @@
-/* Spare — page behaviour.
+/* Figxi — page behaviour.
    Language (zh default, en on demand), menus, tabs, the demo panes, the bento animations, the
    four-step player, the idle planner, the post-quantum signature demo, the wallet modal and FAQ.
    Nothing here talks to a backend: every figure is a local simulation, and the wallet only asks an
@@ -12,9 +12,9 @@
   /* ---------------- language ---------------- */
   // Chinese by default; English when chosen (saved) or with ?lang=en.
   let lang = 'zh';
-  try { lang = (new URLSearchParams(location.search).get('lang') || localStorage.getItem('spare-lang') || 'zh') === 'en' ? 'en' : 'zh'; } catch (e) {}
+  try { lang = (new URLSearchParams(location.search).get('lang') || localStorage.getItem('figxi-lang') || 'zh') === 'en' ? 'en' : 'zh'; } catch (e) {}
   const L = (zh, en) => (lang === 'en' ? en : zh);
-  const TITLE = { zh: 'Spare：BNB Chain 上的链上 GPU 云', en: 'Spare: the onchain GPU cloud on BNB Chain' };
+  const TITLE = { zh: 'Figxi：BNB Chain 上的链上 GPU 云', en: 'Figxi: the onchain GPU cloud on BNB Chain' };
 
   function applyLang() {
     document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
@@ -33,7 +33,7 @@
       el.setAttribute('aria-label', el.placeholder);
     });
     $$('.lang-now').forEach(el => (el.textContent = lang === 'en' ? '中文' : 'EN'));
-    try { localStorage.setItem('spare-lang', lang); } catch (e) {}
+    try { localStorage.setItem('figxi-lang', lang); } catch (e) {}
     renderAll();
     if (typeof onLang === 'function') onLang();
   }
@@ -96,7 +96,7 @@
   const RATE_LIST = ['RTX 4090', 'L40S', 'RTX 5090', 'A100 SXM', 'H100 SXM', 'H200 SXM', 'B200'].map(byName);
   const PAY = [
     { s: 'USDT', px: 1 }, { s: 'USDC', px: 1 }, { s: 'BNB', px: 612.4 }, { s: 'ETH', px: 3410 },
-    { s: 'BTCB', px: 98200 }, { s: 'FDUSD', px: 1 }, { s: '$SPARE', px: 0.042 },
+    { s: 'BTCB', px: 98200 }, { s: 'FDUSD', px: 1 }, { s: '$FIGXI', px: 0.042 },
   ];
   const fmt = (n, d = 4) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
   const money = n => { let t = n.toFixed(4).replace(/0+$/, ''); if (/\.\d?$/.test(t)) t = n.toFixed(2); return '$' + t; };
@@ -483,7 +483,7 @@
     $('#sellText').textContent = L(`出售 ${amt.toLocaleString()} GPU 秒`, `Selling ${amt.toLocaleString()} GPU seconds`);
   }, 2400);
 
-  // spare/auto + modes
+  // figxi/auto + modes
   let mode = 'cheap', autoNeed = 20;
   function renderAuto() {
     const fits = GPUS.filter(g => g.vram >= autoNeed);
@@ -520,9 +520,9 @@
   const SSH = () => [
     ['cmd', '$ ssh root@203.0.113.24 -p 22041'],
     ['mute', L('已连接到你的 H100 SXM 实例。', 'Connected to your H100 SXM instance.')],
-    ['cmd', 'root@spare:~# nvidia-smi --query-gpu=name,memory.total --format=csv'],
+    ['cmd', 'root@figxi:~# nvidia-smi --query-gpu=name,memory.total --format=csv'],
     ['mute', 'NVIDIA H100 SXM, 80 GB'],
-    ['cmd', 'root@spare:~# jupyter lab --ip 0.0.0.0 --port 8888'],
+    ['cmd', 'root@figxi:~# jupyter lab --ip 0.0.0.0 --port 8888'],
     ['mute', L('Jupyter 正在 8888 端口运行。', 'Jupyter is running on port 8888.')],
   ];
   let sshRun = 0;
@@ -562,7 +562,7 @@
     const run = ++sceneRun, wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms)), alive = () => run === sceneRun;
     if (i === 0) {
       const log = $('#installLog'); log.innerHTML = '';
-      const lines = [['cmd', '$ spare node start'], ['', `› ${L('检测 GPU … RTX 4080 · 16 GB', 'detecting GPU … RTX 4080 · 16 GB')}`], ['', `› ${L('基准测试 … 通过', 'benchmark … ok')}`], ['ok', `› ${L('钱包已绑定 · BNB Chain', 'wallet linked · BNB Chain')}`]];
+      const lines = [['cmd', '$ figxi node start'], ['', `› ${L('检测 GPU … RTX 4080 · 16 GB', 'detecting GPU … RTX 4080 · 16 GB')}`], ['', `› ${L('基准测试 … 通过', 'benchmark … ok')}`], ['ok', `› ${L('钱包已绑定 · BNB Chain', 'wallet linked · BNB Chain')}`]];
       for (const [c, t] of lines) { if (!alive()) return; const d = document.createElement('div'); d.className = c; d.textContent = t; log.appendChild(d); await wait(500); }
       const cur = document.createElement('div'); cur.className = 'caret'; cur.textContent = '›'; log.appendChild(cur);
       rollDigits($('#idleDigits'), '16h42m');
@@ -672,7 +672,7 @@
 
   /* ---------------- fee split ---------------- */
   function renderFeeSplit() {
-    const rows = [[L('节点持有者', 'Node owners'), 80], [L('$SPARE 持有者', '$SPARE holders'), 12], [L('网络运营', 'Network'), 8]];
+    const rows = [[L('节点持有者', 'Node owners'), 80], [L('$FIGXI 持有者', '$FIGXI holders'), 12], [L('网络运营', 'Network'), 8]];
     $('#feeSplit').innerHTML = rows.map(([n, v]) => `<div class="split-row"><span>${n}</span><div class="meter"><i data-w="${v}"></i></div><b>${v}%</b></div>`).join('');
     requestAnimationFrame(() => $$('#feeSplit i').forEach(i => (i.style.width = i.dataset.w + '%')));
   }
@@ -794,7 +794,7 @@
   const root = document.documentElement;
   function setTheme(dark) {
     if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
-    try { localStorage.setItem('spare-theme', dark ? 'dark' : 'light'); } catch (e) {}
+    try { localStorage.setItem('figxi-theme', dark ? 'dark' : 'light'); } catch (e) {}
     $('meta[name="theme-color"]').setAttribute('content', dark ? '#131316' : '#f7f7f8');
     $('#themeBtn').setAttribute('aria-label', dark ? L('切换浅色模式', 'Switch to light mode') : L('切换深色模式', 'Switch to dark mode'));
     $$('.theme-lbl').forEach(el => (el.textContent = dark ? L('浅色模式', 'Light mode') : L('深色模式', 'Dark mode')));
@@ -809,7 +809,7 @@
     ['体验场', 'Playground', 'i-sparkles', () => goTab('models')], ['GPU 租用', 'GPU rental', 'i-chip', () => goTab('rental')],
     ['运行节点', 'Run a node', 'i-gpu', () => go('#earn')], ['闲置时长', 'Idle planner', 'i-moon', () => go('#planner')],
     ['路由', 'Routing', 'i-route', () => go('#routing')], ['智能体', 'Agents', 'i-bot', () => go('#agents')],
-    ['抗量子安全', 'Quantum security', 'i-lock', () => go('#quantum')], ['$SPARE', '$SPARE', 'i-coins', () => go('#token')],
+    ['抗量子安全', 'Quantum security', 'i-lock', () => go('#quantum')], ['$FIGXI', '$FIGXI', 'i-coins', () => go('#token')],
     ['模型目录', 'Catalog', 'i-grid', () => go('#catalog')], ['常见问题', 'FAQ', 'i-file', () => go('#faq')],
   ];
   const go = h => $(h).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });

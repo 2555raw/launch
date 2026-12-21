@@ -1,0 +1,119 @@
+// A launched token's own page: its contract address, a live chart, links, and its post-quantum certificate.
+import { useState, type ReactNode } from 'react'
+import { Box, Button, Typography } from '@mui/material'
+import { Navigate, useParams } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+import { getAddress, isAddress, parseAbi, type Address } from 'viem'
+import { gutter, t } from '../theme/tokens'
+import { Lt } from '../theme/styles'
+import { T, tr } from '../lib/i18n'
+import { bscClient } from '../lib/bsc'
+import { GATEWAYS, PQ_TAG, flapUrl, loadLaunches } from '../lib/launchpad'
+import { BRAND_LINE } from '../components/Header'
+
+type Meta = { description?: string; image?: string; website?: string; twitter?: string; telegram?: string }
+const read = parseAbi(['function name() view returns (string)', 'function symbol() view returns (string)', 'function metaURI() view returns (string)'])
+const ipfs = (x?: string) => (!x ? undefined : /^https?:\/\//.test(x) ? x : GATEWAYS[0] + x.replace(/^ipfs:\/\//, ''))
+const mono = { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }
+
+async function loadToken(token: Address) {
+  const c = bscClient()
+  const [name, symbol, metaURI] = await Promise.all((['name', 'symbol', 'metaURI'] as const).map((functionName) => c.readContract({ address: token, abi: read, functionName })))
+  let meta: Meta = {}
+  const cid = metaURI.replace(/^ipfs:\/\//, '').split('/').pop() ?? ''
+  for (const g of GATEWAYS) {
+    try {
+      const r = await fetch(g + cid, { signal: AbortSignal.timeout(8000) })
+      if (r.ok) { meta = (await r.json()) as Meta; break }
+    } catch { /* next gateway */ }
+  }
+  return { name, symbol, meta }
+}
+
+// The launch key's hash, as the launchpad writes it into the token's description.
+function launchKey(description?: string) {
+  const i = description?.indexOf(PQ_TAG) ?? -1
+  if (!description || i < 0) return { key: undefined, about: description?.trim() }
+  const key = description.slice(i + PQ_TAG.length).match(/^[0-9a-f]{64}/)?.[0]
+  return { key, about: description.slice(0, i).trim() }
+}
+
+function Pill({ href, children }: { href: string; children: ReactNode }) {
+  return <Box component="a" href={href} target="_blank" rel="noopener noreferrer" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, height: 38, px: 2, borderRadius: '999px', border: `1px solid ${t.color.border}`, color: t.color.text, textDecoration: 'none', fontSize: 14, fontWeight: 500, '&:hover': { background: t.color.hover } }}>{children} ↗</Box>
+}
+
+export default function TokenPage() {
+  const { address } = useParams()
+  const [copied, setCopied] = useState(false)
+  const ok = !!address && isAddress(address)
+  const token = ok ? getAddress(address) : undefined
+  const q = useQuery({ queryKey: ['token', token], enabled: ok, queryFn: () => loadToken(token!), staleTime: 60_000, retry: 1 })
+  if (!ok) return <Navigate to="/launch" replace />
+  const mine = loadLaunches().find((l) => l.token.toLowerCase() === token!.toLowerCase())
+  const m = q.data?.meta
+  const { key, about } = launchKey(m?.description)
+  const copy = () => { void navigator.clipboard.writeText(token!); setCopied(true); setTimeout(() => setCopied(false), 1500) }
+  const download = () => {
+    if (!mine) return
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ ...mine.cert, transaction: mine.hash }, null, 2)], { type: 'application/json' }))
+    a.download = `${mine.cert.terms.symbol.replace(/[^\w-]/g, '') || 'token'}-launch-certificate.json`
+    a.click()
+  }
+  const label = { fontSize: 14, fontWeight: 600, mb: 1.25 }
+  return (
+    <Box sx={{ maxWidth: 880, mx: 'auto', px: gutter, pt: { xs: 4, md: 8 } }}>
+      <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, height: 32, px: 1.25, borderRadius: '8px', background: t.color.tile, fontSize: 14, fontWeight: 500 }}>
+        {m?.image && <Box component="img" src={ipfs(m.image)} alt="" sx={{ width: 18, height: 18, borderRadius: '4px', objectFit: 'cover' }} />}<T en="Token · Flap" zh="代币 · Flap" />
+      </Box>
+      <Typography component="h1" sx={{ mt: 2.5, fontSize: { xs: 52, md: 76 }, fontWeight: 600, letterSpacing: '-0.045em', lineHeight: 1, overflowWrap: 'anywhere' }}>{q.data ? `$${q.data.symbol}` : q.isError ? tr('Not a Flap token', '不是 Flap 代币') : '…'}</Typography>
+      <Box aria-hidden sx={{ mt: 2, width: 120, height: 3, borderRadius: 2, background: BRAND_LINE }} />
+      <Typography sx={{ mt: 3, fontSize: 18, lineHeight: 1.6, color: t.color.textSoft, maxWidth: 620, whiteSpace: 'pre-line' }}>
+        {q.data ? <>{q.data.name}{about ? ` · ${about}` : ''}</> : q.isError ? <T en="This address could not be read as a Flap token on BNB Chain." zh="无法在 BNB Chain 上将此地址读取为 Flap 代币。" /> : <T en="Reading BNB Chain…" zh="正在读取 BNB Chain…" />}
+      </Typography>
+
+      <Box sx={{ mt: 5 }}>
+        <Typography sx={label}><T en="Contract address (CA)" zh="合约地址（CA）" /></Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 0.75, pl: 2, borderRadius: '12px', border: `1px solid ${t.color.border}`, background: t.color.panel }}>
+          <Box component="code" sx={{ ...mono, flex: 1, fontSize: { xs: 13, md: 16 }, overflowWrap: 'anywhere', py: 1 }}>{token}</Box>
+          <Button onClick={copy} sx={{ ...Lt, height: 38, px: 2, fontSize: 14, flexShrink: 0 } as object}>{copied ? <T en="Copied" zh="已复制" /> : <T en="Copy" zh="复制" />}</Button>
+        </Box>
+        <Typography sx={{ mt: 1, fontSize: 13, color: t.color.textLabel }}>BNB Chain · Chain ID 56</Typography>
+      </Box>
+
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.25, mt: 3 }}>
+        <Pill href={flapUrl(token!)}><T en="Buy on Flap" zh="在 Flap 购买" /></Pill>
+        <Pill href={`https://bscscan.com/token/${token}`}>BscScan</Pill>
+        {m?.website && <Pill href={m.website}><T en="Website" zh="网站" /></Pill>}
+        {m?.twitter && <Pill href={m.twitter}>X</Pill>}
+        {m?.telegram && <Pill href={m.telegram}>Telegram</Pill>}
+      </Box>
+
+      <Box sx={{ mt: 6 }}>
+        <Typography sx={label}><T en="Chart" zh="图表" /></Typography>
+        <Box sx={{ position: 'relative', height: { xs: 420, md: 520 }, borderRadius: '14px', overflow: 'hidden', border: `1px solid ${t.color.border}`, background: t.color.panel }}>
+          <Typography sx={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontSize: 14, color: t.color.textMuted, p: 3, textAlign: 'center' }}><T en="The chart appears once the first trades are indexed." zh="首批交易被收录后将显示图表。" /></Typography>
+          <Box component="iframe" title={tr('Price chart', '价格图表')} loading="lazy" src={`https://dexscreener.com/bsc/${token}?embed=1&loadChartSettings=0&trades=0&tabs=0&info=0&chartLeftToolbar=0&chartTheme=light&theme=light&chartStyle=1&chartType=usd&interval=15`} sx={{ position: 'relative', width: '100%', height: '100%', border: 0 }} />
+        </Box>
+        <Typography sx={{ mt: 1, fontSize: 12, color: t.color.textLabel }}><T en="Chart by DEX Screener. While the token is on Flap’s bonding curve, Flap’s own page has the most complete chart." zh="图表来自 DEX Screener。代币仍在 Flap 联合曲线阶段时，Flap 自己的页面图表最完整。" /></Typography>
+      </Box>
+
+      <Box sx={{ mt: 6, p: { xs: 2.5, md: 3 }, borderRadius: '14px', background: t.color.tile }}>
+        <Typography sx={label}><T en="Post-quantum certificate" zh="抗量子证书" /></Typography>
+        <Typography sx={{ fontSize: 14, lineHeight: 1.7, color: t.color.textSoft }}>
+          {key ? <><T en="This token’s own metadata records an ML-DSA-65 launch key:" zh="该代币的元数据记录了一把 ML-DSA-65 发行密钥：" /> <Box component="span" sx={{ ...mono, fontSize: 12 }}>{key.slice(0, 16)}…</Box> <T en="A certificate from its creator can be checked on the launch page." zh="创建者提供的证书可以在发行页面验证。" /></>
+            : q.data ? <T en="This token’s metadata records no post-quantum launch key." zh="该代币的元数据中没有抗量子发行密钥。" /> : '…'}
+        </Typography>
+        {mine && <Box component="button" type="button" onClick={download} sx={{ all: 'unset', cursor: 'pointer', mt: 1.5, display: 'inline-block', fontSize: 14, fontWeight: 600, textDecoration: 'underline' }}><T en="Download your certificate" zh="下载您的证书" /></Box>}
+      </Box>
+
+      <Box sx={{ mt: 6 }}>
+        <Typography sx={label}><T en="Before you buy" zh="购买前请注意" /></Typography>
+        <Box component="ul" sx={{ m: 0, pl: 2.5, display: 'grid', gap: 1, fontSize: 15, color: t.color.textSoft }}>
+          <li><T en="Check the address character by character. Copies with similar names appear after every launch." zh="逐字核对地址。每次发行后都会出现名称相似的仿冒代币。" /></li>
+          <li><T en="Tokens are created by Flap’s contract and are not reviewed or endorsed by Fuller. Most new tokens lose their value." zh="代币由 Flap 合约创建，未经富乐审核或背书。大多数新代币会失去价值。" /></li>
+        </Box>
+      </Box>
+    </Box>
+  )
+}

@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Box, Button, InputBase, Typography } from '@mui/material'
 import { useQuery } from '@tanstack/react-query'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { formatEther, parseEther } from 'viem'
 import { t } from '../theme/tokens'
 import { Bt, Lt } from '../theme/styles'
@@ -48,6 +48,7 @@ function Receipt({ l }: { l: Launched }) {
       <Typography sx={{ fontSize: 16, fontWeight: 600 }}>{l.cert.terms.name} <Box component="span" sx={{ color: t.color.textMuted, fontWeight: 400 }}>{l.cert.terms.symbol}</Box></Typography>
       <Box component="button" type="button" onClick={() => { void navigator.clipboard.writeText(l.token); setCopied(true) }} title={tr('Copy address', '复制地址')} sx={{ all: 'unset', cursor: 'pointer', fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 12, overflowWrap: 'anywhere', color: t.color.textMuted }}>{l.token} {copied ? '✓' : ''}</Box>
       <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', fontSize: 13, '& a, & button': { color: t.color.text } }}>
+        <Box component={Link} to={`/token/${l.token}`} sx={{ fontWeight: 600 }}><T en="Token page" zh="代币页面" /></Box>
         <a href={flapUrl(l.token)} target="_blank" rel="noopener noreferrer"><T en="Trade on Flap" zh="在 Flap 交易" /></a>
         <a href={`https://bscscan.com/tx/${l.hash}`} target="_blank" rel="noopener noreferrer"><T en="Transaction" zh="交易记录" /></a>
         <Box component="button" type="button" onClick={() => download(l)} sx={{ all: 'unset', cursor: 'pointer', textDecoration: 'underline' }}><T en="Download certificate" zh="下载证书" /></Box>

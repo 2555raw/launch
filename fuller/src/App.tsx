@@ -13,6 +13,7 @@ import Home from './pages/Home'
 const MarketsPage = lazy(() => import('./pages/MarketsPage'))
 const TradePage = lazy(() => import('./pages/TradePage'))
 const LaunchPage = lazy(() => import('./pages/LaunchPage'))
+const TokenPage = lazy(() => import('./pages/TokenPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
 
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -47,6 +48,7 @@ export default function App() {
               <Route path="/trade/:ticker" element={<TradePage />} />
               <Route path="/launch" element={<LaunchPage />} />
               <Route path="/about" element={<AboutPage />} />
+              <Route path="/token/:address" element={<TokenPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>

@@ -17,7 +17,7 @@ export const NAV = [
   { to: '/launch', en: 'Launch', zh: '发行' },
   { to: '/about', en: 'How it works', zh: '说明' },
 ]
-export const isOn = (to: string, path: string) => path.startsWith(to) || (to === '/markets' && path.startsWith('/trade'))
+export const isOn = (to: string, path: string) => path.startsWith(to) || (to === '/markets' && path.startsWith('/trade')) || (to === '/launch' && path.startsWith('/token'))
 // The page you are on: its name between brackets, underlined in the brand gradient.
 export const BRAND_LINE = 'linear-gradient(90deg, #F2B5A3, #CC978F, #C0574B, #873939, #552437, #2E163A)'
 export function Current({ on, children }: { on: boolean; children: ReactNode }) {

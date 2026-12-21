@@ -10,7 +10,7 @@ import { bscClient, ensureBsc, type TxCtx } from './bsc'
 
 export const FLAP_PORTAL = PORTAL_ as Address
 const UPLOAD = 'https://funcs.flap.sh/api/upload'
-const GATEWAYS = ['https://flap.mypinata.cloud/ipfs/', 'https://ipfs.io/ipfs/', 'https://dweb.link/ipfs/']
+export const GATEWAYS = ['https://flap.mypinata.cloud/ipfs/', 'https://ipfs.io/ipfs/', 'https://dweb.link/ipfs/']
 export const flapUrl = (token: string) => `https://flap.sh/bnb/${token}`
 
 const abi = parseAbi([
@@ -41,7 +41,7 @@ export async function mineSalt(): Promise<{ salt: Hex; token: Address }> {
 
 // ---------- certificate ----------
 
-const PQ_TAG = 'ML-DSA-65 launch key sha256:'
+export const PQ_TAG = 'ML-DSA-65 launch key sha256:'
 export type Terms = { v: 1; chainId: 56; portal: Address; token: Address; creator: Address; name: string; symbol: string; meta: string; openingBuyWei: string; buyTax: 0; sellTax: 0 }
 export type Certificate = { terms: Terms; publicKey: Hex; signature: Hex; algorithm: 'ML-DSA-65' }
 // Fixed field order, so the same terms always give the same bytes whatever order a JSON file lists them in.

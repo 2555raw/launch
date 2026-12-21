@@ -3,7 +3,7 @@ const C = {
   page: '#FFFFFF', panel: '#FAF7F7', panelHover: '#F5EFEF', tile: '#F3EDEE', chip: '#EBE3E6', menu: '#FFFFFF',
   hover: 'rgba(var(--ink),.05)', active: 'rgba(var(--ink),.09)', border: 'rgba(var(--ink),.1)', borderStrong: 'rgba(var(--ink),.22)',
   text: '#160F33', textSoft: 'rgba(var(--ink),.8)', textMuted: 'rgba(var(--ink),.68)', textLabel: 'rgba(var(--ink),.62)',
-  button: '#1A1240', onButton: '#FFFFFF', accent: '#C0574B', up: '#13803D', red: '#C8322B',
+  button: '#1A1240', onButton: '#FFFFFF', accent: '#C0574B', up: '#0F7536', red: '#B42A24',
 }
 // Wide screens draw everything a little smaller.
 export const ZOOM = 0.88

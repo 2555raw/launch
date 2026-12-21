@@ -42,7 +42,8 @@
   ];
   const EXTRA_MODELS = [
     { name: 'FLUX.1 [dev]', kind: 'image' }, { name: 'Qwen Image', kind: 'image' }, { name: 'Seedream 4.0', kind: 'image' },
-    { name: 'P-Image', kind: 'image' }, { name: 'WAN 2.6 Image', kind: 'image' },
+    { name: 'P-Image', kind: 'image' }, { name: 'WAN 2.6 Image', kind: 'image' }, { name: 'Vidu Q3', kind: 'video' },
+    { name: 'Seedance 2.5', kind: 'video' }, { name: 'Chatterbox Turbo', kind: 'voice' },
   ];
   const KIND_ICON = { image: 'i-image', video: 'i-video', voice: 'i-wave', '3d': 'i-cube' };
   const KIND_NAME = { image: ['图像', 'Image'], video: ['视频', 'Video'], voice: ['语音', 'Voice'], '3d': ['3D', '3D'] };
@@ -55,10 +56,18 @@
     { name: 'RTX 3090', vram: 24, list: 0.5, rate: 0.35 },
     { name: 'RTX PRO 4000', vram: 24, list: 0.35, rate: 0.24 },
     { name: 'L4', vram: 24, list: 0.43, rate: 0.3 },
+    { name: 'A40', vram: 48, list: 0.55, rate: 0.39 },
+    { name: 'RTX A6000', vram: 48, list: 0.69, rate: 0.48 },
+    { name: 'RTX PRO 4500', vram: 32, list: 0.49, rate: 0.34 },
+    { name: 'L40', vram: 48, list: 0.99, rate: 0.69 },
     { name: 'RTX 4090', vram: 24, list: 0.89, rate: 0.62 },
+    { name: 'RTX PRO 5000', vram: 48, list: 1.09, rate: 0.76 },
+    { name: 'RTX 6000 Ada', vram: 48, list: 1.29, rate: 0.9 },
     { name: 'RTX 5090', vram: 32, list: 1.19, rate: 0.83 },
     { name: 'L40S', vram: 48, list: 1.09, rate: 0.76 },
+    { name: 'A100 PCIe', vram: 80, list: 1.64, rate: 1.15 },
     { name: 'A100 SXM', vram: 80, list: 1.79, rate: 1.25 },
+    { name: 'RTX PRO 6000', vram: 96, list: 1.99, rate: 1.39 },
     { name: 'H100 SXM', vram: 80, list: 3.99, rate: 2.79 },
     { name: 'H200 SXM', vram: 141, list: 5.29, rate: 3.7 },
     { name: 'B200', vram: 180, list: 7.99, rate: 5.59 },
@@ -122,14 +131,18 @@
 
     // marquee
     const gpuItems = GPUS.map(g => `<div class="mq-item"><span class="mq-ico">${icon('i-gpu')}</span><span><b>${g.name}</b><small>${g.vram} GB VRAM</small></span></div>`).join('');
-    const mItems = [...MODELS, ...EXTRA_MODELS].map(m => `<div class="mq-item"><span class="mq-ico">${icon(KIND_ICON[m.kind])}</span><span><b>${m.name}</b><small>${L(...KIND_NAME[m.kind])}</small></span></div>`).join('');
+    const mItems = [...MODELS, ...EXTRA_MODELS].map(m => `<div class="mq-item"><span class="mq-ico">${icon(KIND_ICON[m.kind])}</span><span><b>${m.name}</b><small>${L(...KIND_NAME[m.kind])}</small></span></div>`).join('') +
+      `<div class="mq-item mq-pay"><span class="mq-ico">${icon('i-dollar')}</span><b>USDT</b></div>` +
+      `<div class="mq-item mq-pay"><span class="mq-ico mq-bnb">${icon('i-bnb')}</span><b>BNB Chain</b></div>` +
+      `<div class="mq-item mq-pay"><span class="mq-ico">${icon('i-bnb')}</span><b>BNB</b></div>` +
+      `<div class="mq-item mq-pay"><span class="mq-402">402</span></div>`;
     $('[data-mq="gpus"]').innerHTML = gpuItems + gpuItems;
     $('[data-mq="models"]').innerHTML = mItems + mItems;
 
     // catalog cells
     const cellG = (showAllGpus ? GPUS : ['RTX 3090', 'RTX 4090', 'L40S', 'RTX 5090', 'A100 SXM', 'H100 SXM', 'H200 SXM', 'B200', 'B300'].map(byName));
     $('[data-gpu-cells]').innerHTML = cellG.map(g => `<div class="cell">${icon('i-gpu')}<b>${g.name}</b><small><s>${money(g.list)}</s> <em>${money(g.rate)}</em> / hr · ${g.vram} GB</small></div>`).join('');
-    $('#allGpusLbl').textContent = showAllGpus ? L('收起', 'Show fewer') : L('全部 16 款 GPU', 'All 16 GPUs');
+    $('#allGpusLbl').textContent = showAllGpus ? L('收起', 'Show fewer') : L(`全部 ${GPUS.length} 款 GPU`, `All ${GPUS.length} GPUs`);
     $('[data-model-cells]').innerHTML = MODELS.map(m => `<div class="cell">${icon(KIND_ICON[m.kind])}<b>${m.name}</b><small>${L(...KIND_NAME[m.kind])} · <s>${money(m.list)}</s> <em>${money(m.price)}</em></small></div>`).join('') +
       `<div class="cell">${icon('i-dollar')}<b>USDT</b></div><div class="cell">${icon('i-bnb')}<b>BNB Chain</b></div><div class="cell"><span class="big-mark" style="margin-bottom:14px">402</span><b>HTTP 402</b></div>`;
 
@@ -727,6 +740,75 @@
     io.unobserve(e.target);
   }), { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
   $$('.rv, [data-replay], #sshTerm, #screen').forEach(el => io.observe(el));
+
+
+  /* ---------------- theme ---------------- */
+  const root = document.documentElement;
+  function setTheme(dark) {
+    if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+    try { localStorage.setItem('spare-theme', dark ? 'dark' : 'light'); } catch (e) {}
+    $('meta[name="theme-color"]').setAttribute('content', dark ? '#131316' : '#f7f7f8');
+    $('#themeBtn').setAttribute('aria-label', dark ? '切换浅色模式' : '切换深色模式');
+    $$('.theme-lbl').forEach(el => (el.textContent = dark ? '浅色模式' : '深色模式'));
+  }
+  setTheme(root.dataset.theme === 'dark');
+  $('#themeBtn').addEventListener('click', () => setTheme(root.dataset.theme !== 'dark'));
+  $$('[data-theme-toggle]').forEach(b => b.addEventListener('click', () => setTheme(root.dataset.theme !== 'dark')));
+
+  /* ---------------- search (Ctrl K) ---------------- */
+  const SECTIONS = [
+    ['体验场', 'Playground', 'i-sparkles', () => goTab('models')], ['GPU 租用', 'GPU rental', 'i-chip', () => goTab('rental')],
+    ['运行节点', 'Run a node', 'i-gpu', () => go('#earn')], ['闲置时长', 'Idle planner', 'i-moon', () => go('#planner')],
+    ['路由', 'Routing', 'i-route', () => go('#routing')], ['智能体', 'Agents', 'i-bot', () => go('#agents')],
+    ['抗量子安全', 'Quantum security', 'i-lock', () => go('#quantum')], ['$SPARE', '$SPARE', 'i-coins', () => go('#token')],
+    ['模型目录', 'Catalog', 'i-grid', () => go('#catalog')], ['常见问题', 'FAQ', 'i-file', () => go('#faq')],
+  ];
+  const go = h => $(h).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  const goTab = t => { setTab(t); $('#demo').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); };
+  const search = $('#search'), sInput = $('#searchInput'), sList = $('#searchList');
+  $('#searchKbd').textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K';
+  let sItems = [], sAct = 0;
+  const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const hl = (t, q) => { if (!q) return esc(t); const i = t.toLowerCase().indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
+  function runSearch() {
+    const q = sInput.value.trim().toLowerCase();
+    const match = (...ts) => !q || ts.some(t => t.toLowerCase().includes(q));
+    const groups = [
+      ['GPU', GPUS.filter(g => match(g.name, g.vram + ' gb')).slice(0, q ? 8 : 4).map(g => ({ ic: 'i-gpu', name: g.name, sub: `${g.vram} GB · ${money(g.rate)} / hr`, run: () => {
+        if (RATE_LIST.some(r => r.name === g.name)) { selGpu = g.name; instSecs = 0; instCost = 0; instOn = true; renderAll(); goTab('rental'); }
+        else { $('#vramRange').value = Math.min(180, Math.max(8, g.vram)); renderRoute(); goTab('routing'); }
+      } }))],
+      [L('模型', 'Models'), [...MODELS, ...EXTRA_MODELS].filter(m => match(m.name, ...KIND_NAME[m.kind])).slice(0, q ? 8 : 4).map(m => ({ ic: KIND_ICON[m.kind], name: m.name, sub: m.price ? `${L(...KIND_NAME[m.kind])} · ${money(m.price)}` : L(...KIND_NAME[m.kind]), run: () => {
+        if (m.kind === 'image' && m.id) { $('#modelSel').value = m.id; updatePrice(); goTab('models'); } else { go('#catalog'); }
+      } }))],
+      [L('页面', 'Pages'), SECTIONS.filter(([zh, en]) => match(zh, en)).map(([zh, en, ic, run]) => ({ ic, name: L(zh, en), sub: '', run }))],
+    ].filter(([, it]) => it.length);
+    sItems = groups.flatMap(([, it]) => it); sAct = 0;
+    let n = 0;
+    sList.innerHTML = groups.length ? groups.map(([g, it]) => `<div class="search-group">${g}</div>` + it.map(x => `<button class="search-item" role="option" data-i="${n++}">${icon(x.ic)}<b>${hl(x.name, q)}</b><small>${x.sub}</small></button>`).join('')).join('')
+      : `<div class="search-empty">${L('没有找到', 'Nothing found for')} “${esc(sInput.value.trim())}”</div>`;
+    markAct();
+  }
+  function markAct() { $$('.search-item', sList).forEach(b => b.classList.toggle('act', +b.dataset.i === sAct)); $(`.search-item[data-i="${sAct}"]`, sList)?.scrollIntoView({ block: 'nearest' }); }
+  function openSearch() { search.classList.add('open'); sInput.setAttribute('aria-expanded', 'true'); runSearch(); }
+  function closeSearch() { search.classList.remove('open', 'sheet-mode'); sInput.setAttribute('aria-expanded', 'false'); }
+  function pick(i) { const it = sItems[i]; if (!it) return; closeSearch(); sInput.value = ''; sInput.blur(); it.run(); }
+  sInput.addEventListener('focus', openSearch);
+  sInput.addEventListener('input', runSearch);
+  sInput.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); sAct = Math.min(sItems.length - 1, sAct + 1); markAct(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); sAct = Math.max(0, sAct - 1); markAct(); }
+    else if (e.key === 'Enter') { e.preventDefault(); pick(sAct); }
+    else if (e.key === 'Escape') { closeSearch(); sInput.blur(); }
+  });
+  sList.addEventListener('mousedown', e => e.preventDefault());
+  sList.addEventListener('click', e => { const b = e.target.closest('.search-item'); if (b) pick(+b.dataset.i); });
+  sList.addEventListener('mousemove', e => { const b = e.target.closest('.search-item'); if (b && +b.dataset.i !== sAct) { sAct = +b.dataset.i; markAct(); } });
+  document.addEventListener('click', e => { if (!e.target.closest('#search') && !e.target.closest('[data-search-open]')) closeSearch(); });
+  addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (innerWidth <= 1024) search.classList.add('sheet-mode'); sInput.focus(); openSearch(); }
+  });
+  $$('[data-search-open]').forEach(b => b.addEventListener('click', () => { closeSheet(); search.classList.add('sheet-mode'); sInput.focus(); openSearch(); }));
 
   /* ---------------- boot ---------------- */
   heroArt();

@@ -916,3 +916,24 @@ html:lang(zh-CN) .tk-title { font-family: "Instrument Serif", Georgia, serif; }
 @media (max-width: 720px) { .token-view { padding: 100px 16px 80px; } .tk-title { font-size: 60px; } .tk-block { margin-top: 40px; } }
 .tk-copy[hidden] { display: none; }
 .tk-title { font-style: normal; }
+
+/* token page: match the reference sizes */
+.tk-wrap { max-width: 840px; padding-top: 0; }
+.token-view { padding-top: 124px; }
+.tk-chip { height: 30px; padding: 0 10px; gap: 6px; font-size: 13px; border-radius: 7px; }
+.tk-chip svg { width: 14px; height: 14px; }
+.tk-title { margin-top: 18px; font-family: "Instrument Serif", Georgia, serif; font-size: 72px; line-height: 1; letter-spacing: -1.5px; font-weight: 400; }
+.tk-lede { margin-top: 26px; max-width: 520px; font-size: 17px; line-height: 27px; letter-spacing: -.2px; color: var(--gray-700); }
+.tk-block { margin-top: 56px; }
+.tk-label { font-size: 13px; margin-bottom: 12px; }
+.tk-ca { min-height: 54px; padding: 0 10px 0 18px; border-radius: 8px; }
+.tk-ca code { font-size: 14px; }
+.tk-net { margin-top: 10px; font-size: 12px; color: var(--gray-600); }
+.tk-links { margin-top: 28px; gap: 10px; }
+.tk-pill { height: 40px; padding: 0 16px; gap: 6px; font-size: 13px; }
+.tk-pill .tk-flap { width: 16px; height: 16px; }
+.tk-pill .ext { width: 11px; height: 11px; }
+.tk-block + .tk-block, .tk-links + .tk-block { margin-top: 52px; }
+.tk-h2 { font-size: 13px; font-weight: 600; }
+.tk-list { margin-top: 18px; gap: 12px; font-size: 14px; line-height: 20px; color: var(--gray-700); padding-left: 18px; }
+@media (max-width: 720px) { .tk-title { font-size: 56px; } }

@@ -41,6 +41,7 @@
   <symbol id="i-infinity" viewBox="0 0 24 24"><path d="M12 12c-2-2.7-3.6-4-5.5-4a4 4 0 0 0 0 8c1.9 0 3.5-1.3 5.5-4zm0 0c2 2.7 3.6 4 5.5 4a4 4 0 0 0 0-8c-1.9 0-3.5 1.3-5.5 4z"/></symbol>
   <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5V4a1.5 1.5 0 0 1 3 0v6.5M14 10.5V5.5a1.5 1.5 0 0 1 3 0V12M17 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1.3a7 7 0 0 1-5-2.1l-3.4-3.5a1.6 1.6 0 0 1 2.3-2.3L8 15"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 21s-7.5-3-7.5-9V5.5L12 3l7.5 2.5V12c0 6-7.5 9-7.5 9z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-flap" viewBox="0 0 32 32"><g transform="translate(2.4 4)"> <path d="M21.8783 14.8573C23.658 15.7705 25.0822 17.1233 25.9778 18.8624C26.7242 20.312 27.0938 22.6116 25.5336 23.5043C24.9422 23.8425 24.2208 23.8684 23.5375 23.7525C20.3004 23.2039 17.7815 20.5911 16.5745 17.6442C15.0544 13.9323 15.4026 9.92631 17.2301 6.40079C18.5266 3.90028 20.5822 1.88433 23.1443 0.724309C24.8663 -0.0552525 27.5252 -0.157527 28.353 1.67887C28.7812 2.62844 28.7658 3.69664 28.4139 4.69166C27.5193 7.21899 25.6609 9.22221 23.2716 10.4331C21.9746 11.0904 20.6613 11.5068 19.2439 11.8204C18.6547 11.9509 17.6578 12.1186 17.6278 12.7636C17.5978 13.4068 18.4338 13.6118 18.9684 13.7668C19.9712 14.0578 20.9095 14.3605 21.8783 14.8573Z" fill="#D0FF00"/> <path d="M3.07499 23.463C1.45119 22.4403 2.03307 19.9657 2.9168 18.4597C3.98599 16.6388 5.63071 15.3019 7.5859 14.4897C8.54827 14.0901 9.487 13.8442 10.4685 13.5142C10.7449 13.4215 11.0072 13.1269 11.0372 12.9133C11.1526 12.0878 9.93659 11.9369 9.19879 11.7669C7.81274 11.4473 6.52398 11.0191 5.2634 10.36C2.93225 9.14137 1.11662 7.14769 0.250166 4.65355C-0.0944135 3.6608 -0.0980508 2.5926 0.333356 1.65531C0.70112 0.856203 1.49711 0.402103 2.35583 0.254828C3.47322 0.0630055 4.57742 0.278919 5.63161 0.769384C8.31324 2.01714 10.4075 4.18491 11.674 6.85951C13.3356 10.3687 13.5601 14.2565 12.0173 17.8438C10.793 20.6898 8.31325 23.2021 5.17475 23.7462C4.45104 23.8717 3.69006 23.8503 3.07545 23.4635L3.07499 23.463Z" fill="#D0FF00"/> </g></symbol>
   <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12z"/></symbol>
   <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l8 8a1.5 1.5 0 0 1 0 2.1l-7.4 7.4a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.3"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.5L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.3 4.5l1.7-2M20 20v-4.5h-4.5"/></symbol>
@@ -836,11 +837,11 @@
         <code id="tkCaText" data-en="Not launched yet">尚未发行</code>
         <button class="icon-btn tk-copy" id="tkCopy" aria-label="复制合约地址" hidden><svg class="ico"><use href="#i-copy"/></svg></button>
       </div>
-      <span class="tk-net"><svg class="ico"><use href="#i-bnb"/></svg>BNB Chain</span>
+      <span class="tk-net">BNB Chain</span>
     </div>
 
     <div class="tk-links">
-      <a class="tk-pill" id="tkFlap" href="https://flap.sh/board" target="_blank" rel="noopener"><svg class="ico tk-flap"><use href="#i-zap"/></svg>Flap<svg class="ico ext"><use href="#i-ext"/></svg></a>
+      <a class="tk-pill" id="tkFlap" href="https://flap.sh/board" target="_blank" rel="noopener"><svg class="tk-flap" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-flap"/></svg>Flap<svg class="ico ext"><use href="#i-ext"/></svg></a>
       <a class="tk-pill" href="https://x.com/baoqibnb" target="_blank" rel="noopener"><span data-en="@baoqibnb on X">X 上的 @baoqibnb</span><svg class="ico ext"><use href="#i-ext"/></svg></a>
     </div>
 
@@ -851,7 +852,6 @@
         <li data-en="We post the address only here and on @baoqibnb. We will never DM you an address or ask for your wallet&#39;s keys.">我们只在这里和 @baoqibnb 公布地址。我们绝不会私信你地址，也绝不会索要你的钱包私钥或助记词。</li>
       </ul>
     </div>
-    <a class="tk-back" href="#top"><svg class="ico"><use href="#i-arrow"/></svg><span data-en="Back to Figxi">返回 Figxi</span></a>
   </div>
 </main>
 

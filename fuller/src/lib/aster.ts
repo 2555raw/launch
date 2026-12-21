@@ -29,7 +29,7 @@ export const PERP_MARKETS: PerpMarket[] = [
   ...mk('us', [
     ['TSLA', 'Tesla', '特斯拉'], ['NVDA', 'NVIDIA', '英伟达'], ['AAPL', 'Apple', '苹果'], ['AMZN', 'Amazon', '亚马逊'], ['META', 'Meta', 'Meta'],
     ['MSFT', 'Microsoft', '微软'], ['GOOGL', 'Alphabet', '谷歌'], ['AMD', 'AMD', 'AMD'], ['PLTR', 'Palantir', 'Palantir'], ['NFLX', 'Netflix', '奈飞'],
-    ['COIN', 'Coinbase', 'Coinbase'], ['HOOD', 'Robinhood', 'Robinhood'], ['MSTR', 'Strategy', 'Strategy'], ['CRCL', 'Circle', 'Circle'], ['AVGO', 'Broadcom', '博通'],
+    ['COIN', 'Coinbase', 'Coinbase'], ['MSTR', 'Strategy', 'Strategy'], ['CRCL', 'Circle', 'Circle'], ['AVGO', 'Broadcom', '博通'],
     ['INTC', 'Intel', '英特尔'], ['MU', 'Micron', '美光'], ['ORCL', 'Oracle', '甲骨文'], ['UBER', 'Uber', '优步'], ['JPM', 'JPMorgan', '摩根大通'],
     ['DIS', 'Disney', '迪士尼'], ['GME', 'GameStop', '游戏驿站'], ['RKLB', 'Rocket Lab', 'Rocket Lab'],
   ]),

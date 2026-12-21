@@ -2,8 +2,8 @@
 
 Landing page for **Spare**, an onchain GPU cloud on BNB Chain with two sides: rent GPUs by the
 second or buy outputs from ready models, and connect your own idle GPU to run jobs and get paid
-in USDT. Chinese is the default language; the bar's language button (or `?lang=en`) switches to
-English and the choice is remembered.
+in USDT. The page is in Chinese only. English text still sits in `data-en` attributes, and
+`const lang` in app.js would switch it back, but there is no button for it.
 
 The layout, spacing and motion follow texel.run (Geist type, the gray ramp, the foil gradient, the
 floating bar, the tabbed demo, the dark bento sections and their notched seams). The "idle to

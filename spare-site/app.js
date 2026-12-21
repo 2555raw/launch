@@ -10,7 +10,9 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------------- language ---------------- */
-  let lang = (new URLSearchParams(location.search).get('lang') || localStorage.getItem('spare-lang') || 'zh') === 'en' ? 'en' : 'zh';
+  // Chinese only: the page no longer offers an English switch, and drops any old saved choice.
+  const lang = 'zh';
+  try { localStorage.removeItem('spare-lang'); } catch (e) {}
   const L = (zh, en) => (lang === 'en' ? en : zh);
   const TITLE = { zh: 'Spare：BNB Chain 上的链上 GPU 云', en: 'Spare: the onchain GPU cloud on BNB Chain' };
 
@@ -26,16 +28,8 @@
       el.value = lang === 'en' ? el.dataset.enValue : el.dataset.zhValue;
     });
     $$('.lang-now').forEach(el => (el.textContent = lang === 'en' ? '中文' : 'EN'));
-    localStorage.setItem('spare-lang', lang);
     renderAll();
   }
-  document.addEventListener('click', e => {
-    const t = e.target.closest('[data-lang-toggle]');
-    if (!t) return;
-    e.preventDefault();
-    lang = lang === 'en' ? 'zh' : 'en';
-    applyLang();
-  });
 
   /* ---------------- data ---------------- */
   const MODELS = [

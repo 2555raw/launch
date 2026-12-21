@@ -1,0 +1,741 @@
+/* Spare — page behaviour.
+   Language (zh default, en on demand), menus, tabs, the demo panes, the bento animations, the
+   four-step player, the idle planner, the post-quantum signature demo, the wallet modal and FAQ.
+   Nothing here talks to a backend: every figure is a local simulation, and the wallet only asks an
+   injected provider for its address. */
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------------- language ---------------- */
+  let lang = (new URLSearchParams(location.search).get('lang') || localStorage.getItem('spare-lang') || 'zh') === 'en' ? 'en' : 'zh';
+  const L = (zh, en) => (lang === 'en' ? en : zh);
+  const TITLE = { zh: 'Spare：BNB Chain 上的链上 GPU 云', en: 'Spare: the onchain GPU cloud on BNB Chain' };
+
+  function applyLang() {
+    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+    document.title = TITLE[lang];
+    $$('[data-en]').forEach(el => {
+      if (el.dataset.zh === undefined) el.dataset.zh = el.innerHTML;
+      el.innerHTML = lang === 'en' ? el.dataset.en : el.dataset.zh;
+    });
+    $$('[data-en-value]').forEach(el => {
+      if (el.dataset.zhValue === undefined) el.dataset.zhValue = el.value;
+      el.value = lang === 'en' ? el.dataset.enValue : el.dataset.zhValue;
+    });
+    $$('.lang-now').forEach(el => (el.textContent = lang === 'en' ? '中文' : 'EN'));
+    localStorage.setItem('spare-lang', lang);
+    renderAll();
+  }
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-lang-toggle]');
+    if (!t) return;
+    e.preventDefault();
+    lang = lang === 'en' ? 'zh' : 'en';
+    applyLang();
+  });
+
+  /* ---------------- data ---------------- */
+  const MODELS = [
+    { id: 'flux-schnell', name: 'FLUX.1 [schnell]', kind: 'image', unit: ['图像 · 1 百万像素', 'Image · 1 megapixel'], list: 0.004, price: 0.0028 },
+    { id: 'z-image', name: 'Z-Image Turbo', kind: 'image', unit: ['图像 · 1 张', 'Image · 1 image'], list: 0.008, price: 0.0056 },
+    { id: 'pruna-video', name: 'Pruna Video', kind: 'video', unit: ['视频 · 5 秒', 'Video · 5 seconds'], list: 0.15, price: 0.105 },
+    { id: 'wan-video', name: 'WAN 2.6 Video', kind: 'video', unit: ['视频 · 5 秒', 'Video · 5 seconds'], list: 0.5, price: 0.35 },
+    { id: 'minimax-speech', name: 'MiniMax Speech', kind: 'voice', unit: ['语音 · 1,000 字符', 'Voice · 1,000 characters'], list: 0.08, price: 0.056 },
+    { id: 'trellis', name: 'TRELLIS', kind: '3d', unit: ['3D · 1 个资产', '3D · 1 asset'], list: 0.03, price: 0.021 },
+  ];
+  const EXTRA_MODELS = [
+    { name: 'FLUX.1 [dev]', kind: 'image' }, { name: 'Qwen Image', kind: 'image' }, { name: 'Seedream 4.0', kind: 'image' },
+    { name: 'P-Image', kind: 'image' }, { name: 'WAN 2.6 Image', kind: 'image' },
+  ];
+  const KIND_ICON = { image: 'i-image', video: 'i-video', voice: 'i-wave', '3d': 'i-cube' };
+  const KIND_NAME = { image: ['图像', 'Image'], video: ['视频', 'Video'], voice: ['语音', 'Voice'], '3d': ['3D', '3D'] };
+  const GPUS = [
+    { name: 'RTX 2000 Ada', vram: 16, list: 0.17, rate: 0.12 },
+    { name: 'RTX A4000', vram: 16, list: 0.19, rate: 0.13 },
+    { name: 'RTX A4500', vram: 20, list: 0.25, rate: 0.17 },
+    { name: 'RTX 4000 Ada', vram: 20, list: 0.26, rate: 0.18 },
+    { name: 'RTX A5000', vram: 24, list: 0.29, rate: 0.2 },
+    { name: 'RTX 3090', vram: 24, list: 0.5, rate: 0.35 },
+    { name: 'RTX PRO 4000', vram: 24, list: 0.35, rate: 0.24 },
+    { name: 'L4', vram: 24, list: 0.43, rate: 0.3 },
+    { name: 'RTX 4090', vram: 24, list: 0.89, rate: 0.62 },
+    { name: 'RTX 5090', vram: 32, list: 1.19, rate: 0.83 },
+    { name: 'L40S', vram: 48, list: 1.09, rate: 0.76 },
+    { name: 'A100 SXM', vram: 80, list: 1.79, rate: 1.25 },
+    { name: 'H100 SXM', vram: 80, list: 3.99, rate: 2.79 },
+    { name: 'H200 SXM', vram: 141, list: 5.29, rate: 3.7 },
+    { name: 'B200', vram: 180, list: 7.99, rate: 5.59 },
+    { name: 'B300', vram: 288, list: 8.99, rate: 6.29 },
+  ];
+  const byName = n => GPUS.find(g => g.name === n);
+  const RATE_LIST = ['RTX 4090', 'L40S', 'RTX 5090', 'A100 SXM', 'H100 SXM', 'H200 SXM', 'B200'].map(byName);
+  const PAY = [
+    { s: 'USDT', px: 1 }, { s: 'USDC', px: 1 }, { s: 'BNB', px: 612.4 }, { s: 'ETH', px: 3410 },
+    { s: 'BTCB', px: 98200 }, { s: 'FDUSD', px: 1 }, { s: '$SPARE', px: 0.042 },
+  ];
+  const fmt = (n, d = 4) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const money = n => { let t = n.toFixed(4).replace(/0+$/, ''); if (/\.\d?$/.test(t)) t = n.toFixed(2); return '$' + t; };
+  const icon = (id, cls = 'ico') => `<svg class="${cls}"><use href="#${id}"/></svg>`;
+
+  /* ---------------- shared credits balance ---------------- */
+  let balance = 24.228;
+  function setBalance(v) {
+    balance = Math.max(0, v);
+    $$('[data-balance]').forEach(el => (el.textContent = fmt(balance)));
+  }
+
+  /* ---------------- renderers ---------------- */
+  function modelRow(m, as = 'div') {
+    return `<${as} class="list-row" data-model="${m.id}">${icon(KIND_ICON[m.kind])}<div class="nm"><b>${m.name}</b><small>${L(...m.unit)}</small></div><div class="pr"><s>${money(m.list)}</s>${money(m.price)}</div></${as}>`;
+  }
+  function gpuRow(g, as = 'div') {
+    return `<${as} class="list-row" data-gpu="${g.name}">${icon('i-gpu')}<div class="nm"><b>${g.name}</b><small>${g.vram} GB VRAM</small></div><div class="pr"><s>${money(g.list)}</s>${money(g.rate)} <small>/ hr</small></div></${as}>`;
+  }
+  let selGpu = 'H100 SXM';
+  let showAllGpus = false;
+  function renderAll() {
+    $$('[data-model-list]').forEach(el => (el.innerHTML = MODELS.map(m => modelRow(m)).join('')));
+    $$('[data-gpu-list="static"]').forEach(el => (el.innerHTML = RATE_LIST.map(g => gpuRow(g)).join('')));
+    $$('[data-gpu-list="pick"]').forEach(el => {
+      el.innerHTML = RATE_LIST.map(g => gpuRow(g, 'button')).join('');
+      $$('button', el).forEach(b => b.classList.toggle('sel', b.dataset.gpu === selGpu));
+    });
+    $$('[data-gpu-list="mini"]').forEach(el => (el.innerHTML = RATE_LIST.slice(0, 4).map(g => gpuRow(g)).join('')));
+
+    // model select
+    const sel = $('#modelSel');
+    const cur = sel.value || 'flux-schnell';
+    sel.innerHTML = MODELS.filter(m => m.kind === 'image').map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+    sel.value = cur;
+    updatePrice();
+
+    // jobs list in earn tab
+    $('[data-job-list]').innerHTML = [
+      ['Stable Diffusion 1.5', 'i-image', ['图像 · 512 × 512 · 20 步', 'Image · 512 × 512 · 20 steps'], 0.004],
+      ['SDXL', 'i-image', ['图像 · 1024 × 1024 · 25 步', 'Image · 1024 × 1024 · 25 steps'], 0.012],
+      ['FLUX.1 [schnell]', 'i-image', ['图像 · 1024 × 1024 · 4 步', 'Image · 1024 × 1024 · 4 steps'], 0.004],
+      ['Qwen2.5 7B', 'i-terminal', ['文本 · 1,000 tokens', 'Text · 1,000 tokens'], 0.004],
+      ['Qwen2.5 14B', 'i-terminal', ['文本 · 1,000 tokens', 'Text · 1,000 tokens'], 0.008],
+    ].map(([n, ic, u, p], i) => `<div class="list-row" data-job="${i}">${icon(ic)}<div class="nm"><b>${n}</b><small>${L(...u)}</small></div><div class="pr"><b style="font-weight:500">${p.toFixed(3)}</b><br><small data-job-st>${L('等待节点', 'waiting for a node')}</small></div></div>`).join('');
+
+    // pay chips
+    $('[data-pay-chips]').innerHTML = PAY.map(p => `<button class="chip" aria-pressed="${p.s === payPick}" data-pay="${p.s}">${p.s}</button>`).join('');
+    renderPay();
+    renderRoute();
+
+    // marquee
+    const gpuItems = GPUS.map(g => `<div class="mq-item"><span class="mq-ico">${icon('i-gpu')}</span><span><b>${g.name}</b><small>${g.vram} GB VRAM</small></span></div>`).join('');
+    const mItems = [...MODELS, ...EXTRA_MODELS].map(m => `<div class="mq-item"><span class="mq-ico">${icon(KIND_ICON[m.kind])}</span><span><b>${m.name}</b><small>${L(...KIND_NAME[m.kind])}</small></span></div>`).join('');
+    $('[data-mq="gpus"]').innerHTML = gpuItems + gpuItems;
+    $('[data-mq="models"]').innerHTML = mItems + mItems;
+
+    // catalog cells
+    const cellG = (showAllGpus ? GPUS : ['RTX 3090', 'RTX 4090', 'L40S', 'RTX 5090', 'A100 SXM', 'H100 SXM', 'H200 SXM', 'B200', 'B300'].map(byName));
+    $('[data-gpu-cells]').innerHTML = cellG.map(g => `<div class="cell">${icon('i-gpu')}<b>${g.name}</b><small><s>${money(g.list)}</s> <em>${money(g.rate)}</em> / hr · ${g.vram} GB</small></div>`).join('');
+    $('#allGpusLbl').textContent = showAllGpus ? L('收起', 'Show fewer') : L('全部 16 款 GPU', 'All 16 GPUs');
+    $('[data-model-cells]').innerHTML = MODELS.map(m => `<div class="cell">${icon(KIND_ICON[m.kind])}<b>${m.name}</b><small>${L(...KIND_NAME[m.kind])} · <s>${money(m.list)}</s> <em>${money(m.price)}</em></small></div>`).join('') +
+      `<div class="cell">${icon('i-dollar')}<b>USDT</b></div><div class="cell">${icon('i-bnb')}<b>BNB Chain</b></div><div class="cell"><span class="big-mark" style="margin-bottom:14px">402</span><b>HTTP 402</b></div>`;
+
+    renderKinds();
+    renderPrompts();
+    renderFeeSplit();
+    renderHours();
+    renderCardSel();
+    renderQ();
+    renderJobCard();
+    $('#budgetCap').textContent = `${fmt(budgetSpent, 2)} ${L('/ 50 积分', 'of 50 credits')}`;
+    renderInst();
+    renderNode();
+    setBalance(balance);
+  }
+
+  /* ---------------- menus ---------------- */
+  const items = $$('[data-menu]');
+  let closeT;
+  const closeAll = except => items.forEach(i => { if (i !== except) { i.classList.remove('open'); $('.nav-btn', i).setAttribute('aria-expanded', 'false'); } });
+  items.forEach(item => {
+    const btn = $('.nav-btn', item);
+    const open = () => { clearTimeout(closeT); closeAll(item); item.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); };
+    item.addEventListener('mouseenter', () => matchMedia('(hover: hover)').matches && open());
+    item.addEventListener('mouseleave', () => { closeT = setTimeout(() => closeAll(), 120); });
+    btn.addEventListener('click', () => (item.classList.contains('open') ? closeAll() : open()));
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('[data-menu]')) closeAll(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeAll(); closeSheet(); closeModal(); } });
+  $$('.pop a').forEach(a => a.addEventListener('click', () => closeAll()));
+
+  // mobile sheet
+  const openSheet = () => document.body.classList.add('sheet-open');
+  const closeSheet = () => document.body.classList.remove('sheet-open');
+  $$('[data-sheet-open]').forEach(b => b.addEventListener('click', openSheet));
+  $$('[data-sheet-close]').forEach(b => b.addEventListener('click', closeSheet));
+  $$('.sheet a').forEach(a => a.addEventListener('click', closeSheet));
+
+  /* ---------------- tabs ---------------- */
+  function setTab(name) {
+    $$('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+    $$('.pane').forEach(p => p.classList.toggle('on', p.dataset.pane === name));
+    if (name === 'agents') playLog($('#agentLog'));
+  }
+  $$('.tab').forEach(t => t.addEventListener('click', () => setTab(t.dataset.tab)));
+  $('.tabs').addEventListener('keydown', e => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    const tabs = $$('.tab'); const i = tabs.findIndex(t => t.getAttribute('aria-selected') === 'true');
+    const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length]; n.focus(); setTab(n.dataset.tab);
+  });
+  document.addEventListener('click', e => {
+    const go = e.target.closest('[data-tab-go]');
+    if (go) { setTab(go.dataset.tabGo); e.preventDefault(); $('#demo').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); }
+    const k = e.target.closest('[data-kind-go]');
+    if (k) setKind(k.dataset.kindGo);
+  });
+
+  /* ---------------- models pane: make an image ---------------- */
+  function updatePrice() {
+    const m = MODELS.find(x => x.id === $('#modelSel').value) || MODELS[0];
+    $('#modelPrice').innerHTML = `<s>${money(m.list)}</s> ${money(m.price)}`;
+  }
+  $('#modelSel').addEventListener('change', updatePrice);
+  let making = false;
+  $('#makeBtn').addEventListener('click', () => {
+    if (making) return;
+    const m = MODELS.find(x => x.id === $('#modelSel').value) || MODELS[0];
+    if (balance < m.price) { toast(L('积分不足', 'Not enough credits')); return; }
+    making = true;
+    const btn = $('#makeBtn'); btn.disabled = true;
+    btn.innerHTML = `${icon('i-loader', 'ico spin')}<span>${L('生成中…', 'Making…')}</span>`;
+    const out = $('#output'); out.classList.add('on');
+    out.insertAdjacentHTML('beforeend', '<div class="shimmer"></div>');
+    $('#outTag').textContent = '';
+    setTimeout(() => {
+      paintOutput($('#prompt').value);
+      $('.shimmer', out)?.remove();
+      setBalance(balance - m.price);
+      $$(`[data-credits-card] [data-model="${m.id}"]`).forEach(r => { r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash'); });
+      $('#outTag').textContent = `${L('演示输出', 'Demo output')} · −${money(m.price)}`;
+      btn.disabled = false; btn.innerHTML = `<span>${L('再生成一张', 'Make another')}</span>`; making = false;
+    }, 1600);
+  });
+  // a procedural "render": seeded by the prompt, in the foil palette
+  function paintOutput(text) {
+    const c = $('#outCanvas'), x = c.getContext('2d'), W = c.width, H = c.height;
+    let s = [...text].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7) || 1;
+    const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const cols = ['#7fbfff', '#e4f1ff', '#ffc08a', '#ff9fbf', '#c3adf7'];
+    const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#f4f2ee'); g.addColorStop(1, '#dcd8d2'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    for (let i = 0; i < 40; i++) { x.strokeStyle = `rgba(120,115,110,${0.05 + rnd() * 0.08})`; x.beginPath(); x.moveTo(rnd() * W, rnd() * H); x.bezierCurveTo(rnd() * W, rnd() * H, rnd() * W, rnd() * H, rnd() * W, rnd() * H); x.stroke(); }
+    // a card in isometric-ish perspective
+    const cx = W / 2 + (rnd() - 0.5) * 60, cy = H / 2 + 20, w = 300, h = 90, d = 50;
+    x.save(); x.translate(cx, cy); x.rotate(-0.18 + rnd() * 0.08);
+    x.fillStyle = 'rgba(0,0,0,.18)'; x.filter = 'blur(14px)'; x.fillRect(-w / 2 + 10, h / 2, w, 20); x.filter = 'none';
+    x.fillStyle = '#2f3037'; x.fillRect(-w / 2, -h / 2, w, h);
+    x.fillStyle = '#212126'; x.beginPath(); x.moveTo(-w / 2, -h / 2); x.lineTo(-w / 2 + d, -h / 2 - d * .6); x.lineTo(w / 2 + d, -h / 2 - d * .6); x.lineTo(w / 2, -h / 2); x.fill();
+    const fg = x.createLinearGradient(-w / 2, 0, w / 2, 0); cols.forEach((c2, i) => fg.addColorStop(i / 4, c2)); x.fillStyle = fg; x.globalAlpha = .9; x.fillRect(-w / 2 + 12, -h / 2 + 12, w - 24, 10); x.globalAlpha = 1;
+    for (let f = 0; f < 2; f++) { const fx = -w / 2 + 70 + f * 140; x.strokeStyle = '#5e5f6e'; x.lineWidth = 2; x.beginPath(); x.arc(fx, 8, 30, 0, 7); x.stroke(); for (let b = 0; b < 9; b++) { x.beginPath(); x.moveTo(fx, 8); x.lineTo(fx + Math.cos(b * .7 + rnd()) * 28, 8 + Math.sin(b * .7) * 28); x.stroke(); } }
+    x.restore();
+    const sh = x.createRadialGradient(W * .3, H * .2, 10, W * .3, H * .2, 300); sh.addColorStop(0, 'rgba(255,255,255,.35)'); sh.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = sh; x.fillRect(0, 0, W, H);
+  }
+
+  /* ---------------- rental pane: a live instance ---------------- */
+  let instOn = true, instSecs = 742, instCost = 0.8224, inst2On = true, inst2Secs = 742, inst2Cost = 0.8224;
+  const hms = s => [s / 3600, (s % 3600) / 60, s % 60].map(v => String(Math.floor(v)).padStart(2, '0')).join(':');
+  function renderInst() {
+    const g = byName(selGpu);
+    $('#instGpu').textContent = g.name;
+    $('#instRate').innerHTML = `<s>${money(g.list)}</s> ${money(g.rate)} <small>/ hr</small>`;
+    $('#instElapsed').textContent = hms(instSecs);
+    $('#instCost').innerHTML = `${fmt(instCost)} ${L('积分', 'credits')}`;
+    $('#instState').textContent = instOn ? L('实例运行中', 'Instance running') : L('实例已停止', 'Instance stopped');
+    $('#instDot').classList.toggle('live', instOn);
+    $('#instBtn').innerHTML = `<span>${instOn ? L('停止实例', 'Stop instance') : L('启动实例', 'Start instance')}</span>`;
+    $('#inst2Elapsed').textContent = hms(inst2Secs);
+    $('#inst2Cost').textContent = `${fmt(inst2Cost)} ${L('积分', 'credits')}`;
+    $('#inst2State').textContent = inst2On ? L('实例运行中', 'Instance running') : L('实例已停止', 'Instance stopped');
+    $('#inst2Btn').innerHTML = `<span>${inst2On ? L('停止实例', 'Stop instance') : L('启动实例', 'Start instance')}</span>`;
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-gpu-list="pick"] button');
+    if (!b) return;
+    selGpu = b.dataset.gpu; instSecs = 0; instCost = 0; instOn = true;
+    $$('[data-gpu-list="pick"] button').forEach(x => x.classList.toggle('sel', x === b));
+    renderInst();
+  });
+  $('#instBtn').addEventListener('click', () => { instOn = !instOn; renderInst(); });
+  $('#inst2Btn').addEventListener('click', () => { inst2On = !inst2On; renderInst(); });
+  setInterval(() => {
+    if (instOn) { instSecs++; instCost += byName(selGpu).rate / 3600; }
+    if (inst2On) { inst2Secs++; inst2Cost += 2.79 / 3600; }
+    renderInst();
+  }, 1000);
+
+  /* ---------------- earn pane: a node taking jobs ---------------- */
+  let nodeOn = false, nodeJobs = 1284, nodeEarn = 0, nodeT, nodeCur = -1;
+  const JOB_PAY = [0.004, 0.012, 0.004, 0.004, 0.008];
+  const JOB_NAME = ['Stable Diffusion 1.5', 'SDXL', 'FLUX.1 [schnell]', 'Qwen2.5 7B', 'Qwen2.5 14B'];
+  function renderNode() {
+    $('#nodeState').textContent = nodeOn ? L('节点在线', 'Node online') : L('节点已暂停', 'Node paused');
+    $('#nodeDot').classList.toggle('live', nodeOn);
+    $('#nodeJobs').textContent = nodeJobs.toLocaleString('en-US');
+    $('#nodeEarn').textContent = nodeEarn.toFixed(3);
+    $('#nodeBtn').innerHTML = `<span>${nodeOn ? L('暂停节点', 'Pause node') : L('启动节点', 'Start node')}</span>`;
+    $('#nodeBtn').className = 'btn ' + (nodeOn ? 'btn-ghost' : 'btn-primary');
+    $('#nodeNow').textContent = nodeCur < 0 ? L('暂无，等待下一个任务', 'Nothing, waiting for the next job') : `${JOB_NAME[nodeCur]} · ${L('运行中', 'running')}`;
+    $$('[data-job]').forEach(r => { const st = $('[data-job-st]', r); st.textContent = !nodeOn ? L('等待节点', 'waiting for a node') : (+r.dataset.job === nodeCur ? L('在你的节点上运行', 'running on your node') : L('排队中', 'queued')); });
+  }
+  function nodeTick() {
+    if (!nodeOn) return;
+    if (nodeCur >= 0) { nodeJobs++; nodeEarn += JOB_PAY[nodeCur] * 0.8; const r = $(`[data-job="${nodeCur}"]`); r && (r.classList.remove('flash'), void r.offsetWidth, r.classList.add('flash')); }
+    nodeCur = Math.floor(Math.random() * JOB_PAY.length);
+    renderNode();
+    nodeT = setTimeout(nodeTick, 1400 + Math.random() * 1200);
+  }
+  $('#nodeBtn').addEventListener('click', () => { nodeOn = !nodeOn; clearTimeout(nodeT); nodeCur = -1; renderNode(); if (nodeOn) nodeT = setTimeout(nodeTick, 500); });
+
+  /* ---------------- routing pane ---------------- */
+  let payPick = 'USDT';
+  function renderPay() {
+    const p = PAY.find(x => x.s === payPick);
+    $('#payIn').innerHTML = `${p.s} → ${L('积分', 'credits')}`;
+    $('#payNote').textContent = p.px === 1 ? L(`1 ${p.s} 购买 1 积分`, `1 ${p.s} buys 1 credit`) : L(`经 PancakeSwap 兑换成 USDT，1 ${p.s} ≈ ${p.px} 积分`, `Swapped to USDT on PancakeSwap, 1 ${p.s} ≈ ${p.px} credits`);
+    $('#payRate').textContent = (p.px / 0.7).toLocaleString('en-US', { maximumFractionDigits: 4 }) + ' ×';
+    $('#payRate').title = L('上线 7 折后的有效购买力', 'Effective buying power with 30% off');
+  }
+  document.addEventListener('click', e => {
+    const c = e.target.closest('[data-pay]'); if (!c) return;
+    payPick = c.dataset.pay; $$('[data-pay]').forEach(x => x.setAttribute('aria-pressed', String(x === c))); renderPay();
+  });
+  const cheapestFor = gb => GPUS.filter(g => g.vram >= gb).sort((a, b) => a.rate - b.rate)[0] || GPUS[GPUS.length - 1];
+  function renderRoute() {
+    const v = +$('#vramRange').value, g = cheapestFor(v);
+    $('#vramNeed').textContent = v + ' GB';
+    $('#routePick').innerHTML = `${icon('i-gpu')}<div class="nm"><b>${g.name}</b><small>${g.vram} GB VRAM</small></div><div class="pr"><s>${money(g.list)}</s> <b style="display:inline">${money(g.rate)}</b> <small>/ hr</small></div>`;
+  }
+  $('#vramRange').addEventListener('input', renderRoute);
+
+  /* ---------------- agents pane ---------------- */
+  function playLog(box) {
+    if (!box) return;
+    const lines = $$('.ln', box); lines.forEach(l => l.classList.remove('on'));
+    lines.forEach((l, i) => setTimeout(() => l.classList.add('on'), reduce ? 0 : 250 + i * 550));
+  }
+  let agentOn = true, agentSpent = 12.4;
+  setInterval(() => {
+    if (!agentOn) return;
+    agentSpent = agentSpent >= 49 ? 12.4 : agentSpent + 0.0028 * 40;
+    $('#agentSpent').textContent = fmt(agentSpent, 2);
+    $('#agentBar').style.width = (agentSpent / 50 * 100) + '%';
+  }, 1800);
+  $('#agentBtn').addEventListener('click', () => {
+    agentOn = !agentOn;
+    $('#agentBtn').innerHTML = `<span>${agentOn ? L('停止这个智能体', 'Stop this agent') : L('恢复这个智能体', 'Resume this agent')}</span>`;
+    $('#agentBtn').classList.toggle('btn-danger', agentOn);
+  });
+
+  /* ---------------- hero art: three isometric GPU slabs ---------------- */
+  function heroArt() {
+    const C = 0.866, S = 0.5, k = 1;
+    const ox = 170, oy = 150;
+    const P = (x, y, z) => [ox + (x - y) * C * k, oy + (x + y) * S * k - z * k];
+    const pts = a => a.map(p => P(...p).map(n => n.toFixed(1)).join(',')).join(' ');
+    const L_ = 120, D = 300, H = 46;
+    const circle = (cx, cy, z, r, n = 40) => Array.from({ length: n }, (_, i) => { const t = i / n * Math.PI * 2; return P(cx + Math.cos(t) * r, cy + Math.sin(t) * r, z); }).map(p => p.join(',')).join(' ');
+    function slab(z, foil, idx) {
+      let s = `<g class="slab slab-${idx}">`;
+      const T = [[0, 0, z + H], [L_, 0, z + H], [L_, D, z + H], [0, D, z + H]];
+      const R = [[L_, 0, z], [L_, D, z], [L_, D, z + H], [L_, 0, z + H]];
+      const F = [[0, D, z], [L_, D, z], [L_, D, z + H], [0, D, z + H]];
+      s += `<polygon points="${pts(T)}" fill="#fff" stroke="#131316" stroke-opacity=".55" stroke-width=".8"/>`;
+      s += `<polygon points="${pts(R)}" fill="${foil ? 'url(#heroFoil)' : '#fff'}" ${foil ? 'class="foil-sheen"' : ''} stroke="#131316" stroke-opacity=".55" stroke-width=".8"/>`;
+      if (foil) s += `<polygon points="${pts(R)}" fill="url(#heroFade)" opacity=".85"/><polygon points="${pts(R)}" filter="url(#grain)" opacity=".35"/>`;
+      s += `<polygon points="${pts(F)}" fill="#fff" stroke="#131316" stroke-opacity=".55" stroke-width=".8"/>`;
+      // top: inset panel + two fans
+      s += `<polygon points="${pts([[10, 12, z + H], [L_ - 10, 12, z + H], [L_ - 10, D - 12, z + H], [10, D - 12, z + H]])}" fill="none" stroke="#131316" stroke-opacity=".28" stroke-width=".6"/>`;
+      [78, 210].forEach((cy, fi) => {
+        s += `<polygon points="${circle(L_ / 2, cy, z + H, 40)}" fill="${foil && fi === 1 ? '#c3adf7' : 'none'}" fill-opacity=".28" stroke="#131316" stroke-opacity=".4" stroke-width=".7"/>`;
+        s += `<polygon points="${circle(L_ / 2, cy, z + H, 12, 20)}" fill="none" stroke="#131316" stroke-opacity=".35" stroke-width=".6"/>`;
+        for (let b = 0; b < 9; b++) { const t = b / 9 * Math.PI * 2; const a = P(L_ / 2 + Math.cos(t) * 12, cy + Math.sin(t) * 12, z + H), bb = P(L_ / 2 + Math.cos(t + .7) * 38, cy + Math.sin(t + .7) * 38, z + H); s += `<path d="M${a} Q${P(L_ / 2 + Math.cos(t + .2) * 28, cy + Math.sin(t + .2) * 28, z + H)} ${bb}" fill="none" stroke="#131316" stroke-opacity=".25" stroke-width=".6"/>`; }
+      });
+      // long side: vent and PCIe fingers
+      for (let i = 0; i < 22; i++) { const y = 150 + i * 5; s += `<line x1="${P(L_, y, z + 8)[0]}" y1="${P(L_, y, z + 8)[1]}" x2="${P(L_, y, z + H - 8)[0]}" y2="${P(L_, y, z + H - 8)[1]}" stroke="#131316" stroke-opacity="${foil ? .22 : .35}" stroke-width=".6"/>`; }
+      s += `<polygon points="${pts([[L_, 40, z + 4], [L_, 120, z + 4], [L_, 120, z + 9], [L_, 40, z + 9]])}" fill="none" stroke="#131316" stroke-opacity=".35" stroke-width=".6"/>`;
+      // end: bracket and ports
+      s += `<polygon points="${pts([[-6, D, z - 4], [L_ + 2, D, z - 4], [L_ + 2, D, z + H + 4], [-6, D, z + H + 4]])}" fill="#fff" fill-opacity=".7" stroke="#131316" stroke-opacity=".5" stroke-width=".7"/>`;
+      [14, 38, 62, 86].forEach(x => { s += `<polygon points="${pts([[x, D, z + 26], [x + 16, D, z + 26], [x + 16, D, z + 34], [x, D, z + 34]])}" fill="none" stroke="#131316" stroke-opacity=".45" stroke-width=".6"/>`; });
+      for (let i = 0; i < 9; i++) { const x = 12 + i * 11; s += `<line x1="${P(x, D, z + 8)[0]}" y1="${P(x, D, z + 8)[1]}" x2="${P(x, D, z + 20)[0]}" y2="${P(x, D, z + 20)[1]}" stroke="#131316" stroke-opacity=".35" stroke-width=".6"/>`; }
+      return s + '</g>';
+    }
+    const [x0, y0] = P(L_, 0, 0), [x1, y1] = P(L_, D, 0);
+    $('#heroArt').innerHTML = `<svg viewBox="-20 -20 380 420" role="img" aria-label="GPU stack">
+      <defs>
+        <linearGradient id="heroFoil" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x0}" y2="${y0}"><stop offset="0" stop-color="#7fbfff"/><stop offset=".3" stop-color="#e4f1ff"/><stop offset=".52" stop-color="#ffc08a"/><stop offset=".74" stop-color="#ff9fbf"/><stop offset="1" stop-color="#c3adf7"/></linearGradient>
+        <linearGradient id="heroFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      </defs>
+      ${slab(-60, false, 3)}${slab(18, true, 2)}${slab(96, false, 1)}
+    </svg>`;
+  }
+
+  /* ---------------- dark bento animations ---------------- */
+  function rollDigits(el, str) {
+    if (el.dataset.v === str) return;
+    const prev = el.dataset.v || '';
+    el.dataset.v = str;
+    const fresh = el.children.length !== str.length;
+    if (fresh) el.innerHTML = [...str].map(() => '<span class="digit"><span></span></span>').join('');
+    [...str].forEach((ch, i) => {
+      const d = el.children[i], sp = d.firstChild;
+      if (fresh || prev[i] !== ch) { sp.textContent = ch; d.classList.remove('roll'); void d.offsetWidth; d.classList.add('roll'); }
+      d.classList.toggle('u', /[a-z]/.test(ch));
+    });
+  }
+  let usd = 100;
+  rollDigits($('#usdDigits'), '100.00');
+  setInterval(() => { usd = usd >= 999 ? 100 : usd + [25, 50, 100, 250][Math.floor(Math.random() * 4)]; rollDigits($('#usdDigits'), usd.toFixed(2).padStart(6, '0')); }, 2600);
+
+  // idle bars: work, then a fall to zero and a stop
+  const bars = $('#idleBars');
+  bars.innerHTML = Array.from({ length: 16 }, () => '<i></i>').join('');
+  const barSet = () => $$('i', bars).forEach((b, i) => (b.style.height = (i < 11 ? 30 + Math.random() * 60 * (1 - i / 14) : i < 12 ? 12 : 3) + '%'));
+  barSet(); setInterval(barSet, 2800);
+
+  // budget track
+  let budgetSpent = 12.4;
+  setInterval(() => {
+    budgetSpent = budgetSpent > 46 ? 12.4 : budgetSpent + 2.7;
+    $('#budgetTrack').style.width = (budgetSpent / 50 * 100) + '%';
+    $('#budgetCap').textContent = `${fmt(budgetSpent, 2)} ${L('/ 50 积分', 'of 50 credits')}`;
+  }, 2200);
+
+  // failure clock
+  let fs = 14 * 60 + 9;
+  setInterval(() => { fs++; $('#failClock').textContent = `${String(Math.floor(fs / 60) % 24).padStart(2, '0')}:${String(fs % 60).padStart(2, '0')}`; }, 1000);
+
+  // hex receipts
+  const hex = n => Array.from({ length: n }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
+  const hexFill = el => (el.textContent = hex(Math.max(200, el.clientWidth / 6.6 * 8 | 0)));
+  [$('#hexwall'), ...$$('[data-hex]')].forEach(hexFill);
+  setInterval(() => { $('#hashTag').textContent = `0x${hex(4)}…${hex(4)}`; hexFill($('#hexwall')); }, 3000);
+
+  // market of GPU seconds
+  let sold = 0;
+  setInterval(() => {
+    const rows = $$('#sellRows .srow'); sold = (sold + 1) % (rows.length + 1);
+    rows.forEach((r, i) => r.classList.toggle('sold', i < sold));
+    const amt = [1000, 2500, 600, 4200][sold % 4];
+    $('#sellText').textContent = L(`出售 ${amt.toLocaleString()} GPU 秒`, `Selling ${amt.toLocaleString()} GPU seconds`);
+  }, 2400);
+
+  // spare/auto + modes
+  let mode = 'cheap', autoNeed = 20;
+  function renderAuto() {
+    const fits = GPUS.filter(g => g.vram >= autoNeed);
+    const g = mode === 'fast' ? fits.sort((a, b) => b.rate - a.rate)[Math.min(2, fits.length - 1)] : mode === 'secure' ? (fits.find(x => /A100|H100|H200|B200|B300|L40S/.test(x.name)) || fits[0]) : cheapestFor(autoNeed);
+    $('#autoNeed').textContent = autoNeed + ' GB';
+    $('#autoPick').textContent = g.name;
+    $('#autoRate').innerHTML = `<s>${money(g.list)}</s> ${money(g.rate)} / hr`;
+    $('#autoRate').dataset.g = g.name;
+  }
+  $$('#modeSel button').forEach(b => b.addEventListener('click', () => {
+    mode = b.dataset.mode; $$('#modeSel button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    $('#modeNote').textContent = { cheap: L('每次租用都选最便宜的合适 GPU。', 'Every rental takes the cheapest GPU that fits.'), fast: L('每次租用都优先选更快的 GPU。', 'Every rental takes a faster GPU first.'), secure: L('每次租用只在数据中心级 GPU 上运行。', 'Every rental runs on datacenter-grade GPUs only.') }[mode];
+    renderAuto();
+  }));
+  setInterval(() => { autoNeed = [20, 24, 48, 16, 80, 32][(([20, 24, 48, 16, 80, 32].indexOf(autoNeed)) + 1) % 6]; renderAuto(); }, 3200);
+  renderAuto();
+  $('#autoBtn').addEventListener('click', () => {
+    selGpu = RATE_LIST.some(g => g.name === $('#autoRate').dataset.g) ? $('#autoRate').dataset.g : selGpu;
+    instSecs = 0; instCost = 0; instOn = true; renderAll(); setTab('rental');
+    $('#demo').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    $('#autoFan').classList.add('on'); setTimeout(() => $('#autoFan').classList.remove('on'), 3000);
+  });
+
+  /* ---------------- models section: kinds ---------------- */
+  let kind = null;
+  function setKind(k) { kind = kind === k ? null : k; renderKinds(); }
+  function renderKinds() {
+    $('#kindList').innerHTML = MODELS.map(m => `<li class="${kind && m.kind !== kind ? 'dim' : ''}">${icon(KIND_ICON[m.kind])}${m.name}</li>`).join('');
+    $$('#kindTabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
+  }
+  $$('#kindTabs button').forEach(b => b.addEventListener('click', () => setKind(b.dataset.kind)));
+
+  // ssh terminal types itself when it scrolls in
+  const SSH = () => [
+    ['cmd', '$ ssh root@203.0.113.24 -p 22041'],
+    ['mute', L('已连接到你的 H100 SXM 实例。', 'Connected to your H100 SXM instance.')],
+    ['cmd', 'root@spare:~# nvidia-smi --query-gpu=name,memory.total --format=csv'],
+    ['mute', 'NVIDIA H100 SXM, 80 GB'],
+    ['cmd', 'root@spare:~# jupyter lab --ip 0.0.0.0 --port 8888'],
+    ['mute', L('Jupyter 正在 8888 端口运行。', 'Jupyter is running on port 8888.')],
+  ];
+  let sshRun = 0;
+  async function typeSSH() {
+    const run = ++sshRun, body = $('#sshBody'); body.innerHTML = '';
+    for (const [cls, text] of SSH()) {
+      const p = document.createElement('div'); p.style.marginTop = '6px'; p.className = cls === 'mute' ? 'mute' : ''; body.appendChild(p);
+      if (cls === 'cmd' && !reduce) { for (let i = 0; i <= text.length; i += 2) { if (run !== sshRun) return; p.textContent = text.slice(0, i); await new Promise(r => setTimeout(r, 18)); } }
+      p.textContent = text;
+      await new Promise(r => setTimeout(r, reduce ? 0 : 350));
+    }
+    body.lastChild.classList.add('caret');
+  }
+
+  /* ---------------- four steps player ---------------- */
+  const STEP_MS = 4200;
+  let step = 0, stepT, stepsPaused = false, stepsSeen = false;
+  const stepsEl = $('#steps');
+  stepsEl.style.setProperty('--step-ms', STEP_MS + 'ms');
+  function showStep(i, auto) {
+    step = i;
+    $$('.step', stepsEl).forEach((s, j) => { s.classList.remove('on'); if (j === i) { void s.offsetWidth; s.classList.add('on'); } });
+    $$('.scene').forEach(s => s.classList.toggle('on', +s.dataset.scene === i));
+    $('#stepNo').textContent = String(i + 1).padStart(2, '0');
+    runScene(i);
+    clearTimeout(stepT);
+    if (!stepsPaused && auto !== false) stepT = setTimeout(() => showStep((step + 1) % 4), STEP_MS);
+  }
+  $$('.step', stepsEl).forEach(s => s.addEventListener('click', () => showStep(+s.dataset.step)));
+  const pauseZone = [stepsEl, $('#screen')];
+  pauseZone.forEach(z => {
+    z.addEventListener('mouseenter', () => { stepsPaused = true; stepsEl.classList.add('paused'); clearTimeout(stepT); });
+    z.addEventListener('mouseleave', () => { stepsPaused = false; stepsEl.classList.remove('paused'); showStep(step); });
+  });
+  let sceneRun = 0;
+  async function runScene(i) {
+    const run = ++sceneRun, wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms)), alive = () => run === sceneRun;
+    if (i === 0) {
+      const log = $('#installLog'); log.innerHTML = '';
+      const lines = [['cmd', '$ spare node start'], ['', `› ${L('检测 GPU … RTX 4080 · 16 GB', 'detecting GPU … RTX 4080 · 16 GB')}`], ['', `› ${L('基准测试 … 通过', 'benchmark … ok')}`], ['ok', `› ${L('钱包已绑定 · BNB Chain', 'wallet linked · BNB Chain')}`]];
+      for (const [c, t] of lines) { if (!alive()) return; const d = document.createElement('div'); d.className = c; d.textContent = t; log.appendChild(d); await wait(500); }
+      const cur = document.createElement('div'); cur.className = 'caret'; cur.textContent = '›'; log.appendChild(cur);
+      rollDigits($('#idleDigits'), '16h42m');
+    } else if (i === 1) {
+      $('#holdBar').style.width = '0'; $('#holdVal').textContent = '$0'; $('#holdState').textContent = L('检查钱包…', 'Checking wallet…');
+      await wait(300); if (!alive()) return;
+      $('#holdBar').style.width = '100%';
+      for (let v = 0; v <= 100; v += 5) { if (!alive()) return; $('#holdVal').textContent = '$' + v; await wait(30); }
+      $('#holdState').textContent = L('已满足 ✓', 'Met ✓');
+    } else if (i === 2) {
+      renderJobCard(0);
+      for (let k = 1; k <= 3; k++) { await wait(900); if (!alive()) return; renderJobCard(k); }
+    } else if (i === 3) {
+      let v = 0.0124;
+      $('#paidText').textContent = `+${v.toFixed(4)} USDT`;
+      rollDigits($('#paidDigits'), '03.18');
+      for (let k = 0; k < 3; k++) { await wait(900); if (!alive()) return; v = 0.004 + Math.random() * 0.01; $('#paidText').textContent = `+${v.toFixed(4)} USDT`; rollDigits($('#paidDigits'), (3.18 + (k + 1) * 0.01).toFixed(2).padStart(5, '0')); }
+    }
+  }
+  let jobPhase = 0;
+  function renderJobCard(p) {
+    if (p !== undefined) jobPhase = p;
+    const rows = [['SDXL', '1024²'], ['FLUX.1 [schnell]', '1024²'], ['Qwen2.5 7B', '1k tok']];
+    $('#jobCard').innerHTML = rows.map(([n, u], i) => {
+      const st = jobPhase > i + 1 || (jobPhase === 3 && i === 2) ? ['done', L('已验证', 'verified')] : jobPhase === i + 1 || (jobPhase === 0 && i === 0) ? ['run', L('运行中', 'running')] : ['', L('排队', 'queued')];
+      return `<div class="rowx"><span>${n} <small>${u}</small></span><span class="stat ${st[0]}">${st[1]}</span></div>`;
+    }).join('');
+  }
+
+  /* ---------------- rig tiles ---------------- */
+  const HOURCAP = { night: 'Night · 23–07', work: 'Work · 09–18', always: 'Always · 24 h' };
+  $$('#hourSeg button').forEach(b => b.addEventListener('click', () => { $$('#hourSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); $('#hourCap').textContent = HOURCAP[b.dataset.h]; }));
+  let gamePaused = true;
+  setInterval(() => { gamePaused = !gamePaused; $('#gameCap').textContent = gamePaused ? 'paused' : '21:04 · running'; $('#gameKnob').style.opacity = gamePaused ? 1 : .45; }, 2600);
+  const heat = $('#heat'); heat.innerHTML = Array.from({ length: 8 }, () => '<i></i>').join('');
+  const heatSet = () => $$('i', heat).forEach(b => { const h = 14 + Math.random() * 30; b.style.height = h + 'px'; b.classList.toggle('hi', h > 34); });
+  heatSet(); setInterval(heatSet, 1600);
+  let tier = 1; setInterval(() => { tier = tier % 3 + 1; $('#tierPill').textContent = 'Tier ' + tier; }, 2400);
+  setInterval(() => { $('#usdtTick').textContent = `+${(0.002 + Math.random() * 0.01).toFixed(4)} USDT`; }, 1700);
+
+  /* ---------------- idle planner ---------------- */
+  const PRESETS = { sleep: [0, 1, 2, 3, 4, 5, 6, 7], sleepwork: [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17], always: [...Array(24).keys()] };
+  let idle = new Set(PRESETS.sleep), preset = 'sleep';
+  const CARDS = [['RTX 3060 · 12 GB', 0.09], ['RTX 3080 · 10 GB', 0.14], ['RTX 3090 · 24 GB', 0.22], ['RTX 4070 · 12 GB', 0.13], ['RTX 4080 · 16 GB', 0.24], ['RTX 4090 · 24 GB', 0.4], ['RTX 5090 · 32 GB', 0.6]];
+  let cardIx = 5;
+  function renderHours() {
+    const el = $('#hours');
+    const cell = h => `<button class="hr ${idle.has(h) ? 'idle' : ''}" data-h="${h}" aria-pressed="${idle.has(h)}" aria-label="${String(h).padStart(2, '0')}:00">${String(h).padStart(2, '0')}</button>`;
+    const wide = innerWidth > 720;
+    const rows = wide ? [[0, 'AM'], [12, 'PM']] : [[0, 'AM'], [6, ''], [12, 'PM'], [18, '']];
+    const per = wide ? 12 : 6;
+    el.innerHTML = rows.map(([s, lab]) => `<span class="ap">${lab}</span>` + Array.from({ length: per }, (_, i) => cell(s + i)).join('')).join('');
+    const d = idle.size;
+    $('#idleDay').textContent = d; $('#idleWeek').textContent = d * 7; $('#idleYours').textContent = 24 - d;
+    $$('#presets button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === preset)));
+    const rate = CARDS[cardIx][1];
+    $('#estRate').textContent = '$' + rate.toFixed(2);
+    $('#estWeek').textContent = '$' + (rate * 0.7 * d * 7).toFixed(2);
+  }
+  function renderCardSel() {
+    $('#cardSel').innerHTML = CARDS.map(([n], i) => `<option value="${i}">${n}</option>`).join('');
+    $('#cardSel').value = cardIx;
+  }
+  $('#cardSel').addEventListener('change', e => { cardIx = +e.target.value; renderHours(); });
+  let painting = null;
+  $('#hours').addEventListener('pointerdown', e => {
+    const b = e.target.closest('.hr'); if (!b) return;
+    const h = +b.dataset.h; painting = !idle.has(h); toggleHour(h, painting);
+  });
+  $('#hours').addEventListener('pointerover', e => { const b = e.target.closest('.hr'); if (b && painting !== null && e.buttons) toggleHour(+b.dataset.h, painting); });
+  addEventListener('pointerup', () => (painting = null));
+  $('#hours').addEventListener('keydown', e => { const b = e.target.closest('.hr'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleHour(+b.dataset.h, !idle.has(+b.dataset.h)); $(`.hr[data-h="${b.dataset.h}"]`).focus(); } });
+  function toggleHour(h, on) { on ? idle.add(h) : idle.delete(h); preset = 'custom'; renderHours(); }
+  $$('#presets button').forEach(b => b.addEventListener('click', () => { preset = b.dataset.p; if (PRESETS[preset]) idle = new Set(PRESETS[preset]); renderHours(); }));
+  let lastWide = innerWidth > 720;
+  addEventListener('resize', () => { const w = innerWidth > 720; if (w !== lastWide) { lastWide = w; renderHours(); } });
+
+  // live-ish job counters
+  let jA = 13094, jB = 20057;
+  setInterval(() => { jA += Math.random() < .5 ? 1 : 0; jB += Math.random() < .7 ? 1 : 0; $('#jobsA').textContent = jA.toLocaleString('en-US'); $('#jobsB').textContent = jB.toLocaleString('en-US'); $('#jobsTotal').textContent = (jA + jB).toLocaleString('en-US'); }, 2500);
+
+  /* ---------------- agents prompts ---------------- */
+  const PROMPTS = () => [
+    [L('租一块 RTX 5090，用一小时', 'Rent an RTX 5090 for one hour'), L('用 FLUX.1 [schnell] 生成四张图', 'Make four images with FLUX.1 [schnell]'), L('停止所有实例', 'Stop every instance'), L('把今天的收据发给我', "Send me today's receipts")],
+    [L('找最便宜的 48 GB GPU', 'Find the cheapest GPU with 48 GB'), L('把这张图变成 3D 资产', 'Turn this image into a 3D asset'), L('今天最多花 20 积分', 'Spend at most 20 credits today'), L('在 BNB Chain 上用 USDT 付款', 'Pay in USDT on BNB Chain')],
+    [L('通过 SSH 连接我的实例', 'Connect to my instance over SSH'), L('在 L40S 上运行这个模型', 'Run this model on an L40S'), L('用完就停掉 GPU', 'Stop the GPU when you are done'), L('把这段文字读出来', 'Read this text out loud')],
+  ];
+  function renderPrompts() {
+    $('#prompts').innerHTML = PROMPTS().map((row, i) => { const chips = row.map(t => `<button class="prompt-chip" data-prompt>${t}</button>`).join(''); return `<div class="prow ${i === 1 ? 'rev' : ''}" style="--dur:${44 + i * 8}s">${chips}${chips}${chips}${chips}</div>`; }).join('');
+  }
+  document.addEventListener('click', e => {
+    const c = e.target.closest('[data-prompt]'); if (!c) return;
+    const t = c.textContent, box = $('#agentTry'), body = $('#agentTryBody');
+    box.classList.add('on');
+    const gpuHit = GPUS.find(g => t.includes(g.name.split(' ').pop()) && /\d/.test(g.name)) || null;
+    const isRent = /租|Rent|Run|运行|Connect|SSH|48/.test(t);
+    const isStop = /停|Stop/.test(t);
+    const g = /48/.test(t) ? cheapestFor(48) : gpuHit || cheapestFor(24);
+    const steps = isStop
+      ? [['→', 'DELETE /v1/instances?state=running'], ['←', `<span class="code code-200">200</span> ${L('2 个实例已停止，计费已结束', '2 instances stopped, billing ended')}`]]
+      : isRent
+        ? [['→', `POST /v1/instances gpu="${g.name}"`], ['←', `<span class="code code-402">402</span> ${L('需要付款', 'Payment required')}: ${money(g.rate)} / hr · USDT · BNB Chain`], ['→', L('POST /v1/instances + 已签名的 USDT 授权', 'POST /v1/instances + signed USDT authorization')], ['←', `<span class="code code-200">200</span> ${g.name} ${L('运行中，按秒计费', 'running, billed per second')}`]]
+        : [['→', 'POST /v1/outputs model=flux-schnell'], ['←', `<span class="code code-402">402</span> ${L('需要付款：0.0028 USDT', 'Payment required: 0.0028 USDT')}`], ['→', L('POST /v1/outputs + 已签名的 USDT 授权', 'POST /v1/outputs + signed USDT authorization')], ['←', `<span class="code code-200">200</span> ${L('输出就绪，付款已结算', 'Output ready, payment settled')}`]];
+    body.innerHTML = `<div class="ln on"><span>›</span><span>${t}</span></div>` + steps.map(([a, s]) => `<div class="ln"><span>${a}</span><span>${s}</span></div>`).join('');
+    $$('.ln', body).forEach((l, i) => setTimeout(() => l.classList.add('on'), reduce ? 0 : 200 + i * 450));
+  });
+
+  /* ---------------- fee split ---------------- */
+  function renderFeeSplit() {
+    const rows = [[L('节点持有者', 'Node owners'), 80], [L('$SPARE 持有者', '$SPARE holders'), 12], [L('网络运营', 'Network'), 8]];
+    $('#feeSplit').innerHTML = rows.map(([n, v]) => `<div class="split-row"><span>${n}</span><div class="meter"><i data-w="${v}"></i></div><b>${v}%</b></div>`).join('');
+    requestAnimationFrame(() => $$('#feeSplit i').forEach(i => (i.style.width = i.dataset.w + '%')));
+  }
+
+  /* ---------------- post-quantum signature demo ---------------- */
+  // sizes from FIPS 186-5 / FIPS 204 / FIPS 205 (bytes)
+  const QS = {
+    ecdsa: { sig: 65, pk: 33, note: ['今天 BNB Smart Chain 账户使用的签名。足够小，但大型量子计算机可以从公钥推算出私钥。', 'What BNB Smart Chain accounts sign with today. Small, but a large quantum computer could derive the private key from the public key.'] },
+    mldsa: { sig: 3309, pk: 1952, note: ['ML-DSA-65（FIPS 204），基于格的签名。Hooke 之后，可以在 BSC 测试网的 ERC-4337 智能账户中使用它转账 BNB。', 'ML-DSA-65 (FIPS 204), a lattice-based signature. Since Hooke it can sign BNB transfers from an ERC-4337 smart account on BSC Testnet.'] },
+    slh: { sig: 7856, pk: 32, note: ['SLH-DSA-SHA2-128s（FIPS 205），只依赖哈希函数。公钥极小，签名最大。', 'SLH-DSA-SHA2-128s (FIPS 205), built on hash functions alone. The smallest public key and the largest signature.'] },
+  };
+  let q = 'ecdsa';
+  function renderQ() {
+    const s = QS[q], max = 7856, maxPk = 1952;
+    $('#qSig').textContent = s.sig.toLocaleString('en-US') + ' B';
+    $('#qPk').textContent = s.pk.toLocaleString('en-US') + ' B';
+    $('#qSigBar').style.width = Math.max(1.2, s.sig / max * 100) + '%';
+    $('#qPkBar').style.width = Math.max(1.2, s.pk / maxPk * 100) + '%';
+    $('#qHex').textContent = '0x' + hex(Math.min(s.sig * 2, 900)) + (s.sig * 2 > 900 ? `… (+${(s.sig - 450).toLocaleString('en-US')} B)` : '');
+    $('#qNote').textContent = L(...s.note);
+    $$('#qSchemes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.q === q)));
+  }
+  $$('#qSchemes button').forEach(b => b.addEventListener('click', () => { q = b.dataset.q; renderQ(); }));
+
+  // post-quantum transfer demo (testnet, simulated)
+  let pqRun = 0;
+  $('#pqSend')?.addEventListener('click', async () => {
+    const run = ++pqRun, log = $('#pqLog'), btn = $('#pqSend');
+    const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+    const amt = parseFloat($('#pqAmt').value) || 0.01;
+    btn.disabled = true; log.innerHTML = '';
+    const line = (a, t) => { const d = document.createElement('div'); d.className = 'ln on'; d.innerHTML = `<span>${a}</span><span>${t}</span>`; log.appendChild(d); };
+    const steps = [
+      ['›', L('创建 ERC-4337 智能账户 · BSC 测试网 (97)', 'Create ERC-4337 smart account · BSC Testnet (97)')],
+      ['›', L('生成 ML-DSA-65 密钥 · 公钥 1,952 B', 'Generate ML-DSA-65 key · public key 1,952 B')],
+      ['→', `UserOperation: send ${amt} tBNB → 0x7e3a…c19d`],
+      ['›', L('签名 · 3,309 B', 'Sign · 3,309 B')],
+      ['←', `<span class="code code-200">OK</span> ${L('链上验证器已验证后量子签名', 'Onchain verifier accepted the post-quantum signature')}`],
+    ];
+    for (const [a, t] of steps) { if (run !== pqRun) return; line(a, t); await wait(600); }
+    line('·', `<span class="mute">${L('演示：本页不会创建账户或发送交易。', 'Demo: this page creates no account and sends no transaction.')}</span>`);
+    btn.disabled = false;
+  });
+
+  /* ---------------- catalog: all GPUs ---------------- */
+  $('[data-show-all-gpus]').addEventListener('click', () => { showAllGpus = !showAllGpus; renderAll(); });
+
+  /* ---------------- copy contract ---------------- */
+  $('[data-copy-ca]').addEventListener('click', () => toast(L('合约尚未部署，没有可复制的地址。', 'The contract is not deployed yet, so there is no address to copy.')));
+
+  /* ---------------- FAQ: animated details ---------------- */
+  $$('#faqList details').forEach(d => {
+    const ans = $('.ans', d), sum = $('summary', d);
+    sum.addEventListener('click', e => {
+      e.preventDefault();
+      if (d.open) {
+        ans.style.height = ans.scrollHeight + 'px'; requestAnimationFrame(() => (ans.style.height = '0px'));
+        setTimeout(() => (d.open = false), reduce ? 0 : 280);
+      } else {
+        d.open = true; ans.style.height = '0px';
+        requestAnimationFrame(() => (ans.style.height = ans.scrollHeight + 'px'));
+        setTimeout(() => (ans.style.height = 'auto'), reduce ? 0 : 300);
+      }
+    });
+  });
+  document.addEventListener('click', e => {
+    const f = e.target.closest('[data-faq-go]'); if (!f) return;
+    const d = $(`[data-faq="${f.dataset.faqGo}"]`); if (d && !d.open) $('summary', d).click();
+  });
+
+  /* ---------------- wallet ---------------- */
+  const modal = $('#walletModal');
+  const openModal = () => { modal.classList.add('on'); $('#walletMsg').classList.remove('on'); };
+  function closeModal() { modal.classList.remove('on'); }
+  let account = null;
+  document.addEventListener('click', e => {
+    const w = e.target.closest('[data-wallet]'); if (!w) return;
+    e.preventDefault(); closeSheet();
+    if (account) { toast(`${L('已连接', 'Connected')} ${short(account)}`); return; }
+    openModal();
+  });
+  modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('[data-modal-close]')) closeModal(); });
+  const short = a => a.slice(0, 6) + '…' + a.slice(-4);
+  $$('.wallets button').forEach(b => b.addEventListener('click', async () => {
+    const msg = $('#walletMsg'); msg.classList.add('on');
+    if (b.dataset.w === 'wc') { msg.textContent = L('WalletConnect 需要项目 ID，接入后即可扫码连接。目前请使用浏览器钱包。', 'WalletConnect needs a project ID; once it is added you can scan to connect. Use a browser wallet for now.'); return; }
+    const eth = window.ethereum;
+    if (!eth) { msg.textContent = L('这个浏览器里没有找到钱包扩展。安装 MetaMask、Trust Wallet 或 Binance Wallet 后再试。', 'No wallet extension was found in this browser. Install MetaMask, Trust Wallet, or Binance Wallet and try again.'); return; }
+    try {
+      msg.textContent = L('请在钱包中确认…', 'Confirm in your wallet…');
+      const [addr] = await eth.request({ method: 'eth_requestAccounts' });
+      const chain = await eth.request({ method: 'eth_chainId' });
+      account = addr;
+      $$('[data-wallet]').forEach(x => { if (x.classList.contains('btn')) x.innerHTML = `<span>${short(addr)}</span>`; });
+      msg.textContent = chain === '0x38' ? L(`已连接 ${short(addr)} · BNB Smart Chain`, `Connected ${short(addr)} · BNB Smart Chain`) : L(`已连接 ${short(addr)}。请在钱包中切换到 BNB Smart Chain (56)。`, `Connected ${short(addr)}. Switch your wallet to BNB Smart Chain (56).`);
+      setTimeout(closeModal, 1400);
+    } catch (err) {
+      msg.textContent = L('连接已取消。', 'Connection cancelled.');
+    }
+  }));
+
+  /* ---------------- toast ---------------- */
+  let toastT;
+  function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2400); }
+
+  /* ---------------- reveal + in-view triggers ---------------- */
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    if (e.target.matches('[data-replay]')) playLog(e.target);
+    if (e.target.id === 'sshTerm') typeSSH();
+    if (e.target.id === 'screen' && !stepsSeen) { stepsSeen = true; showStep(0); }
+    io.unobserve(e.target);
+  }), { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+  $$('.rv, [data-replay], #sshTerm, #screen').forEach(el => io.observe(el));
+
+  /* ---------------- boot ---------------- */
+  heroArt();
+  applyLang();
+  renderJobCard(0);
+})();

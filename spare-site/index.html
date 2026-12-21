@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spare：BNB Chain 上的链上 GPU 云</title>
+  <meta name="description" content="Spare 是 BNB Chain 上的链上 GPU 云：按输出付费的现成 AI 模型、按秒计费的整块 GPU，以及让你的闲置显卡接单赚钱的节点网络。">
+  <meta name="theme-color" content="#f7f7f8">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@1&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- icon sprite: 24px grid, 1.5px stroke -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="foilG" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#7fbfff"/><stop offset=".3" stop-color="#e4f1ff"/><stop offset=".52" stop-color="#ffc08a"/><stop offset=".74" stop-color="#ff9fbf"/><stop offset="1" stop-color="#c3adf7"/></linearGradient>
+  <linearGradient id="markG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fbfff"/><stop offset=".35" stop-color="#e4f1ff"/><stop offset=".55" stop-color="#ffc08a"/><stop offset=".78" stop-color="#ff9fbf"/><stop offset="1" stop-color="#c3adf7"/></linearGradient>
+  </defs>
+  <symbol id="i-mark" viewBox="0 0 24 24"><rect x="2" y="2" width="9" height="9" rx="2.2" fill="url(#markG)"/><rect x="13" y="2" width="9" height="9" rx="2.2" fill="url(#markG)"/><rect x="2" y="13" width="9" height="9" rx="2.2" fill="url(#markG)"/><rect x="13.75" y="13.75" width="7.5" height="7.5" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.2 1.6"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.5 3.5 11 8l4.5 1.5L11 11l-1.5 4.5L8 11 3.5 9.5 8 8z"/><path d="M17.5 13.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/><path d="M18 3v3M16.5 4.5h3"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx=".5"/><path d="M9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.5"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4.5M10 4.5h4M9 13v1.5M15 13v1.5M2 12.5v3M22 12.5v3"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v5c0 1.7 2.7 3 6 3M3 12v5c0 1.7 2.7 3 6 3"/><ellipse cx="15.5" cy="13" rx="5.5" ry="2.7"/><path d="M10 13v4.5c0 1.5 2.5 2.7 5.5 2.7s5.5-1.2 5.5-2.7V13"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><circle cx="9" cy="9" r="1.7"/><path d="m20.5 15-4.5-4.5L5 20.5"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M3.5 9 19 4.8l.9 3.1M7.6 7.9l2-3.4M12.4 6.6l2-3.4"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 11v2M6.5 8v8M10 4.5v15M13.5 7.5v9M17 9.5v5M20.5 11v2"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2.8 8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="m4 7.4 8 4.6 8-4.6M12 12v9.2"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+  <symbol id="i-gallery" viewBox="0 0 24 24"><rect x="7" y="3.5" width="13.5" height="13.5" rx="2"/><path d="M17 20.5H5.5a2 2 0 0 1-2-2V7"/><path d="m20.5 13-3.5-3.5-7 7"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9.5V19a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19V9.5"/><path d="M3 5.5 4.5 3.5h15L21 5.5v2a2.5 2.5 0 0 1-4.5 1.5 2.5 2.5 0 0 1-4.5 0 2.5 2.5 0 0 1-4.5 0A2.5 2.5 0 0 1 3 7.5z"/><path d="M9.5 20.5v-5h5v5"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="7" rx="2"/><rect x="3.5" y="13" width="17" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4.5"/><path d="m11.2 12.3 8.8-8.8M16.5 7l2.5 2.5M14 9.5l2 2"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-brief" viewBox="0 0 24 24"><rect x="3.5" y="7" width="17" height="13" rx="2"/><path d="M8.5 7V5.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2V7M3.5 12.5h17"/></symbol>
+  <symbol id="i-infinity" viewBox="0 0 24 24"><path d="M12 12c-2-2.7-3.6-4-5.5-4a4 4 0 0 0 0 8c1.9 0 3.5-1.3 5.5-4zm0 0c2 2.7 3.6 4 5.5 4a4 4 0 0 0 0-8c-1.9 0-3.5 1.3-5.5 4z"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5V4a1.5 1.5 0 0 1 3 0v6.5M14 10.5V5.5a1.5 1.5 0 0 1 3 0V12M17 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1.3a7 7 0 0 1-5-2.1l-3.4-3.5a1.6 1.6 0 0 1 2.3-2.3L8 15"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 21s-7.5-3-7.5-9V5.5L12 3l7.5 2.5V12c0 6-7.5 9-7.5 9z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12z"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l8 8a1.5 1.5 0 0 1 0 2.1l-7.4 7.4a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.5L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.3 4.5l1.7-2M20 20v-4.5h-4.5"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-10z"/><path d="M14 3.5v5h5M9 14.5l2 2 4-4"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-gpu" viewBox="0 0 24 24"><path d="M2 6.5h1.5v12"/><rect x="3.5" y="6.5" width="18.5" height="10" rx="1.5"/><circle cx="9" cy="11.5" r="2.8"/><circle cx="9" cy="11.5" r=".6"/><path d="M14.5 9.5v4M16.5 9.5v4M18.5 9.5v4M6 16.5v2.5h9.5v-2.5"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0 0 4H19a1.5 1.5 0 0 1 1.5 1.5v3.5M20.5 16.5V19a1.5 1.5 0 0 1-1.5 1.5H5.5a2 2 0 0 1-2-2v-13"/><path d="M16.5 12H21v4.5h-4.5a2.25 2.25 0 0 1 0-4.5z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol>
+  <symbol id="i-atom" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.3"/><ellipse cx="12" cy="12" rx="9.5" ry="4"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(120 12 12)"/></symbol>
+  <symbol id="i-game" viewBox="0 0 24 24"><path d="M7 8.5h10a4.5 4.5 0 0 1 4.4 5.5l-.6 2.6a2.3 2.3 0 0 1-4 .9L15 15.5H9l-1.8 2a2.3 2.3 0 0 1-4-.9L2.6 14A4.5 4.5 0 0 1 7 8.5z"/><path d="M7.5 11v3M6 12.5h3M15.5 12h.01M17.5 13.5h.01"/></symbol>
+  <symbol id="i-therm" viewBox="0 0 24 24"><path d="M14 14.8V4.5a2 2 0 0 0-4 0v10.3a4 4 0 1 0 4 0z"/></symbol>
+  <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="M8.6 13.4 7.5 21l4.5-2.5 4.5 2.5-1.1-7.6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-4-4M20 16H6l4 4"/></symbol>
+  <symbol id="i-loader" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/></symbol>
+  <symbol id="i-bnb" viewBox="0 0 24 24"><path d="m12 3.5 2.6 2.6L12 8.7 9.4 6.1zM6.1 9.4l2.6 2.6-2.6 2.6L3.5 12zM17.9 9.4l2.6 2.6-2.6 2.6-2.6-2.6zM12 15.3l2.6 2.6-2.6 2.6-2.6-2.6zM12 9.4l2.6 2.6-2.6 2.6L9.4 12z"/></symbol>
+  <symbol id="i-dollar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.2c-.5-.9-1.6-1.5-3-1.5-1.8 0-3 .9-3 2.2 0 3 6 1.5 6 4.3 0 1.3-1.3 2.3-3 2.3-1.5 0-2.6-.6-3.1-1.6M12 6v1.7M12 16.5v1.6"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M12.5 15H17"/></symbol>
+  <symbol id="i-languages" viewBox="0 0 24 24"><path d="M4 5h8M8 3v2M5.5 5c.6 3 2.7 5.6 5.5 7M10.5 5c-.7 3.5-3.2 6.6-6.5 8"/><path d="m12 21 4-10 4 10M13.5 17.5h5"/></symbol>
+</svg>
+
+<!-- ============ top bar ============ -->
+<div class="bar-shell">
+  <header class="bar">
+    <a class="brand" href="#top" aria-label="Spare home">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mark"/></svg>
+      <span class="brand-word">SPARE</span>
+    </a>
+    <span class="bar-sep"></span>
+    <nav class="nav" aria-label="Main">
+      <div class="nav-item" data-menu>
+        <button class="nav-btn" aria-expanded="false"><span data-en="Models">模型</span><svg class="ico chev"><use href="#i-chev"/></svg></button>
+        <div class="pop" role="menu">
+          <a href="#catalog" role="menuitem"><span class="pop-ico"><svg class="ico"><use href="#i-grid"/></svg></span><span><b data-en="Catalog">模型目录</b><small data-en="Every model with its price">每个模型及其价格</small></span></a>
+          <a href="#top" data-tab-go="models" role="menuitem"><span class="pop-ico"><svg class="ico"><use href="#i-sparkles"/></svg></span><span><b data-en="Playground">体验场</b><small data-en="Make images, video, and voice">生成图像、视频与语音</small></span></a>
+          <a href="#models" data-kind-go="3d" role="menuitem"><span class="pop-ico"><svg class="ico"><use href="#i-cube"/></svg></span><span><b>3D</b><small data-en="Turn an image into a 3D asset">把一张图变成 3D 资产</small></span></a>
+          <a href="#models" role="menuitem"><span class="pop-ico"><svg class="ico"><use href="#i-gallery"/></svg></span><span><b data-en="Outputs">输出</b><small data-en="Everything you made">你生成的一切</small></span></a>
+        </div>
+      </div>
+      <div class="nav-item" data-menu>
+        <button class="nav-btn" aria-expanded="false"><span data-en="GPUs">GPU</span><svg class="ico chev"><use href="#i-chev"/></svg></button>
+        <div class="pop" role="menu">
+          <a href="#gpus" role="menuitem"><span class="pop-ico"><svg class="ico"><use href="#i-store"/></svg></span><span><b data-en="Marketplace">市场</b><small data-en="Every GPU with its rate">每块 GPU 及其费率</small></span></a>
+          <a href="#top" data-tab-go="rental" role="menuitem"><span class="pop-ico"><svg class="ico"><use href="#i-server"/></svg></span><span><b data-en="My instances">我的实例</b><small data-en="What you are renting now">你正在租用的</small></span></a>
+          <a href="#rental" role="menuitem"><span class="pop-ico"><svg class="ico"><use href="#i-terminal"/></svg></span><span><b data-en="SSH and Jupyter">SSH 与 Jupyter</b><small data-en="Connect to a running instance">连接正在运行的实例</small></span></a>
+          <a href="#rental" role="menuitem"><span class="pop-ico"><svg class="ico"><use href="#i-key"/></svg></span><span><b data-en="SSH keys">SSH 密钥</b><small data-en="The keys of a new instance">新实例使用的密钥</small></span></a>
+        </div>
+      </div>
+      <div class="nav-item" data-menu>
+        <button class="nav-btn" aria-expanded="false"><span data-en="Earn">赚取</span><svg class="ico chev"><use href="#i-chev"/></svg></button>
+        <div class="pop" role="menu">
+          <a href="#earn" role="menuitem"><span class="pop-ico"><svg class="ico"><use href="#i-gpu"/></svg></span><span><b data-en="Run a node">运行节点</b><small data-en="Four steps from idle to earning">从闲置到赚钱，四步</small></span></a>
+          <a href="#planner" role="menuitem"><span class="pop-ico"><svg class="ico"><use href="#i-moon"/></svg></span><span><b data-en="Idle planner">闲置时长</b><small data-en="Count the hours your GPU sits unused">算一算你的 GPU 闲置多久</small></span></a>
+          <a href="#token" role="menuitem"><span class="pop-ico"><svg class="ico"><use href="#i-award"/></svg></span><span><b data-en="Rewards">奖励</b><small data-en="Paid in USDT on BNB Chain">在 BNB Chain 上以 USDT 结算</small></span></a>
+        </div>
+      </div>
+      <a class="nav-btn" href="#agents" data-en="Agents">智能体</a>
+      <a class="nav-btn" href="#quantum" data-en="Quantum security">抗量子安全</a>
+      <a class="nav-btn" href="#token">$SPARE</a>
+      <a class="nav-btn nav-hide-md" href="#routing" data-en="Routing">路由</a>
+      <a class="nav-btn nav-hide-md" href="#faq" data-en="FAQ">常见问题</a>
+    </nav>
+    <div class="bar-end">
+      <button class="nav-btn lang-btn" data-lang-toggle aria-label="Switch language"><svg class="ico"><use href="#i-languages"/></svg><span class="lang-now">EN</span></button>
+      <button class="btn btn-primary" data-wallet><span data-en="Connect wallet">连接钱包</span></button>
+      <button class="menu-toggle" aria-label="Menu" data-sheet-open><svg class="ico"><use href="#i-menu"/></svg></button>
+    </div>
+  </header>
+</div>
+
+<!-- mobile sheet -->
+<div class="sheet-veil" data-sheet-close></div>
+<div class="sheet" role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="sheet-head"><h2 data-en="Menu">菜单</h2><button class="icon-btn" aria-label="Close" data-sheet-close><svg class="ico"><use href="#i-x"/></svg></button></div>
+  <div class="sheet-body">
+    <div class="sheet-group"><span class="label" data-en="Models">模型</span>
+      <a href="#catalog"><svg class="ico"><use href="#i-grid"/></svg><span data-en="Catalog">模型目录</span></a>
+      <a href="#top" data-tab-go="models"><svg class="ico"><use href="#i-sparkles"/></svg><span data-en="Playground">体验场</span></a>
+      <a href="#models" data-kind-go="3d"><svg class="ico"><use href="#i-cube"/></svg>3D</a>
+    </div>
+    <div class="sheet-group"><span class="label" data-en="GPUs">GPU</span>
+      <a href="#gpus"><svg class="ico"><use href="#i-store"/></svg><span data-en="Marketplace">市场</span></a>
+      <a href="#top" data-tab-go="rental"><svg class="ico"><use href="#i-server"/></svg><span data-en="My instances">我的实例</span></a>
+      <a href="#rental"><svg class="ico"><use href="#i-key"/></svg><span data-en="SSH keys">SSH 密钥</span></a>
+    </div>
+    <div class="sheet-group"><span class="label" data-en="Earn">赚取</span>
+      <a href="#earn"><svg class="ico"><use href="#i-gpu"/></svg><span data-en="Run a node">运行节点</span></a>
+      <a href="#planner"><svg class="ico"><use href="#i-moon"/></svg><span data-en="Idle planner">闲置时长</span></a>
+    </div>
+    <div class="sheet-group"><span class="label">Spare</span>
+      <a href="#agents"><svg class="ico"><use href="#i-bot"/></svg><span data-en="Agents">智能体</span></a>
+      <a href="#quantum"><svg class="ico"><use href="#i-lock"/></svg><span data-en="Quantum security">抗量子安全</span></a>
+      <a href="#token"><svg class="ico"><use href="#i-coins"/></svg>$SPARE</a>
+      <a href="#faq"><svg class="ico"><use href="#i-file"/></svg><span data-en="FAQ">常见问题</span></a>
+      <a href="#" data-lang-toggle><svg class="ico"><use href="#i-languages"/></svg><span data-en="中文">English</span></a>
+    </div>
+  </div>
+  <div class="sheet-foot"><button class="btn btn-primary" data-wallet><span data-en="Connect wallet">连接钱包</span></button></div>
+</div>
+
+<main id="top">
+
+<!-- ============ hero ============ -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <h1 data-en="Idle GPUs, put to work &lt;span class='foil-text'&gt;onchain&lt;/span&gt;">闲置 GPU，<br><span class="foil-text">上链</span>开跑</h1>
+        <p class="hero-lede" data-en="The onchain GPU cloud on BNB Chain. Pay with USDT, USDC, BNB, or $SPARE, and Spare routes every rental and output to the cheapest GPU that fits. Your idle card can take jobs and earn too. For you or your agent.">BNB Chain 上的链上 GPU 云。用 USDT、USDC、BNB 或 $SPARE 付款，Spare 会把每一次租用和每一个输出路由到最便宜的合适 GPU；你的闲置显卡也能接单赚钱。为你，也为你的智能体。</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="#demo" data-en="Open dashboard">打开控制台</a>
+          <a class="btn btn-ghost btn-lg" href="#earn" data-en="Run a node">运行节点</a>
+        </div>
+      </div>
+      <div class="hero-art" id="heroArt" aria-hidden="true"></div>
+    </div>
+
+    <!-- tabbed demo -->
+    <div class="demo" id="demo">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true" data-tab="models"><svg class="ico"><use href="#i-sparkles"/></svg><span data-en="Models">模型</span></button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="rental"><svg class="ico"><use href="#i-chip"/></svg><span data-en="GPU rental">GPU 租用</span></button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="earn"><svg class="ico"><use href="#i-coins"/></svg><span data-en="Earn">赚取</span></button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="routing"><svg class="ico"><use href="#i-route"/></svg><span data-en="Routing">路由</span></button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="agents"><svg class="ico"><use href="#i-bot"/></svg><span data-en="Agents">智能体</span></button>
+      </div>
+      <div class="stage">
+
+        <!-- models -->
+        <div class="pane on" data-pane="models">
+          <div class="card card-pad make">
+            <h3 data-en="Make an image">生成一张图</h3>
+            <label class="label field-label" for="prompt" data-en="Prompt">提示词</label>
+            <input class="field" id="prompt" value="大理石桌面上的一块 GPU，影棚摄影" data-en-value="A studio photo of a GPU on a marble table" autocomplete="off">
+            <div class="make-meta">
+              <div><span class="label" data-en="Model">模型</span>
+                <div class="select-wrap"><select id="modelSel" aria-label="Model"></select><svg class="ico"><use href="#i-chev"/></svg></div>
+              </div>
+              <div><span class="label" data-en="Price">价格</span><div class="v" id="modelPrice"></div></div>
+            </div>
+            <p class="make-note" data-en="30% off the listed price">比标价低 30%</p>
+            <button class="btn btn-primary" id="makeBtn"><span data-en="Make image">生成图像</span></button>
+            <div class="output" id="output"><canvas id="outCanvas" width="640" height="400"></canvas><span class="tag" id="outTag"></span></div>
+          </div>
+          <div class="card credits" data-credits-card>
+            <div class="credits-head">
+              <div class="row1"><span class="label" data-en="Spare credits">Spare 积分</span><span class="pill" data-en="30% off">7 折</span></div>
+              <div class="big"><span data-balance>24.2280</span> <small data-en="credits">积分</small></div>
+            </div>
+            <div data-model-list></div>
+          </div>
+        </div>
+
+        <!-- rental -->
+        <div class="pane" data-pane="rental">
+          <div class="card">
+            <div class="credits-head" style="padding:14px 16px"><div class="row1"><span class="label" data-en="Rates per GPU hour">每 GPU 小时费率</span><span class="pill" data-en="30% off">7 折</span></div></div>
+            <div data-gpu-list="pick"></div>
+          </div>
+          <div class="card card-pad">
+            <div class="inst-head"><b style="display:flex;align-items:center;gap:8px"><i class="dot live" id="instDot"></i><span id="instState" data-en="Instance running">实例运行中</span></b><span id="instGpu">H100 SXM</span></div>
+            <div class="kv">
+              <div><span class="label" data-en="Elapsed">已运行</span><div class="v" id="instElapsed">00:12:22</div></div>
+              <div><span class="label" data-en="Rate">费率</span><div class="v" id="instRate"></div></div>
+            </div>
+            <span class="label" data-en="Cost so far">目前花费</span>
+            <div class="v" style="font-size:16px;font-weight:500;margin:4px 0 16px" id="instCost">0.8224 <span data-en="credits">积分</span></div>
+            <button class="btn btn-ghost" style="width:100%" id="instBtn"><span data-en="Stop instance">停止实例</span></button>
+          </div>
+        </div>
+
+        <!-- earn -->
+        <div class="pane" data-pane="earn">
+          <div class="card card-pad">
+            <div class="inst-head"><b style="display:flex;align-items:center;gap:8px"><i class="dot" id="nodeDot"></i><span id="nodeState" data-en="Node paused">节点已暂停</span></b><span>RTX 4080 · 16 GB</span></div>
+            <div class="kv">
+              <div><span class="label" data-en="Jobs done">已完成任务</span><div class="v" id="nodeJobs">1,284</div></div>
+              <div><span class="label" data-en="Earned today">今日收益</span><div class="v"><span id="nodeEarn">0.000</span> <small>USDT</small></div></div>
+            </div>
+            <span class="label" data-en="Running now">正在运行</span>
+            <div class="v" style="font-size:15px;font-weight:500;margin:4px 0 16px" id="nodeNow"><span data-en="Nothing, waiting for the next job">暂无，等待下一个任务</span></div>
+            <button class="btn btn-primary" style="width:100%" id="nodeBtn"><span data-en="Start node">启动节点</span></button>
+          </div>
+          <div class="card">
+            <div class="credits-head"><div class="row1"><span class="label" data-en="Jobs on the network · USDT">网络上的任务 · USDT</span><span class="pill pill-ok" data-en="Listed prices">挂牌价</span></div></div>
+            <div data-job-list></div>
+          </div>
+        </div>
+
+        <!-- routing -->
+        <div class="pane" data-pane="routing">
+          <div class="card card-pad">
+            <span class="label" data-en="Pay with">支付方式</span>
+            <div class="chips" data-pay-chips></div>
+            <p class="make-note" style="margin:10px 0 0" data-en="Each one buys Spare credits, 30% off at launch.">每一种都可以购买 Spare 积分，上线期间 7 折。</p>
+            <div class="divider"></div>
+            <span class="label" data-en="Routes to">路由到</span>
+            <p style="font-size:13px;color:var(--muted);margin-top:4px"><span data-en="Your rental needs">你的租用需要</span> <b id="vramNeed" style="color:var(--ink);font-weight:500">20 GB</b></p>
+            <input type="range" class="range" id="vramRange" min="8" max="180" step="4" value="20" aria-label="VRAM">
+            <div class="route-pick" id="routePick"></div>
+          </div>
+          <div class="card">
+            <div class="credits-head">
+              <div class="row1"><span class="label" data-en="Spare credits">Spare 积分</span><span class="pill" data-en="30% off">7 折</span></div>
+              <div class="big"><span data-balance>24.2280</span> <small data-en="credits">积分</small></div>
+            </div>
+            <div class="list-row"><svg class="ico"><use href="#i-swap"/></svg><div class="nm"><b id="payIn">USDT → <span data-en="credits">积分</span></b><small id="payNote" data-en="1 USDT buys 1 credit">1 USDT 购买 1 积分</small></div><div class="pr" id="payRate">1.0000</div></div>
+            <div data-gpu-list="mini"></div>
+          </div>
+        </div>
+
+        <!-- agents -->
+        <div class="pane" data-pane="agents">
+          <div class="term" id="agentLog">
+            <span class="label">AGENT.LOG</span>
+            <div class="ln"><span>→</span><span>POST /v1/outputs model=flux-schnell</span></div>
+            <div class="ln"><span>←</span><span><span class="code code-402">402</span> <span data-en="Payment required: 0.0028 USDT on BNB Chain">需要付款：BNB Chain 上 0.0028 USDT</span></span></div>
+            <div class="ln"><span>→</span><span data-en="POST /v1/outputs + signed USDT authorization">POST /v1/outputs + 已签名的 USDT 授权</span></div>
+            <div class="ln"><span>←</span><span><span class="code code-200">200</span> <span data-en="Output ready, payment settled">输出就绪，付款已结算</span></span></div>
+          </div>
+          <div class="card card-pad">
+            <b style="font-size:14px;font-weight:500" data-en="Agent budget">智能体预算</b>
+            <span class="label" style="display:block;margin-top:16px" data-en="Spent today">今日已花费</span>
+            <div class="big"><span id="agentSpent">12.40</span> <small data-en="of 50 credits">/ 50 积分</small></div>
+            <div class="meter" style="margin:12px 0 16px"><i id="agentBar" style="width:24.8%"></i></div>
+            <button class="btn btn-ghost btn-danger" style="width:100%" id="agentBtn"><span data-en="Stop this agent">停止这个智能体</span></button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- marquee of GPUs and models -->
+<div class="marquee mq-mask" aria-label="GPUs and models">
+  <div class="mq-row" style="--dur:70s" data-mq="gpus"></div>
+  <div class="mq-row rev" style="--dur:80s" data-mq="models"></div>
+</div>
+
+<!-- ============ routing (dark) ============ -->
+<section class="sec sec-dark dark notch-top notch-bottom" id="routing" style="--seam:#fff">
+  <div class="wrap">
+    <div class="head-c rv">
+      <span class="eyebrow" data-en="Routing">路由</span>
+      <h2 class="h2" data-en="Every route ends at &lt;span class='foil-text'&gt;the right GPU&lt;/span&gt;">每条路由，都通向<span class="foil-text">合适的 GPU</span></h2>
+      <p class="lede" data-en="Pay from any route on BNB Chain. Spare finds the cheapest GPU that fits, stops it when it sits idle, and gives your money back if it never starts.">在 BNB Chain 上用任意方式付款。Spare 找到最便宜的合适 GPU，闲置时自动停止，启动失败就把钱退给你。</p>
+    </div>
+
+    <p class="sub-label" data-en="Ways to pay">支付方式</p>
+    <div class="bento">
+      <div class="tile span-2 rv">
+        <div class="vis">
+          <div style="display:flex;flex-direction:column;align-items:center">
+            <div class="knob"><svg class="ico"><use href="#i-dollar"/></svg></div>
+            <div style="width:1px;height:26px;background:#ffffff14"></div>
+            <div class="digits" id="usdDigits"></div>
+          </div>
+        </div>
+        <h3 data-en="USDT from a wallet">钱包里的 USDT</h3>
+        <p data-en="Send USDT or USDC on BNB Smart Chain and it becomes Spare credits, one balance for outputs and rentals.">在 BNB Smart Chain 上发送 USDT 或 USDC，即可换成 Spare 积分——输出和租用共用一个余额。</p>
+      </div>
+      <div class="tile rv">
+        <div class="vis" style="flex-direction:column;align-items:stretch;gap:24px;padding:0 24px">
+          <div class="slot" style="width:100%"><svg class="ico spin"><use href="#i-loader"/></svg>402 Payment required</div>
+          <div class="slot" style="width:88%;margin-left:12%"><svg class="ico"><use href="#i-check"/></svg>200 Output ready</div>
+        </div>
+        <h3 data-en="Pay per request with HTTP 402">HTTP 402，按请求付款</h3>
+        <p data-en="An agent pays each output or GPU rental with one signature, with no account, no API key, and no gas.">智能体只需一次签名就能为每个输出或 GPU 租用付款——无需账户、无需 API 密钥、无需 gas。</p>
+      </div>
+      <div class="tile rv">
+        <div class="vis">
+          <svg viewBox="0 0 300 130" style="width:100%;max-width:300px;overflow:visible" fill="none">
+            <path d="M58 24h40l24 30M58 65h64M58 106h40l24-30M178 65h60" stroke="#ffffff1a"/>
+            <g class="swap-src"><circle cx="40" cy="24" r="17" fill="#26262c" stroke="#ffffff14"/><circle cx="40" cy="65" r="17" fill="#26262c" stroke="#ffffff14"/><circle cx="40" cy="106" r="17" fill="#26262c" stroke="#ffffff14"/></g>
+            <text x="40" y="28" text-anchor="middle" font-family="Geist Mono" font-size="10" fill="#d9d9de">BNB</text>
+            <text x="40" y="69" text-anchor="middle" font-family="Geist Mono" font-size="10" fill="#d9d9de">ETH</text>
+            <text x="40" y="110" text-anchor="middle" font-family="Geist Mono" font-size="9" fill="#d9d9de">BTCB</text>
+            <rect x="122" y="37" width="56" height="56" rx="12" fill="#2f3037" stroke="#ffffff26"/><rect x="117" y="32" width="66" height="66" rx="15" stroke="#0b0b0d" stroke-width="4"/>
+            <path d="M140 58h20l-5-5M160 72h-20l5 5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="256" cy="65" r="17" fill="#26262c" stroke="#ffffff14"/><text x="256" y="69" text-anchor="middle" font-family="Geist Mono" font-size="9" fill="#fff">USDT</text>
+            <circle r="2.5" fill="#ffc08a"><animateMotion dur="2.4s" repeatCount="indefinite" path="M58 24h40l24 30 56 11h60"/></circle>
+          </svg>
+        </div>
+        <h3 data-en="Pay with BNB, ETH, or BTCB">用 BNB、ETH 或 BTCB 支付</h3>
+        <p data-en="Pay with the tokens in your wallet. PancakeSwap swaps them to USDT on the way in.">直接用钱包里的代币付款，入账时经 PancakeSwap 兑换成 USDT。</p>
+      </div>
+      <div class="tile rv">
+        <div class="vis">
+          <svg viewBox="0 0 300 140" style="width:100%;max-width:300px" fill="none">
+            <g stroke="#ffffff18" stroke-dasharray="1 6" stroke-linecap="round" stroke-width="2"><path d="M30 140a120 120 0 0 1 240 0"/><path d="M70 140a80 80 0 0 1 160 0"/><path d="M110 140a40 40 0 0 1 80 0"/></g>
+            <g fill="#ffffff55"><circle cx="60" cy="88" r="1.5"/><circle cx="150" cy="30" r="1.5"/><circle cx="240" cy="70" r="1.5"/><circle cx="95" cy="110" r="1.5"/><circle cx="205" cy="105" r="1.5"/></g>
+            <rect x="100" y="8" width="100" height="24" rx="12" fill="#2f3037" stroke="#ffffff14"/><text x="150" y="24" text-anchor="middle" font-family="Geist Mono" font-size="11" fill="#d9d9de" id="apyText">4.1% APR</text>
+            <circle cx="150" cy="128" r="22" fill="#2f3037" stroke="#ffffff20"/><use href="#i-bnb" x="138" y="116" width="24" height="24" stroke="#fff" stroke-width="1.4"/>
+          </svg>
+        </div>
+        <h3 data-en="The yield of your staked BNB">质押 BNB 的收益</h3>
+        <p data-en="Stake BNB and keep it, while its yield becomes GPU seconds.">质押 BNB 并继续持有，它产生的收益自动变成 GPU 秒数。</p>
+      </div>
+      <div class="tile rv">
+        <div class="vis" style="flex-direction:column">
+          <div class="knob lg"><svg viewBox="0 0 24 24" style="width:44px;height:44px"><use href="#i-mark"/></svg></div>
+          <span class="mini-pill" style="margin-top:-6px;position:relative" data-en="Burns every hour">每小时销毁</span>
+        </div>
+        <h3 data-en="Pay with $SPARE">用 $SPARE 支付</h3>
+        <p data-en="Pay in $SPARE, and the $SPARE of used credits burns every hour.">用 $SPARE 付款，已用积分对应的 $SPARE 每小时销毁一次。</p>
+      </div>
+    </div>
+
+    <p class="sub-label" data-en="Ways to run">运行方式</p>
+    <div class="bento">
+      <div class="tile tall rv">
+        <h3>spare/auto</h3>
+        <p data-en="It reads the VRAM your rental needs and picks the cheapest GPU that fits.">读取你的租用所需显存，挑选最便宜的合适 GPU。</p>
+        <div class="vis">
+          <div class="rig">
+            <div class="rig-face"><div class="rig-fan" id="autoFan"><i></i></div><div class="rig-vent"></div></div>
+            <div class="rig-row"><span data-en="Needs">需要</span><b id="autoNeed">20 GB</b></div>
+            <div class="rig-row"><span data-en="Picks">选择</span><b id="autoPick">RTX A4500</b></div>
+            <div class="rig-row"><span data-en="Rate">费率</span><b id="autoRate"><s>$0.25</s> $0.17 / hr</b></div>
+            <button class="btn btn-ghost" id="autoBtn"><span data-en="Rent this GPU">租用这块 GPU</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="tile rv">
+        <div class="vis">
+          <div class="mode" id="modeSel">
+            <button aria-pressed="true" data-mode="cheap"><span class="knob"><svg class="ico"><use href="#i-tag"/></svg></span><span data-en="Cheapest">最便宜</span></button>
+            <button aria-pressed="false" data-mode="fast"><span class="knob"><svg class="ico"><use href="#i-zap"/></svg></span><span data-en="Fastest">最快</span></button>
+            <button aria-pressed="false" data-mode="secure"><span class="knob"><svg class="ico"><use href="#i-shield"/></svg></span><span data-en="Secure">安全</span></button>
+          </div>
+        </div>
+        <h3 data-en="Cheapest, fastest, or secure">最便宜、最快，或最安全</h3>
+        <p id="modeNote" data-en="Say what matters most, and every rental follows it.">告诉我们你最看重什么，每次租用都会照做。</p>
+      </div>
+      <div class="tile rv">
+        <div class="vis" style="flex-direction:column;align-items:stretch;padding:0 24px">
+          <div class="slot" style="justify-content:space-between"><span style="display:flex;gap:10px;align-items:center"><svg class="ico spin"><use href="#i-loader"/></svg><span data-en="GPU failed to start">GPU 启动失败</span></span><span id="failClock">14:09</span></div>
+          <div style="display:flex;align-items:center;gap:12px;margin:16px 0 0 48px"><span class="knob" style="width:38px;height:38px"><svg class="ico" style="width:15px;height:15px"><use href="#i-refresh"/></svg></span><span class="mono" style="font-size:12.5px;color:var(--gray-200)" data-en="Credits back">积分已退回</span></div>
+        </div>
+        <h3 data-en="A refund if it fails">失败即退款</h3>
+        <p data-en="If a GPU fails to start, Spare moves you to another one or gives your credits back.">如果 GPU 启动失败，Spare 会帮你换一块，或者退回你的积分。</p>
+      </div>
+      <div class="tile rv">
+        <div class="vis" style="flex-direction:column">
+          <div class="bars" id="idleBars"></div>
+          <span class="caption"><svg class="ico"><use href="#i-pause"/></svg><span data-en="No work, so it stopped">没有任务，所以停止了</span></span>
+        </div>
+        <h3 data-en="A stop when it sits idle">闲置即停止</h3>
+        <p data-en="A GPU with nothing to do stops, so your balance stops too.">没事可做的 GPU 会自动停止，你的余额也就不再扣费。</p>
+      </div>
+      <div class="tile rv">
+        <div class="vis" style="flex-direction:column">
+          <div class="knob lg" style="width:76px;height:76px"><svg class="ico" style="width:26px;height:26px"><use href="#i-shield"/></svg></div>
+          <div class="track" style="margin-top:22px"><i id="budgetTrack"></i></div>
+          <span class="caption" id="budgetCap">12.40 of 50 credits</span>
+        </div>
+        <h3 data-en="A budget for each agent">每个智能体一份预算</h3>
+        <p data-en="A spend cap and one switch that stops it. Only you can change them.">一个支出上限，一个停止开关。只有你能修改它们。</p>
+      </div>
+      <div class="tile rv">
+        <div class="vis"><div class="hexwall" id="hexwall"></div><span class="hash-tag" id="hashTag">0x9f2c…1a24</span><span class="knob" style="position:relative;margin-top:60px;border-radius:12px"><svg class="ico"><use href="#i-file"/></svg></span></div>
+        <h3 data-en="Receipts onchain">链上收据</h3>
+        <p data-en="A signed record on BNB Chain of the GPU seconds you used and what they cost.">在 BNB Chain 上留下签名记录：你用了多少 GPU 秒、花了多少钱。</p>
+      </div>
+      <div class="tile span-2 market rv" style="justify-content:flex-start">
+        <h3 data-en="A market of GPU seconds">GPU 秒数市场</h3>
+        <p data-en="Wallets with $SPARE sell the GPU seconds they do not use, and you buy the cheapest ones first.">持有 $SPARE 的钱包出售自己用不完的 GPU 秒数，你优先买到最便宜的。</p>
+        <div class="vis" style="margin:24px 0 0;justify-content:space-between">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:10px;font-size:13px;color:var(--gray-400)"><span class="knob"><svg class="ico"><use href="#i-link"/></svg></span><span data-en="Seller">卖家</span></div>
+          <span class="wire" style="position:static;flex:1;height:1px;margin:0 16px"></span>
+          <div class="slot" id="sellSlot"><svg class="ico spin"><use href="#i-loader"/></svg><span id="sellText">Selling 1,000 GPU seconds</span></div>
+          <span class="wire" style="position:static;flex:1;height:1px;margin:0 16px"></span>
+          <div class="stack-rows" id="sellRows"><div class="srow"><i class="o"></i><i class="l"></i><i class="v"></i><i class="sq"></i></div><div class="srow"><i class="o"></i><i class="l"></i><i class="v"></i><i class="sq"></i></div><div class="srow"><i class="o"></i><i class="l"></i><i class="v"></i><i class="sq"></i></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ models (light) ============ -->
+<section class="sec sec-light" id="models">
+  <div class="wrap">
+    <div class="head-l rv">
+      <span class="eyebrow" data-en="Models">模型</span>
+      <h2 class="h2" data-en="Images, video, voice,&lt;br&gt;and 3D, &lt;span class='foil-text'&gt;paid per output&lt;/span&gt;">图像、视频、语音与 3D，<br><span class="foil-text">按输出付费</span></h2>
+      <p class="lede" data-en="Spare gives you ready media models. Send a prompt, get the output, and pay for each output with Spare credits.">Spare 为你准备好了现成的媒体模型。发送提示词，拿到输出，每个输出用 Spare 积分付费。</p>
+      <a class="link" href="#catalog"><span data-en="See the catalog">查看模型目录</span><svg class="ico"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="trio">
+      <div class="fcard rv">
+        <h3 data-en="Every kind of output">各种类型的输出</h3>
+        <p data-en="Text to image, image to video, image to 3D, and text to voice, from ready models. One API for all of them.">文生图、图生视频、图生 3D、文字转语音，全都来自现成模型。一个 API 搞定。</p>
+        <div class="push"><div class="card kinds">
+          <span class="pill pill-mute" data-en="Prompt or image">提示词或图片</span>
+          <ul id="kindList"></ul>
+          <div class="kind-tabs" id="kindTabs">
+            <button aria-pressed="false" data-kind="image"><svg class="ico"><use href="#i-image"/></svg><span data-en="Image">图像</span></button>
+            <button aria-pressed="false" data-kind="video"><svg class="ico"><use href="#i-video"/></svg><span data-en="Video">视频</span></button>
+            <button aria-pressed="false" data-kind="voice"><svg class="ico"><use href="#i-wave"/></svg><span data-en="Voice">语音</span></button>
+            <button aria-pressed="false" data-kind="3d"><svg class="ico"><use href="#i-cube"/></svg>3D</button>
+          </div>
+        </div></div>
+      </div>
+      <div class="fcard rv">
+        <h3 data-en="A price for each output">每个输出一个价格</h3>
+        <p data-en="Each image, clip, voice file, and 3D asset has its own price, taken from your Spare credits. No subscription, no seats.">每张图、每段视频、每个语音文件、每个 3D 资产都有自己的价格，从你的 Spare 积分中扣除。没有订阅，没有席位。</p>
+        <div class="push"><div class="card">
+          <div class="credits-head"><div class="row1"><span class="label" data-en="Spare credits">Spare 积分</span><span class="pill" data-en="30% off">7 折</span></div><div class="big"><span data-balance>24.2280</span> <small data-en="credits">积分</small></div></div>
+          <div data-model-list="static"></div>
+        </div></div>
+      </div>
+      <div class="fcard rv">
+        <h3 data-en="Agents pay per request">智能体按请求付费</h3>
+        <p data-en="An agent gets a 402 with the price, signs one USDT authorization on BNB Chain, and gets its output in the same request.">智能体收到带价格的 402，在 BNB Chain 上签一次 USDT 授权，同一个请求里就拿到输出。</p>
+        <div class="push"><div class="term" data-replay>
+          <span class="label">AGENT.LOG</span>
+          <div class="ln"><span>→</span><span>POST /v1/outputs model=flux-schnell</span></div>
+          <div class="ln"><span>←</span><span><span class="code code-402">402</span> <span data-en="Payment required: 0.0028 USDT on BNB Chain">需要付款：BNB Chain 上 0.0028 USDT</span></span></div>
+          <div class="ln"><span>→</span><span data-en="POST /v1/outputs + signed USDT authorization">POST /v1/outputs + 已签名的 USDT 授权</span></div>
+          <div class="ln"><span>←</span><span><span class="code code-200">200</span> <span data-en="Output ready, payment settled">输出就绪，付款已结算</span></span></div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GPU rental (light) ============ -->
+<section class="sec sec-light" id="rental" style="padding-top:0">
+  <div class="wrap">
+    <div class="head-l rv">
+      <span class="eyebrow" data-en="GPU rental">GPU 租用</span>
+      <h2 class="h2" data-en="Rent a whole GPU, &lt;span class='foil-text'&gt;billed per second&lt;/span&gt;">租整块 GPU，<span class="foil-text">按秒计费</span></h2>
+      <p class="lede" data-en="A GPU instance with SSH and Jupyter, from an RTX 2000 Ada to a B300. Start it when you need it, stop it when you are done, and pay only for the seconds it runs.">带 SSH 和 Jupyter 的 GPU 实例，从 RTX 2000 Ada 到 B300。需要时启动，用完就停，只为运行的每一秒付费。</p>
+      <a class="link" href="#gpus"><span data-en="See the marketplace">查看市场</span><svg class="ico"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="trio">
+      <div class="fcard rv" style="min-height:0">
+        <h3 data-en="A rate for every GPU">每块 GPU 一个费率</h3>
+        <p data-en="Each GPU has one rate per GPU hour. No contract, no minimum term.">每块 GPU 都有一个按小时的费率。没有合同，没有最短期限。</p>
+        <div class="push"><div class="card">
+          <div class="credits-head" style="padding:14px 16px"><div class="row1"><span class="label" data-en="Rates per GPU hour">每 GPU 小时费率</span><span class="pill" data-en="30% off">7 折</span></div></div>
+          <div data-gpu-list="static"></div>
+        </div></div>
+      </div>
+      <div class="fcard rv" style="min-height:0">
+        <h3 data-en="SSH and Jupyter, ready to use">SSH 与 Jupyter，开箱即用</h3>
+        <p data-en="Add your SSH key, pick a GPU, and connect. Every instance also serves Jupyter for notebooks.">添加你的 SSH 密钥，选一块 GPU，然后连接。每个实例同时提供 Jupyter 笔记本。</p>
+        <div class="push"><div class="term" id="sshTerm" style="min-height:224px"><span class="label">SSH</span><div id="sshBody"></div></div></div>
+      </div>
+      <div class="fcard rv" style="min-height:0">
+        <h3 data-en="Billed per second in Spare credits">按秒以 Spare 积分计费</h3>
+        <p data-en="The meter runs while the instance runs, and the cost comes out of your Spare credits second by second.">实例运行时计费表就在走，费用按秒从你的 Spare 积分中扣除。</p>
+        <div class="push"><div class="card card-pad">
+          <div class="inst-head"><b data-en="Instance running" id="inst2State">实例运行中</b><span>H100 SXM</span></div>
+          <div class="kv">
+            <div><span class="label" data-en="Elapsed">已运行</span><div class="v" id="inst2Elapsed">00:12:22</div></div>
+            <div><span class="label" data-en="Rate">费率</span><div class="v"><s>$3.99</s> $2.79 <small>/ hr</small></div></div>
+          </div>
+          <span class="label" data-en="Cost so far">目前花费</span>
+          <div style="font-size:16px;font-weight:500;margin:4px 0 16px" id="inst2Cost">0.8224</div>
+          <button class="btn btn-ghost" style="width:100%" id="inst2Btn"><span data-en="Stop instance">停止实例</span></button>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ earn: four steps (dark) ============ -->
+<section class="sec sec-dark dark notch-top notch-bottom" id="earn" style="--seam:var(--gray-50)">
+  <div class="wrap">
+    <div class="steps-grid">
+      <div class="steps-intro rv">
+        <span class="eyebrow" data-en="For GPU owners">GPU 持有者</span>
+        <h2 class="h2" data-en="Four steps from &lt;span class='serif'&gt;idle to earning&lt;/span&gt;">从<span class="serif">闲置到赚钱</span>，只需四步</h2>
+        <p class="lede" data-en="Install the node, hold $100 of $SPARE, and run the jobs that fit your card. You are paid in USDT on BNB Chain.">安装节点，持有价值 $100 的 $SPARE，运行适合你显卡的任务。报酬以 USDT 在 BNB Chain 上结算。</p>
+        <ol class="steps" id="steps">
+          <li class="step on" data-step="0"><div class="step-h"><span class="n">01</span><b data-en="Install the node">安装节点</b></div><p data-en="One command on Windows 10/11 or Ubuntu 24.04+ with an NVIDIA GPU. The client detects your GPU, installs the models, and links your wallet.">在装有 NVIDIA GPU 的 Windows 10/11 或 Ubuntu 24.04+ 上运行一条命令。客户端会识别你的 GPU、安装模型并绑定钱包。</p></li>
+          <li class="step" data-step="1"><div class="step-h"><span class="n">02</span><b data-en="Hold $100 of $SPARE">持有 $100 的 $SPARE</b></div><p data-en="Your stake is what puts your node in line for jobs. It stays in your wallet, and a bad result can cost part of it.">质押让你的节点排进任务队列。它留在你的钱包里，交付错误结果会被扣除一部分。</p></li>
+          <li class="step" data-step="2"><div class="step-h"><span class="n">03</span><b data-en="Run jobs">运行任务</b></div><p data-en="The scheduler sends image, video, and inference jobs that fit your VRAM, only in the hours you set as idle.">调度器只在你设定的闲置时段，派发适合你显存的图像、视频和推理任务。</p></li>
+          <li class="step" data-step="3"><div class="step-h"><span class="n">04</span><b data-en="Get paid">获得报酬</b></div><p data-en="Each verified job settles in USDT to your wallet on BNB Chain. Withdraw any time, with no minimum.">每个通过验证的任务都以 USDT 结算到你在 BNB Chain 上的钱包。随时提取，没有门槛。</p></li>
+        </ol>
+        <p class="steps-hint" data-en="Auto-plays · hover to pause">自动播放 · 悬停暂停</p>
+      </div>
+      <div class="screen rv" id="screen">
+        <div class="screen-top"><span class="live"><i class="dot live"></i>spare node start</span><span><b id="stepNo">01</b> / 04</span></div>
+        <div class="scene on" data-scene="0">
+          <div class="win"><div class="win-bar"><i></i><i></i><i></i><span>~/spare · zsh</span></div>
+            <div class="win-body" id="installLog"></div></div>
+          <div class="digit-row" id="idleDigits"></div>
+          <span class="scene-cap"><svg class="ico" style="width:13px;height:13px"><use href="#i-moon"/></svg><span data-en="idle today">今日闲置</span></span>
+        </div>
+        <div class="scene" data-scene="1">
+          <div class="hold-card">
+            <span class="label" style="color:var(--gray-400)" data-en="Stake to join">加入所需质押</span>
+            <div class="big"><span id="holdVal">$0</span> <small>/ $100</small></div>
+            <div class="meter"><i id="holdBar"></i></div>
+            <div class="hold-row"><span>BEP-20 · $SPARE</span><span id="holdState" data-en="Checking wallet…">检查钱包…</span></div>
+          </div>
+          <span class="scene-cap"><svg class="ico" style="width:13px;height:13px"><use href="#i-shield"/></svg><span data-en="stays in your wallet">留在你的钱包里</span></span>
+        </div>
+        <div class="scene" data-scene="2">
+          <div class="job-card" id="jobCard"></div>
+          <span class="scene-cap"><svg class="ico" style="width:13px;height:13px"><use href="#i-chip"/></svg><span data-en="only jobs that fit 16 GB">只接适合 16 GB 的任务</span></span>
+        </div>
+        <div class="scene" data-scene="3">
+          <div class="pay-flow"><span class="knob"><svg class="ico"><use href="#i-gpu"/></svg></span><span class="wire" style="position:static;width:40px;height:1px"></span><div class="slot"><svg class="ico"><use href="#i-check"/></svg><span id="paidText">+0.0124 USDT</span></div><span class="wire" style="position:static;width:40px;height:1px"></span><span class="knob"><svg class="ico"><use href="#i-wallet"/></svg></span></div>
+          <div class="digit-row" id="paidDigits"></div>
+          <span class="scene-cap"><svg class="ico" style="width:13px;height:13px"><use href="#i-bnb"/></svg><span data-en="paid today on BNB Chain">今日在 BNB Chain 上的收入</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rule"></div>
+    <div class="rig-head rv"><b data-en="Built for your rig">为你的设备打造</b><span data-en="Set the hours, the limits, and the budget. The node works around you.">设定时段、上限和预算。节点围着你转。</span></div>
+    <div class="rigs">
+      <div class="rtile rv">
+        <div class="rvis"><div class="seg" id="hourSeg"><button aria-pressed="true" data-h="night" aria-label="Night"><svg class="ico"><use href="#i-moon"/></svg></button><button aria-pressed="false" data-h="work" aria-label="Work hours"><svg class="ico"><use href="#i-brief"/></svg></button><button aria-pressed="false" data-h="always" aria-label="Always"><svg class="ico"><use href="#i-infinity"/></svg></button></div><span class="mono" id="hourCap">Night · 23–07</span></div>
+        <div><h3 data-en="Your hours, your rules">你的时间，你说了算</h3><p data-en="Night, work hours, or always. Pause and your GPU is yours instantly.">夜间、工作时段或全天。一暂停，GPU 立刻还给你。</p></div>
+      </div>
+      <div class="rtile rv">
+        <div class="rvis"><span class="knob" style="width:40px;height:40px" id="gameKnob"><svg class="ico" style="width:16px;height:16px"><use href="#i-game"/></svg></span><span class="mono" id="gameCap">paused</span></div>
+        <div><h3 data-en="Steps aside for games">玩游戏时自动让路</h3><p data-en="Launch a game and the node pauses at once. Close it and jobs pick up again.">一启动游戏，节点立即暂停；关掉游戏，任务自动继续。</p></div>
+      </div>
+      <div class="rtile rv">
+        <div class="rvis"><div class="heat" id="heat"></div><span class="mono">cap 80% · 71°C</span></div>
+        <div><h3 data-en="Heat and power limits">温度与功耗上限</h3><p data-en="Set a power cap and a heat ceiling. The node stays under both.">设定功耗上限和温度上限，节点始终低于这两条线。</p></div>
+      </div>
+      <div class="rtile rv">
+        <div class="rvis"><div class="hexwall" style="padding:8px;font-size:10px" data-hex></div><span class="knob" style="width:40px;height:40px;border-radius:10px;position:relative"><svg class="ico" style="width:16px;height:16px"><use href="#i-file"/></svg></span></div>
+        <div><h3 data-en="Spot-checked">抽查验证</h3><p data-en="Some jobs run on two nodes and must match. A node caught with a bad result is paused and can be slashed.">部分任务在两个节点上运行，结果必须一致。被发现结果错误的节点会被暂停并可能被罚没。</p></div>
+      </div>
+      <div class="rtile rv">
+        <div class="rvis"><span class="mini-pill" id="tierPill">Tier 1</span><span class="knob" style="width:40px;height:40px"><svg class="ico" style="width:16px;height:16px"><use href="#i-award"/></svg></span></div>
+        <div><h3 data-en="Reputation that pays">信誉就是收入</h3><p data-en="Reputation unlocks bigger jobs and a higher share of each one.">信誉越高，能接的任务越大，分成也越多。</p></div>
+      </div>
+      <div class="rtile rv">
+        <div class="rvis"><span class="knob" style="width:40px;height:40px"><svg class="ico" style="width:16px;height:16px"><use href="#i-dollar"/></svg></span><span class="mono" id="usdtTick">+0.0041 USDT</span></div>
+        <div><h3 data-en="Paid per job in USDT">每个任务以 USDT 结算</h3><p data-en="No points, no waiting for an epoch. Each verified job pays out on BNB Chain.">没有积分，不用等周期。每个通过验证的任务都在 BNB Chain 上付款。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ idle planner (light) ============ -->
+<section class="sec sec-light" id="planner">
+  <div class="wrap">
+    <div class="planner-grid">
+      <div>
+        <div class="head-l rv">
+          <span class="eyebrow" data-en="For GPU owners">GPU 持有者</span>
+          <h2 class="h2" data-en="Earn while you&lt;br&gt;sleep, &lt;span class='serif'&gt;study or work&lt;/span&gt;">在你睡觉、<br><span class="serif">学习或工作时</span>赚钱</h2>
+          <p class="lede" data-en="Your GPU joins the network during the hours you do not use it. You stay in charge: pause any time and it is yours again.">你的 GPU 只在你不用的时段加入网络。主动权在你：随时暂停，它立刻回到你手里。</p>
+          <a class="link" href="#" data-wallet><span data-en="Reserve my node slot">预约我的节点名额</span><svg class="ico"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="jobs-card rv">
+          <div class="card">
+            <div class="credits-head"><div class="row1"><span class="label" data-en="Verified on the network · all time">网络已验证 · 累计</span><span class="pill pill-ok" data-en="Demo">演示</span></div><div class="big"><span id="jobsTotal">33,151</span> <small data-en="jobs">个任务</small></div></div>
+            <div class="list-row"><svg class="ico"><use href="#i-image"/></svg><div class="nm"><b>Stable Diffusion 1.5</b><small data-en="Image jobs">图像任务</small></div><div class="pr"><span id="jobsA">13,094</span> <small data-en="jobs">个</small></div></div>
+            <div class="list-row"><svg class="ico"><use href="#i-terminal"/></svg><div class="nm"><b>Qwen2.5 3B</b><small data-en="Text jobs">文本任务</small></div><div class="pr"><span id="jobsB">20,057</span> <small data-en="jobs">个</small></div></div>
+          </div>
+          <p class="foot-note"><svg class="ico"><use href="#i-link"/></svg><span data-en="Sample figures. How many jobs your GPU gets depends on demand and uptime.">示例数据。你的 GPU 能接到多少任务取决于需求和在线时长。</span></p>
+        </div>
+      </div>
+      <div class="planner rv">
+        <span class="label" data-en="Idle planner">闲置规划</span>
+        <h3 data-en="Count your idle hours">算算你的闲置时长</h3>
+        <p data-en="Mark the hours your PC sits unused. That is the time Spare can put to work, and you can change it any day.">标出你的电脑闲置的时段。这就是 Spare 能派上用场的时间，你每天都可以修改。</p>
+        <div class="stats3">
+          <div><span class="label" data-en="Idle a day">每日闲置</span><div class="n"><span id="idleDay">8</span><small>h</small></div></div>
+          <div><span class="label" data-en="Idle a week">每周闲置</span><div class="n"><span id="idleWeek">56</span><small>h</small></div></div>
+          <div><span class="label" data-en="Yours to use">留给你用</span><div class="n"><span id="idleYours">16</span><small>h</small></div></div>
+        </div>
+        <div class="day">
+          <div class="day-head"><span class="pill pill-mute" data-en="Your day · 24 h">你的一天 · 24 h</span><span class="legend"><span><i style="background:#a8d4ff"></i><span data-en="Idle">闲置</span></span><span><i style="background:var(--gray-200)"></i><span data-en="In use">使用中</span></span></span></div>
+          <div class="hours" id="hours"></div>
+          <div class="presets" id="presets">
+            <button aria-pressed="true" data-p="sleep"><svg class="ico"><use href="#i-moon"/></svg><span data-en="While I sleep">睡觉时</span></button>
+            <button aria-pressed="false" data-p="sleepwork"><svg class="ico"><use href="#i-brief"/></svg><span data-en="Sleep + work">睡觉 + 工作</span></button>
+            <button aria-pressed="false" data-p="always"><svg class="ico"><use href="#i-infinity"/></svg><span data-en="Always on">一直在线</span></button>
+            <button aria-pressed="false" data-p="custom"><svg class="ico"><use href="#i-hand"/></svg><span data-en="Custom">自定义</span></button>
+          </div>
+          <div class="est">
+            <div><span class="label field-label" data-en="Your card">你的显卡</span><div class="select-wrap"><select class="field" id="cardSel" style="padding-right:30px"></select><svg class="ico" style="right:12px;bottom:12px"><use href="#i-chev"/></svg></div></div>
+            <div><p><b id="estRate">$0.40</b> <span data-en="what renters are asked to pay per GPU hour">租户为每 GPU 小时支付的价格</span></p>
+              <p class="sm"><span data-en="Estimated owner earnings">预计持有者收入</span>: <b id="estWeek" style="font-size:13px">$15.68</b> <span data-en="a week">/ 周</span></p>
+              <p class="sm" data-en="Owners earn less, after network fees and idle hours. Sample rates for illustration.">扣除网络费用并考虑闲置时长后，持有者实际收入更低。费率仅为示例。</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ agents (light) ============ -->
+<section class="sec sec-light" id="agents" style="padding-top:40px">
+  <div class="wrap">
+    <div class="head-c rv">
+      <span class="eyebrow" data-en="Agents">智能体</span>
+      <h2 class="h2" data-en="Give your agent &lt;span class='foil-text'&gt;a GPU&lt;/span&gt; and a budget">给你的智能体<span class="foil-text">一块 GPU</span>和一份预算</h2>
+      <p class="lede" data-en="With its own balance, an agent rents what it needs: an instance for its work, or one output at a time. Connect it once over MCP, or let it pay each request with HTTP 402 on BNB Chain.">有了自己的余额，智能体按需租用：为工作开一个实例，或者一次买一个输出。通过 MCP 连接一次，或让它在 BNB Chain 上用 HTTP 402 为每个请求付款。</p>
+    </div>
+    <div class="prompts rv" id="prompts"></div>
+    <div class="agent-try" id="agentTry"><div class="term"><span class="label">AGENT.LOG · <span data-en="demo, nothing is charged">演示，不会扣费</span></span><div id="agentTryBody"></div></div></div>
+    <div class="feat3">
+      <div class="rv"><h3><svg class="ico"><use href="#i-chip"/></svg><span data-en="Rents its own GPU">自己租 GPU</span></h3><p data-en="The agent picks a GPU, starts an instance, runs its work, and stops it. The meter runs per second.">智能体挑选 GPU、启动实例、完成工作，然后停止。按秒计费。</p></div>
+      <div class="rv"><h3><svg class="ico"><use href="#i-shield"/></svg><span data-en="Stays inside its budget">始终在预算内</span></h3><p data-en="Each agent has its own balance and spend cap, and one switch stops it. Only you can change them.">每个智能体都有独立余额和支出上限，一个开关就能停止。只有你能修改。</p></div>
+      <div class="rv"><h3><svg class="ico"><use href="#i-zap"/></svg><span data-en="Pays per request">按请求付费</span></h3><p data-en="With HTTP 402 an agent pays each request with one signature: no account, no API key, no gas.">借助 HTTP 402，智能体用一次签名为每个请求付款：无需账户、无需 API 密钥、无需 gas。</p><a class="link" href="#faq" data-faq-go="402"><span data-en="How 402 payments work">402 付款如何运作</span><svg class="ico"><use href="#i-arrow"/></svg></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ quantum security (dark) ============ -->
+<section class="sec sec-dark dark notch-top" id="quantum" style="--seam:var(--gray-50);padding-bottom:96px">
+  <div class="wrap">
+    <div class="head-c rv">
+      <span class="eyebrow" data-en="Quantum security">抗量子安全</span>
+      <h2 class="h2" data-en="Built for BNB Chain's &lt;span class='foil-text'&gt;post-quantum&lt;/span&gt; future">为 BNB Chain 的<span class="foil-text">后量子</span>时代而建</h2>
+      <p class="lede" data-en="BNB Chain's Hooke hard fork adds built-in verifiers for two NIST post-quantum signatures to smart contracts (BEP-736), the first step of its BEP-713 roadmap. Spare plans smart accounts for your credits and node rewards that can require one.">BNB Chain 的 Hooke 硬分叉为智能合约加入了两种 NIST 后量子签名的内置验证器（BEP-736），这是其 BEP-713 路线图的第一步。Spare 计划为你的积分和节点奖励提供可要求后量子签名的智能账户。</p>
+    </div>
+    <div class="bento" style="margin-top:56px">
+      <div class="tile span-2 rv" style="justify-content:flex-start">
+        <h3 data-en="Sign the same payment two ways">同一笔付款，两种签名</h3>
+        <p data-en="Pick a scheme to see what a signature and a public key weigh. Post-quantum signatures are larger, which is why BNB Chain verifies them natively.">选择一种算法，看看签名和公钥有多大。后量子签名更大，这正是 BNB Chain 选择原生验证它们的原因。</p>
+        <div class="qsig">
+          <div class="chips" id="qSchemes">
+            <button class="chip" aria-pressed="true" data-q="ecdsa">ECDSA secp256k1</button>
+            <button class="chip" aria-pressed="false" data-q="mldsa">ML-DSA-65</button>
+            <button class="chip" aria-pressed="false" data-q="slh">SLH-DSA-SHA2-128s</button>
+          </div>
+          <div class="qbars">
+            <div class="qrow"><span data-en="Signature">签名</span><div class="qtrack"><i id="qSigBar"></i></div><b id="qSig">65 B</b></div>
+            <div class="qrow"><span data-en="Public key">公钥</span><div class="qtrack"><i id="qPkBar"></i></div><b id="qPk">33 B</b></div>
+          </div>
+          <div class="qhex" id="qHex"></div>
+          <p class="qnote" id="qNote"></p>
+        </div>
+      </div>
+      <div class="tile rv" style="justify-content:flex-start">
+        <h3 data-en="Hooke on Chapel testnet">Chapel 测试网上的 Hooke</h3>
+        <p data-en="Scheduled for 21 December 2026, 06:30 UTC. No mainnet date has been announced.">计划于 2026 年 12 月 21 日 06:30 UTC 上线。主网日期尚未公布。</p>
+        <div class="vis" style="margin:20px 0 0;flex-direction:column;gap:10px;align-items:stretch">
+          <div class="slot" style="justify-content:space-between"><span>ML-DSA-65</span><span class="qok" data-en="verifier">验证器</span></div>
+          <div class="slot" style="justify-content:space-between"><span>SLH-DSA-SHA2-128s</span><span class="qok" data-en="verifier">验证器</span></div>
+          <div class="slot" style="justify-content:space-between;opacity:.6"><span>ECDSA</span><span data-en="unchanged">不变</span></div>
+        </div>
+      </div>
+      <div class="tile span-2 rv" style="justify-content:flex-start">
+        <h3 data-en="The BEP-713 roadmap, phase by phase">BEP-713 路线图，逐阶段</h3>
+        <p data-en="As BNB Chain describes it. Opt-in: existing accounts keep signing as they do today.">依据 BNB Chain 的公开说明。自愿加入：现有账户保持当前的签名方式。</p>
+        <ol class="qphases" id="qPhases">
+          <li class="on"><span class="mono">P0</span><div><b data-en="Post-quantum signatures in smart contracts">智能合约中的后量子签名</b><small data-en="Hooke · BEP-736 · Chapel testnet">Hooke · BEP-736 · Chapel 测试网</small></div></li>
+          <li><span class="mono">P1</span><div><b data-en="Register a post-quantum key, keep your address">注册后量子密钥，地址不变</b><small data-en="Planned">规划中</small></div></li>
+          <li><span class="mono">P2</span><div><b data-en="Network communications">网络通信</b><small data-en="Planned">规划中</small></div></li>
+          <li><span class="mono">P3</span><div><b data-en="Validator keys">验证者密钥</b><small data-en="Planned">规划中</small></div></li>
+        </ol>
+      </div>
+      <div class="tile rv" style="justify-content:flex-start">
+        <h3 data-en="What it does not do yet">它目前做不到的</h3>
+        <p data-en="Protection only covers assets in a smart account that requires a post-quantum signature. It does not make the whole chain quantum-resistant on its own.">保护仅适用于要求后量子签名的智能账户中的资产。仅凭这一步，并不能让整条链抵御量子攻击。</p>
+        <div class="vis" style="margin:20px 0 0"><span class="knob lg" style="width:80px;height:80px"><svg class="ico" style="width:28px;height:28px"><use href="#i-atom"/></svg></span></div>
+        <a class="link" style="margin-top:8px;color:#fff" href="https://www.bnbchain.org/en/blog/introducing-hooke-hardfork-testnet-changes-post-quantum-security" target="_blank" rel="noopener"><span data-en="Read BNB Chain's post">阅读 BNB Chain 原文</span><svg class="ico"><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="tile span-3 pq rv" style="justify-content:flex-start">
+        <div class="pq-grid">
+          <div>
+            <span class="mini-pill pq-live"><i class="dot live"></i><span data-en="Live on BSC Testnet · 21 Dec 2026">已在 BSC 测试网上线 · 2026 年 12 月 21 日</span></span>
+            <h3 style="margin-top:18px;font-size:20px;line-height:28px;font-weight:600" data-en="Post-quantum wallet transfers">后量子钱包转账</h3>
+            <p data-en="Following the Hooke hard fork, builders can create smart accounts and send BNB with quantum-resistant signatures on BSC Testnet, using BNB Chain's updated open-source ERC-4337 wallet demo. Try the flow below; it is a simulation and sends nothing.">Hooke 硬分叉之后，开发者已可在 BSC 测试网上创建智能账户，并用抗量子签名发送 BNB——使用的是 BNB Chain 更新后的开源 ERC-4337 钱包演示。下面可以体验这个流程；它只是模拟，不会发送任何东西。</p>
+            <div class="pq-form">
+              <label class="label" for="pqAmt" style="color:var(--gray-400)" data-en="Amount">数量</label>
+              <div class="pq-row"><input class="field pq-field" id="pqAmt" value="0.01" inputmode="decimal" aria-label="tBNB"><span class="mono" style="color:var(--gray-400);font-size:12px">tBNB</span>
+                <button class="btn pq-btn" id="pqSend"><svg class="ico"><use href="#i-lock"/></svg><span data-en="Send with ML-DSA-65">用 ML-DSA-65 发送</span></button></div>
+            </div>
+          </div>
+          <div class="term pq-term"><span class="label">PQ-WALLET.LOG · BSC TESTNET</span><div id="pqLog"><div class="ln on"><span>›</span><span class="mute" data-en="Waiting for a transfer…">等待转账…</span></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ catalog grids (dark) ============ -->
+<section class="sec sec-dark dark notch-bottom" id="catalog" style="padding-top:96px">
+  <div class="wrap">
+    <div class="cat-grid">
+      <div id="gpus">
+        <div class="head-c rv">
+          <span class="eyebrow" data-en="GPUs">GPU</span>
+          <h2 class="h2" data-en="Every GPU, one rate">每块 GPU，一个费率</h2>
+          <p class="lede" data-en="From an RTX 2000 Ada for your side project to a B300 for your biggest model, with one rate per GPU hour.">从跑副业项目的 RTX 2000 Ada，到跑最大模型的 B300，每块 GPU 一个小时费率。</p>
+          <button class="link" data-show-all-gpus><span data-en="All 16 GPUs" id="allGpusLbl">全部 16 款 GPU</span><svg class="ico"><use href="#i-arrow"/></svg></button>
+        </div>
+        <div class="cells rv" data-gpu-cells></div>
+      </div>
+      <div>
+        <div class="head-c rv">
+          <span class="eyebrow" data-en="Models and payments">模型与支付</span>
+          <h2 class="h2" data-en="One balance for all of it">一个余额，全部搞定</h2>
+          <p class="lede" data-en="Ready models paid per output from your Spare credits, bought with USDT, USDC, BNB, ETH, BTCB, or $SPARE on BNB Chain.">现成模型按输出从 Spare 积分扣费；积分可在 BNB Chain 上用 USDT、USDC、BNB、ETH、BTCB 或 $SPARE 购买。</p>
+          <a class="link" href="#models"><span data-en="All models">全部模型</span><svg class="ico"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="cells rv" data-model-cells></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ token + stats (light) ============ -->
+<section class="sec sec-light" id="token">
+  <div class="wrap">
+    <div class="duo">
+      <div class="tcard rv">
+        <span class="eyebrow" data-en="Earn">赚取</span>
+        <h3 data-en="Get paid in &lt;span class='foil-text'&gt;USDT on BNB Chain&lt;/span&gt;">以 <span class="foil-text">BNB Chain 上的 USDT</span> 获得报酬</h3>
+        <p data-en="Node owners are paid per verified job. Every wallet with $SPARE also gets a share of the network fees, split by how much $SPARE each one holds.">节点持有者按通过验证的任务获得报酬。每个持有 $SPARE 的钱包还能按持有量分得网络手续费。</p>
+        <div class="split" id="feeSplit"></div>
+      </div>
+      <div class="tcard rv">
+        <span class="eyebrow">$SPARE</span>
+        <h3 data-en="Your $SPARE &lt;span class='foil-text'&gt;makes outputs free&lt;/span&gt;">你的 $SPARE <span class="foil-text">让输出免费</span></h3>
+        <p data-en="A wallet with 1,000 $SPARE makes 50 images and 2 videos free every UTC day in the Playground. $SPARE will be a BEP-20 token on BNB Chain.">持有 1,000 $SPARE 的钱包，每个 UTC 日可在体验场免费生成 50 张图和 2 段视频。$SPARE 将是 BNB Chain 上的 BEP-20 代币。</p>
+        <span class="ca-label" data-en="Contract address">合约地址</span>
+        <div class="ca"><span data-en="Not deployed yet. Announced at launch.">尚未部署，上线时公布。</span><button class="icon-btn" aria-label="Copy" data-copy-ca><svg class="ico"><use href="#i-copy"/></svg></button></div>
+      </div>
+    </div>
+    <div class="four">
+      <div class="scard rv"><b data-en="Per second">按秒</b><span data-en="billing on every rental">每次租用都按秒计费</span></div>
+      <div class="scard rv"><b data-en="Every hour">每小时</b><span data-en="your receipts sealed on BNB Chain">收据封存到 BNB Chain</span></div>
+      <div class="scard rv"><b data-en="30% off">7 折</b><span data-en="every output and rental at launch">上线期间所有输出和租用</span></div>
+      <div class="scard rv"><b data-en="Per output">按输出</b><span data-en="pricing on every image, clip, voice file, and 3D asset">每张图、每段视频、每个语音文件和 3D 资产单独定价</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ faq ============ -->
+<section class="sec sec-light" id="faq" style="padding-top:40px">
+  <div class="wrap">
+    <div class="faq-grid">
+      <div class="rv"><span class="eyebrow">FAQ</span><h2 class="h2" data-en="Questions, &lt;span class='foil-text'&gt;answered&lt;/span&gt;">常见问题，<span class="foil-text">一次说清</span></h2></div>
+      <div class="faq rv" id="faqList">
+        <details><summary><span data-en="What is Spare?">Spare 是什么？</span><svg class="ico"><use href="#i-chev"/></svg></summary><div class="ans"><p data-en="Spare is an onchain GPU cloud on BNB Chain with two sides. You can rent GPUs by the second or buy outputs from ready models, and you can connect your own idle GPU to run jobs and get paid.">Spare 是 BNB Chain 上的双边链上 GPU 云。你可以按秒租用 GPU，或从现成模型购买输出；也可以接入自己的闲置 GPU 运行任务并获得报酬。</p></div></details>
+        <details><summary><span data-en="How do I pay?">怎么付款？</span><svg class="ico"><use href="#i-chev"/></svg></summary><div class="ans"><p data-en="Connect a wallet on BNB Smart Chain and pay with USDT, USDC, BNB, ETH, BTCB, or $SPARE. Everything becomes Spare credits, one balance for outputs and rentals.">在 BNB Smart Chain 上连接钱包，用 USDT、USDC、BNB、ETH、BTCB 或 $SPARE 付款。所有资产都会换成 Spare 积分，输出和租用共用一个余额。</p></div></details>
+        <details><summary><span data-en="What is a Spare credit?">什么是 Spare 积分？</span><svg class="ico"><use href="#i-chev"/></svg></summary><div class="ans"><p data-en="One credit is worth one USDT. Outputs and GPU seconds are priced in credits, and at launch everything costs 30% less than the listed price.">1 积分等于 1 USDT。输出和 GPU 秒数都以积分定价，上线期间一律比标价低 30%。</p></div></details>
+        <details><summary><span data-en="What comes with a rental?">租用包含什么？</span><svg class="ico"><use href="#i-chev"/></svg></summary><div class="ans"><p data-en="A whole GPU with SSH access and a Jupyter server. You are billed per second while it runs, it stops itself when idle, and a GPU that fails to start is refunded.">一整块 GPU，附带 SSH 访问和 Jupyter 服务。运行期间按秒计费，闲置自动停止，启动失败即退款。</p></div></details>
+        <details><summary><span data-en="How do I earn with my GPU?">如何用我的 GPU 赚钱？</span><svg class="ico"><use href="#i-chev"/></svg></summary><div class="ans"><p data-en="Install the node on a PC with an NVIDIA GPU, hold $100 of $SPARE, and choose your idle hours. Each verified job pays USDT to your wallet on BNB Chain.">在装有 NVIDIA GPU 的电脑上安装节点，持有价值 $100 的 $SPARE，选好闲置时段。每个通过验证的任务都会把 USDT 付到你在 BNB Chain 上的钱包。</p></div></details>
+        <details data-faq="402"><summary><span data-en="How do 402 payments work?">402 付款如何运作？</span><svg class="ico"><use href="#i-chev"/></svg></summary><div class="ans"><p data-en="An agent calls the API without an account. Spare answers with HTTP 402 and the price; the agent signs one USDT authorization on BNB Chain and repeats the request, which returns the output and settles the payment.">智能体无需账户直接调用 API。Spare 返回 HTTP 402 和价格；智能体在 BNB Chain 上签一次 USDT 授权并重发请求，随即拿到输出，付款同时结算。</p></div></details>
+        <details><summary><span data-en="Is Spare quantum-safe?">Spare 能抵御量子攻击吗？</span><svg class="ico"><use href="#i-chev"/></svg></summary><div class="ans"><p data-en="Not yet, and no chain is today. BNB Chain's Hooke fork adds ML-DSA-65 and SLH-DSA-SHA2-128s verifiers to smart contracts on the Chapel testnet. Spare plans smart accounts that can require a post-quantum signature once this reaches mainnet.">目前还不能，今天也没有哪条链能做到。BNB Chain 的 Hooke 分叉在 Chapel 测试网上为智能合约加入了 ML-DSA-65 和 SLH-DSA-SHA2-128s 验证器。待其上线主网后，Spare 计划提供可要求后量子签名的智能账户。</p></div></details>
+        <details><summary><span data-en="Is $SPARE live?">$SPARE 上线了吗？</span><svg class="ico"><use href="#i-chev"/></svg></summary><div class="ans"><p data-en="No. The contract is not deployed yet, and the address will be published here at launch. Do not trust any other address.">还没有。合约尚未部署，上线时会在这里公布地址。请勿相信任何其他地址。</p></div></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <a class="brand" href="#top" style="height:fit-content"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mark"/></svg><span class="brand-word">SPARE</span></a>
+      <div class="foot-col"><h4 data-en="Models">模型</h4><a href="#catalog" data-en="Catalog">模型目录</a><a href="#top" data-tab-go="models" data-en="Playground">体验场</a><a href="#models" data-kind-go="3d">3D</a><a href="#models" data-en="Outputs">输出</a></div>
+      <div class="foot-col"><h4 data-en="GPUs">GPU</h4><a href="#gpus" data-en="Marketplace">市场</a><a href="#top" data-tab-go="rental" data-en="My instances">我的实例</a><a href="#rental" data-en="SSH keys">SSH 密钥</a></div>
+      <div class="foot-col"><h4>Spare</h4><a href="#earn" data-en="Run a node">运行节点</a><a href="#planner" data-en="Idle planner">闲置时长</a><a href="#agents" data-en="Agents">智能体</a><a href="#quantum" data-en="Quantum security">抗量子安全</a><a href="#token">$SPARE</a><a href="#faq" data-en="FAQ">常见问题</a></div>
+      <div class="foot-col"><h4 data-en="Built on">构建于</h4><a href="https://www.bnbchain.org" target="_blank" rel="noopener">BNB Chain</a><a href="https://www.bnbchain.org/en/blog/bnb-chains-next-steps-in-post-quantum-security" target="_blank" rel="noopener">BEP-713</a><a href="#" data-lang-toggle><span data-en="中文">English</span></a></div>
+    </div>
+    <div class="foot-base"><span>© 2026 Spare</span><span data-en="Built on BNB Chain · prices and network figures on this page are a demo">构建于 BNB Chain · 本页价格与网络数据均为演示</span></div>
+  </div>
+</footer>
+
+<!-- wallet modal -->
+<div class="modal-veil" id="walletModal" data-modal-close>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="wmTitle">
+    <div class="modal-head"><h2 id="wmTitle" data-en="Connect wallet">连接钱包</h2><button class="icon-btn" aria-label="Close" data-modal-close><svg class="ico"><use href="#i-x"/></svg></button></div>
+    <p data-en="BNB Smart Chain · chain ID 56. Connecting only reads your address; nothing is signed or sent.">BNB Smart Chain · 链 ID 56。连接只会读取你的地址，不会签名或发送任何内容。</p>
+    <div class="wallets">
+      <button data-w="injected"><span class="wl" style="background:#f6851b">MM</span>MetaMask<small data-en="Browser">浏览器</small></button>
+      <button data-w="injected"><span class="wl" style="background:#3375bb">TW</span>Trust Wallet<small data-en="Browser">浏览器</small></button>
+      <button data-w="injected"><span class="wl" style="background:#f0b90b;color:#131316">BW</span>Binance Wallet<small data-en="Browser">浏览器</small></button>
+      <button data-w="wc"><span class="wl" style="background:#3b99fc">WC</span>WalletConnect<small data-en="Mobile">手机</small></button>
+    </div>
+    <div class="modal-msg" id="walletMsg"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

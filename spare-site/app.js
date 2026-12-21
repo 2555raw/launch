@@ -231,7 +231,7 @@
     const c = $('#outCanvas'), x = c.getContext('2d'), W = c.width, H = c.height;
     let s = [...text].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7) || 1;
     const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
-    const cols = ['#7fbfff', '#e4f1ff', '#ffc08a', '#ff9fbf', '#c3adf7'];
+    const cols = ['#e2561f', '#ffb48a', '#f1ede6', '#9fb1b8', '#c2410c'];
     const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#f4f2ee'); g.addColorStop(1, '#dcd8d2'); x.fillStyle = g; x.fillRect(0, 0, W, H);
     for (let i = 0; i < 40; i++) { x.strokeStyle = `rgba(120,115,110,${0.05 + rnd() * 0.08})`; x.beginPath(); x.moveTo(rnd() * W, rnd() * H); x.bezierCurveTo(rnd() * W, rnd() * H, rnd() * W, rnd() * H, rnd() * W, rnd() * H); x.stroke(); }
     // a card in isometric-ish perspective
@@ -341,47 +341,76 @@
     $('#agentBtn').classList.toggle('btn-danger', agentOn);
   });
 
-  /* ---------------- hero art: three isometric GPU slabs ---------------- */
+  /* ---------------- hero art: three stacked GPUs (texel hero geometry, 1024 x 1039 canvas units) ---------------- */
   function heroArt() {
-    const C = 0.866, S = 0.5, k = 1;
-    const ox = 170, oy = 150;
-    const P = (x, y, z) => [ox + (x - y) * C * k, oy + (x + y) * S * k - z * k];
-    const pts = a => a.map(p => P(...p).map(n => n.toFixed(1)).join(',')).join(' ');
-    const L_ = 120, D = 300, H = 46;
-    const circle = (cx, cy, z, r, n = 40) => Array.from({ length: n }, (_, i) => { const t = i / n * Math.PI * 2; return P(cx + Math.cos(t) * r, cy + Math.sin(t) * r, z); }).map(p => p.join(',')).join(' ');
-    function slab(z, foil, idx) {
+    // card frame: a along the length (0 = bracket end), b across (0 = near side), z up; units in mm-ish
+    const LEN = 300, WID = 110, TH = 40;
+    const AX = [420 / LEN, -200 / LEN], BX = [-230 / WID, -105 / WID], ZX = [0, -125 / TH];
+    const f1 = n => n.toFixed(1);
+    function card(oy, idx, foil) {
+      const O = [425, oy];
+      const P = (a, b, z) => [O[0] + a * AX[0] + b * BX[0] + z * ZX[0], O[1] + a * AX[1] + b * BX[1] + z * ZX[1]];
+      const pts = arr => arr.map(p => P(...p).map(f1).join(',')).join(' ');
+      const pl = (arr, cls, extra = '') => `<polygon class="${cls}" points="${pts(arr)}" ${extra}/>`;
+      const ln = (p, q, cls = 'hl') => { const A = P(...p), B = P(...q); return `<line class="${cls}" x1="${f1(A[0])}" y1="${f1(A[1])}" x2="${f1(B[0])}" y2="${f1(B[1])}"/>`; };
+      const ring = (ca, cb, z, r, n = 48) => pts(Array.from({ length: n }, (_, i) => { const t = i / n * Math.PI * 2; return [ca + Math.cos(t) * r, cb + Math.sin(t) * r, z]; }));
+      // rounded outline in the top plane (far end chamfered like the reference)
+      const ch = 16, top = z => [[0, 0, z], [LEN - ch, 0, z], [LEN, ch * .55, z], [LEN, WID - ch * .55, z], [LEN - ch, WID, z], [0, WID, z]];
       let s = `<g class="slab slab-${idx}">`;
-      const T = [[0, 0, z + H], [L_, 0, z + H], [L_, D, z + H], [0, D, z + H]];
-      const R = [[L_, 0, z], [L_, D, z], [L_, D, z + H], [L_, 0, z + H]];
-      const F = [[0, D, z], [L_, D, z], [L_, D, z + H], [0, D, z + H]];
-      s += `<polygon points="${pts(T)}" fill="#fff" stroke="#131316" stroke-opacity=".55" stroke-width=".8"/>`;
-      s += `<polygon points="${pts(R)}" fill="${foil ? 'url(#heroFoil)' : '#fff'}" ${foil ? 'class="foil-sheen"' : ''} stroke="#131316" stroke-opacity=".55" stroke-width=".8"/>`;
-      if (foil) s += `<polygon points="${pts(R)}" fill="url(#heroFade)" opacity=".85"/><polygon points="${pts(R)}" filter="url(#grain)" opacity=".35"/>`;
-      s += `<polygon points="${pts(F)}" fill="#fff" stroke="#131316" stroke-opacity=".55" stroke-width=".8"/>`;
-      // top: inset panel + two fans
-      s += `<polygon points="${pts([[10, 12, z + H], [L_ - 10, 12, z + H], [L_ - 10, D - 12, z + H], [10, D - 12, z + H]])}" fill="none" stroke="#131316" stroke-opacity=".28" stroke-width=".6"/>`;
-      [78, 210].forEach((cy, fi) => {
-        s += `<polygon points="${circle(L_ / 2, cy, z + H, 40)}" fill="${foil && fi === 1 ? '#c3adf7' : 'none'}" fill-opacity=".28" stroke="#131316" stroke-opacity=".4" stroke-width=".7"/>`;
-        s += `<polygon points="${circle(L_ / 2, cy, z + H, 12, 20)}" fill="none" stroke="#131316" stroke-opacity=".35" stroke-width=".6"/>`;
-        for (let b = 0; b < 9; b++) { const t = b / 9 * Math.PI * 2; const a = P(L_ / 2 + Math.cos(t) * 12, cy + Math.sin(t) * 12, z + H), bb = P(L_ / 2 + Math.cos(t + .7) * 38, cy + Math.sin(t + .7) * 38, z + H); s += `<path d="M${a} Q${P(L_ / 2 + Math.cos(t + .2) * 28, cy + Math.sin(t + .2) * 28, z + H)} ${bb}" fill="none" stroke="#131316" stroke-opacity=".25" stroke-width=".6"/>`; }
+      // hidden (back) edges
+      s += pl(top(0), 'hb', 'fill="none"');
+      s += ln([0, WID, 0], [0, WID, TH], 'hb') + ln([LEN, WID - ch * .55, 0], [LEN, WID - ch * .55, TH], 'hb');
+      // faces: near side, far end, bracket end, top
+      s += pl([[0, 0, 0], [LEN - ch, 0, 0], [LEN - ch, 0, TH], [0, 0, TH]], foil ? 'face foil-face' : 'face', foil ? 'fill="url(#heroFoil)"' : '');
+      if (foil) s += pl([[0, 0, 0], [LEN - ch, 0, 0], [LEN - ch, 0, TH], [0, 0, TH]], 'grain', 'filter="url(#heroGrain)"');
+      s += pl([[LEN - ch, 0, 0], [LEN, ch * .55, 0], [LEN, ch * .55, TH], [LEN - ch, 0, TH]], foil ? 'face foil-end' : 'face', foil ? 'fill="url(#heroFoil)"' : '');
+      s += pl([[LEN, ch * .55, 0], [LEN, WID - ch * .55, 0], [LEN, WID - ch * .55, TH], [LEN, ch * .55, TH]], 'face');
+      s += pl([[0, 0, 0], [0, WID, 0], [0, WID, TH], [0, 0, TH]], 'face' + (foil ? ' strong' : ''));
+      s += pl(top(TH), 'face top');
+      // top shroud: inset outline, panels and facets
+      const tz = TH;
+      s += pl([[8, 8, tz], [LEN - ch - 4, 8, tz], [LEN - 8, ch * .55 + 4, tz], [LEN - 8, WID - ch * .55 - 4, tz], [LEN - ch - 4, WID - 8, tz], [8, WID - 8, tz]], 'hl', 'fill="none"');
+      s += pl([[20, 18, tz], [128, 18, tz], [150, 55, tz], [128, 92, tz], [20, 92, tz]], 'hl', 'fill="none" stroke-linejoin="round"');
+      s += pl([[150, 20, tz], [192, 20, tz], [168, 50, tz]], 'hl', 'fill="none" stroke-linejoin="round"');
+      s += pl([[150, 90, tz], [192, 90, tz], [168, 60, tz]], 'hl', 'fill="none" stroke-linejoin="round"');
+      s += pl([[198, 30, tz], [198, 80, tz], [178, 55, tz]], 'hl', 'fill="none" stroke-linejoin="round"');
+      // fan
+      const fa = 248, fb = 55;
+      s += `<polygon class="hl" fill="none" points="${ring(fa, fb, tz, 46)}"/><polygon class="hl soft" fill="none" points="${ring(fa, fb, tz, 41)}"/>`;
+      if (foil) s += `<polygon class="hub-glow" points="${ring(fa, fb, tz, 16)}" fill="url(#heroHub)"/>`;
+      s += `<polygon class="hl" fill="none" points="${ring(fa, fb, tz, 11, 32)}"/><polygon class="hl soft" fill="none" points="${ring(fa, fb, tz, 6, 24)}"/>`;
+      for (let k = 0; k < 11; k++) {
+        const t = k / 11 * Math.PI * 2, A = P(fa + Math.cos(t) * 11, fb + Math.sin(t) * 11, tz), M = P(fa + Math.cos(t + .45) * 30, fb + Math.sin(t + .45) * 30, tz), B = P(fa + Math.cos(t + .95) * 41, fb + Math.sin(t + .95) * 41, tz);
+        s += `<path class="hl soft" fill="none" d="M${A.map(f1)} Q${M.map(f1)} ${B.map(f1)}"/>`;
+      }
+      // heatsink fins at the far end
+      for (let k = 0; k < 14; k++) { const bb = 14 + k * 6; s += ln([LEN - 6, bb, tz], [LEN - 1, bb, tz], 'hl soft'); }
+      // near side: PCIe fingers along the top edge, vent grille, end fins
+      for (let k = 0; k < 30; k++) { const aa = 22 + k * 3.6; s += ln([aa, 0, TH], [aa, 0, TH + 3], 'hl'); }
+      s += pl([[20, 0, TH], [130, 0, TH], [130, 0, TH + 3.5], [20, 0, TH + 3.5]], 'hl', 'fill="none"');
+      s += pl([[16, 0, TH - 2], [26, 0, TH - 2], [26, 0, TH + 3.5], [16, 0, TH + 3.5]], 'hl', 'fill="none"');
+      s += pl([[168, 0, 4], [228, 0, 4], [228, 0, TH - 4], [168, 0, TH - 4]], foil ? 'hl on-foil' : 'hl', 'fill="none"');
+      for (let k = 0; k < 20; k++) { const aa = 171 + k * 2.9; s += ln([aa, 0, 6], [aa, 0, TH - 6], foil ? 'hl on-foil' : 'hl soft'); }
+      // bracket: thin plate proud of the end, plus the folded tab
+      s += pl([[-3, -2, -6], [-3, WID + 6, -6], [-3, WID + 6, TH + 3], [-3, -2, TH + 3]], 'face bracket' + (foil ? ' strong' : ''));
+      s += pl([[-3, -2, -6], [0, -2, -6], [0, -2, TH + 3], [-3, -2, TH + 3]], 'face bracket' + (foil ? ' strong' : ''));
+      s += pl([[-8, WID + 2, 4], [-3, WID + 2, 4], [-3, WID + 2, TH + 1], [-8, WID + 2, TH + 1]], 'face bracket');
+      s += pl([[-8, WID + 2, 4], [-8, WID + 10, 4], [-8, WID + 10, TH + 1], [-8, WID + 2, TH + 1]], 'face bracket');
+      // display ports and vent slots on the bracket
+      [[92, 80], [72, 60], [52, 40], [32, 18]].forEach(([b1, b0], k) => {
+        s += pl([[-3, b1, TH - 7], [-3, b0, TH - 7], [-3, b0, TH - 13], [-3, b1, TH - 13]], 'hl', 'fill="none"' + (k === 3 ? ' stroke-linejoin="round"' : ''));
       });
-      // long side: vent and PCIe fingers
-      for (let i = 0; i < 22; i++) { const y = 150 + i * 5; s += `<line x1="${P(L_, y, z + 8)[0]}" y1="${P(L_, y, z + 8)[1]}" x2="${P(L_, y, z + H - 8)[0]}" y2="${P(L_, y, z + H - 8)[1]}" stroke="#131316" stroke-opacity="${foil ? .22 : .35}" stroke-width=".6"/>`; }
-      s += `<polygon points="${pts([[L_, 40, z + 4], [L_, 120, z + 4], [L_, 120, z + 9], [L_, 40, z + 9]])}" fill="none" stroke="#131316" stroke-opacity=".35" stroke-width=".6"/>`;
-      // end: bracket and ports
-      s += `<polygon points="${pts([[-6, D, z - 4], [L_ + 2, D, z - 4], [L_ + 2, D, z + H + 4], [-6, D, z + H + 4]])}" fill="#fff" fill-opacity=".7" stroke="#131316" stroke-opacity=".5" stroke-width=".7"/>`;
-      [14, 38, 62, 86].forEach(x => { s += `<polygon points="${pts([[x, D, z + 26], [x + 16, D, z + 26], [x + 16, D, z + 34], [x, D, z + 34]])}" fill="none" stroke="#131316" stroke-opacity=".45" stroke-width=".6"/>`; });
-      for (let i = 0; i < 9; i++) { const x = 12 + i * 11; s += `<line x1="${P(x, D, z + 8)[0]}" y1="${P(x, D, z + 8)[1]}" x2="${P(x, D, z + 20)[0]}" y2="${P(x, D, z + 20)[1]}" stroke="#131316" stroke-opacity=".35" stroke-width=".6"/>`; }
+      for (let k = 0; k < 12; k++) { const bb = 20 + k * 6.4; s += ln([-3, bb, 3], [-3, bb, TH - 18], 'hl soft'); }
       return s + '</g>';
     }
-    const [x0, y0] = P(L_, 0, 0), [x1, y1] = P(L_, D, 0);
-    $('#heroArt').innerHTML = `<svg viewBox="-20 -20 380 420" role="img" aria-label="GPU stack">
+    const [x0, y0] = [425, 678], [x1, y1] = [845, 478];
+    $('#heroArt').innerHTML = `<svg viewBox="0 0 1024 1039" preserveAspectRatio="xMidYMid meet" role="img" aria-label="GPU stack">
       <defs>
-        <linearGradient id="heroFoil" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x0}" y2="${y0}"><stop offset="0" stop-color="#7fbfff"/><stop offset=".3" stop-color="#e4f1ff"/><stop offset=".52" stop-color="#ffc08a"/><stop offset=".74" stop-color="#ff9fbf"/><stop offset="1" stop-color="#c3adf7"/></linearGradient>
-        <linearGradient id="heroFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-        <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+        <linearGradient id="heroFoil" gradientUnits="userSpaceOnUse" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"><stop offset="0" stop-color="#9fb1b8"/><stop offset=".3" stop-color="#f1ede6"/><stop offset=".52" stop-color="#ffb48a"/><stop offset=".78" stop-color="#f07a45"/><stop offset="1" stop-color="#e2561f"/></linearGradient>
+        <radialGradient id="heroHub"><stop offset="0" stop-color="#e2561f" stop-opacity=".55"/><stop offset="1" stop-color="#ffb48a" stop-opacity=".25"/></radialGradient>
+        <filter id="heroGrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .8 -.15"/><feComposite in2="SourceGraphic" operator="in"/></filter>
       </defs>
-      ${slab(-60, false, 3)}${slab(18, true, 2)}${slab(96, false, 1)}
+      ${card(860, 1, false)}${card(678, 2, true)}${card(500, 3, false)}
     </svg>`;
   }
 

@@ -879,3 +879,40 @@ html:lang(en) .search-box { width: 210px; }
 .bar .brand-mark { width: 20px; height: 20px; }
 .lang-btn { min-width: 0; padding: 0 8px; font-weight: 600; letter-spacing: .02em; }
 .lang-btn .lang-now { min-width: 0; text-align: center; }
+
+/* ---------- $FIGXI token page ---------- */
+.token-view { background: #fff; padding: 120px 24px 120px; margin-top: -50px; min-height: 80vh; }
+.token-view[hidden], #top[hidden] { display: none; }
+.tk-wrap { max-width: 840px; margin: 0 auto; padding-top: 40px; }
+.tk-chip { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px; border-radius: 8px; background: var(--gray-100); font-size: 14px; font-weight: 500; }
+.tk-chip svg { width: 16px; height: 16px; color: var(--accent); }
+.tk-title { margin-top: 20px; font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: 88px; line-height: 1; letter-spacing: -2px; }
+.tk-lede { margin-top: 28px; max-width: 520px; font-size: 18px; line-height: 28px; color: var(--body); }
+.tk-block { margin-top: 56px; }
+.tk-label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 14px; }
+.tk-ca { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 10px 0 18px; border-radius: 10px; background: var(--gray-100); box-shadow: inset 0 0 0 1px var(--gray-200); }
+.tk-ca code { flex: 1; font: 500 15px/22px var(--mono); color: var(--gray-500); overflow-wrap: anywhere; padding: 14px 0; }
+.tk-ca code.set { color: var(--ink); }
+.tk-net { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; color: var(--gray-600); }
+.tk-net .ico { width: 14px; height: 14px; color: #f0b90b; }
+.tk-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
+.tk-pill { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; border-radius: 999px; background: #fff; box-shadow: var(--field-shadow); font-size: 14px; font-weight: 500; transition: box-shadow .15s var(--ease); }
+.tk-pill:hover { box-shadow: var(--field-shadow-hover); }
+.tk-pill .ext { width: 12px; height: 12px; transition: transform .15s var(--ease); }
+.tk-pill:hover .ext { transform: translate(1px, -1px); }
+.tk-pill .tk-flap { width: 15px; height: 15px; color: var(--accent); fill: currentColor; }
+.tk-h2 { font-size: 14px; font-weight: 600; }
+.tk-list { margin-top: 16px; padding-left: 20px; list-style: disc; display: grid; gap: 12px; font-size: 15px; line-height: 24px; color: var(--body); }
+.tk-back { display: inline-flex; align-items: center; gap: 8px; margin-top: 56px; font-size: 14px; font-weight: 500; color: var(--gray-600); }
+.tk-back .ico { width: 14px; height: 14px; transform: rotate(180deg); transition: transform .15s var(--ease); }
+.tk-back:hover { color: var(--ink); }
+.tk-back:hover .ico { transform: rotate(180deg) translateX(3px); }
+.nav-token.on { background: var(--gray-100); font-weight: 600; }
+html:lang(zh-CN) .tk-title { font-family: "Instrument Serif", Georgia, serif; }
+[data-theme="dark"] .token-view { background: #131316; }
+[data-theme="dark"] .tk-chip, [data-theme="dark"] .tk-ca { background: #1c1c21; box-shadow: inset 0 0 0 1px #ffffff14; }
+[data-theme="dark"] .tk-pill { background: #1c1c21; color: #fff; }
+[data-theme="dark"] .nav-token.on { background: #26262c; }
+@media (max-width: 720px) { .token-view { padding: 100px 16px 80px; } .tk-title { font-size: 60px; } .tk-block { margin-top: 40px; } }
+.tk-copy[hidden] { display: none; }
+.tk-title { font-style: normal; }

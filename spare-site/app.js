@@ -18,7 +18,7 @@
 
   function applyLang() {
     document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
-    document.title = TITLE[lang];
+    document.title = (location.hash === '#/figxi' ? '$FIGXI · ' : '') + TITLE[lang];
     $$('[data-en]').forEach(el => {
       if (el.dataset.zh === undefined) el.dataset.zh = el.innerHTML;
       el.innerHTML = lang === 'en' ? el.dataset.en : el.dataset.zh;
@@ -804,12 +804,49 @@
   $('#themeBtn').addEventListener('click', () => setTheme(root.dataset.theme !== 'dark'));
   $$('[data-theme-toggle]').forEach(b => b.addEventListener('click', () => setTheme(root.dataset.theme !== 'dark')));
 
+
+  /* ---------------- $FIGXI token page (#/figxi) ---------------- */
+  // Paste the contract address here once $FIGXI is live on Flap. Until then the page says it is not launched.
+  const FIGXI_CA = '';
+  const FLAP_URL = FIGXI_CA ? `https://flap.sh/bnb/${FIGXI_CA}` : 'https://flap.sh/board';
+  const mainView = $('#top'), tokenView = $('#tokenView');
+  function fillToken() {
+    $('#tkFlap').href = FLAP_URL;
+    if (!FIGXI_CA) return;
+    const code = $('#tkCaText');
+    code.dataset.en = FIGXI_CA; code.dataset.zh = FIGXI_CA; code.textContent = FIGXI_CA; code.classList.add('set');
+    $('#tkCopy').hidden = false;
+  }
+  fillToken();
+  $('#tkCopy').addEventListener('click', () => {
+    navigator.clipboard?.writeText(FIGXI_CA).then(() => toast(L('合约地址已复制', 'Contract address copied')), () => {});
+  });
+  const isToken = () => location.hash === '#/figxi';
+  function showView(token, anchor) {
+    mainView.hidden = token; tokenView.hidden = !token;
+    $$('[data-token-link]').forEach(x => x.classList.toggle('on', token));
+    document.title = token ? `$FIGXI · ${TITLE[lang]}` : TITLE[lang];
+    if (token) window.scrollTo({ top: 0, behavior: 'auto' });
+    else if (anchor) { const t = document.querySelector(anchor); if (t) requestAnimationFrame(() => t.scrollIntoView({ behavior: 'auto' })); }
+    document.body.classList.toggle('sheet-open', false);
+  }
+  // leaving the token page through any in-page link: show the main view first, so the usual handlers can scroll
+  document.addEventListener('click', e => {
+    if (tokenView.hidden) return;
+    const link = e.target.closest('a[href^="#"]');
+    if (!link || link.hasAttribute('data-token-link')) return;
+    const h = link.getAttribute('href');
+    showView(false, h.length > 1 ? h : '#top');
+  }, true);
+  window.addEventListener('hashchange', () => { if (isToken()) showView(true); else if (!tokenView.hidden) showView(false, location.hash || '#top'); });
+  if (isToken()) showView(true);
+
   /* ---------------- search (Ctrl K) ---------------- */
   const SECTIONS = [
     ['体验场', 'Playground', 'i-sparkles', () => goTab('models')], ['GPU 租用', 'GPU rental', 'i-chip', () => goTab('rental')],
     ['运行节点', 'Run a node', 'i-gpu', () => go('#earn')], ['闲置时长', 'Idle planner', 'i-moon', () => go('#planner')],
     ['路由', 'Routing', 'i-route', () => go('#routing')], ['智能体', 'Agents', 'i-bot', () => go('#agents')],
-    ['抗量子安全', 'Quantum security', 'i-lock', () => go('#quantum')], ['$FIGXI', '$FIGXI', 'i-coins', () => go('#token')],
+    ['抗量子安全', 'Quantum security', 'i-lock', () => go('#quantum')], ['$FIGXI', '$FIGXI', 'i-coins', () => { location.hash = '#/figxi'; }],
     ['模型目录', 'Catalog', 'i-grid', () => go('#catalog')], ['常见问题', 'FAQ', 'i-file', () => go('#faq')],
   ];
   const go = h => $(h).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });

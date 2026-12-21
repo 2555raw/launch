@@ -1,0 +1,8 @@
+{
+  "name": "ambrell-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ambrell: swap and send on BNB Chain. Static site served by a dependency-free Node server.",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

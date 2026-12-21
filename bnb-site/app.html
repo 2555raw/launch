@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cut">
+<title>Ambrell · Swap and send on BNB Chain</title>
+<meta name="description" content="Swap any token and send BNB or stablecoins on BNB Chain, from one screen. Your wallet signs everything. No extra fees.">
+<meta name="theme-color" content="#0b0e11">
+<link rel="icon" href="img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0e11;--bg2:#11151b;--card:#161a21;--card2:#1d222b;--line:#262c36;--line2:#323a46;--tx:#eaecef;--mut:#848e9c;--dim:#5e6673;
+  --y:#f0b90b;--y2:#fcd535;--yd:rgba(240,185,11,.12);--up:#0ecb81;--dn:#f6465d;--r:18px;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--tx);font:15px/1.5 Inter,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(900px 500px at 85% -10%,rgba(240,185,11,.10),transparent 60%),radial-gradient(700px 500px at -10% 110%,rgba(240,185,11,.06),transparent 60%)}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:22px;padding:14px 28px;background:rgba(11,14,17,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:700 20px 'Space Grotesk',sans-serif;letter-spacing:-.02em}.brand img{width:30px;height:30px}
+.tabs{display:flex;gap:4px;background:var(--bg2);border:1px solid var(--line);padding:4px;border-radius:12px}
+.tabs button{padding:7px 16px;border-radius:9px;font-weight:600;color:var(--mut);font-size:14px}.tabs button[aria-selected=true]{background:var(--card2);color:var(--tx)}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:12px;font-weight:600;background:var(--y);color:#181a20;transition:filter .15s,transform .15s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn.ghost{background:var(--card2);color:var(--tx);border:1px solid var(--line2)}
+.net{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);font-size:13px;color:var(--mut)}.net img{width:18px;height:18px}
+main>*{min-width:0}
+main{position:relative;z-index:1;flex:1;width:100%;max-width:1180px;margin:0 auto;padding:36px 24px 90px;display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:28px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.panel h2{font:600 20px 'Space Grotesk',sans-serif;margin:2px 4px 14px;display:flex;align-items:center;justify-content:space-between}
+.gear{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--mut)}.gear:hover{background:var(--card2);color:var(--tx)}
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:14px 16px;transition:border-color .15s}.box:focus-within{border-color:var(--line2)}
+.box .lb{display:flex;justify-content:space-between;color:var(--mut);font-size:13px}
+.box .row{display:flex;align-items:center;gap:10px;margin:8px 0 4px}
+.amt{flex:1;min-width:0;width:100%;background:none;border:0;outline:0;font:500 30px 'Space Grotesk',sans-serif;letter-spacing:-.02em}
+.amt::placeholder{color:var(--dim)}
+.tok{display:inline-flex;align-items:center;gap:8px;padding:7px 12px 7px 7px;border-radius:999px;background:var(--card2);border:1px solid var(--line2);font-weight:600;white-space:nowrap}
+.tok:hover{border-color:var(--y)}.tok img,.ic{width:26px;height:26px;border-radius:50%;background:#2a303a;object-fit:cover;flex:0 0 auto}
+.tok.pick{background:var(--y);color:#181a20;border-color:var(--y);padding-left:14px}
+.usd{color:var(--mut);font-size:13px}.bal button{color:var(--y);font-weight:600;font-size:12px;margin-left:6px}
+.flip{display:grid;place-items:center;margin:-12px auto;position:relative;z-index:2;width:40px;height:40px;border-radius:12px;background:var(--card2);border:4px solid var(--card);color:var(--y)}
+.flip:hover{transform:rotate(180deg);transition:transform .25s}
+.info{margin:12px 4px 0;font-size:13px;color:var(--mut);display:grid;gap:6px}.info div{display:flex;justify-content:space-between}.info b{color:var(--tx);font-weight:500}
+.cta{width:100%;margin-top:14px;padding:15px;font-size:16px;border-radius:14px}
+.msg{margin:10px 4px 0;font-size:13px;color:var(--mut);min-height:1em}.msg.bad{color:var(--dn)}.msg.ok{color:var(--up)}
+.field{margin-top:10px}.field input.txt{width:100%;background:none;border:0;outline:0;font:500 15px var(--mono);padding:4px 0}
+.side{display:grid;gap:20px}
+.side h3{margin:0 0 12px;font:600 16px 'Space Grotesk',sans-serif;display:flex;justify-content:space-between;align-items:center}.side h3 small{font:500 12px Inter;color:var(--mut)}
+.list{display:grid;gap:2px}.li{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:12px}.li:hover{background:var(--card2)}
+.li .n{flex:1;min-width:0}.li .n b{display:block;font-weight:600}.li .n span{color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.li .v{text-align:right;font-variant-numeric:tabular-nums}.li .v span{display:block;font-size:12.5px}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.empty{color:var(--mut);font-size:14px;padding:14px 8px}
+.how{display:grid;gap:12px;font-size:14px;color:var(--mut)}.how div{display:flex;gap:12px}.how i{font-style:normal;flex:0 0 26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--yd);color:var(--y);font-weight:700;font-size:13px}
+.how b{color:var(--tx);font-weight:600}
+.txs .li .n span a{color:var(--y)}
+/* modal */
+.mb{position:fixed;inset:0;z-index:50;background:rgba(5,6,8,.66);backdrop-filter:blur(6px);display:none;align-items:flex-start;justify-content:center;padding:8vh 16px}
+.mb.on{display:flex}.md{width:100%;max-width:440px;max-height:78vh;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line2);border-radius:22px;padding:18px;box-shadow:0 40px 100px rgba(0,0,0,.6)}
+.md h4{margin:0 0 12px;font:600 18px 'Space Grotesk',sans-serif;display:flex;justify-content:space-between;align-items:center}
+.md .x{width:32px;height:32px;border-radius:10px;color:var(--mut);font-size:20px}.md .x:hover{background:var(--card2);color:var(--tx)}
+.search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--bg2);outline:0}.search:focus{border-color:var(--y)}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.quick button{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;border-radius:999px;border:1px solid var(--line2);font-weight:600;font-size:13px}.quick button:hover{border-color:var(--y)}.quick img{width:20px;height:20px;border-radius:50%}
+.md .list{overflow:auto;margin:0 -8px;padding:0 4px}
+.wl button{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:1px solid var(--line);margin-bottom:8px;font-weight:600}.wl button:hover{border-color:var(--y)}.wl img{width:30px;height:30px;border-radius:8px}
+.wl p{color:var(--mut);font-size:13px;margin:4px 2px 0}
+.slips{display:flex;gap:8px}.slips button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line2);font-weight:600}.slips button[aria-pressed=true]{border-color:var(--y);color:var(--y);background:var(--yd)}
+/* bottom bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:18px;padding:9px 22px;font-size:12.5px;background:rgba(11,14,17,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);white-space:nowrap;overflow-x:auto}
+.live{display:inline-flex;align-items:center;gap:7px;color:var(--up);font-weight:700}.live::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 rgba(14,203,129,.6);animation:pulse 2s infinite}
+.live.off{color:var(--dn)}@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(14,203,129,0)}100%{box-shadow:0 0 0 0 rgba(14,203,129,0)}}
+.blk{font-family:var(--mono);color:var(--mut)}
+.px{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}.px img{width:16px;height:16px;border-radius:50%}.px em{font-style:normal;font-size:11.5px}
+.bar .ics{display:flex;align-items:center;gap:6px}.bar .ics a{display:inline-flex;align-items:center;gap:7px;padding:4px 8px;border-radius:8px;color:var(--mut)}.bar .ics a:hover{background:var(--card2);color:var(--tx)}
+.bar .ics img{width:18px;height:18px}.bar .ics svg{width:15px;height:15px}
+.flapb{border:1px solid var(--line2);color:var(--tx)!important;font-weight:600}
+@media (max-width:900px){main{grid-template-columns:1fr;padding:20px 14px 90px}.top{padding:12px 14px;gap:10px}.net{display:none}.brand span{display:none}.tabs button{padding:7px 12px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="img/mark.svg" alt=""><span>Ambrell</span></a>
+  <nav class="tabs" role="tablist"><button role="tab" data-tab="swap" aria-selected="true">Swap</button><button role="tab" data-tab="send" aria-selected="false">Send</button></nav>
+  <div class="sp"></div>
+  <span class="net"><img src="img/bnb.png" alt="">BNB Chain</span>
+  <button class="btn" id="connect">Connect wallet</button>
+</header>
+
+<main>
+  <section>
+    <div class="card panel" id="p-swap">
+      <h2>Swap <button class="gear" id="slipBtn" aria-label="Slippage settings" title="Slippage"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button></h2>
+      <div class="box"><div class="lb"><span>You pay</span><span class="bal" id="balIn"></span></div>
+        <div class="row"><input class="amt" id="amtIn" inputmode="decimal" placeholder="0" autocomplete="off"><button class="tok" id="tokIn"></button></div>
+        <div class="usd" id="usdIn">&nbsp;</div></div>
+      <button class="flip" id="flip" aria-label="Switch tokens"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+      <div class="box"><div class="lb"><span>You get</span><span class="bal" id="balOut"></span></div>
+        <div class="row"><input class="amt" id="amtOut" placeholder="0" readonly><button class="tok" id="tokOut"></button></div>
+        <div class="usd" id="usdOut">&nbsp;</div></div>
+      <div class="info" id="qInfo" hidden>
+        <div><span>Rate</span><b id="qRate">—</b></div>
+        <div><span>Minimum received</span><b id="qMin">—</b></div>
+        <div><span>Network fee</span><b id="qGas">—</b></div>
+        <div><span>Ambrell fee</span><b>$0</b></div>
+        <div><span>Route</span><b id="qRoute">—</b></div>
+      </div>
+      <button class="btn cta" id="swapBtn">Connect wallet</button>
+      <div class="msg" id="swMsg"></div>
+    </div>
+
+    <div class="card panel" id="p-send" hidden>
+      <h2>Send</h2>
+      <div class="box"><div class="lb"><span>Amount</span><span class="bal" id="balSend"></span></div>
+        <div class="row"><input class="amt" id="amtSend" inputmode="decimal" placeholder="0" autocomplete="off"><button class="tok" id="tokSend"></button></div>
+        <div class="usd" id="usdSend">&nbsp;</div></div>
+      <div class="box field"><div class="lb"><span>To</span><span id="toChk"></span></div>
+        <input class="txt" id="toAddr" placeholder="0x… address on BNB Chain" autocomplete="off" spellcheck="false"></div>
+      <div class="info"><div><span>Network</span><b>BNB Chain (BSC)</b></div><div><span>Fee</span><b>Network fee only</b></div></div>
+      <button class="btn cta" id="sendBtn">Connect wallet</button>
+      <div class="msg" id="sdMsg"></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="card"><h3>Your wallet <small id="wAddr">Not connected</small></h3><div class="list" id="wList"><div class="empty">Connect a wallet to see your BNB and tokens.</div></div></div>
+    <div class="card txs"><h3>Recent activity <small>this browser</small></h3><div class="list" id="txList"><div class="empty">Your swaps and sends show up here.</div></div></div>
+    <div class="card"><h3>How it works</h3><div class="how">
+      <div><i>1</i><span><b>Connect your wallet.</b> MetaMask, Trust Wallet, Rabby or any BNB Chain wallet.</span></div>
+      <div><i>2</i><span><b>Pick two tokens.</b> KyberSwap checks PancakeSwap and every other BNB Chain DEX for the best price.</span></div>
+      <div><i>3</i><span><b>Confirm in your wallet.</b> Your funds never leave it until you sign. Ambrell adds nothing on top.</span></div>
+    </div></div>
+  </aside>
+</main>
+
+<div class="bar">
+  <span class="live" id="live">Live</span><span class="blk" id="blk">BNB Chain · #—</span>
+  <span class="px" data-px="binancecoin"><img src="img/bnb.png" alt="">BNB <span>—</span><em></em></span>
+  <span class="px" data-px="bitcoin"><img src="img/btc.png" alt="">BTC <span>—</span><em></em></span>
+  <span class="px" data-px="ethereum"><img src="img/eth.png" alt="">ETH <span>—</span><em></em></span>
+  <span class="sp"></span>
+  <span class="ics">
+    <a class="flapb" href="https://flap.sh/" target="_blank" rel="noopener" title="Launched on Flap"><img src="img/flap.svg" alt="">Flap</a>
+    <a href="https://bscscan.com/" target="_blank" rel="noopener" title="BscScan">BscScan</a>
+    <a href="./" title="Home">Site</a>
+  </span>
+</div>
+
+<div class="mb" id="mTok"><div class="md"><h4>Select a token <button class="x" data-close>×</button></h4>
+  <input class="search" id="tokQ" placeholder="Search name or paste address" autocomplete="off" spellcheck="false">
+  <div class="quick" id="tokQuick"></div><div class="list" id="tokList"></div></div></div>
+<div class="mb" id="mWal"><div class="md wl"><h4>Connect a wallet <button class="x" data-close>×</button></h4><div id="walList"></div>
+  <p>Connecting only shares your address. Nothing is signed and nothing is sent.</p></div></div>
+<div class="mb" id="mSlip"><div class="md"><h4>Max slippage <button class="x" data-close>×</button></h4><div class="slips" id="slips">
+  <button data-s="10">0.1%</button><button data-s="50">0.5%</button><button data-s="100">1%</button><button data-s="300">3%</button><button data-s="1000">10%</button></div>
+  <p class="msg">If the price moves more than this before your swap lands, it is cancelled and you keep your tokens. Meme tokens with a tax need more.</p></div></div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const lc = s => String(s || '').toLowerCase();
+
+/* ===== BNB Chain ===== */
+const CHAIN = { id: 56, hex: '0x38', name: 'BNB Smart Chain', explorer: 'https://bscscan.com',
+  rpcs: [...(/^https?:$/.test(location.protocol) ? ['/rpc'] : []), 'https://bsc-dataseed.bnbchain.org', 'https://bsc-rpc.publicnode.com'] };
+const NATIVE = '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee';
+const KYBER = 'https://aggregator-api.kyberswap.com/bsc/api/v1/';
+const KYBER_ROUTER = '0x6131b5fae19ea4f9d964eac0408e4408b66337b5';   // KyberSwap MetaAggregationRouterV2, the same address on every chain
+const LOGO_OK = /^https:\/\/(tokens\.pancakeswap\.finance|assets-cdn\.trustwallet\.com|raw\.githubusercontent\.com|coin-images\.coingecko\.com|assets\.coingecko\.com)\//;
+const BASE = [
+  { a: NATIVE, s: 'BNB', n: 'BNB', d: 18, l: 'img/bnb.png' },
+  { a: '0x55d398326f99059ff775485246999027b3197955', s: 'USDT', n: 'Tether USD', d: 18 },
+  { a: '0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d', s: 'USDC', n: 'USD Coin', d: 18 },
+  { a: '0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c', s: 'WBNB', n: 'Wrapped BNB', d: 18 },
+  { a: '0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82', s: 'CAKE', n: 'PancakeSwap', d: 18 },
+  { a: '0x2170ed0880ac9a755fd29b2688956bd959f933f8', s: 'ETH', n: 'Ethereum (Binance-Peg)', d: 18 },
+  { a: '0x7130d2a12b9bcbfae4f2634d864a1ee1ce3ead9c', s: 'BTCB', n: 'Bitcoin (BTCB)', d: 18 },
+  { a: '0xc5f0f7b66764f6ec8c8dff7ba683102295e16409', s: 'FDUSD', n: 'First Digital USD', d: 18 }
+];
+const T = { list: BASE.slice(), by: {} };
+const index = () => { T.by = {}; T.list.forEach(t => { T.by[lc(t.a)] = t; }); };
+index();
+const custom = JSON.parse(store.get('ambrell.custom') || '[]'); custom.forEach(t => { if (!T.by[lc(t.a)]) T.list.push(t); }); index();
+const logo = t => t.l || (t.logo && LOGO_OK.test(t.logo) ? t.logo : '');
+const icon = (t, cls = 'ic') => { const u = logo(t); return u ? `<img class="${cls}" src="${esc(u)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="${cls}" style="display:grid;place-items:center;font-size:11px;font-weight:700;color:#181a20;background:var(--y)">${esc(t.s.slice(0, 2))}</span>`; };
+
+/* ===== RPC ===== */
+let live = 0;
+const call = async (url, body, ms = 8000) => { const ctl = new AbortController(), k = setTimeout(() => ctl.abort(), ms);
+  try { const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(k); } };
+const rpc = async (method, params = [], ms) => {
+  let last;
+  for (let k = 0; k < CHAIN.rpcs.length; k++) { const i = (live + k) % CHAIN.rpcs.length;
+    try { const j = await call(CHAIN.rpcs[i], { jsonrpc: '2.0', id: 1, method, params }, ms); if (j.error) throw Object.assign(new Error(j.error.message || 'RPC error'), { rpc: true }); live = i; return j.result; }
+    catch (e) { last = e; if (e.rpc) throw e; } }
+  throw last || new Error('BNB Chain did not answer');
+};
+const batch = async calls => {   // [[method, params]] -> results (null on error)
+  const out = [];
+  for (let s = 0; s < calls.length; s += 40) { const part = calls.slice(s, s + 40); let res = null;
+    for (let k = 0; k < CHAIN.rpcs.length && !res; k++) { const i = (live + k) % CHAIN.rpcs.length;
+      try { const j = await call(CHAIN.rpcs[i], part.map(([m, p], n) => ({ jsonrpc: '2.0', id: n + 1, method: m, params: p }))); if (Array.isArray(j)) { res = j; live = i; } } catch {} }
+    const m = new Map((res || []).map(x => [x.id, x.error ? null : x.result])); part.forEach((_, n) => out.push(m.has(n + 1) ? m.get(n + 1) : null)); }
+  return out;
+};
+const pad = a => lc(a).replace(/^0x/, '').padStart(64, '0');
+const big = h => { try { return BigInt(h && h !== '0x' ? h : 0); } catch { return 0n; } };
+const balCall = (t, who) => t.a === NATIVE ? ['eth_getBalance', [who, 'latest']] : ['eth_call', [{ to: t.a, data: '0x70a08231' + pad(who) }, 'latest']];
+
+/* ===== numbers ===== */
+const toUnits = (str, d) => { str = String(str || '').trim().replace(',', '.'); if (!/^\d*\.?\d*$/.test(str) || !/\d/.test(str)) return 0n;
+  const [i, f = ''] = str.split('.'); return BigInt(i || '0') * 10n ** BigInt(d) + BigInt((f + '0'.repeat(d)).slice(0, d) || '0'); };
+const toNum = (v, d) => Number(v) / 10 ** d;
+const toStr = (v, d, max = 6) => { const s = v.toString().padStart(d + 1, '0'), i = s.slice(0, -d) || '0', f = s.slice(-d).slice(0, max).replace(/0+$/, ''); return f ? i + '.' + f : i; };
+const fmt = n => { if (!isFinite(n) || n === 0) return '0'; const a = Math.abs(n);
+  return a >= 1e6 ? n.toLocaleString('en-US', { maximumFractionDigits: 0 }) : a >= 1 ? n.toLocaleString('en-US', { maximumFractionDigits: 4 }) : a >= 1e-4 ? n.toPrecision(4).replace(/0+$/, '') : n.toExponential(2); };
+const usd = n => n == null || !isFinite(n) ? '' : '$' + (n >= 1 ? n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : n.toPrecision(3));
+const short = a => a.slice(0, 6) + '…' + a.slice(-4);
+
+/* ===== tokens from PancakeSwap's list ===== */
+fetch('https://tokens.pancakeswap.finance/pancakeswap-extended.json').then(r => r.json()).then(j => {
+  (j.tokens || []).filter(x => x.chainId === 56 && /^0x[0-9a-fA-F]{40}$/.test(x.address)).forEach(x => {
+    const a = lc(x.address), t = T.by[a]; if (t) { if (!t.logo) t.logo = x.logoURI; return; }
+    T.list.push({ a, s: String(x.symbol).slice(0, 14), n: String(x.name).slice(0, 40), d: x.decimals, logo: x.logoURI }); });
+  index(); paintToks(); if ($('mTok').classList.contains('on')) paintList();
+}).catch(() => {});
+BASE.forEach(t => { if (t.a !== NATIVE) t.logo = 'https://tokens.pancakeswap.finance/images/' + ({ '0x55d398326f99059ff775485246999027b3197955': '0x55d398326f99059fF775485246999027B3197955', '0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d': '0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d', '0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c': '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c', '0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82': '0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82', '0x2170ed0880ac9a755fd29b2688956bd959f933f8': '0x2170Ed0880ac9A755fd29B2688956BD959F933F8', '0x7130d2a12b9bcbfae4f2634d864a1ee1ce3ead9c': '0x7130d2A12B9BCbFAe4f2634d864A1Ee1Ce3Ead9c', '0xc5f0f7b66764f6ec8c8dff7ba683102295e16409': '0xc5f0f7b66764F6ec8C8Dff7BA683102295E16409' })[t.a] + '.png'; });
+
+/* ===== prices (CoinGecko) ===== */
+const PX = {};
+const prices = async () => { try {
+  const j = await (await fetch('https://api.coingecko.com/api/v3/simple/price?ids=binancecoin,bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true')).json();
+  Object.assign(PX, j);
+  document.querySelectorAll('[data-px]').forEach(el => { const p = j[el.dataset.px]; if (!p) return; const ch = p.usd_24h_change || 0;
+    el.children[1].textContent = '$' + p.usd.toLocaleString('en-US', { maximumFractionDigits: p.usd > 1000 ? 0 : 2 });
+    el.children[2].textContent = (ch >= 0 ? '+' : '') + ch.toFixed(2) + '%'; el.children[2].className = ch >= 0 ? 'up' : 'dn'; });
+  paintWallet();
+} catch {} };
+prices(); setInterval(prices, 60000);
+
+/* ===== live block ===== */
+const block = async () => { try { const b = parseInt(await rpc('eth_blockNumber', [], 5000), 16);
+  $('blk').textContent = 'BNB Chain · #' + b.toLocaleString('en-US'); $('live').className = 'live'; $('live').textContent = 'Live'; }
+  catch { $('live').className = 'live off'; $('live').textContent = 'Offline'; } };
+block(); setInterval(block, 3000);
+
+/* ===== wallet (EIP-6963) ===== */
+const W = { provider: null, account: null, name: '', bal: {} };
+const found = new Map();
+window.addEventListener('eip6963:announceProvider', e => { const d = e.detail; if (d && d.info && d.provider) found.set(d.info.uuid, d); });
+window.dispatchEvent(new Event('eip6963:requestProvider'));
+const SUGGEST = [['MetaMask', 'https://metamask.io/download/'], ['Trust Wallet', 'https://trustwallet.com/download'], ['Rabby', 'https://rabby.io/']];
+const openWallets = () => {
+  const list = [...found.values()];
+  if (!list.length && window.ethereum) list.push({ info: { name: 'Browser wallet', icon: '', uuid: 'inj' }, provider: window.ethereum });
+  $('walList').innerHTML = list.length ? list.map((d, i) => `<button data-w="${i}">${d.info.icon && /^data:image\//.test(d.info.icon) ? `<img src="${esc(d.info.icon)}" alt="">` : '<span class="ic"></span>'}${esc(d.info.name)}</button>`).join('')
+    : SUGGEST.map(([n, u]) => `<button data-u="${esc(u)}">${esc(n)}<span style="margin-left:auto;color:var(--mut);font-size:12px">INSTALL ↗</span></button>`).join('');
+  $('walList').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.u) return window.open(b.dataset.u, '_blank', 'noopener'); connect(list[+b.dataset.w]); };
+  open('mWal');
+};
+const ensureChain = async () => {
+  const id = lc(await W.provider.request({ method: 'eth_chainId' })); if (id === CHAIN.hex) return true;
+  try { await W.provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CHAIN.hex }] }); }
+  catch (e) { if (e && (e.code === 4902 || /unrecognized|not added/i.test(e.message || ''))) await W.provider.request({ method: 'wallet_addEthereumChain', params: [{ chainId: CHAIN.hex, chainName: CHAIN.name, nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 }, rpcUrls: ['https://bsc-dataseed.bnbchain.org'], blockExplorerUrls: [CHAIN.explorer] }] }); else throw e; }
+  return lc(await W.provider.request({ method: 'eth_chainId' })) === CHAIN.hex;
+};
+const connect = async d => {
+  try { const acc = await d.provider.request({ method: 'eth_requestAccounts' }); if (!acc || !acc[0]) return;
+    W.provider = d.provider; W.account = lc(acc[0]); W.name = d.info.name; close();
+    store.set('ambrell.wallet', d.info.rdns || d.info.name);
+    d.provider.on && d.provider.on('accountsChanged', a => { W.account = a && a[0] ? lc(a[0]) : null; if (!W.account) W.provider = null; afterConnect(); });
+    afterConnect(); ensureChain().catch(() => {});
+  } catch (e) { if (e && e.code !== 4001) alert((e && e.message) || 'The wallet did not connect.'); }
+};
+const afterConnect = () => { $('connect').textContent = W.account ? short(W.account) : 'Connect wallet'; $('wAddr').textContent = W.account ? short(W.account) : 'Not connected';
+  W.bal = {}; paintWallet(); readBalances(); paintCta(); paintSend(); };
+$('connect').onclick = () => { if (W.account) { if (confirm('Disconnect ' + short(W.account) + '?')) { W.account = null; W.provider = null; afterConnect(); } } else openWallets(); };
+setTimeout(() => { const last = store.get('ambrell.wallet'); if (!last) return; const d = [...found.values()].find(x => x.info.rdns === last || x.info.name === last);
+  if (d) d.provider.request({ method: 'eth_accounts' }).then(a => { if (a && a[0]) { W.provider = d.provider; W.account = lc(a[0]); W.name = d.info.name; afterConnect(); } }).catch(() => {}); }, 400);
+
+const readBalances = async () => { if (!W.account) return; const who = W.account;
+  const toks = T.list.slice(0, 40); [S.tin, S.tout, D.t].forEach(t => { if (t && !toks.includes(t)) toks.push(t); });
+  const res = await batch(toks.map(t => balCall(t, who))); if (who !== W.account) return;
+  toks.forEach((t, i) => { if (res[i] != null) W.bal[lc(t.a)] = big(res[i]); }); paintWallet(); paintBal(); paintSend(); };
+setInterval(() => readBalances(), 20000);
+const priceOf = t => { if (t.a === NATIVE || lc(t.a) === BASE[3].a) return PX.binancecoin && PX.binancecoin.usd; if (/^(USDT|USDC|FDUSD|DAI|BUSD)$/.test(t.s)) return 1;
+  if (t.s === 'ETH') return PX.ethereum && PX.ethereum.usd; if (t.s === 'BTCB') return PX.bitcoin && PX.bitcoin.usd; return t.px; };
+const paintWallet = () => { if (!W.account) { $('wList').innerHTML = '<div class="empty">Connect a wallet to see your BNB and tokens.</div>'; return; }
+  const rows = Object.entries(W.bal).filter(([, v]) => v > 0n).map(([a, v]) => { const t = T.by[a]; if (!t) return null; const n = toNum(v, t.d), p = priceOf(t); return { t, n, u: p ? n * p : null }; }).filter(Boolean)
+    .sort((x, y) => (y.u || 0) - (x.u || 0));
+  $('wList').innerHTML = rows.length ? rows.map(r => `<div class="li">${icon(r.t)}<div class="n"><b>${esc(r.t.s)}</b><span>${esc(r.t.n)}</span></div><div class="v">${fmt(r.n)}<span class="usd">${usd(r.u)}</span></div></div>`).join('')
+    : '<div class="empty">No BNB or tokens on this address yet. Send some BNB to it from an exchange to start.</div>'; };
+
+/* ===== modals ===== */
+const open = id => { $(id).classList.add('on'); };
+const close = () => document.querySelectorAll('.mb.on').forEach(m => m.classList.remove('on'));
+document.querySelectorAll('.mb').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) close(); }));
+addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+/* ===== token picker ===== */
+let pickFor = null;
+const pick = side => { pickFor = side; $('tokQ').value = ''; paintList(); open('mTok'); setTimeout(() => $('tokQ').focus(), 30); };
+$('tokQuick').innerHTML = BASE.slice(0, 6).map(t => `<button data-a="${t.a}">${icon(t, '')}${esc(t.s)}</button>`).join('');
+const readToken = async a => { const [s, n, d] = await batch([['eth_call', [{ to: a, data: '0x95d89b41' }, 'latest']], ['eth_call', [{ to: a, data: '0x06fdde03' }, 'latest']], ['eth_call', [{ to: a, data: '0x313ce567' }, 'latest']]]);
+  const str = h => { try { h = (h || '').slice(2); if (h.length >= 192) { const len = parseInt(h.slice(64, 128), 16); h = h.slice(128, 128 + len * 2); } return decodeURIComponent(h.replace(/(00)+$/, '').replace(/../g, '%$&')).replace(/[^\x20-\x7e]/g, '').trim(); } catch { return ''; } };
+  if (!d || d === '0x') return null; return { a, s: (str(s) || '???').slice(0, 14), n: (str(n) || 'Unknown token').slice(0, 40), d: Number(big(d)), custom: true }; };
+const paintList = async () => {
+  const q = lc($('tokQ').value.trim());
+  if (/^0x[0-9a-f]{40}$/.test(q) && !T.by[q]) { $('tokList').innerHTML = '<div class="empty">Reading the token from BNB Chain…</div>';
+    const t = await readToken(q).catch(() => null); if (lc($('tokQ').value.trim()) !== q) return;
+    if (!t) { $('tokList').innerHTML = '<div class="empty">No token contract at this address on BNB Chain.</div>'; return; }
+    T.list.push(t); index(); custom.push(t); store.set('ambrell.custom', JSON.stringify(custom.slice(-30))); }
+  const rows = (q ? T.list.filter(t => lc(t.a) === q || lc(t.s).includes(q) || lc(t.n).includes(q)) : T.list).slice(0, 120)
+    .sort((x, y) => Number((W.bal[lc(y.a)] || 0n) > 0n) - Number((W.bal[lc(x.a)] || 0n) > 0n));
+  $('tokList').innerHTML = rows.length ? rows.map(t => { const b = W.bal[lc(t.a)];
+    return `<button class="li" data-a="${t.a}" style="width:100%;text-align:left">${icon(t)}<div class="n"><b>${esc(t.s)}${t.custom ? ' <small style="color:var(--y);font-weight:500">· imported, check the address</small>' : ''}</b><span>${esc(t.n)} · ${short(t.a === NATIVE ? '0x0000000000000000000000000000000000000000' : t.a)}</span></div><div class="v">${b ? fmt(toNum(b, t.d)) : ''}</div></button>`; }).join('')
+    : '<div class="empty">Nothing found. Paste the token\'s contract address.</div>';
+};
+$('tokQ').addEventListener('input', paintList);
+const choose = e => { const b = e.target.closest('[data-a]'); if (!b) return; const t = T.by[lc(b.dataset.a)]; if (!t) return; close();
+  if (pickFor === 'send') { D.t = t; paintSend(); readBalances(); return; }
+  if (pickFor === 'in') { if (S.tout === t) S.tout = S.tin; S.tin = t; } else { if (S.tin === t) S.tin = S.tout; S.tout = t; }
+  paintToks(); readBalances(); quote(); };
+$('tokList').addEventListener('click', choose); $('tokQuick').addEventListener('click', choose);
+
+/* ===== swap ===== */
+const S = { tin: T.by[NATIVE], tout: T.by['0x55d398326f99059ff775485246999027b3197955'], q: null, seq: 0, slip: +(store.get('ambrell.slip') || 50), busy: false };
+const tokBtn = t => t ? `${icon(t)}${esc(t.s)} ▾` : 'Select token ▾';
+const paintToks = () => { $('tokIn').innerHTML = tokBtn(S.tin); $('tokOut').innerHTML = tokBtn(S.tout); $('tokSend').innerHTML = tokBtn(D.t); paintBal(); };
+const balTxt = (t, max) => { if (!W.account || !t) return ''; const b = W.bal[lc(t.a)]; if (b == null) return 'Balance …'; return `Balance ${fmt(toNum(b, t.d))}` + (max && b > 0n ? ` <button data-max="${max}">MAX</button>` : ''); };
+const paintBal = () => { $('balIn').innerHTML = balTxt(S.tin, 'in'); $('balOut').innerHTML = balTxt(S.tout); };
+document.addEventListener('click', e => { const m = e.target.closest('[data-max]'); if (!m) return;
+  const t = m.dataset.max === 'in' ? S.tin : D.t; let b = W.bal[lc(t.a)] || 0n; if (t.a === NATIVE) b = b > 2n * 10n ** 15n ? b - 2n * 10n ** 15n : 0n;   // keep 0.002 BNB for gas
+  const el = m.dataset.max === 'in' ? $('amtIn') : $('amtSend'); el.value = toStr(b, t.d, t.d); el.dispatchEvent(new Event('input')); });
+$('tokIn').onclick = () => pick('in'); $('tokOut').onclick = () => pick('out'); $('tokSend').onclick = () => pick('send');
+$('flip').onclick = () => { [S.tin, S.tout] = [S.tout, S.tin]; if (S.q) $('amtIn').value = $('amtOut').value; paintToks(); quote(); };
+const msg = (el, t, cls = '') => { $(el).textContent = t || ''; $(el).className = 'msg ' + cls; };
+const kget = async path => { const r = await fetch(KYBER + path, { headers: { 'x-client-id': 'ambrell' } }); const j = await r.json(); if (!r.ok || j.code !== 0) throw new Error(j.message || 'No route for this pair right now.'); return j.data; };
+let qt;
+const quote = () => { clearTimeout(qt); qt = setTimeout(doQuote, 350); };
+const doQuote = async () => {
+  const seq = ++S.seq, { tin, tout } = S; S.q = null; $('qInfo').hidden = true; $('amtOut').value = ''; $('usdOut').innerHTML = '&nbsp;';
+  const amt = tin ? toUnits($('amtIn').value, tin.d) : 0n;
+  const pin = tin && priceOf(tin); $('usdIn').innerHTML = pin && amt ? usd(toNum(amt, tin.d) * pin) : '&nbsp;';
+  msg('swMsg', ''); paintCta();
+  if (!tin || !tout || !amt) return;
+  $('amtOut').placeholder = '…';
+  try { const d = await kget(`routes?tokenIn=${tin.a}&tokenOut=${tout.a}&amountIn=${amt}&gasInclude=true`); if (seq !== S.seq) return;
+    const rs = d.routeSummary, out = BigInt(rs.amountOut); S.q = { tin, tout, amt, out, rs, at: Date.now() };
+    $('amtOut').value = toStr(out, tout.d, 8); $('usdOut').textContent = rs.amountOutUsd ? usd(+rs.amountOutUsd) : '';
+    if (+rs.amountInUsd) $('usdIn').textContent = usd(+rs.amountInUsd);
+    if (+rs.amountInUsd && !tin.px && amt) tin.px = +rs.amountInUsd / toNum(amt, tin.d);
+    if (+rs.amountOutUsd && !tout.px && out) tout.px = +rs.amountOutUsd / toNum(out, tout.d);
+    const rate = toNum(out, tout.d) / toNum(amt, tin.d);
+    $('qRate').textContent = `1 ${tin.s} = ${fmt(rate)} ${tout.s}`;
+    $('qMin').textContent = `${fmt(toNum(out * BigInt(10000 - S.slip) / 10000n, tout.d))} ${tout.s}`;
+    $('qGas').textContent = rs.gasUsd ? '≈ ' + usd(+rs.gasUsd) : '—';
+    const pools = new Set(); (rs.route || []).flat().forEach(h => h && h.exchange && pools.add(h.exchange));
+    $('qRoute').textContent = [...pools].slice(0, 3).map(x => x.replace(/-/g, ' ')).join(', ') || 'KyberSwap';
+    $('qInfo').hidden = false;
+  } catch (e) { if (seq === S.seq) { $('amtOut').placeholder = '0'; msg('swMsg', e.message || 'No route for this pair right now.', 'bad'); } }
+  finally { if (seq === S.seq) paintCta(); }
+};
+$('amtIn').addEventListener('input', e => { e.target.value = e.target.value.replace(/[^\d.,]/g, ''); quote(); });
+setInterval(() => { if (S.q && !S.busy && Date.now() - S.q.at > 15000 && document.visibilityState === 'visible') doQuote(); }, 5000);
+const paintCta = () => { const b = $('swapBtn');
+  if (S.busy) return;
+  if (!W.account) { b.textContent = 'Connect wallet'; b.disabled = false; return; }
+  const amt = S.tin ? toUnits($('amtIn').value, S.tin.d) : 0n;
+  if (!S.tin || !S.tout) { b.textContent = 'Select a token'; b.disabled = true; return; }
+  if (!amt) { b.textContent = 'Enter an amount'; b.disabled = true; return; }
+  const bal = W.bal[lc(S.tin.a)]; if (bal != null && bal < amt) { b.textContent = `Not enough ${S.tin.s}`; b.disabled = true; return; }
+  if (!S.q) { b.textContent = 'Finding the best price…'; b.disabled = true; return; }
+  b.textContent = 'Swap'; b.disabled = false; };
+const waitReceipt = async (hash, ms = 120000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { try { const r = await rpc('eth_getTransactionReceipt', [hash]); if (r) return r; } catch {} await new Promise(r => setTimeout(r, 1500)); } return null; };
+$('swapBtn').onclick = async () => {
+  if (!W.account) return openWallets();
+  const q = S.q; if (!q) return;
+  S.busy = true; const b = $('swapBtn'); b.disabled = true; b.textContent = 'Check your wallet…';
+  try {
+    if (!(await ensureChain())) return msg('swMsg', 'The wallet is still on another network, so nothing was sent.', 'bad');
+    const native = q.tin.a === NATIVE;
+    if (!native) { const allowed = big(await rpc('eth_call', [{ to: q.tin.a, data: '0xdd62ed3e' + pad(W.account) + pad(KYBER_ROUTER) }, 'latest']));
+      if (allowed < q.amt) { msg('swMsg', `Approve ${fmt(toNum(q.amt, q.tin.d))} ${q.tin.s} for KyberSwap's router in your wallet…`);   // the exact amount, never unlimited
+        const ah = await W.provider.request({ method: 'eth_sendTransaction', params: [{ from: W.account, to: q.tin.a, value: '0x0', data: '0x095ea7b3' + pad(KYBER_ROUTER) + q.amt.toString(16).padStart(64, '0') }] });
+        track(ah, `Approve ${q.tin.s}`); msg('swMsg', 'Waiting for the approval to confirm…');
+        const rc = await waitReceipt(ah); if (!rc || rc.status !== '0x1') return msg('swMsg', 'The approval did not confirm, so the swap was not sent.', 'bad'); } }
+    msg('swMsg', 'Building the swap…');
+    const fresh = await kget(`routes?tokenIn=${q.tin.a}&tokenOut=${q.tout.a}&amountIn=${q.amt}&gasInclude=true`);
+    const r = await fetch(KYBER + 'route/build', { method: 'POST', headers: { 'content-type': 'application/json', 'x-client-id': 'ambrell' },
+      body: JSON.stringify({ routeSummary: fresh.routeSummary, sender: W.account, recipient: W.account, slippageTolerance: S.slip, deadline: Math.floor(Date.now() / 1000) + 1200 }) });
+    const j = await r.json(); if (!r.ok || j.code !== 0) throw new Error(j.message || 'KyberSwap could not build the swap.');
+    if (lc(j.data.routerAddress) !== KYBER_ROUTER) return msg('swMsg', 'The built swap points to an unknown contract, so nothing was sent.', 'bad');
+    const tx = { from: W.account, to: j.data.routerAddress, data: j.data.data, value: '0x' + BigInt(j.data.transactionValue || '0').toString(16) };
+    try { await rpc('eth_call', [tx, 'latest'], 10000); } catch (err) { return msg('swMsg', 'The swap would fail on chain right now, so nothing was sent. Try a higher slippage. ' + String(err.message || '').slice(0, 80), 'bad'); }
+    msg('swMsg', 'Confirm the swap in your wallet…');
+    const hash = await W.provider.request({ method: 'eth_sendTransaction', params: [tx] });
+    track(hash, `Swap ${fmt(toNum(q.amt, q.tin.d))} ${q.tin.s} → ${q.tout.s}`);
+    msg('swMsg', 'Sent. You can follow it under Recent activity.', 'ok'); $('amtIn').value = ''; quote();
+    waitReceipt(hash).then(readBalances);
+  } catch (e) { msg('swMsg', e && e.code === 4001 ? 'Cancelled in the wallet. Nothing was sent.' : (e && e.message) || 'The swap was not sent.', 'bad'); }
+  finally { S.busy = false; paintCta(); }
+};
+$('slipBtn').onclick = () => { document.querySelectorAll('#slips button').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.s === S.slip))); open('mSlip'); };
+$('slips').onclick = e => { const x = e.target.closest('[data-s]'); if (!x) return; S.slip = +x.dataset.s; store.set('ambrell.slip', S.slip); close(); quote(); };
+
+/* ===== send ===== */
+const D = { t: T.by[NATIVE], busy: false };
+const isAddr = a => /^0x[0-9a-fA-F]{40}$/.test(a);
+const paintSend = () => { $('tokSend').innerHTML = tokBtn(D.t); $('balSend').innerHTML = balTxt(D.t, 'send');
+  const amt = toUnits($('amtSend').value, D.t.d), p = priceOf(D.t); $('usdSend').innerHTML = p && amt ? usd(toNum(amt, D.t.d) * p) : '&nbsp;';
+  const to = $('toAddr').value.trim(); $('toChk').innerHTML = !to ? '' : isAddr(to) ? '<span class="up">Valid address</span>' : '<span class="dn">Not a valid address</span>';
+  if (D.busy) return; const b = $('sendBtn');
+  if (!W.account) { b.textContent = 'Connect wallet'; b.disabled = false; return; }
+  const bal = W.bal[lc(D.t.a)];
+  b.disabled = true; b.textContent = !amt ? 'Enter an amount' : !isAddr(to) ? 'Enter an address' : bal != null && bal < amt ? `Not enough ${D.t.s}` : (b.disabled = false, `Send ${D.t.s}`); };
+$('amtSend').addEventListener('input', e => { e.target.value = e.target.value.replace(/[^\d.,]/g, ''); paintSend(); });
+$('toAddr').addEventListener('input', paintSend);
+$('sendBtn').onclick = async () => {
+  if (!W.account) return openWallets();
+  const t = D.t, amt = toUnits($('amtSend').value, t.d), to = lc($('toAddr').value.trim()); if (!amt || !isAddr(to)) return;
+  if (to === W.account && !confirm('That is your own address. Send anyway?')) return;
+  D.busy = true; $('sendBtn').disabled = true; $('sendBtn').textContent = 'Check your wallet…';
+  try { if (!(await ensureChain())) return msg('sdMsg', 'The wallet is still on another network, so nothing was sent.', 'bad');
+    const tx = t.a === NATIVE ? { from: W.account, to, value: '0x' + amt.toString(16) } : { from: W.account, to: t.a, value: '0x0', data: '0xa9059cbb' + pad(to) + amt.toString(16).padStart(64, '0') };
+    msg('sdMsg', 'Confirm in your wallet…');
+    const hash = await W.provider.request({ method: 'eth_sendTransaction', params: [tx] });
+    track(hash, `Send ${fmt(toNum(amt, t.d))} ${t.s} to ${short(to)}`); msg('sdMsg', 'Sent. You can follow it under Recent activity.', 'ok'); $('amtSend').value = '';
+    waitReceipt(hash).then(readBalances);
+  } catch (e) { msg('sdMsg', e && e.code === 4001 ? 'Cancelled in the wallet. Nothing was sent.' : (e && e.message) || 'Nothing was sent.', 'bad'); }
+  finally { D.busy = false; paintSend(); } };
+
+/* ===== activity ===== */
+const TX = JSON.parse(store.get('ambrell.txs') || '[]');
+const paintTx = () => { $('txList').innerHTML = TX.length ? TX.slice(0, 8).map(x => `<div class="li"><div class="n"><b>${esc(x.t)}</b><span><a href="${CHAIN.explorer}/tx/${esc(x.h)}" target="_blank" rel="noopener">${short(x.h)} ↗</a> · ${new Date(x.at).toLocaleTimeString()}</span></div><div class="v"><span class="${x.st === 'ok' ? 'up' : x.st === 'bad' ? 'dn' : ''}">${x.st === 'ok' ? 'Confirmed' : x.st === 'bad' ? 'Failed' : 'Pending'}</span></div></div>`).join('')
+  : '<div class="empty">Your swaps and sends show up here.</div>'; };
+const track = (h, t) => { const x = { h, t, at: Date.now(), st: 'wait' }; TX.unshift(x); TX.length = Math.min(TX.length, 20); store.set('ambrell.txs', JSON.stringify(TX)); paintTx();
+  waitReceipt(h, 300000).then(r => { x.st = r ? (r.status === '0x1' ? 'ok' : 'bad') : 'wait'; store.set('ambrell.txs', JSON.stringify(TX)); paintTx(); }); };
+paintTx(); TX.filter(x => x.st === 'wait' && Date.now() - x.at < 864e5).forEach(x => waitReceipt(x.h, 60000).then(r => { if (r) { x.st = r.status === '0x1' ? 'ok' : 'bad'; store.set('ambrell.txs', JSON.stringify(TX)); paintTx(); } }));
+
+/* ===== tabs ===== */
+const tab = k => { document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === k))); $('p-swap').hidden = k !== 'swap'; $('p-send').hidden = k !== 'send'; if (location.hash.slice(1) !== k) history.replaceState(null, '', '#' + k); };
+document.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) tab(b.dataset.tab); };
+tab(location.hash === '#send' ? 'send' : 'swap');
+paintToks(); paintSend(); paintCta();
+})();
+</script>
+</body>
+</html>

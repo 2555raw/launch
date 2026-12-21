@@ -10,9 +10,9 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------------- language ---------------- */
-  // Chinese only: the page no longer offers an English switch, and drops any old saved choice.
-  const lang = 'zh';
-  try { localStorage.removeItem('spare-lang'); } catch (e) {}
+  // Chinese by default; English when chosen (saved) or with ?lang=en.
+  let lang = 'zh';
+  try { lang = (new URLSearchParams(location.search).get('lang') || localStorage.getItem('spare-lang') || 'zh') === 'en' ? 'en' : 'zh'; } catch (e) {}
   const L = (zh, en) => (lang === 'en' ? en : zh);
   const TITLE = { zh: 'Spare：BNB Chain 上的链上 GPU 云', en: 'Spare: the onchain GPU cloud on BNB Chain' };
 
@@ -27,9 +27,24 @@
       if (el.dataset.zhValue === undefined) el.dataset.zhValue = el.value;
       el.value = lang === 'en' ? el.dataset.enValue : el.dataset.zhValue;
     });
+    $$('[data-en-ph]').forEach(el => {
+      if (el.dataset.zhPh === undefined) el.dataset.zhPh = el.placeholder;
+      el.placeholder = lang === 'en' ? el.dataset.enPh : el.dataset.zhPh;
+      el.setAttribute('aria-label', el.placeholder);
+    });
     $$('.lang-now').forEach(el => (el.textContent = lang === 'en' ? '中文' : 'EN'));
+    try { localStorage.setItem('spare-lang', lang); } catch (e) {}
     renderAll();
+    if (typeof onLang === 'function') onLang();
   }
+  let onLang = null;
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-lang-toggle]');
+    if (!t) return;
+    e.preventDefault();
+    lang = lang === 'en' ? 'zh' : 'en';
+    applyLang();
+  });
 
   /* ---------------- data ---------------- */
   const MODELS = [
@@ -777,10 +792,11 @@
     if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
     try { localStorage.setItem('spare-theme', dark ? 'dark' : 'light'); } catch (e) {}
     $('meta[name="theme-color"]').setAttribute('content', dark ? '#131316' : '#f7f7f8');
-    $('#themeBtn').setAttribute('aria-label', dark ? '切换浅色模式' : '切换深色模式');
-    $$('.theme-lbl').forEach(el => (el.textContent = dark ? '浅色模式' : '深色模式'));
+    $('#themeBtn').setAttribute('aria-label', dark ? L('切换浅色模式', 'Switch to light mode') : L('切换深色模式', 'Switch to dark mode'));
+    $$('.theme-lbl').forEach(el => (el.textContent = dark ? L('浅色模式', 'Light mode') : L('深色模式', 'Dark mode')));
   }
   setTheme(root.dataset.theme === 'dark');
+  onLang = () => setTheme(root.dataset.theme === 'dark');
   $('#themeBtn').addEventListener('click', () => setTheme(root.dataset.theme !== 'dark'));
   $$('[data-theme-toggle]').forEach(b => b.addEventListener('click', () => setTheme(root.dataset.theme !== 'dark')));
 

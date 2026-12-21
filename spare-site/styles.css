@@ -127,7 +127,13 @@ s { color: var(--muted); text-decoration-thickness: 1px; }
   -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);
 }
 .brand { display: inline-flex; align-items: center; gap: 8px; height: 24px; padding-right: 2px; border-radius: 4px; }
-.brand-mark { width: 22px; height: 22px; }
+.brand-mark { width: 22px; height: 22px; transform-origin: 50% 50%; transition: transform .7s cubic-bezier(.34, 1.56, .64, 1), color .35s ease, filter .35s ease; }
+.brand-word { display: inline-block; transition: letter-spacing .45s cubic-bezier(.2, .7, .2, 1), color .35s ease; }
+.brand:hover .brand-mark, .brand:focus-visible .brand-mark { transform: rotate(120deg) scale(1.12); color: var(--accent); filter: drop-shadow(0 0 6px #e2561f66); animation: markPulse 1.4s .7s ease-in-out infinite; }
+.brand:hover .brand-word, .brand:focus-visible .brand-word { letter-spacing: .2em; }
+.brand:active .brand-mark { transform: rotate(120deg) scale(.92); }
+@keyframes markPulse { 0%, 100% { scale: 1; } 50% { scale: 1.08; } }
+@media (prefers-reduced-motion: reduce) { .brand-mark, .brand-word { transition: color .2s; } .brand:hover .brand-mark { transform: none; animation: none; } .brand:hover .brand-word { letter-spacing: .14em; } }
 .brand-word { font: 600 15px/24px var(--mono); letter-spacing: .14em; }
 .bar-sep { width: 1px; height: 20px; background: var(--line); }
 .nav { display: flex; align-items: center; gap: 2px; }

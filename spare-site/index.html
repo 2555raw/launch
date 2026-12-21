@@ -118,12 +118,13 @@
       <div class="search" id="search">
         <label class="search-box">
           <svg class="ico"><use href="#i-search"/></svg>
-          <input id="searchInput" type="search" placeholder="搜索 GPU、模型" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="searchList" aria-label="搜索 GPU、模型">
+          <input id="searchInput" type="search" placeholder="搜索 GPU、模型" data-en-ph="Search GPUs, models" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="searchList" aria-label="搜索 GPU、模型">
           <kbd class="kbd" id="searchKbd">Ctrl K</kbd>
         </label>
         <div class="search-pop" id="searchPop"><div class="search-list" id="searchList" role="listbox"></div></div>
       </div>
       <a class="bar-chip" href="https://x.com/baoqibnb" target="_blank" rel="noopener" aria-label="@baoqibnb on X"><svg class="ico x-ico" viewBox="0 0 24 24"><use href="#i-xlogo"/></svg><span>@baoqibnb</span><svg class="ico ext"><use href="#i-ext"/></svg></a>
+      <button class="nav-btn lang-btn" data-lang-toggle aria-label="切换语言 / Switch language"><svg class="ico"><use href="#i-languages"/></svg><span class="lang-now">EN</span></button>
       <button class="icon-btn theme-btn" id="themeBtn" aria-label="切换深色模式"><svg class="ico i-moon"><use href="#i-moon"/></svg><svg class="ico i-sun"><use href="#i-sun"/></svg></button>
       <button class="btn btn-primary" data-wallet><span data-en="Connect wallet">连接钱包</span></button>
       <button class="menu-toggle" aria-label="Menu" data-sheet-open><svg class="ico"><use href="#i-menu"/></svg></button>
@@ -137,8 +138,9 @@
   <div class="sheet-head"><h2 data-en="Menu">菜单</h2><button class="icon-btn" aria-label="Close" data-sheet-close><svg class="ico"><use href="#i-x"/></svg></button></div>
   <div class="sheet-body">
     <div class="sheet-tools">
-      <button class="btn btn-ghost" data-search-open><svg class="ico"><use href="#i-search"/></svg>搜索 GPU、模型</button>
+      <button class="btn btn-ghost" data-search-open><svg class="ico"><use href="#i-search"/></svg><span data-en="Search GPUs, models">搜索 GPU、模型</span></button>
       <a class="btn btn-ghost" href="https://x.com/baoqibnb" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24"><use href="#i-xlogo"/></svg>@baoqibnb</a>
+      <button class="btn btn-ghost" data-lang-toggle><svg class="ico"><use href="#i-languages"/></svg><span data-en="中文">English</span></button>
       <button class="btn btn-ghost" data-theme-toggle><svg class="ico"><use href="#i-moon"/></svg><span class="theme-lbl">深色模式</span></button>
     </div>
     <div class="sheet-group"><span class="label" data-en="Models">模型</span>
@@ -828,7 +830,7 @@
       <div class="foot-col"><h4 data-en="Models">模型</h4><a href="#catalog" data-en="Catalog">模型目录</a><a href="#top" data-tab-go="models" data-en="Playground">体验场</a><a href="#models" data-kind-go="3d">3D</a><a href="#models" data-en="Outputs">输出</a></div>
       <div class="foot-col"><h4 data-en="GPUs">GPU</h4><a href="#gpus" data-en="Marketplace">市场</a><a href="#top" data-tab-go="rental" data-en="My instances">我的实例</a><a href="#rental" data-en="SSH keys">SSH 密钥</a></div>
       <div class="foot-col"><h4>Spare</h4><a href="#earn" data-en="Run a node">运行节点</a><a href="#planner" data-en="Idle planner">闲置时长</a><a href="#agents" data-en="Agents">智能体</a><a href="#quantum" data-en="Quantum security">抗量子安全</a><a href="#token">$SPARE</a><a href="#faq" data-en="FAQ">常见问题</a></div>
-      <div class="foot-col"><h4 data-en="Built on">构建于</h4><a href="https://www.bnbchain.org" target="_blank" rel="noopener">BNB Chain</a><a href="https://www.bnbchain.org/en/blog/bnb-chains-next-steps-in-post-quantum-security" target="_blank" rel="noopener">BEP-713</a></div>
+      <div class="foot-col"><h4 data-en="Built on">构建于</h4><a href="https://www.bnbchain.org" target="_blank" rel="noopener">BNB Chain</a><a href="https://www.bnbchain.org/en/blog/bnb-chains-next-steps-in-post-quantum-security" target="_blank" rel="noopener">BEP-713</a><a href="#" data-lang-toggle><span data-en="中文">English</span></a></div>
     </div>
     <div class="foot-base"><span>© 2026 Spare</span><span data-en="Built on BNB Chain · prices and network figures on this page are a demo">构建于 BNB Chain · 本页价格与网络数据均为演示</span></div>
   </div>

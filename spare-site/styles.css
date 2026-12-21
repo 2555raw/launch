@@ -869,3 +869,13 @@ html:lang(en) .search-box { width: 210px; }
 
 .foot-brand { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
 .foot-x { height: 32px; }
+
+/* slimmer top bar */
+.bar { height: 36px; border-radius: 10px; padding: 0 4px 0 10px; }
+.bar .nav-btn, .bar .btn-primary, .bar .bar-chip, .bar .icon-btn, .bar .menu-toggle, .bar .search-box { height: 26px; }
+.bar .icon-btn, .bar .menu-toggle, html:lang(en) .bar .bar-chip { width: 26px; }
+.bar .search-box { border-radius: 7px; }
+.bar .kbd { height: 18px; line-height: 18px; }
+.bar .brand-mark { width: 20px; height: 20px; }
+.lang-btn { min-width: 0; padding: 0 8px; font-weight: 600; letter-spacing: .02em; }
+.lang-btn .lang-now { min-width: 0; text-align: center; }

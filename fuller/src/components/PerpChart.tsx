@@ -1,6 +1,8 @@
 // Candles for the trade page, drawn with TradingView's Lightweight Charts (Apache-2.0), in the site's colours.
 import { useEffect, useRef } from 'react'
 import { Box } from '@mui/material'
+import { ZOOM } from '../theme/tokens'
+// The page is zoomed on wide screens; the chart undoes it so the crosshair stays under the pointer.
 import { CandlestickSeries, ColorType, LineSeries, createChart, type IChartApi, type ISeriesApi, type UTCTimestamp } from 'lightweight-charts'
 
 export type Bar = { time: number; open: number; high: number; low: number; close: number }
@@ -43,5 +45,5 @@ export function PerpChart({ bars, line, intraday, fitKey, label, fit = false }: 
     if (fitted.current !== fitKey) { const ts = chart.current?.timeScale(); if (fit) ts?.fitContent(); else ts?.setVisibleLogicalRange({ from: bars.length - 130, to: bars.length + 5 }); fitted.current = fitKey }
   }, [bars, line, fitKey, fit])
 
-  return <Box ref={box} role="img" aria-label={label} sx={{ position: 'absolute', inset: 0 }} />
+  return <Box ref={box} role="img" aria-label={label} sx={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', '@media (min-width:900px)': { zoom: 1 / ZOOM } }} />
 }

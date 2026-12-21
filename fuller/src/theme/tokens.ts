@@ -5,7 +5,9 @@ const C = {
   text: '#160F33', textSoft: 'rgba(var(--ink),.8)', textMuted: 'rgba(var(--ink),.68)', textLabel: 'rgba(var(--ink),.62)',
   button: '#1A1240', onButton: '#FFFFFF', accent: '#C0574B', up: '#13803D', red: '#C8322B',
 }
-export const THEME_CSS = `:root{color-scheme:light;${Object.entries(C).map(([k, v]) => `--c-${k}:${v}`).join(';')};--ink:22,15,51}`
+// Wide screens draw everything a little smaller.
+export const ZOOM = 0.88
+export const THEME_CSS = `:root{color-scheme:light;${Object.entries(C).map(([k, v]) => `--c-${k}:${v}`).join(';')};--ink:22,15,51}@media (min-width:900px){html{zoom:${ZOOM}}}`
 export const PAGE = C.page
 
 export const t = {

@@ -1,12 +1,13 @@
 // The top bar: mark and name, the sections (a dot marks the one you are on), company search, language,
 // and the two actions.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Avatar, Box, Button, InputBase, Typography } from '@mui/material'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { BRAND, gutter, t } from '../theme/tokens'
 import { Bt, Ct } from '../theme/styles'
 import { T, isZh, setLang, tr } from '../lib/i18n'
-import { PERP_MARKETS } from '../lib/aster'
+import { PERP_MARKETS, usePerpStats } from '../lib/aster'
+import { Pct } from './ui'
 import { Wordmark } from './Logo'
 import { WalletButton } from './Wallet'
 import { BookIcon, CheckIcon, RocketIcon, SearchIcon, TrendIcon } from './icons'
@@ -17,6 +18,17 @@ export const NAV = [
   { to: '/about', en: 'How it works', zh: '说明' },
 ]
 export const isOn = (to: string, path: string) => path.startsWith(to) || (to === '/markets' && path.startsWith('/trade'))
+// The page you are on: its name between brackets, underlined in the brand gradient.
+export const BRAND_LINE = 'linear-gradient(90deg, #F2B5A3, #CC978F, #C0574B, #873939, #552437, #2E163A)'
+export function Current({ on, children }: { on: boolean; children: ReactNode }) {
+  const br = { color: t.color.text, fontWeight: 400 }
+  return (
+    <Box component="span" sx={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+      {on && <Box component="span" aria-hidden sx={br}>[</Box>}{children}{on && <Box component="span" aria-hidden sx={br}>]</Box>}
+      <Box component="span" aria-hidden sx={{ position: 'absolute', left: 0, right: 0, bottom: -6, height: 2, borderRadius: 1, background: BRAND_LINE, opacity: on ? 1 : 0, transform: on ? 'scaleX(1)' : 'scaleX(.4)', transition: `opacity ${t.motion.fast}, transform ${t.motion.fast}` }} />
+    </Box>
+  )
+}
 const white = { ...Bt, height: 36, px: 1.75, fontSize: 14, fontWeight: 500, borderRadius: '8px' }
 
 function CompanySearch({ wide = false }: { wide?: boolean }) {
@@ -26,7 +38,10 @@ function CompanySearch({ wide = false }: { wide?: boolean }) {
   const box = useRef<HTMLInputElement>(null)
   const go = useNavigate()
   const k = q.trim().toLowerCase()
-  const hits = k ? PERP_MARKETS.filter((m) => `${m.ticker} ${m.name} ${m.zh}`.toLowerCase().includes(k)).slice(0, 7) : []
+  const { data: stats } = usePerpStats()
+  // With nothing typed yet, the list opens on today's biggest moves.
+  const hits = k ? PERP_MARKETS.filter((m) => `${m.ticker} ${m.name} ${m.zh}`.toLowerCase().includes(k)).slice(0, 7)
+    : [...PERP_MARKETS].sort((a, b) => Math.abs(stats?.[b.symbol]?.change ?? 0) - Math.abs(stats?.[a.symbol]?.change ?? 0)).slice(0, 6)
   useEffect(() => {
     const on = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); box.current?.focus() } }
     window.addEventListener('keydown', on)
@@ -45,10 +60,11 @@ function CompanySearch({ wide = false }: { wide?: boolean }) {
       </Box>
       {open && hits.length > 0 && (
         <Box id="search-list" role="listbox" sx={{ ...Ct, position: 'absolute', top: 42, left: 0, width: wide ? '100%' : 280, boxSizing: 'border-box', zIndex: 5, p: 0.75 }}>
+          {!k && <Typography sx={{ px: 1.25, pt: 0.75, pb: 0.5, fontSize: 12, color: t.color.textLabel }}><T en="Moving most today" zh="今日涨跌最大" /></Typography>}
           {hits.map((m, n) => (
             <Box key={m.symbol} role="option" aria-selected={n === i} onMouseDown={() => pick(m.ticker)} onMouseEnter={() => setI(n)} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 1.25, py: 1, borderRadius: '8px', cursor: 'pointer', fontSize: 14, background: n === i ? t.color.hover : 'transparent' }}>
               <Avatar src={m.logo} sx={{ width: 22, height: 22, background: '#fff', fontSize: 11 }}>{m.ticker[0]}</Avatar>
-              <Box component="span" sx={{ flex: 1 }}>{tr(m.name, m.zh)}</Box><Box component="span" sx={{ fontSize: 12, color: t.color.textLabel }}>{m.ticker}</Box>
+              <Box component="span" sx={{ flex: 1 }}>{tr(m.name, m.zh)}</Box><Box component="span" sx={{ fontSize: 12, color: t.color.textLabel }}>{m.ticker}</Box>{!k && <Box component="span" sx={{ fontSize: 12, minWidth: 52, textAlign: 'right' }}><Pct v={stats?.[m.symbol]?.change} /></Box>}
             </Box>
           ))}
         </Box>
@@ -79,6 +95,7 @@ export function Sidebar() {
     ['Learn', '了解', [['/about', 'How it works', '说明', BookIcon]]],
   ]
   const here = pathname + hash
+  if (!isApp(pathname)) return null
   const active = (to: string) => to.includes('#') ? here === to : (here === to || (to === '/markets' && pathname.startsWith('/trade')))
   return (
     <Box component="aside" aria-label={tr('Menu', '菜单')} sx={{ display: { xs: 'none', md: 'flex' }, flexDirection: 'column', position: 'fixed', zIndex: 21, top: 12, bottom: 12, left: 12, width: SIDE - 24, boxSizing: 'border-box', p: 1.5, borderRadius: '16px', border: `1px solid ${t.color.border}`, background: t.color.panel, overflowY: 'auto' }}>
@@ -93,8 +110,7 @@ export function Sidebar() {
               const on = active(to)
               return (
                 <Box key={to} component={NavLink} to={to} aria-current={on ? 'page' : undefined} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, height: 38, px: 1.25, borderRadius: '9px', fontSize: 14, fontWeight: on ? 600 : 400, textDecoration: 'none', color: on ? t.color.text : t.color.textMuted, background: on ? t.color.active : 'transparent', '&:hover': { color: t.color.text, background: on ? t.color.active : t.color.hover }, '&:focus-visible': { outline: `2px solid ${t.color.accent}` } }}>
-                  <Icon size={16} /><T en={e} zh={z} />
-                  {on && <Box component="span" aria-hidden sx={{ ml: 'auto', width: 6, height: 6, borderRadius: '50%', background: t.color.accent }} />}
+                  <Icon size={16} /><Current on={on}><T en={e} zh={z} /></Current>
                 </Box>
               )
             })}
@@ -115,12 +131,12 @@ export function Header() {
     <Box component="header" sx={{ display: isApp(pathname) ? { xs: 'block', md: 'none' } : 'block', position: 'sticky', top: 0, zIndex: 20, background: t.color.page, borderBottom: `1px solid ${t.color.border}` }}>
       <Box sx={{ px: gutter, height: 64, display: 'flex', alignItems: 'center', gap: { xs: 1, md: 5 } }}>
         <Box component={Link} to="/" aria-label={BRAND.name} sx={{ textDecoration: 'none', borderRadius: '4px', '&:focus-visible': { outline: `2px solid ${t.color.accent}`, outlineOffset: 4 } }}><Wordmark size={19} /></Box>
-        <Box component="nav" aria-label={tr('Main', '主导航')} sx={{ display: { xs: 'none', md: 'flex' }, gap: 3.5 }}>
+        <Box component="nav" aria-label={tr('Main', '主导航')} sx={{ display: { xs: 'none', md: 'flex' }, gap: 2 }}>
           {NAV.map((n) => {
             const on = isOn(n.to, pathname)
             return (
-              <Box key={n.to} component={NavLink} to={n.to} aria-current={on ? 'page' : undefined} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.9, fontSize: 14, fontWeight: on ? 600 : 400, textDecoration: 'none', color: on ? t.color.text : t.color.textMuted, '&:hover': { color: t.color.text }, '&:focus-visible': { outline: `2px solid ${t.color.accent}`, outlineOffset: 4, borderRadius: '4px' } }}>
-                {on && <Box component="span" aria-hidden sx={{ width: 6, height: 6, borderRadius: '50%', background: t.color.accent }} />}<T en={n.en} zh={n.zh} />
+              <Box key={n.to} component={NavLink} to={n.to} aria-current={on ? 'page' : undefined} sx={{ display: 'inline-flex', alignItems: 'center', fontSize: 14, fontWeight: on ? 600 : 400, textDecoration: 'none', color: on ? t.color.text : t.color.textMuted, '&:hover': { color: t.color.text }, '&:focus-visible': { outline: `2px solid ${t.color.accent}`, outlineOffset: 4, borderRadius: '4px' } }}>
+                <Current on={on}><T en={n.en} zh={n.zh} /></Current>
               </Box>
             )
           })}
@@ -144,7 +160,7 @@ export function Tabs() {
         const on = isOn(to, pathname)
         return (
           <Box key={to} component={NavLink} to={to} aria-current={on ? 'page' : undefined} sx={{ height: 58, display: 'grid', placeItems: 'center', alignContent: 'center', gap: '6px', fontSize: 13, fontWeight: on ? 600 : 400, textDecoration: 'none', color: on ? t.color.text : t.color.textMuted }}>
-            <Box component="span" aria-hidden sx={{ width: 6, height: 6, borderRadius: '50%', background: on ? t.color.accent : 'transparent' }} /><T en={en} zh={zh} />
+            <Current on={on}><T en={en} zh={zh} /></Current>
           </Box>
         )
       })}

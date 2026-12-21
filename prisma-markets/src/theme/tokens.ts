@@ -55,8 +55,8 @@ export const LIGHT: Record<keyof typeof DARK, string> = {
   text: '#0A0B10',
   textSecondary: 'rgba(10,11,16,.82)',
   textSoft: 'rgba(10,11,16,.72)',
-  textMuted: 'rgba(10,11,16,.62)',
-  textLabel: 'rgba(10,11,16,.52)',
+  textMuted: 'rgba(10,11,16,.68)',
+  textLabel: 'rgba(10,11,16,.64)',
   textFaint: 'rgba(10,11,16,.3)',
   accent: '#844533',
   accentHover: '#8F5340',
@@ -71,7 +71,7 @@ export const LIGHT: Record<keyof typeof DARK, string> = {
   green300: '#C9A68B',
   green400: '#E0C9B7',
   greenFill: 'rgba(112,69,45,.12)',
-  up: '#16A34A',
+  up: '#15803D',
   red: '#DC2626',
 }
 export const Z_DARK = {

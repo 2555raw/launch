@@ -35,7 +35,7 @@ const WBNB = '0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c'
 const SPRITES: Record<string, Sprite> = { XAUT: GOLD, SLV: SILVER, USO: OIL }
 const fmtBig = (n: number) => `$${n >= 1e9 ? (n / 1e9).toFixed(2) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : (n / 1e3).toFixed(0) + 'K'}`
 const Change = ({ ch }: { ch: number }) => (
-  <Box component="span" sx={{ fontWeight: 500, color: ch >= 0 ? '#16A34A' : '#DC2626' }}>{ch >= 0 ? '▲' : '▼'} {Math.abs(ch).toFixed(2)}%</Box>
+  <Box component="span" sx={{ fontWeight: 500, color: ch >= 0 ? t.color.up : '#DC2626' }}>{ch >= 0 ? '▲' : '▼'} {Math.abs(ch).toFixed(2)}%</Box>
 )
 const fmt = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 const linkSx = { color: t.color.textMuted, textDecoration: 'none', transition: 'color .15s', '&:hover': { color: t.color.text } } as const
@@ -83,7 +83,7 @@ export function StatusBar() {
         })}
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75, flexShrink: 0, color: t.color.textMuted }}>
-        <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, fontWeight: 600, color: isSuccess ? '#16A34A' : t.color.textMuted }}>
+        <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, fontWeight: 600, color: isSuccess ? t.color.up : t.color.textMuted }}>
           <Box component="span" sx={{ width: 7, height: 7, borderRadius: '50%', background: 'currentColor', '@keyframes livePulse': { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.35 } }, animation: isSuccess ? 'livePulse 2s ease-in-out infinite' : 'none' }} />
           <T en={isSuccess ? 'Live' : 'Connecting'} zh={isSuccess ? '实时' : '连接中'} />
         </Box>

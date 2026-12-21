@@ -1,3 +1,4 @@
+import { T } from '../lib/i18n'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { VAULT_ADDRESS } from '../lib/quantumVault'
@@ -247,6 +248,21 @@ export default function QuantumPage() {
             </Box>
             <Box component="span" aria-hidden sx={{ fontSize: 18, color: t.color.textMuted }}>↗</Box>
           </Box>
+          <Typography sx={body}>BNB Chain is moving the same way. On 21 December 2026 it shared a demo for builders: smart accounts (ERC-4337) that send BNB with quantum-resistant signatures, checked onchain by ML-DSA-65 and SLH-DSA verifiers on BSC Testnet. ML-DSA-65 is the same standard {BRAND.name} uses to sign its data today. The demo runs on testnet, not on BNB Chain mainnet.</Typography>
+          <Box component="a" href="https://x.com/BNBCHAIN/status/2134969041462907029" target="_blank" rel="noopener noreferrer" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 2.25, borderRadius: t.radius.panel, border: `1px solid ${t.color.border}`, background: t.color.panel, color: t.color.text, textDecoration: 'none', transition: 'background .15s, border-color .15s', '&:hover': { background: t.color.panelHover, borderColor: 'rgba(var(--ink),.28)' } }}>
+            <Box>
+              <Typography sx={{ fontSize: 12, color: t.color.textLabel, m: 0, letterSpacing: '.04em', textTransform: 'uppercase' }}>BNB Chain on X</Typography>
+              <Typography sx={{ fontSize: 16, fontWeight: 600, m: 0, mt: 0.5 }}>Quantum-resistant smart accounts: the wallet demo</Typography>
+            </Box>
+            <Box component="span" aria-hidden sx={{ fontSize: 18, color: t.color.textMuted }}>↗</Box>
+          </Box>
+          <Box component="a" href="https://github.com/bnb-chain/erc4337-pqc-wallet-demo" target="_blank" rel="noopener noreferrer" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 2.25, borderRadius: t.radius.panel, border: `1px solid ${t.color.border}`, background: t.color.panel, color: t.color.text, textDecoration: 'none', transition: 'background .15s, border-color .15s', '&:hover': { background: t.color.panelHover, borderColor: 'rgba(var(--ink),.28)' } }}>
+            <Box>
+              <Typography sx={{ fontSize: 12, color: t.color.textLabel, m: 0, letterSpacing: '.04em', textTransform: 'uppercase' }}>github.com/bnb-chain</Typography>
+              <Typography sx={{ fontSize: 16, fontWeight: 600, m: 0, mt: 0.5 }}>erc4337-pqc-wallet-demo: the open-source code</Typography>
+            </Box>
+            <Box component="span" aria-hidden sx={{ fontSize: 18, color: t.color.textMuted }}>↗</Box>
+          </Box>
         </Box>
       </Box>
 
@@ -274,7 +290,7 @@ export default function QuantumPage() {
                 <Typography sx={{ ...t.type.small, color: r.when === 'Live' ? t.color.up : t.color.textLabel, m: 0 }}>{r.when}</Typography>
                 <Typography sx={{ ...body, color: r.when === 'Live' ? t.color.text : t.color.textMuted, m: 0, overflowWrap: 'anywhere' }}>
                   {r.h}
-                  {r.link && <> <Box component={Link} to={r.link} sx={{ color: t.color.text, textDecoration: 'none', whiteSpace: 'nowrap' }}>Open the Quantum Vault →</Box></>}
+                  {r.link && <> <Box component={Link} to={r.link} sx={{ color: t.color.text, textDecoration: 'none', whiteSpace: 'nowrap' }}><T en="Open the Quantum Vault →" zh="打开量子金库 →" /></Box></>}
                 </Typography>
               </Box>
             ))}
@@ -282,7 +298,7 @@ export default function QuantumPage() {
         </Box>
         <Box>
           <Typography component="h2" sx={h2}>Verify it yourself</Typography>
-          <Box component="pre" sx={{ mt: 3, p: 2.5, borderRadius: '12px', border: `1px solid ${t.color.border}`, background: t.color.panel, color: t.color.textSoft, fontSize: 12.5, lineHeight: 1.6, overflowX: 'auto', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }} className="notranslate" translate="no">
+          <Box component="pre" tabIndex={0} aria-label="Verification code example" sx={{ mt: 3, p: 2.5, borderRadius: '12px', border: `1px solid ${t.color.border}`, background: t.color.panel, color: t.color.textSoft, fontSize: 12.5, lineHeight: 1.6, overflowX: 'auto', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }} className="notranslate" translate="no">
             {SNIPPET}
           </Box>
         </Box>

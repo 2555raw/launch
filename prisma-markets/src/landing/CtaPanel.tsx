@@ -39,7 +39,7 @@ export function CtaPanel() {
           {ITEMS.map((it) => {
             const a = data?.assets.find((x) => x.ticker === it.ticker)
             return (
-            <Box key={it.en} component={Link} to={`/assets/${it.ticker}`} aria-label={`${it.en}: open`} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: { xs: 1.25, md: 2 }, textDecoration: 'none', color: '#FFFFFF', borderRadius: '16px', p: { xs: 1, md: 2 }, transition: 'transform .25s, background .25s', '&:hover, &:focus-visible': { transform: 'translateY(-6px)', background: 'rgba(255,255,255,.1)', outline: 'none' } }}>
+            <Box key={it.en} component={Link} to={`/assets/${it.ticker}`} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: { xs: 1.25, md: 2 }, textDecoration: 'none', color: '#FFFFFF', borderRadius: '16px', p: { xs: 1, md: 2 }, transition: 'transform .25s, background .25s', '&:hover, &:focus-visible': { transform: 'translateY(-6px)', background: 'rgba(255,255,255,.1)', outline: 'none' } }}>
               {it.sprite ? (
                 <Box sx={{ height: { xs: 64, md: 104 }, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', '& svg': { width: it.w, height: 'auto', display: 'block', filter: 'drop-shadow(0 14px 22px rgba(30,16,10,.35))' } }}><Pixels sprite={it.sprite} /></Box>
               ) : (

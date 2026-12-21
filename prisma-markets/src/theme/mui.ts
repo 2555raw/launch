@@ -35,6 +35,8 @@ export const theme = createTheme({
     button: { textTransform: 'none', fontWeight: 500, letterSpacing: '-0.04em' },
   },
   components: {
+    // Logos sit next to their name, so they are decorative: an empty alt keeps screen readers from reading file names.
+    MuiAvatar: { defaultProps: { alt: '' } },
     MuiButtonBase: { defaultProps: { disableRipple: true } },
     MuiButton: {
       defaultProps: { disableRipple: true, disableElevation: true },

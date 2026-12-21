@@ -462,7 +462,7 @@ export default function VaultsPage() {
                     <Typography sx={{ fontSize: 12, color: t.color.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.asset ? `${r.asset.name} · ${fmtUsd(prices.get(r.ticker))}` : `Not issued on ${chain?.name ?? 'this chain'}, skipped`}</Typography>
                   </Box>
                   <Box sx={{ display: 'flex', alignItems: 'center', height: 32, px: 1, borderRadius: t.radius.input, background: t.color.chip, gap: 0.25 }}>
-                    <InputBase type="number" inputMode="decimal" value={r.weight} onChange={(e) => setWeight(r.ticker, Math.max(0, Math.min(100, Number(e.target.value) || 0)))} aria-label={`${r.ticker} weight`} sx={{ width: 44, fontSize: 13, fontWeight: 500, color: t.color.text, '& input': { textAlign: 'right', p: 0 } }} />
+                    <InputBase type="number" inputMode="decimal" value={r.weight} onChange={(e) => setWeight(r.ticker, Math.max(0, Math.min(100, Number(e.target.value) || 0)))} inputProps={{ 'aria-label': `${r.ticker} weight` }} sx={{ width: 44, fontSize: 13, fontWeight: 500, color: t.color.text, '& input': { textAlign: 'right', p: 0 } }} />
                     <Typography sx={{ fontSize: 13, color: t.color.textLabel }}>%</Typography>
                   </Box>
                   <Box component="button" type="button" onClick={() => remove(r.ticker)} aria-label={`Remove ${r.ticker}`} sx={{ all: 'unset', cursor: 'pointer', width: 28, height: 28, display: 'grid', placeItems: 'center', borderRadius: '8px', color: t.color.textLabel, '&:hover': { color: t.color.text, background: t.color.hover } }}>

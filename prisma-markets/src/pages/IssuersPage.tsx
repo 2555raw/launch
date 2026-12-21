@@ -51,14 +51,14 @@ export default function IssuersPage() {
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: 13, color: t.color.textMuted }}>
                 {i.chains.length === 1 ? (
                   <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
-                    <Box component="img" src={CHAIN_NAME_LOGOS[i.chains[0]]} sx={{ width: 16, height: 16, borderRadius: '50%' }} />
+                    <Box component="img" src={CHAIN_NAME_LOGOS[i.chains[0]]} alt={i.chains[0]} sx={{ width: 16, height: 16, borderRadius: '50%' }} />
                     {i.chains[0]}
                   </Box>
                 ) : (
                   <>
                     <Box sx={{ display: 'inline-flex' }}>
                       {i.chains.map((c, k) => (
-                        <Box key={c} component="img" src={CHAIN_NAME_LOGOS[c]} title={c} sx={{ width: 18, height: 18, borderRadius: '50%', ml: k ? '-6px' : 0, border: `1.5px solid ${t.color.page}`, background: t.color.menu }} />
+                        <Box key={c} component="img" src={CHAIN_NAME_LOGOS[c]} alt={c} title={c} sx={{ width: 18, height: 18, borderRadius: '50%', ml: k ? '-6px' : 0, border: `1.5px solid ${t.color.page}`, background: t.color.menu }} />
                       ))}
                     </Box>
                     {i.chains.join(', ')}

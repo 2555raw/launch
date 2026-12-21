@@ -1,0 +1,184 @@
+// The launchpad: a token on Flap in one transaction, with a post-quantum launch certificate anyone can check.
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Box, Button, InputBase, Typography } from '@mui/material'
+import { useQuery } from '@tanstack/react-query'
+import { useLocation } from 'react-router-dom'
+import { formatEther, parseEther } from 'viem'
+import { t } from '../theme/tokens'
+import { Bt, Lt } from '../theme/styles'
+import { Page, PageHero, Panel } from '../components/ui'
+import { T, tr } from '../lib/i18n'
+import { useWallet } from '../components/WalletProvider'
+import { bscClient } from '../lib/bsc'
+import { errText } from '../lib/perpFormat'
+import { flapUrl, launch, launchFee, loadLaunches, parseCertificate, verifyCertificate, type Launched, type Step, type Verdict } from '../lib/launchpad'
+
+const STEP: Record<Step, [string, string]> = {
+  address: ['Finding the token address…', '正在生成代币地址…'], upload: ['Uploading the image to Flap…', '正在上传图片到 Flap…'], simulate: ['Test-running the launch…', '正在模拟发行…'],
+  switch: ['Switch to BNB Chain in your wallet…', '请在钱包中切换到 BNB Chain…'], confirm: ['Confirm in your wallet…', '请在钱包中确认…'], pending: ['Waiting for BNB Chain…', '等待 BNB Chain 确认…'],
+}
+const box = { px: 1.75, borderRadius: t.radius.input, background: t.color.tile, fontSize: 15, width: '100%' } as const
+const bnb = (v: bigint) => (+formatEther(v)).toLocaleString('en-US', { maximumFractionDigits: 6 })
+const isUrl = (s: string) => { try { return ['https:', 'http:'].includes(new URL(s).protocol) } catch { return false } }
+
+function Field({ label, hint, error, children }: { label: ReactNode; hint?: ReactNode; error?: string | null; children: ReactNode }) {
+  return (
+    <Box component="label" sx={{ display: 'grid', gap: 0.75, minWidth: 0 }}>
+      <Box component="span" sx={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}><span>{label}</span><Box component="span" sx={{ color: t.color.textLabel }}>{hint}</Box></Box>
+      {children}
+      {error && <Box component="span" role="alert" sx={{ fontSize: 12, color: t.color.red }}>{error}</Box>}
+    </Box>
+  )
+}
+
+const download = (l: Launched) => {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ ...l.cert, transaction: l.hash }, null, 2)], { type: 'application/json' }))
+  a.download = `${l.cert.terms.symbol.replace(/[^\w-]/g, '') || 'token'}-launch-certificate.json`
+  a.click()
+  URL.revokeObjectURL(a.href)
+}
+
+function Receipt({ l }: { l: Launched }) {
+  const [copied, setCopied] = useState(false)
+  return (
+    <Box sx={{ display: 'grid', gap: 1.25, py: 2, borderTop: `1px solid ${t.color.border}` }}>
+      <Typography sx={{ fontSize: 16, fontWeight: 600 }}>{l.cert.terms.name} <Box component="span" sx={{ color: t.color.textMuted, fontWeight: 400 }}>{l.cert.terms.symbol}</Box></Typography>
+      <Box component="button" type="button" onClick={() => { void navigator.clipboard.writeText(l.token); setCopied(true) }} title={tr('Copy address', '复制地址')} sx={{ all: 'unset', cursor: 'pointer', fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 12, overflowWrap: 'anywhere', color: t.color.textMuted }}>{l.token} {copied ? '✓' : ''}</Box>
+      <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', fontSize: 13, '& a, & button': { color: t.color.text } }}>
+        <a href={flapUrl(l.token)} target="_blank" rel="noopener noreferrer"><T en="Trade on Flap" zh="在 Flap 交易" /></a>
+        <a href={`https://bscscan.com/tx/${l.hash}`} target="_blank" rel="noopener noreferrer"><T en="Transaction" zh="交易记录" /></a>
+        <Box component="button" type="button" onClick={() => download(l)} sx={{ all: 'unset', cursor: 'pointer', textDecoration: 'underline' }}><T en="Download certificate" zh="下载证书" /></Box>
+      </Box>
+    </Box>
+  )
+}
+
+function Mark({ v, yes, no, unknown }: { v: boolean | null; yes: ReactNode; no: ReactNode; unknown: ReactNode }) {
+  return <Typography component="li" sx={{ listStyle: 'none', fontSize: 14, color: v === null ? t.color.textMuted : v ? t.color.up : t.color.red }}>{v === null ? '–' : v ? '✓' : '✕'} {v === null ? unknown : v ? yes : no}</Typography>
+}
+
+function Verify() {
+  const [text, setText] = useState('')
+  const [state, setState] = useState<{ busy?: boolean; error?: string; v?: Verdict }>({})
+  const run = async (raw: string) => {
+    setState({ busy: true })
+    try {
+      const c = parseCertificate(raw)
+      setState({ v: await verifyCertificate(c, (JSON.parse(raw) as { transaction?: `0x${string}` }).transaction) })
+    } catch { setState({ error: tr('This is not a valid launch certificate file.', '这不是有效的发行证书文件。') }) }
+  }
+  return (
+    <Panel sx={{ p: { xs: 2.5, md: 3 }, display: 'grid', gap: 1.5, scrollMarginTop: 80 }}>
+      <span id="verify" />
+      <Typography component="h2" sx={{ fontSize: 18, fontWeight: 500 }}><T en="Check a launch certificate" zh="验证发行证书" /></Typography>
+      <Typography sx={{ fontSize: 14, color: t.color.textMuted }}><T en="Got one from a token’s creator? Paste it here. It is checked in your browser and against BNB Chain." zh="从代币创建者处获得了证书？粘贴到这里，将在您的浏览器中并对照 BNB Chain 验证。" /></Typography>
+      <InputBase multiline minRows={3} maxRows={6} value={text} onChange={(e) => setText(e.target.value)} placeholder='{ "terms": …' inputProps={{ 'aria-label': tr('Certificate', '证书') }} sx={{ ...box, py: 1.25, fontSize: 12, fontFamily: 'ui-monospace, Menlo, monospace' }} />
+      <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+        <Button disabled={!text.trim() || state.busy} onClick={() => run(text)} sx={{ ...Bt, height: 40, fontSize: 14 } as object}>{state.busy ? <T en="Checking…" zh="验证中…" /> : <T en="Check" zh="验证" />}</Button>
+        <Button component="label" sx={{ ...Lt, height: 40, fontSize: 14 } as object}><T en="Open a file" zh="打开文件" /><input hidden type="file" accept="application/json,.json" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { const x = await f.text(); setText(x); void run(x) } e.target.value = '' }} /></Button>
+      </Box>
+      {state.error && <Typography role="alert" sx={{ fontSize: 14, color: t.color.red }}>{state.error}</Typography>}
+      {state.v && (
+        <Box component="ul" role="status" sx={{ m: 0, p: 0, display: 'grid', gap: 0.75 }}>
+          <Typography component="li" sx={{ listStyle: 'none', fontSize: 14, fontWeight: 600, overflowWrap: 'anywhere' }}>{state.v.terms.name} ({state.v.terms.symbol}) · {state.v.terms.token}</Typography>
+          <Mark v={state.v.signature} yes={<T en="The ML-DSA-65 signature matches these terms" zh="ML-DSA-65 签名与条款一致" />} no={<T en="The signature does not match: the terms were changed" zh="签名不匹配：条款已被更改" />} unknown="" />
+          <Mark v={state.v.onchain} yes={<T en="The token on BNB Chain has these terms" zh="BNB Chain 上的代币与条款一致" />} no={<T en="The token on BNB Chain is different" zh="BNB Chain 上的代币不一致" />} unknown={<T en="The token could not be read from BNB Chain" zh="无法从 BNB Chain 读取该代币" />} />
+          <Mark v={state.v.key} yes={<T en="The token’s own metadata names this signing key" zh="代币元数据中记录了该签名密钥" />} no={<T en="The token’s metadata does not name this key" zh="代币元数据中没有该密钥" />} unknown={<T en="The token’s metadata could not be read" zh="无法读取代币元数据" />} />
+        </Box>
+      )}
+    </Panel>
+  )
+}
+
+export default function LaunchPage() {
+  const { hash } = useLocation()
+  useEffect(() => { if (hash) setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'center' }), 50) }, [hash])
+  const w = useWallet()
+  const user = w.account?.address
+  const [f, setF] = useState({ name: '', symbol: '', description: '', website: '', x: '', telegram: '', buy: '' })
+  const [image, setImage] = useState<File | null>(null)
+  const [step, setStep] = useState<Step | null>(null)
+  const [error, setError] = useState('')
+  const [done, setDone] = useState<Launched | null>(null)
+  const [mine, setMine] = useState(loadLaunches)
+  const preview = useMemo(() => (image ? URL.createObjectURL(image) : null), [image])
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview) }, [preview])
+  const fee = useQuery({ queryKey: ['launch-fee'], queryFn: launchFee, refetchInterval: 30_000 })
+  const bal = useQuery({ queryKey: ['bnb-balance', user], enabled: !!user, refetchInterval: 20_000, queryFn: () => bscClient().getBalance({ address: user! }) })
+
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((v) => ({ ...v, [k]: e.target.value }))
+  const buy = (() => { try { return parseEther(f.buy || '0') } catch { return 0n } })()
+  const total = fee.data != null ? fee.data + buy : undefined
+  const short = bal.data != null && total != null && bal.data < total
+  const linkError = (v: string) => (v && !isUrl(v) ? tr('Use a full link, starting with https://', '请输入以 https:// 开头的完整链接') : null)
+  const imageError = image && image.size > 4 * 1024 * 1024 ? tr('Use an image under 4 MB.', '请使用小于 4 MB 的图片。') : null
+  const ready = f.name.trim() && f.symbol.trim() && image && !imageError && ![f.website, f.x, f.telegram].some(linkError) && !short
+  const busy = step !== null
+
+  const go = async () => {
+    if (!w.account || !w.walletClient) return w.openWalletMenu()
+    if (!image) return
+    setError(''); setDone(null); setStep('address')
+    try {
+      const r = await launch({ walletClient: w.walletClient, account: w.account, switchChain: w.switchChain, onPhase: () => {} }, { ...f, image, buy }, setStep)
+      setDone(r)
+      setF({ name: '', symbol: '', description: '', website: '', x: '', telegram: '', buy: '' }); setImage(null)
+    } catch (e) { setError(errText(e)) } finally { setStep(null); setMine(loadLaunches()) }
+  }
+  const input = { ...box, height: 46 }
+
+  return (
+    <Page>
+      <PageHero
+        title={<T en="Launch a token on BNB Chain" zh="在 BNB Chain 发行代币" />}
+        lead={<T en="One transaction, trading at once on Flap’s bonding curve. Every launch comes with a certificate signed with post-quantum cryptography." zh="一笔交易，立即在 Flap 联合曲线上交易。每次发行都附带抗量子密码签名的证书。" />}
+      />
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1.35fr) minmax(0,1fr)' }, gap: 2.5, alignItems: 'start' }}>
+        <Panel sx={{ p: { xs: 2.5, md: 3 } }}>
+          <Box component="fieldset" disabled={busy} sx={{ border: 0, p: 0, m: 0, minWidth: 0, display: 'grid', gap: 2 }}>
+            <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+              <Box component="label" sx={{ width: 88, height: 88, flexShrink: 0, borderRadius: '16px', background: t.color.tile, border: `1px dashed ${t.color.borderStrong}`, display: 'grid', placeItems: 'center', cursor: 'pointer', overflow: 'hidden', fontSize: 13, color: t.color.textMuted, '&:focus-within': { outline: `2px solid ${t.color.accent}` } }}>
+                {preview ? <Box component="img" src={preview} alt={tr('Token image', '代币图片')} sx={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <T en="Image" zh="图片" />}
+                <Box component="input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label={tr('Token image', '代币图片')} onChange={(e: React.ChangeEvent<HTMLInputElement>) => { const x = e.target.files?.[0]; if (x) setImage(x) }} sx={{ position: 'absolute', width: 1, height: 1, opacity: 0 }} />
+              </Box>
+              <Typography sx={{ fontSize: 13, color: imageError ? t.color.red : t.color.textMuted }}>{imageError ?? <T en="Square PNG, JPG, WebP or GIF, up to 4 MB. It is stored publicly on IPFS." zh="方形 PNG、JPG、WebP 或 GIF，最大 4 MB，将公开存储在 IPFS。" />}</Typography>
+            </Box>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1.6fr 1fr' }, gap: 2 }}>
+              <Field label={<T en="Name" zh="名称" />}><InputBase value={f.name} onChange={set('name')} inputProps={{ maxLength: 32 }} sx={input} /></Field>
+              <Field label={<T en="Ticker" zh="代码" />}><InputBase value={f.symbol} onChange={(e) => setF((v) => ({ ...v, symbol: e.target.value.replace(/\s/g, '').toUpperCase() }))} inputProps={{ maxLength: 12 }} sx={input} /></Field>
+            </Box>
+            <Field label={<T en="Description" zh="简介" />} hint={<T en="Optional" zh="选填" />}><InputBase multiline minRows={3} value={f.description} onChange={set('description')} inputProps={{ maxLength: 500 }} sx={{ ...box, py: 1.25 }} /></Field>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, minmax(0,1fr))' }, gap: 2 }}>
+              <Field label={<T en="Website" zh="网站" />} hint={<T en="Optional" zh="选填" />} error={linkError(f.website)}><InputBase value={f.website} onChange={set('website')} placeholder="https://" sx={input} /></Field>
+              <Field label="X" hint={<T en="Optional" zh="选填" />} error={linkError(f.x)}><InputBase value={f.x} onChange={set('x')} placeholder="https://x.com/" sx={input} /></Field>
+              <Field label="Telegram" hint={<T en="Optional" zh="选填" />} error={linkError(f.telegram)}><InputBase value={f.telegram} onChange={set('telegram')} placeholder="https://t.me/" sx={input} /></Field>
+            </Box>
+            <Field label={<T en="Your first buy, in BNB" zh="首次买入（BNB）" />} hint={<T en="Optional" zh="选填" />}><InputBase value={f.buy} onChange={(e) => /^\d*\.?\d{0,6}$/.test(e.target.value) && set('buy')(e)} placeholder="0.00" inputProps={{ inputMode: 'decimal' }} sx={input} /></Field>
+            <Box sx={{ display: 'grid', gap: 0.75, fontSize: 14, '& > div': { display: 'flex', justifyContent: 'space-between', gap: 2 }, fontVariantNumeric: 'tabular-nums' }}>
+              <div><Box component="span" sx={{ color: t.color.textMuted }}><T en="Network fee, about" zh="网络费（约）" /></Box><span>{fee.data != null ? `${bnb(fee.data)} BNB` : '-'}</span></div>
+              <div><Box component="span" sx={{ color: t.color.textMuted }}><T en="Buy and sell tax" zh="买卖税" /></Box><span>0%</span></div>
+              <div><Box component="span" sx={{ color: t.color.textMuted }}><T en="Fuller fee" zh="富乐费用" /></Box><span><T en="None" zh="无" /></span></div>
+              <div><Box component="span" sx={{ fontWeight: 600 }}><T en="You pay, about" zh="合计（约）" /></Box><Box component="span" sx={{ fontWeight: 600 }}>{total != null ? `${bnb(total)} BNB` : '-'}</Box></div>
+            </Box>
+            {short && <Typography role="alert" sx={{ fontSize: 13, color: t.color.red }}><T en={`Your wallet has ${bnb(bal.data!)} BNB, which does not cover this.`} zh={`钱包中有 ${bnb(bal.data!)} BNB，不足以支付。`} /></Typography>}
+            <Button disabled={busy || (!!user && !ready)} onClick={go} sx={{ ...Bt, width: '100%', height: 50 } as object}>{busy ? <T en={STEP[step][0]} zh={STEP[step][1]} /> : user ? <T en="Launch token" zh="发行代币" /> : <T en="Connect wallet" zh="连接钱包" />}</Button>
+            {error && <Typography role="alert" sx={{ fontSize: 14, color: t.color.red, overflowWrap: 'anywhere' }}>{error}</Typography>}
+          </Box>
+          {done && <Box role="status" sx={{ mt: 2 }}><Typography sx={{ fontSize: 15, color: t.color.up, mb: 1 }}><T en="Your token is live on Flap. Keep the certificate: only this browser has a copy." zh="您的代币已在 Flap 上线。请保存证书：只有本浏览器有副本。" /></Typography><Receipt l={done} /></Box>}
+        </Panel>
+
+        <Box sx={{ display: 'grid', gap: 2.5, minWidth: 0 }}>
+          <Panel sx={{ p: { xs: 2.5, md: 3 }, display: 'grid', gap: 1.25 }}>
+            <Typography component="h2" sx={{ fontSize: 18, fontWeight: 500 }}><T en="What the certificate proves" zh="证书证明什么" /></Typography>
+            <Typography sx={{ fontSize: 14, color: t.color.textSoft }}><T en="At launch, your browser makes an ML-DSA-65 key (NIST FIPS 204) and signs the token’s address, name, creator and terms. The key’s hash is written into the token’s own metadata, so a copycat cannot produce a matching certificate." zh="发行时，浏览器会生成 ML-DSA-65 密钥（NIST FIPS 204），并对代币地址、名称、创建者和条款签名。密钥哈希写入代币元数据，仿冒者无法生成匹配的证书。" /></Typography>
+            <Typography sx={{ fontSize: 14, color: t.color.textMuted }}><T en="It does not make the token quantum-proof. Transfers and trading use BNB Chain’s standard cryptography." zh="它不会让代币本身具备抗量子能力。转账和交易仍使用 BNB Chain 的标准密码学。" /></Typography>
+          </Panel>
+          {!!mine.length && <Panel sx={{ p: { xs: 2.5, md: 3 }, pb: 1, scrollMarginTop: 80 }}><span id="mine" /><Typography component="h2" sx={{ fontSize: 18, fontWeight: 500, mb: 1.5 }}><T en="Launched from this browser" zh="本浏览器发行的代币" /></Typography>{mine.map((l) => <Receipt key={l.token} l={l} />)}</Panel>}
+          <Verify />
+        </Box>
+      </Box>
+      <Typography sx={{ mt: 3, fontSize: 13, color: t.color.textMuted, maxWidth: 760 }}><T en="Tokens are created by Flap’s contract and are not reviewed or endorsed by Fuller. Most new tokens lose their value. Do not use names or logos you have no right to." zh="代币由 Flap 合约创建，富乐不作审核或背书。大多数新代币会失去价值。请勿使用您无权使用的名称或标志。" /></Typography>
+    </Page>
+  )
+}

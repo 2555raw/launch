@@ -3,7 +3,7 @@ import { Box, Typography } from '@mui/material'
 import { useLocation } from 'react-router-dom'
 import { t } from '../theme/tokens'
 import { Page, PageHero } from '../components/ui'
-import { T } from '../lib/i18n'
+import { T, tr } from '../lib/i18n'
 import { ASTER_USDT, ASTER_VAULT } from '../lib/aster'
 import { FLAP_PORTAL } from '../lib/launchpad'
 
@@ -26,13 +26,16 @@ export default function AboutPage() {
         <P en="Orders fill at once within 1% of the mark price, and whatever cannot fill is cancelled. To withdraw, use asterdex.com with the same wallet." zh="订单在标记价格 1% 范围内立即成交，未成交部分自动取消。提现请使用同一钱包前往 asterdex.com。" />
         <P en="Every long, short or close that fills also gets a post-quantum receipt: your browser keeps one ML-DSA-65 key (NIST FIPS 204) per wallet, your wallet links it with a second free signature, and each receipt is signed with it. Anyone can check a receipt on the launch page. It proves who recorded the trade and that it was not changed; the order itself still uses Aster’s and BNB Chain’s usual signatures." zh="每笔成交的开多、开空或平仓都会获得抗量子收据：浏览器为每个钱包保存一把 ML-DSA-65 密钥（NIST FIPS 204），钱包用第二次免费签名绑定它，每张收据都由它签名。任何人都可以在发行页面验证收据。它证明交易记录人身份且记录未被更改；订单本身仍使用 Aster 和 BNB Chain 的常规签名。" />
       </Sec>
+      <Sec id="shares" title={<T en="Buying the share itself" zh="直接买入股票代币" />}>
+        <P en="Buy shares lists Ondo Global Markets tokens on BNB Chain. Each tracks one share of the company and reinvests its dividends, and you hold it in your own wallet. Buying opens PancakeSwap, where Ondo’s market makers quote and fill the swap; Fuller takes no fee and never holds the tokens. The addresses come from Ondo’s published list and are checked onchain. Ondo tokens are not offered to US persons or in some other countries." zh="买股票页面列出 BNB Chain 上的 Ondo Global Markets 代币。每个代币对应公司的一股并自动再投资分红，存放在您自己的钱包中。买入时会打开 PancakeSwap，由 Ondo 的做市商报价并成交；富乐不收费，也不持有代币。地址来自 Ondo 公布的列表，并在链上核对。Ondo 代币不向美国人士及部分其他国家提供。" />
+      </Sec>
       <Sec id="launch" title={<T en="Launchpad" zh="发行平台" />}>
         <P en="Flap’s contract creates your token and opens trading against BNB in one transaction, with no buy or sell tax." zh="Flap 合约在一笔交易中创建代币并开放与 BNB 的交易，无买卖税。" />
         <P en="Your browser also signs the token’s address, creator and terms with ML-DSA-65 (NIST FIPS 204), and puts the hash of the signing key in the token’s metadata. The certificate proves which token is the original. It does not make the token or its transfers quantum-proof." zh="浏览器还会用 ML-DSA-65（NIST FIPS 204）对代币地址、创建者和条款签名，并将签名密钥的哈希写入代币元数据。证书可证明哪个代币是原版，但不会让代币或转账具备抗量子能力。" />
       </Sec>
       <Sec id="contracts" title={<T en="Contracts" zh="合约" />}>
         <P en="Fuller deploys no contracts of its own. Your wallet only sends transactions to these, on BNB Chain. The Aster and Flap contracts can be upgraded by their teams." zh="富乐没有部署自己的合约。您的钱包只会向以下 BNB Chain 合约发送交易。Aster 与 Flap 的合约可由其团队升级。" />
-        {([['Aster vault', ASTER_VAULT], ['Flap portal', FLAP_PORTAL], ['USDT', ASTER_USDT]] as const).map(([n, a]) => (
+        {([[tr('Aster vault (deposits)', 'Aster 金库（存款）'), ASTER_VAULT], [tr('Flap portal (launches)', 'Flap 发行合约'), FLAP_PORTAL], ['USDT (BEP-20)', ASTER_USDT]] as const).map(([n, a]) => (
           <Box key={a} sx={{ py: 1.25, borderTop: `1px solid ${t.color.border}` }}><Typography sx={{ fontSize: 15, fontWeight: 600 }}>{n}</Typography><Box component="a" href={`https://bscscan.com/address/${a}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.textSoft, fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 13, overflowWrap: 'anywhere' }}>{a}</Box></Box>
         ))}
       </Sec>
@@ -41,7 +44,7 @@ export default function AboutPage() {
         <P en="Aster and Flap are independent services that can fail, pause or be attacked. Stock derivatives are restricted in some places: check the rules where you live. Nothing here is investment advice." zh="Aster 与 Flap 是独立服务，可能出现故障、暂停或遭受攻击。部分地区限制股票衍生品，请了解当地规定。本站内容不构成投资建议。" />
       </Sec>
       <Sec id="privacy" title={<T en="Privacy" zh="隐私" />}>
-        <P en="Fuller has no accounts and no analytics. Your browser talks directly to Aster, Flap, IPFS gateways and public BNB Chain nodes, which can see your IP address and, where needed, your wallet address. The name, image, links and creator address of a token you launch are published for good." zh="富乐没有账户系统，也不使用分析工具。您的浏览器直接连接 Aster、Flap、IPFS 网关和公共 BNB Chain 节点，它们可以看到您的 IP 地址，必要时还有钱包地址。您发行的代币名称、图片、链接和创建者地址将永久公开。" />
+        <P en="Fuller has no accounts and no analytics. Your browser talks directly to Aster, Flap, IPFS gateways, DEX Screener (token charts) and public BNB Chain nodes, which can see your IP address and, where needed, your wallet address. The trading key, your post-quantum key and your receipts stay in this browser, the keys encrypted; clearing site data removes them, so download receipts you want to keep. The name, image, links and creator address of a token you launch are published for good." zh="富乐没有账户系统，也不使用分析工具。您的浏览器直接连接 Aster、Flap、IPFS 网关、DEX Screener（代币图表）和公共 BNB Chain 节点，它们可以看到您的 IP 地址，必要时还有钱包地址。交易密钥、抗量子密钥和收据只保存在本浏览器中，密钥经过加密；清除网站数据会删除它们，请下载需要保留的收据。您发行的代币名称、图片、链接和创建者地址将永久公开。" />
       </Sec>
     </Page>
   )

@@ -1,5 +1,5 @@
 // A launched token's own page: its contract address, a live chart, links, and its post-quantum certificate.
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Box, Button, Typography } from '@mui/material'
 import { Navigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -13,7 +13,9 @@ import { BRAND_LINE } from '../components/Header'
 
 type Meta = { description?: string; image?: string; website?: string; twitter?: string; telegram?: string }
 const read = parseAbi(['function name() view returns (string)', 'function symbol() view returns (string)', 'function metaURI() view returns (string)'])
-const ipfs = (x?: string) => (!x ? undefined : /^https?:\/\//.test(x) ? x : GATEWAYS[0] + x.replace(/^ipfs:\/\//, ''))
+const ipfs = (x?: string) => (!x ? undefined : /^https:\/\//.test(x) ? x : /^(ipfs:\/\/)?[a-z0-9]{46,100}$/i.test(x) ? GATEWAYS[0] + x.replace(/^ipfs:\/\//, '') : undefined)
+// Links in token metadata are written by whoever launched it: only plain web links are shown.
+const safe = (u?: string) => { try { const x = new URL(u ?? ''); return x.protocol === 'https:' || x.protocol === 'http:' ? x.href : undefined } catch { return undefined } }
 const mono = { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }
 
 async function loadToken(token: Address) {
@@ -21,7 +23,8 @@ async function loadToken(token: Address) {
   const [name, symbol, metaURI] = await Promise.all((['name', 'symbol', 'metaURI'] as const).map((functionName) => c.readContract({ address: token, abi: read, functionName })))
   let meta: Meta = {}
   const cid = metaURI.replace(/^ipfs:\/\//, '').split('/').pop() ?? ''
-  for (const g of GATEWAYS) {
+  // Older Flap tokens store a short id rather than an IPFS hash; those have no metadata to read here.
+  if (/^[a-z0-9]{46,100}$/i.test(cid)) for (const g of GATEWAYS) {
     try {
       const r = await fetch(g + cid, { signal: AbortSignal.timeout(8000) })
       if (r.ok) { meta = (await r.json()) as Meta; break }
@@ -48,6 +51,8 @@ export default function TokenPage() {
   const ok = !!address && isAddress(address)
   const token = ok ? getAddress(address) : undefined
   const q = useQuery({ queryKey: ['token', token], enabled: ok, queryFn: () => loadToken(token!), staleTime: 60_000, retry: 1 })
+  const sym = q.data?.symbol
+  useEffect(() => { if (sym) document.title = `$${sym} · Fuller 富乐` }, [sym])
   if (!ok) return <Navigate to="/launch" replace />
   const mine = loadLaunches().find((l) => l.token.toLowerCase() === token!.toLowerCase())
   const m = q.data?.meta
@@ -84,9 +89,9 @@ export default function TokenPage() {
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.25, mt: 3 }}>
         <Pill href={flapUrl(token!)}><T en="Buy on Flap" zh="在 Flap 购买" /></Pill>
         <Pill href={`https://bscscan.com/token/${token}`}>BscScan</Pill>
-        {m?.website && <Pill href={m.website}><T en="Website" zh="网站" /></Pill>}
-        {m?.twitter && <Pill href={m.twitter}>X</Pill>}
-        {m?.telegram && <Pill href={m.telegram}>Telegram</Pill>}
+        {safe(m?.website) && <Pill href={safe(m?.website)!}><T en="Website" zh="网站" /></Pill>}
+        {safe(m?.twitter) && <Pill href={safe(m?.twitter)!}>X</Pill>}
+        {safe(m?.telegram) && <Pill href={safe(m?.telegram)!}>Telegram</Pill>}
       </Box>
 
       <Box sx={{ mt: 6 }}>

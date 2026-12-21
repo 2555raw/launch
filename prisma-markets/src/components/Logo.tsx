@@ -3,7 +3,7 @@ import { Box } from '@mui/material'
 import { BRAND, t } from '../theme/tokens'
 import { pub } from '../lib/base'
 import { useId } from 'react'
-import { MARK_BLOCKS, MARK_PATH } from './logoPath'
+import { MARK_BLOCKS, MARK_BLOCKS_TRANSFORM, MARK_PATH } from './logoPath'
 
 export const MARK_SRC = pub('/brand/prisma-mark.svg')
 
@@ -11,7 +11,7 @@ export const MARK_SRC = pub('/brand/prisma-mark.svg')
 export function MarkIcon({ size = 16, color = t.color.mark }: { size?: number; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" fill={color} aria-hidden style={{ display: 'block', flexShrink: 0 }}>
-      <path d={MARK_PATH} />
+      <path d={MARK_PATH} fillRule="evenodd" />
     </svg>
   )
 }
@@ -25,7 +25,7 @@ export function MarkTile({ size = 26 }: { size?: number }) {
   )
 }
 
-// The mark as ten blocks under a gooey filter: at rest it shows the crisp path; on hover of the parent .bq-logo the
+// The mark as six blocks under a gooey filter: at rest it shows the crisp path; on hover of the parent .bq-logo the
 // blocks drift apart like drops and melt back together.
 function AnimatedMark({ size, color }: { size: number; color: string }) {
   const id = 'goo' + useId().replace(/:/g, '')
@@ -33,14 +33,14 @@ function AnimatedMark({ size, color }: { size: number; color: string }) {
     <svg width={size} height={size} viewBox="0 0 100 100" fill={color} aria-hidden className="bq-mark" style={{ display: 'block', flexShrink: 0, overflow: 'visible' }}>
       <defs>
         <filter id={id} x="-25%" y="-25%" width="150%" height="150%">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="b" />
+          <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b" />
           <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" />
         </filter>
       </defs>
-      <path className="bq-still" d={MARK_PATH} />
-      <g className="bq-goo" filter={`url(#${id})`}>
+      <path className="bq-still" d={MARK_PATH} fillRule="evenodd" />
+      <g className="bq-goo" filter={`url(#${id})`} transform={MARK_BLOCKS_TRANSFORM}>
         {MARK_BLOCKS.map((b, i) => (
-          <rect key={i} className="bq-block" x={b.x} y={b.y} width={b.w} height={b.h} rx={1}
+          <rect key={i} className="bq-block" x={b.x - 1.4} y={b.y - 1.4} width={b.w + 2.8} height={b.h + 2.8} rx={6.5}
             style={{ ['--dx' as string]: `${b.dx}px`, ['--dy' as string]: `${b.dy}px`, animationDelay: `${b.delay}s` }} />
         ))}
       </g>

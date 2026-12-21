@@ -29,8 +29,6 @@ const NAV_ZH: Record<string, string> = {
   Issuers: '发行方',
   '$BAOQI token': '$BAOQI 代币',
   Swap: '兑换',
-  'Long and short': '做多与做空',
-  Launch: '发行',
   'Send to another wallet': '转到其他钱包',
   'Limit orders': '限价单',
   'Auto-invest': '定投',

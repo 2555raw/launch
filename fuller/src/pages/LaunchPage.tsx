@@ -11,6 +11,8 @@ import { T, tr } from '../lib/i18n'
 import { useWallet } from '../components/WalletProvider'
 import { bscClient } from '../lib/bsc'
 import { errText } from '../lib/perpFormat'
+import { isTradeCertificate, verifyTrade, type TradeVerdict } from '../lib/tradeCert'
+import { marketOf } from '../lib/aster'
 import { flapUrl, launch, launchFee, loadLaunches, parseCertificate, verifyCertificate, type Launched, type Step, type Verdict } from '../lib/launchpad'
 
 const STEP: Record<Step, [string, string]> = {
@@ -60,25 +62,35 @@ function Mark({ v, yes, no, unknown }: { v: boolean | null; yes: ReactNode; no: 
 
 function Verify() {
   const [text, setText] = useState('')
-  const [state, setState] = useState<{ busy?: boolean; error?: string; v?: Verdict }>({})
+  const [state, setState] = useState<{ busy?: boolean; error?: string; v?: Verdict; tv?: TradeVerdict }>({})
   const run = async (raw: string) => {
     setState({ busy: true })
     try {
+      const j = JSON.parse(raw) as unknown
+      if (isTradeCertificate(j)) { setState({ tv: await verifyTrade(j) }); return }
       const c = parseCertificate(raw)
       setState({ v: await verifyCertificate(c, (JSON.parse(raw) as { transaction?: `0x${string}` }).transaction) })
-    } catch { setState({ error: tr('This is not a valid launch certificate file.', '这不是有效的发行证书文件。') }) }
+    } catch { setState({ error: tr('This is not a valid launch or trade certificate.', '这不是有效的发行或交易证书。') }) }
   }
   return (
     <Panel sx={{ p: { xs: 2.5, md: 3 }, display: 'grid', gap: 1.5, scrollMarginTop: 80 }}>
       <span id="verify" />
-      <Typography component="h2" sx={{ fontSize: 18, fontWeight: 500 }}><T en="Check a launch certificate" zh="验证发行证书" /></Typography>
-      <Typography sx={{ fontSize: 14, color: t.color.textMuted }}><T en="Got one from a token’s creator? Paste it here. It is checked in your browser and against BNB Chain." zh="从代币创建者处获得了证书？粘贴到这里，将在您的浏览器中并对照 BNB Chain 验证。" /></Typography>
+      <Typography component="h2" sx={{ fontSize: 18, fontWeight: 500 }}><T en="Check a certificate" zh="验证证书" /></Typography>
+      <Typography sx={{ fontSize: 14, color: t.color.textMuted }}><T en="A launch certificate or a trade receipt. Paste it here: it is checked in your browser and against BNB Chain." zh="发行证书或交易收据，粘贴到这里，将在您的浏览器中并对照 BNB Chain 验证。" /></Typography>
       <InputBase multiline minRows={3} maxRows={6} value={text} onChange={(e) => setText(e.target.value)} placeholder='{ "terms": …' inputProps={{ 'aria-label': tr('Certificate', '证书') }} sx={{ ...box, py: 1.25, fontSize: 12, fontFamily: 'ui-monospace, Menlo, monospace' }} />
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
         <Button disabled={!text.trim() || state.busy} onClick={() => run(text)} sx={{ ...Bt, height: 40, fontSize: 14 } as object}>{state.busy ? <T en="Checking…" zh="验证中…" /> : <T en="Check" zh="验证" />}</Button>
         <Button component="label" sx={{ ...Lt, height: 40, fontSize: 14 } as object}><T en="Open a file" zh="打开文件" /><input hidden type="file" accept="application/json,.json" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { const x = await f.text(); setText(x); void run(x) } e.target.value = '' }} /></Button>
       </Box>
       {state.error && <Typography role="alert" sx={{ fontSize: 14, color: t.color.red }}>{state.error}</Typography>}
+      {state.tv && (
+        <Box component="ul" role="status" sx={{ m: 0, p: 0, display: 'grid', gap: 0.75 }}>
+          <Typography component="li" sx={{ listStyle: 'none', fontSize: 14, fontWeight: 600, overflowWrap: 'anywhere' }}>{state.tv.terms.action === 'open' ? tr('Opened', '开仓') : tr('Closed', '平仓')} {state.tv.terms.side === 'LONG' ? tr('long', '多') : tr('short', '空')} · {tr(marketOf(state.tv.terms.symbol)?.name ?? state.tv.terms.symbol, marketOf(state.tv.terms.symbol)?.zh ?? state.tv.terms.symbol)} · {state.tv.terms.qty} @ {state.tv.terms.price} · {new Date(state.tv.terms.time).toLocaleString()}</Typography>
+          <Typography component="li" sx={{ listStyle: 'none', fontSize: 13, color: t.color.textMuted, overflowWrap: 'anywhere' }}>{state.tv.terms.user}</Typography>
+          <Mark v={state.tv.signature} yes={<T en="The ML-DSA-65 signature matches this trade" zh="ML-DSA-65 签名与该交易一致" />} no={<T en="The signature does not match: the receipt was changed" zh="签名不匹配：收据已被更改" />} unknown="" />
+          <Mark v={state.tv.link} yes={<T en="This wallet signed the post-quantum key" zh="该钱包已签名绑定此抗量子密钥" />} no={<T en="The wallet did not sign this key" zh="该钱包未签名此密钥" />} unknown={<T en="The key was not linked to the wallet when this receipt was made" zh="生成收据时该密钥尚未绑定钱包" />} />
+        </Box>
+      )}
       {state.v && (
         <Box component="ul" role="status" sx={{ m: 0, p: 0, display: 'grid', gap: 0.75 }}>
           <Typography component="li" sx={{ listStyle: 'none', fontSize: 14, fontWeight: 600, overflowWrap: 'anywhere' }}>{state.v.terms.name} ({state.v.terms.symbol}) · {state.v.terms.token}</Typography>

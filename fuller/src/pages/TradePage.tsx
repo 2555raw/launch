@@ -13,6 +13,8 @@ import { ChevronDownIcon } from '../components/icons'
 import { PerpChart } from '../components/PerpChart'
 import { errText, price, usd2 } from '../lib/perpFormat'
 import type { Phase } from '../lib/bsc'
+import { certifyTrade, linkPqKey } from '../lib/tradeCert'
+import { TradeCerts } from '../components/TradeCerts'
 import {
   PERP_MARKETS, closePosition, depositUsdt, enableTrading, floorTo, liqPrice, marketOf, openPosition, revokeKey, tradingKey, useBook, useBrackets, useFills, usePerpAccount, usePerpCandles, usePerpStats,
   useRules, useTakerFee, useUsdtBalance, walkBook, worstPrice, type Interval, type PerpMarket, type Position, type TradingKey,
@@ -213,7 +215,11 @@ function Ticket({ m, k, refreshKey }: { m: PerpMarket; k: TradingKey | null; ref
   const enable = async () => {
     if (!ctx) return
     setMsg(null)
-    try { await enableTrading(ctx); refreshKey() } catch (e) { setMsg({ ok: false, text: errText(e) }) } finally { setPhase('idle') }
+    try {
+      await enableTrading(ctx); refreshKey()
+      // A second free signature links this browser's post-quantum key, used to sign a receipt for every trade.
+      setPhase('confirming'); await linkPqKey(ctx.walletClient, ctx.account.address).catch(() => { /* can be linked later */ })
+    } catch (e) { setMsg({ ok: false, text: errText(e) }) } finally { setPhase('idle') }
   }
   const submit = async () => {
     if (!user || !k || !worst) return
@@ -221,8 +227,9 @@ function Ticket({ m, k, refreshKey }: { m: PerpMarket; k: TradingKey | null; ref
     try {
       const r = await openPosition(user, k, { symbol: m.symbol, long, qty, price: worst, lev: L, hedge: !!acct.data?.hedge, hasPosition: held.length > 0 })
       const got = +r.executedQty
+      if (got > 0) certifyTrade({ user, symbol: m.symbol, action: 'open', side: long ? 'LONG' : 'SHORT', qty: r.executedQty, price: r.avgPrice, orderId: String(r.orderId) })
       setMsg(got > 0
-        ? { ok: true, text: tr(`${long ? 'Long' : 'Short'} opened: ${got} ${m.ticker} at ${price(+r.avgPrice)}.${got < +qty ? ' The rest found no seller within your price and was cancelled.' : ''}`, `已开${long ? '多' : '空'}：${got} ${m.ticker}，均价 ${price(+r.avgPrice)}。${got < +qty ? '其余部分在您的价格内未成交，已取消。' : ''}`) }
+        ? { ok: true, text: tr(`${long ? 'Long' : 'Short'} opened: ${got} ${m.ticker} at ${price(+r.avgPrice)}. Post-quantum receipt signed.${got < +qty ? ' The rest found no seller within your price and was cancelled.' : ''}`, `已开${long ? '多' : '空'}：${got} ${m.ticker}，均价 ${price(+r.avgPrice)}。已签署抗量子收据。${got < +qty ? '其余部分在您的价格内未成交，已取消。' : ''}`) }
         : { ok: false, text: tr('Nothing filled within your worst price, so the order was cancelled. No position was opened.', '在您的最差价格内没有成交，订单已取消，未开仓。') })
       if (got > 0) setMargin('')
       qc.invalidateQueries({ queryKey: ['perp-account'] })
@@ -294,7 +301,9 @@ function Positions({ m, k, forget }: { m: PerpMarket; k: TradingKey | null; forg
   const w = useWallet()
   const qc = useQueryClient()
   const user = w.account?.address
-  const [tab, setTab] = useState<'pos' | 'hist'>('pos')
+  const [tab, setTab] = useState<'pos' | 'hist' | 'cert'>('pos')
+  const [, bump] = useState(0)
+  const [linking, setLinking] = useState(false)
   const [closing, setClosing] = useState<string | null>(null)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const a = usePerpAccount(user, k)
@@ -304,6 +313,7 @@ function Positions({ m, k, forget }: { m: PerpMarket; k: TradingKey | null; forg
     setClosing(id(p)); setMsg(null)
     try {
       const r = await closePosition(user!, k!, p), got = +r.executedQty
+      if (got > 0) certifyTrade({ user: user!, symbol: p.symbol, action: 'close', side: p.side, qty: r.executedQty, price: r.avgPrice, orderId: String(r.orderId) })
       setMsg(got >= p.qty ? { ok: true, text: tr(`Closed at ${price(+r.avgPrice)}.`, `已平仓，均价 ${price(+r.avgPrice)}。`) } : { ok: false, text: got > 0 ? tr(`Closed ${got} of ${p.qty}. The book is thin; try the rest again.`, `已平 ${got} / ${p.qty}，盘口较薄，请重试其余部分。`) : tr('Nothing filled within 1% of the mark price. Your position is still open.', '在标记价格 1% 以内没有成交，仓位仍然持有。') })
       qc.invalidateQueries({ queryKey: ['perp-account'] })
     } catch (e) { setMsg({ ok: false, text: errText(e) }) } finally { setClosing(null) }
@@ -321,6 +331,7 @@ function Positions({ m, k, forget }: { m: PerpMarket; k: TradingKey | null; forg
         <Box role="group" aria-label="Account" sx={{ display: 'flex' }}>
           <Box component="button" type="button" aria-pressed={tab === 'pos'} onClick={() => setTab('pos')} sx={seg(tab === 'pos')}><T en="Positions" zh="持仓" />{a.data?.positions.length ? ` (${a.data.positions.length})` : ''}</Box>
           <Box component="button" type="button" aria-pressed={tab === 'hist'} onClick={() => setTab('hist')} sx={seg(tab === 'hist')}><T en="History" zh="历史" /></Box>
+          <Box component="button" type="button" aria-pressed={tab === 'cert'} onClick={() => setTab('cert')} sx={seg(tab === 'cert')}><T en="Certificates" zh="证书" /></Box>
         </Box>
         {k && <Box sx={{ display: 'flex', gap: 2, fontSize: 13, alignItems: 'center' }}>
           {a.data?.funded && <Box component="span" sx={num}><T en="Equity" zh="权益" /> {usd2(a.data.equity)}</Box>}
@@ -330,7 +341,8 @@ function Positions({ m, k, forget }: { m: PerpMarket; k: TradingKey | null; forg
       </Box>
       {msg && <Typography role="status" sx={{ mt: 1, fontSize: 13, color: msg.ok ? t.color.up : t.color.red }}>{msg.text}</Typography>}
       <Box sx={{ overflowX: 'auto' }}>
-        {!k ? empty(<T en="Your open positions will show here once you connect and enable trading." zh="连接钱包并启用交易后，持仓会显示在这里。" />)
+        {tab === 'cert' ? (user ? <TradeCerts user={user} linking={linking} link={async () => { if (!w.walletClient) return; setLinking(true); try { await w.switchChain(56); await linkPqKey(w.walletClient, user); bump((n) => n + 1) } catch (e) { setMsg({ ok: false, text: errText(e) }) } finally { setLinking(false) } }} /> : empty(<T en="Connect a wallet to see your trade certificates." zh="连接钱包以查看交易证书。" />))
+          : !k ? empty(<T en="Your open positions will show here once you connect and enable trading." zh="连接钱包并启用交易后，持仓会显示在这里。" />)
           : tab === 'pos' ? (a.data?.positions.length ? (
             <Box component="table" sx={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, mt: 1 }}>
               <thead><tr>{[['Market', '市场'], ['Size', '数量'], ['Entry', '开仓价'], ['Mark', '标记价'], ['Liquidation', '强平价'], ['Margin', '保证金'], ['Profit', '盈亏'], ['', '']].map(([e, z], i) => <Box component="th" key={i} sx={th}><T en={e} zh={z} /></Box>)}</tr></thead>

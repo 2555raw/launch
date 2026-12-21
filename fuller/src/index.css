@@ -1,0 +1,9 @@
+@font-face{font-family:Geist;src:url(./fonts/Geist-400.woff2)format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Geist;src:url(./fonts/Geist-500.woff2)format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Geist;src:url(./fonts/Geist-600.woff2)format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Geist;src:url(./fonts/Geist-700.woff2)format("woff2");font-weight:700;font-display:swap}
+html,body,#root{min-height:100dvh;margin:0}
+#root{display:flex;flex-direction:column}
+body{color:var(--c-text);background:var(--c-page);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden;font-family:Geist,-apple-system,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:-.01em}
+@media (max-width:899.95px){body{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}}
+*{-webkit-tap-highlight-color:transparent}

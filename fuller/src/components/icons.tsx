@@ -1,0 +1,23 @@
+import type { SVGProps } from 'react'
+
+type IconProps = SVGProps<SVGSVGElement> & { size?: number; strokeWidth?: number }
+
+function Base({ size = 20, strokeWidth = 2, children, ...rest }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden {...rest}>
+      {children}
+    </svg>
+  )
+}
+
+export const CloseIcon = (p: IconProps) => <Base {...p}><path d="M6 6l12 12M18 6L6 18" /></Base>
+export const ChevronDownIcon = (p: IconProps) => <Base {...p}><path d="M6 9l6 6 6-6" /></Base>
+export const SearchIcon = (p: IconProps) => <Base {...p}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></Base>
+export const BookIcon = (p: IconProps) => <Base {...p}><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z" /></Base>
+export const CheckIcon = (p: IconProps) => <Base {...p}><path d="M5 12.5l4.5 4.5L19 7.5" /></Base>
+export const ArrowRightIcon = (p: IconProps) => <Base {...p}><path d="M5 12h14M13 6l6 6-6 6" /></Base>
+export const CopyIcon = (p: IconProps) => <Base {...p}><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h8" /></Base>
+export const RocketIcon = (p: IconProps) => <Base {...p}><path d="M9 15l-3-3c1-4 4.5-8 11-9 .8 0 1.2.4 1.2 1.2-1 6.5-5 10-9.2 10.8z" /><path d="M6 12l-3 .5 2.5-4H9M12 18l-.5 3 4-2.5V15M6.5 17.5c-1.2 1.2-1.5 3.5-1.5 3.5s2.3-.3 3.5-1.5" /></Base>
+export const TrendIcon = (p: IconProps) => <Base {...p}><path d="M3 17l6-6 4 4 8-8M15 7h6v6" /></Base>
+export const BarsIcon = (p: IconProps) => <Base {...p}><path d="M3 20h18M7 16V9M12 16V4M17 16v-5" /></Base>
+export const WalletIcon = (p: IconProps) => <Base {...p}><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M16 12h.01M3 10h18" /></Base>

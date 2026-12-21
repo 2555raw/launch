@@ -1,0 +1,57 @@
+// Serves the built site: hashed assets with long cache headers, gzip for text, and index.html for client routes.
+import http from 'node:http'
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
+import { extname, join, normalize, resolve, sep } from 'node:path'
+import { gzipSync } from 'node:zlib'
+
+const ROOT = resolve(import.meta.dirname, 'dist')
+const PORT = Number(process.env.PORT ?? 8080)
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' }
+const TEXT = new Set(['.html', '.js', '.css', '.json', '.svg', '.txt', '.webmanifest'])
+const HEADERS = {
+  'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'strict-origin-when-cross-origin', 'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+  'cross-origin-opener-policy': 'same-origin-allow-popups', 'content-security-policy': "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
+}
+const PAGES = {
+  '/markets': ['市场', '在 BNB Chain 上用 USDT 做多或做空中美公司。'],
+  '/launch': ['发行平台', '一笔交易在 Flap 发行代币，并附带任何人都能验证的抗量子证书。'],
+  '/about': ['说明', '富乐的交易与发行如何运作，以及相关风险。'],
+}
+const gz = new Map()
+const page = readFileSync(join(ROOT, 'index.html'), 'utf8')
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+
+function sendPage(req, res, path) {
+  const host = String(req.headers['x-forwarded-host'] ?? req.headers.host ?? '')
+  const proto = String(req.headers['x-forwarded-proto'] ?? 'http').startsWith('https') ? 'https' : 'http'
+  let html = /^[\w.:-]+$/.test(host) ? page.replaceAll('content="/brand/', () => `content="${proto}://${host}/brand/`) : page
+  const hit = PAGES[path]
+  if (hit) {
+    const title = esc(`${hit[0]} · 富乐 Fuller`), d = esc(hit[1])
+    html = html.replace(/<title>[^<]*/, `<title>${title}`).replace(/(property="og:title" content=")[^"]*/, `$1${title}`).replace(/((?:name="description"|property="og:description") content=")[^"]*/g, `$1${d}`)
+  }
+  const zip = /\bgzip\b/.test(req.headers['accept-encoding'] ?? ''), body = zip ? gzipSync(html) : Buffer.from(html)
+  res.writeHead(200, { 'content-type': TYPES['.html'], 'cache-control': 'no-cache', vary: 'accept-encoding', 'content-length': body.length, ...(zip && { 'content-encoding': 'gzip' }) })
+  res.end(req.method === 'HEAD' ? undefined : body)
+}
+
+http.createServer((req, res) => {
+  for (const [k, v] of Object.entries(HEADERS)) res.setHeader(k, v)
+  if (String(req.headers['x-forwarded-proto'] ?? '').startsWith('https')) res.setHeader('strict-transport-security', 'max-age=31536000')
+  if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end() }
+  let path
+  try { path = decodeURIComponent(new URL(req.url, 'http://x').pathname) } catch { res.writeHead(400); return res.end() }
+  const file = normalize(join(ROOT, path)), ext = extname(file)
+  if (!file.startsWith(ROOT + sep) || path.includes('\0')) { res.writeHead(400); return res.end() }
+  if (!ext || path === '/index.html') return sendPage(req, res, path)
+  if (!existsSync(file) || !statSync(file).isFile()) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('not found') }
+  const head = { 'content-type': TYPES[ext] ?? 'application/octet-stream', 'cache-control': path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'public, max-age=3600' }
+  if (TEXT.has(ext) && /\bgzip\b/.test(req.headers['accept-encoding'] ?? '')) {
+    if (!gz.has(file)) gz.set(file, gzipSync(readFileSync(file)))
+    const body = gz.get(file)
+    res.writeHead(200, { ...head, 'content-encoding': 'gzip', vary: 'accept-encoding', 'content-length': body.length })
+    return res.end(req.method === 'HEAD' ? undefined : body)
+  }
+  res.writeHead(200, { ...head, 'content-length': statSync(file).size })
+  return req.method === 'HEAD' ? res.end() : createReadStream(file).pipe(res)
+}).listen(PORT, () => console.log(`fuller on :${PORT}`))

@@ -1,0 +1,106 @@
+// Buy the share itself: Ondo's tokenized stocks on BNB Chain, bought with USDT on PancakeSwap and held in your wallet.
+import { useState, type ReactNode } from 'react'
+import { Avatar, Box, Button, Typography } from '@mui/material'
+import { Link } from 'react-router-dom'
+import { gutter, t } from '../theme/tokens'
+import { Bt, Lt } from '../theme/styles'
+import { PageHero, Panel } from '../components/ui'
+import { T, tr } from '../lib/i18n'
+import { useWallet } from '../components/WalletProvider'
+import { usePerpStats, type Region } from '../lib/aster'
+import { price } from '../lib/perpFormat'
+import { BRIDGE_URL, SPOT, SPOT_MISSING, pancakeBuy, pancakeSell, useSpotBalances, useSpotCheck, type SpotToken } from '../lib/spot'
+
+const num = { fontVariantNumeric: 'tabular-nums' } as const
+const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`
+const ext = { target: '_blank', rel: 'noopener noreferrer' } as const
+
+function Step({ n, title, children }: { n: number; title: ReactNode; children: ReactNode }) {
+  return (
+    <Panel sx={{ p: 2.5, display: 'grid', gap: 1, alignContent: 'start' }}>
+      <Box sx={{ width: 28, height: 28, borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 13, fontWeight: 600, color: t.color.onButton, background: t.color.button }}>{n}</Box>
+      <Typography sx={{ fontSize: 16, fontWeight: 600 }}>{title}</Typography>
+      <Box sx={{ fontSize: 14, lineHeight: 1.6, color: t.color.textMuted, '& a': { color: t.color.text, fontWeight: 500 } }}>{children}</Box>
+    </Panel>
+  )
+}
+
+function Row({ s, bal, ok }: { s: SpotToken; bal?: number; ok?: boolean }) {
+  const mark = usePerpStats().data?.[s.m.symbol]?.mark
+  const [copied, setCopied] = useState(false)
+  const cell = { ...num, py: 1.4, pr: 2, borderTop: `1px solid ${t.color.border}`, whiteSpace: 'nowrap', textAlign: 'left' } as const
+  return (
+    <tr>
+      <Box component="td" sx={cell}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+          <Avatar src={s.m.logo} alt="" sx={{ width: 30, height: 30, background: '#fff', border: `1px solid ${t.color.border}` }}>{s.m.ticker[0]}</Avatar>
+          <Box><Box sx={{ fontWeight: 600, fontSize: 14 }}>{tr(s.m.name, s.m.zh)}</Box><Box sx={{ fontSize: 12, color: t.color.textLabel }}>{s.symbol}</Box></Box>
+        </Box>
+      </Box>
+      <Box component="td" sx={{ ...cell, textAlign: 'right' }}>{mark ? price(mark) : '-'}</Box>
+      <Box component="td" sx={{ ...cell, textAlign: 'right', display: { xs: 'none', md: 'table-cell' } }}>{bal == null ? '-' : bal > 0 ? bal.toLocaleString('en-US', { maximumFractionDigits: 4 }) : '0'}</Box>
+      <Box component="td" sx={{ ...cell, display: { xs: 'none', lg: 'table-cell' } }}>
+        <Box component="button" type="button" title={s.token} onClick={() => { void navigator.clipboard.writeText(s.token); setCopied(true); setTimeout(() => setCopied(false), 1200) }} sx={{ all: 'unset', cursor: 'pointer', fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 12, color: ok === false ? t.color.red : t.color.textMuted }}>{copied ? tr('Copied', '已复制') : short(s.token)}{ok === true ? ' ✓' : ok === false ? ' ✕' : ''}</Box>
+      </Box>
+      <Box component="td" sx={{ ...cell, pr: 0, textAlign: 'right' }}>
+        <Box sx={{ display: 'inline-flex', gap: 0.75 }}>
+          <Button component="a" href={pancakeBuy(s.token)} {...ext} sx={{ ...Bt, height: 32, px: 1.5, fontSize: 13 } as object}><T en="Buy" zh="买入" /></Button>
+          <Button component="a" href={pancakeSell(s.token)} {...ext} sx={{ ...Lt, height: 32, px: 1.5, fontSize: 13, display: { xs: 'none', sm: 'inline-flex' } } as object}><T en="Sell" zh="卖出" /></Button>
+        </Box>
+      </Box>
+    </tr>
+  )
+}
+
+function Block({ region }: { region: Region }) {
+  const { account } = useWallet()
+  const bal = useSpotBalances(account?.address).data
+  const check = useSpotCheck().data
+  const list = SPOT.filter((s) => s.m.region === region)
+  const th = { py: 1, pr: 2, fontSize: 12, fontWeight: 500, color: t.color.textLabel, textAlign: 'left' } as const
+  return (
+    <Panel sx={{ p: { xs: 2, md: 2.5 }, minWidth: 0, scrollMarginTop: 80 }}>
+      <span id={region} />
+      <Typography component="h2" sx={{ fontSize: 20, fontWeight: 500, mb: 1 }}>{region === 'cn' ? <T en="Chinese companies" zh="中国公司" /> : <T en="US companies" zh="美国公司" />}</Typography>
+      <Box sx={{ overflowX: 'auto' }}>
+        <Box component="table" sx={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+          <thead><tr>
+            <Box component="th" sx={th}><T en="Company" zh="公司" /></Box>
+            <Box component="th" sx={{ ...th, textAlign: 'right' }}><T en="Price" zh="参考价" /></Box>
+            <Box component="th" sx={{ ...th, textAlign: 'right', display: { xs: 'none', md: 'table-cell' } }}><T en="You hold" zh="持有" /></Box>
+            <Box component="th" sx={{ ...th, display: { xs: 'none', lg: 'table-cell' } }}><T en="Contract" zh="合约" /></Box>
+            <Box component="th" sx={th} />
+          </tr></thead>
+          <tbody>{list.map((s) => <Row key={s.token} s={s} bal={bal?.[s.token]} ok={check?.[s.token]} />)}</tbody>
+        </Box>
+      </Box>
+      {region === 'cn' && <Typography sx={{ mt: 1.5, fontSize: 12, lineHeight: 1.6, color: t.color.textLabel }}><T en={`Not yet available as a share token: ${SPOT_MISSING.filter((m) => m.region === 'cn').map((m) => m.name).join(', ')}. You can still go long or short on them.`} zh={`暂无股票代币：${SPOT_MISSING.filter((m) => m.region === 'cn').map((m) => m.zh).join('、')}。仍可在市场页做多或做空。`} /> <Box component={Link} to="/markets#cn" sx={{ color: t.color.text }}><T en="Markets" zh="市场" /></Box></Typography>}
+    </Panel>
+  )
+}
+
+export default function SpotPage() {
+  return (
+    <Box sx={{ maxWidth: 1400, mx: 'auto', px: gutter, pt: { xs: 4, md: 6 } }}>
+      <PageHero title={<T en="Buy the share itself" zh="直接买入股票代币" />} lead={<T en="Hold a token that tracks one real share, in your own wallet on BNB Chain. Issued by Ondo Global Markets and bought with USDT on PancakeSwap." zh="在您自己的 BNB Chain 钱包中持有对应一股真实股票的代币。由 Ondo Global Markets 发行，在 PancakeSwap 用 USDT 买入。" />} />
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0,1fr))' }, gap: 1.5, mt: 4 }}>
+        <Step n={1} title={<T en="Bring USDT to BNB Chain" zh="把 USDT 转到 BNB Chain" />}>
+          <T en={<>Withdraw USDT from an exchange on the <b>BNB Smart Chain (BEP20)</b> network, or bridge it from another chain with <a href={BRIDGE_URL} {...ext}>Stargate ↗</a>. Keep a little BNB for gas.</>} zh={<>从交易所提取 USDT 时选择 <b>BNB Smart Chain (BEP20)</b> 网络，或用 <a href={BRIDGE_URL} {...ext}>Stargate ↗</a> 从其他链跨链。留一点 BNB 作为 Gas。</>} />
+        </Step>
+        <Step n={2} title={<T en="Swap on PancakeSwap" zh="在 PancakeSwap 兑换" />}>
+          <T en="Buy opens PancakeSwap with USDT and the share token already chosen. Its quote is the price you pay; Ondo’s market makers fill it, which can take up to two minutes." zh="点击买入会打开 PancakeSwap，并已选好 USDT 和股票代币。以其报价为准；由 Ondo 的做市商成交，最多可能需要两分钟。" />
+        </Step>
+        <Step n={3} title={<T en="Hold it in your wallet" zh="存放在您的钱包" />}>
+          <T en="The token stays in your wallet like any other BEP-20 token, and reinvests dividends. Sell it back to USDT the same way." zh="代币像其他 BEP-20 代币一样留在您的钱包里，分红自动再投资。卖出时同样换回 USDT。" />
+        </Step>
+      </Box>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', xl: 'repeat(2, minmax(0,1fr))' }, gap: 1.5, mt: 3, alignItems: 'start' }}>
+        <Block region="us" />
+        <Block region="cn" />
+      </Box>
+      <Typography sx={{ mt: 2.5, fontSize: 12, lineHeight: 1.7, color: t.color.textLabel, maxWidth: 900 }}>
+        <T en="Price is the reference mark from Aster; PancakeSwap shows the real quote. ✓ means the contract on BNB Chain reports the expected symbol. Ondo tokens are not available to US persons or in some other countries, and PancakeSwap blocks them in a further list of regions. Fuller does not hold your funds or take a fee on these swaps." zh="价格为 Aster 的参考标记价，实际报价以 PancakeSwap 为准。✓ 表示 BNB Chain 上的合约返回了预期的代号。Ondo 代币不向美国人士及部分国家提供，PancakeSwap 也在更多地区限制。富乐不持有您的资金，也不对这些兑换收费。" />
+      </Typography>
+    </Box>
+  )
+}

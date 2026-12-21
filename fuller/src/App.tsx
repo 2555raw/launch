@@ -4,6 +4,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { gutter } from './theme/tokens'
 import { Bt } from './theme/styles'
 import { T, tr } from './lib/i18n'
+import { LiveBuys } from './components/LiveBuys'
 import { Footer, Header, SIDE, Sidebar, Tabs, isApp } from './components/Header'
 import { WalletDialog } from './components/Wallet'
 import { PageSkeleton } from './components/Skeleton'
@@ -14,6 +15,7 @@ const MarketsPage = lazy(() => import('./pages/MarketsPage'))
 const TradePage = lazy(() => import('./pages/TradePage'))
 const LaunchPage = lazy(() => import('./pages/LaunchPage'))
 const TokenPage = lazy(() => import('./pages/TokenPage'))
+const SpotPage = lazy(() => import('./pages/SpotPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
 
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -25,7 +27,7 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   }
 }
 
-const TITLES: Record<string, string> = { '/markets': tr('Markets', '市场'), '/launch': tr('Launchpad', '发行平台'), '/about': tr('How it works', '说明') }
+const TITLES: Record<string, string> = { '/markets': tr('Markets', '市场'), '/launch': tr('Launchpad', '发行平台'), '/about': tr('How it works', '说明'), '/shares': tr('Buy shares', '买股票') }
 export default function App() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
@@ -39,6 +41,7 @@ export default function App() {
       <Header />
       <Sidebar />
       <Box sx={{ pl: { md: isApp(pathname) ? `${SIDE}px` : 0 }, display: 'flex', flexDirection: 'column', minHeight: '100dvh' }}>
+      <LiveBuys />
       <Box component="main" sx={{ flex: 1 }}>
         <Boundary key={pathname}>
           <Suspense fallback={<PageSkeleton />}>
@@ -49,6 +52,7 @@ export default function App() {
               <Route path="/launch" element={<LaunchPage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/token/:address" element={<TokenPage />} />
+              <Route path="/shares" element={<SpotPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>

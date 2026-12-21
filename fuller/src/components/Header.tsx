@@ -10,10 +10,11 @@ import { PERP_MARKETS, usePerpStats } from '../lib/aster'
 import { Pct } from './ui'
 import { Wordmark } from './Logo'
 import { WalletButton } from './Wallet'
-import { BookIcon, CheckIcon, RocketIcon, SearchIcon, TrendIcon } from './icons'
+import { BookIcon, CheckIcon, RocketIcon, SearchIcon, TrendIcon, WalletIcon } from './icons'
 
 export const NAV = [
   { to: '/markets', en: 'Markets', zh: '市场' },
+  { to: '/shares', en: 'Buy shares', zh: '买股票' },
   { to: '/launch', en: 'Launch', zh: '发行' },
   { to: '/about', en: 'How it works', zh: '说明' },
 ]
@@ -90,7 +91,7 @@ export const SIDE = 248
 export function Sidebar() {
   const { pathname, hash } = useLocation()
   const groups: [string, string, [string, string, string, typeof TrendIcon][]][] = [
-    ['Trade', '交易', [['/markets', 'Markets', '全部市场', TrendIcon], ['/markets#cn', 'Chinese companies', '中国公司', TrendIcon], ['/markets#us', 'US companies', '美国公司', TrendIcon]]],
+    ['Trade', '交易', [['/markets', 'Markets', '全部市场', TrendIcon], ['/markets#cn', 'Chinese companies', '中国公司', TrendIcon], ['/markets#us', 'US companies', '美国公司', TrendIcon], ['/shares', 'Buy shares', '买股票代币', WalletIcon]]],
     ['Launch', '发行', [['/launch', 'Launch a token', '发行代币', RocketIcon], ['/launch#mine', 'My launches', '我的发行', RocketIcon], ['/launch#verify', 'Check a certificate', '验证证书', CheckIcon]]],
     ['Learn', '了解', [['/about', 'How it works', '说明', BookIcon]]],
   ]
@@ -155,7 +156,7 @@ export function Header() {
 export function Tabs() {
   const { pathname } = useLocation()
   return (
-    <Box component="nav" aria-label={tr('Sections', '栏目')} sx={{ display: { xs: 'grid', md: 'none' }, gridTemplateColumns: 'repeat(3,1fr)', position: 'fixed', zIndex: 20, insetInline: 0, bottom: 0, pb: 'env(safe-area-inset-bottom,0px)', background: t.color.page, borderTop: `1px solid ${t.color.border}` }}>
+    <Box component="nav" aria-label={tr('Sections', '栏目')} sx={{ display: { xs: 'grid', md: 'none' }, gridTemplateColumns: 'repeat(4,1fr)', position: 'fixed', zIndex: 20, insetInline: 0, bottom: 0, pb: 'env(safe-area-inset-bottom,0px)', background: t.color.page, borderTop: `1px solid ${t.color.border}` }}>
       {NAV.map(({ to, en, zh }) => {
         const on = isOn(to, pathname)
         return (
@@ -170,7 +171,7 @@ export function Tabs() {
 
 export function Footer() {
   const cols: [string, string, [string, string, string][]][] = [
-    ['Product', '产品', [['/markets', 'Markets', '市场'], ['/markets#cn', 'Chinese companies', '中国公司'], ['/markets#us', 'US companies', '美国公司'], ['/launch', 'Launchpad', '发行平台']]],
+    ['Product', '产品', [['/markets', 'Markets', '市场'], ['/shares', 'Buy shares', '买股票'], ['/markets#cn', 'Chinese companies', '中国公司'], ['/markets#us', 'US companies', '美国公司'], ['/launch', 'Launchpad', '发行平台']]],
     ['Launches', '发行', [['/launch#mine', 'My launches', '我的发行'], ['/launch#verify', 'Check a certificate', '验证证书']]],
     ['Docs', '文档', [['/about', 'How it works', '说明'], ['/about#contracts', 'Contracts', '合约'], ['/about#risks', 'Rules & risks', '规则与风险'], ['/about#privacy', 'Privacy', '隐私']]],
   ]

@@ -104,9 +104,9 @@ export const useBook = (symbol: string) => useQuery({
 export const INTERVALS = ['1m', '5m', '15m', '1h', '4h', '1d', '1w'] as const
 export type Interval = (typeof INTERVALS)[number]
 // Mark-price candles: these books trade thinly, so last-trade candles are mostly flat lines.
-export const usePerpCandles = (symbol: string, interval: Interval) => useQuery({
-  queryKey: ['perp-candles', symbol, interval], refetchInterval: 15_000, staleTime: 10_000, retry: 1,
-  queryFn: async () => (await get<(string | number)[][]>(`/fapi/v1/markPriceKlines?symbol=${symbol}&interval=${interval}&limit=500`)).map((k) => ({ time: Math.floor(+k[0] / 1000), open: +k[1], high: +k[2], low: +k[3], close: +k[4] })),
+export const usePerpCandles = (symbol: string, interval: Interval, limit = 500) => useQuery({
+  queryKey: ['perp-candles', symbol, interval, limit], refetchInterval: 15_000, staleTime: 10_000, retry: 1,
+  queryFn: async () => (await get<(string | number)[][]>(`/fapi/v1/markPriceKlines?symbol=${symbol}&interval=${interval}&limit=${limit}`)).map((k) => ({ time: Math.floor(+k[0] / 1000), open: +k[1], high: +k[2], low: +k[3], close: +k[4] })),
 })
 
 // ---------- arithmetic ----------

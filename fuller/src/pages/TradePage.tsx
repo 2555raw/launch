@@ -14,7 +14,7 @@ import { PerpChart } from '../components/PerpChart'
 import { errText, price, usd2 } from '../lib/perpFormat'
 import type { Phase } from '../lib/bsc'
 import {
-  INTERVALS, PERP_MARKETS, closePosition, depositUsdt, enableTrading, floorTo, liqPrice, marketOf, openPosition, revokeKey, tradingKey, useBook, useBrackets, useFills, usePerpAccount, usePerpCandles, usePerpStats,
+  PERP_MARKETS, closePosition, depositUsdt, enableTrading, floorTo, liqPrice, marketOf, openPosition, revokeKey, tradingKey, useBook, useBrackets, useFills, usePerpAccount, usePerpCandles, usePerpStats,
   useRules, useTakerFee, useUsdtBalance, walkBook, worstPrice, type Interval, type PerpMarket, type Position, type TradingKey,
 } from '../lib/aster'
 
@@ -35,9 +35,9 @@ function MarketPicker({ m }: { m: PerpMarket }) {
   return (
     <>
       <Button onClick={(e) => setEl(e.currentTarget)} aria-haspopup="menu" sx={{ color: t.color.text, textTransform: 'none', gap: 1.25, px: 1, ml: -1, borderRadius: t.radius.input }}>
-        <Avatar src={m.logo} alt="" sx={{ width: 34, height: 34, background: '#fff', color: '#111' }}>{m.ticker[0]}</Avatar>
-        <Typography component="h1" sx={{ fontSize: 22, fontWeight: 600, letterSpacing: '-0.03em' }}><T en={m.name} zh={m.zh} /></Typography>
-        <ChevronDownIcon size={16} />
+        <Avatar src={m.logo} alt="" sx={{ width: 26, height: 26, background: '#fff', color: '#111', border: `1px solid ${t.color.border}` }}>{m.ticker[0]}</Avatar>
+        <Typography component="h1" sx={{ fontSize: 15, fontWeight: 600 }}><T en={m.name} zh={m.zh} /> <Box component="span" sx={{ fontWeight: 400, color: t.color.textMuted }}>{m.ticker}</Box></Typography>
+        <ChevronDownIcon size={14} />
       </Button>
       <Menu anchorEl={el} open={!!el} onClose={() => setEl(null)} slotProps={{ paper: { sx: { ...Ct, width: { xs: 'calc(100vw - 32px)', sm: 520 }, maxHeight: 460 } as object }, list: { sx: { display: 'grid', gridTemplateColumns: '1fr 1fr', p: 1, columnGap: 1, alignItems: 'start' } } }}>
         {(['cn', 'us'] as const).map((r) => (
@@ -57,24 +57,84 @@ function MarketPicker({ m }: { m: PerpMarket }) {
   )
 }
 
+// Ranges as on a broker's chart; each maps to the candle size that gives about two hundred points.
+const RANGES: [string, Interval, number][] = [['1D', '5m', 288], ['1W', '1h', 168], ['1M', '4h', 180], ['6M', '1d', 183], ['1Y', '1d', 365], ['5Y', '1w', 260]]
+
 function ChartPanel({ m }: { m: PerpMarket }) {
-  const [iv, setIv] = useState<Interval>('15m')
-  const [line, setLine] = useState(false)
-  const q = usePerpCandles(m.symbol, iv)
+  const [r, setR] = useState(0)
+  const [candles, setCandles] = useState(false)
+  const [label, iv, limit] = RANGES[r]
+  const q = usePerpCandles(m.symbol, iv, limit)
+  const bars = q.data ?? []
+  const first = bars[0]?.open, last = bars.at(-1)
+  const change = first && last ? (last.close / first - 1) * 100 : undefined
   return (
-    <Panel sx={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 1, p: 1.25 }}>
-        <Box role="group" aria-label="Interval" sx={{ display: 'flex' }}>{INTERVALS.map((x) => <Box key={x} component="button" type="button" aria-pressed={x === iv} onClick={() => setIv(x)} sx={{ ...seg(x === iv), px: { xs: 1.1, sm: 1.5 } }}>{x}</Box>)}</Box>
-        <Box role="group" aria-label="Chart type" sx={{ display: 'flex' }}>
-          <Box component="button" type="button" aria-pressed={!line} onClick={() => setLine(false)} sx={seg(!line)}><T en="Candles" zh="K线" /></Box>
-          <Box component="button" type="button" aria-pressed={line} onClick={() => setLine(true)} sx={seg(line)}><T en="Line" zh="折线" /></Box>
+    <Box sx={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      <Box sx={{ ...num, display: 'flex', justifyContent: 'space-between', gap: 2, fontSize: 13, color: t.color.textMuted, mb: 1 }}>
+        <span>{last ? new Date(last.time * 1000).toLocaleString(tr('en-US', 'zh-CN'), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}</span>
+        <span>{last && <>{price(last.close)} <Pct v={change} /> {label}</>}</span>
+      </Box>
+      <Box sx={{ position: 'relative', height: { xs: 320, md: 'clamp(380px, calc(100dvh - 330px), 620px)' } }}>
+        <PerpChart bars={bars} line={!candles} intraday={r < 3} fitKey={`${m.symbol}-${r}`} fit label={`${m.name} mark price, ${label}`} />
+        {!bars.length && <Box sx={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontSize: 14, color: t.color.textMuted, zIndex: 3 }}>{q.isError ? <T en="The chart is not loading right now." zh="暂时无法加载图表。" /> : <T en="Loading the chart…" zh="正在加载图表…" />}</Box>}
+      </Box>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 1, mt: 1, pt: 1, borderTop: `1px solid ${t.color.border}` }}>
+        <Box role="group" aria-label={tr('Range', '时间范围')} sx={{ display: 'flex' }}>{RANGES.map(([x], i) => <Box key={x} component="button" type="button" aria-pressed={i === r} onClick={() => setR(i)} sx={{ ...seg(i === r), px: { xs: 1.1, sm: 1.5 } }}>{x}</Box>)}</Box>
+        <Box component="button" type="button" aria-pressed={candles} onClick={() => setCandles((c) => !c)} sx={seg(candles)}><T en="Candles" zh="K线" /></Box>
+      </Box>
+    </Box>
+  )
+}
+
+// A tiny line of the last day's closes, for the trade card.
+function Spark({ bars, up }: { bars: { close: number }[]; up: boolean }) {
+  if (bars.length < 2) return <Box sx={{ width: 120, height: 36 }} />
+  const c = bars.map((b) => b.close), lo = Math.min(...c), hi = Math.max(...c), span = hi - lo || 1
+  const pts = c.map((v, i) => `${((i / (c.length - 1)) * 120).toFixed(1)},${(34 - ((v - lo) / span) * 32).toFixed(1)}`).join(' ')
+  return <svg width="120" height="36" viewBox="0 0 120 36" aria-hidden><polyline points={pts} fill="none" stroke={up ? 'var(--c-up)' : 'var(--c-red)'} strokeWidth="1.6" strokeLinejoin="round" /></svg>
+}
+
+function Summary({ m, held, available }: { m: PerpMarket; held: Position[]; available?: number }) {
+  const s = usePerpStats().data?.[m.symbol]
+  const day = usePerpCandles(m.symbol, '5m', 288).data ?? []
+  const lo = day.length ? Math.min(...day.map((b) => b.low)) : undefined, hi = day.length ? Math.max(...day.map((b) => b.high)) : undefined
+  const at = s && lo != null && hi != null && hi > lo ? Math.min(1, Math.max(0, (s.mark - lo) / (hi - lo))) : 0.5
+  const small = { ...num, fontSize: 12, color: t.color.textLabel }
+  return (
+    <Box sx={{ display: 'grid', gap: 1.25, pb: 1.75, borderBottom: `1px solid ${t.color.border}` }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+        <Avatar src={m.logo} sx={{ width: 30, height: 30, background: '#fff', border: `1px solid ${t.color.border}` }}>{m.ticker[0]}</Avatar>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography sx={{ fontSize: 14, fontWeight: 600 }}>{m.ticker}</Typography>
+          <Typography sx={{ ...num, fontSize: 13 }}>{s ? price(s.mark) : '-'} <Pct v={s?.change} /></Typography>
         </Box>
+        <Spark bars={day} up={(s?.change ?? 0) >= 0} />
       </Box>
-      <Box sx={{ position: 'relative', height: { xs: 320, md: 470 }, mx: 1.25, mb: 1.25 }}>
-        <PerpChart bars={q.data ?? []} line={line} intraday={!['1d', '1w'].includes(iv)} fitKey={`${m.symbol}-${iv}`} label={`${m.name} mark price, ${iv} candles`} />
-        {!q.data?.length && <Box sx={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontSize: 14, color: t.color.textMuted, zIndex: 3 }}>{q.isError ? <T en="The chart is not loading right now." zh="暂时无法加载图表。" /> : <T en="Loading the chart…" zh="正在加载图表…" />}</Box>}
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'auto auto minmax(0,1fr) auto', alignItems: 'center', columnGap: 1, ...small }}>
+        <T en="Day" zh="日内" /><span>{lo != null ? price(lo) : '-'}</span>
+        <Box role="img" aria-label={tr('Price within today’s range', '当前价格在日内区间的位置')} sx={{ position: 'relative', height: 2, background: t.color.chip, borderRadius: 1 }}><Box sx={{ position: 'absolute', top: -3, left: `calc(${at * 100}% - 4px)`, width: 8, height: 8, borderRadius: '50%', background: t.color.text }} /></Box>
+        <span>{hi != null ? price(hi) : '-'}</span>
       </Box>
-    </Panel>
+      <Box sx={{ ...small, display: 'flex', justifyContent: 'space-between' }}>
+        <span>{held.length ? held.map((p) => `${p.side === 'LONG' ? tr('Long', '多') : tr('Short', '空')} ${p.qty}`).join(' · ') : <T en="No position" zh="未持仓" />}</span>
+        {available != null && <span><T en="Available" zh="可用" /> <Box component="b" sx={{ color: t.color.text, fontWeight: 600 }}>{usd2(available)}</Box></span>}
+      </Box>
+    </Box>
+  )
+}
+
+// Today's biggest moves across every market, as chips above the trade card.
+function Movers({ m }: { m: PerpMarket }) {
+  const { data } = usePerpStats()
+  const list = PERP_MARKETS.filter((x) => x.symbol !== m.symbol && data?.[x.symbol]?.change != null).sort((a, b) => Math.abs(data![b.symbol].change!) - Math.abs(data![a.symbol].change!)).slice(0, 6)
+  return (
+    <Box sx={{ display: 'flex', gap: 1, overflowX: 'auto', pb: 0.5, scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>
+      {list.map((x) => (
+        <Box key={x.symbol} component={Link} to={`/trade/${x.ticker}`} sx={{ ...num, flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 0.75, height: 34, px: 1.25, borderRadius: '8px', border: `1px solid ${t.color.border}`, color: t.color.text, textDecoration: 'none', fontSize: 13, fontWeight: 600, '&:hover': { background: t.color.hover } }}>
+          <Avatar src={x.logo} sx={{ width: 18, height: 18, background: '#fff' }}>{x.ticker[0]}</Avatar>{x.ticker} <Pct v={data?.[x.symbol]?.change} digits={1} />
+        </Box>
+      ))}
+    </Box>
   )
 }
 
@@ -175,12 +235,13 @@ function Ticket({ m, k, refreshKey }: { m: PerpMarket; k: TradingKey | null; ref
 
   return (
     <Panel sx={{ p: 2, display: 'grid', gap: 1.75, alignSelf: 'start' }}>
+      <Summary m={m} held={held} available={funded ? acct.data!.available : undefined} />
       <Box role="group" aria-label="Direction" sx={{ display: 'flex', p: 0.5, gap: 0.5, borderRadius: '12px', background: t.color.tile }}>
         <Box component="button" type="button" aria-pressed={long} onClick={() => setLong(true)} sx={side(long, '#15803D')}><T en="Long" zh="做多" /></Box>
         <Box component="button" type="button" aria-pressed={!long} onClick={() => setLong(false)} sx={side(!long, '#C62828')}><T en="Short" zh="做空" /></Box>
       </Box>
       <Box>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, mb: 0.75 }}><span><T en="Margin" zh="保证金" /></span>{funded && <Box component="span" sx={{ ...num, color: t.color.textMuted }}><T en="Available" zh="可用" /> {usd2(acct.data!.available)}</Box>}</Box>
+        <Box sx={{ fontSize: 13, mb: 0.75 }}><T en="Margin" zh="保证金" /></Box>
         <Box sx={{ display: 'flex', alignItems: 'center', px: 1.75, height: 56, borderRadius: t.radius.input, background: t.color.tile }}>
           <InputBase value={margin} onChange={(e) => /^\d*\.?\d{0,2}$/.test(e.target.value) && setMargin(e.target.value)} placeholder="0.00" inputProps={{ inputMode: 'decimal', 'aria-label': tr('Margin in USDT', '保证金 USDT') }} sx={{ flex: 1, fontSize: 24, ...num }} />
           <Box component="span" sx={{ fontSize: 13, fontWeight: 600, color: t.color.textMuted }}>USDT</Box>
@@ -306,20 +367,32 @@ export default function TradePage() {
   const k = useMemo(() => tradingKey(account?.address), [account?.address, v])
   const s = usePerpStats().data?.[m?.symbol ?? '']
   if (!m) return <Navigate to="/markets" replace />
-  const stat = (label: ReactNode, value: ReactNode) => <Box><Typography sx={{ fontSize: 12, color: t.color.textLabel }}>{label}</Typography><Typography component="div" sx={{ ...num, fontSize: 14, fontWeight: 500 }}>{value}</Typography></Box>
+  const meta = (label: string, value: ReactNode) => <span>{label} <Box component="b" sx={{ color: t.color.text, fontWeight: 500 }}>{value}</Box></span>
   return (
     <Box sx={{ maxWidth: 1560, mx: 'auto', px: { xs: gutter.xs, sm: gutter.sm, lg: '32px' }, pt: { xs: 2, md: 3 } }}>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 4, rowGap: 1.5, mb: 2 }}>
-        <MarketPicker m={m} />
-        <Typography sx={{ ...num, fontSize: 28, fontWeight: 500, letterSpacing: '-0.03em' }}>{s ? price(s.mark) : '-'}</Typography>
-        {stat('24h', s ? <Pct v={s.change} /> : '-')}
-        {stat(<T en="Index price" zh="指数价格" />, s ? price(s.index) : '-')}
-        {stat(<T en="Funding rate" zh="资金费率" />, s ? `${(s.funding * 100).toFixed(4)}%` : '-')}
-        {stat(<T en="24h volume" zh="24小时成交额" />, s?.volume != null ? usd2(s.volume) : '-')}
-      </Box>
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) 340px' }, gap: 1.5 }}>
-        <ChartPanel m={m} />
-        <Box sx={{ gridRow: { md: 'span 2' }, gridColumn: { md: 2 } }}><Ticket m={m} k={k} refreshKey={() => bump((n) => n + 1)} /></Box>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) 360px' }, columnGap: 4, rowGap: 2.5 }}>
+        <Box sx={{ minWidth: 0 }}>
+          <MarketPicker m={m} />
+          <Box sx={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: 1.5, mt: 0.5 }}>
+            <Typography sx={{ ...num, fontSize: { xs: 34, md: 44 }, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1.1 }}>{s ? price(s.mark) : '-'}</Typography>
+            <Typography component="span" sx={{ ...num, fontSize: 15 }}><Pct v={s?.change} /> <Box component="span" sx={{ color: t.color.textMuted }}>24h</Box></Typography>
+          </Box>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, mt: 1.75, mb: 2.5 }}>
+            {PERP_MARKETS.filter((x) => x.region === m.region && x.symbol !== m.symbol).slice(0, 4).map((x) => (
+              <Box key={x.symbol} component={Link} to={`/trade/${x.ticker}`} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, height: 32, px: 1.25, borderRadius: '8px', background: t.color.tile, color: t.color.text, textDecoration: 'none', fontSize: 13, fontWeight: 600, '&:hover': { background: t.color.chip } }}>
+                <Avatar src={x.logo} sx={{ width: 18, height: 18, background: '#fff' }}>{x.ticker[0]}</Avatar>{x.ticker}
+              </Box>
+            ))}
+            <Box sx={{ ...num, display: 'flex', flexWrap: 'wrap', columnGap: 2, fontSize: 12, color: t.color.textMuted, ml: { lg: 'auto' } }}>
+              {meta(tr('Index', '指数'), s ? price(s.index) : '-')}{meta(tr('Funding', '资金费率'), s ? `${(s.funding * 100).toFixed(4)}%` : '-')}{meta(tr('24h volume', '24小时成交额'), s?.volume != null ? usd2(s.volume) : '-')}
+            </Box>
+          </Box>
+          <ChartPanel m={m} />
+        </Box>
+        <Box sx={{ gridRow: { md: 'span 2' }, display: 'grid', gap: 1.5, alignContent: 'start' }}>
+          <Movers m={m} />
+          <Ticket m={m} k={k} refreshKey={() => bump((n) => n + 1)} />
+        </Box>
         <Positions m={m} k={k} forget={() => bump((n) => n + 1)} />
       </Box>
       <Typography sx={{ mt: 2, fontSize: 12, color: t.color.textMuted, maxWidth: 820 }}>

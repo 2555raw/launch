@@ -9,7 +9,7 @@ import { T, isZh, setLang, tr } from '../lib/i18n'
 import { PERP_MARKETS } from '../lib/aster'
 import { Wordmark } from './Logo'
 import { WalletButton } from './Wallet'
-import { SearchIcon } from './icons'
+import { BookIcon, CheckIcon, RocketIcon, SearchIcon, TrendIcon } from './icons'
 
 export const NAV = [
   { to: '/markets', en: 'Markets', zh: '市场' },
@@ -19,7 +19,7 @@ export const NAV = [
 export const isOn = (to: string, path: string) => path.startsWith(to) || (to === '/markets' && path.startsWith('/trade'))
 const white = { ...Bt, height: 36, px: 1.75, fontSize: 14, fontWeight: 500, borderRadius: '8px' }
 
-function CompanySearch() {
+function CompanySearch({ wide = false }: { wide?: boolean }) {
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
   const [i, setI] = useState(0)
@@ -34,8 +34,8 @@ function CompanySearch() {
   }, [])
   const pick = (ticker: string) => { setQ(''); setOpen(false); box.current?.blur(); go(`/trade/${ticker}`) }
   return (
-    <Box sx={{ position: 'relative', display: { xs: 'none', lg: 'block' } }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, width: 210, height: 36, px: 1.25, borderRadius: '8px', border: `1px solid ${t.color.border}`, color: t.color.textLabel, '&:focus-within': { borderColor: t.color.borderStrong } }}>
+    <Box sx={{ position: 'relative', display: wide ? 'block' : { xs: 'none', lg: 'block' } }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, width: wide ? 'auto' : 210, height: 36, px: 1.25, borderRadius: '8px', border: `1px solid ${t.color.border}`, color: t.color.textLabel, '&:focus-within': { borderColor: t.color.borderStrong } }}>
         <SearchIcon size={15} />
         <InputBase inputRef={box} value={q} placeholder={tr('Search companies', '搜索公司')} inputProps={{ 'aria-label': tr('Search companies', '搜索公司'), role: 'combobox', 'aria-expanded': open && !!hits.length, 'aria-controls': 'search-list' }}
           onChange={(e) => { setQ(e.target.value); setI(0); setOpen(true) }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
@@ -44,7 +44,7 @@ function CompanySearch() {
         <Box component="kbd" aria-hidden sx={{ fontFamily: 'inherit', fontSize: 11, px: 0.6, borderRadius: '4px', border: `1px solid ${t.color.border}` }}>⌘K</Box>
       </Box>
       {open && hits.length > 0 && (
-        <Box id="search-list" role="listbox" sx={{ ...Ct, position: 'absolute', top: 42, left: 0, width: 280, p: 0.75 }}>
+        <Box id="search-list" role="listbox" sx={{ ...Ct, position: 'absolute', top: 42, left: 0, width: wide ? '100%' : 280, boxSizing: 'border-box', zIndex: 5, p: 0.75 }}>
           {hits.map((m, n) => (
             <Box key={m.symbol} role="option" aria-selected={n === i} onMouseDown={() => pick(m.ticker)} onMouseEnter={() => setI(n)} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 1.25, py: 1, borderRadius: '8px', cursor: 'pointer', fontSize: 14, background: n === i ? t.color.hover : 'transparent' }}>
               <Avatar src={m.logo} sx={{ width: 22, height: 22, background: '#fff', fontSize: 11 }}>{m.ticker[0]}</Avatar>
@@ -57,7 +57,7 @@ function CompanySearch() {
   )
 }
 
-function Lang() {
+export function Lang() {
   const opt = (on: boolean) => ({ all: 'unset', cursor: 'pointer', px: 1, height: 26, display: 'grid', placeItems: 'center', borderRadius: '6px', fontSize: 12, fontWeight: 500, color: on ? t.color.onButton : t.color.textMuted, background: on ? t.color.button : 'transparent', '&:focus-visible': { outline: `2px solid ${t.color.accent}` } }) as const
   return (
     <Box role="group" aria-label="Language / 语言" sx={{ display: 'flex', gap: 0.25, p: '4px', borderRadius: '8px', border: `1px solid ${t.color.border}` }}>
@@ -67,10 +67,52 @@ function Lang() {
   )
 }
 
+// The app pages (markets, trading, launching, docs) use a side menu on wide screens instead of the top bar.
+export const isApp = (path: string) => path !== '/'
+export const SIDE = 248
+
+export function Sidebar() {
+  const { pathname, hash } = useLocation()
+  const groups: [string, string, [string, string, string, typeof TrendIcon][]][] = [
+    ['Trade', '交易', [['/markets', 'Markets', '全部市场', TrendIcon], ['/markets#cn', 'Chinese companies', '中国公司', TrendIcon], ['/markets#us', 'US companies', '美国公司', TrendIcon]]],
+    ['Launch', '发行', [['/launch', 'Launch a token', '发行代币', RocketIcon], ['/launch#mine', 'My launches', '我的发行', RocketIcon], ['/launch#verify', 'Check a certificate', '验证证书', CheckIcon]]],
+    ['Learn', '了解', [['/about', 'How it works', '说明', BookIcon]]],
+  ]
+  const here = pathname + hash
+  const active = (to: string) => to.includes('#') ? here === to : (here === to || (to === '/markets' && pathname.startsWith('/trade')))
+  return (
+    <Box component="aside" aria-label={tr('Menu', '菜单')} sx={{ display: { xs: 'none', md: 'flex' }, flexDirection: 'column', position: 'fixed', zIndex: 21, top: 12, bottom: 12, left: 12, width: SIDE - 24, boxSizing: 'border-box', p: 1.5, borderRadius: '16px', border: `1px solid ${t.color.border}`, background: t.color.panel, overflowY: 'auto' }}>
+      <Box component={Link} to="/" aria-label={BRAND.name} sx={{ textDecoration: 'none', px: 1, pt: 0.75, pb: 2.25 }}><Wordmark size={18} /></Box>
+      <Box sx={{ display: 'grid', '& > button, & > a': { width: '100%', justifyContent: 'flex-start' } }}><WalletButton /></Box>
+      <Box sx={{ mt: 1.25 }}><CompanySearch wide /></Box>
+      <Box component="nav" aria-label={tr('Main', '主导航')} sx={{ mt: 1 }}>
+        {groups.map(([en, zh, items]) => (
+          <Box key={en} sx={{ mt: 2 }}>
+            <Typography component="h2" sx={{ px: 1.25, mb: 0.5, fontSize: 12, color: t.color.textLabel }}><T en={en} zh={zh} /></Typography>
+            {items.map(([to, e, z, Icon]) => {
+              const on = active(to)
+              return (
+                <Box key={to} component={NavLink} to={to} aria-current={on ? 'page' : undefined} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, height: 38, px: 1.25, borderRadius: '9px', fontSize: 14, fontWeight: on ? 600 : 400, textDecoration: 'none', color: on ? t.color.text : t.color.textMuted, background: on ? t.color.active : 'transparent', '&:hover': { color: t.color.text, background: on ? t.color.active : t.color.hover }, '&:focus-visible': { outline: `2px solid ${t.color.accent}` } }}>
+                  <Icon size={16} /><T en={e} zh={z} />
+                  {on && <Box component="span" aria-hidden sx={{ ml: 'auto', width: 6, height: 6, borderRadius: '50%', background: t.color.accent }} />}
+                </Box>
+              )
+            })}
+          </Box>
+        ))}
+      </Box>
+      <Box sx={{ mt: 'auto', pt: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 0.5 }}>
+        <Typography sx={{ fontSize: 11, color: t.color.textLabel, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>BNB Chain · 56</Typography>
+        <Lang />
+      </Box>
+    </Box>
+  )
+}
+
 export function Header() {
   const { pathname } = useLocation()
   return (
-    <Box component="header" sx={{ position: 'sticky', top: 0, zIndex: 20, background: t.color.page, borderBottom: `1px solid ${t.color.border}` }}>
+    <Box component="header" sx={{ display: isApp(pathname) ? { xs: 'block', md: 'none' } : 'block', position: 'sticky', top: 0, zIndex: 20, background: t.color.page, borderBottom: `1px solid ${t.color.border}` }}>
       <Box sx={{ px: gutter, height: 64, display: 'flex', alignItems: 'center', gap: { xs: 1, md: 5 } }}>
         <Box component={Link} to="/" aria-label={BRAND.name} sx={{ textDecoration: 'none', borderRadius: '4px', '&:focus-visible': { outline: `2px solid ${t.color.accent}`, outlineOffset: 4 } }}><Wordmark size={19} /></Box>
         <Box component="nav" aria-label={tr('Main', '主导航')} sx={{ display: { xs: 'none', md: 'flex' }, gap: 3.5 }}>

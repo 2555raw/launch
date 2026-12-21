@@ -6,7 +6,7 @@ import { CandlestickSeries, ColorType, LineSeries, createChart, type IChartApi, 
 export type Bar = { time: number; open: number; high: number; low: number; close: number }
 const css = (v: string) => getComputedStyle(document.documentElement).getPropertyValue(v).trim()
 
-export function PerpChart({ bars, line, intraday, fitKey, label }: { bars: Bar[]; line: boolean; intraday: boolean; fitKey: string; label: string }) {
+export function PerpChart({ bars, line, intraday, fitKey, label, fit = false }: { bars: Bar[]; line: boolean; intraday: boolean; fitKey: string; label: string; fit?: boolean }) {
   const box = useRef<HTMLDivElement>(null)
   const chart = useRef<IChartApi | null>(null)
   const series = useRef<ISeriesApi<'Candlestick'> | ISeriesApi<'Line'> | null>(null)
@@ -40,8 +40,8 @@ export function PerpChart({ bars, line, intraday, fitKey, label }: { bars: Bar[]
     if (line) (s as ISeriesApi<'Line'>).setData(bars.map((b) => ({ time: b.time as UTCTimestamp, value: b.close })))
     else (s as ISeriesApi<'Candlestick'>).setData(bars.map((b) => ({ ...b, time: b.time as UTCTimestamp })))
     // Refreshes keep the reader's zoom; a new market or interval shows its latest stretch.
-    if (fitted.current !== fitKey) { chart.current?.timeScale().setVisibleLogicalRange({ from: bars.length - 130, to: bars.length + 5 }); fitted.current = fitKey }
-  }, [bars, line, fitKey])
+    if (fitted.current !== fitKey) { const ts = chart.current?.timeScale(); if (fit) ts?.fitContent(); else ts?.setVisibleLogicalRange({ from: bars.length - 130, to: bars.length + 5 }); fitted.current = fitKey }
+  }, [bars, line, fitKey, fit])
 
   return <Box ref={box} role="img" aria-label={label} sx={{ position: 'absolute', inset: 0 }} />
 }

@@ -4,7 +4,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { gutter } from './theme/tokens'
 import { Bt } from './theme/styles'
 import { T, tr } from './lib/i18n'
-import { Footer, Header, Tabs } from './components/Header'
+import { Footer, Header, SIDE, Sidebar, Tabs, isApp } from './components/Header'
 import { WalletDialog } from './components/Wallet'
 import { PageSkeleton } from './components/Skeleton'
 import { marketOf } from './lib/aster'
@@ -36,7 +36,9 @@ export default function App() {
   return (
     <>
       <Header />
-      <Box component="main">
+      <Sidebar />
+      <Box sx={{ pl: { md: isApp(pathname) ? `${SIDE}px` : 0 }, display: 'flex', flexDirection: 'column', minHeight: '100dvh' }}>
+      <Box component="main" sx={{ flex: 1 }}>
         <Boundary key={pathname}>
           <Suspense fallback={<PageSkeleton />}>
             <Routes>
@@ -51,6 +53,7 @@ export default function App() {
         </Boundary>
       </Box>
       <Footer />
+      </Box>
       <Tabs />
       <WalletDialog />
     </>

@@ -36,6 +36,7 @@ const LegalPage = lazy(() => import('./pages/LegalPage'))
 const QuantumPage = lazy(() => import('./pages/QuantumPage'))
 const DeployIndexPage = lazy(() => import('./pages/DeployIndexPage'))
 const QuantumVaultPage = lazy(() => import('./pages/QuantumVaultPage'))
+const PqWalletDemoPage = lazy(() => import('./pages/PqWalletDemoPage'))
 const DeployVaultPage = lazy(() => import('./pages/DeployVaultPage'))
 const ContractsPage = lazy(() => import('./pages/ContractsPage'))
 const ChangelogPage = lazy(() => import('./pages/ChangelogPage'))
@@ -80,6 +81,7 @@ const TITLES: [string, string][] = [
   ['/docs', 'Docs'],
   ['/quantum', 'Quantum security'],
   ['/quantum/vault', 'Quantum Vault'],
+  ['/quantum/testnet', 'Post-quantum wallet demo'],
   ['/deploy/vault', 'Deploy the Quantum Vault'],
   ['/contracts', 'Verify the smart contracts'],
   ['/deploy/index', 'Deploy Index'],
@@ -143,6 +145,7 @@ export default function App() {
             <Route path="/docs" element={<DocsPage />} />
             <Route path="/quantum" element={<QuantumPage />} />
             <Route path="/quantum/vault" element={<QuantumVaultPage />} />
+            <Route path="/quantum/testnet" element={<PqWalletDemoPage />} />
             <Route path="/changelog" element={<ChangelogPage />} />
             <Route path="/token" element={<TokenPage />} />
             <Route path="/terms" element={<LegalPage kind="terms" />} />

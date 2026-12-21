@@ -127,6 +127,7 @@ const server = http.createServer((req, res) => {
 // link shared to X, Telegram or iMessage shows what it points to.
 const PAGES = [
   ['/contracts', 'Verify the smart contracts', 'Every smart contract Baoqi deploys or sends your transactions to, rebuilt from source and checked byte for byte against the chain in your browser.'],
+  ['/quantum/testnet', 'Post-quantum wallet demo', 'Try BNB Chain’s open-source post-quantum ERC-4337 wallet on BSC Testnet: make an ML-DSA or SLH-DSA key in your browser and send tBNB with it.'],
   ['/quantum/vault', 'Quantum Vault', 'A post-quantum account on BNB Chain: funds move only with a hash-based signature made on your device. Your wallet only pays the gas.'],
   ['/quantum', 'Quantum security', 'Every price and chart signed with ML-DSA-65, NIST’s post-quantum standard, and verified in your browser. Check your wallet’s quantum exposure.'],
   ['/changelog', 'What’s new', 'Everything Baoqi ships that you can see, newest first.'],

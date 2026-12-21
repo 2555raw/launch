@@ -249,6 +249,13 @@ export default function QuantumPage() {
             <Box component="span" aria-hidden sx={{ fontSize: 18, color: t.color.textMuted }}>↗</Box>
           </Box>
           <Typography sx={body}>BNB Chain is moving the same way. On 21 December 2026 it shared a demo for builders: smart accounts (ERC-4337) that send BNB with quantum-resistant signatures, checked onchain by ML-DSA-65 and SLH-DSA verifiers on BSC Testnet. ML-DSA-65 is the same standard {BRAND.name} uses to sign its data today. The demo runs on testnet, not on BNB Chain mainnet.</Typography>
+          <Box component={Link} to="/quantum/testnet" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 2.25, borderRadius: t.radius.panel, background: t.color.text, color: t.color.page, textDecoration: 'none', transition: 'opacity .15s', '&:hover': { opacity: 0.9 } }}>
+            <Box>
+              <Typography sx={{ fontSize: 12, m: 0, letterSpacing: '.04em', textTransform: 'uppercase', opacity: 0.72 }}><T en="Try it here · BSC Testnet" zh="在这里试用 · BSC 测试网" /></Typography>
+              <Typography sx={{ fontSize: 16, fontWeight: 600, m: 0, mt: 0.5 }}><T en="Run the post-quantum wallet demo in your browser" zh="在浏览器中运行抗量子钱包演示" /></Typography>
+            </Box>
+            <Box component="span" aria-hidden sx={{ fontSize: 18 }}>→</Box>
+          </Box>
           <Box component="a" href="https://x.com/BNBCHAIN/status/2134969041462907029" target="_blank" rel="noopener noreferrer" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 2.25, borderRadius: t.radius.panel, border: `1px solid ${t.color.border}`, background: t.color.panel, color: t.color.text, textDecoration: 'none', transition: 'background .15s, border-color .15s', '&:hover': { background: t.color.panelHover, borderColor: 'rgba(var(--ink),.28)' } }}>
             <Box>
               <Typography sx={{ fontSize: 12, color: t.color.textLabel, m: 0, letterSpacing: '.04em', textTransform: 'uppercase' }}>BNB Chain on X</Typography>

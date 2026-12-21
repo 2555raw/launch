@@ -46,7 +46,7 @@ export function Stats({ items }: { items: { label: ReactNode; value: ReactNode }
 
 export function Search({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 2, height: 48, borderRadius: t.radius.input, background: t.color.tile, color: t.color.textLabel, width: '100%', maxWidth: 520 }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 2, height: 48, borderRadius: t.radius.input, background: t.color.tile, color: t.color.textLabel, width: '100%', maxWidth: 520, boxSizing: 'border-box' }}>
       <SearchIcon size={16} />
       <InputBase value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} inputProps={{ 'aria-label': placeholder }} sx={{ flex: 1, fontSize: 14, color: t.color.text, '& input::placeholder': { color: t.color.textLabel, opacity: 1 } }} />
     </Box>

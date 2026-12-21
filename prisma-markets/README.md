@@ -18,6 +18,9 @@ deployed; the UI says so wherever that happens.
 - **Auto-Invest, Orders, Vaults, Strategies.** Recurring buys, limit and stop orders, target
   allocations with drift rebalancing, shareable strategies. Each trade is confirmed in the wallet;
   the "without you" variants use Verdex's onchain contracts and executor.
+- **Long and short.** Perps on Chinese and US companies through Aster's order book, funded with USDT on
+  BNB Chain. A browser-held trading key, authorised once by the wallet, places orders and cannot withdraw.
+- **Launchpad.** Tokens created on Flap in one transaction, each with an ML-DSA-65 launch certificate.
 - **Indexes.** Create, buy and sell onchain baskets through Verdex's Index factory and router on
   Robinhood Chain and Base.
 - **Earn and Lend.** Uniswap v3 stock pools, idle-asset yield, Verdex Lend, term loans, leverage,

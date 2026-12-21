@@ -278,6 +278,8 @@ const PRIVACY: Doc = {
             'Routing and quotes: the token pair, amount, your Wallet address and, where relevant, the receiving address are sent to the LI.FI routing service to price and build swaps, bridges and purchases.',
             'Blockchain access: balances, allowances and transaction status are read from public RPC endpoints of the relevant networks, which receive your IP address and the addresses queried.',
             'Wallet providers: your Wallet software processes the transactions you review and sign, under its own terms.',
+            'Long and short: market data and, if you enable trading, your Wallet address, orders and account data are exchanged directly between your browser and Aster.',
+            'Launchpad: the image, name, links and description of a token you launch, and your Wallet address, are sent to Flap, which publishes them on IPFS.',
             'AI agent (optional): only if you add your own key, your messages and the data the agent retrieves for you are sent from your browser to the provider you selected (Anthropic or OpenAI). We are not a party to that exchange and do not see it.',
             'Translation (optional): only if you select 中文, page text is sent to Google’s translation service, which sets a “googtrans” cookie to remember the language. Switching back to English removes it.',
           ],

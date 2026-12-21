@@ -41,6 +41,9 @@ const DeployVaultPage = lazy(() => import('./pages/DeployVaultPage'))
 const ContractsPage = lazy(() => import('./pages/ContractsPage'))
 const ChangelogPage = lazy(() => import('./pages/ChangelogPage'))
 const TokenPage = lazy(() => import('./pages/TokenPage'))
+const PerpsPage = lazy(() => import('./pages/PerpsPage'))
+const PerpTradePage = lazy(() => import('./pages/PerpTradePage'))
+const LaunchPage = lazy(() => import('./pages/LaunchPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
 function BgLayer() {
@@ -63,6 +66,8 @@ function BgLayer() {
 // One title per route, for tabs, history, sharing and search results.
 const TITLES: [string, string][] = [
   ['/assets', 'Markets'],
+  ['/perps', 'Long and short'],
+  ['/launch', 'Launchpad'],
   ['/issuers', 'Issuers'],
   ['/rwa-baskets/discover', 'Discover Baskets'],
   ['/rwa-baskets', 'Baskets'],
@@ -165,11 +170,13 @@ export default function App() {
           <Route path="/deploy/vaults" element={<Navigate to="/" replace />} />
           <Route path="/gift" element={<Navigate to="/" replace />} />
           <Route path="/gift/claim" element={<Navigate to="/" replace />} />
-          <Route path="/launch" element={<Navigate to="/" replace />} />
+          <Route path="/launch" element={<LaunchPage />} />
+          <Route path="/perps" element={<PerpsPage />} />
+          <Route path="/perps/:ticker" element={<PerpTradePage />} />
           <Route path="/league" element={<Navigate to="/" replace />} />
           <Route path="/lend/markets" element={<Navigate to="/" replace />} />
           <Route path="/lend/term" element={<Navigate to="/" replace />} />
-          <Route path="/leverage" element={<Navigate to="/" replace />} />
+          <Route path="/leverage" element={<Navigate to="/perps" replace />} />
           <Route path="/options" element={<Navigate to="/" replace />} />
           <Route path="/orders/without-you" element={<Navigate to="/" replace />} />
           <Route path="/share" element={<Navigate to="/" replace />} />

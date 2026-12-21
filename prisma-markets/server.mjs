@@ -126,6 +126,8 @@ const server = http.createServer((req, res) => {
 // Client routes get index.html with a title, description and absolute share-image URLs for that page, so a
 // link shared to X, Telegram or iMessage shows what it points to.
 const PAGES = [
+  ['/perps', 'Long and short', 'Go long or short on Chinese and US companies with USDT from BNB Chain, on Aster’s order book.'],
+  ['/launch', 'Launchpad', 'Launch a token on BNB Chain through Flap, with a post-quantum signed launch certificate anyone can check.'],
   ['/contracts', 'Verify the smart contracts', 'Every smart contract Baoqi deploys or sends your transactions to, rebuilt from source and checked byte for byte against the chain in your browser.'],
   ['/quantum/testnet', 'Post-quantum wallet demo', 'Try BNB Chain’s open-source post-quantum ERC-4337 wallet on BSC Testnet: make an ML-DSA or SLH-DSA key in your browser and send tBNB with it.'],
   ['/quantum/vault', 'Quantum Vault', 'A post-quantum account on BNB Chain: funds move only with a hash-based signature made on your device. Your wallet only pays the gas.'],

@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { BarsIcon, BoltIcon, BookIcon, BriefcaseIcon, BuildingIcon, CalendarIcon, DocIcon, GemIcon, GridIcon, HelpIcon, LayersIcon, LockIcon, PieIcon, ShieldIcon, SparkIcon, SwapIcon, TargetIcon, VaultIcon } from './components/icons'
+import { BarsIcon, BoltIcon, BookIcon, BriefcaseIcon, BuildingIcon, CalendarIcon, DocIcon, GemIcon, GridIcon, HelpIcon, LayersIcon, LockIcon, PieIcon, RocketIcon, ShieldIcon, SparkIcon, SwapIcon, TargetIcon, TrendIcon, VaultIcon } from './components/icons'
 
 export type NavItem = { label: string; icon: ComponentType<{ size?: number }>; path: string; soon?: boolean; divider?: boolean; action?: 'swap' | 'private' }
 export type NavGroup = { label: string; match: string[]; items: NavItem[]; link?: NavItem }
@@ -24,9 +24,10 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: 'Trade',
-    match: ['/', '/orders', '/auto-invest', '/agent'],
+    match: ['/', '/perps', '/orders', '/auto-invest', '/agent'],
     items: [
       { label: 'Swap', icon: SwapIcon, path: '/', action: 'swap' },
+      { label: 'Long and short', icon: TrendIcon, path: '/perps' },
       { label: 'Send to another wallet', icon: LockIcon, path: '/', action: 'private' },
       { label: 'Limit orders', icon: TargetIcon, path: '/orders', divider: true },
       { label: 'Auto-invest', icon: CalendarIcon, path: '/auto-invest' },
@@ -43,6 +44,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: 'Stock pools', icon: BoltIcon, path: '/pools' },
     ],
   },
+  { label: 'Launch', match: ['/launch'], items: [], link: { label: 'Launch', icon: RocketIcon, path: '/launch' } },
   { label: 'Portfolio', match: ['/portfolio', '/profile'], items: [], link: { label: 'Portfolio', icon: BriefcaseIcon, path: '/portfolio' } },
   {
     label: 'Learn',

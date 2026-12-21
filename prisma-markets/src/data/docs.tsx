@@ -68,6 +68,27 @@ export const DOC_SECTIONS: DocSection[] = [
     ],
   },
   {
+    id: 'long-and-short',
+    title: 'Long and Short',
+    blocks: [
+      { kind: 'p', text: `Perpetual contracts on Chinese and US companies, traded on Aster’s order book with USDT from BNB Chain. A long gains when the price rises, a short when it falls. A contract is not a share: it carries no ownership, votes or dividends. ${N} adds no fee; Aster’s trading fee and funding apply.` },
+      { kind: 'steps', items: [
+        { title: 'Enable trading', text: 'One free signature lets a key made in your browser place perp orders for 30 days. It cannot withdraw. It is stored encrypted on your device and you can revoke it from the trade page.' },
+        { title: 'Deposit USDT', text: 'From your wallet to Aster’s vault contract on BNB Chain, credited to your own Aster account.' },
+        { title: 'Open and close', text: 'Pick long or short, the margin and the leverage. Orders fill at once within 1% of the mark price; whatever cannot fill is cancelled. Margin is isolated, so a position can lose its own margin and not the rest of your balance.' },
+        { title: 'Withdraw', text: 'On asterdex.com with the same wallet.' },
+      ] },
+    ],
+  },
+  {
+    id: 'launchpad',
+    title: 'Launchpad',
+    blocks: [
+      { kind: 'p', text: `Creates a token through Flap’s portal contract on BNB Chain, with no buy or sell tax, trading at once on Flap’s bonding curve against BNB. ${N} adds no fee: you pay the network fee and your optional first buy.` },
+      { kind: 'p', text: 'Your browser also signs the token’s address, creator and terms with ML-DSA-65 (NIST FIPS 204) and puts the hash of the signing key in the token’s metadata. The launch page checks a certificate against both. It proves which token is the original; it does not make the token itself quantum-proof.' },
+    ],
+  },
+  {
     id: 'auto-invest',
     title: 'Auto-Invest',
     blocks: [

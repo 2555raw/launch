@@ -4,6 +4,7 @@ import { Box, Fade } from '@mui/material'
 import { t } from '../theme/tokens'
 import { useStore, actions } from '../store'
 import { Hero } from './Hero'
+import { TwoBlocks } from './TwoBlocks'
 import { Features } from './Features'
 import { CtaPanel } from './CtaPanel'
 import { SwapIntro } from './SwapIntro'
@@ -35,6 +36,7 @@ export function Landing() {
       <Fade in={!closed} timeout={{ enter: 300, exit: 200 }} mountOnEnter unmountOnExit>
         <Box className="welcome-screen-container">
           <Hero />
+          <TwoBlocks />
           <Features />
           <CtaPanel />
         </Box>

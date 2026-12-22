@@ -223,7 +223,7 @@ export default function Landing() {
         <div className="lx-wrap">
           <nav aria-label={tr('Footer', '页脚')}>
             <Link to="/swap">{tr('Swap', '兑换')}</Link><Link to="/bridge">{tr('Bridge', '跨链')}</Link><Link to="/launch">{tr('Launch', '发行')}</Link><Link to="/about">{tr('How it works', '如何运作')}</Link>
-            <Link to="/docs">{tr('Docs', '文档')}</Link><Link to="/terms">{tr('Terms', '条款')}</Link><Link to="/privacy">{tr('Privacy', '隐私')}</Link>
+            <Link to="/docs">{tr('Docs', '文档')}</Link><Link to="/terms" target="_blank" rel="noopener">{tr('Terms', '条款')}</Link><Link to="/privacy" target="_blank" rel="noopener">{tr('Privacy', '隐私')}</Link>
             <a href={XENETRA.x} target="_blank" rel="noopener noreferrer">{XENETRA.handle}</a>
           </nav>
           <small>{tr('Xenetra · Private AI chat on BNB Chain', '先拓 Xenetra · BNB Chain 上的私密 AI 对话')}</small>

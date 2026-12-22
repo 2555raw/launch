@@ -48,6 +48,7 @@ const errText = (e: string) => tr(...(ERR[e] ?? ['Something went wrong. Try agai
 const I = ({ d }: { d: string }) => <svg viewBox="0 0 16 16" aria-hidden><path d={d} /></svg>
 const ICON: Record<string, string> = {
   lock: 'M4 7h8v7H4zM5.500 7V5a2.500 2.500 0 0 1 5 0v2',
+  bridge: 'M1.5 11h13M3 11V7.500M13 11V7.500M3 7.500c2-3.500 8-3.500 10 0M8 4.800V11', send: 'M14 2L7 9M14 2l-4.500 12L7 9 2 6.500z', shares: 'M2 4.500h12v8H2zM2 7h12M5 10.500h2',
   pen: 'M3 13l.6-2.6 7.7-7.7 2 2-7.7 7.7L3 13z', search: 'M7 12A5 5 0 1 0 7 2a5 5 0 0 0 0 10zM10.8 10.8L14 14', star: 'M8 1.8c.5 4 2.200 5.700 6.200 6.200-4 .5-5.700 2.200-6.200 6.200-.5-4-2.200-5.700-6.200-6.200 4-.5 5.700-2.200 6.200-6.200z',
   doc: 'M4 2h5l3 3v9H4zM6 8h4M6 11h4', set: 'M2 5h6M12 5h2M2 11h2M8 11h6M10 3v4M6 9v4', plus: 'M8 2.500v11M2.500 8h11', check: 'M3 8.500l3 3 7-7', chev: 'M3 6l5 5 5-5', up: 'M8 13V3M4 7l4-4 4 4', stop: 'M5 5h6v6H5z', menu: 'M2 5h12M2 11h12',
   swap: 'M3 5h10M10 2l3 3-3 3M13 11H3M6 8l-3 3 3 3', markets: 'M2 13h12M4 11V7M8 11V3M12 11V5', launch: 'M8 14V5M5 8l3-4 3 4M4 14h8', quantum: 'M8 8h.01M2 8c0-2 12-2 12 0s-12 2-12 0zM5 2.800c1.700-1 7.700 9.400 6 10.400S3.300 3.800 5 2.800z', code: 'M5 4L1.500 8 5 12M11 4l3.500 4L11 12M9 3L7 13', writing: 'M3 13l.6-2.6 7.7-7.7 2 2-7.7 7.7L3 13z', general: 'M2 3h12v8H7l-3 3v-3H2z',
@@ -211,9 +212,16 @@ export default function ChatPage() {
           ))}
           <p className="cx-note">{find && !shown.length ? tr('Nothing found.', '没有结果。') : tr('Stored in this browser only.', '仅存储在此浏览器中。')}</p>
         </div>
+        <nav className="cx-foot" aria-label={tr('Wallet', '钱包')}>
+          <p className="cx-label">{tr('Wallet', '钱包')}</p>
+          <Link to="/swap" className="cx-item"><I d={ICON.swap} />{tr('Swap', '兑换')}</Link>
+          <Link to="/bridge" className="cx-item"><I d={ICON.bridge} />{tr('Bridge', '跨链')}</Link>
+          <Link to="/send" className="cx-item"><I d={ICON.send} />{tr('Send', '发送')}</Link>
+          <Link to="/shares" className="cx-item"><I d={ICON.shares} />{tr('Buy shares', '买股票代币')}</Link>
+          <Link to="/launch" className="cx-item"><I d={ICON.launch} />{tr('Launch a token', '发行代币')}</Link>
+        </nav>
         <div className="cx-foot">
           <button type="button" className="cx-item" onClick={() => setPanel('agents')}><I d={ICON.star} />{tr('Agents', '智能体')}</button>
-          <Link to="/swap" className="cx-item"><I d={ICON.swap} />{tr('Swap', '兑换')}</Link>
           <Link to="/docs" className="cx-item"><I d={ICON.doc} />{tr('Docs', '文档')}</Link>
           <button type="button" className="cx-item" onClick={() => setPanel('settings')}><I d={ICON.set} />{tr('Settings', '设置')}</button>
         </div>

@@ -9,6 +9,14 @@ const C = {
 export const ZOOM = 0.88
 export const THEME_CSS = `:root{color-scheme:light;${Object.entries(C).map(([k, v]) => `--c-${k}:${v}`).join(';')};--ink:6,20,51}@media (min-width:900px){html{zoom:${ZOOM}}}`
 export const PAGE = C.page
+// The night-blue of the chat, for the side menu and the bottom bar: the same names, dark values, so every piece inside follows.
+export const NIGHT = {
+  '--c-page': '#040D24', '--c-panel': '#040D24', '--c-panelHover': '#0A1A3D', '--c-tile': 'rgba(150,205,255,.07)', '--c-chip': 'rgba(150,205,255,.13)', '--c-menu': '#081638',
+  '--c-hover': 'rgba(150,205,255,.07)', '--c-active': 'rgba(150,205,255,.11)', '--c-border': 'rgba(150,205,255,.12)', '--c-borderStrong': 'rgba(150,205,255,.28)',
+  '--c-text': '#EAF6FF', '--c-textSoft': '#C9D7E6', '--c-textMuted': '#A6B8CD', '--c-textLabel': '#7C8FA8',
+  '--c-button': '#EAF6FF', '--c-onButton': '#02081A', '--c-accent': '#BDF4FF', '--c-up': '#4ADE80', '--c-red': '#FF8A80',
+  colorScheme: 'dark', color: '#EAF6FF',
+} as const
 
 export const t = {
   color: Object.fromEntries(Object.keys(C).map((k) => [k, `var(--c-${k})`])) as Record<keyof typeof C, string>,

@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Avatar, Box, Popover, Switch } from '@mui/material'
 import { Link, useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { t } from '../theme/tokens'
+import { NIGHT, t } from '../theme/tokens'
 import { Ct } from '../theme/styles'
 import { T, tr } from '../lib/i18n'
 import { marketOf, usePerpStats } from '../lib/aster'
@@ -33,7 +33,10 @@ function useBnb() {
     queryKey: ['bnb-24h'], refetchInterval: 15_000, staleTime: 10_000, retry: 1,
     queryFn: async () => {
       const d = (await (await fetch('https://fapi.asterdex.com/fapi/v1/ticker/24hr?symbol=BNBUSDT')).json()) as { lastPrice: string; priceChangePercent: string; quoteVolume: string }
-      return { price: +d.lastPrice, change: +d.priceChangePercent, volume: +d.quoteVolume }
+      // An error answer (rate limit, maintenance) has no prices: keep the last good ones instead of showing NaN.
+      const out = { price: +d.lastPrice, change: +d.priceChangePercent, volume: +d.quoteVolume }
+      if (!Object.values(out).every(Number.isFinite)) throw new Error('no BNB price')
+      return out
     },
   })
 }
@@ -127,7 +130,7 @@ export function StatusBar() {
   if (!isApp(pathname)) return null
   const seg = { display: 'inline-flex', alignItems: 'center', gap: 0.75, flexShrink: 0, whiteSpace: 'nowrap', color: t.color.text, textDecoration: 'none', ...num } as const
   return (
-    <Box component="footer" aria-label={tr('Market bar', '行情栏')} sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 2.5, position: 'fixed', zIndex: 20, left: SIDE, right: 0, bottom: 0, height: BAR, px: 2, background: t.color.page, borderTop: `1px solid ${t.color.border}`, fontSize: 12 }}>
+    <Box component="footer" aria-label={tr('Market bar', '行情栏')} sx={{ ...NIGHT, display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 2.5, position: 'fixed', zIndex: 20, left: SIDE, right: 0, bottom: 0, height: BAR, px: 2, background: t.color.page, borderTop: `1px solid ${t.color.border}`, fontSize: 12 }}>
       <Box sx={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 2.5, overflow: 'hidden', flexWrap: 'wrap', height: BAR, rowGap: '20px' }}>
         <Box sx={{ ...seg, height: BAR }}>
           <Box component="img" src="/logos/bnb.svg" alt="" sx={{ width: 16, height: 16 }} />
@@ -155,12 +158,12 @@ export function StatusBar() {
         <InstallButton />
         <Bell />
         <Box component="a" href="https://flap.sh" target="_blank" rel="noopener noreferrer" aria-label={tr('Flap, where launches trade', 'Flap：发行代币的交易平台')} title="Flap" sx={iconBtn}>
-          <Box component="img" src="/logos/flap.png" alt="" sx={{ width: 16, height: 16 }} />
+          <Box component="img" src="/logos/flap.png" alt="" sx={{ width: 16, height: 16, filter: 'brightness(0) invert(1)' }} />
         </Box>
       </Box>
       <Box component="nav" aria-label={tr('Site', '网站')} sx={{ display: 'inline-flex', alignItems: 'center', gap: 2, flexShrink: 0 }}>
         {([['/privacy', 'Privacy', '隐私'], ['/terms', 'Terms', '条款'], ['/docs', 'Docs', '文档']] as const).map(([to, en, zh]) => (
-          <Box key={to} component={Link} to={to} aria-current={pathname === to ? 'page' : undefined} sx={link}>{tr(en, zh)}</Box>
+          <Box key={to} component={Link} to={to} {...(to !== '/docs' && { target: '_blank', rel: 'noopener' })} aria-current={pathname === to ? 'page' : undefined} sx={link}>{tr(en, zh)}</Box>
         ))}
         <Lang />
       </Box>

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Avatar, Box, Button, InputBase, Typography } from '@mui/material'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { BRAND, gutter, t } from '../theme/tokens'
+import { BRAND, NIGHT, ZOOM, gutter, t } from '../theme/tokens'
 import { corners, Bt, Ct } from '../theme/styles'
 import { T, isZh, setLang, tr } from '../lib/i18n'
 import { PERP_MARKETS, usePerpStats } from '../lib/aster'
@@ -89,7 +89,9 @@ export function Lang() {
 
 // The app pages (markets, trading, launching, docs) use a side menu on wide screens instead of the top bar.
 export const isApp = (path: string) => path !== '/'
-export const SIDE = 248
+// The menu is drawn at the chat's size: 292px wide on screen, undoing the page's zoom on wide screens.
+const MENU = 292
+export const SIDE = Math.round(MENU / ZOOM)
 
 export function Sidebar() {
   const { pathname, hash } = useLocation()
@@ -103,20 +105,20 @@ export function Sidebar() {
   if (!isApp(pathname)) return null
   const active = (to: string) => here === to
   return (
-    <Box component="aside" aria-label={tr('Menu', '菜单')} sx={{ display: { xs: 'none', md: 'flex' }, flexDirection: 'column', position: 'fixed', zIndex: 21, top: 12, bottom: 50, left: 12, width: SIDE - 24, boxSizing: 'border-box', p: 1.5, borderRadius: '16px', border: `1px solid ${t.color.border}`, background: t.color.panel, overflowY: 'auto', '&:has(#search-list) a::before, &:has(#search-list) a::after': { opacity: 0 } }}>
-      <Box component={Link} to="/" aria-label={BRAND.name} sx={{ textDecoration: 'none', px: 1, pt: 0.75, pb: 2.25 }}><Wordmark size={18} /></Box>
+    <Box component="aside" aria-label={tr('Menu', '菜单')} sx={{ ...NIGHT, display: { xs: 'none', md: 'flex' }, flexDirection: 'column', position: 'fixed', zIndex: 21, top: 0, bottom: 0, left: 0, width: MENU, zoom: { md: 1 / ZOOM }, boxSizing: 'border-box', p: '14px 12px', borderRight: `1px solid ${t.color.border}`, background: t.color.panel, overflowY: 'auto', '&:has(#search-list) a::before, &:has(#search-list) a::after': { opacity: 0 } }}>
+      <Box component={Link} to="/" aria-label={BRAND.name} sx={{ textDecoration: 'none', px: 1, pt: 0.5, pb: 2 }}><Wordmark size={20} /></Box>
       <Box sx={{ display: 'grid', '& > button, & > a': { width: '100%', justifyContent: 'flex-start' } }}><WalletButton /></Box>
       <Box sx={{ mt: 1.25 }}><CompanySearch wide /></Box>
       <TickerPill wide />
       <Box component="nav" aria-label={tr('Main', '主导航')} sx={{ mt: 1 }}>
         {groups.map(([en, zh, items]) => (
           <Box key={en} sx={{ mt: 2 }}>
-            <Typography component="h2" sx={{ px: 1.25, mb: 0.5, fontSize: 12, color: t.color.textLabel }}><T en={en} zh={zh} /></Typography>
+            <Typography component="h2" sx={{ px: 1.5, mb: 0.5, fontSize: 12.5, color: t.color.textLabel }}><T en={en} zh={zh} /></Typography>
             {items.map(([to, e, z, Icon]) => {
               const on = active(to)
               return (
-                <Box key={to} component={NavLink} to={to} aria-current={on ? 'page' : undefined} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, height: 38, px: 1.25, borderRadius: '9px', fontSize: 14, fontWeight: on ? 600 : 400, textDecoration: 'none', color: on ? t.color.text : t.color.textMuted, background: on ? t.color.active : 'transparent', '&:hover': { color: t.color.text, background: on ? t.color.active : t.color.hover }, '&:focus-visible': { outline: `2px solid ${t.color.accent}` } }}>
-                  <Icon size={16} /><Current on={on}><T en={e} zh={z} /></Current>
+                <Box key={to} component={NavLink} to={to} aria-current={on ? 'page' : undefined} sx={{ display: 'flex', alignItems: 'center', gap: 1.6, height: 40, px: 1.5, borderRadius: '8px', fontSize: 15, fontWeight: on ? 600 : 400, textDecoration: 'none', color: on ? t.color.text : t.color.textMuted, background: on ? t.color.active : 'transparent', '&:hover': { color: t.color.text, background: on ? t.color.active : t.color.hover }, '&:focus-visible': { outline: `2px solid ${t.color.accent}` } }}>
+                  <Box component="span" sx={{ display: 'inline-flex', color: on ? t.color.text : t.color.textMuted }}><Icon size={16} /></Box><Current on={on}><T en={e} zh={z} /></Current>
                 </Box>
               )
             })}
@@ -190,6 +192,7 @@ export function Footer() {
     ['Launches', '发行', [['/launch#mine', 'My launches', '我的发行'], ['/launch#verify', 'Check a certificate', '验证证书']]],
     ['Docs', '文档', [['/docs', 'Docs', '文档'], ['/about', 'How it works', '说明'], ['/terms', 'Terms', '条款'], ['/privacy', 'Privacy', '隐私']]],
   ]
+  const own = (to: string) => (to === '/terms' || to === '/privacy' ? { target: '_blank', rel: 'noopener' } : {})
   const small = { fontSize: 12, lineHeight: 1.7, color: t.color.textLabel }
   return (
     <Box component="footer" sx={{ mt: 'auto', pt: { xs: 10, md: 14 } }}>
@@ -204,7 +207,7 @@ export function Footer() {
               <Box key={en} component="nav" aria-label={tr(en, zh)}>
                 <Typography component="h2" sx={{ fontSize: 12, letterSpacing: '.06em', color: t.color.textLabel, mb: 2 }}><T en={en} zh={zh} /></Typography>
                 <Box sx={{ display: 'grid', gap: 1.5, justifyItems: 'start' }}>
-                  {items.map(([to, e, z]) => <Box key={to} component={Link} to={to} sx={{ fontSize: 14, color: t.color.textSoft, textDecoration: 'none', '&:hover': { color: t.color.text } }}><T en={e} zh={z} /></Box>)}
+                  {items.map(([to, e, z]) => <Box key={to} component={Link} to={to} {...own(to)} sx={{ fontSize: 14, color: t.color.textSoft, textDecoration: 'none', '&:hover': { color: t.color.text } }}><T en={e} zh={z} /></Box>)}
                 </Box>
               </Box>
             ))}

@@ -1,9 +1,9 @@
 import { Box } from '@mui/material'
 import { BRAND, t } from '../theme/tokens'
-import { MARK_PATH } from './logoPath'
 
+// The brand mark: the profile portrait, round.
 export const Mark = ({ size = 24 }: { size?: number | string }) => (
-  <svg width={size} height={size} viewBox="0 0 100 100" fill="currentColor" aria-hidden style={{ display: 'block', flexShrink: 0 }}><path d={MARK_PATH} /></svg>
+  <Box component="img" src="/brand/avatar-128.webp" alt="" aria-hidden width={64} height={64} sx={{ width: size, height: size, borderRadius: '50%', display: 'block', flexShrink: 0, objectFit: 'cover', background: '#02081A' }} />
 )
 export const Wordmark = ({ size = 22 }: { size?: number }) => (
   <Box component="span" translate="no" sx={{ display: 'inline-flex', alignItems: 'center', gap: '10px', color: t.color.text, fontSize: size, fontWeight: 600, letterSpacing: '-.035em', lineHeight: 1, whiteSpace: 'nowrap' }}>

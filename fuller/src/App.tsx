@@ -5,13 +5,12 @@ import { gutter } from './theme/tokens'
 import { Bt } from './theme/styles'
 import { T, tr } from './lib/i18n'
 import { LiveBuys } from './components/LiveBuys'
-import { Cover } from './components/Cover'
 import { BAR, StatusBar } from './components/StatusBar'
 import { Footer, Header, SIDE, Sidebar, Tabs, isApp } from './components/Header'
 import { WalletDialog } from './components/Wallet'
 import { PageSkeleton } from './components/Skeleton'
 import { marketOf } from './lib/aster'
-import Home from './pages/Home'
+const Landing = lazy(() => import('./landing/Landing'))
 
 const MarketsPage = lazy(() => import('./pages/MarketsPage'))
 const TradePage = lazy(() => import('./pages/TradePage'))
@@ -44,9 +43,15 @@ export default function App() {
     const title = m ? tr(m.name, m.zh) : TITLES[pathname]
     document.title = title ? `${title} · Xenetra 先拓` : tr('Xenetra 先拓: long, short and launch on BNB Chain', '先拓 Xenetra：在 BNB Chain 做多、做空与发行')
   }, [pathname, hash])
+  if (pathname === '/') return (
+    <>
+      <Suspense fallback={<Box sx={{ minHeight: '100svh', background: '#02081A' }} />}><Landing /></Suspense>
+      <WalletDialog />
+    </>
+  )
+  if (pathname === '/chat') return <Boundary><Suspense fallback={<Box sx={{ minHeight: '100svh', background: '#02081A' }} />}><ChatPage /></Suspense></Boundary>
   return (
     <>
-      {pathname === '/' && <Cover />}
       <Header />
       <Sidebar />
       <Box sx={{ pl: { md: isApp(pathname) ? `${SIDE}px` : 0 }, display: 'flex', flexDirection: 'column', minHeight: '100dvh', pb: { md: isApp(pathname) ? `${BAR}px` : 0 } }}>
@@ -55,7 +60,6 @@ export default function App() {
         <Boundary key={pathname}>
           <Suspense fallback={<PageSkeleton />}>
             <Routes>
-              <Route path="/" element={<Home />} />
               <Route path="/markets" element={<MarketsPage />} />
               <Route path="/trade/:ticker" element={<TradePage />} />
               <Route path="/launch" element={<LaunchPage />} />
@@ -64,7 +68,6 @@ export default function App() {
               <Route path="/shares" element={<SpotPage />} />
               <Route path="/xenetra" element={<XenetraPage />} />
               <Route path="/fuller" element={<Navigate to="/xenetra" replace />} />
-              <Route path="/chat" element={<ChatPage />} />
               <Route path="/swap" element={<SwapPage />} />
               <Route path="/bridge" element={<SwapPage />} />
               <Route path="/send" element={<SwapPage />} />

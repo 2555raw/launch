@@ -1,0 +1,200 @@
+// The home page: the cover video, then a dark scroll story over a 3D scene, then the chat prompt, the agents, what
+// happens to a message, a last call to action and the footer. Laid out to the reference design, in the cover video's
+// blues. Text is Xenetra's own.
+import '@fontsource-variable/mona-sans/wdth.css'
+import '@fontsource-variable/geist'
+import '@fontsource-variable/geist-mono'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Cover } from '../components/Cover'
+import { BRAND } from '../theme/tokens'
+import { isZh, setLang, tr } from '../lib/i18n'
+import { XENETRA } from '../lib/xenetraToken'
+import { OBJECTS, Scene } from './Scene'
+import { HalftoneSphere } from './Halftone'
+import './landing.css'
+
+const STORY = 7.2 // screens until the prompt section arrives; the scene stays pinned one more behind it, fading
+type Chapter = { n: string; tag: [string, string]; title: [string, string]; body?: [string, string]; at: number }
+const CHAPTERS: Chapter[] = [
+  { n: '', tag: ['Private AI on BNB Chain, post-quantum', 'BNB Chain 上的私密 AI · 抗量子'], title: ['Ask anything,\nprivately.', '想问什么，\n都私密。'], at: 0 },
+  { n: '01', tag: ['Seal', '封存'], title: ['Sealed before\nit leaves.', '离开之前，\n即已封存。'], body: ['Your browser locks each message with two key exchanges at once, ML-KEM-768 and X25519. Copies made today should stay closed to the quantum computers of tomorrow.', '浏览器用 ML-KEM-768 与 X25519 两种密钥交换同时锁住每条消息。今天被复制的内容，明天的量子计算机也应当打不开。'], at: 0.165 },
+  { n: '02', tag: ['Agents', '智能体'], title: ['Six agents,\none chat.', '六个智能体，\n一个对话。'], body: ['Markets with live prices from Aster, token launches on Flap, quantum risk, code, writing, or a general helper. Pick one and ask.', '市场（Aster 实时价格）、Flap 代币发行、量子风险、代码、写作，或通用助手。选一个，直接问。'], at: 0.38 },
+  { n: '03', tag: ['Markets', '市场'], title: ['China and the US,\none wallet.', '中国与美国，\n一个钱包。'], body: ['Go long or short on 29 companies with USDT, buy share tokens, swap and bridge. Everything on BNB Chain, signed by your own wallet.', '用 USDT 做多或做空 29 家公司，买股票代币，兑换与跨链。全部在 BNB Chain，由您自己的钱包签名。'], at: 0.59 },
+  { n: '04', tag: ['Yours', '归您'], title: ['Kept by you,\nnot by us.', '由您保存，\n而非我们。'], body: ['No sign-up and no profile. Past chats are stored in this browser alone, and one click deletes them. Your coins stay in your own wallet too.', '无需注册，没有个人档案。过往对话只存在这个浏览器里，一键即可删除。您的币也始终在您自己的钱包中。'], at: 0.78 },
+  { n: '05', tag: ['Proof', '证明'], title: ['A receipt for\nevery answer.', '每个回答，\n都有回执。'], body: ['Our server signs each answer with ML-DSA-65 and your browser checks it on the spot. Launches and trades made here get a certificate as well.', '服务器用 ML-DSA-65 为每个回答签名，浏览器当场验证。在这里完成的发行和交易同样附带证书。'], at: 0.91 },
+]
+const AGENTS: [string, string, string, string][] = [
+  ['Markets', '市场', 'Knows the 29 companies on Xenetra and reads live prices from Aster before it answers. It never trades for you.', '熟悉先拓上的 29 家公司，回答前读取 Aster 实时价格。它从不替您交易。'],
+  ['Launch', '发行', 'Plans a token on Flap with you: name, ticker, pair, linked company and a description that does not mislead.', '与您一起规划 Flap 代币：名称、代码、配对、关联公司，以及不误导人的介绍。'],
+  ['Quantum', '量子', 'Explains post-quantum cryptography in plain words, and exactly what Xenetra seals and signs.', '用简单的话讲解抗量子密码，以及先拓到底封存和签名了什么。'],
+  ['Code', '代码', 'Helps you build and review contracts and apps, Solidity included. Security problems come first.', '编写、讲解和审查代码，包括 Solidity。安全问题优先指出。'],
+  ['Writing', '写作', 'Shapes a rough draft into clear text, and moves it between Chinese and English in your voice.', '用平实的语言起草与修改，并以您的口吻进行中英互译。'],
+  ['General', '通用', 'Anything else you want to ask. Same seal, same receipt, no account.', '其他任何问题。同样的封存，同样的回执，无需账户。'],
+]
+const STEPS: [string, string, string, string][] = [
+  ['Leaving your browser', '离开浏览器', 'Two locks, one post-quantum and one classical. An eavesdropper would need to break both.', '两把锁，一把抗量子，一把经典。窃听者必须两把都打开。'],
+  ['Being answered', '生成回答', 'Our server opens it in memory and passes it to the model provider, Anthropic, which can keep it for a limited time under its own policy. This step rests on trust, not on encryption.', '服务器在内存中打开消息，并交给模型提供方 Anthropic，后者可按其政策在有限时间内保留。这一步依靠信任，而非加密。'],
+  ['Coming back', '返回', 'The answer is locked with a key used for that message only, and closes with a signed receipt.', '回答用仅限该条消息的密钥上锁，并以签名回执收尾。'],
+  ['Once it is done', '完成之后', 'Xenetra stores no chats on its server. Your history sits in this browser until you delete it.', '先拓的服务器不存储任何对话。历史记录留在这个浏览器里，直到您删除。'],
+]
+const NAV: [string, string, string][] = [['/chat', 'Chat', '对话'], ['/markets', 'Markets', '市场'], ['/launch', 'Launch', '发行'], ['/docs', 'Docs', '文档'], ['/about', 'About', '关于']]
+
+const clamp = (x: number) => Math.min(1, Math.max(0, x))
+// Each character fades in on its own, a little out of order, so a line assembles itself.
+function Reveal({ text, className }: { text: string; className?: string }) {
+  let k = 0
+  return (
+    <span className={className} aria-label={text.replace(/\n/g, ' ')}>
+      {text.split('\n').map((line, li) => (
+        <span key={li} className="lx-line" aria-hidden>
+          {[...line].map((ch, i) => { k++; const d = ((k * 37) % 17) / 17 * 0.25 + (i / Math.max(1, line.length)) * 0.95; return <span key={i} className="lx-ch" style={{ '--d': d.toFixed(3) } as CSSProperties}>{ch === ' ' ? '\u00A0' : ch}</span> })}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+function Header() {
+  return (
+    <header className="lx-header">
+      <Link to="/" className="lx-brand" aria-label={`${BRAND.name} ${BRAND.zh}`}>
+        <img src="/brand/avatar-64.webp" alt="" width={22} height={22} />
+        <span className="lx-word">{BRAND.name.toUpperCase()}</span>
+      </Link>
+      <nav className="lx-nav" aria-label={tr('Main', '主导航')}>
+        {NAV.map(([to, en, zh]) => <Link key={to} to={to} className={to === '/docs' ? 'lx-hide-sm' : undefined}>{tr(en, zh)}</Link>)}
+        <a href={XENETRA.x} target="_blank" rel="noopener noreferrer" className="lx-hide-sm">X</a>
+        <button type="button" onClick={() => setLang(isZh ? 'en' : 'zh')} aria-label={tr('切换到中文', 'Switch to English')}>{isZh ? 'EN' : '中'}</button>
+      </nav>
+    </header>
+  )
+}
+
+function Story() {
+  const box = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), labels = useRef<(HTMLSpanElement | null)[]>([]), chapters = useRef<(HTMLDivElement | null)[]>([]), frame = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = box.current, c = canvas.current
+    if (!el || !c) return
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    let scene: Scene | null = null
+    try { scene = new Scene(c, still) } catch { c.parentElement?.classList.add('lx-nogl') }
+    const place = () => {
+      const r = el.getBoundingClientRect(), gone = -r.top / innerHeight, p = clamp(gone / (STORY - 1))
+      scene?.setProgress(p)
+      const out = 1 - clamp((gone - (STORY - 0.95)) / 0.5), st = stage.current
+      if (st) { st.style.opacity = out.toFixed(3); st.style.visibility = out > 0 ? 'visible' : 'hidden' }
+      document.documentElement.classList.toggle('lx-past', gone > STORY - 0.6)
+      CHAPTERS.forEach((ch, i) => {
+        const node = chapters.current[i]; if (!node) return
+        const v = i === 0 ? 1 - clamp((p - 0.02) / 0.05) : i === CHAPTERS.length - 1 ? clamp((p - (ch.at - 0.055)) / 0.045) : clamp(1 - (Math.abs(p - ch.at) - 0.055) / 0.04)
+        node.style.setProperty('--v', v.toFixed(3))
+        node.style.visibility = v > 0.001 ? 'visible' : 'hidden'
+      })
+      if (frame.current) { const v = clamp((p - 0.845) / 0.05); frame.current.style.setProperty('--v', v.toFixed(3)); frame.current.style.visibility = v > 0.001 ? 'visible' : 'hidden' }
+    }
+    if (scene) {
+      scene.onFrame = (pts) => pts.forEach((q, i) => {
+        const l = labels.current[i]; if (!l) return
+        l.style.transform = `translate(${q.x + 14}px, ${q.y - 18}px)`; l.style.opacity = String(q.on)
+      })
+    }
+    const size = () => { scene?.resize(c.clientWidth, c.clientHeight); place() }
+    size()
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) scene?.run(); else scene?.pause() })
+    io.observe(el)
+    addEventListener('scroll', place, { passive: true }); addEventListener('resize', size)
+    return () => { io.disconnect(); removeEventListener('scroll', place); removeEventListener('resize', size); scene?.dispose() }
+  }, [])
+  const go = () => { const el = box.current; if (el) scrollTo({ top: el.offsetTop + innerHeight * (STORY - 1) * 0.165, behavior: 'smooth' }) }
+  return (
+    <section ref={box} className="lx-story" style={{ height: `${(STORY + 1) * 100}svh` }} aria-label={tr('How Xenetra works', '先拓如何运作')}>
+      <div ref={stage} className="lx-stage">
+        <canvas ref={canvas} className="lx-canvas" aria-hidden />
+        {OBJECTS.map((o, i) => o.label && <span key={i} ref={(n) => { labels.current[i] = n }} className="lx-label" aria-hidden>— {tr(...o.label)}</span>)}
+        <div ref={frame} className="lx-portrait" aria-hidden>
+          <div className="lx-tiles" />
+          <div className="lx-frame"><img src="/brand/portrait.webp" alt="" /><i /><i /><i /><i /></div>
+        </div>
+        {CHAPTERS.map((c, i) => (
+          <div key={i} ref={(n) => { chapters.current[i] = n }} className={i === 0 ? 'lx-chapter lx-hero' : 'lx-chapter'}>
+            {i === 0 ? <h1 className="lx-h-hero"><Reveal text={tr(...c.title)} /></h1> : <h2 className="lx-h"><Reveal text={tr(...c.title)} /></h2>}
+            <p className="lx-tag"><Reveal text={(c.n ? `${c.n} · ` : '') + tr(...c.tag)} /></p>
+            {c.body && <p className="lx-body">{tr(...c.body)}</p>}
+            {i === CHAPTERS.length - 1 && (
+              <div className="lx-ctas">
+                <Link to="/chat" className="lx-btn lx-btn-solid">{tr('Start chatting', '开始对话')}</Link>
+                <Link to="/about" className="lx-btn">{tr('How it works', '如何运作')}</Link>
+              </div>
+            )}
+            {i === 0 && <button type="button" className="lx-enter" onClick={go}>{tr('Scroll to enter', '向下进入')}</button>}
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function Ask() {
+  const [q, setQ] = useState('')
+  const nav = useNavigate()
+  const send = () => { try { sessionStorage.setItem('xenetra-ask', q.trim()) } catch { /* private mode */ } nav('/chat') }
+  return (
+    <section className="lx-ask">
+      <HalftoneSphere />
+      <h2 className="lx-ask-h">{tr('What’s on your mind today?', '今天想聊点什么？')}</h2>
+      <form className="lx-ask-box" onSubmit={(e) => { e.preventDefault(); if (q.trim()) send() }}>
+        <textarea value={q} onChange={(e) => setQ(e.target.value.slice(0, 12000))} rows={2} placeholder={tr('A company, a token idea, some code, anything', '一家公司、一个代币点子、一段代码，都可以')} aria-label={tr('Message', '消息')}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (q.trim()) send() } }} />
+        <div className="lx-ask-row">
+          <span>{tr('No account needed. Locked in your browser first.', '无需账户。先在您的浏览器中上锁。')}</span>
+          <button type="submit">{tr('Start chat', '开始对话')}</button>
+        </div>
+      </form>
+    </section>
+  )
+}
+
+const Block = ({ children, className }: { children: ReactNode; className?: string }) => <section className={`lx-block ${className ?? ''}`}><div className="lx-wrap">{children}</div></section>
+
+export default function Landing() {
+  useEffect(() => {
+    const html = document.documentElement
+    html.classList.add('lx-on')
+    return () => html.classList.remove('lx-on', 'lx-past')
+  }, [])
+  return (
+    <div className="lx">
+      <Header />
+      <Cover />
+      <Story />
+      <Ask />
+      <Block className="lx-agents">
+        <h2 className="lx-h2">{tr('Six agents, ready to help.', '六个智能体，随时帮忙。')}</h2>
+        <div className="lx-grid">
+          {AGENTS.map(([en, zh, den, dzh]) => (
+            <Link key={en} to={`/chat?agent=${en.toLowerCase()}`} className="lx-card"><h3>{tr(en, zh)}</h3><p>{tr(den, dzh)}</p></Link>
+          ))}
+        </div>
+      </Block>
+      <Block className="lx-steps">
+        <h2 className="lx-h2">{tr('The path of\na message.', '一条消息\n走过的路。')}</h2>
+        <dl>{STEPS.map(([en, zh, den, dzh]) => <div key={en}><dt>{tr(en, zh)}</dt><dd>{tr(den, dzh)}</dd></div>)}</dl>
+      </Block>
+      <Block className="lx-cta">
+        <h2 className="lx-h2">{tr('Bring your first question.', '带上您的第一个问题。')}</h2>
+        <Link to="/chat" className="lx-btn lx-btn-solid">{tr('Start chatting', '开始对话')}</Link>
+      </Block>
+      <footer className="lx-footer">
+        <div className="lx-wrap">
+          <nav aria-label={tr('Footer', '页脚')}>
+            <Link to="/markets">{tr('Markets', '市场')}</Link><Link to="/launch">{tr('Launch', '发行')}</Link><Link to="/about">{tr('How it works', '如何运作')}</Link>
+            <Link to="/docs">{tr('Docs', '文档')}</Link><Link to="/terms">{tr('Terms', '条款')}</Link><Link to="/privacy">{tr('Privacy', '隐私')}</Link>
+            <a href={XENETRA.x} target="_blank" rel="noopener noreferrer">X</a>
+          </nav>
+          <small>{tr('Xenetra 先拓 · Private AI and markets on BNB Chain', '先拓 Xenetra · BNB Chain 上的私密 AI 与市场')}</small>
+        </div>
+      </footer>
+    </div>
+  )
+}

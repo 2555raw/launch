@@ -21,6 +21,7 @@ const SpotPage = lazy(() => import('./pages/SpotPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
 const XenetraPage = lazy(() => import('./pages/XenetraPage'))
 const SwapPage = lazy(() => import('./pages/SwapPage'))
+const ChatPage = lazy(() => import('./pages/ChatPage'))
 const DocsPage = lazy(() => import('./pages/DocsPage'))
 const TermsPage = lazy(() => import('./pages/TermsPage'))
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'))
@@ -34,7 +35,7 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   }
 }
 
-const TITLES: Record<string, string> = { '/markets': tr('Markets', '市场'), '/launch': tr('Launchpad', '发行平台'), '/about': tr('How it works', '说明'), '/shares': tr('Buy shares', '买股票'), '/xenetra': '$XENETRA', '/swap': tr('Swap', '兑换'), '/bridge': tr('Bridge', '跨链'), '/send': tr('Send', '发送'), '/docs': tr('Docs', '文档'), '/terms': tr('Terms', '条款'), '/privacy': tr('Privacy', '隐私') }
+const TITLES: Record<string, string> = { '/chat': tr('Private AI chat', '私密 AI 对话'), '/markets': tr('Markets', '市场'), '/launch': tr('Launchpad', '发行平台'), '/about': tr('How it works', '说明'), '/shares': tr('Buy shares', '买股票'), '/xenetra': '$XENETRA', '/swap': tr('Swap', '兑换'), '/bridge': tr('Bridge', '跨链'), '/send': tr('Send', '发送'), '/docs': tr('Docs', '文档'), '/terms': tr('Terms', '条款'), '/privacy': tr('Privacy', '隐私') }
 export default function App() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
@@ -63,6 +64,7 @@ export default function App() {
               <Route path="/shares" element={<SpotPage />} />
               <Route path="/xenetra" element={<XenetraPage />} />
               <Route path="/fuller" element={<Navigate to="/xenetra" replace />} />
+              <Route path="/chat" element={<ChatPage />} />
               <Route path="/swap" element={<SwapPage />} />
               <Route path="/bridge" element={<SwapPage />} />
               <Route path="/send" element={<SwapPage />} />

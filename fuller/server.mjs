@@ -3,6 +3,7 @@ import http from 'node:http'
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { extname, join, normalize, resolve, sep } from 'node:path'
 import { gzipSync } from 'node:zlib'
+import { chat, chatKey } from './chat.mjs'
 
 const ROOT = resolve(import.meta.dirname, 'dist')
 const PORT = Number(process.env.PORT ?? 8080)
@@ -21,6 +22,7 @@ const PAGES = {
   '/swap': ['兑换', '在 BNB Chain 上兑换 BNB、稳定币和股票代币。'],
   '/bridge': ['跨链', '从以太坊、Arbitrum、Base、Optimism 或 Polygon 跨链到 BNB Chain。'],
   '/send': ['发送', '在 BNB Chain 上向任意地址发送 BNB、稳定币或股票代币。'],
+  '/chat': ['私密 AI 对话', '与智能体对话，消息在您的设备上用抗量子加密封存。免费，无需账户。'],
   '/docs': ['文档', '分步说明：如何在先拓上交易、买股票代币和发行代币。'],
   '/terms': ['使用条款', '使用先拓的条款与风险。'],
   '/privacy': ['隐私', '先拓没有账户、没有追踪、也没有数据库。'],
@@ -46,6 +48,8 @@ function sendPage(req, res, path) {
 http.createServer((req, res) => {
   for (const [k, v] of Object.entries(HEADERS)) res.setHeader(k, v)
   if (String(req.headers['x-forwarded-proto'] ?? '').startsWith('https')) res.setHeader('strict-transport-security', 'max-age=31536000')
+  if (req.url === '/api/chat/key' && req.method === 'GET') return chatKey(res)
+  if (req.url === '/api/chat' && req.method === 'POST') return void chat(req, res).catch(() => { if (!res.headersSent) res.writeHead(500); res.end() })
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end() }
   let path
   try { path = decodeURIComponent(new URL(req.url, 'http://x').pathname) } catch { res.writeHead(400); return res.end() }
@@ -71,4 +75,4 @@ http.createServer((req, res) => {
   }
   res.writeHead(200, { ...head, 'accept-ranges': 'bytes', 'content-length': size })
   return req.method === 'HEAD' ? res.end() : createReadStream(file).pipe(res)
-}).listen(PORT, () => console.log(`fuller on :${PORT}`))
+}).listen(PORT, () => console.log(`xenetra on :${PORT}`))

@@ -1,4 +1,4 @@
-// Buy or sell a share token without leaving Fuller: a live quote, then the wallet signs an exact approval and the swap.
+// Buy or sell a share token without leaving Xenetra: a live quote, then the wallet signs an exact approval and the swap.
 import { useEffect, useState, type ReactNode } from 'react'
 import { Avatar, Box, Button, Dialog, IconButton, InputBase, Typography } from '@mui/material'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -133,7 +133,7 @@ export function SwapDialog({ s, side: initial, onClose }: { s: SpotToken; side: 
         </Typography>
       )}
       <Typography sx={{ mt: 2, fontSize: 11.5, lineHeight: 1.6, color: t.color.textLabel }}>
-        <T en="Your wallet approves only this amount and signs the swap itself; Fuller never holds your funds and adds no fee. LI.FI charges 0.25%. Ondo tokens are not offered to US persons or in some other countries." zh="您的钱包只授权本次金额并亲自签署兑换；富乐从不持有您的资金，也不额外收费。LI.FI 收取 0.25%。Ondo 代币不向美国人士及部分其他国家提供。" />
+        <T en="Your wallet approves only this amount and signs the swap itself; Xenetra never holds your funds and adds no fee. LI.FI charges 0.25%. Ondo tokens are not offered to US persons or in some other countries." zh="您的钱包只授权本次金额并亲自签署兑换；先拓从不持有您的资金，也不额外收费。LI.FI 收取 0.25%。Ondo 代币不向美国人士及部分其他国家提供。" />
       </Typography>
       </Box>
       </Box>

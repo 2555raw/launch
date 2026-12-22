@@ -8,6 +8,7 @@ import { Mark } from '../components/Logo'
 import { T } from '../lib/i18n'
 import { PERP_MARKETS } from '../lib/aster'
 import { MarketBlock } from './MarketsPage'
+import { Story } from '../components/Story'
 
 const btn = { ...Bt, height: 52, px: 3, fontSize: 16 }
 const Fact = ({ k, children }: { k: ReactNode; children: ReactNode }) => (
@@ -20,6 +21,7 @@ const Fact = ({ k, children }: { k: ReactNode; children: ReactNode }) => (
 export default function Home() {
   return (
     <>
+      <Story />
       <Box component="section" sx={{ position: 'relative', overflow: 'hidden', color: '#fff', background: DUSK, minHeight: { xs: 560, md: 'min(700px, calc(100dvh - 120px))' }, display: 'flex', alignItems: 'flex-end' }}>
         <Box sx={{ position: 'absolute', color: '#fff', right: { xs: '-28%', md: '4%' }, top: { xs: 36, md: '50%' }, transform: { md: 'translateY(-50%)' }, width: { xs: '78%', md: 'min(40vw, 520px)' }, aspectRatio: '1', opacity: { xs: 0.2, md: 1 } }}><Mark size="100%" /></Box>
         <Box sx={{ position: 'relative', px: gutter, py: { xs: 5, md: 8 }, width: '100%' }}>
@@ -48,7 +50,7 @@ export default function Home() {
           </Box>
           <Box>
             <Fact k={<T en="Live in one transaction" zh="一笔交易即上线" />}><T en="Your token starts trading on Flap’s bonding curve as soon as BNB Chain confirms it." zh="BNB Chain 确认后，代币立即在 Flap 联合曲线上交易。" /></Fact>
-            <Fact k={<T en="No tax, no Fuller fee" zh="无税，富乐不收费" />}><T en="You pay BNB Chain’s network fee and your own first buy, if you want one." zh="您只需支付 BNB Chain 网络费，以及自选的首次买入。" /></Fact>
+            <Fact k={<T en="No tax, no Xenetra fee" zh="无税，先拓不收费" />}><T en="You pay BNB Chain’s network fee and your own first buy, if you want one." zh="您只需支付 BNB Chain 网络费，以及自选的首次买入。" /></Fact>
             <Fact k={<T en="A post-quantum certificate" zh="抗量子证书" />}><T en="Each launch is signed with ML-DSA-65, so anyone can check which token is the original." zh="每次发行都用 ML-DSA-65 签名，任何人都能验证哪个代币是原版。" /></Fact>
           </Box>
         </Box>

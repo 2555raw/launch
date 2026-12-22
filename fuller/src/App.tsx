@@ -19,7 +19,7 @@ const LaunchPage = lazy(() => import('./pages/LaunchPage'))
 const TokenPage = lazy(() => import('./pages/TokenPage'))
 const SpotPage = lazy(() => import('./pages/SpotPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
-const FullerPage = lazy(() => import('./pages/FullerPage'))
+const XenetraPage = lazy(() => import('./pages/XenetraPage'))
 const SwapPage = lazy(() => import('./pages/SwapPage'))
 const DocsPage = lazy(() => import('./pages/DocsPage'))
 const TermsPage = lazy(() => import('./pages/TermsPage'))
@@ -34,14 +34,14 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   }
 }
 
-const TITLES: Record<string, string> = { '/markets': tr('Markets', '市场'), '/launch': tr('Launchpad', '发行平台'), '/about': tr('How it works', '说明'), '/shares': tr('Buy shares', '买股票'), '/fuller': '$FULLER', '/swap': tr('Swap', '兑换'), '/bridge': tr('Bridge', '跨链'), '/send': tr('Send', '发送'), '/docs': tr('Docs', '文档'), '/terms': tr('Terms', '条款'), '/privacy': tr('Privacy', '隐私') }
+const TITLES: Record<string, string> = { '/markets': tr('Markets', '市场'), '/launch': tr('Launchpad', '发行平台'), '/about': tr('How it works', '说明'), '/shares': tr('Buy shares', '买股票'), '/xenetra': '$XENETRA', '/swap': tr('Swap', '兑换'), '/bridge': tr('Bridge', '跨链'), '/send': tr('Send', '发送'), '/docs': tr('Docs', '文档'), '/terms': tr('Terms', '条款'), '/privacy': tr('Privacy', '隐私') }
 export default function App() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
     if (!hash) window.scrollTo(0, 0)
     const m = marketOf(pathname.split('/trade/')[1])
     const title = m ? tr(m.name, m.zh) : TITLES[pathname]
-    document.title = title ? `${title} · Fuller 富乐` : tr('Fuller 富乐: long, short and launch on BNB Chain', '富乐 Fuller：在 BNB Chain 做多、做空与发行')
+    document.title = title ? `${title} · Xenetra 先拓` : tr('Xenetra 先拓: long, short and launch on BNB Chain', '先拓 Xenetra：在 BNB Chain 做多、做空与发行')
   }, [pathname, hash])
   return (
     <>
@@ -61,7 +61,8 @@ export default function App() {
               <Route path="/about" element={<AboutPage />} />
               <Route path="/token/:address" element={<TokenPage />} />
               <Route path="/shares" element={<SpotPage />} />
-              <Route path="/fuller" element={<FullerPage />} />
+              <Route path="/xenetra" element={<XenetraPage />} />
+              <Route path="/fuller" element={<Navigate to="/xenetra" replace />} />
               <Route path="/swap" element={<SwapPage />} />
               <Route path="/bridge" element={<SwapPage />} />
               <Route path="/send" element={<SwapPage />} />

@@ -1,4 +1,4 @@
-// Installing Fuller as an app. Chrome, Edge and Android hand over an install prompt, which is kept here from page load;
+// Installing Xenetra as an app. Chrome, Edge and Android hand over an install prompt, which is kept here from page load;
 // Safari has none, so the bottom bar shows the steps instead.
 import { useSyncExternalStore } from 'react'
 

@@ -61,7 +61,7 @@ export default function TokenPage() {
   const token = ok ? getAddress(address) : undefined
   const q = useQuery({ queryKey: ['token', token], enabled: ok, queryFn: () => loadToken(token!), staleTime: 60_000, retry: 1 })
   const sym = q.data?.symbol
-  useEffect(() => { if (sym) document.title = `$${sym} · Fuller 富乐` }, [sym])
+  useEffect(() => { if (sym) document.title = `$${sym} · Xenetra 先拓` }, [sym])
   if (!ok) return <Navigate to="/launch" replace />
   const mine = loadLaunches().find((l) => l.token.toLowerCase() === token!.toLowerCase())
   const m = q.data?.meta
@@ -143,7 +143,7 @@ export default function TokenPage() {
         <Typography sx={label}><T en="Before you buy" zh="购买前请注意" /></Typography>
         <Box component="ul" sx={{ m: 0, pl: 2.5, display: 'grid', gap: 1, fontSize: 15, color: t.color.textSoft }}>
           <li><T en="Check the address character by character. Copies with similar names appear after every launch." zh="逐字核对地址。每次发行后都会出现名称相似的仿冒代币。" /></li>
-          <li><T en="Tokens are created by Flap’s contract and are not reviewed or endorsed by Fuller. Most new tokens lose their value." zh="代币由 Flap 合约创建，未经富乐审核或背书。大多数新代币会失去价值。" /></li>
+          <li><T en="Tokens are created by Flap’s contract and are not reviewed or endorsed by Xenetra. Most new tokens lose their value." zh="代币由 Flap 合约创建，未经先拓审核或背书。大多数新代币会失去价值。" /></li>
         </Box>
       </Box>
     </Box>

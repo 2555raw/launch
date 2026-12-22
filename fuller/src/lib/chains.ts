@@ -1,4 +1,4 @@
-// The chains Fuller can swap on (BNB Chain) or bridge from (the others), and the tokens offered on each.
+// The chains Xenetra can swap on (BNB Chain) or bridge from (the others), and the tokens offered on each.
 // Every address was checked against LI.FI's token list for that chain.
 import { createPublicClient, fallback, http, zeroAddress, type Address, type Chain, type PublicClient } from 'viem'
 import { arbitrum, base, bsc, mainnet, optimism, polygon } from 'viem/chains'

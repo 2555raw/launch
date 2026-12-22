@@ -1,4 +1,4 @@
-# Fuller 富乐
+# Xenetra 先拓
 
 Long, short and launch on BNB Chain.
 
@@ -8,7 +8,7 @@ Long, short and launch on BNB Chain.
 - **Trade receipts**: every fill is signed with the wallet's ML-DSA-65 key, linked to the wallet once, and checkable at `/launch#verify`.
 - **Live buys**: a strip of the latest buys across all markets on every page, from Aster's public trades.
 
-Fuller deploys no contracts and has no backend beyond a static server.
+Xenetra deploys no contracts and has no backend beyond a static server.
 
     npm ci
     npm run dev

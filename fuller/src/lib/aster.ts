@@ -171,7 +171,7 @@ export async function enableTrading(ctx: TxCtx) {
   const key = generatePrivateKey()
   const agent = privateKeyToAccount(key).address
   const expires = Date.now() + 30 * 864e5
-  const msg = `user=${user}&nonce=${nonce()}&agentName=fuller&agentAddress=${agent}&expired=${expires}&signatureChainId=56&canSpotTrade=false&canPerpTrade=true&canWithdraw=false&ipWhitelist=`
+  const msg = `user=${user}&nonce=${nonce()}&agentName=xenetra&agentAddress=${agent}&expired=${expires}&signatureChainId=56&canSpotTrade=false&canPerpTrade=true&canWithdraw=false&ipWhitelist=`
   ctx.onPhase('confirming')
   const signature = await ctx.walletClient.signTypedData({ account: user, domain: domain(56), types: MSG, primaryType: 'Message', message: { msg } })
   ctx.onPhase('pending')

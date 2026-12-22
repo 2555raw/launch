@@ -1,4 +1,4 @@
-// Every filled open or close made on Fuller gets an ML-DSA-65 receipt; this lists them, newest first.
+// Every filled open or close made on Xenetra gets an ML-DSA-65 receipt; this lists them, newest first.
 import { Box, Button, Typography } from '@mui/material'
 import { Link } from 'react-router-dom'
 import type { Address } from 'viem'

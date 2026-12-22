@@ -1,4 +1,4 @@
-// Swaps and bridges inside Fuller, signed by the user's own wallet. Quotes come from LI.FI, which routes through the
+// Swaps and bridges inside Xenetra, signed by the user's own wallet. Quotes come from LI.FI, which routes through the
 // DEXs, market makers and bridges; every transaction goes to LI.FI's diamond contract, which has the same address on
 // every chain used here. Before anything is signed the quote is checked against what was asked: chains, tokens, amount,
 // sender, recipient, contract and the BNB/ETH sent with it.
@@ -28,7 +28,7 @@ const sum = (xs?: { amountUSD?: string }[]) => (xs ?? []).reduce((a, x) => a + (
 const native = (s: Side) => s.address === zeroAddress
 
 export async function getQuote(from: Side, to: Side, amount: bigint, user: Address, signal?: AbortSignal): Promise<Quote> {
-  const q = new URLSearchParams({ fromChain: String(from.chainId), toChain: String(to.chainId), fromToken: from.address, toToken: to.address, fromAmount: amount.toString(), fromAddress: user, toAddress: user, slippage: String(SLIPPAGE), integrator: 'fuller' })
+  const q = new URLSearchParams({ fromChain: String(from.chainId), toChain: String(to.chainId), fromToken: from.address, toToken: to.address, fromAmount: amount.toString(), fromAddress: user, toAddress: user, slippage: String(SLIPPAGE), integrator: 'xenetra' })
   const r = await fetch(`https://li.quest/v1/quote?${q}`, { signal })
   const d = (await r.json()) as Raw & { message?: string }
   if (!r.ok || !d.transactionRequest) throw new Error(/no available quotes|no route|not find/i.test(d.message ?? '') ? 'NO_ROUTE' : d.message || 'No quote right now.')

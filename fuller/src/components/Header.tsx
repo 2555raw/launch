@@ -4,13 +4,13 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Avatar, Box, Button, InputBase, Typography } from '@mui/material'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { BRAND, gutter, t } from '../theme/tokens'
-import { Bt, Ct } from '../theme/styles'
+import { corners, Bt, Ct } from '../theme/styles'
 import { T, isZh, setLang, tr } from '../lib/i18n'
 import { PERP_MARKETS, usePerpStats } from '../lib/aster'
 import { Pct } from './ui'
 import { Wordmark } from './Logo'
 import { WalletButton } from './Wallet'
-import { FULLER } from '../lib/fullerToken'
+import { XENETRA } from '../lib/xenetraToken'
 import { BookIcon, BridgeIcon, RocketIcon, SearchIcon, SendIcon, SwapIcon, TrendIcon, WalletIcon } from './icons'
 
 export const NAV = [
@@ -48,14 +48,14 @@ function CompanySearch({ wide = false }: { wide?: boolean }) {
   const hits = k ? PERP_MARKETS.filter((m) => `${m.ticker} ${m.name} ${m.zh}`.toLowerCase().includes(k)).slice(0, 7)
     : [...PERP_MARKETS].sort((a, b) => Math.abs(stats?.[b.symbol]?.change ?? 0) - Math.abs(stats?.[a.symbol]?.change ?? 0)).slice(0, 6)
   useEffect(() => {
-    const on = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); box.current?.focus() } }
+    const on = (e: KeyboardEvent) => { if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement))) { e.preventDefault(); box.current?.focus() } }
     window.addEventListener('keydown', on)
     return () => window.removeEventListener('keydown', on)
   }, [])
   const pick = (ticker: string) => { setQ(''); setOpen(false); box.current?.blur(); go(`/trade/${ticker}`) }
   return (
     <Box sx={{ position: 'relative', display: wide ? 'block' : { xs: 'none', lg: 'block' } }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, width: wide ? 'auto' : 210, height: 36, px: 1.25, borderRadius: '8px', border: `1px solid ${t.color.border}`, color: t.color.textLabel, '&:focus-within': { borderColor: t.color.borderStrong } }}>
+      <Box sx={{ ...corners, display: 'flex', alignItems: 'center', gap: 1, width: wide ? 'auto' : 210, height: 36, px: 1.25, borderRadius: '2px', background: t.color.tile, color: t.color.textLabel, '&::before, &::after': { borderColor: t.color.text }, '&:focus-within': { background: t.color.chip } }}>
         <SearchIcon size={15} />
         <InputBase inputRef={box} value={q} placeholder={tr('Search companies', '搜索公司')} inputProps={{ 'aria-label': tr('Search companies', '搜索公司'), role: 'combobox', 'aria-expanded': open && !!hits.length, 'aria-controls': 'search-list' }}
           onChange={(e) => { setQ(e.target.value); setI(0); setOpen(true) }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
@@ -132,10 +132,10 @@ export function Sidebar() {
 
 // The site's own ticker, always one click away.
 function TickerPill({ wide = false }: { wide?: boolean }) {
-  const on = useLocation().pathname === '/fuller'
+  const on = useLocation().pathname === '/xenetra'
   return (
-    <Box component={Link} to="/fuller" aria-current={on ? 'page' : undefined} sx={{ display: wide ? 'flex' : { xs: 'none', sm: 'inline-flex' }, alignItems: 'center', justifyContent: wide ? 'space-between' : 'center', gap: 1, mt: wide ? 1.25 : 0, height: wide ? 40 : 36, px: 1.5, borderRadius: wide ? '10px' : '999px', textDecoration: 'none', color: t.color.text, fontSize: 14, fontWeight: 700, border: `${on ? 2 : 1.5}px solid transparent`, backgroundImage: `linear-gradient(${t.color.page}, ${t.color.page}), ${BRAND_LINE}`, backgroundOrigin: 'border-box', backgroundClip: 'padding-box, border-box', '&:focus-visible': { outline: `2px solid ${t.color.accent}`, outlineOffset: 2 } }}>
-      <span>${FULLER.ticker}</span>{wide && <Box component="span" sx={{ fontSize: 11, fontWeight: 500, color: t.color.textLabel }}>{FULLER.ca ? tr('Live', '已上线') : tr('Soon', '即将发行')}</Box>}
+    <Box component={Link} to="/xenetra" aria-current={on ? 'page' : undefined} sx={{ ...corners, display: wide ? 'flex' : { xs: 'none', sm: 'inline-flex' }, alignItems: 'center', justifyContent: wide ? 'space-between' : 'center', gap: 1, mt: wide ? 1.5 : 0, height: wide ? 40 : 36, px: 1.5, textDecoration: 'none', color: t.color.text, fontSize: 13, fontWeight: 700, letterSpacing: '.08em', background: on ? t.color.tile : 'transparent', '&:hover': { background: t.color.tile }, '&:focus-visible': { outline: `2px solid ${t.color.accent}`, outlineOffset: 2 } }}>
+      <span>${XENETRA.ticker}</span>{wide && <Box component="span" sx={{ fontSize: 11, fontWeight: 500, letterSpacing: 0, color: t.color.textLabel }}>{XENETRA.ca ? tr('Live', '已上线') : tr('Soon', '即将发行')}</Box>}
     </Box>
   )
 }
@@ -211,7 +211,7 @@ export function Footer() {
           </Box>
         </Box>
         <Box sx={{ mx: gutter, py: 4, borderTop: `1px solid ${t.color.border}` }}>
-          <Typography sx={{ ...small, maxWidth: 820 }}><T en="Fuller is an interface. It never holds your funds and nothing here is investment advice. Markets are perpetual contracts on Aster’s order book, not shares; launches are created by Flap’s contract. Both are independent of Fuller. Leverage can cost all of your margin. Stock derivatives are not available everywhere. Market data may be delayed." zh="富乐只是一个界面，不持有您的资金，本站内容不构成投资建议。市场为 Aster 订单簿上的永续合约，并非股票；代币由 Flap 合约创建。两者均独立于富乐。杠杆可能让您损失全部保证金。股票衍生品并非在所有地区可用。行情数据可能有延迟。" /></Typography>
+          <Typography sx={{ ...small, maxWidth: 820 }}><T en="Xenetra is an interface. It never holds your funds and nothing here is investment advice. Markets are perpetual contracts on Aster’s order book, not shares; launches are created by Flap’s contract. Both are independent of Xenetra. Leverage can cost all of your margin. Stock derivatives are not available everywhere. Market data may be delayed." zh="先拓只是一个界面，不持有您的资金，本站内容不构成投资建议。市场为 Aster 订单簿上的永续合约，并非股票；代币由 Flap 合约创建。两者均独立于先拓。杠杆可能让您损失全部保证金。股票衍生品并非在所有地区可用。行情数据可能有延迟。" /></Typography>
           <Typography sx={{ ...small, mt: 1.5, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', color: t.color.textLabel }}>BNB Smart Chain · Chain ID 56 · <T en="Green = up · Red = down" zh="绿涨 · 红跌" /></Typography>
         </Box>
       </Box>

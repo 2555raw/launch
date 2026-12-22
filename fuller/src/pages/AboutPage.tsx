@@ -29,7 +29,7 @@ export default function AboutPage() {
         ))}
       </Sec>
       <Sec id="risks" title={<T en="Risks" zh="风险" />}>
-        <P en="With leverage, a small move against you can cost all the margin in a position. Some of these markets trade thinly, and prices can jump when stock exchanges open. Most newly launched tokens lose their value." zh="使用杠杆时，小幅不利波动就可能损失仓位的全部保证金。部分市场交易清淡，股市开盘时价格可能跳空。大多数新发行的代币会失去价值。" />
+        <P en="Share tokens follow the stock, so their price can jump when stock exchanges open. Most newly launched tokens lose their value." zh="股票代币跟随股价，股市开盘时价格可能跳空。大多数新发行的代币会失去价值。" />
         <P en={<>The full rules are in the <Link to="/terms">Terms</Link>, and what your browser shares is in the <Link to="/privacy">Privacy</Link> page.</>} zh={<>完整规则见<Link to="/terms">条款</Link>，浏览器共享哪些信息见<Link to="/privacy">隐私</Link>页面。</>} />
         <P en="Aster and Flap are independent services that can fail, pause or be attacked. Stock derivatives are restricted in some places: check the rules where you live. Nothing here is investment advice." zh="Aster 与 Flap 是独立服务，可能出现故障、暂停或遭受攻击。部分地区限制股票衍生品，请了解当地规定。本站内容不构成投资建议。" />
       </Sec>

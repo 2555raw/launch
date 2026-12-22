@@ -8,7 +8,7 @@ export default function TermsPage() {
     <Page>
       <PageHero title={<T en="Terms of use" zh="使用条款" />} lead={<T en={`By using Xenetra you agree to these terms. Last updated ${UPDATED.en}.`} zh={`使用先拓即表示您同意以下条款。最后更新：${UPDATED.zh}。`} />} />
       <Sec id="what" title={<T en="1. What Xenetra is" zh="1. 先拓是什么" />}>
-        <P en="Xenetra is a website, an interface. It helps your own wallet talk to services on BNB Chain: Aster for long and short positions, Flap for launching tokens, and LI.FI for swapping into Ondo Global Markets share tokens." zh="先拓是一个网站，一个界面。它帮助您自己的钱包与 BNB Chain 上的服务交互：Aster 用于做多和做空，Flap 用于发行代币，LI.FI 用于兑换 Ondo Global Markets 股票代币。" />
+        <P en="Xenetra is a website, an interface. It helps your own wallet talk to services on BNB Chain: Aster for reference prices, Flap for launching tokens, and LI.FI for swapping into Ondo Global Markets share tokens." zh="先拓是一个网站，一个界面。它帮助您自己的钱包与 BNB Chain 上的服务交互：Aster 提供参考价格，Flap 用于发行代币，LI.FI 用于兑换 Ondo Global Markets 股票代币。" />
         <P en="Xenetra never holds your funds or your wallet’s keys, deploys no contracts and charges no fee. Every transaction is one you sign yourself." zh="先拓从不持有您的资金或钱包密钥，不部署合约，也不收取任何费用。每一笔交易都由您亲自签署。" />
       </Sec>
       <Sec id="eligibility" title={<T en="2. Who may use it" zh="2. 谁可以使用" />}>
@@ -23,7 +23,6 @@ export default function TermsPage() {
       </Sec>
       <Sec id="risks" title={<T en="4. Risks you accept" zh="4. 您承担的风险" />}>
         <ul>
-          <Li en="Leverage: a small move against you can cost all the margin of a position." zh="杠杆：小幅不利波动就可能损失仓位的全部保证金。" />
           <Li en="Markets can be thin, gap when exchanges open, or pause." zh="市场可能流动性不足、在交易所开盘时跳空，或暂停交易。" />
           <Li en="Smart contracts, bridges, oracles and wallets can fail or be attacked." zh="智能合约、跨链桥、预言机和钱包都可能出故障或遭到攻击。" />
           <Li en="Most newly launched tokens lose most or all of their value. A post-quantum certificate proves which token is the original; it says nothing about its value." zh="大多数新发行的代币会损失大部分或全部价值。抗量子证书只证明哪个代币是原版，与其价值无关。" />

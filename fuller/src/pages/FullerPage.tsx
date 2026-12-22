@@ -21,7 +21,7 @@ export default function FullerPage() {
       <Typography component="h1" sx={{ mt: 1.5, fontSize: { xs: 52, md: 84 }, lineHeight: 1, fontWeight: 600, letterSpacing: '-.05em' }}>${FULLER.ticker}</Typography>
       <Box sx={{ mt: 1.5, width: 120, height: 4, borderRadius: 2, background: BRAND_LINE }} />
       <Typography sx={{ mt: 2.5, maxWidth: 660, fontSize: { xs: 16, md: 18 }, lineHeight: 1.55, color: t.color.textSoft }}>
-        <T en="The token of Fuller 富乐, launched on Flap on BNB Chain. One place for long and short on Chinese and US companies, real share tokens, and launches with a post-quantum certificate." zh="富乐的代币，在 BNB Chain 上通过 Flap 发行。一个地方即可做多做空中美公司、持有真实股票代币，并以后量子证书发行代币。" />
+        <T en="The token of Fuller 富乐, launching on Flap on BNB Chain. One place for long and short on Chinese and US companies, real share tokens, and launches with a post-quantum certificate." zh="富乐的代币，即将在 BNB Chain 上通过 Flap 发行。一个地方即可做多做空中美公司、持有真实股票代币，并以后量子证书发行代币。" />
       </Typography>
 
       <Box sx={{ ...Ct, mt: 4, p: { xs: 2, md: 2.5 }, borderRadius: '16px', maxWidth: 720 }}>
@@ -43,8 +43,17 @@ export default function FullerPage() {
         </Box>
       </Box>
 
+      <Typography sx={{ mt: 5, mb: 1.25, fontSize: 14, fontWeight: 600 }}><T en="Chart" zh="图表" /></Typography>
+      {!ca && (
+        <Box sx={{ maxWidth: 720, height: { xs: 260, md: 340 }, borderRadius: '16px', border: `1px dashed ${t.color.borderStrong}`, background: t.color.tile, display: 'grid', placeItems: 'center', textAlign: 'center', p: 3 }}>
+          <Box>
+            <Typography sx={{ fontSize: 28, fontWeight: 600, letterSpacing: '-.03em' }}>${FULLER.ticker}</Typography>
+            <Typography sx={{ mt: 1, fontSize: 14, color: t.color.textMuted }}><T en="The live chart appears here the moment $FULLER launches on Flap." zh="$FULLER 在 Flap 发行后，实时图表将立即显示在这里。" /></Typography>
+          </Box>
+        </Box>
+      )}
       {ca && (
-        <Box sx={{ ...Ct, mt: 2.5, borderRadius: '16px', overflow: 'hidden', height: { xs: 420, md: 520 } }}>
+        <Box sx={{ ...Ct, borderRadius: '16px', overflow: 'hidden', height: { xs: 420, md: 520 } }}>
           <Box component="iframe" title={tr('Price chart', '价格图表')} loading="lazy" src={`https://dexscreener.com/bsc/${ca}?embed=1&loadChartSettings=0&trades=0&tabs=0&info=0&chartLeftToolbar=0&chartTheme=light&theme=light`} sx={{ border: 0, width: '100%', height: '100%' }} />
         </Box>
       )}

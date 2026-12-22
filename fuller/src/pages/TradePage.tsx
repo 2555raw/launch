@@ -379,7 +379,7 @@ export default function TradePage() {
         <Positions m={m} k={k} forget={() => bump((n) => n + 1)} />
       </Box>
       <Typography sx={{ mt: 2, fontSize: 12, color: t.color.textMuted, maxWidth: 820 }}>
-        <T en="A perpetual contract on Aster, not a share. Fuller charges nothing on these trades and never holds your money: your deposit goes to your own account in Aster’s vault contract. Leverage can cost you all of your margin." zh="这是 Aster 上的永续合约，不是股票。富乐不收取交易费用，也不持有您的资金：存款进入您在 Aster 金库合约中的账户。杠杆可能让您损失全部保证金。" />
+        <T en="A perpetual contract on Aster, not a share. Xenetra charges nothing on these trades and never holds your money: your deposit goes to your own account in Aster’s vault contract. Leverage can cost you all of your margin." zh="这是 Aster 上的永续合约，不是股票。先拓不收取交易费用，也不持有您的资金：存款进入您在 Aster 金库合约中的账户。杠杆可能让您损失全部保证金。" />
       </Typography>
     </Box>
   )

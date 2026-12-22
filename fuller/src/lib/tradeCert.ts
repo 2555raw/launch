@@ -23,7 +23,7 @@ export const pqFingerprint = (publicKey: Hex) => sha256(publicKey).slice(2, 18)
 export const pqLinked = (user: Address) => !!stored(user).link
 
 export const linkMessage = (user: Address, publicKey: Hex) =>
-  `Fuller post-quantum trade key\n\nWallet: ${user}\nML-DSA-65 key sha256: ${sha256(publicKey).slice(2)}\n\nThis signature is free and sends no transaction.`
+  `Xenetra post-quantum trade key\n\nWallet: ${user}\nML-DSA-65 key sha256: ${sha256(publicKey).slice(2)}\n\nThis signature is free and sends no transaction.`
 
 // One free wallet signature that ties this browser's post-quantum key to the wallet.
 export async function linkPqKey(walletClient: WalletClient, user: Address) {

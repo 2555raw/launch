@@ -16,14 +16,14 @@ const PAGES = {
   '/markets': ['市场', '在 BNB Chain 上用 USDT 做多或做空中美公司。'],
   '/shares': ['买股票代币', '在 BNB Chain 上用 USDT 买入 Ondo 发行的股票代币，存放在您自己的钱包。'],
   '/launch': ['发行平台', '一笔交易在 Flap 发行代币，并附带任何人都能验证的抗量子证书。'],
-  '/about': ['说明', '富乐的交易与发行如何运作，以及相关风险。'],
-  '/fuller': ['$FULLER', '富乐的代币 $FULLER：合约地址、图表与 Flap 链接。'],
+  '/about': ['说明', '先拓的交易与发行如何运作，以及相关风险。'],
+  '/xenetra': ['$XENETRA', '先拓的代币 $XENETRA：合约地址、图表与 Flap 链接。'],
   '/swap': ['兑换', '在 BNB Chain 上兑换 BNB、稳定币和股票代币。'],
   '/bridge': ['跨链', '从以太坊、Arbitrum、Base、Optimism 或 Polygon 跨链到 BNB Chain。'],
   '/send': ['发送', '在 BNB Chain 上向任意地址发送 BNB、稳定币或股票代币。'],
-  '/docs': ['文档', '分步说明：如何在富乐上交易、买股票代币和发行代币。'],
-  '/terms': ['使用条款', '使用富乐的条款与风险。'],
-  '/privacy': ['隐私', '富乐没有账户、没有追踪、也没有数据库。'],
+  '/docs': ['文档', '分步说明：如何在先拓上交易、买股票代币和发行代币。'],
+  '/terms': ['使用条款', '使用先拓的条款与风险。'],
+  '/privacy': ['隐私', '先拓没有账户、没有追踪、也没有数据库。'],
 }
 const gz = new Map()
 const page = readFileSync(join(ROOT, 'index.html'), 'utf8')
@@ -35,7 +35,7 @@ function sendPage(req, res, path) {
   let html = /^[\w.:-]+$/.test(host) ? page.replaceAll('content="/brand/', () => `content="${proto}://${host}/brand/`) : page
   const hit = PAGES[path]
   if (hit) {
-    const title = esc(`${hit[0]} · 富乐 Fuller`), d = esc(hit[1])
+    const title = esc(`${hit[0]} · 先拓 Xenetra`), d = esc(hit[1])
     html = html.replace(/<title>[^<]*/, `<title>${title}`).replace(/(property="og:title" content=")[^"]*/, `$1${title}`).replace(/((?:name="description"|property="og:description") content=")[^"]*/g, `$1${d}`)
   }
   const zip = /\bgzip\b/.test(req.headers['accept-encoding'] ?? ''), body = zip ? gzipSync(html) : Buffer.from(html)

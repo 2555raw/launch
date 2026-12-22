@@ -60,11 +60,11 @@ function InstallButton() {
         onClick={async (e) => { const at = e.currentTarget; if (!(await install())) setEl(at) }}>
         <DownloadIcon size={16} />
       </Box>
-      <Pop el={el} onClose={() => setEl(null)} title={<T en="Install Fuller" zh="安装富乐" />}>
+      <Pop el={el} onClose={() => setEl(null)} title={<T en="Install Xenetra" zh="安装先拓" />}>
         <Box sx={{ fontSize: 13, lineHeight: 1.6, color: t.color.textSoft }}>
-          {state === 'installed' ? <T en="Fuller is installed on this device. Open it from your home screen or apps." zh="富乐已安装在此设备上。可从主屏幕或应用列表打开。" />
+          {state === 'installed' ? <T en="Xenetra is installed on this device. Open it from your home screen or apps." zh="先拓已安装在此设备上。可从主屏幕或应用列表打开。" />
             : isIos() ? <T en="In Safari, tap Share, then Add to Home Screen." zh="在 Safari 中点击“分享”，然后选择“添加到主屏幕”。" />
-            : <T en="Open your browser’s menu and choose Install Fuller, or Add to Home screen on a phone." zh="打开浏览器菜单，选择“安装富乐”；手机上选择“添加到主屏幕”。" />}
+            : <T en="Open your browser’s menu and choose Install Xenetra, or Add to Home screen on a phone." zh="打开浏览器菜单，选择“安装先拓”；手机上选择“添加到主屏幕”。" />}
         </Box>
       </Pop>
     </>
@@ -81,7 +81,7 @@ function Bell() {
     if (b.usd < BIG) return
     setUnseen((n) => n + 1)
     const m = marketOf(b.symbol)
-    if (on && m && Notification.permission === 'granted') new Notification(tr(`Big buy: ${m.ticker} ${money(b.usd)}`, `大额买入：${m.ticker} ${money(b.usd)}`), { body: tr(`at ${price(b.price)} on Fuller`, `成交价 ${price(b.price)} · 富乐`), icon: '/icons/icon-192.png', tag: b.id })
+    if (on && m && Notification.permission === 'granted') new Notification(tr(`Big buy: ${m.ticker} ${money(b.usd)}`, `大额买入：${m.ticker} ${money(b.usd)}`), { body: tr(`at ${price(b.price)} on Xenetra`, `成交价 ${price(b.price)} · 先拓`), icon: '/icons/icon-192.png', tag: b.id })
   }), [on])
   const toggle = async () => {
     if (on) { setOn(false); localStorage.setItem(PREF, '0'); return }

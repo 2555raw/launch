@@ -198,7 +198,7 @@ export default function LaunchPage() {
             <Box sx={{ display: 'grid', gap: 0.75, fontSize: 14, '& > div': { display: 'flex', justifyContent: 'space-between', gap: 2 }, fontVariantNumeric: 'tabular-nums' }}>
               <div><Box component="span" sx={{ color: t.color.textMuted }}><T en="Network fee, about" zh="网络费（约）" /></Box><span>{fee.data != null ? `${bnb(fee.data)} BNB` : '-'}</span></div>
               <div><Box component="span" sx={{ color: t.color.textMuted }}><T en="Buy and sell tax" zh="买卖税" /></Box><span>0%</span></div>
-              <div><Box component="span" sx={{ color: t.color.textMuted }}><T en="Fuller fee" zh="富乐费用" /></Box><span><T en="None" zh="无" /></span></div>
+              <div><Box component="span" sx={{ color: t.color.textMuted }}><T en="Xenetra fee" zh="先拓费用" /></Box><span><T en="None" zh="无" /></span></div>
               <div><Box component="span" sx={{ fontWeight: 600 }}><T en="You pay, about" zh="合计（约）" /></Box><Box component="span" sx={{ fontWeight: 600 }}>{total != null ? `${bnb(total)} BNB${!native && buy > 0n ? ` + ${bnb(buy)} ${quote}` : ''}` : '-'}</Box></div>
             </Box>
             {shortQuote && <Typography role="alert" sx={{ fontSize: 13, color: t.color.red }}><T en={`Your wallet has ${bnb(qbal.data!)} ${quote}, not enough for the first buy.`} zh={`钱包中有 ${bnb(qbal.data!)} ${quote}，不足以首次买入。`} /></Typography>}
@@ -219,7 +219,7 @@ export default function LaunchPage() {
           <Verify />
         </Box>
       </Box>
-      <Typography sx={{ mt: 3, fontSize: 13, color: t.color.textMuted, maxWidth: 760 }}><T en="Tokens are created by Flap’s contract and are not reviewed or endorsed by Fuller. Most new tokens lose their value. Do not use names or logos you have no right to." zh="代币由 Flap 合约创建，富乐不作审核或背书。大多数新代币会失去价值。请勿使用您无权使用的名称或标志。" /></Typography>
+      <Typography sx={{ mt: 3, fontSize: 13, color: t.color.textMuted, maxWidth: 760 }}><T en="Tokens are created by Flap’s contract and are not reviewed or endorsed by Xenetra. Most new tokens lose their value. Do not use names or logos you have no right to." zh="代币由 Flap 合约创建，先拓不作审核或背书。大多数新代币会失去价值。请勿使用您无权使用的名称或标志。" /></Typography>
     </Page>
   )
 }

@@ -101,7 +101,7 @@ export default function SpotPage() {
         <Block region="cn" onSwap={(s, side) => setOpen({ s, side })} />
       </Box>
       <Typography sx={{ mt: 2.5, fontSize: 12, lineHeight: 1.7, color: t.color.textLabel, maxWidth: 900 }}>
-        <T en="Price is the reference mark from Aster; the swap window shows the real quote. ✓ means the contract on BNB Chain reports the expected symbol. Swaps are routed by LI.FI (0.25% fee) across BNB Chain’s DEXs and market makers. Ondo tokens are not available to US persons or in some other countries. Fuller does not hold your funds or take a fee on these swaps." zh="价格为 Aster 的参考标记价，实际报价以兑换窗口为准。✓ 表示 BNB Chain 上的合约返回了预期的代号。兑换由 LI.FI（0.25% 手续费）在 BNB Chain 的 DEX 和做市商之间路由。Ondo 代币不向美国人士及部分国家提供。富乐不持有您的资金，也不对这些兑换收费。" />
+        <T en="Price is the reference mark from Aster; the swap window shows the real quote. ✓ means the contract on BNB Chain reports the expected symbol. Swaps are routed by LI.FI (0.25% fee) across BNB Chain’s DEXs and market makers. Ondo tokens are not available to US persons or in some other countries. Xenetra does not hold your funds or take a fee on these swaps." zh="价格为 Aster 的参考标记价，实际报价以兑换窗口为准。✓ 表示 BNB Chain 上的合约返回了预期的代号。兑换由 LI.FI（0.25% 手续费）在 BNB Chain 的 DEX 和做市商之间路由。Ondo 代币不向美国人士及部分国家提供。先拓不持有您的资金，也不对这些兑换收费。" />
       </Typography>
       {open && <SwapDialog key={`${open.s.token}-${open.side}`} s={open.s} side={open.side} onClose={() => setOpen(null)} />}
     </Box>

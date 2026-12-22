@@ -18,14 +18,14 @@ export default function DocsPage() {
     ['Long / short', '做多 / 做空', 'Aster’s trading fee, shown in the order panel, plus funding while a position is open', 'Aster 的交易手续费（在下单面板显示），持仓期间另有资金费率'],
     ['Buy / sell shares', '买卖股票代币', 'LI.FI 0.25% plus the market spread; the swap window shows the total', 'LI.FI 0.25% 加市场价差；兑换窗口会显示总成本'],
     ['Launch a token', '发行代币', 'BNB Chain gas and your optional first buy', 'BNB Chain Gas 费及可选的首次买入'],
-    ['Fuller', '富乐', 'Nothing', '无'],
+    ['Xenetra', '先拓', 'Nothing', '无'],
   ]
   const contracts: [string, string, string][] = [
     ['Aster vault', 'Aster 金库', ASTER_VAULT], ['Flap portal', 'Flap 发行合约', FLAP_PORTAL], ['LI.FI diamond', 'LI.FI 合约', LIFI_DIAMOND], ['USDT (BEP-20)', 'USDT (BEP-20)', ASTER_USDT],
   ]
   return (
     <Page>
-      <PageHero title={<T en="Docs" zh="文档" />} lead={<T en="Step by step: what you need, and how to trade, buy shares and launch on Fuller." zh="分步说明：需要准备什么，以及如何在富乐上交易、买股票和发行代币。" />} />
+      <PageHero title={<T en="Docs" zh="文档" />} lead={<T en="Step by step: what you need, and how to trade, buy shares and launch on Xenetra." zh="分步说明：需要准备什么，以及如何在先拓上交易、买股票和发行代币。" />} />
       <Sec id="start" title={<T en="Before you start" zh="开始之前" />}>
         <ol>
           <Li en="A wallet that works with BNB Chain, such as MetaMask, Trust Wallet, Binance Wallet, OKX Wallet or Rabby." zh="一个支持 BNB Chain 的钱包，例如 MetaMask、Trust Wallet、币安钱包、OKX 钱包或 Rabby。" />
@@ -66,7 +66,7 @@ export default function DocsPage() {
         </Box>
       </Sec>
       <Sec id="contracts" title={<T en="Contracts" zh="合约" />}>
-        <P en="Fuller deploys no contracts. Your wallet sends transactions only to these, to USDT and to the share tokens listed on Buy shares." zh="富乐不部署合约。您的钱包只会向以下合约、USDT 以及买股票页面列出的股票代币发送交易。" />
+        <P en="Xenetra deploys no contracts. Your wallet sends transactions only to these, to USDT and to the share tokens listed on Buy shares." zh="先拓不部署合约。您的钱包只会向以下合约、USDT 以及买股票页面列出的股票代币发送交易。" />
         {contracts.map(([en, zh, a]) => (
           <Box key={a} sx={{ py: 1.25, borderTop: `1px solid ${t.color.border}` }}>
             <Box sx={{ fontSize: 15, fontWeight: 600 }}>{tr(en, zh)}</Box>

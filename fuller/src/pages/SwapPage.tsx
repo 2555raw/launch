@@ -1,4 +1,4 @@
-// Swap on BNB Chain, or bridge into it, without leaving Fuller.
+// Swap on BNB Chain, or bridge into it, without leaving Xenetra.
 import { Box, Typography } from '@mui/material'
 import { useLocation } from 'react-router-dom'
 import { gutter, t } from '../theme/tokens'
@@ -22,14 +22,14 @@ export default function SwapPage() {
         <Box sx={{ display: 'grid', gap: 2, fontSize: 14, lineHeight: 1.65, color: t.color.textSoft, maxWidth: 460 }}>
           <Typography component="h2" sx={{ fontSize: 16, fontWeight: 600, color: t.color.text }}><T en="How it works" zh="如何运作" /></Typography>
           {send ? <>
-            <p style={{ margin: 0 }}><T en="Fuller builds one plain transfer and your wallet signs it. No contract of ours sits in between and nothing is charged; you pay only BNB Chain gas." zh="富乐只构建一笔普通转账，由您的钱包签名。中间没有我们的合约，也不收费；您只需支付 BNB Chain 的 Gas。" /></p>
+            <p style={{ margin: 0 }}><T en="Xenetra builds one plain transfer and your wallet signs it. No contract of ours sits in between and nothing is charged; you pay only BNB Chain gas." zh="先拓只构建一笔普通转账，由您的钱包签名。中间没有我们的合约，也不收费；您只需支付 BNB Chain 的 Gas。" /></p>
             <p style={{ margin: 0 }}><T en="Before you sign you see the full address again. Transfers cannot be reversed, so send to an exchange only if its deposit address is on BNB Smart Chain (BEP20)." zh="签名前会再次显示完整地址。转账无法撤回；向交易所发送时，请确认其充值地址是 BNB Smart Chain (BEP20)。" /></p>
           </> : bridge ? <>
             <p style={{ margin: 0 }}><T en="Your wallet switches to the chain you bridge from and sends one transaction there. A bridge picked by LI.FI delivers the funds to the same address on BNB Chain, usually within a few minutes." zh="您的钱包会切换到源链并在那里发送一笔交易。由 LI.FI 选择的跨链桥会把资金送到 BNB Chain 上的同一地址，通常几分钟内到账。" /></p>
             <p style={{ margin: 0 }}><T en="You pay gas on the source chain. Keep a little BNB on BNB Chain too, or receive some BNB, so you can trade once it arrives." zh="您需在源链支付 Gas。也请在 BNB Chain 上留一点 BNB，或直接收取 BNB，以便到账后交易。" /></p>
           </> : <>
-            <p style={{ margin: 0 }}><T en="LI.FI compares PancakeSwap, other DEXs and market makers and returns one transaction. Before your wallet signs, Fuller checks it goes to LI.FI’s contract with exactly the tokens and amount you chose." zh="LI.FI 比较 PancakeSwap、其他 DEX 和做市商，返回一笔交易。在您的钱包签名前，富乐会核对交易发往 LI.FI 合约，且代币和金额与您选择的完全一致。" /></p>
-            <p style={{ margin: 0 }}><T en="Your wallet approves only the amount you swap. LI.FI charges 0.25%; Fuller adds nothing." zh="您的钱包只授权兑换的金额。LI.FI 收取 0.25%；富乐不额外收费。" /></p>
+            <p style={{ margin: 0 }}><T en="LI.FI compares PancakeSwap, other DEXs and market makers and returns one transaction. Before your wallet signs, Xenetra checks it goes to LI.FI’s contract with exactly the tokens and amount you chose." zh="LI.FI 比较 PancakeSwap、其他 DEX 和做市商，返回一笔交易。在您的钱包签名前，先拓会核对交易发往 LI.FI 合约，且代币和金额与您选择的完全一致。" /></p>
+            <p style={{ margin: 0 }}><T en="Your wallet approves only the amount you swap. LI.FI charges 0.25%; Xenetra adds nothing." zh="您的钱包只授权兑换的金额。LI.FI 收取 0.25%；先拓不额外收费。" /></p>
           </>}
           <p style={{ margin: 0, fontSize: 12, color: t.color.textLabel }}><T en="Share tokens are issued by Ondo Global Markets and are not offered to US persons or in some other countries." zh="股票代币由 Ondo Global Markets 发行，不向美国人士及部分其他国家提供。" /></p>
         </Box>

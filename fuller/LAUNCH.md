@@ -1,4 +1,4 @@
-# Lanzar Fuller 富乐
+# Lanzar Xenetra 先拓
 
 La web es estática: un servidor Node pequeño (`server.mjs`) sirve la carpeta `dist`. No hay base de datos, ni claves, ni variables de entorno obligatorias.
 
@@ -30,9 +30,9 @@ Cada vez que se suba algo a la rama, Railway vuelve a publicar solo.
 
 | Parte | Quién la opera | Nota |
 | --- | --- | --- |
-| Long / short | Aster (perps en BNB Chain) | Fuller no custodia nada; la clave de trading solo puede operar, no retirar. |
+| Long / short | Aster (perps en BNB Chain) | Xenetra no custodia nada; la clave de trading solo puede operar, no retirar. |
 | Lanzamientos | Flap (contrato portal) | Un token por transacción. |
-| Acciones tokenizadas | Ondo Global Markets + PancakeSwap | No disponibles para personas de EE. UU. y otros países; Fuller no cobra comisión. |
+| Acciones tokenizadas | Ondo Global Markets + PancakeSwap | No disponibles para personas de EE. UU. y otros países; Xenetra no cobra comisión. |
 | Gráfico de tokens | DEX Screener | Para tokens aún en la curva de Flap puede tardar en aparecer. |
 
 Los 5 valores de Hong Kong (Tencent, Xiaomi, Pop Mart, MiniMax, Zhipu) solo están para long/short: Ondo no tiene token de ellos y no se publican direcciones oficiales de otros emisores.

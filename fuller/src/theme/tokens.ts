@@ -1,4 +1,4 @@
-// Fuller's tokens: white surfaces, night-blue text and buttons, electric blue and ice cyan from the cover video.
+// Xenetra's tokens: white surfaces, night-blue text and buttons, electric blue and ice cyan from the cover video.
 const C = {
   page: '#FFFFFF', panel: '#F6FAFD', panelHover: '#EEF5FB', tile: '#EDF4FA', chip: '#E1ECF6', menu: '#FFFFFF',
   hover: 'rgba(var(--ink),.05)', active: 'rgba(var(--ink),.09)', border: 'rgba(var(--ink),.1)', borderStrong: 'rgba(var(--ink),.22)',
@@ -25,4 +25,4 @@ export const DUSK = [
 ].join(', ')
 export const gutter = { xs: '20px', sm: '32px', lg: 'max(40px, calc((100vw - 1280px) / 2))' }
 export const mono = 'ui-monospace, SFMono-Regular, Menlo, monospace'
-export const BRAND = { name: 'Fuller', zh: '富乐' }
+export const BRAND = { name: 'Xenetra', zh: '先拓' }

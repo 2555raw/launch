@@ -41,15 +41,15 @@ export default function App() {
     if (!hash) window.scrollTo(0, 0)
     const m = marketOf(pathname.split('/trade/')[1])
     const title = m ? tr(m.name, m.zh) : TITLES[pathname]
-    document.title = title ? `${title} · Xenetra 先拓` : tr('Xenetra 先拓: long, short and launch on BNB Chain', '先拓 Xenetra：在 BNB Chain 做多、做空与发行')
+    document.title = title ? `${title} · Xenetra 先拓` : tr('Xenetra 先拓: private AI chat, post-quantum sealed', '先拓 Xenetra：私密 AI 对话，抗量子加密')
   }, [pathname, hash])
   if (pathname === '/') return (
     <>
-      <Suspense fallback={<Box sx={{ minHeight: '100svh', background: '#02081A' }} />}><Landing /></Suspense>
+      <Suspense fallback={<Box sx={{ minHeight: '100svh', background: '#fff' }} />}><Landing /></Suspense>
       <WalletDialog />
     </>
   )
-  if (pathname === '/chat') return <Boundary><Suspense fallback={<Box sx={{ minHeight: '100svh', background: '#02081A' }} />}><ChatPage /></Suspense></Boundary>
+  if (pathname === '/chat') return <Boundary><Suspense fallback={<Box sx={{ minHeight: '100svh', background: '#fff' }} />}><ChatPage /></Suspense></Boundary>
   return (
     <>
       <Header />

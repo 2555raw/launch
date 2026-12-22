@@ -23,14 +23,9 @@ export const NAV = [
   { to: '/about', en: 'How it works', zh: '说明', short: 'About', shortZh: '说明', desktop: true },
 ] as { to: string; en: string; zh: string; short?: string; shortZh?: string; desktop?: boolean }[]
 export const isOn = (to: string, path: string) => path.startsWith(to) || (to === '/launch' && path.startsWith('/token'))
-// The page you are on: its name between brackets.
+// The page you are on: its row gets a corner mark at each side.
 export function Current({ on, children }: { on: boolean; children: ReactNode }) {
-  const br = { color: t.color.text, fontWeight: 400 }
-  return (
-    <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-      {on && <Box component="span" aria-hidden sx={br}>[</Box>}{children}{on && <Box component="span" aria-hidden sx={br}>]</Box>}
-    </Box>
-  )
+  return <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center' }}>{children}{on && <Box component="span" aria-hidden sx={{ position: 'absolute', inset: 0, pointerEvents: 'none', ...cornerMarks(t.color.textSoft) }} />}</Box>
 }
 const white = { ...Bt, height: 36, px: 1.75, fontSize: 14, fontWeight: 500, borderRadius: '8px' }
 
@@ -78,10 +73,11 @@ function CompanySearch({ wide = false }: { wide?: boolean }) {
 }
 
 // Four corner marks drawn as backgrounds, in place of a border.
-const marks = (() => {
-  const c = t.color.borderStrong, k = '7px', w = '1.5px', g = `linear-gradient(${c}, ${c})`
-  return { backgroundImage: Array(8).fill(g).join(','), backgroundRepeat: 'no-repeat', backgroundSize: [k, w, w, k, k, w, w, k, k, w, w, k, k, w, w, k].reduce((o: string[], v, i) => (i % 2 ? (o[o.length - 1] += ` ${v}`, o) : [...o, v]), []).join(','), backgroundPosition: 'top left,top left,top right,top right,bottom left,bottom left,bottom right,bottom right' } as const
-})()
+function cornerMarks(c: string) {
+  const k = '7px', w = '1.5px', g = `linear-gradient(${c}, ${c})`
+  return { backgroundImage: Array(8).fill(g).join(','), backgroundRepeat: 'no-repeat', backgroundSize: `${k} ${w},${w} ${k},${k} ${w},${w} ${k},${k} ${w},${w} ${k},${k} ${w},${w} ${k}`, backgroundPosition: 'top left,top left,top right,top right,bottom left,bottom left,bottom right,bottom right' } as const
+}
+const marks = cornerMarks(t.color.borderStrong)
 
 export function Lang() {
   const opt = (on: boolean) => ({ all: 'unset', cursor: 'pointer', px: 1, height: 26, display: 'grid', placeItems: 'center', borderRadius: '2px', fontSize: 12, fontWeight: 500, color: on ? t.color.onButton : t.color.textMuted, background: on ? t.color.button : 'transparent', '&:focus-visible': { outline: `2px solid ${t.color.accent}` } }) as const
@@ -123,7 +119,7 @@ export function Sidebar() {
             {items.map(([to, e, z, Icon]) => {
               const on = active(to)
               return (
-                <Box key={to} component={NavLink} to={to} aria-current={on ? 'page' : undefined} sx={{ display: 'flex', alignItems: 'center', gap: 1.6, height: 40, px: 1.5, borderRadius: '8px', fontSize: 15, fontWeight: on ? 600 : 400, textDecoration: 'none', color: on ? t.color.text : t.color.textMuted, background: on ? t.color.active : 'transparent', '&:hover': { color: t.color.text, background: on ? t.color.active : t.color.hover }, '&:focus-visible': { outline: `2px solid ${t.color.accent}` } }}>
+                <Box key={to} component={NavLink} to={to} aria-current={on ? 'page' : undefined} sx={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 1.6, height: 40, px: 1.5, borderRadius: '8px', fontSize: 15, fontWeight: on ? 600 : 400, textDecoration: 'none', color: on ? t.color.text : t.color.textMuted, background: on ? t.color.active : 'transparent', '&:hover': { color: t.color.text, background: on ? t.color.active : t.color.hover }, '&:focus-visible': { outline: `2px solid ${t.color.accent}` } }}>
                   <Box component="span" sx={{ display: 'inline-flex', color: on ? t.color.text : t.color.textMuted }}><Icon size={16} /></Box><Current on={on}><T en={e} zh={z} /></Current>
                 </Box>
               )
@@ -158,7 +154,7 @@ export function Header() {
           {NAV.map((n) => {
             const on = isOn(n.to, pathname)
             return (
-              <Box key={n.to} component={NavLink} to={n.to} aria-current={on ? 'page' : undefined} sx={{ display: 'inline-flex', alignItems: 'center', fontSize: 14, fontWeight: on ? 600 : 400, textDecoration: 'none', color: on ? t.color.text : t.color.textMuted, '&:hover': { color: t.color.text }, '&:focus-visible': { outline: `2px solid ${t.color.accent}`, outlineOffset: 4, borderRadius: '4px' } }}>
+              <Box key={n.to} component={NavLink} to={n.to} aria-current={on ? 'page' : undefined} sx={{ position: 'relative', display: 'inline-flex', alignItems: 'center', fontSize: 14, fontWeight: on ? 600 : 400, textDecoration: 'none', color: on ? t.color.text : t.color.textMuted, '&:hover': { color: t.color.text }, '&:focus-visible': { outline: `2px solid ${t.color.accent}`, outlineOffset: 4, borderRadius: '4px' } }}>
                 <Current on={on}><T en={n.en} zh={n.zh} /></Current>
               </Box>
             )
@@ -183,7 +179,7 @@ export function Tabs() {
       {NAV.filter((n) => !n.desktop).map(({ to, en, zh, short, shortZh }) => {
         const on = isOn(to, pathname) || (to === '/swap' && (pathname === '/bridge' || pathname === '/send'))
         return (
-          <Box key={to} component={NavLink} to={to} aria-current={on ? 'page' : undefined} sx={{ height: 58, display: 'grid', placeItems: 'center', alignContent: 'center', gap: '6px', fontSize: 13, fontWeight: on ? 600 : 400, textDecoration: 'none', color: on ? t.color.text : t.color.textMuted }}>
+          <Box key={to} component={NavLink} to={to} aria-current={on ? 'page' : undefined} sx={{ position: 'relative', height: 58, display: 'grid', placeItems: 'center', alignContent: 'center', gap: '6px', fontSize: 13, fontWeight: on ? 600 : 400, textDecoration: 'none', color: on ? t.color.text : t.color.textMuted }}>
             <Current on={on}><T en={short ?? en} zh={shortZh ?? zh} /></Current>
           </Box>
         )

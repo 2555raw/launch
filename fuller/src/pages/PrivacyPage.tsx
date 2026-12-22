@@ -10,7 +10,7 @@ export default function PrivacyPage() {
       <Sec id="short" title={<T en="In short" zh="简要说明" />}>
         <ul>
           <Li en="No sign-up, no email, no cookies for tracking and no analytics." zh="无需注册、无需邮箱，不使用追踪 Cookie，也不使用分析工具。" />
-          <Li en="Xenetra’s server only sends you the website. It stores nothing about you." zh="先拓的服务器只负责把网站发给您，不保存任何关于您的信息。" />
+          <Li en="Xenetra’s server sends you the website and runs the AI chat. It keeps no copy of your chats and no profile of you." zh="先拓的服务器负责发送网站并运行 AI 对话。它不保留您的对话副本，也不建立您的档案。" />
           <Li en="What you do onchain is public, as on any blockchain." zh="与任何区块链一样，您在链上的操作是公开的。" />
         </ul>
       </Sec>
@@ -21,10 +21,15 @@ export default function PrivacyPage() {
           <Li en="The trading key that places your Aster orders, encrypted. It cannot withdraw." zh="用于下 Aster 订单的交易密钥（已加密），无法提现。" />
           <Li en="Your post-quantum (ML-DSA-65) key, encrypted, and the receipts and launch certificates it signed." zh="您的抗量子（ML-DSA-65）密钥（已加密），以及它签署的收据和发行证书。" />
           <Li en="The list of tokens you launched from this browser." zh="您在本浏览器中发行的代币列表。" />
+          <Li en="Your AI chats, not encrypted on the device: anyone who can use this browser can read them. Delete them one by one or all at once in the chat’s settings." zh="您的 AI 对话，在设备上未加密：能使用此浏览器的人都能读取。可逐条删除，或在对话设置中一次全部删除。" />
         </ul>
       </Sec>
+      <Sec id="chat" title={<T en="The AI chat" zh="AI 对话" />}>
+        <P en="Your message is sealed in your browser and opened only in our server’s memory, which passes it to Anthropic, the company that runs the AI models. Anthropic sees the text of the message and the chat so far, not your IP address or wallet, and can keep it for a limited time under its own policy. Our server counts messages per IP address, in memory, to limit abuse." zh="消息在您的浏览器中封存，只在我们服务器的内存中打开，然后交给运行 AI 模型的公司 Anthropic。Anthropic 能看到消息内容和此前的对话，但看不到您的 IP 地址或钱包，并可按其政策在有限时间内保留。为防止滥用，我们的服务器会在内存中按 IP 地址统计消息数量。" />
+        <P en="Do not paste seed phrases, private keys or anything you would not share with a service provider." zh="请勿粘贴助记词、私钥，或任何您不愿与服务商分享的内容。" />
+      </Sec>
       <Sec id="services" title={<T en="Who your browser talks to" zh="您的浏览器会连接哪些服务" />}>
-        <P en="Xenetra has no backend in the middle: your browser connects to these services directly. Each can see your IP address, and the ones marked below also see your wallet address. Their own privacy policies apply." zh="先拓中间没有后端：您的浏览器直接连接以下服务。每个服务都能看到您的 IP 地址，标注的服务还会看到您的钱包地址。适用其各自的隐私政策。" />
+        <P en="For everything except the AI chat there is no Xenetra server in the middle: your browser connects to these services directly. Each can see your IP address, and the ones marked below also see your wallet address. Their own privacy policies apply." zh="除 AI 对话外，中间没有先拓的服务器：您的浏览器直接连接以下服务。每个服务都能看到您的 IP 地址，标注的服务还会看到您的钱包地址。适用其各自的隐私政策。" />
         <ul>
           <Li en={<><b>Aster</b>: prices, live trades, and your account, orders and positions (wallet address).</>} zh={<><b>Aster</b>：价格、实时成交，以及您的账户、订单和持仓（钱包地址）。</>} />
           <Li en={<><b>BNB Chain public nodes</b> (publicnode.com, bnbchain.org): balances and transactions (wallet address).</>} zh={<><b>BNB Chain 公共节点</b>（publicnode.com、bnbchain.org）：余额与交易（钱包地址）。</>} />

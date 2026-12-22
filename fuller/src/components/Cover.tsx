@@ -2,7 +2,7 @@
 // scroll down and back as you scroll up, slowly, eased so it glides. With reduced motion it is a still image.
 import { useEffect, useRef, useState } from 'react'
 import { Box, Typography } from '@mui/material'
-import { BRAND, ZOOM } from '../theme/tokens'
+import { BRAND } from '../theme/tokens'
 import { Mark } from './Logo'
 import { T, tr } from '../lib/i18n'
 
@@ -17,10 +17,9 @@ export function Cover() {
     const v = video.current, el = box.current
     if (!v || !el || still) return
     let target = 0, shown = 0, raf = 0
-    const zoom = () => (innerWidth >= 900 ? ZOOM : 1)
     const read = () => {
-      const r = el.getBoundingClientRect(), room = Math.max(1, r.height * zoom() - innerHeight)
-      const f = Math.min(1, Math.max(0, (-r.top * zoom()) / room))
+      const r = el.getBoundingClientRect(), room = Math.max(1, r.height - innerHeight)
+      const f = Math.min(1, Math.max(0, -r.top / room))
       target = f * (v.duration || 0)
       setP(f)
       if (!raf) raf = requestAnimationFrame(step)
@@ -39,10 +38,10 @@ export function Cover() {
     read()
     return () => { cancelAnimationFrame(raf); v.removeEventListener('loadedmetadata', read); removeEventListener('scroll', read); removeEventListener('resize', read) }
   }, [still])
-  const screen = { xs: '100svh', md: `calc(100svh / ${ZOOM})` }
-  const down = () => { const el = box.current; if (el) window.scrollTo({ top: (el.offsetTop + el.offsetHeight) * (innerWidth >= 900 ? ZOOM : 1), behavior: still ? 'auto' : 'smooth' }) }
+  const screen = '100svh'
+  const down = () => { const el = box.current; if (el) window.scrollTo({ top: el.offsetTop + el.offsetHeight, behavior: still ? 'auto' : 'smooth' }) }
   return (
-    <Box ref={box} component="section" aria-label={tr('Cover', '封面')} sx={{ position: 'relative', height: still ? screen : { xs: `${LENGTH * 100}svh`, md: `calc(${LENGTH * 100}svh / ${ZOOM})` }, background: '#02081F', color: '#fff' }}>
+    <Box ref={box} component="section" aria-label={tr('Cover', '封面')} sx={{ position: 'relative', height: still ? screen : `${LENGTH * 100}svh`, background: '#02081F', color: '#fff' }}>
       <Box sx={{ position: 'sticky', top: 0, height: screen, minHeight: 480, overflow: 'hidden' }}>
         <Box component="video" ref={video} muted playsInline preload="auto" poster="/media/cover.jpg" aria-hidden
           sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}>

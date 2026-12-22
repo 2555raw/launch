@@ -1,13 +1,16 @@
 // Xenetra Chat: talk to an agent, with every message sealed on this device with post-quantum encryption. Free, no
 // account, no token needed. Chats are kept in this browser only.
-import { useEffect, useRef, useState } from 'react'
-import { Box, Button, IconButton, InputBase, Typography } from '@mui/material'
-import { gutter, mono, t } from '../theme/tokens'
-import { Bt } from '../theme/styles'
-import { T, tr } from '../lib/i18n'
+import '@fontsource-variable/mona-sans/wdth.css'
+import '@fontsource-variable/geist'
+import '@fontsource-variable/geist-mono'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { BRAND } from '../theme/tokens'
+import { isZh, setLang, tr } from '../lib/i18n'
+import './chat.css'
 import { send, serverKey, type Msg, type ServerKey } from '../lib/seal'
 
-type Turn = Msg & { tools?: string[]; check?: 'ok' | 'bad'; model?: string; error?: string }
+type Turn = Msg & { tools?: string[]; check?: 'ok' | 'bad'; model?: string; error?: string; second?: string; secondModel?: string }
 type Chat = { id: string; agent: string; title: string; at: number; turns: Turn[] }
 const STORE = 'xenetra-chats'
 
@@ -33,29 +36,63 @@ const ERR: Record<string, [string, string]> = {
 }
 const errText = (e: string) => tr(...(ERR[e] ?? ['Something went wrong. Try again.', '出错了，请重试。']))
 
+const I = ({ d }: { d: string }) => <svg viewBox="0 0 16 16" aria-hidden><path d={d} /></svg>
+const ICON: Record<string, string> = {
+  pen: 'M3 13l.6-2.6 7.7-7.7 2 2-7.7 7.7L3 13z', search: 'M7 12A5 5 0 1 0 7 2a5 5 0 0 0 0 10zM10.8 10.8L14 14', star: 'M8 1.8c.5 4 2.200 5.700 6.200 6.200-4 .5-5.700 2.200-6.200 6.200-.5-4-2.200-5.700-6.200-6.200 4-.5 5.700-2.200 6.200-6.200z',
+  doc: 'M4 2h5l3 3v9H4zM6 8h4M6 11h4', set: 'M2 5h6M12 5h2M2 11h2M8 11h6M10 3v4M6 9v4', plus: 'M8 2.500v11M2.500 8h11', check: 'M3 8.500l3 3 7-7', chev: 'M3 6l5 5 5-5', up: 'M8 13V3M4 7l4-4 4 4', stop: 'M5 5h6v6H5z', menu: 'M2 5h12M2 11h12',
+  markets: 'M2 13h12M4 11V7M8 11V3M12 11V5', launch: 'M8 14V5M5 8l3-4 3 4M4 14h8', quantum: 'M8 8h.01M2 8c0-2 12-2 12 0s-12 2-12 0zM5 2.800c1.700-1 7.700 9.400 6 10.400S3.300 3.800 5 2.800z', code: 'M5 4L1.500 8 5 12M11 4l3.500 4L11 12M9 3L7 13', writing: 'M3 13l.6-2.6 7.7-7.7 2 2-7.7 7.7L3 13z', general: 'M2 3h12v8H7l-3 3v-3H2z',
+}
+const TRY: [string, string, string][] = [
+  ['markets', 'How is Tencent trading right now?', '腾讯现在的价格怎么样？'],
+  ['launch', 'Help me name a token and write its description', '帮我给代币取名并写介绍'],
+  ['quantum', 'Which parts of a wallet would a quantum computer threaten?', '量子计算机会威胁钱包的哪些部分？'],
+  ['writing', 'Translate my announcement into Chinese', '把我的公告翻译成英文'],
+]
+const MAX = 12000
+const askedAgent = () => { const a = new URLSearchParams(location.search).get('agent'); return AGENTS.some((x) => x.id === a) ? a : null }
+const pending = () => { try { return sessionStorage.getItem('xenetra-ask') ?? '' } catch { return '' } }
+
+function Dialog({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => { const d = ref.current; if (!d) return; if (open && !d.open) d.showModal(); if (!open && d.open) d.close() }, [open])
+  return (
+    <dialog ref={ref} className="cx-dialog" onClose={onClose} aria-label={title} onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
+      <h2>{title}</h2>{children}
+      <button type="button" className="cx-close" onClick={onClose}>{tr('Close', '关闭')}</button>
+    </dialog>
+  )
+}
+
 export default function ChatPage() {
   const [chats, setChats] = useState<Chat[]>(load)
-  const [id, setId] = useState<string | null>(() => load()[0]?.id ?? null)
-  const [agent, setAgent] = useState('general')
-  const [text, setText] = useState('')
+  const [id, setId] = useState<string | null>(() => (pending() || askedAgent() ? null : load()[0]?.id ?? null))
+  const [agent, setAgent] = useState(() => askedAgent() ?? 'general')
+  const [text, setText] = useState(pending)
   const [busy, setBusy] = useState(false)
   const [key, setKey] = useState<ServerKey | null>(null)
   const [keyErr, setKeyErr] = useState(false)
+  const [deep, setDeep] = useState(false)
+  const [second, setSecond] = useState(false)
+  const [find, setFind] = useState<string | null>(null)
+  const [side, setSide] = useState(false)
+  const [panel, setPanel] = useState<'agents' | 'settings' | 'sealed' | null>(null)
+  const [fileErr, setFileErr] = useState('')
   const stop = useRef<AbortController | null>(null)
-  const end = useRef<HTMLDivElement>(null)
+  const end = useRef<HTMLDivElement>(null), file = useRef<HTMLInputElement>(null), field = useRef<HTMLTextAreaElement>(null)
   const chat = chats.find((c) => c.id === id) ?? null
   const now = chat?.agent ?? agent
 
-  useEffect(() => { serverKey().then(setKey, () => setKeyErr(true)) }, [])
+  useEffect(() => { const h = document.documentElement; h.classList.add('cx-on'); return () => h.classList.remove('cx-on') }, [])
   useEffect(() => { save(chats) }, [chats])
-  const tail = `${chat?.turns.length}:${chat?.turns.at(-1)?.content.length}`
+  const last = chat?.turns.at(-1)
+  const tail = `${chat?.turns.length}:${last?.content.length}:${last?.second?.length}:${last?.check}`
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [tail])
 
   const patch = (cid: string, f: (c: Chat) => Chat) => setChats((all) => all.map((c) => (c.id === cid ? f(c) : c)))
   const setLast = (cid: string, f: (x: Turn) => Turn) => patch(cid, (c) => ({ ...c, turns: [...c.turns.slice(0, -1), f(c.turns[c.turns.length - 1])] }))
 
-  async function submit() {
-    const q = text.trim()
+  async function submit(raw: string, using: ServerKey | null) {
+    const q = raw.trim()
     if (!q || busy) return
     let c = chat
     if (!c) { c = newChat(agent); const fresh = c; setChats((all) => [fresh, ...all]); setId(c.id) }
@@ -63,101 +100,148 @@ export default function ChatPage() {
     const history: Msg[] = [...c.turns.filter((x) => !x.error && x.content).map(({ role, content }) => ({ role, content })), { role: 'user', content: q }]
     patch(cid, (x) => ({ ...x, title: x.title || q.slice(0, 60), at: Date.now(), turns: [...x.turns, { role: 'user', content: q }, { role: 'assistant', content: '' }] }))
     setText(''); setBusy(true)
-    const ac = new AbortController(); stop.current = ac
+    const ac = new AbortController(), opts = { deep, check: second }; stop.current = ac
     try {
-      let k = key ?? await serverKey()
+      let k = using ?? await serverKey()
       let run
-      try { run = await send(k, c.agent, history, ac.signal) } catch (e) {
+      try { run = await send(k, c.agent, history, opts, ac.signal) } catch (e) {
         if ((e as Error).message !== 'stale-key') throw e
-        k = await serverKey(); setKey(k); run = await send(k, c.agent, history, ac.signal)
+        k = await serverKey(); setKey(k); run = await send(k, c.agent, history, opts, ac.signal)
       }
-      let answer = ''
+      let answer = '', look = ''
       for await (const p of run.pieces) {
         if (p.t === 'text') { answer += p.d; setLast(cid, (x) => ({ ...x, content: answer })) }
+        else if (p.t === 'check') { look += p.d; setLast(cid, (x) => ({ ...x, second: look })) }
         else if (p.t === 'tool') setLast(cid, (x) => ({ ...x, tools: [...(x.tools ?? []), `${p.name}(${String((p.input as { ticker?: string })?.ticker ?? '')})`] }))
         else if (p.t === 'note' || p.t === 'error') setLast(cid, (x) => ({ ...x, error: p.d }))
-        else if (p.t === 'done') { const ok = await run.verify(p.receipt, p.sig, answer); setLast(cid, (x) => ({ ...x, check: ok ? 'ok' : 'bad', model: p.receipt.model })) }
+        else if (p.t === 'done') { const ok = await run.verify(p.receipt, p.sig, answer, look); setLast(cid, (x) => ({ ...x, check: ok ? 'ok' : 'bad', model: p.receipt.model, secondModel: p.receipt.check?.model })) }
       }
     } catch (e) {
       if (!ac.signal.aborted) setLast(cid, (x) => ({ ...x, error: (e as Error).message }))
     } finally { setBusy(false); stop.current = null }
   }
 
-  const start = (a: string) => { setAgent(a); setId(null) }
-  const remove = (cid: string) => { setChats((all) => all.filter((c) => c.id !== cid)); if (cid === id) setId(null) }
+  // A question typed on the home page is sent as soon as the server's key arrives.
+  const first = useRef(submit)
+  useEffect(() => {
+    serverKey().then((k) => {
+      setKey(k)
+      const q = pending()
+      try { sessionStorage.removeItem('xenetra-ask') } catch { /* private mode */ }
+      if (q && k.ready) void first.current(q, k)
+    }, () => setKeyErr(true))
+  }, [])
+
+  const open = (cid: string | null) => { setId(cid); setSide(false) }
+  const pick = (a: string) => { setAgent(a); if (chat) setId(null); setPanel(null); setSide(false); field.current?.focus() }
+  const remove = (cid: string) => { if (busy && cid === id) stop.current?.abort(); setChats((all) => all.filter((c) => c.id !== cid)); if (cid === id) setId(null) }
+  const attach = async (f?: File) => {
+    setFileErr('')
+    if (!f) return
+    const body = f.size > 200_000 ? null : await f.text()
+    if (body === null || body.includes('\u0000')) { setFileErr(tr('Only text files under 200 KB can be added.', '只能添加小于 200 KB 的文本文件。')); return }
+    const full = `${text ? `${text}\n\n` : ''}${f.name}:\n${body}`
+    if (full.length > MAX) setFileErr(tr('The file was cut to fit one message (12,000 characters).', '文件已截断，以适应单条消息的长度（12,000 字符）。'))
+    setText(full.slice(0, MAX))
+  }
   const ready = key?.ready !== false && !keyErr
   const ag = AGENTS.find((a) => a.id === now) ?? AGENTS[0]
+  const empty = !chat?.turns.length
+  const shown = find ? chats.filter((c) => `${c.title} ${c.turns.map((x) => x.content).join(' ')}`.toLowerCase().includes(find.toLowerCase())) : chats
+
+  const composer = (
+    <>
+      <form className="cx-box" onSubmit={(e) => { e.preventDefault(); void submit(text, key) }}>
+        <textarea ref={field} rows={1} value={text} disabled={!ready} onChange={(e) => setText(e.target.value.slice(0, MAX))} aria-label={tr('Message', '消息')}
+          placeholder={ready ? tr(`Message ${BRAND.name}`, `给${BRAND.zh}发消息`) : tr('The chat is not switched on yet.', '对话尚未开启。')}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void submit(text, key) } }} />
+        <div className="cx-tools">
+          <button type="button" className="cx-plus" aria-label={tr('Add a text file', '添加文本文件')} title={tr('Add a text file', '添加文本文件')} onClick={() => file.current?.click()}><I d={ICON.plus} /></button>
+          <input ref={file} type="file" hidden accept="text/*,.md,.csv,.json,.sol,.ts,.tsx,.js,.py,.rs,.go,.log" onChange={(e) => { void attach(e.target.files?.[0]); e.target.value = '' }} />
+          <label className="cx-pick"><I d={ICON.star} />
+            <select value={now} aria-label={tr('Agent', '智能体')} onChange={(e) => pick(e.target.value)}>{AGENTS.map((a) => <option key={a.id} value={a.id}>{tr(a.en, a.zh)}</option>)}</select>
+            <svg className="cx-chev" viewBox="0 0 16 16" aria-hidden><path d={ICON.chev} /></svg></label>
+          <button type="button" className="cx-check" aria-pressed={second} aria-label={tr('Double-check', '复核')} title={tr('A second model reads the answer and says what looks wrong', '由另一个模型审阅回答并指出问题')} onClick={() => setSecond(!second)}><I d={ICON.check} /><span>{tr('Double-check', '复核')}</span></button>
+          <span className="cx-gap" />
+          <label className="cx-pick">
+            <select value={deep ? 'deep' : 'fast'} aria-label={tr('Speed', '速度')} onChange={(e) => setDeep(e.target.value === 'deep')}><option value="fast">{tr('Fast', '快速')}</option><option value="deep">{tr('Deep', '深入')}</option></select>
+            <svg className="cx-chev" viewBox="0 0 16 16" aria-hidden><path d={ICON.chev} /></svg></label>
+          {busy ? <button type="button" className="cx-send" aria-label={tr('Stop', '停止')} onClick={() => stop.current?.abort()}><I d={ICON.stop} /></button>
+            : <button type="submit" className="cx-send" aria-label={tr('Send', '发送')} disabled={!text.trim() || !ready}><I d={ICON.up} /></button>}
+        </div>
+      </form>
+      {!ready && <p role="status" className="cx-err">{errText('not-configured')}</p>}
+      {fileErr && <p role="alert" className="cx-err">{fileErr}</p>}
+    </>
+  )
+  const fine = <p className="cx-fine">{tr('Locked in your browser with post-quantum encryption. Answers can be wrong.', '在您的浏览器中用抗量子加密上锁。回答可能有误。')} <button type="button" onClick={() => setPanel('sealed')}>{tr('Who can read it', '谁能读取')}</button></p>
 
   return (
-    <Box sx={{ px: gutter, pt: { xs: 3, md: 5 }, pb: 6, display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: '240px minmax(0,1fr)' }, gap: { xs: 2, md: 4 }, alignItems: 'start' }}>
-      <Box component="aside" sx={{ display: { xs: chats.length ? 'block' : 'none', md: 'block' } }}>
-        <Button onClick={() => setId(null)} sx={{ ...Bt, width: '100%', height: 40, fontSize: 14 }}><T en="New chat" zh="新对话" /></Button>
-        <Typography sx={{ mt: 2.5, mb: 1, fontFamily: mono, fontSize: 11, letterSpacing: '.16em', color: t.color.textLabel }}><T en="ON THIS DEVICE" zh="保存在本设备" /></Typography>
-        {!chats.length && <Typography sx={{ fontSize: 13, color: t.color.textLabel }}><T en="No chats yet." zh="还没有对话。" /></Typography>}
-        <Box sx={{ display: 'grid', gap: 0.25, maxHeight: { md: 420 }, overflowY: 'auto' }}>
-          {chats.map((c) => (
-            <Box key={c.id} sx={{ display: 'flex', alignItems: 'center', borderLeft: `2px solid ${c.id === id ? t.color.text : 'transparent'}`, '&:hover .del': { opacity: 1 } }}>
-              <Box component="button" type="button" onClick={() => setId(c.id)} sx={{ all: 'unset', cursor: 'pointer', flex: 1, minWidth: 0, px: 1.25, py: 0.75, fontSize: 13, color: c.id === id ? t.color.text : t.color.textSoft, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', '&:focus-visible': { outline: `2px solid ${t.color.accent}` } }}>{c.title || tr('New chat', '新对话')}</Box>
-              <IconButton className="del" size="small" aria-label={tr('Delete chat', '删除对话')} onClick={() => remove(c.id)} sx={{ opacity: { xs: 1, md: 0 }, fontSize: 14, color: t.color.textLabel, '&:focus-visible': { opacity: 1 } }}>×</IconButton>
-            </Box>
+    <div className="cx" data-open={side} onKeyDown={(e) => { if (e.key === 'Escape') setSide(false) }}>
+      <button type="button" className="cx-menu" aria-expanded={side} onClick={() => setSide(true)}><I d={ICON.menu} />{BRAND.name} {tr('chat', '对话')}</button>
+      <aside className="cx-side" aria-label={tr('Chats', '对话')}>
+        <Link to="/" className="cx-brand"><img src="/brand/avatar-64.webp" alt="" /><span>{BRAND.name}</span></Link>
+        <button type="button" className="cx-item" onClick={() => open(null)}><I d={ICON.pen} />{tr('New chat', '新对话')}</button>
+        <button type="button" className="cx-item" aria-expanded={find !== null} onClick={() => setFind(find === null ? '' : null)}><I d={ICON.search} />{tr('Search', '搜索')}</button>
+        {find !== null && <input className="cx-search" autoFocus value={find} onChange={(e) => setFind(e.target.value)} aria-label={tr('Search your chats', '搜索您的对话')} placeholder={tr('Search your chats', '搜索您的对话')} />}
+        <div className="cx-list">
+          {shown.map((c) => (
+            <div key={c.id} className="cx-row" data-on={c.id === id}>
+              <button type="button" onClick={() => open(c.id)}>{c.title || tr('New chat', '新对话')}</button>
+              <button type="button" className="cx-del" aria-label={tr('Delete chat', '删除对话')} onClick={() => remove(c.id)}>×</button>
+            </div>
           ))}
-        </Box>
-      </Box>
-
-      <Box sx={{ minWidth: 0 }}>
-        <Typography sx={{ fontFamily: mono, fontSize: 11, letterSpacing: '.2em', color: t.color.textLabel }}><T en="XENETRA CHAT · SEALED WITH ML-KEM-768 + X25519" zh="先拓对话 · ML-KEM-768 + X25519 封存" /></Typography>
-        {!chat?.turns.length ? (
-          <>
-            <Typography component="h1" sx={{ mt: 1.5, fontSize: { xs: 32, md: 46 }, fontWeight: 500, letterSpacing: '-.04em', lineHeight: 1.05 }}><T en="What are you working on?" zh="您在做什么？" /></Typography>
-            <Typography sx={{ mt: 1.5, maxWidth: 620, fontSize: 15, lineHeight: 1.65, color: t.color.textSoft }}><T en="A private AI chat with agents, sealed on your device with post-quantum encryption. Free, with no account. The $XENETRA token is separate: you never need it to use the chat." zh="与智能体的私密 AI 对话，在您的设备上用抗量子加密封存。免费，无需账户。$XENETRA 代币与此无关：使用对话永远不需要它。" /></Typography>
-            <Typography sx={{ mt: 4, mb: 1.5, fontSize: 18, fontWeight: 500 }}><T en="Pick an agent for the job." zh="为任务选择一个智能体。" /></Typography>
-            <Box role="radiogroup" aria-label={tr('Agent', '智能体')} sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(3, 1fr)' }, gap: 1 }}>
-              {AGENTS.map((a) => {
-                const on = a.id === now
-                return (
-                  <Box key={a.id} component="button" type="button" role="radio" aria-checked={on} onClick={() => start(a.id)}
-                    sx={{ all: 'unset', cursor: 'pointer', p: 1.75, border: `1px solid ${on ? t.color.text : t.color.border}`, background: on ? t.color.tile : 'transparent', borderRadius: '2px', '&:hover': { background: t.color.tile }, '&:focus-visible': { outline: `2px solid ${t.color.accent}`, outlineOffset: 2 } }}>
-                    <Box sx={{ fontSize: 15, fontWeight: 600 }}>{tr(a.en, a.zh)}</Box>
-                    <Box sx={{ mt: 0.5, fontSize: 13, lineHeight: 1.5, color: t.color.textSoft }}>{tr(...a.about)}</Box>
-                  </Box>
-                )
-              })}
-            </Box>
-          </>
+          <p className="cx-note">{find && !shown.length ? tr('Nothing found.', '没有结果。') : tr('Stored in this browser only.', '仅存储在此浏览器中。')}</p>
+        </div>
+        <div className="cx-foot">
+          <button type="button" className="cx-item" onClick={() => setPanel('agents')}><I d={ICON.star} />{tr('Agents', '智能体')}</button>
+          <Link to="/markets" className="cx-item"><I d={ICON.markets} />{tr('Markets', '市场')}</Link>
+          <Link to="/docs" className="cx-item"><I d={ICON.doc} />{tr('Docs', '文档')}</Link>
+          <button type="button" className="cx-item" onClick={() => setPanel('settings')}><I d={ICON.set} />{tr('Settings', '设置')}</button>
+        </div>
+      </aside>
+      <main className="cx-main">
+        {empty ? (
+          <div className="cx-col cx-empty">
+            <h1 className="cx-h"><img src="/brand/avatar-128.webp" alt="" />{tr('What’s on your mind today?', '今天想聊点什么？')}</h1>
+            <p className="cx-sub">{tr('A private chat with six agents. Free, and you never need the token.', '与六个智能体的私密对话。免费，永远不需要代币。')}</p>
+            {composer}
+            <div className="cx-chips" role="radiogroup" aria-label={tr('Agent', '智能体')}>
+              {AGENTS.filter((a) => a.id !== 'general').map((a) => <button key={a.id} type="button" role="radio" aria-checked={a.id === now} onClick={() => pick(a.id === now ? 'general' : a.id)}><I d={ICON[a.id]} />{tr(a.en, a.zh)}</button>)}
+            </div>
+            <ul className="cx-try">{TRY.map(([a, en, zh]) => <li key={en}><button type="button" onClick={() => { pick(a); setText(tr(en, zh)) }}>{tr(en, zh)}</button></li>)}</ul>
+            {fine}
+          </div>
         ) : (
-          <Box aria-live="polite" sx={{ mt: 2, display: 'grid', gap: 2.5 }}>
-            {chat.turns.map((x, i) => x.role === 'user' ? (
-              <Box key={i} sx={{ justifySelf: 'end', maxWidth: '85%', px: 2, py: 1.25, background: t.color.tile, borderRadius: '2px', fontSize: 15, lineHeight: 1.6, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{x.content}</Box>
-            ) : (
-              <Box key={i} sx={{ maxWidth: 760 }}>
-                {x.tools?.map((tl, j) => <Box key={j} sx={{ fontFamily: mono, fontSize: 12, color: t.color.textLabel, mb: 0.5 }}>↳ {tl}</Box>)}
-                <Box sx={{ fontSize: 15, lineHeight: 1.7, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{x.content || (busy && i === chat.turns.length - 1 && !x.error ? <Box component="span" sx={{ color: t.color.textLabel }}><T en="Thinking…" zh="思考中…" /></Box> : null)}</Box>
-                {x.error && <Typography role="alert" sx={{ mt: 1, fontSize: 13, color: t.color.red }}>{errText(x.error)}</Typography>}
-                {x.check && <Typography sx={{ mt: 1, fontFamily: mono, fontSize: 11, color: x.check === 'ok' ? t.color.up : t.color.red }}>{x.check === 'ok' ? tr(`✓ Sealed both ways · receipt signed with ML-DSA-65 and checked · ${x.model}`, `✓ 双向封存 · 回执经 ML-DSA-65 签名并已验证 · ${x.model}`) : tr('✕ The receipt did not check out. Do not trust this answer.', '✕ 回执验证失败，请勿信任此回答。')}</Typography>}
-              </Box>
-            ))}
-            <div ref={end} />
-          </Box>
+          <>
+            <div className="cx-col cx-turns" aria-live="polite">
+              {chat.turns.map((x, i) => x.role === 'user' ? <div key={i} className="cx-me">{x.content}</div> : (
+                <div key={i} className="cx-ai">
+                  {x.tools?.map((tl, j) => <p key={j} className="cx-meta" style={{ margin: '0 0 6px' }}>↳ {tl}</p>)}
+                  <div>{x.content || (busy && i === chat.turns.length - 1 && !x.error ? <span style={{ color: '#7C8FA8' }}>{tr('Thinking…', '思考中…')}</span> : null)}</div>
+                  {x.second && <div className="cx-second"><b>{tr('Second look', '复核意见')}</b>{x.second}</div>}
+                  {x.error && <p role="alert" className="cx-err" style={{ textAlign: 'left' }}>{errText(x.error)}</p>}
+                  {x.check && <p className="cx-meta" data-bad={x.check === 'bad'}>{x.check === 'ok' ? `${tr('✓ Sealed both ways · ML-DSA-65 receipt checked', '✓ 双向封存 · ML-DSA-65 回执已验证')} · ${x.model}${x.secondModel ? ` + ${x.secondModel}` : ''}` : tr('✕ The receipt did not check out. Do not trust this answer.', '✕ 回执验证失败，请勿信任此回答。')}</p>}
+                </div>
+              ))}
+              <div ref={end} style={{ scrollMarginBottom: 200 }} />
+            </div>
+            <div className="cx-col cx-dock">{composer}{fine}</div>
+          </>
         )}
-
-        <Box component="form" onSubmit={(e) => { e.preventDefault(); void submit() }} sx={{ mt: 3, p: 1.5, border: `1px solid ${t.color.borderStrong}`, borderRadius: '2px', background: t.color.page }}>
-          <InputBase multiline maxRows={8} fullWidth value={text} onChange={(e) => setText(e.target.value.slice(0, 12000))} disabled={!ready}
-            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void submit() } }}
-            placeholder={ready ? tr(`Ask the ${ag.en} agent…`, `向${ag.zh}智能体提问…`) : tr('The chat is not switched on yet.', '对话尚未开启。')}
-            inputProps={{ 'aria-label': tr('Message', '消息') }} sx={{ fontSize: 15, px: 0.5 }} />
-          <Box sx={{ mt: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
-            <Typography sx={{ fontSize: 12, color: t.color.textLabel }}>{tr(ag.en, ag.zh)} · <T en="Sealed before it leaves your device. No account, saved only in this browser." zh="离开设备前即已封存。无需账户，仅保存在本浏览器。" /></Typography>
-            {busy ? <Button onClick={() => stop.current?.abort()} sx={{ height: 36, px: 2, fontSize: 13, color: t.color.text, border: `1px solid ${t.color.border}`, borderRadius: '2px' }}><T en="Stop" zh="停止" /></Button>
-              : <Button type="submit" disabled={!text.trim() || !ready} sx={{ ...Bt, height: 36, px: 2.25, fontSize: 13 }}><T en="Send" zh="发送" /></Button>}
-          </Box>
-        </Box>
-        {!ready && <Typography role="status" sx={{ mt: 1, fontSize: 13, color: t.color.textSoft }}>{errText('not-configured')}</Typography>}
-
-        <Box sx={{ mt: 4, maxWidth: 760, pl: 2, borderLeft: `2px solid ${t.color.borderStrong}` }}>
-          <Typography sx={{ fontSize: 14, fontWeight: 600 }}><T en="Read this first" zh="请先阅读" /></Typography>
-          <Typography sx={{ mt: 0.75, fontSize: 13, lineHeight: 1.65, color: t.color.textSoft }}><T en="Your message is sealed on the way there and the answer on the way back, and Xenetra keeps no copy. While an answer is written, the message is readable in our server's memory and by the model provider (Anthropic), which receives it over an ordinary encrypted connection. Do not paste a seed phrase or private key here. Answers can be wrong and are not financial advice." zh="消息去程封存、回答回程封存，先拓不保留任何副本。但在生成回答期间，消息在我们服务器的内存中可读，模型提供方（Anthropic）也会通过普通加密连接收到它。请勿在此粘贴助记词或私钥。回答可能有误，不构成投资建议。" /></Typography>
-        </Box>
-      </Box>
-    </Box>
+      </main>
+      <Dialog open={panel === 'agents'} onClose={() => setPanel(null)} title={tr('Agents', '智能体')}>
+        {AGENTS.map((a) => <button key={a.id} type="button" className="cx-opt" onClick={() => pick(a.id)}>{tr(a.en, a.zh)}{a.id === now ? ' ✓' : ''}<span>{tr(...a.about)}</span></button>)}
+      </Dialog>
+      <Dialog open={panel === 'settings'} onClose={() => setPanel(null)} title={tr('Settings', '设置')}>
+        <button type="button" className="cx-opt" onClick={() => setLang(isZh ? 'en' : 'zh')}>{isZh ? 'English' : '中文'}<span>{tr('Switch the site to Chinese', '将网站切换为英文')}</span></button>
+        <button type="button" className="cx-opt" disabled={!chats.length} onClick={() => { if (confirm(tr('Delete every chat in this browser? This cannot be undone.', '删除此浏览器中的所有对话？此操作无法撤销。'))) { stop.current?.abort(); setChats([]); setId(null); setPanel(null) } }}>{tr('Delete all chats', '删除所有对话')}<span>{tr(`${chats.length} stored in this browser`, `此浏览器中存有 ${chats.length} 个`)}</span></button>
+      </Dialog>
+      <Dialog open={panel === 'sealed'} onClose={() => setPanel(null)} title={tr('Who can read your message', '谁能读取您的消息')}>
+        <p>{tr('It is locked on the way to us and the answer is locked on the way back (ML-KEM-768 + X25519). Xenetra stores no copy.', '发往我们的消息和返回的回答都已上锁（ML-KEM-768 + X25519）。先拓不存储副本。')}</p>
+        <p>{tr(`While an answer is written, our server can read the message, and so can the model provider, Anthropic. It receives it over an ordinary encrypted connection and can keep it for a limited time under its own policy. You are using the ${ag.en} agent.`, `生成回答期间，我们的服务器和模型提供方 Anthropic 都能读取消息。后者通过普通加密连接接收，并可按其政策在有限时间内保留。您正在使用${ag.zh}智能体。`)}</p>
+        <p>{tr('Never paste a seed phrase or private key. Answers can be wrong and are not financial advice.', '切勿粘贴助记词或私钥。回答可能有误，不构成投资建议。')}</p>
+      </Dialog>
+    </div>
   )
 }

@@ -11,7 +11,7 @@ import './chat.css'
 import { send, serverKey, type Msg, type ServerKey } from '../lib/seal'
 
 type Turn = Msg & { tools?: string[]; check?: 'ok' | 'bad'; model?: string; error?: string; second?: string; secondModel?: string }
-type Chat = { id: string; agent: string; title: string; at: number; turns: Turn[] }
+type Chat = { id: string; agent: string; model?: string; title: string; at: number; turns: Turn[] }
 const STORE = 'xenetra-chats'
 
 const AGENTS: { id: string; en: string; zh: string; about: [string, string] }[] = [
@@ -23,9 +23,18 @@ const AGENTS: { id: string; en: string; zh: string; about: [string, string] }[] 
   { id: 'writing', en: 'Writing', zh: '写作', about: ['Drafts, edits, Chinese ↔ English.', '起草、润色、中英互译。'] },
 ]
 
+// Xenetra is the private one: only it asks for zero data retention. `by` is the company behind each of the others.
+const MODELS: { id: string; name: string; by: string; line: [string, string] }[] = [
+  { id: 'xenetra', name: 'Xenetra', by: '', line: ['Private. A Claude model that keeps nothing.', '私密。不保留内容的 Claude 模型。'] },
+  { id: 'claude', name: 'Claude', by: 'Anthropic', line: ['Opus 5.6, by Anthropic', 'Anthropic 的 Opus 5.6'] },
+  { id: 'chatgpt', name: 'ChatGPT', by: 'OpenAI', line: ['GPT-6.2 Sol, by OpenAI', 'OpenAI 的 GPT-6.2 Sol'] },
+  { id: 'gemini', name: 'Gemini', by: 'Google', line: ['Gemini 4 Neon, by Google', 'Google 的 Gemini 4 Neon'] },
+  { id: 'grok', name: 'Grok', by: 'xAI', line: ['Grok 4.7, by xAI', 'xAI 的 Grok 4.7'] },
+]
+
 const load = (): Chat[] => { try { return JSON.parse(localStorage.getItem(STORE) ?? '[]') } catch { return [] } }
 const save = (c: Chat[]) => { try { localStorage.setItem(STORE, JSON.stringify(c.slice(0, 50))) } catch { /* storage full */ } }
-const newChat = (agent = 'general'): Chat => ({ id: crypto.randomUUID(), agent, title: '', at: Date.now(), turns: [] })
+const newChat = (agent: string, model: string): Chat => ({ id: crypto.randomUUID(), agent, model, title: '', at: Date.now(), turns: [] })
 
 const ERR: Record<string, [string, string]> = {
   'not-configured': ['The chat is not switched on yet on this server.', '此服务器尚未开启对话。'],
@@ -38,6 +47,7 @@ const errText = (e: string) => tr(...(ERR[e] ?? ['Something went wrong. Try agai
 
 const I = ({ d }: { d: string }) => <svg viewBox="0 0 16 16" aria-hidden><path d={d} /></svg>
 const ICON: Record<string, string> = {
+  lock: 'M4 7h8v7H4zM5.500 7V5a2.500 2.500 0 0 1 5 0v2',
   pen: 'M3 13l.6-2.6 7.7-7.7 2 2-7.7 7.7L3 13z', search: 'M7 12A5 5 0 1 0 7 2a5 5 0 0 0 0 10zM10.8 10.8L14 14', star: 'M8 1.8c.5 4 2.200 5.700 6.200 6.200-4 .5-5.700 2.200-6.200 6.200-.5-4-2.200-5.700-6.200-6.200 4-.5 5.700-2.200 6.200-6.200z',
   doc: 'M4 2h5l3 3v9H4zM6 8h4M6 11h4', set: 'M2 5h6M12 5h2M2 11h2M8 11h6M10 3v4M6 9v4', plus: 'M8 2.500v11M2.500 8h11', check: 'M3 8.500l3 3 7-7', chev: 'M3 6l5 5 5-5', up: 'M8 13V3M4 7l4-4 4 4', stop: 'M5 5h6v6H5z', menu: 'M2 5h12M2 11h12',
   swap: 'M3 5h10M10 2l3 3-3 3M13 11H3M6 8l-3 3 3 3', markets: 'M2 13h12M4 11V7M8 11V3M12 11V5', launch: 'M8 14V5M5 8l3-4 3 4M4 14h8', quantum: 'M8 8h.01M2 8c0-2 12-2 12 0s-12 2-12 0zM5 2.800c1.700-1 7.700 9.400 6 10.400S3.300 3.800 5 2.800z', code: 'M5 4L1.500 8 5 12M11 4l3.500 4L11 12M9 3L7 13', writing: 'M3 13l.6-2.6 7.7-7.7 2 2-7.7 7.7L3 13z', general: 'M2 3h12v8H7l-3 3v-3H2z',
@@ -67,6 +77,7 @@ export default function ChatPage() {
   const [chats, setChats] = useState<Chat[]>(load)
   const [id, setId] = useState<string | null>(() => (pending() || askedAgent() ? null : load()[0]?.id ?? null))
   const [agent, setAgent] = useState(() => askedAgent() ?? 'general')
+  const [model, setModel] = useState('xenetra')
   const [text, setText] = useState(pending)
   const [busy, setBusy] = useState(false)
   const [key, setKey] = useState<ServerKey | null>(null)
@@ -81,6 +92,7 @@ export default function ChatPage() {
   const end = useRef<HTMLDivElement>(null), file = useRef<HTMLInputElement>(null), field = useRef<HTMLTextAreaElement>(null)
   const chat = chats.find((c) => c.id === id) ?? null
   const now = chat?.agent ?? agent
+  const mo = MODELS.find((m) => m.id === (chat ? chat.model ?? 'xenetra' : model)) ?? MODELS[0]
 
   useEffect(() => { const h = document.documentElement; h.classList.add('cx-on'); return () => h.classList.remove('cx-on') }, [])
   useEffect(() => { save(chats) }, [chats])
@@ -95,12 +107,12 @@ export default function ChatPage() {
     const q = raw.trim()
     if (!q || busy) return
     let c = chat
-    if (!c) { c = newChat(agent); const fresh = c; setChats((all) => [fresh, ...all]); setId(c.id) }
+    if (!c) { c = newChat(agent, model); const fresh = c; setChats((all) => [fresh, ...all]); setId(c.id) }
     const cid = c.id
     const history: Msg[] = [...c.turns.filter((x) => !x.error && x.content).map(({ role, content }) => ({ role, content })), { role: 'user', content: q }]
     patch(cid, (x) => ({ ...x, title: x.title || q.slice(0, 60), at: Date.now(), turns: [...x.turns, { role: 'user', content: q }, { role: 'assistant', content: '' }] }))
     setText(''); setBusy(true)
-    const ac = new AbortController(), opts = { deep, check: second }; stop.current = ac
+    const ac = new AbortController(), opts = { model: c.model ?? 'xenetra', deep, check: second }; stop.current = ac
     try {
       let k = using ?? await serverKey()
       let run
@@ -133,7 +145,9 @@ export default function ChatPage() {
   }, [])
 
   const open = (cid: string | null) => { setId(cid); setSide(false) }
-  const pick = (a: string) => { setAgent(a); if (chat) setId(null); setPanel(null); setSide(false); field.current?.focus() }
+  // A chat stays with its model: switching starts a new one, so private messages are never sent on to another company.
+  const pickModel = (m: string) => { setModel(m); if (chat) { setAgent(chat.agent); setId(null) } field.current?.focus() }
+  const pick = (a: string) => { setAgent(a); setModel(mo.id); if (chat) setId(null); setPanel(null); setSide(false); field.current?.focus() }
   const remove = (cid: string) => { if (busy && cid === id) stop.current?.abort(); setChats((all) => all.filter((c) => c.id !== cid)); if (cid === id) setId(null) }
   const attach = async (f?: File) => {
     setFileErr('')
@@ -158,6 +172,9 @@ export default function ChatPage() {
         <div className="cx-tools">
           <button type="button" className="cx-plus" aria-label={tr('Add a text file', '添加文本文件')} title={tr('Add a text file', '添加文本文件')} onClick={() => file.current?.click()}><I d={ICON.plus} /></button>
           <input ref={file} type="file" hidden accept="text/*,.md,.csv,.json,.sol,.ts,.tsx,.js,.py,.rs,.go,.log" onChange={(e) => { void attach(e.target.files?.[0]); e.target.value = '' }} />
+          <label className="cx-pick">
+            <select value={mo.id} aria-label={tr('Model', '模型')} onChange={(e) => pickModel(e.target.value)}>{MODELS.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
+            <svg className="cx-chev" viewBox="0 0 16 16" aria-hidden><path d={ICON.chev} /></svg></label>
           <label className="cx-pick"><I d={ICON.star} />
             <select value={now} aria-label={tr('Agent', '智能体')} onChange={(e) => pick(e.target.value)}>{AGENTS.map((a) => <option key={a.id} value={a.id}>{tr(a.en, a.zh)}</option>)}</select>
             <svg className="cx-chev" viewBox="0 0 16 16" aria-hidden><path d={ICON.chev} /></svg></label>
@@ -174,7 +191,7 @@ export default function ChatPage() {
       {fileErr && <p role="alert" className="cx-err">{fileErr}</p>}
     </>
   )
-  const fine = <p className="cx-fine">{tr('Locked in your browser with post-quantum encryption. Answers can be wrong.', '在您的浏览器中用抗量子加密上锁。回答可能有误。')} <button type="button" onClick={() => setPanel('sealed')}>{tr('Who can read it', '谁能读取')}</button></p>
+  const fine = <p className="cx-fine">{mo.by ? tr(`Locked on the way to us, but ${mo.by} or its cloud can keep what you send. For private chats pick Xenetra.`, `发往我们的途中已上锁，但 ${mo.by} 或其云服务商可能保留您发送的内容。私密对话请选择 Xenetra。`) : tr('Locked in your browser with post-quantum encryption. Answers can be wrong.', '在您的浏览器中用抗量子加密上锁。回答可能有误。')} <button type="button" onClick={() => setPanel('sealed')}>{tr('Who can read it', '谁能读取')}</button></p>
 
   return (
     <div className="cx" data-open={side} onKeyDown={(e) => { if (e.key === 'Escape') setSide(false) }}>
@@ -205,6 +222,10 @@ export default function ChatPage() {
           <div className="cx-col cx-empty">
             <h1 className="cx-h"><img src="/brand/avatar-128.webp" alt="" />{tr('What’s on your mind today?', '今天想聊点什么？')}</h1>
             <p className="cx-sub">{tr('A private chat with six agents. Free, and you never need the token.', '与六个智能体的私密对话。免费，永远不需要代币。')}</p>
+            <div className="cx-models" role="radiogroup" aria-label={tr('Model', '模型')}>
+              {MODELS.map((m) => <button key={m.id} type="button" role="radio" aria-checked={m.id === mo.id} title={tr(...m.line)} onClick={() => pickModel(m.id)}>{!m.by && <I d={ICON.lock} />}{m.name}</button>)}
+            </div>
+            <p className="cx-mline">{tr(...mo.line)}</p>
             {composer}
             <div className="cx-chips" role="radiogroup" aria-label={tr('Agent', '智能体')}>
               {AGENTS.filter((a) => a.id !== 'general').map((a) => <button key={a.id} type="button" role="radio" aria-checked={a.id === now} onClick={() => pick(a.id === now ? 'general' : a.id)}><I d={ICON[a.id]} />{tr(a.en, a.zh)}</button>)}
@@ -239,7 +260,7 @@ export default function ChatPage() {
       </Dialog>
       <Dialog open={panel === 'sealed'} onClose={() => setPanel(null)} title={tr('Who can read your message', '谁能读取您的消息')}>
         <p>{tr('It is locked on the way to us and the answer is locked on the way back (ML-KEM-768 + X25519). Xenetra stores no copy.', '发往我们的消息和返回的回答都已上锁（ML-KEM-768 + X25519）。先拓不存储副本。')}</p>
-        <p>{tr(`While an answer is written, our server can read the message, and so can OpenRouter and the cloud that runs the model, Amazon or Google. They receive it over ordinary encrypted connections, and we ask for zero data retention on every message. You are using the ${ag.en} agent.`, `生成回答期间，我们的服务器、OpenRouter 以及运行模型的云服务商（亚马逊或谷歌）都能读取消息。它们通过普通加密连接接收，我们对每条消息都要求零数据保留。您正在使用${ag.zh}智能体。`)}</p>
+        {mo.by ? <p>{tr(`You picked ${mo.name}. While an answer is written, our server can read the message, and so can OpenRouter and ${mo.by} or a cloud that runs its model. They may keep it for a time under their own policies; we only use ones that say they do not train on it. Pick Xenetra if you want nothing kept.`, `您选择了 ${mo.name}。生成回答期间，我们的服务器、OpenRouter 以及 ${mo.by} 或运行其模型的云服务商都能读取消息，并可能按各自政策保留一段时间；我们只使用声明不将其用于训练的服务商。若不希望保留内容，请选择 Xenetra。`)}</p> : <p>{tr(`While an answer is written, our server can read the message, and so can OpenRouter and the cloud that runs the model, Amazon or Google. They receive it over ordinary encrypted connections, and we ask for zero data retention on every message. You are using the ${ag.en} agent.`, `生成回答期间，我们的服务器、OpenRouter 以及运行模型的云服务商（亚马逊或谷歌）都能读取消息。它们通过普通加密连接接收，我们对每条消息都要求零数据保留。您正在使用${ag.zh}智能体。`)}</p>}
         <p>{tr('Never paste a seed phrase or private key. Answers can be wrong and are not financial advice.', '切勿粘贴助记词或私钥。回答可能有误，不构成投资建议。')}</p>
       </Dialog>
     </div>

@@ -191,7 +191,8 @@ export default function ChatPage() {
       {fileErr && <p role="alert" className="cx-err">{fileErr}</p>}
     </>
   )
-  const fine = <p className="cx-fine">{mo.by ? tr(`Locked on the way to us, but ${mo.by} or its cloud can keep what you send. For private chats pick Xenetra.`, `发往我们的途中已上锁，但 ${mo.by} 或其云服务商可能保留您发送的内容。私密对话请选择 Xenetra。`) : tr('Locked in your browser with post-quantum encryption. Answers can be wrong.', '在您的浏览器中用抗量子加密上锁。回答可能有误。')} <button type="button" onClick={() => setPanel('sealed')}>{tr('Who can read it', '谁能读取')}</button></p>
+  // Only the models that may keep the text get a line under the box; Xenetra needs none.
+  const fine = mo.by ? <p className="cx-fine">{tr(`${mo.by} or its cloud can keep what you send. For private chats pick Xenetra.`, `${mo.by} 或其云服务商可能保留您发送的内容。私密对话请选择 Xenetra。`)} <button type="button" onClick={() => setPanel('sealed')}>{tr('Who can read it', '谁能读取')}</button></p> : null
 
   return (
     <div className="cx" data-open={side} onKeyDown={(e) => { if (e.key === 'Escape') setSide(false) }}>

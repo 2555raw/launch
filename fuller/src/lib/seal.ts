@@ -24,7 +24,7 @@ export async function serverKey(): Promise<ServerKey> {
 
 export type SealedRun = { pieces: AsyncGenerator<Piece>; verify: (r: Receipt, sig: string, answer: string, check: string) => Promise<boolean> }
 
-export async function send(key: ServerKey, agent: string, messages: Msg[], opts: { deep: boolean; check: boolean }, signal?: AbortSignal): Promise<SealedRun> {
+export async function send(key: ServerKey, agent: string, messages: Msg[], opts: { model: string; deep: boolean; check: boolean }, signal?: AbortSignal): Promise<SealedRun> {
   const { cipherText, sharedSecret } = XWING.encapsulate(unb64(key.pk))
   const ikm = await crypto.subtle.importKey('raw', buf(sharedSecret), 'HKDF', false, ['deriveBits'])
   const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: buf(cipherText.subarray(0, 32)), info: enc.encode(VERSION) }, ikm, 512))

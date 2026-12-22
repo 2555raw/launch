@@ -4,13 +4,13 @@
 // ML-DSA-65. Nothing is written to disk: the server keeps no copy of any chat.
 //
 // What it does not do: while an answer is written, the message is readable in this server's memory, by OpenRouter, and by
-// the cloud that runs the model (Amazon or Google), each over TLS. Every request demands zero data retention. The page says so.
+// the cloud that runs the model, each over TLS. The Xenetra model demands zero data retention on every request; with the
+// others the company that runs the model may keep the text. The page says which is which.
 import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes } from 'node:crypto'
 import { ml_kem768_x25519 as XWING } from '@noble/post-quantum/hybrid.js'
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js'
 import Anthropic from '@anthropic-ai/sdk'
 
-const MODEL = process.env.XENETRA_CHAT_MODEL || 'anthropic/claude-opus-5.5' // the newest Opus offered with zero data retention
 const CHECKER = process.env.XENETRA_CHECK_MODEL || 'anthropic/claude-sonnet-5.6'
 const PER_HOUR = Number(process.env.XENETRA_CHAT_PER_HOUR ?? 30)
 const ASTER = 'https://fapi.asterdex.com'
@@ -25,6 +25,14 @@ const sha = (...parts) => { const h = createHash('sha256'); for (const p of part
 const KEY = process.env.OPENROUTER_API_KEY?.trim()
 const client = KEY ? new Anthropic({ apiKey: null, authToken: KEY, baseURL: process.env.OPENROUTER_BASE_URL || 'https://openrouter.ai/api' }) : null
 const PRIVATE = { provider: { zdr: true, data_collection: 'deny', only: ['amazon-bedrock', 'google-vertex'] } }
+const OPEN = { provider: { data_collection: 'deny' } } // may be kept for a while, never used for training
+const MODELS = {
+  xenetra: { model: process.env.XENETRA_CHAT_MODEL || 'anthropic/claude-opus-5.5', ...PRIVATE }, // the newest Opus offered with zero data retention
+  claude: { model: 'anthropic/claude-opus-5.6', ...OPEN },
+  chatgpt: { model: 'openai/gpt-6.2-sol', ...OPEN },
+  gemini: { model: 'google/gemini-4-neon', ...OPEN },
+  grok: { model: 'x-ai/grok-4.7', ...OPEN },
+}
 
 const COMPANIES = 'China: Alibaba (BABA), Tencent (TENCENT), Xiaomi (XIAOMI), Pop Mart (POPMART), MiniMax (MINIMAX), Zhipu (ZHIPU), Futu (FUTU). US: Tesla (TSLA), NVIDIA (NVDA), Apple (AAPL), Amazon (AMZN), Meta (META), Microsoft (MSFT), Alphabet (GOOGL), AMD, Palantir (PLTR), Netflix (NFLX), Coinbase (COIN), Strategy (MSTR), Circle (CRCL), Broadcom (AVGO), Intel (INTC), Micron (MU), Oracle (ORCL), Uber (UBER), JPMorgan (JPM), Disney (DIS), GameStop (GME), Rocket Lab (RKLB).'
 const BASE = `You are an agent inside Xenetra 先拓, a private AI chat sealed with post-quantum encryption, on a site on BNB Chain where people can also swap, bridge and send, launch tokens on Flap with a post-quantum (ML-DSA-65) certificate, buy tokenized shares issued by Ondo, and open perpetuals on the companies below (filled on Aster's order book, paid in USDT). Companies on Xenetra: ${COMPANIES}
@@ -91,6 +99,8 @@ export async function chat(req, res) {
     plain = JSON.parse(Buffer.concat([d.update(data.subarray(0, data.length - 16)), d.final()]).toString())
   } catch { return fail(400, 'cannot-open') }
   const agent = AGENTS[plain.agent] ? plain.agent : 'general'
+  // Anything unknown falls back to the private model, never to one that may keep the text.
+  const picked = Object.hasOwn(MODELS, plain.model) ? MODELS[plain.model] : MODELS.xenetra
   const history = Array.isArray(plain.messages) ? plain.messages.slice(-24) : []
   const messages = history.filter((m) => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
     .map((m) => ({ role: m.role, content: m.content.slice(0, 12_000) }))
@@ -109,13 +119,12 @@ export async function chat(req, res) {
   let closed = false
   req.on('close', () => { closed = true })
   const answer = []
-  let served = MODEL, refused = false
+  let served = picked.model, refused = false
   try {
     const convo = [...messages]
     for (let turn = 0; turn < 4 && !closed; turn++) {
       const stream = client.messages.stream({
-        model: MODEL, max_tokens: 16000,
-        ...PRIVATE,
+        ...picked, max_tokens: 16000,
         thinking: { type: 'adaptive' }, output_config: { effort: plain.deep === true ? 'high' : 'low' },
         system: `${BASE}\n${AGENTS[agent].prompt}`,
         ...(AGENTS[agent].tools && { tools: TOOLS }),

@@ -116,9 +116,9 @@ async function gt(req, res, sub, search) {
  * the BNB Chain transaction itself is signed by your wallet with ECDSA, as on every EVM chain, and that is unchanged.
  * ------------------------------------------------------------------------------------------- */
 let PQ = null;
-const pq = () => {
+const pq = async () => {
   if (PQ) return PQ;
-  let ml; try { ({ ml_dsa65: ml } = require('@noble/post-quantum/ml-dsa.js')); } catch (_) { return null; }
+  let ml; try { ({ ml_dsa65: ml } = await import('@noble/post-quantum/ml-dsa.js')); } catch (e) { console.warn('post-quantum library did not load:', e && e.message); return null; }
   const hex = String(process.env.PQ_SEED || '').trim(), stable = /^[0-9a-fA-F]{64}$/.test(hex);
   if (!stable) console.warn('PQ_SEED is not set: post-quantum receipts use a key that changes on every restart');
   const k = ml.keygen(new Uint8Array(stable ? Buffer.from(hex, 'hex') : crypto.randomBytes(32)));
@@ -134,12 +134,12 @@ const upstream = async (method, params) => {
   throw new Error('BNB Chain did not answer');
 };
 async function pqKey(req, res) {
-  const k = pq(); if (!k) return json(res, 503, { error: 'Post-quantum signing is not available on this server' });
+  const k = await pq(); if (!k) return json(res, 503, { error: 'Post-quantum signing is not available on this server' });
   json(res, 200, { alg: 'ML-DSA-65', standard: 'NIST FIPS 204', publicKey: k.pk.toString('base64'), fingerprint: k.fp, stable: k.stable }, { 'cache-control': 'public, max-age=300' });
 }
 async function pqReceipt(req, res, url) {
   if (!allow(ipOf(req), 1, 10)) return json(res, 429, { error: 'Too many requests, slow down' });
-  const k = pq(); if (!k) return json(res, 503, { error: 'Post-quantum signing is not available on this server' });
+  const k = await pq(); if (!k) return json(res, 503, { error: 'Post-quantum signing is not available on this server' });
   const tx = String(url.searchParams.get('tx') || '').toLowerCase();
   if (!/^0x[0-9a-f]{64}$/.test(tx)) return json(res, 400, { error: 'Pass ?tx= with a transaction hash' });
   const hit = cget('pq:' + tx); if (hit) return json(res, 200, hit);

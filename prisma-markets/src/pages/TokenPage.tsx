@@ -60,12 +60,13 @@ function Stat({ name, value, tone }: { name: ReactNode; value: string; tone?: st
   )
 }
 
-// Live chart from GeckoTerminal, opened on 1-second candles. Shown once the token has a DEX pool
-// (after it leaves Flap's bonding curve); until then the chart lives on Flap.
+// Live chart from DexScreener, the same source as the stats above, so it also covers the pair on
+// Flap's bonding curve, which GeckoTerminal does not list.
 function LiveChart({ pool }: { pool: string }) {
   const { mode, systemMode } = useColorScheme()
   const light = (mode === 'system' ? systemMode : mode) !== 'dark'
-  const src = `https://www.geckoterminal.com/bsc/pools/${pool}?embed=1&info=0&swaps=0&grayscale=0&light_chart=${light ? 1 : 0}&chart_type=price&resolution=1s`
+  const theme = light ? 'light' : 'dark'
+  const src = `https://dexscreener.com/bsc/${pool}?embed=1&loadChartSettings=0&trades=0&tabs=0&info=0&chartLeftToolbar=0&chartTheme=${theme}&theme=${theme}&chartStyle=1&chartType=usd&interval=1`
   return <Box component="iframe" title="$BAOQI live chart" src={src} allow="clipboard-write" sx={{ display: 'block', width: '100%', height: { xs: 440, md: 560 }, border: `1px solid ${t.color.border}`, borderRadius: '12px', background: t.color.raised }} />
 }
 

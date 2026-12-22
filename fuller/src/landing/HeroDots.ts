@@ -7,7 +7,7 @@ import * as THREE from 'three'
 const VS = `
 attribute vec2 aFrom; attribute vec2 aMid; attribute vec2 aGo;
 attribute vec4 aDot; // cell, brightness, delay, kind: 0 headline, 1 portrait, 2 a name
-uniform vec2 uSize; uniform vec2 uMouse; uniform float uHover; uniform float uDpr; uniform float uIn; uniform float uOut; uniform float uSplit; uniform float uGone;
+uniform vec2 uSize; uniform vec2 uMouse; uniform float uHover; uniform float uDpr; uniform float uIn; uniform float uOut; uniform float uSplit; uniform float uGone; uniform float uLeave;
 uniform float uTime; uniform vec2 uBand; uniform float uSmall;
 varying float vL; varying float vA;
 float ease(float x) { x = clamp(x, 0., 1.); return x * x * (3. - 2. * x); }
@@ -31,11 +31,20 @@ void main(){
     float at = (position.x + position.y * .25 - uBand.x) / uBand.y, b = fract(uTime / 6.) * 2.4 - .7;
     l += l * .5 * exp(-pow((at - b) / .13, 2.)) * (1. - m);
   } else {
-    float s = ease(uSplit * 1.6 - z * .6);
-    p = mix(aMid, position.xy, s) + vec2(sin(uTime + z * 60.), cos(uTime * 1.2 + z * 80.)) * 9. * (1. - s);
-    a *= smoothstep(0., .3, s);
+    // Each dot sets off at its own moment and curves in, so a name gathers over a while instead of all at once.
+    float s = ease(uSplit * 2.4 - z * 1.4);
+    vec2 go = position.xy - aMid, side = vec2(-go.y, go.x) * .35 * (z - .5);
+    p = mix(aMid, position.xy, s) + side * sin(s * 3.1416) + vec2(sin(uTime + z * 60.), cos(uTime * 1.2 + z * 80.)) * 9. * (1. - s);
+    // Once in place it keeps breathing a little, and some dots glint.
+    p += vec2(sin(uTime * 1.3 + z * 40.), cos(uTime * 1.1 + z * 55.)) * 1.4 * s;
+    l *= .82 + .3 * pow(.5 + .5 * sin(uTime * 2.2 + z * 97.), 6.);
+    a *= smoothstep(0., .35, s);
+    // Leaving: the dots lift off one after another and drift away as they fade.
+    float lv = ease(uLeave * 2. - z);
+    p += vec2((z - .5) * 220. + sin(z * 31.) * 60., -70. - z * 120.) * lv * lv;
+    a *= 1. - lv;
   }
-  a *= 1. - uGone;
+  if (kind < 1.5) a *= 1. - uGone;
   vec2 d = p - uMouse; float f = exp(-dot(d, d) / 5200.) * uHover * k * (1. - uOut);
   p += d / 72. * f * 13.;
   p += (uMouse / uSize - .5) * -10. * uHover * float(kind > .5 && kind < 1.5) * (1. - uOut);
@@ -58,7 +67,7 @@ const ramp01 = (a: number, b: number, x: number) => { const t = Math.min(1, Math
 export class HeroDots {
   geometry = new THREE.BufferGeometry()
   material = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, transparent: true, depthTest: false, depthWrite: false,
-    uniforms: { uSize: { value: new THREE.Vector2(1, 1) }, uMouse: { value: new THREE.Vector2(-999, -999) }, uHover: { value: 0 }, uDpr: { value: 1 }, uIn: { value: 0 }, uOut: { value: 0 }, uSplit: { value: 0 }, uGone: { value: 0 }, uTime: { value: 0 }, uBand: { value: new THREE.Vector2(0, 1) }, uSmall: { value: 1 } } })
+    uniforms: { uSize: { value: new THREE.Vector2(1, 1) }, uMouse: { value: new THREE.Vector2(-999, -999) }, uHover: { value: 0 }, uDpr: { value: 1 }, uIn: { value: 0 }, uOut: { value: 0 }, uSplit: { value: 0 }, uLeave: { value: 0 }, uGone: { value: 0 }, uTime: { value: 0 }, uBand: { value: new THREE.Vector2(0, 1) }, uSmall: { value: 1 } } })
   points = new THREE.Points(this.geometry, this.material)
   hover = 0
   private since = -1
@@ -140,7 +149,7 @@ export class HeroDots {
     if (this.since < 0) this.since = t
     const u = this.material.uniforms
     u.uTime.value = t; u.uIn.value = still ? 9 : t - this.since
-    u.uOut.value = ramp01(0.005, 0.11, p); u.uSplit.value = ramp01(0.25, 0.36, p); u.uGone.value = ramp01(0.46, 0.53, p)
+    u.uOut.value = ramp01(0.005, 0.11, p); u.uSplit.value = ramp01(0.2, 0.37, p); u.uLeave.value = ramp01(0.45, 0.6, p); u.uGone.value = ramp01(0.5, 0.6, p)
     u.uHover.value += ((still ? 0 : this.hover) - u.uHover.value) * .12
     this.points.visible = u.uGone.value < 1
   }

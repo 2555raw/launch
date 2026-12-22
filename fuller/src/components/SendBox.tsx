@@ -68,7 +68,7 @@ export function SendBox() {
   const label = phase === 'switching' ? tr('Switching to BNB Chain…', '切换到 BNB Chain…') : phase === 'confirming' ? tr('Confirm in your wallet…', '请在钱包中确认…') : phase === 'pending' ? tr('Waiting for BNB Chain…', '等待 BNB Chain 确认…') : tr('Send', '发送')
 
   return (
-    <Box sx={{ ...Ct, p: { xs: 2, sm: 2.5 }, borderRadius: '16px', width: '100%', maxWidth: 480 }}>
+    <Box sx={{ ...Ct, p: { xs: 2, sm: 2.5 }, borderRadius: '16px', width: '100%' }}>
       <ModeTabs mode="send" />
       <Box sx={{ ...field, display: 'flex', alignItems: 'center', gap: 1 }}>
         <Box sx={{ flex: 1, minWidth: 0 }}>

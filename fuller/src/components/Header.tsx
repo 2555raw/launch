@@ -53,7 +53,7 @@ function CompanySearch({ wide = false }: { wide?: boolean }) {
   const pick = (ticker: string) => { setQ(''); setOpen(false); box.current?.blur(); go(`/trade/${ticker}`) }
   return (
     <Box sx={{ position: 'relative', display: wide ? 'block' : { xs: 'none', lg: 'block' } }}>
-      <Box sx={{ ...corners, display: 'flex', alignItems: 'center', gap: 1, width: wide ? 'auto' : 210, height: 36, px: 1.25, borderRadius: '2px', background: t.color.tile, color: t.color.textLabel, '&::before, &::after': { borderColor: t.color.text }, '&:focus-within': { background: t.color.chip } }}>
+      <Box sx={{ ...corners, display: 'flex', alignItems: 'center', gap: 1, width: wide ? 'auto' : 210, height: 36, px: 1.25, borderRadius: '2px', background: t.color.tile, color: t.color.textLabel, '&::before, &::after': { borderColor: t.color.text, opacity: open && hits.length ? 0 : 1 }, '&:focus-within': { background: t.color.chip } }}>
         <SearchIcon size={15} />
         <InputBase inputRef={box} value={q} placeholder={tr('Search companies', '搜索公司')} inputProps={{ 'aria-label': tr('Search companies', '搜索公司'), role: 'combobox', 'aria-expanded': open && !!hits.length, 'aria-controls': 'search-list' }}
           onChange={(e) => { setQ(e.target.value); setI(0); setOpen(true) }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
@@ -62,12 +62,13 @@ function CompanySearch({ wide = false }: { wide?: boolean }) {
         <Box component="kbd" aria-hidden sx={{ fontFamily: 'inherit', fontSize: 11, px: 0.6, borderRadius: '4px', border: `1px solid ${t.color.border}` }}>⌘K</Box>
       </Box>
       {open && hits.length > 0 && (
-        <Box id="search-list" role="listbox" sx={{ ...Ct, position: 'absolute', top: 42, left: 0, width: wide ? '100%' : 280, boxSizing: 'border-box', zIndex: 5, p: 0.75 }}>
-          {!k && <Typography sx={{ px: 1.25, pt: 0.75, pb: 0.5, fontSize: 12, color: t.color.textLabel }}><T en="Moving most today" zh="今日涨跌最大" /></Typography>}
+        <Box id="search-list" role="listbox" sx={{ ...Ct, position: 'absolute', top: 42, left: 0, width: wide ? '100%' : 280, boxSizing: 'border-box', zIndex: 5, p: 0.5, borderRadius: '10px', overflow: 'hidden' }}>
+          {!k && <Typography sx={{ px: 1, pt: 0.75, pb: 0.5, fontSize: 11.5, color: t.color.textLabel }}><T en="Moving most today" zh="今日涨跌最大" /></Typography>}
           {hits.map((m, n) => (
-            <Box key={m.symbol} role="option" aria-selected={n === i} onMouseDown={() => pick(m.ticker)} onMouseEnter={() => setI(n)} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 1.25, py: 1, borderRadius: '8px', cursor: 'pointer', fontSize: 14, background: n === i ? t.color.hover : 'transparent' }}>
-              <Avatar src={m.logo} sx={{ width: 22, height: 22, background: '#fff', fontSize: 11 }}>{m.ticker[0]}</Avatar>
-              <Box component="span" sx={{ flex: 1 }}>{tr(m.name, m.zh)}</Box><Box component="span" sx={{ fontSize: 12, color: t.color.textLabel }}>{m.ticker}</Box>{!k && <Box component="span" sx={{ fontSize: 12, minWidth: 52, textAlign: 'right' }}><Pct v={stats?.[m.symbol]?.change} /></Box>}
+            <Box key={m.symbol} role="option" aria-selected={n === i} onMouseDown={() => pick(m.ticker)} onMouseEnter={() => setI(n)} sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 1, height: 36, borderRadius: '7px', cursor: 'pointer', fontSize: 13, background: n === i ? t.color.hover : 'transparent' }}>
+              <Avatar src={m.logo} sx={{ width: 20, height: 20, flexShrink: 0, background: '#fff', fontSize: 11 }}>{m.ticker[0]}</Avatar>
+              <Box component="span" title={tr(m.name, m.zh)} sx={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tr(m.name, m.zh)}</Box>
+              {(k || !wide) && <Box component="span" sx={{ flexShrink: 0, fontSize: 11.5, color: t.color.textLabel }}>{m.ticker}</Box>}{!k && <Box component="span" sx={{ flexShrink: 0, fontSize: 12, textAlign: 'right' }}><Pct v={stats?.[m.symbol]?.change} /></Box>}
             </Box>
           ))}
         </Box>
@@ -102,7 +103,7 @@ export function Sidebar() {
   if (!isApp(pathname)) return null
   const active = (to: string) => here === to
   return (
-    <Box component="aside" aria-label={tr('Menu', '菜单')} sx={{ display: { xs: 'none', md: 'flex' }, flexDirection: 'column', position: 'fixed', zIndex: 21, top: 12, bottom: 50, left: 12, width: SIDE - 24, boxSizing: 'border-box', p: 1.5, borderRadius: '16px', border: `1px solid ${t.color.border}`, background: t.color.panel, overflowY: 'auto' }}>
+    <Box component="aside" aria-label={tr('Menu', '菜单')} sx={{ display: { xs: 'none', md: 'flex' }, flexDirection: 'column', position: 'fixed', zIndex: 21, top: 12, bottom: 50, left: 12, width: SIDE - 24, boxSizing: 'border-box', p: 1.5, borderRadius: '16px', border: `1px solid ${t.color.border}`, background: t.color.panel, overflowY: 'auto', '&:has(#search-list) a::before, &:has(#search-list) a::after': { opacity: 0 } }}>
       <Box component={Link} to="/" aria-label={BRAND.name} sx={{ textDecoration: 'none', px: 1, pt: 0.75, pb: 2.25 }}><Wordmark size={18} /></Box>
       <Box sx={{ display: 'grid', '& > button, & > a': { width: '100%', justifyContent: 'flex-start' } }}><WalletButton /></Box>
       <Box sx={{ mt: 1.25 }}><CompanySearch wide /></Box>

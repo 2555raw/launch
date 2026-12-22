@@ -104,7 +104,7 @@ function Story() {
     if (scene) {
       scene.onFrame = (pts) => pts.forEach((q, i) => {
         const l = labels.current[i]; if (!l) return
-        l.style.transform = `translate(${q.x + 14}px, ${q.y - 18}px)`; l.style.opacity = String(q.on)
+        l.style.transform = `translate(${q.x + 24}px, ${q.y - 20}px)`; l.style.opacity = String(q.on)
       })
     }
     const size = () => { scene?.resize(c.clientWidth, c.clientHeight); place() }

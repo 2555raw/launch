@@ -31,7 +31,7 @@ export default function SwapPage() {
             <p style={{ margin: 0 }}><T en="LI.FI compares PancakeSwap, other DEXs and market makers and returns one transaction. Before your wallet signs, Xenetra checks it goes to LI.FI’s contract with exactly the tokens and amount you chose." zh="LI.FI 比较 PancakeSwap、其他 DEX 和做市商，返回一笔交易。在您的钱包签名前，先拓会核对交易发往 LI.FI 合约，且代币和金额与您选择的完全一致。" /></p>
             <p style={{ margin: 0 }}><T en="Your wallet approves only the amount you swap. LI.FI charges 0.25%; Xenetra adds nothing." zh="您的钱包只授权兑换的金额。LI.FI 收取 0.25%；先拓不额外收费。" /></p>
           </>}
-          <p style={{ margin: 0, fontSize: 12, color: t.color.textLabel }}><T en="Share tokens are issued by Ondo Global Markets and are not offered to US persons or in some other countries." zh="股票代币由 Ondo Global Markets 发行，不向美国人士及部分其他国家提供。" /></p>
+          <p style={{ margin: 0, fontSize: 12, color: t.color.textLabel }}><T en="Share tokens are issued by Ondo Global Markets (names ending in “on”) and bStocks (names ending in “B”). They are not offered to US persons or in some other countries." zh="股票代币由 Ondo Global Markets（以“on”结尾）和 bStocks（以“B”结尾）发行，不向美国人士及部分其他国家提供。" /></p>
         </Box>
       </Box>
     </Box>

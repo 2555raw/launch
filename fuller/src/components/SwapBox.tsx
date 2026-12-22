@@ -99,7 +99,7 @@ export function SwapBox({ mode }: { mode: 'swap' | 'bridge' }) {
   const fromList = bridge ? BRIDGE_FROM[srcChain] : BSC_TOKENS
   const toList = bridge ? BRIDGE_TO : BSC_TOKENS
   const [fromTk, setFrom] = useState<Token>(() => (bridge ? BRIDGE_FROM[42161][1] : BSC_TOKENS[1]))
-  const [toTk, setTo] = useState<Token>(() => (bridge ? BRIDGE_TO[1] : BSC_TOKENS[0]))
+  const [toTk, setTo] = useState<Token>(() => (bridge ? BRIDGE_TO[1] : BSC_TOKENS.find((x) => x.symbol === new URLSearchParams(location.search).get('to')) ?? BSC_TOKENS[0]))
   const [pick, setPick] = useState<'from' | 'to' | 'chain' | null>(null)
   const [text, setText] = useState('')
   const [phase, setPhase] = useState<Phase>('idle')

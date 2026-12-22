@@ -11,6 +11,7 @@ import { bscClient } from '../lib/bsc'
 import { COMPANY_TAG, GATEWAYS, PAIR_TAG, PQ_TAG, flapUrl, loadLaunches } from '../lib/launchpad'
 import { marketOf } from '../lib/aster'
 import { SPOT } from '../lib/spot'
+import { stockOf } from '../lib/stocks'
 import { ChartPanel } from '../components/ChartPanel'
 import { SwapDialog } from '../components/SwapDialog'
 import { BRAND_LINE } from '../components/Header'
@@ -44,9 +45,9 @@ function launchKey(description?: string) {
   if (!description || i < 0) return { key: undefined, about: description?.trim() }
   const key = description.slice(i + PQ_TAG.length).match(/^[0-9a-f]{64}/)?.[0]
   let about = description.slice(0, i).trim()
-  const tag = (name: string) => { const m = about.match(new RegExp(`(?:^|\\n)${name} ([A-Z0-9]{1,12})\\s*$`, 'm')); if (m) about = about.replace(m[0], '').trim(); return m?.[1] }
+  const tag = (name: string) => { const m = about.match(new RegExp(`(?:^|\\n)${name} ([A-Za-z0-9]{1,12})\\s*$`, 'm')); if (m) about = about.replace(m[0], '').trim(); return m?.[1] }
   const company = tag(COMPANY_TAG), pair = tag(PAIR_TAG)
-  return { key, about, company: marketOf(company) ? company : undefined, pair: pair === 'USDT' || pair === 'USDC' ? pair : undefined }
+  return { key, about, company: marketOf(company) ? company : undefined, pair: pair === 'USDT' || pair === 'USDC' || stockOf(pair) ? pair : undefined }
 }
 
 function Pill({ href, children }: { href: string; children: ReactNode }) {
@@ -66,6 +67,7 @@ export default function TokenPage() {
   const mine = loadLaunches().find((l) => l.token.toLowerCase() === token!.toLowerCase())
   const m = q.data?.meta
   const { key, about, company, pair } = launchKey(m?.description)
+  const stock = stockOf(pair)
   const cm = marketOf(company), share = cm && SPOT.find((s) => s.m.ticker === cm.ticker)
   const copy = () => { void navigator.clipboard.writeText(token!); setCopied(true); setTimeout(() => setCopied(false), 1500) }
   const download = () => {
@@ -104,6 +106,17 @@ export default function TokenPage() {
         {safe(m?.telegram) && <Pill href={safe(m?.telegram)!}>Telegram</Pill>}
       </Box>
 
+      {stock && (
+        <Box sx={{ mt: 4, p: { xs: 2, md: 2.5 }, borderRadius: '14px', border: `1px solid ${t.color.border}`, background: t.color.panel, display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+          <Avatar src={stock.logo} alt="" sx={{ width: 36, height: 36, background: '#fff', border: `1px solid ${t.color.border}` }}>{stock.name[0]}</Avatar>
+          <Box sx={{ flex: 1, minWidth: 180 }}>
+            <Typography sx={{ fontSize: 17, fontWeight: 600 }}><T en={`Trades against ${stock.name} stock`} zh={`与${stock.zh}股票代币配对交易`} /></Typography>
+            <Typography sx={{ fontSize: 13, color: t.color.textMuted }}><T en={`Priced in ${stock.key}, a ${stock.issuer} token. The pair does not mean the company is involved.`} zh={`以 ${stock.key}（${stock.issuer} 代币）计价。配对并不代表该公司参与其中。`} /></Typography>
+          </Box>
+          <Button component={Link} to={`/swap?to=${stock.key}`} sx={{ ...Bt, height: 40, px: 2.25, fontSize: 14 } as object}><T en={`Get ${stock.key}`} zh={`获取 ${stock.key}`} /></Button>
+        </Box>
+      )}
+
       {cm && (
         <Box sx={{ mt: 6, p: { xs: 2, md: 2.5 }, borderRadius: '14px', border: `1px solid ${t.color.border}`, background: t.color.panel }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap', mb: 2 }}>
@@ -112,8 +125,7 @@ export default function TokenPage() {
               <Typography sx={{ fontSize: 12, color: t.color.textLabel }}><T en="Linked company" zh="关联公司" /> · {cm.region === 'cn' ? tr('China', '中国') : tr('United States', '美国')}</Typography>
               <Typography sx={{ fontSize: 17, fontWeight: 600 }}>{tr(cm.name, cm.zh)} <Box component="span" sx={{ fontWeight: 400, color: t.color.textMuted }}>{cm.ticker}</Box></Typography>
             </Box>
-            {share && <Button onClick={() => setBuying(true)} sx={{ ...Bt, height: 40, px: 2.25, fontSize: 14 } as object}><T en={`Buy ${share.symbol}`} zh={`买入 ${share.symbol}`} /></Button>}
-            <Button component={Link} to={`/trade/${cm.ticker}`} sx={{ ...Lt, height: 40, px: 2.25, fontSize: 14 } as object}><T en="Long or short" zh="做多或做空" /></Button>
+            {share && !stock && <Button onClick={() => setBuying(true)} sx={{ ...Bt, height: 40, px: 2.25, fontSize: 14 } as object}><T en={`Buy ${share.symbol}`} zh={`买入 ${share.symbol}`} /></Button>}
           </Box>
           <ChartPanel m={cm} height={{ xs: 260, md: 340 }} />
           <Typography sx={{ mt: 1.5, fontSize: 12, color: t.color.textLabel }}><T en="Chosen by the token’s creator and written into its metadata. It does not mean the company is involved with this token." zh="由代币创建者选择并写入元数据，并不代表该公司与此代币有任何关系。" /></Typography>

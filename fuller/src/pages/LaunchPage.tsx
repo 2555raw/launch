@@ -13,6 +13,7 @@ import { bscClient } from '../lib/bsc'
 import { errText } from '../lib/perpFormat'
 import { isTradeCertificate, verifyTrade, type TradeVerdict } from '../lib/tradeCert'
 import { marketOf, PERP_MARKETS } from '../lib/aster'
+import { STOCKS, stockOf, useStockPairs, useStockPrices } from '../lib/stocks'
 import { QUOTES, type QuoteKey, flapUrl, launch, launchFee, loadLaunches, parseCertificate, verifyCertificate, type Launched, type Step, type Verdict } from '../lib/launchpad'
 
 const STEP: Record<Step, [string, string]> = {
@@ -20,6 +21,7 @@ const STEP: Record<Step, [string, string]> = {
   switch: ['Switch to BNB Chain in your wallet…', '请在钱包中切换到 BNB Chain…'], confirm: ['Confirm in your wallet…', '请在钱包中确认…'], pending: ['Waiting for BNB Chain…', '等待 BNB Chain 确认…'],
 }
 const box = { px: 1.75, borderRadius: t.radius.input, background: t.color.tile, fontSize: 15, width: '100%' } as const
+const option = (on: boolean) => ({ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', display: 'flex', alignItems: 'center', minWidth: 0, borderRadius: t.radius.input, background: on ? t.color.page : t.color.tile, border: `1.5px solid ${on ? t.color.accent : 'transparent'}`, '&:disabled': { cursor: 'not-allowed' }, '&:focus-visible': { outline: `2px solid ${t.color.accent}` } } as const)
 const bnb = (v: bigint) => (+formatEther(v)).toLocaleString('en-US', { maximumFractionDigits: 6 })
 const isUrl = (s: string) => { try { return ['https:', 'http:'].includes(new URL(s).protocol) } catch { return false } }
 
@@ -111,7 +113,9 @@ export default function LaunchPage() {
   const user = w.account?.address
   const [f, setF] = useState({ name: '', symbol: '', description: '', website: '', x: '', telegram: '', buy: '' })
   const [image, setImage] = useState<File | null>(null)
-  const [quote, setQuote] = useState<QuoteKey>('BNB')
+  const [quote, setQuote] = useState<QuoteKey>('BABAB')
+  const stock = stockOf(quote), pairs = useStockPairs(), prices = useStockPrices()
+  const pick = (k: QuoteKey) => { setQuote(k); setF((v) => ({ ...v, buy: '' })) }
   const [company, setCompany] = useState('')
   const [step, setStep] = useState<Step | null>(null)
   const [error, setError] = useState('')
@@ -131,7 +135,7 @@ export default function LaunchPage() {
   const short = (bal.data != null && total != null && bal.data < total) || shortQuote
   const linkError = (v: string) => (v && !isUrl(v) ? tr('Use a full link, starting with https://', '请输入以 https:// 开头的完整链接') : null)
   const imageError = image && image.size > 4 * 1024 * 1024 ? tr('Use an image under 4 MB.', '请使用小于 4 MB 的图片。') : null
-  const ready = f.name.trim() && f.symbol.trim() && image && !imageError && ![f.website, f.x, f.telegram].some(linkError) && !short
+  const ready = f.name.trim() && f.symbol.trim() && image && !imageError && !(stock && pairs.data?.[stock.key] === false) && ![f.website, f.x, f.telegram].some(linkError) && !short
   const busy = step !== null
 
   const go = async () => {
@@ -139,7 +143,7 @@ export default function LaunchPage() {
     if (!image) return
     setError(''); setDone(null); setStep('address')
     try {
-      const r = await launch({ walletClient: w.walletClient, account: w.account, switchChain: w.switchChain, onPhase: () => {} }, { ...f, image, buy, quote, company: company || undefined }, setStep)
+      const r = await launch({ walletClient: w.walletClient, account: w.account, switchChain: w.switchChain, onPhase: () => {} }, { ...f, image, buy, quote, company: (stock ? marketOf(stock.ticker)?.ticker : company) || undefined }, setStep)
       setDone(r)
       setF({ name: '', symbol: '', description: '', website: '', x: '', telegram: '', buy: '' }); setImage(null); setCompany('')
     } catch (e) { setError(errText(e)) } finally { setStep(null); setMine(loadLaunches()) }
@@ -150,11 +154,34 @@ export default function LaunchPage() {
     <Page>
       <PageHero
         title={<T en="Launch a token on BNB Chain" zh="在 BNB Chain 发行代币" />}
-        lead={<T en="One transaction, trading at once on Flap’s bonding curve. Every launch comes with a certificate signed with post-quantum cryptography." zh="一笔交易，立即在 Flap 联合曲线上交易。每次发行都附带抗量子密码签名的证书。" />}
+        lead={<T en="Pair it with a Chinese stock such as Alibaba or Tencent. One transaction, trading at once on Flap’s bonding curve. Every launch comes with a certificate signed with post-quantum cryptography." zh="可与阿里巴巴、腾讯等中国股票配对。一笔交易，立即在 Flap 联合曲线上交易。每次发行都附带抗量子密码签名的证书。" />}
       />
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1.35fr) minmax(0,1fr)' }, gap: 2.5, alignItems: 'start' }}>
         <Panel sx={{ p: { xs: 2.5, md: 3 } }}>
           <Box component="fieldset" disabled={busy} sx={{ border: 0, p: 0, m: 0, minWidth: 0, display: 'grid', gap: 2 }}>
+            <Box sx={{ display: 'grid', gap: 1 }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, fontSize: 13 }}><Box component="span" sx={{ fontWeight: 600 }}><T en="Pair with a Chinese stock" zh="与中国股票配对" /></Box><Box component="span" sx={{ color: t.color.textLabel, textAlign: 'right' }}><T en="Your token trades against it" zh="您的代币以它计价交易" /></Box></Box>
+              <Box role="radiogroup" aria-label={tr('Pair with', '交易对')} sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0,1fr))' }, gap: 1 }}>
+                {STOCKS.map((s) => {
+                  const off = pairs.data?.[s.key] === false, p = prices.data?.[s.key]
+                  return (
+                    <Box key={s.key} component="button" type="button" role="radio" aria-checked={quote === s.key} disabled={off} onClick={() => pick(s.key)} sx={{ ...option(quote === s.key), gap: 1.25, px: 1.5, height: 60, opacity: off ? 0.45 : 1 }}>
+                      <Avatar src={s.logo} alt="" sx={{ width: 32, height: 32, background: '#fff', border: `1px solid ${t.color.border}` }}>{s.name[0]}</Avatar>
+                      <Box component="span" sx={{ minWidth: 0, flex: 1, display: 'grid' }}><Box component="span" sx={{ fontSize: 14, fontWeight: 600 }}>{tr(s.name, s.zh)}</Box><Box component="span" sx={{ fontSize: 12, color: t.color.textLabel }}>{s.key} · {s.issuer}</Box></Box>
+                      <Box component="span" sx={{ fontSize: 13, fontVariantNumeric: 'tabular-nums', color: t.color.textMuted }}>{off ? tr('Off on Flap', 'Flap 未开放') : p ? `$${p.toFixed(2)}` : ''}</Box>
+                    </Box>
+                  )
+                })}
+                <Box sx={{ gridColumn: '1 / -1', mt: 0.5, fontSize: 13, color: t.color.textLabel }}><T en="Or with BNB or dollars" zh="或与 BNB、美元稳定币配对" /></Box>
+                <Box sx={{ gridColumn: '1 / -1', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1 }}>
+                  {(['BNB', 'USDT', 'USDC'] as const).map((k) => (
+                    <Box key={k} component="button" type="button" role="radio" aria-checked={quote === k} onClick={() => pick(k)} sx={{ ...option(quote === k), justifyContent: 'center', gap: 1, height: 46, fontSize: 15, fontWeight: 600 }}>
+                      <Box component="img" src={`/logos/tokens/${k.toLowerCase()}.png`} alt="" sx={{ width: 20, height: 20, borderRadius: '50%' }} />{k}
+                    </Box>
+                  ))}
+                </Box>
+              </Box>
+            </Box>
             <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
               <Box component="label" sx={{ width: 88, height: 88, flexShrink: 0, borderRadius: '16px', background: t.color.tile, border: `1px dashed ${t.color.borderStrong}`, display: 'grid', placeItems: 'center', cursor: 'pointer', overflow: 'hidden', position: 'relative', fontSize: 13, color: t.color.textMuted, '&:focus-within': { outline: `2px solid ${t.color.accent}` } }}>
                 {preview ? <Box component="img" src={preview} alt={tr('Token image', '代币图片')} sx={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <T en="Image" zh="图片" />}
@@ -172,16 +199,7 @@ export default function LaunchPage() {
               <Field label="X" hint={<T en="Optional" zh="选填" />} error={linkError(f.x)}><InputBase value={f.x} onChange={set('x')} placeholder="https://x.com/" sx={input} /></Field>
               <Field label="Telegram" hint={<T en="Optional" zh="选填" />} error={linkError(f.telegram)}><InputBase value={f.telegram} onChange={set('telegram')} placeholder="https://t.me/" sx={input} /></Field>
             </Box>
-            <Field label={<T en="Pair with" zh="交易对" />} hint={<T en="What people pay to buy your token" zh="买家用什么购买您的代币" />}>
-              <Box role="radiogroup" aria-label={tr('Pair with', '交易对')} sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1 }}>
-                {(['BNB', 'USDT', 'USDC'] as const).map((k) => (
-                  <Box key={k} component="button" type="button" role="radio" aria-checked={quote === k} onClick={() => { setQuote(k); setF((v) => ({ ...v, buy: '' })) }} sx={{ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1, height: 46, borderRadius: t.radius.input, fontSize: 15, fontWeight: 600, background: quote === k ? t.color.page : t.color.tile, border: `1.5px solid ${quote === k ? t.color.text : 'transparent'}`, '&:focus-visible': { outline: `2px solid ${t.color.accent}` } }}>
-                    <Box component="img" src={`/logos/tokens/${k.toLowerCase()}.png`} alt="" sx={{ width: 20, height: 20, borderRadius: '50%' }} />{k}
-                  </Box>
-                ))}
-              </Box>
-            </Field>
-            <Field label={<T en="Link a company" zh="关联公司" />} hint={<T en="Optional" zh="选填" />}>
+            {!stock && <Field label={<T en="Link a company" zh="关联公司" />} hint={<T en="Optional" zh="选填" />}>
               <Select value={company} onChange={(e) => setCompany(e.target.value)} displayEmpty inputProps={{ 'aria-label': tr('Link a company', '关联公司') }}
                 renderValue={(v) => { const m = marketOf(v); return m ? <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><Avatar src={m.logo} alt="" sx={{ width: 22, height: 22, background: '#fff' }} />{tr(m.name, m.zh)} <Box component="span" sx={{ color: t.color.textLabel }}>{m.ticker}</Box></Box> : <Box component="span" sx={{ color: t.color.textLabel }}><T en="None" zh="不关联" /></Box> }}
                 MenuProps={{ slotProps: { paper: { sx: { maxHeight: 420 } } } }}
@@ -192,9 +210,10 @@ export default function LaunchPage() {
                   ...PERP_MARKETS.filter((m) => m.region === r).map((m) => <MenuItem key={m.ticker} value={m.ticker} sx={{ gap: 1.25 }}><Avatar src={m.logo} alt="" sx={{ width: 22, height: 22, background: '#fff' }} />{tr(m.name, m.zh)}<Box component="span" sx={{ ml: 'auto', pl: 2, fontSize: 12, color: t.color.textLabel }}>{m.ticker}</Box></MenuItem>),
                 ])}
               </Select>
-            </Field>
-            {company && <Typography sx={{ mt: -1, fontSize: 12, color: t.color.textLabel }}><T en="Your token page will show this company’s chart and a button to buy its share token. Flap itself only pairs with BNB, USDT or USDC." zh="您的代币页面将显示该公司的图表和购买其股票代币的按钮。Flap 本身只支持与 BNB、USDT 或 USDC 配对。" /></Typography>}
+            </Field>}
+            {!stock && company && <Typography sx={{ mt: -1, fontSize: 12, color: t.color.textLabel }}><T en="Your token page will show this company’s chart and a button to buy its share token. This is a link only: the trading pair is the one chosen above." zh="您的代币页面将显示该公司的图表和购买其股票代币的按钮。这只是关联，交易对以上方所选为准。" /></Typography>}
             <Field label={<T en={`Your first buy, in ${quote}`} zh={`首次买入（${quote}）`} />} hint={<T en="Optional" zh="选填" />}><InputBase value={f.buy} onChange={(e) => /^\d*\.?\d{0,6}$/.test(e.target.value) && set('buy')(e)} placeholder="0.00" inputProps={{ inputMode: 'decimal' }} sx={input} /></Field>
+            {stock && <Typography sx={{ mt: -1, fontSize: 12, color: t.color.textLabel }}><T en={`You need ${stock.key} only for this first buy; launching itself costs just gas.`} zh={`仅首次买入需要 ${stock.key}；发行本身只需网络费。`} /> <Box component={Link} to={`/swap?to=${stock.key}`} target="_blank" sx={{ color: t.color.text }}><T en={`Get ${stock.key} with USDT`} zh={`用 USDT 获取 ${stock.key}`} /></Box></Typography>}
             <Box sx={{ display: 'grid', gap: 0.75, fontSize: 14, '& > div': { display: 'flex', justifyContent: 'space-between', gap: 2 }, fontVariantNumeric: 'tabular-nums' }}>
               <div><Box component="span" sx={{ color: t.color.textMuted }}><T en="Network fee, about" zh="网络费（约）" /></Box><span>{fee.data != null ? `${bnb(fee.data)} BNB` : '-'}</span></div>
               <div><Box component="span" sx={{ color: t.color.textMuted }}><T en="Buy and sell tax" zh="买卖税" /></Box><span>0%</span></div>
@@ -219,7 +238,7 @@ export default function LaunchPage() {
           <Verify />
         </Box>
       </Box>
-      <Typography sx={{ mt: 3, fontSize: 13, color: t.color.textMuted, maxWidth: 760 }}><T en="Tokens are created by Flap’s contract and are not reviewed or endorsed by Xenetra. Most new tokens lose their value. Do not use names or logos you have no right to." zh="代币由 Flap 合约创建，先拓不作审核或背书。大多数新代币会失去价值。请勿使用您无权使用的名称或标志。" /></Typography>
+      <Typography sx={{ mt: 3, fontSize: 13, color: t.color.textMuted, maxWidth: 760 }}><T en="Tokens are created by Flap’s contract and are not reviewed or endorsed by Xenetra. Most new tokens lose their value. Stock tokens are issued by bStocks and Ondo, are not shares held in your name and are not offered to US persons or everywhere. A pair does not mean the company is involved. Do not use names or logos you have no right to." zh="代币由 Flap 合约创建，先拓不作审核或背书。大多数新代币会失去价值。股票代币由 bStocks 与 Ondo 发行，并非您名下的股票，且不向美国人士及部分地区提供。配对不代表该公司参与。请勿使用您无权使用的名称或标志。" /></Typography>
     </Page>
   )
 }

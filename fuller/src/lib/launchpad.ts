@@ -7,6 +7,7 @@ import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js'
 import { bytesToHex, concatBytes, decodeEventLog, encodeFunctionData, erc20Abi, hexToBytes, keccak256, parseAbi, sha256, toBytes, zeroAddress, type Address, type Hex } from 'viem'
 import { FLAP_PORTAL as PORTAL_, FLAP_TOKEN_IMPL } from '../../scripts/perps-addresses.mjs'
 import { bscClient, ensureBsc, type TxCtx } from './bsc'
+import { STOCKS, type StockKey } from './stocks'
 
 export const FLAP_PORTAL = PORTAL_ as Address
 const UPLOAD = 'https://funcs.flap.sh/api/upload'
@@ -22,11 +23,10 @@ const abi = parseAbi([
 
 export type LaunchForm = { name: string; symbol: string; description: string; website: string; x: string; telegram: string; image: File; buy: bigint; quote: QuoteKey; company?: string }
 
-// What a token can be paired with. Flap's Portal accepts only these on BNB Chain (checked against the contract:
-// share tokens such as TSLAon are refused with QuoteTokenNotAllowed). All three have 18 decimals here.
-export type QuoteKey = 'BNB' | 'USDT' | 'USDC'
-export const QUOTES: Record<QuoteKey, Address> = { BNB: zeroAddress, USDT: '0x55d398326f99059fF775485246999027B3197955', USDC: '0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d' }
-export const quoteOf = (a?: string): QuoteKey => (Object.entries(QUOTES).find(([, v]) => v.toLowerCase() === (a ?? zeroAddress).toLowerCase())?.[0] as QuoteKey) ?? 'BNB'
+// What a token can be paired with: BNB, a dollar, or one of the Chinese stock tokens Flap's Portal accepts
+// (see stocks.ts). All have 18 decimals here.
+export type QuoteKey = 'BNB' | 'USDT' | 'USDC' | StockKey
+export const QUOTES: Record<QuoteKey, Address> = { BNB: zeroAddress, USDT: '0x55d398326f99059fF775485246999027B3197955', USDC: '0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d', ...(Object.fromEntries(STOCKS.map((s) => [s.key, s.token])) as Record<StockKey, Address>) }
 // The company a launch is linked to, written into the token's own metadata next to the launch key.
 export const COMPANY_TAG = 'Linked company:'
 export const PAIR_TAG = 'Pair:'
@@ -54,7 +54,7 @@ export const PQ_TAG = 'ML-DSA-65 launch key sha256:'
 export type Terms = { v: 1; chainId: 56; portal: Address; token: Address; creator: Address; name: string; symbol: string; meta: string; openingBuyWei: string; buyTax: 0; sellTax: 0; quote?: Address }
 export type Certificate = { terms: Terms; publicKey: Hex; signature: Hex; algorithm: 'ML-DSA-65' }
 // Fixed field order, so the same terms always give the same bytes whatever order a JSON file lists them in.
-// A BNB-paired launch signs exactly what it always did; a USDT or USDC pair adds the quote token at the end.
+// A BNB-paired launch signs exactly what it always did; any other pair adds the quote token at the end.
 const termBytes = (x: Terms) => toBytes(`fuller-launch-v1\n${JSON.stringify([x.v, x.chainId, x.portal, x.token, x.creator, x.name, x.symbol, x.meta, x.openingBuyWei, x.buyTax, x.sellTax, ...(x.quote ? [x.quote] : [])])}`)
 
 export type Step = 'address' | 'upload' | 'switch' | 'approve' | 'simulate' | 'confirm' | 'pending'
@@ -99,7 +99,7 @@ export async function launch(ctx: TxCtx, f: LaunchForm, onStep: (s: Step) => voi
   const quote = QUOTES[f.quote], native = f.quote === 'BNB', value = native ? f.buy : 0n
   onStep('switch')
   await ensureBsc(ctx)
-  // A USDT or USDC first buy: the Portal pulls exactly that amount, so it is approved for exactly that amount.
+  // A first buy in anything but BNB: the Portal pulls exactly that amount, so it is approved for exactly that amount.
   if (!native && f.buy > 0n) {
     if ((await client().readContract({ address: quote, abi: erc20Abi, functionName: 'balanceOf', args: [creator] })) < f.buy) throw new Error(`Your wallet does not hold enough ${f.quote} for the first buy.`)
     if ((await client().readContract({ address: quote, abi: erc20Abi, functionName: 'allowance', args: [creator, FLAP_PORTAL] })) < f.buy) {

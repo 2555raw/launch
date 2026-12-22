@@ -37,8 +37,6 @@ export type SpotToken = { m: PerpMarket; token: Address; symbol: string }
 export const SPOT: SpotToken[] = PERP_MARKETS.filter((m) => ONDO[m.ticker]).map((m) => ({ m, token: getAddress(ONDO[m.ticker]), symbol: `${m.ticker}on` }))
 export const SPOT_MISSING = PERP_MARKETS.filter((m) => !ONDO[m.ticker])
 
-export const pancakeBuy = (token: Address) => `https://pancakeswap.finance/swap?chain=bsc&inputCurrency=${USDT}&outputCurrency=${token}`
-export const pancakeSell = (token: Address) => `https://pancakeswap.finance/swap?chain=bsc&inputCurrency=${token}&outputCurrency=${USDT}`
 export const BRIDGE_URL = `https://stargate.finance/bridge?dstChain=bsc&dstToken=${USDT}`
 
 // What each contract says it is, read from BNB Chain, so a wrong address would show up as a mismatch.

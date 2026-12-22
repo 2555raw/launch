@@ -67,7 +67,7 @@ function Header() {
   return (
     <header className="lx-header">
       <Link to="/" className="lx-brand" aria-label={`${BRAND.name} ${BRAND.zh}`}>
-        <img src="/brand/avatar-64.webp" alt="" width={22} height={22} />
+        <img src="/brand/avatar-128.webp" alt="" width={32} height={32} />
         <span className="lx-word">{BRAND.name.toUpperCase()}</span>
       </Link>
       <nav className="lx-nav" aria-label={tr('Main', '主导航')}>

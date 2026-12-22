@@ -1,8 +1,8 @@
 {
-  "name": "almoner-site",
+  "name": "ysley-bnb-site",
   "version": "1.0.0",
   "private": true,
-  "description": "Almoner: endowments for AI agents. Static landing page served by a dependency-free Node server.",
+  "description": "Ysley on BNB Chain: static site served by a small Node server, with post-quantum (ML-DSA-65) receipts.",
   "scripts": {
     "start": "node server.js"
   },
@@ -10,6 +10,6 @@
     "node": ">=18"
   },
   "dependencies": {
-    "ethers": "6.13.4"
+    "@noble/post-quantum": "0.8.1"
   }
 }

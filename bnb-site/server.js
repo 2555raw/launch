@@ -4,6 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const crypto = require('crypto');
 
 const ROOT = __dirname;
 const PORT = process.env.PORT || 8080;
@@ -25,14 +26,14 @@ const json = (res, status, obj, extra = {}) => send(res, status, typeof obj === 
 
 /* ---------------------------------------------------------------------------------------------
  * Proxies, so the site holds up under traffic:
- *   POST /rpc          Elysium JSON-RPC. Read methods only. Uses ELYSIUM_RPC_URLS (a paid endpoint,
+ *   POST /rpc          BNB Chain JSON-RPC. Read methods only. Uses BSC_RPC_URLS (a paid endpoint,
  *                      comma-separated, never sent to the browser) first, then the public nodes.
- *   GET  /api/gt/...   GeckoTerminal for the elysium network, cached. With COINGECKO_API_KEY it uses
+ *   GET  /api/gt/...   GeckoTerminal for the bsc network, cached. With COINGECKO_API_KEY it uses
  *                      CoinGecko's paid on-chain API instead of the free, rate-limited one.
  * Both are rate-limited per visitor and keep short caches, so a busy day costs few upstream calls.
  * ------------------------------------------------------------------------------------------- */
-const RPC_UP = [...(process.env.ELYSIUM_RPC_URLS || '').split(',').map((s) => s.trim()).filter(Boolean),
-  'https://rpc.elysium.kinetiq.xyz', 'https://rpc-elysium-mainnet.t.conduit.xyz'];
+const RPC_UP = [...(process.env.BSC_RPC_URLS || '').split(',').map((s) => s.trim()).filter(Boolean),
+  'https://bsc-dataseed.bnbchain.org', 'https://bsc-rpc.publicnode.com', 'https://bsc-dataseed1.defibit.io'];
 const RPC_READ = new Set(['eth_chainId', 'net_version', 'eth_blockNumber', 'eth_gasPrice', 'eth_maxPriorityFeePerGas', 'eth_feeHistory',
   'eth_getBalance', 'eth_getCode', 'eth_getTransactionCount', 'eth_call', 'eth_estimateGas', 'eth_getBlockByNumber', 'eth_getBlockByHash',
   'eth_getTransactionByHash', 'eth_getTransactionReceipt', 'eth_getLogs', 'eth_getStorageAt']);
@@ -84,7 +85,7 @@ async function rpc(req, res) {
       return json(res, 200, withIds(arr));
     } catch (_) { /* next upstream */ }
   }
-  json(res, 502, { jsonrpc: '2.0', id: null, error: { code: -32603, message: 'Every Elysium endpoint is busy. Try again in a moment.' } });
+  json(res, 502, { jsonrpc: '2.0', id: null, error: { code: -32603, message: 'Every BNB Chain endpoint is busy. Try again in a moment.' } });
 }
 
 const GT_OK = /^(tokens\/0x[0-9a-fA-F]{40}(\/info|\/pools)?|pools\/0x[0-9a-fA-F]{40,64}(\/ohlcv\/(minute|hour|day)|\/trades)?|trending_pools|new_pools|pools)$/;
@@ -94,7 +95,7 @@ async function gt(req, res, sub, search) {
   const key = 'gt:' + sub + search, ttl = /ohlcv/.test(sub) ? 60e3 : /info$/.test(sub) ? 600e3 : 30e3;
   const hit = cget(key); if (hit) return json(res, 200, hit, { 'x-corody-cache': 'hit' });
   const pro = process.env.COINGECKO_API_KEY;
-  const url = (pro ? 'https://pro-api.coingecko.com/api/v3/onchain/networks/elysium/' : 'https://api.geckoterminal.com/api/v2/networks/elysium/') + sub + search;
+  const url = (pro ? 'https://pro-api.coingecko.com/api/v3/onchain/networks/bsc/' : 'https://api.geckoterminal.com/api/v2/networks/bsc/') + sub + search;
   try {
     const r = await timed(url, { headers: { accept: 'application/json', ...(pro ? { 'x-cg-pro-api-key': pro } : {}) } }, 10000);
     const text = await r.text();
@@ -104,13 +105,68 @@ async function gt(req, res, sub, search) {
   } catch (_) { const old = stale(key); return old ? json(res, 200, old, { 'x-corody-cache': 'stale' }) : json(res, 502, { error: 'GeckoTerminal did not answer' }); }
 }
 
+/* ---------------------------------------------------------------------------------------------
+ * Post-quantum receipts
+ *   GET /api/pq/key              the ML-DSA-65 public key (base64) and its SHA-256 fingerprint
+ *   GET /api/pq/receipt?tx=0x…   reads the transaction and its receipt from BNB Chain and returns a JSON record of it,
+ *                                signed with ML-DSA-65 (FIPS 204). The signature covers the exact bytes of `payload`.
+ * The key comes from PQ_SEED (64 hex characters, kept in the environment, never sent anywhere). Without it the server makes
+ * a key that changes on every restart, and says so in /api/pq/key.
+ * What this protects: the record of a trade stays checkable even against a future quantum computer. What it does not:
+ * the BNB Chain transaction itself is signed by your wallet with ECDSA, as on every EVM chain, and that is unchanged.
+ * ------------------------------------------------------------------------------------------- */
+let PQ = null;
+const pq = () => {
+  if (PQ) return PQ;
+  let ml; try { ({ ml_dsa65: ml } = require('@noble/post-quantum/ml-dsa.js')); } catch (_) { return null; }
+  const hex = String(process.env.PQ_SEED || '').trim(), stable = /^[0-9a-fA-F]{64}$/.test(hex);
+  if (!stable) console.warn('PQ_SEED is not set: post-quantum receipts use a key that changes on every restart');
+  const k = ml.keygen(new Uint8Array(stable ? Buffer.from(hex, 'hex') : crypto.randomBytes(32)));
+  PQ = { ml, sk: k.secretKey, pk: Buffer.from(k.publicKey), fp: crypto.createHash('sha256').update(k.publicKey).digest('hex'), stable };
+  return PQ;
+};
+const upstream = async (method, params) => {
+  for (const up of RPC_UP) {
+    try { const r = await timed(up, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) }, 8000);
+      if (!r.ok) continue; const j = await r.json(); if (j.error) { if (LIMITED.test(j.error.message || '')) continue; throw new Error(j.error.message); } return j.result; }
+    catch (e) { if (e && e.message && !/abort|fetch|network/i.test(e.message)) throw e; }
+  }
+  throw new Error('BNB Chain did not answer');
+};
+async function pqKey(req, res) {
+  const k = pq(); if (!k) return json(res, 503, { error: 'Post-quantum signing is not available on this server' });
+  json(res, 200, { alg: 'ML-DSA-65', standard: 'NIST FIPS 204', publicKey: k.pk.toString('base64'), fingerprint: k.fp, stable: k.stable }, { 'cache-control': 'public, max-age=300' });
+}
+async function pqReceipt(req, res, url) {
+  if (!allow(ipOf(req), 1, 10)) return json(res, 429, { error: 'Too many requests, slow down' });
+  const k = pq(); if (!k) return json(res, 503, { error: 'Post-quantum signing is not available on this server' });
+  const tx = String(url.searchParams.get('tx') || '').toLowerCase();
+  if (!/^0x[0-9a-f]{64}$/.test(tx)) return json(res, 400, { error: 'Pass ?tx= with a transaction hash' });
+  const hit = cget('pq:' + tx); if (hit) return json(res, 200, hit);
+  try {
+    const [t, rc] = await Promise.all([upstream('eth_getTransactionByHash', [tx]), upstream('eth_getTransactionReceipt', [tx])]);
+    if (!t || !rc) return json(res, 404, { error: 'This transaction is not confirmed on BNB Chain yet' });
+    const b = await upstream('eth_getBlockByNumber', [rc.blockNumber, false]);
+    const payload = JSON.stringify({
+      v: 1, kind: 'ysley.bnb-tx-receipt', chain: 'BNB Smart Chain', chainId: 56, tx,
+      status: rc.status === '0x1' ? 'success' : 'failed', block: parseInt(rc.blockNumber, 16), blockHash: rc.blockHash,
+      blockTime: b ? new Date(parseInt(b.timestamp, 16) * 1000).toISOString() : null,
+      from: String(t.from).toLowerCase(), to: t.to ? String(t.to).toLowerCase() : null, valueWei: BigInt(t.value || '0x0').toString(),
+      gasUsed: parseInt(rc.gasUsed, 16), attestedAt: new Date().toISOString(), issuer: 'Ysley', alg: 'ML-DSA-65', keyFingerprint: k.fp });
+    const sig = Buffer.from(k.ml.sign(new TextEncoder().encode(payload), k.sk)).toString('base64');
+    const out = JSON.stringify({ payload, signature: sig, alg: 'ML-DSA-65', publicKey: k.pk.toString('base64'), fingerprint: k.fp });
+    cset('pq:' + tx, out, 600e3);
+    json(res, 200, out);
+  } catch (e) { json(res, 502, { error: (e && e.message) || 'BNB Chain did not answer' }); }
+}
+
 const CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https://coin-images.coingecko.com https://assets.coingecko.com https://assets.geckoterminal.com https://dd.dexscreener.com https://cdn.dexscreener.com",
-  "connect-src 'self' https://api.hyperliquid.xyz https://rpc.hyperliquid.xyz https://rpc.elysium.kinetiq.xyz https://rpc-elysium-mainnet.t.conduit.xyz https://aggregator-api.kyberswap.com https://api.geckoterminal.com https://api.dexscreener.com https://elysium.kinetiq.xyz",
+  "img-src 'self' data: blob: https://coin-images.coingecko.com https://assets.coingecko.com https://assets.geckoterminal.com https://dd.dexscreener.com https://cdn.dexscreener.com https://tokens.pancakeswap.finance",
+  "connect-src 'self' https://bsc-dataseed.bnbchain.org https://bsc-rpc.publicnode.com https://fapi.asterdex.com https://aggregator-api.kyberswap.com https://api.geckoterminal.com https://api.dexscreener.com",
   "frame-src https://www.tradingview-widget.com https://s.tradingview.com https://www.tradingview.com",
   "worker-src 'self'", "manifest-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'"
 ].join('; ');
@@ -119,13 +175,11 @@ const server = http.createServer((req, res) => {
   let url;
   try { url = new URL(req.url, 'http://x'); } catch (_) { url = new URL('http://x/'); }
   if (url.pathname === '/rpc' && req.method === 'POST') return rpc(req, res);
+  if (url.pathname === '/api/pq/key' && req.method === 'GET') return pqKey(req, res);
+  if (url.pathname === '/api/pq/receipt' && req.method === 'GET') return pqReceipt(req, res, url);
   if (url.pathname.startsWith('/api/gt/') && req.method === 'GET') return gt(req, res, url.pathname.slice(8), url.search);
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
   // the site moved to ysley.xyz: pages on the old domain redirect there (the RPC above keeps answering on both)
-  const host = String(req.headers.host || '').toLowerCase().split(':')[0];
-  if ((host === 'corody.xyz' || host === 'www.corody.xyz') && url.pathname !== '/healthz') {
-    res.writeHead(301, { location: 'https://ysley.xyz' + url.pathname + url.search }); return res.end();
-  }
   // a link copied with the sentence's full stop or comma (ysley.xyz/launch.html.) still lands on the page
   const trimmed = url.pathname.replace(/[.,;:!?)\]'"]+$/, '');
   if (trimmed !== url.pathname && /\.html$/.test(trimmed)) { res.writeHead(301, { location: trimmed + url.search }); return res.end(); }
@@ -174,7 +228,7 @@ const server = http.createServer((req, res) => {
   }
 });
 
-server.listen(PORT, () => console.log(`Ysley on :${PORT}`));
+server.listen(PORT, () => console.log(`Ysley (BNB Chain) on :${PORT}`));
 
 
 // Railway stops the old container with SIGTERM on every redeploy: close cleanly so it is not reported as a crash.

@@ -1,7 +1,7 @@
 {
   "name": "Ysley",
   "short_name": "Ysley",
-  "description": "Endowments for AI agents on Elysium.",
+  "description": "Swap any token on BNB Chain, follow Aster perps and get post-quantum signed receipts, from your own wallet.",
   "id": "./app.html",
   "start_url": "./app.html",
   "scope": "./",

@@ -73,7 +73,7 @@ function Header() {
       <nav className="lx-nav" aria-label={tr('Main', '主导航')}>
         {NAV.map(([to, en, zh]) => <Link key={to} to={to} className={to === '/docs' || to === '/about' ? 'lx-hide-sm' : undefined}>{tr(en, zh)}</Link>)}
         <a href={XENETRA.x} target="_blank" rel="noopener noreferrer" className="lx-x lx-hide-sm"><XLogo size={12} />{XENETRA.handle}</a>
-        <button type="button" onClick={() => setLang(isZh ? 'en' : 'zh')} aria-label={tr('切换到中文', 'Switch to English')}>{isZh ? 'EN' : '中'}</button>
+        <button type="button" className="lx-lang" onClick={() => setLang(isZh ? 'en' : 'zh')} aria-label={tr('切换到中文', 'Switch to English')}>{isZh ? 'EN' : '中'}</button>
       </nav>
     </header>
   )

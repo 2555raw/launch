@@ -117,8 +117,9 @@ async function gt(req, res, sub, search) {
  * the BNB Chain transaction itself is signed by your wallet with ECDSA, as on every EVM chain, and that is unchanged.
  * ------------------------------------------------------------------------------------------- */
 let PQ = null;
-const pq = async () => {
-  if (PQ) return PQ;
+let pqLoading = null;   // one key per process, even when the first requests arrive together
+const pq = () => PQ ? Promise.resolve(PQ) : (pqLoading = pqLoading || pqInit());
+const pqInit = async () => {
   let ml; try { ({ ml_dsa65: ml } = await import('@noble/post-quantum/ml-dsa.js')); } catch (e) { console.warn('post-quantum library did not load:', e && e.message); return null; }
   const hex = String(process.env.PQ_SEED || '').trim(), stable = /^[0-9a-fA-F]{64}$/.test(hex);
   if (!stable) console.warn('PQ_SEED is not set: post-quantum receipts use a key that changes on every restart');

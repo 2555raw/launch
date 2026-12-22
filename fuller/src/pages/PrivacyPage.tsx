@@ -25,7 +25,7 @@ export default function PrivacyPage() {
         </ul>
       </Sec>
       <Sec id="chat" title={<T en="The AI chat" zh="AI 对话" />}>
-        <P en="Your message is sealed in your browser and opened only in our server’s memory, which passes it to Anthropic, the company that runs the AI models. Anthropic sees the text of the message and the chat so far, not your IP address or wallet, and can keep it for a limited time under its own policy. Our server counts messages per IP address, in memory, to limit abuse." zh="消息在您的浏览器中封存，只在我们服务器的内存中打开，然后交给运行 AI 模型的公司 Anthropic。Anthropic 能看到消息内容和此前的对话，但看不到您的 IP 地址或钱包，并可按其政策在有限时间内保留。为防止滥用，我们的服务器会在内存中按 IP 地址统计消息数量。" />
+        <P en="Your message is sealed in your browser and opened only in our server’s memory, which passes it to OpenRouter, a service that routes it to a Claude model run by Amazon or Google. They see the text of the message and the chat so far, not your IP address or wallet. We ask for zero data retention on every message, so by their policies the text is not stored after the answer or used for training, except content flagged as child abuse material, which they may keep and report. OpenRouter keeps usage figures such as message length and time. Our server counts messages per IP address, in memory, to limit abuse." zh="消息在您的浏览器中封存，只在我们服务器的内存中打开，然后交给 OpenRouter，由其转发至亚马逊或谷歌运行的 Claude 模型。它们能看到消息内容和此前的对话，但看不到您的 IP 地址或钱包。我们对每条消息都要求零数据保留：按其政策，回答后不存储内容，也不用于训练；被标记为儿童虐待的内容除外，可能会被保留并上报。OpenRouter 会保留消息长度、时间等用量数据。为防止滥用，我们的服务器会在内存中按 IP 地址统计消息数量。" />
         <P en="Do not paste seed phrases, private keys or anything you would not share with a service provider." zh="请勿粘贴助记词、私钥，或任何您不愿与服务商分享的内容。" />
       </Sec>
       <Sec id="services" title={<T en="Who your browser talks to" zh="您的浏览器会连接哪些服务" />}>

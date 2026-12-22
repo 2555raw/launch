@@ -239,7 +239,7 @@ export default function ChatPage() {
       </Dialog>
       <Dialog open={panel === 'sealed'} onClose={() => setPanel(null)} title={tr('Who can read your message', '谁能读取您的消息')}>
         <p>{tr('It is locked on the way to us and the answer is locked on the way back (ML-KEM-768 + X25519). Xenetra stores no copy.', '发往我们的消息和返回的回答都已上锁（ML-KEM-768 + X25519）。先拓不存储副本。')}</p>
-        <p>{tr(`While an answer is written, our server can read the message, and so can the model provider, Anthropic. It receives it over an ordinary encrypted connection and can keep it for a limited time under its own policy. You are using the ${ag.en} agent.`, `生成回答期间，我们的服务器和模型提供方 Anthropic 都能读取消息。后者通过普通加密连接接收，并可按其政策在有限时间内保留。您正在使用${ag.zh}智能体。`)}</p>
+        <p>{tr(`While an answer is written, our server can read the message, and so can OpenRouter and the cloud that runs the model, Amazon or Google. They receive it over ordinary encrypted connections, and we ask for zero data retention on every message. You are using the ${ag.en} agent.`, `生成回答期间，我们的服务器、OpenRouter 以及运行模型的云服务商（亚马逊或谷歌）都能读取消息。它们通过普通加密连接接收，我们对每条消息都要求零数据保留。您正在使用${ag.zh}智能体。`)}</p>
         <p>{tr('Never paste a seed phrase or private key. Answers can be wrong and are not financial advice.', '切勿粘贴助记词或私钥。回答可能有误，不构成投资建议。')}</p>
       </Dialog>
     </div>

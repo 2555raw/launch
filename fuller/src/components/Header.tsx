@@ -11,19 +11,18 @@ import { Pct } from './ui'
 import { Wordmark } from './Logo'
 import { WalletButton } from './Wallet'
 import { XENETRA } from '../lib/xenetraToken'
-import { BookIcon, BridgeIcon, RocketIcon, SearchIcon, SendIcon, SwapIcon, TrendIcon, WalletIcon } from './icons'
+import { BookIcon, BridgeIcon, RocketIcon, SearchIcon, SendIcon, SwapIcon, WalletIcon } from './icons'
 
 export const NAV = [
-  { to: '/markets', en: 'Markets', zh: '市场' },
+  { to: '/chat', en: 'AI chat', zh: 'AI 对话', short: 'AI', shortZh: 'AI' },
   { to: '/shares', en: 'Buy shares', zh: '买股票', short: 'Shares', shortZh: '股票' },
   { to: '/swap', en: 'Swap', zh: '兑换' },
   { to: '/bridge', en: 'Bridge', zh: '跨链', desktop: true },
   { to: '/send', en: 'Send', zh: '发送', desktop: true },
   { to: '/launch', en: 'Launch', zh: '发行' },
-  { to: '/chat', en: 'AI chat', zh: 'AI 对话', short: 'AI', shortZh: 'AI' },
   { to: '/about', en: 'How it works', zh: '说明', short: 'About', shortZh: '说明', desktop: true },
 ] as { to: string; en: string; zh: string; short?: string; shortZh?: string; desktop?: boolean }[]
-export const isOn = (to: string, path: string) => path.startsWith(to) || (to === '/markets' && path.startsWith('/trade')) || (to === '/launch' && path.startsWith('/token'))
+export const isOn = (to: string, path: string) => path.startsWith(to) || (to === '/launch' && path.startsWith('/token'))
 // The page you are on: its name between brackets, underlined in the brand gradient.
 export const BRAND_LINE = 'linear-gradient(90deg, #BDF4FF, #6FD6F5, #2FA4F5, #1F5EFF, #1236B0, #07195A)'
 export function Current({ on, children }: { on: boolean; children: ReactNode }) {
@@ -95,15 +94,15 @@ export const SIDE = 248
 
 export function Sidebar() {
   const { pathname, hash } = useLocation()
-  const groups: [string, string, [string, string, string, typeof TrendIcon][]][] = [
-    ['Trade', '交易', [['/markets', 'Markets', '全部市场', TrendIcon], ['/markets#cn', 'Chinese companies', '中国公司', TrendIcon], ['/markets#us', 'US companies', '美国公司', TrendIcon], ['/shares', 'Buy shares', '买股票代币', WalletIcon], ['/swap', 'Swap', '兑换', SwapIcon], ['/bridge', 'Bridge', '跨链', BridgeIcon], ['/send', 'Send', '发送', SendIcon]]],
-    ['Launch', '发行', [['/launch', 'Launch a token', '发行代币', RocketIcon], ['/launch#mine', 'My launches', '我的发行', RocketIcon]]],
+  const groups: [string, string, [string, string, string, typeof BookIcon][]][] = [
     ['AI', 'AI', [['/chat', 'Private AI chat', '私密 AI 对话', BookIcon]]],
+    ['Wallet', '钱包', [['/shares', 'Buy shares', '买股票代币', WalletIcon], ['/swap', 'Swap', '兑换', SwapIcon], ['/bridge', 'Bridge', '跨链', BridgeIcon], ['/send', 'Send', '发送', SendIcon]]],
+    ['Launch', '发行', [['/launch', 'Launch a token', '发行代币', RocketIcon], ['/launch#mine', 'My launches', '我的发行', RocketIcon]]],
     ['Learn', '了解', [['/about', 'How it works', '说明', BookIcon], ['/docs', 'Docs', '文档', BookIcon]]],
   ]
   const here = pathname + hash
   if (!isApp(pathname)) return null
-  const active = (to: string) => to.includes('#') ? here === to : (here === to || (to === '/markets' && pathname.startsWith('/trade')))
+  const active = (to: string) => here === to
   return (
     <Box component="aside" aria-label={tr('Menu', '菜单')} sx={{ display: { xs: 'none', md: 'flex' }, flexDirection: 'column', position: 'fixed', zIndex: 21, top: 12, bottom: 50, left: 12, width: SIDE - 24, boxSizing: 'border-box', p: 1.5, borderRadius: '16px', border: `1px solid ${t.color.border}`, background: t.color.panel, overflowY: 'auto' }}>
       <Box component={Link} to="/" aria-label={BRAND.name} sx={{ textDecoration: 'none', px: 1, pt: 0.75, pb: 2.25 }}><Wordmark size={18} /></Box>
@@ -173,7 +172,7 @@ export function Header() {
 export function Tabs() {
   const { pathname } = useLocation()
   return (
-    <Box component="nav" aria-label={tr('Sections', '栏目')} sx={{ display: { xs: 'grid', md: 'none' }, gridTemplateColumns: 'repeat(5,1fr)', position: 'fixed', zIndex: 20, insetInline: 0, bottom: 0, pb: 'env(safe-area-inset-bottom,0px)', background: t.color.page, borderTop: `1px solid ${t.color.border}` }}>
+    <Box component="nav" aria-label={tr('Sections', '栏目')} sx={{ display: { xs: 'grid', md: 'none' }, gridTemplateColumns: 'repeat(4,1fr)', position: 'fixed', zIndex: 20, insetInline: 0, bottom: 0, pb: 'env(safe-area-inset-bottom,0px)', background: t.color.page, borderTop: `1px solid ${t.color.border}` }}>
       {NAV.filter((n) => !n.desktop).map(({ to, en, zh, short, shortZh }) => {
         const on = isOn(to, pathname) || (to === '/swap' && (pathname === '/bridge' || pathname === '/send'))
         return (
@@ -188,7 +187,7 @@ export function Tabs() {
 
 export function Footer() {
   const cols: [string, string, [string, string, string][]][] = [
-    ['Product', '产品', [['/markets', 'Markets', '市场'], ['/chat', 'AI chat', 'AI 对话'], ['/shares', 'Buy shares', '买股票'], ['/swap', 'Swap', '兑换'], ['/bridge', 'Bridge', '跨链'], ['/send', 'Send', '发送'], ['/markets#cn', 'Chinese companies', '中国公司'], ['/markets#us', 'US companies', '美国公司'], ['/launch', 'Launchpad', '发行平台']]],
+    ['Product', '产品', [['/chat', 'AI chat', 'AI 对话'], ['/shares', 'Buy shares', '买股票'], ['/swap', 'Swap', '兑换'], ['/bridge', 'Bridge', '跨链'], ['/send', 'Send', '发送'], ['/launch', 'Launchpad', '发行平台']]],
     ['Launches', '发行', [['/launch#mine', 'My launches', '我的发行'], ['/launch#verify', 'Check a certificate', '验证证书']]],
     ['Docs', '文档', [['/docs', 'Docs', '文档'], ['/about', 'How it works', '说明'], ['/terms', 'Terms', '条款'], ['/privacy', 'Privacy', '隐私']]],
   ]
@@ -199,7 +198,7 @@ export function Footer() {
         <Box sx={{ px: gutter, pt: { xs: 6, md: 8 }, pb: 5, display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) auto' }, gap: { xs: 5, md: 8 } }}>
           <Box>
             <Wordmark size={18} />
-            <Typography sx={{ mt: 2.5, fontSize: 14, lineHeight: 1.7, color: t.color.textMuted }}><T en={<>Take a side, or launch your own.<br />China and US companies, one wallet, BNB Chain.</>} zh={<>选边下注，或发行自己的代币。<br />中美公司，一个钱包，尽在 BNB Chain。</>} /></Typography>
+            <Typography sx={{ mt: 2.5, fontSize: 14, lineHeight: 1.7, color: t.color.textMuted }}><T en={<>A private AI chat, sealed post-quantum.<br />Swap, bridge and launch, all on BNB Chain.</>} zh={<>私密 AI 对话，抗量子加密封存。<br />兑换、跨链与发行，尽在 BNB Chain。</>} /></Typography>
           </Box>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0,1fr))', sm: 'repeat(3, auto)' }, columnGap: { xs: 3, sm: 8 }, rowGap: 4 }}>
             {cols.map(([en, zh, items]) => (

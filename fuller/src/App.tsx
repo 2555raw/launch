@@ -5,6 +5,7 @@ import { gutter } from './theme/tokens'
 import { Bt } from './theme/styles'
 import { T, tr } from './lib/i18n'
 import { LiveBuys } from './components/LiveBuys'
+import { BAR, StatusBar } from './components/StatusBar'
 import { Footer, Header, SIDE, Sidebar, Tabs, isApp } from './components/Header'
 import { WalletDialog } from './components/Wallet'
 import { PageSkeleton } from './components/Skeleton'
@@ -17,6 +18,9 @@ const LaunchPage = lazy(() => import('./pages/LaunchPage'))
 const TokenPage = lazy(() => import('./pages/TokenPage'))
 const SpotPage = lazy(() => import('./pages/SpotPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
+const DocsPage = lazy(() => import('./pages/DocsPage'))
+const TermsPage = lazy(() => import('./pages/TermsPage'))
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage'))
 
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
@@ -27,7 +31,7 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   }
 }
 
-const TITLES: Record<string, string> = { '/markets': tr('Markets', '市场'), '/launch': tr('Launchpad', '发行平台'), '/about': tr('How it works', '说明'), '/shares': tr('Buy shares', '买股票') }
+const TITLES: Record<string, string> = { '/markets': tr('Markets', '市场'), '/launch': tr('Launchpad', '发行平台'), '/about': tr('How it works', '说明'), '/shares': tr('Buy shares', '买股票'), '/docs': tr('Docs', '文档'), '/terms': tr('Terms', '条款'), '/privacy': tr('Privacy', '隐私') }
 export default function App() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
@@ -40,7 +44,7 @@ export default function App() {
     <>
       <Header />
       <Sidebar />
-      <Box sx={{ pl: { md: isApp(pathname) ? `${SIDE}px` : 0 }, display: 'flex', flexDirection: 'column', minHeight: '100dvh' }}>
+      <Box sx={{ pl: { md: isApp(pathname) ? `${SIDE}px` : 0 }, display: 'flex', flexDirection: 'column', minHeight: '100dvh', pb: { md: isApp(pathname) ? `${BAR}px` : 0 } }}>
       <LiveBuys />
       <Box component="main" sx={{ flex: 1 }}>
         <Boundary key={pathname}>
@@ -53,6 +57,9 @@ export default function App() {
               <Route path="/about" element={<AboutPage />} />
               <Route path="/token/:address" element={<TokenPage />} />
               <Route path="/shares" element={<SpotPage />} />
+              <Route path="/docs" element={<DocsPage />} />
+              <Route path="/terms" element={<TermsPage />} />
+              <Route path="/privacy" element={<PrivacyPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
@@ -60,6 +67,7 @@ export default function App() {
       </Box>
       <Footer />
       </Box>
+      <StatusBar />
       <Tabs />
       <WalletDialog />
     </>

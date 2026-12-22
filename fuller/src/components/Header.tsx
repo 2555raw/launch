@@ -93,13 +93,13 @@ export function Sidebar() {
   const groups: [string, string, [string, string, string, typeof TrendIcon][]][] = [
     ['Trade', '交易', [['/markets', 'Markets', '全部市场', TrendIcon], ['/markets#cn', 'Chinese companies', '中国公司', TrendIcon], ['/markets#us', 'US companies', '美国公司', TrendIcon], ['/shares', 'Buy shares', '买股票代币', WalletIcon]]],
     ['Launch', '发行', [['/launch', 'Launch a token', '发行代币', RocketIcon], ['/launch#mine', 'My launches', '我的发行', RocketIcon], ['/launch#verify', 'Check a certificate', '验证证书', CheckIcon]]],
-    ['Learn', '了解', [['/about', 'How it works', '说明', BookIcon]]],
+    ['Learn', '了解', [['/about', 'How it works', '说明', BookIcon], ['/docs', 'Docs', '文档', BookIcon]]],
   ]
   const here = pathname + hash
   if (!isApp(pathname)) return null
   const active = (to: string) => to.includes('#') ? here === to : (here === to || (to === '/markets' && pathname.startsWith('/trade')))
   return (
-    <Box component="aside" aria-label={tr('Menu', '菜单')} sx={{ display: { xs: 'none', md: 'flex' }, flexDirection: 'column', position: 'fixed', zIndex: 21, top: 12, bottom: 12, left: 12, width: SIDE - 24, boxSizing: 'border-box', p: 1.5, borderRadius: '16px', border: `1px solid ${t.color.border}`, background: t.color.panel, overflowY: 'auto' }}>
+    <Box component="aside" aria-label={tr('Menu', '菜单')} sx={{ display: { xs: 'none', md: 'flex' }, flexDirection: 'column', position: 'fixed', zIndex: 21, top: 12, bottom: 50, left: 12, width: SIDE - 24, boxSizing: 'border-box', p: 1.5, borderRadius: '16px', border: `1px solid ${t.color.border}`, background: t.color.panel, overflowY: 'auto' }}>
       <Box component={Link} to="/" aria-label={BRAND.name} sx={{ textDecoration: 'none', px: 1, pt: 0.75, pb: 2.25 }}><Wordmark size={18} /></Box>
       <Box sx={{ display: 'grid', '& > button, & > a': { width: '100%', justifyContent: 'flex-start' } }}><WalletButton /></Box>
       <Box sx={{ mt: 1.25 }}><CompanySearch wide /></Box>
@@ -118,9 +118,8 @@ export function Sidebar() {
           </Box>
         ))}
       </Box>
-      <Box sx={{ mt: 'auto', pt: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 0.5 }}>
+      <Box sx={{ mt: 'auto', pt: 2, display: 'flex', alignItems: 'center', px: 0.5, pb: 0.5 }}>
         <Typography sx={{ fontSize: 11, color: t.color.textLabel, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>BNB Chain · 56</Typography>
-        <Lang />
       </Box>
     </Box>
   )
@@ -173,7 +172,7 @@ export function Footer() {
   const cols: [string, string, [string, string, string][]][] = [
     ['Product', '产品', [['/markets', 'Markets', '市场'], ['/shares', 'Buy shares', '买股票'], ['/markets#cn', 'Chinese companies', '中国公司'], ['/markets#us', 'US companies', '美国公司'], ['/launch', 'Launchpad', '发行平台']]],
     ['Launches', '发行', [['/launch#mine', 'My launches', '我的发行'], ['/launch#verify', 'Check a certificate', '验证证书']]],
-    ['Docs', '文档', [['/about', 'How it works', '说明'], ['/about#contracts', 'Contracts', '合约'], ['/about#risks', 'Rules & risks', '规则与风险'], ['/about#privacy', 'Privacy', '隐私']]],
+    ['Docs', '文档', [['/docs', 'Docs', '文档'], ['/about', 'How it works', '说明'], ['/terms', 'Terms', '条款'], ['/privacy', 'Privacy', '隐私']]],
   ]
   const small = { fontSize: 12, lineHeight: 1.7, color: t.color.textLabel }
   return (

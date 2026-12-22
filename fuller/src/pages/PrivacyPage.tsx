@@ -1,0 +1,44 @@
+import { Link } from 'react-router-dom'
+import { Page, PageHero } from '../components/ui'
+import { Li, P, Sec, UPDATED } from '../components/Doc'
+import { T } from '../lib/i18n'
+
+export default function PrivacyPage() {
+  return (
+    <Page>
+      <PageHero title={<T en="Privacy" zh="隐私" />} lead={<T en={`Fuller has no accounts, no tracking and no database. Last updated ${UPDATED.en}.`} zh={`富乐没有账户、没有追踪、也没有数据库。最后更新：${UPDATED.zh}。`} />} />
+      <Sec id="short" title={<T en="In short" zh="简要说明" />}>
+        <ul>
+          <Li en="No sign-up, no email, no cookies for tracking and no analytics." zh="无需注册、无需邮箱，不使用追踪 Cookie，也不使用分析工具。" />
+          <Li en="Fuller’s server only sends you the website. It stores nothing about you." zh="富乐的服务器只负责把网站发给您，不保存任何关于您的信息。" />
+          <Li en="What you do onchain is public, as on any blockchain." zh="与任何区块链一样，您在链上的操作是公开的。" />
+        </ul>
+      </Sec>
+      <Sec id="browser" title={<T en="Kept in your browser" zh="保存在您浏览器中的数据" />}>
+        <P en="These stay on your device, in this browser only. Clearing the site’s data removes them, so download any receipt or certificate you want to keep." zh="以下数据只保存在本设备的本浏览器中。清除网站数据会删除它们，请下载需要保留的收据或证书。" />
+        <ul>
+          <Li en="Your language and which wallet you last connected." zh="您的语言以及上次连接的钱包。" />
+          <Li en="The trading key that places your Aster orders, encrypted. It cannot withdraw." zh="用于下 Aster 订单的交易密钥（已加密），无法提现。" />
+          <Li en="Your post-quantum (ML-DSA-65) key, encrypted, and the receipts and launch certificates it signed." zh="您的抗量子（ML-DSA-65）密钥（已加密），以及它签署的收据和发行证书。" />
+          <Li en="The list of tokens you launched from this browser." zh="您在本浏览器中发行的代币列表。" />
+        </ul>
+      </Sec>
+      <Sec id="services" title={<T en="Who your browser talks to" zh="您的浏览器会连接哪些服务" />}>
+        <P en="Fuller has no backend in the middle: your browser connects to these services directly. Each can see your IP address, and the ones marked below also see your wallet address. Their own privacy policies apply." zh="富乐中间没有后端：您的浏览器直接连接以下服务。每个服务都能看到您的 IP 地址，标注的服务还会看到您的钱包地址。适用其各自的隐私政策。" />
+        <ul>
+          <Li en={<><b>Aster</b>: prices, live trades, and your account, orders and positions (wallet address).</>} zh={<><b>Aster</b>：价格、实时成交，以及您的账户、订单和持仓（钱包地址）。</>} />
+          <Li en={<><b>BNB Chain public nodes</b> (publicnode.com, bnbchain.org): balances and transactions (wallet address).</>} zh={<><b>BNB Chain 公共节点</b>（publicnode.com、bnbchain.org）：余额与交易（钱包地址）。</>} />
+          <Li en={<><b>LI.FI</b>: quotes for buying and selling share tokens, including the amount (wallet address when you swap).</>} zh={<><b>LI.FI</b>：股票代币买卖报价，包括金额（兑换时包含钱包地址）。</>} />
+          <Li en={<><b>Flap and IPFS gateways</b>: the name, image and links of tokens you launch or view.</>} zh={<><b>Flap 与 IPFS 网关</b>：您发行或查看的代币名称、图片和链接。</>} />
+          <Li en={<><b>DEX Screener</b>: the chart on token pages.</>} zh={<><b>DEX Screener</b>：代币页面上的图表。</>} />
+          <Li en={<><b>Railway</b>: hosts the website and keeps ordinary request logs.</>} zh={<><b>Railway</b>：托管网站，并保留常规访问日志。</>} />
+          <Li en={<><b>Your wallet</b>: everything you sign or send goes through it, under its own policy.</>} zh={<><b>您的钱包</b>：您签署或发送的一切都经过钱包，适用其自身政策。</>} />
+        </ul>
+      </Sec>
+      <Sec id="onchain" title={<T en="Public onchain" zh="链上公开信息" />}>
+        <P en="Transactions on BNB Chain, your wallet address, your Aster deposits and the name, image, links and creator of a token you launch are public and permanent. Fuller cannot remove them." zh="BNB Chain 上的交易、您的钱包地址、您在 Aster 的存款，以及您发行代币的名称、图片、链接和创建者都是公开且永久的。富乐无法删除它们。" />
+        <P en={<>See also the <Link to="/terms">Terms</Link>.</>} zh={<>另请参阅<Link to="/terms">条款</Link>。</>} />
+      </Sec>
+    </Page>
+  )
+}

@@ -1,18 +1,13 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect } from 'react'
 import { Box, Typography } from '@mui/material'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { t } from '../theme/tokens'
 import { Page, PageHero } from '../components/ui'
+import { P, Sec } from '../components/Doc'
 import { T, tr } from '../lib/i18n'
 import { ASTER_USDT, ASTER_VAULT } from '../lib/aster'
 import { FLAP_PORTAL } from '../lib/launchpad'
-
-const Sec = ({ id, title, children }: { id: string; title: ReactNode; children: ReactNode }) => (
-  <Box component="section" id={id} sx={{ scrollMarginTop: 80, py: 4, borderTop: `1px solid ${t.color.border}`, display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: '260px minmax(0,680px)' }, gap: { xs: 1.5, md: 4 }, '& p': { fontSize: 16, lineHeight: 1.65, m: 0, mb: 1.75, color: t.color.textSoft } }}>
-    <Typography component="h2" sx={{ fontSize: 22, fontWeight: 600, letterSpacing: '-.03em' }}>{title}</Typography><Box>{children}</Box>
-  </Box>
-)
-const P = ({ en, zh }: { en: ReactNode; zh: ReactNode }) => <p><T en={en} zh={zh} /></p>
+import { LIFI_DIAMOND } from '../lib/swap'
 
 export default function AboutPage() {
   const { hash } = useLocation()
@@ -34,17 +29,15 @@ export default function AboutPage() {
         <P en="Your browser also signs the token’s address, creator and terms with ML-DSA-65 (NIST FIPS 204), and puts the hash of the signing key in the token’s metadata. The certificate proves which token is the original. It does not make the token or its transfers quantum-proof." zh="浏览器还会用 ML-DSA-65（NIST FIPS 204）对代币地址、创建者和条款签名，并将签名密钥的哈希写入代币元数据。证书可证明哪个代币是原版，但不会让代币或转账具备抗量子能力。" />
       </Sec>
       <Sec id="contracts" title={<T en="Contracts" zh="合约" />}>
-        <P en="Fuller deploys no contracts of its own. Your wallet only sends transactions to these, on BNB Chain. The Aster and Flap contracts can be upgraded by their teams." zh="富乐没有部署自己的合约。您的钱包只会向以下 BNB Chain 合约发送交易。Aster 与 Flap 的合约可由其团队升级。" />
-        {([[tr('Aster vault (deposits)', 'Aster 金库（存款）'), ASTER_VAULT], [tr('Flap portal (launches)', 'Flap 发行合约'), FLAP_PORTAL], ['USDT (BEP-20)', ASTER_USDT]] as const).map(([n, a]) => (
+        <P en="Fuller deploys no contracts of its own. Besides the share tokens and USDT it approves, your wallet only sends transactions to these, on BNB Chain. The Aster, Flap and LI.FI contracts can be upgraded by their teams." zh="富乐没有部署自己的合约。除了授权股票代币和 USDT 之外，您的钱包只会向以下 BNB Chain 合约发送交易。Aster、Flap 与 LI.FI 的合约可由其团队升级。" />
+        {([[tr('Aster vault (deposits)', 'Aster 金库（存款）'), ASTER_VAULT], [tr('Flap portal (launches)', 'Flap 发行合约'), FLAP_PORTAL], [tr('LI.FI diamond (share swaps)', 'LI.FI 合约（股票代币兑换）'), LIFI_DIAMOND], ['USDT (BEP-20)', ASTER_USDT]] as const).map(([n, a]) => (
           <Box key={a} sx={{ py: 1.25, borderTop: `1px solid ${t.color.border}` }}><Typography sx={{ fontSize: 15, fontWeight: 600 }}>{n}</Typography><Box component="a" href={`https://bscscan.com/address/${a}`} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.textSoft, fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 13, overflowWrap: 'anywhere' }}>{a}</Box></Box>
         ))}
       </Sec>
       <Sec id="risks" title={<T en="Risks" zh="风险" />}>
         <P en="With leverage, a small move against you can cost all the margin in a position. Some of these markets trade thinly, and prices can jump when stock exchanges open. Most newly launched tokens lose their value." zh="使用杠杆时，小幅不利波动就可能损失仓位的全部保证金。部分市场交易清淡，股市开盘时价格可能跳空。大多数新发行的代币会失去价值。" />
+        <P en={<>The full rules are in the <Link to="/terms">Terms</Link>, and what your browser shares is in the <Link to="/privacy">Privacy</Link> page.</>} zh={<>完整规则见<Link to="/terms">条款</Link>，浏览器共享哪些信息见<Link to="/privacy">隐私</Link>页面。</>} />
         <P en="Aster and Flap are independent services that can fail, pause or be attacked. Stock derivatives are restricted in some places: check the rules where you live. Nothing here is investment advice." zh="Aster 与 Flap 是独立服务，可能出现故障、暂停或遭受攻击。部分地区限制股票衍生品，请了解当地规定。本站内容不构成投资建议。" />
-      </Sec>
-      <Sec id="privacy" title={<T en="Privacy" zh="隐私" />}>
-        <P en="Fuller has no accounts and no analytics. Your browser talks directly to Aster, Flap, IPFS gateways, DEX Screener (token charts) and public BNB Chain nodes, which can see your IP address and, where needed, your wallet address. The trading key, your post-quantum key and your receipts stay in this browser, the keys encrypted; clearing site data removes them, so download receipts you want to keep. The name, image, links and creator address of a token you launch are published for good." zh="富乐没有账户系统，也不使用分析工具。您的浏览器直接连接 Aster、Flap、IPFS 网关、DEX Screener（代币图表）和公共 BNB Chain 节点，它们可以看到您的 IP 地址，必要时还有钱包地址。交易密钥、抗量子密钥和收据只保存在本浏览器中，密钥经过加密；清除网站数据会删除它们，请下载需要保留的收据。您发行的代币名称、图片、链接和创建者地址将永久公开。" />
       </Sec>
     </Page>
   )

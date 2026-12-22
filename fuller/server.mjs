@@ -17,6 +17,9 @@ const PAGES = {
   '/shares': ['买股票代币', '在 BNB Chain 上用 USDT 买入 Ondo 发行的股票代币，存放在您自己的钱包。'],
   '/launch': ['发行平台', '一笔交易在 Flap 发行代币，并附带任何人都能验证的抗量子证书。'],
   '/about': ['说明', '富乐的交易与发行如何运作，以及相关风险。'],
+  '/docs': ['文档', '分步说明：如何在富乐上交易、买股票代币和发行代币。'],
+  '/terms': ['使用条款', '使用富乐的条款与风险。'],
+  '/privacy': ['隐私', '富乐没有账户、没有追踪、也没有数据库。'],
 }
 const gz = new Map()
 const page = readFileSync(join(ROOT, 'index.html'), 'utf8')

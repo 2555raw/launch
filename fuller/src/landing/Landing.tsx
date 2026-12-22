@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { Link, useNavigate } from 'react-router-dom'
 import { BRAND } from '../theme/tokens'
 import { isZh, setLang, tr } from '../lib/i18n'
+import { XLogo } from '../components/icons'
 import { XENETRA } from '../lib/xenetraToken'
 import { OBJECTS, Scene } from './Scene'
 import { HalftoneSphere } from './Halftone'
@@ -67,11 +68,11 @@ function Header() {
     <header className="lx-header">
       <Link to="/" className="lx-brand" aria-label={`${BRAND.name} ${BRAND.zh}`}>
         <img src="/brand/avatar-64.webp" alt="" width={22} height={22} />
-        <span className="lx-word">{BRAND.name.toUpperCase()}</span><span className="lx-zh" lang="zh-CN">{BRAND.zh}</span>
+        <span className="lx-word">{BRAND.name.toUpperCase()}</span>
       </Link>
       <nav className="lx-nav" aria-label={tr('Main', '主导航')}>
         {NAV.map(([to, en, zh]) => <Link key={to} to={to} className={to === '/docs' || to === '/about' ? 'lx-hide-sm' : undefined}>{tr(en, zh)}</Link>)}
-        <a href={XENETRA.x} target="_blank" rel="noopener noreferrer" className="lx-hide-sm">X</a>
+        <a href={XENETRA.x} target="_blank" rel="noopener noreferrer" className="lx-x lx-hide-sm"><XLogo size={12} />{XENETRA.handle}</a>
         <button type="button" onClick={() => setLang(isZh ? 'en' : 'zh')} aria-label={tr('切换到中文', 'Switch to English')}>{isZh ? 'EN' : '中'}</button>
       </nav>
     </header>
@@ -202,9 +203,9 @@ export default function Landing() {
           <nav aria-label={tr('Footer', '页脚')}>
             <Link to="/swap">{tr('Swap', '兑换')}</Link><Link to="/bridge">{tr('Bridge', '跨链')}</Link><Link to="/launch">{tr('Launch', '发行')}</Link><Link to="/about">{tr('How it works', '如何运作')}</Link>
             <Link to="/docs">{tr('Docs', '文档')}</Link><Link to="/terms">{tr('Terms', '条款')}</Link><Link to="/privacy">{tr('Privacy', '隐私')}</Link>
-            <a href={XENETRA.x} target="_blank" rel="noopener noreferrer">X</a>
+            <a href={XENETRA.x} target="_blank" rel="noopener noreferrer">{XENETRA.handle}</a>
           </nav>
-          <small>{tr('Xenetra 先拓 · Private AI chat on BNB Chain', '先拓 Xenetra · BNB Chain 上的私密 AI 对话')}</small>
+          <small>{tr('Xenetra · Private AI chat on BNB Chain', '先拓 Xenetra · BNB Chain 上的私密 AI 对话')}</small>
         </div>
       </footer>
     </div>

@@ -21,7 +21,8 @@ export function WalletDialog() {
   const { wallets, connect, connecting, menuOpen, closeWalletMenu } = useWallet()
   const [error, setError] = useState('')
   const is = (w: DetectedWallet, f: (typeof KNOWN)[number]) => w.rdns === f.rdns || w.name.startsWith(f.name.split(' ')[0])
-  const rows = [...KNOWN.map((f) => ({ f, w: wallets.find((w) => is(w, f)) })), ...wallets.filter((w) => !KNOWN.some((f) => is(w, f))).map((w) => ({ f: undefined, w }))].sort((a, b) => Number(!!b.w) - Number(!!a.w))
+  // MetaMask always comes first, then the wallets this browser has.
+  const rows = [...KNOWN.map((f) => ({ f, w: wallets.find((w) => is(w, f)) })), ...wallets.filter((w) => !KNOWN.some((f) => is(w, f))).map((w) => ({ f: undefined, w }))].sort((a, b) => Number(b.f === KNOWN[0]) - Number(a.f === KNOWN[0]) || Number(!!b.w) - Number(!!a.w))
   const go = (w: DetectedWallet) => { setError(''); connect(w).catch((e: { code?: number }) => setError(e?.code === 4001 ? tr('You declined it in the wallet.', '您在钱包中拒绝了请求。') : tr('The wallet could not connect. Unlock it and try again.', '无法连接钱包，请解锁后重试。'))) }
   return (
     <Dialog open={menuOpen} onClose={closeWalletMenu} aria-labelledby="wallet-title" slotProps={{ paper: { sx: { ...Ct, width: 360, maxWidth: 'calc(100vw - 32px)', p: 2, m: 2 } } }}>
@@ -31,7 +32,7 @@ export function WalletDialog() {
       </Box>
       <Box sx={{ display: 'grid', gap: 1 }}>
         {rows.map(({ f, w }) => {
-          const body = <><Avatar src={f ? pub(`/logos/wallets/${f.icon}`) : w?.icon} variant="rounded" sx={{ width: 32, height: 32, background: 'transparent', color: t.color.text }}><WalletIcon size={18} /></Avatar>{f?.name ?? w?.name}<Box component="span" sx={{ ml: 'auto', fontSize: 13, fontWeight: 400, color: t.color.textMuted }}>{w ? <T en="Detected" zh="已检测到" /> : phone && f?.open ? <T en="Open in app" zh="在应用中打开" /> : <T en="Install" zh="安装" />}</Box></>
+          const body = <><Avatar src={f ? pub(`/logos/wallets/${f.icon}`) : w?.icon} variant="rounded" sx={{ width: 32, height: 32, background: 'transparent', color: t.color.text }}><WalletIcon size={18} /></Avatar>{f?.name ?? w?.name}{f === KNOWN[0] && <Box component="span" sx={{ px: 0.75, py: 0.25, borderRadius: '6px', fontSize: 11, fontWeight: 600, background: t.color.accent, color: '#fff', whiteSpace: 'nowrap' }}><T en="Recommended" zh="推荐" /></Box>}<Box component="span" sx={{ ml: 'auto', fontSize: 13, fontWeight: 400, color: t.color.textMuted }}>{w ? <T en="Detected" zh="已检测到" /> : phone && f?.open ? <T en="Open in app" zh="在应用中打开" /> : <T en="Install" zh="安装" />}</Box></>
           return w ? <Box key={w.uuid} component="button" type="button" disabled={connecting} onClick={() => go(w)} sx={row}>{body}</Box>
             : <Box key={f!.rdns} component="a" href={phone && f!.open ? f!.open() : f!.install} target={phone ? undefined : '_blank'} rel="noopener noreferrer" sx={row}>{body}</Box>
         })}

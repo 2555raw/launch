@@ -14,7 +14,6 @@ import { SPOT } from '../lib/spot'
 import { stockOf } from '../lib/stocks'
 import { ChartPanel } from '../components/ChartPanel'
 import { SwapDialog } from '../components/SwapDialog'
-import { BRAND_LINE } from '../components/Header'
 
 type Meta = { description?: string; image?: string; website?: string; twitter?: string; telegram?: string }
 const read = parseAbi(['function name() view returns (string)', 'function symbol() view returns (string)', 'function metaURI() view returns (string)'])
@@ -84,7 +83,6 @@ export default function TokenPage() {
         {m?.image && <Box component="img" src={ipfs(m.image)} alt="" sx={{ width: 18, height: 18, borderRadius: '4px', objectFit: 'cover' }} />}<T en="Token · Flap" zh="代币 · Flap" />
       </Box>
       <Typography component="h1" sx={{ mt: 2.5, fontSize: { xs: 52, md: 76 }, fontWeight: 600, letterSpacing: '-0.045em', lineHeight: 1, overflowWrap: 'anywhere' }}>{q.data ? `$${q.data.symbol}` : q.isError ? tr('Not a Flap token', '不是 Flap 代币') : '…'}</Typography>
-      <Box aria-hidden sx={{ mt: 2, width: 120, height: 3, borderRadius: 2, background: BRAND_LINE }} />
       <Typography sx={{ mt: 3, fontSize: 18, lineHeight: 1.6, color: t.color.textSoft, maxWidth: 620, whiteSpace: 'pre-line' }}>
         {q.data ? <>{q.data.name}{about ? ` · ${about}` : ''}</> : q.isError ? <T en="This address could not be read as a Flap token on BNB Chain." zh="无法在 BNB Chain 上将此地址读取为 Flap 代币。" /> : <T en="Reading BNB Chain…" zh="正在读取 BNB Chain…" />}
       </Typography>

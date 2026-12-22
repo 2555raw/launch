@@ -1,4 +1,4 @@
-// The latest buys across every market, shared by the strip at the top and the bell in the bottom bar: one websocket
+// The latest buys across every market, for the bell in the bottom bar: one websocket
 // for the whole page. Aster's recent trades seed it, then its websocket keeps it live. A buy is a trade where the taker bought.
 import { useSyncExternalStore } from 'react'
 import { PERP_MARKETS, marketOf } from './aster'

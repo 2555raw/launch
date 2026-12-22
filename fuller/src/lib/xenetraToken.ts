@@ -4,4 +4,5 @@ export const XENETRA = {
   ticker: 'XENETRA',
   ca: '' as `0x${string}` | '',
   x: 'https://x.com/xenetralab',
+  handle: '@xenetralab',
 }

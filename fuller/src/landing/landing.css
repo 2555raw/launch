@@ -24,9 +24,9 @@ html.lx-on body { background: #02081A; }
 .lx-nav { display: flex; align-items: center; gap: 30px; }
 .lx-nav a, .lx-nav button { all: unset; cursor: pointer; font-family: var(--display); font-stretch: 112%; font-size: 11px; letter-spacing: 2.42px; text-transform: uppercase; color: var(--soft); padding: 8px 0; transition: color .2s; }
 .lx-nav a:hover, .lx-nav button:hover { color: var(--hi); }
+.lx-nav .lx-x { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid var(--line2); border-radius: 999px; letter-spacing: .3px; text-transform: none; color: var(--hi); }
+.lx-nav .lx-x:hover { border-color: var(--ice); }
 .lx-nav button { min-width: 18px; text-align: center; }
-
-.lx-zh { margin-left: -12px; font-size: 13px; letter-spacing: 2px; color: var(--soft); }
 
 /* Story */
 .lx-story { position: relative; }
@@ -111,7 +111,7 @@ html.lx-on body { background: #02081A; }
 @media (max-width: 899px) {
   .lx { --pad: 18px; }
   .lx-header { padding: 0 18px; }
-  .lx-word, .lx-zh, .lx-nav .lx-hide-sm, .lx-label { display: none; }
+  .lx-word, .lx-nav .lx-hide-sm, .lx-label { display: none; }
   .lx-nav { gap: 18px; }
   .lx-nav a, .lx-nav button { font-size: 10px; letter-spacing: 1.4px; }
   .lx-chapter { top: 67.5%; width: auto; right: var(--pad); }

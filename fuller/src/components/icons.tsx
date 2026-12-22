@@ -26,3 +26,4 @@ export const BellIcon = (p: IconProps) => <Base {...p}><path d="M6 16V11a6 6 0 0
 export const SwapIcon = (p: IconProps) => <Base {...p}><path d="M7 4v14M3.5 14.5 7 18l3.5-3.5M17 20V6M13.5 9.5 17 6l3.5 3.5" /></Base>
 export const BridgeIcon = (p: IconProps) => <Base {...p}><path d="M3 16h18M5 16v4M19 16v4M3 16c3-6 15-6 18 0M9 12.5V16M15 12.5V16" /></Base>
 export const SendIcon = (p: IconProps) => <Base {...p}><path d="M4 12 20 4l-6 16-3-7-7-1Z" /><path d="m11 13 4-4" /></Base>
+export const XLogo = ({ size = 14 }: { size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden style={{ flexShrink: 0 }}><path d="M18.9 1.2h3.7l-8 9.2L24 22.8h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L0 1.2h7.6l5.2 6.9zm-1.300 19.500h2L6.500 3.200H4.300z" /></svg>

@@ -26,8 +26,8 @@ export default function Home() {
           <Typography component="h1" sx={{ ...heading, fontSize: { xs: 48, sm: 64, md: 'min(6.4vw, 92px)' }, lineHeight: 0.98, maxWidth: { xs: 420, md: '52%' } }}><T en="Take a side on China or America." zh="中国还是美国，由你选边。" /></Typography>
           <Typography sx={{ mt: 3, fontSize: { xs: 17, md: 20 }, lineHeight: 1.45, maxWidth: 460, textWrap: 'pretty' }}><T en={`Go long or short on ${PERP_MARKETS.length} companies, or launch your own token. All on BNB Chain.`} zh={`做多或做空 ${PERP_MARKETS.length} 家公司，或发行自己的代币。全部在 BNB Chain 上。`} /></Typography>
           <Box sx={{ mt: 4, display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
-            <Button component={Link} to="/markets" sx={{ ...btn, background: '#fff', color: '#4A1C28', '&:hover': { background: '#F8E9E6' } }}><T en="Open markets" zh="查看市场" /></Button>
-            <Button component={Link} to="/launch" sx={{ ...btn, background: 'rgba(40,12,22,.42)', color: '#fff', '&:hover': { background: 'rgba(40,12,22,.6)' } }}><T en="Launch a token" zh="发行代币" /></Button>
+            <Button component={Link} to="/markets" sx={{ ...btn, background: '#fff', color: '#07195A', '&:hover': { background: '#E8F7FD' } }}><T en="Open markets" zh="查看市场" /></Button>
+            <Button component={Link} to="/launch" sx={{ ...btn, background: 'rgba(2,8,31,.45)', color: '#fff', '&:hover': { background: 'rgba(2,8,31,.62)' } }}><T en="Launch a token" zh="发行代币" /></Button>
           </Box>
         </Box>
       </Box>
@@ -44,7 +44,7 @@ export default function Home() {
         <Box sx={{ color: '#fff', background: DUSK, borderRadius: '20px', p: { xs: 3, md: 6 }, display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) minmax(0,1fr)' }, gap: { xs: 4, md: 8 } }}>
           <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
             <Typography component="h2" sx={{ ...heading, fontSize: { xs: 36, md: 54 } }}><T en="Launch a token, and prove it’s yours" zh="发行代币，并证明它属于你" /></Typography>
-            <Button component={Link} to="/launch" sx={{ ...btn, mt: { xs: 3, md: 'auto' }, background: '#fff', color: '#4A1C28', '&:hover': { background: '#F8E9E6' } }}><T en="Open the launchpad" zh="打开发行平台" /></Button>
+            <Button component={Link} to="/launch" sx={{ ...btn, mt: { xs: 3, md: 'auto' }, background: '#fff', color: '#07195A', '&:hover': { background: '#E8F7FD' } }}><T en="Open the launchpad" zh="打开发行平台" /></Button>
           </Box>
           <Box>
             <Fact k={<T en="Live in one transaction" zh="一笔交易即上线" />}><T en="Your token starts trading on Flap’s bonding curve as soon as BNB Chain confirms it." zh="BNB Chain 确认后，代币立即在 Flap 联合曲线上交易。" /></Fact>

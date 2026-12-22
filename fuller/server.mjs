@@ -37,7 +37,7 @@ function sendPage(req, res, path) {
   let html = /^[\w.:-]+$/.test(host) ? page.replaceAll('content="/brand/', () => `content="${proto}://${host}/brand/`) : page
   const hit = PAGES[path]
   if (hit) {
-    const title = esc(`${hit[0]} · 先拓 Xenetra`), d = esc(hit[1])
+    const title = esc(`Xenetra. ${hit[0]}`), d = esc(hit[1])
     html = html.replace(/<title>[^<]*/, `<title>${title}`).replace(/(property="og:title" content=")[^"]*/, `$1${title}`).replace(/((?:name="description"|property="og:description") content=")[^"]*/g, `$1${d}`)
   }
   const zip = /\bgzip\b/.test(req.headers['accept-encoding'] ?? ''), body = zip ? gzipSync(html) : Buffer.from(html)

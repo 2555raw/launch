@@ -41,7 +41,7 @@ export default function App() {
     if (!hash) window.scrollTo(0, 0)
     const m = marketOf(pathname.split('/trade/')[1])
     const title = m ? tr(m.name, m.zh) : TITLES[pathname]
-    document.title = title ? `${title} · Xenetra 先拓` : tr('Xenetra 先拓: private AI chat, post-quantum sealed', '先拓 Xenetra：私密 AI 对话，抗量子加密')
+    document.title = title ? `Xenetra. ${title}` : tr('Xenetra. Private AI chat, post-quantum sealed', 'Xenetra 先拓. 私密 AI 对话，抗量子加密封存')
   }, [pathname, hash])
   if (pathname === '/') return (
     <>

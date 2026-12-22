@@ -1,7 +1,7 @@
 import { createTheme } from '@mui/material/styles'
 import { PAGE } from './tokens'
 export const theme = createTheme({
-  palette: { mode: 'light', primary: { main: '#C0574B' }, background: { default: PAGE, paper: '#FFFFFF' }, text: { primary: '#160F33' } },
+  palette: { mode: 'light', primary: { main: '#1F5EFF' }, background: { default: PAGE, paper: '#FFFFFF' }, text: { primary: '#061433' } },
   typography: { fontFamily: 'Geist, -apple-system, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif', button: { textTransform: 'none' } },
   components: {
     MuiAvatar: { defaultProps: { alt: '' } },

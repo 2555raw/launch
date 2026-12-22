@@ -120,7 +120,7 @@ export default function TokenPage() {
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap', mb: 2 }}>
             <Avatar src={cm.logo} alt="" sx={{ width: 36, height: 36, background: '#fff', border: `1px solid ${t.color.border}` }}>{cm.ticker[0]}</Avatar>
             <Box sx={{ flex: 1, minWidth: 160 }}>
-              <Typography sx={{ fontSize: 12, color: t.color.textLabel }}><T en="Linked company" zh="关联公司" /> · {cm.region === 'cn' ? tr('China', '中国') : tr('United States', '美国')}</Typography>
+              <Typography sx={{ fontSize: 12, color: t.color.textLabel }}><T en="Linked company" zh="关联公司" /> · {tr('China', '中国')}</Typography>
               <Typography sx={{ fontSize: 17, fontWeight: 600 }}>{tr(cm.name, cm.zh)} <Box component="span" sx={{ fontWeight: 400, color: t.color.textMuted }}>{cm.ticker}</Box></Typography>
             </Box>
             {share && !stock && <Button onClick={() => setBuying(true)} sx={{ ...Bt, height: 40, px: 2.25, fontSize: 14 } as object}><T en={`Buy ${share.symbol}`} zh={`买入 ${share.symbol}`} /></Button>}

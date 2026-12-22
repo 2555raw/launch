@@ -16,7 +16,7 @@ const STORE = 'xenetra-chats'
 
 const AGENTS: { id: string; en: string; zh: string; about: [string, string] }[] = [
   { id: 'general', en: 'General', zh: '通用', about: ['Anything you want to ask.', '想问什么都可以。'] },
-  { id: 'markets', en: 'Markets', zh: '市场', about: ['29 Chinese and US companies and their current prices.', '29 家中美公司与最新价格。'] },
+  { id: 'markets', en: 'Markets', zh: '市场', about: ['7 Chinese companies and their current prices.', '7 家中国公司与最新价格。'] },
   { id: 'launch', en: 'Launch', zh: '发行', about: ['Plan a token on Flap: name, pair, description.', '在 Flap 规划代币：名称、配对、介绍。'] },
   { id: 'quantum', en: 'Quantum', zh: '量子', about: ['Post-quantum cryptography in plain words.', '用简单的话讲抗量子密码。'] },
   { id: 'code', en: 'Code', zh: '代码', about: ['Write and review code, Solidity included.', '编写与审查代码，包括 Solidity。'] },

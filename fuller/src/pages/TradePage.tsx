@@ -41,10 +41,10 @@ function MarketPicker({ m }: { m: PerpMarket }) {
         <Typography component="h1" sx={{ fontSize: 15, fontWeight: 600 }}><T en={m.name} zh={m.zh} /> <Box component="span" sx={{ fontWeight: 400, color: t.color.textMuted }}>{m.ticker}</Box></Typography>
         <ChevronDownIcon size={14} />
       </Button>
-      <Menu anchorEl={el} open={!!el} onClose={() => setEl(null)} slotProps={{ paper: { sx: { ...Ct, width: { xs: 'calc(100vw - 32px)', sm: 520 }, maxHeight: 460 } as object }, list: { sx: { display: 'grid', gridTemplateColumns: '1fr 1fr', p: 1, columnGap: 1, alignItems: 'start' } } }}>
-        {(['cn', 'us'] as const).map((r) => (
+      <Menu anchorEl={el} open={!!el} onClose={() => setEl(null)} slotProps={{ paper: { sx: { ...Ct, width: { xs: 'calc(100vw - 32px)', sm: 300 }, maxHeight: 460 } as object }, list: { sx: { display: 'grid', gridTemplateColumns: '1fr', p: 1, alignItems: 'start' } } }}>
+        {(['cn'] as const).map((r) => (
           <Box key={r} component="li" sx={{ listStyle: 'none', minWidth: 0 }}>
-            <Typography sx={{ px: 1.5, py: 1, fontSize: 12, color: t.color.textLabel }}>{r === 'cn' ? <T en="Chinese companies" zh="中国公司" /> : <T en="US companies" zh="美国公司" />}</Typography>
+            <Typography sx={{ px: 1.5, py: 1, fontSize: 12, color: t.color.textLabel }}><T en="Chinese companies" zh="中国公司" /></Typography>
             {PERP_MARKETS.filter((x) => x.region === r).map((x) => (
               <MenuItem key={x.symbol} component="div" selected={x.symbol === m.symbol} onClick={() => { setEl(null); go(`/trade/${x.ticker}`) }} sx={{ borderRadius: '8px', gap: 1, px: 1.5, fontSize: 14, minHeight: 40 }}>
                 <Avatar src={x.logo} alt="" sx={{ width: 22, height: 22, background: '#fff', color: '#111', fontSize: 11 }}>{x.ticker[0]}</Avatar>

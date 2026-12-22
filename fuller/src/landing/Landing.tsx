@@ -10,7 +10,7 @@ import { BRAND } from '../theme/tokens'
 import { isZh, setLang, tr } from '../lib/i18n'
 import { XLogo } from '../components/icons'
 import { XENETRA } from '../lib/xenetraToken'
-import { OBJECTS, Scene } from './Scene'
+import { Scene } from './Scene'
 import { HalftoneSphere } from './Halftone'
 import './landing.css'
 
@@ -25,7 +25,7 @@ const CHAPTERS: Chapter[] = [
   { n: '05', tag: ['Proof', '证明'], title: ['A receipt for\nevery answer.', '每个回答，\n都有回执。'], body: ['Our server signs each answer with ML-DSA-65 and your browser checks it on the spot. Launches and trades made here get a certificate as well.', '服务器用 ML-DSA-65 为每个回答签名，浏览器当场验证。在这里完成的发行和交易同样附带证书。'], at: 0.91 },
 ]
 const AGENTS: [string, string, string, string][] = [
-  ['Markets', '市场', 'Knows 29 Chinese and US companies and looks up the current price before it answers. It never trades for you.', '熟悉 29 家中美公司，回答前先查询最新价格。它从不替您交易。'],
+  ['Markets', '市场', 'Knows 7 Chinese companies and looks up the current price before it answers. It never trades for you.', '熟悉 7 家中国公司，回答前先查询最新价格。它从不替您交易。'],
   ['Launch', '发行', 'Plans a token on Flap with you: name, ticker, pair, linked company and a description that does not mislead.', '与您一起规划 Flap 代币：名称、代码、配对、关联公司，以及不误导人的介绍。'],
   ['Quantum', '量子', 'Explains post-quantum cryptography in plain words, and exactly what Xenetra seals and signs.', '用简单的话讲解抗量子密码，以及先拓到底封存和签名了什么。'],
   ['Code', '代码', 'Helps you build and review contracts and apps, Solidity included. Security problems come first.', '编写、讲解和审查代码，包括 Solidity。安全问题优先指出。'],
@@ -46,6 +46,8 @@ const TOOLS: [string, string, string, string, string][] = [
   ['/launch', 'Launch', '发行', 'Launch a token paired with Alibaba, Tencent or another Chinese stock, on Flap.', '在 Flap 发行与阿里巴巴、腾讯等中国股票配对的代币。'],
   ['/launch#verify', 'Check a certificate', '验证证书', 'See whether a launch certificate is genuine, with no account.', '无需账户，即可验证发行证书的真伪。'],
 ]
+// The six agents, as the portrait spells them out in the agents chapter.
+const AGENT_NAMES: [string, string][] = [['GENERAL', '通用'], ['MARKETS', '市场'], ['QUANTUM', '量子'], ['CODE', '代码'], ['LAUNCH', '发行'], ['WRITING', '写作']]
 const NAV: [string, string, string][] = [['/chat', 'Chat', '对话'], ['/swap', 'Swap', '兑换'], ['/launch', 'Launch', '发行'], ['/docs', 'Docs', '文档'], ['/about', 'About', '关于']]
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x))
@@ -80,7 +82,7 @@ function Header() {
 }
 
 function Story() {
-  const box = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), labels = useRef<(HTMLSpanElement | null)[]>([]), chapters = useRef<(HTMLDivElement | null)[]>([]), frame = useRef<HTMLDivElement>(null), face = useRef<HTMLDivElement>(null), head = useRef<HTMLHeadingElement>(null)
+  const box = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), chapters = useRef<(HTMLDivElement | null)[]>([]), frame = useRef<HTMLDivElement>(null), face = useRef<HTMLDivElement>(null), head = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     const el = box.current, c = canvas.current
     if (!el || !c) return
@@ -102,12 +104,6 @@ function Story() {
       })
       if (frame.current) { const v = clamp((p - 0.845) / 0.05); frame.current.style.setProperty('--v', v.toFixed(3)); frame.current.style.visibility = v > 0.001 ? 'visible' : 'hidden' }
     }
-    if (scene) {
-      scene.onFrame = (pts) => pts.forEach((q, i) => {
-        const l = labels.current[i]; if (!l) return
-        l.style.transform = `translate(${q.x + 24}px, ${q.y - 20}px)`; l.style.opacity = String(q.on)
-      })
-    }
     // The opening portrait and headline: read where the page put them, and hand the boxes to the scene as dots.
     const img = new Image(); img.src = '/brand/portrait.webp'
     let ready = false, laid = ''
@@ -118,8 +114,15 @@ function Story() {
       const key = [o.width, o.height, b.left, b.top, b.width, size].join()
       if (key === laid) return
       laid = key
-      const lines = [...hd.children].map((n) => { const r = n.getBoundingClientRect(); return { text: n.textContent ?? '', x: r.left - o.left, base: r.top - o.top + r.height / 2 + size * .35, font: `${cs.fontWeight} ${size}px ${cs.fontFamily}`, spacing: cs.letterSpacing, stretch: 'expanded', size } })
-      scene.setHero(img, { face: { x: b.left - o.left, y: b.top - o.top, w: b.width, h: b.height }, lines }, o.width, o.height)
+      const lines = [...hd.children].map((n) => { const r = n.getBoundingClientRect(); return { text: n.textContent ?? '', x: r.left - o.left, base: r.top - o.top + r.height / 2 + size * .35, font: `${cs.fontWeight} ${size}px ${cs.fontFamily}`, spacing: cs.letterSpacing, size } })
+      // Further down the portrait rests above the sheet and splits into the agents' names (an arc on wide screens, two rows on phones).
+      const W = o.width, H = o.height, wide = W >= 900, s = wide ? Math.min(H * .31, W * .18) : Math.min(W * .5, H * .26)
+      const mid = wide ? { x: W * .61 - s / 2, y: H * .309 - s / 2, w: s, h: s } : { x: W * .5 - s / 2, y: H * .255 - s / 2, w: s, h: s }
+      // Chinese characters need more room to read as dots.
+      const fs = (wide ? Math.max(15, Math.min(26, W * .0146)) : 15) * (isZh ? 1.3 : 1)
+      const at = wide ? [[.405, .52], [.485, .462], [.575, .437], [.66, .445], [.74, .472], [.81, .525]] : [[.2, .475], [.5, .47], [.8, .475], [.2, .535], [.5, .53], [.8, .535]]
+      const names = AGENT_NAMES.map(([en, zh], i) => ({ text: tr(en, zh), x: W * at[i][0], y: H * at[i][1], size: fs, font: `600 ${fs}px ${cs.fontFamily}` }))
+      scene.setHero(img, { face: { x: b.left - o.left, y: b.top - o.top, w: b.width, h: b.height }, lines, mid, names }, W, H)
       stage.current?.classList.add('lx-dots')
     }
     let live = true
@@ -140,7 +143,6 @@ function Story() {
       <div ref={stage} className="lx-stage">
         <div ref={face} className="lx-face" aria-hidden><img src="/brand/portrait.webp" alt="" /></div>
         <canvas ref={canvas} className="lx-canvas" aria-hidden />
-        {OBJECTS.map((o, i) => o.label && <span key={i} ref={(n) => { labels.current[i] = n }} className="lx-label" aria-hidden>— {tr(...o.label)}</span>)}
         <div ref={frame} className="lx-portrait" aria-hidden>
           <div className="lx-tiles" />
           <div className="lx-frame"><img src="/brand/portrait.webp" alt="" /><i /><i /><i /><i /></div>

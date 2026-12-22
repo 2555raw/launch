@@ -34,7 +34,7 @@ const MODELS = {
   grok: { model: 'x-ai/grok-4.7', ...OPEN },
 }
 
-const COMPANIES = 'China: Alibaba (BABA), Tencent (TENCENT), Xiaomi (XIAOMI), Pop Mart (POPMART), MiniMax (MINIMAX), Zhipu (ZHIPU), Futu (FUTU). US: Tesla (TSLA), NVIDIA (NVDA), Apple (AAPL), Amazon (AMZN), Meta (META), Microsoft (MSFT), Alphabet (GOOGL), AMD, Palantir (PLTR), Netflix (NFLX), Coinbase (COIN), Strategy (MSTR), Circle (CRCL), Broadcom (AVGO), Intel (INTC), Micron (MU), Oracle (ORCL), Uber (UBER), JPMorgan (JPM), Disney (DIS), GameStop (GME), Rocket Lab (RKLB).'
+const COMPANIES = 'China: Alibaba (BABA), Tencent (TENCENT), Xiaomi (XIAOMI), Pop Mart (POPMART), MiniMax (MINIMAX), Zhipu (ZHIPU), Futu (FUTU).'
 const BASE = `You are an agent inside Xenetra 先拓, a private AI chat sealed with post-quantum encryption, on a site on BNB Chain where people can also swap, bridge and send, launch tokens on Flap with a post-quantum (ML-DSA-65) certificate, buy tokenized shares issued by Ondo, and open perpetuals on the companies below (filled on Aster's order book, paid in USDT). Companies on Xenetra: ${COMPANIES}
 Answer in the language the user writes in (Chinese or English most often). Be direct and brief; use short paragraphs and plain lists, no tables unless asked. You cannot see the user's wallet, sign, send or buy anything, and you have no web search. Never present a trade as a recommendation or promise returns: say plainly that prices move and leverage can lose everything. Never ask for a seed phrase or private key; if someone offers one, tell them to keep it secret.`
 const AGENTS = {
@@ -47,7 +47,7 @@ const AGENTS = {
 }
 const TOOLS = [{
   name: 'get_price',
-  description: 'Current mark price, 24h change and 24h volume of a company on Xenetra (Aster perpetuals, in USDT). Input the ticker, e.g. TSLA or TENCENT.',
+  description: 'Current mark price, 24h change and 24h volume of a company on Xenetra (Aster perpetuals, in USDT). Input the ticker, e.g. BABA or TENCENT.',
   input_schema: { type: 'object', properties: { ticker: { type: 'string', description: 'Ticker as listed on Xenetra' } }, required: ['ticker'], additionalProperties: false },
 }]
 

@@ -205,8 +205,8 @@ export default function LaunchPage() {
                 MenuProps={{ slotProps: { paper: { sx: { maxHeight: 420 } } } }}
                 sx={{ ...input, px: 0, '& .MuiOutlinedInput-notchedOutline': { border: 'none' }, '& .MuiSelect-select': { display: 'flex', alignItems: 'center', px: 1.75 } }}>
                 <MenuItem value=""><T en="None" zh="不关联" /></MenuItem>
-                {(['cn', 'us'] as const).flatMap((r) => [
-                  <ListSubheader key={r}>{r === 'cn' ? tr('Chinese companies', '中国公司') : tr('US companies', '美国公司')}</ListSubheader>,
+                {(['cn'] as const).flatMap((r) => [
+                  <ListSubheader key={r}>{tr('Chinese companies', '中国公司')}</ListSubheader>,
                   ...PERP_MARKETS.filter((m) => m.region === r).map((m) => <MenuItem key={m.ticker} value={m.ticker} sx={{ gap: 1.25 }}><Avatar src={m.logo} alt="" sx={{ width: 22, height: 22, background: '#fff' }} />{tr(m.name, m.zh)}<Box component="span" sx={{ ml: 'auto', pl: 2, fontSize: 12, color: t.color.textLabel }}>{m.ticker}</Box></MenuItem>),
                 ])}
               </Select>

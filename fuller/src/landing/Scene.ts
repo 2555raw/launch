@@ -1,12 +1,14 @@
 // The landing's 3D scene: a sheet of points that bends from a curved ribbon into a terrain, a light with a lens streak,
 // seven glowing point objects (one per agent and one spare), then a framed plane, towers of cubes that rise, a network
 // that links them, and a floor of tiles seen from above. Everything is driven by one number, the scroll progress p (0..1),
-// plus a slow drift in time. Colours are the cover video's: ice cyan and electric blue on near-black navy.
+// plus a slow drift in time. Colours are the cover video's blues, drawn as ink on white.
 import * as THREE from 'three'
 
-export const ICE = new THREE.Color('#DDF7FF')
-const CYAN = new THREE.Color('#86CCFF')
-const BLUE = new THREE.Color('#3D7BFF')
+// Raw values: the shaders write them straight to the screen.
+const ink = (hex: number) => new THREE.Color().setHex(hex, THREE.LinearSRGBColorSpace)
+const ICE = ink(0x0b2fb0) // deep blue: objects, towers, frame
+const CYAN = ink(0x2f7bff) // electric blue: terrain and floor
+const BLUE = ink(0x1f5eff)
 
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
@@ -50,12 +52,12 @@ const LINE_FS = `uniform vec3 uColor; varying float vA; void main(){ if (vA<.003
 
 function pointsMat(color: THREE.Color, extra: Record<string, THREE.IUniform> = {}) {
   return new THREE.ShaderMaterial({
-    vertexShader: POINT_VS, fragmentShader: POINT_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: POINT_VS, fragmentShader: POINT_FS, transparent: true, depthWrite: false, blending: THREE.NormalBlending,
     uniforms: { uColor: { value: color }, uPx: { value: 1 }, uOpacity: { value: 1 }, uTime: { value: 0 }, uMix: { value: 0 }, uTerrain: { value: 0 }, uGrow: { value: 99 }, ...extra },
   })
 }
 function lineMat(color: THREE.Color) {
-  return new THREE.ShaderMaterial({ vertexShader: LINE_VS, fragmentShader: LINE_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  return new THREE.ShaderMaterial({ vertexShader: LINE_VS, fragmentShader: LINE_FS, transparent: true, depthWrite: false, blending: THREE.NormalBlending,
     uniforms: { uColor: { value: color }, uOpacity: { value: 0 }, uGrow: { value: 99 } } })
 }
 function cloud(pos: number[], size: number | ((i: number) => number), alpha: number | ((i: number) => number), level?: number[]) {
@@ -76,22 +78,22 @@ function shape(kind: number): number[] {
   else if (kind === 1) { for (let i = 0; i < 520; i++) { const t = (i / 520) * Math.PI * 2, q = 2, r = 3; const x = Math.cos(q * t) * (r + Math.cos(r * t)), y = Math.sin(q * t) * (r + Math.cos(r * t)), z = Math.sin(r * t); add(x * .085 + (rnd() - .5) * .03, y * .085, z * .085) } }
   else if (kind === 2) { for (let i = 0; i < 900; i++) { const arm = i % 2, t = rnd() * 3.2, a = t * 2.2 + arm * Math.PI, r = t * .16; add(Math.cos(a) * r + (rnd() - .5) * .05, (rnd() - .5) * .03, Math.sin(a) * r * .55 + (rnd() - .5) * .05) } }
   else if (kind === 3) { for (let i = 0; i < 240; i++) { const a = (i / 240) * Math.PI * 10; add(Math.cos(a) * .12, (i / 240) * .5 - .25, Math.sin(a) * .12) } }
-  else if (kind === 4) { for (let i = 0; i < 1400; i++) add((rnd() - .5) * .62, (rnd() - .5) * .72, (rnd() - .5) * .5) }
+  else if (kind === 4) { for (let r = 0; r < 14; r++) for (let i = 0; i < 90; i++) add((i / 89 - .5) * .74, (r / 13 - .5) * .6 + Math.sin(i * .14 + r * .5) * .006, Math.sin(i * .07 + r * .3) * .09) }
   else if (kind === 5) { for (let i = 0; i < 700; i++) { const a = rnd() * Math.PI * 2, b = rnd() * Math.PI * 2, R = .36, r = .12; add((R + r * Math.cos(b)) * Math.cos(a), r * Math.sin(b) * .8, (R + r * Math.cos(b)) * Math.sin(a) * .55) } }
   else { for (let i = 0; i < 520; i++) { const a = rnd() * Math.PI * 2, r = .18 + rnd() * .06; add(Math.cos(a) * r, (rnd() - .5) * .06, Math.sin(a) * r) } }
   return p
 }
 
 // Where the objects sit, and the label each carries in the agents chapter.
-// `mid` is where they gather once the camera pulls back.
-export const OBJECTS: { at: [number, number, number]; mid: [number, number, number]; kind: number; label: [string, string] | null }[] = [
-  { at: [-1.75, 1.0, 0], mid: [-0.5, 0.95, 0], kind: 1, label: null },
-  { at: [-0.72, 1.12, 0], mid: [0.25, 1.15, 0], kind: 0, label: ['MARKETS', '市场'] },
-  { at: [1.48, 0.92, 0.1], mid: [2.3, 1.0, 0.1], kind: 3, label: ['CODE', '代码'] },
-  { at: [1.78, 1.4, -0.1], mid: [3.3, 0.95, -0.1], kind: 4, label: ['LAUNCH', '发行'] },
-  { at: [5.3, 1.0, -0.2], mid: [5.5, 0.95, -0.2], kind: 5, label: ['WRITING', '写作'] },
-  { at: [-5.2, 0.9, 0.4], mid: [0.9, 0.2, 0.8], kind: 2, label: ['GENERAL', '通用'] },
-  { at: [0.35, 1.5, -0.4], mid: [0.7, 1.75, -0.4], kind: 6, label: ['QUANTUM', '量子'] },
+// `mid` is where they gather once the camera pulls back; `big` is the size on the opening screen.
+export const OBJECTS: { at: [number, number, number]; mid: [number, number, number]; kind: number; big?: number; label: [string, string] | null }[] = [
+  { at: [-2.64, 1.1, 0], mid: [-0.5, 0.95, 0], kind: 1, big: 1.55, label: null },
+  { at: [-1.12, 1.18, 0], mid: [0.25, 1.15, 0], kind: 0, label: ['MARKETS', '市场'] },
+  { at: [2.3, 0.88, 0.1], mid: [2.3, 1.0, 0.1], kind: 3, label: ['CODE', '代码'] },
+  { at: [0.2, 1.43, -0.1], mid: [3.3, 0.95, -0.1], kind: 4, big: 2.4, label: ['LAUNCH', '发行'] },
+  { at: [4.4, 1.0, -0.2], mid: [5.5, 0.95, -0.2], kind: 5, label: ['WRITING', '写作'] },
+  { at: [-2.75, 0.5, 0.4], mid: [0.9, 0.2, 0.8], kind: 2, big: 2.1, label: ['GENERAL', '通用'] },
+  { at: [3.3, 1.5, -0.4], mid: [0.7, 1.75, -0.4], kind: 6, label: ['QUANTUM', '量子'] },
 ]
 
 type Key = { p: number; pos: [number, number, number]; look: [number, number, number]; fov: number }
@@ -161,10 +163,10 @@ export class Scene {
       return new THREE.CanvasTexture(c)
     }
     const sprite = (tex: THREE.Texture, sx: number, sy: number, op: number) => {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: op }))
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.NormalBlending, opacity: op }))
       s.scale.set(sx, sy, 1); return s
     }
-    const round = glowTex(256, 256, [[0, 'rgba(255,255,255,1)'], [0.08, 'rgba(225,248,255,.95)'], [0.25, 'rgba(120,190,255,.38)'], [0.6, 'rgba(45,105,255,.12)'], [1, 'rgba(0,0,0,0)']])
+    const round = glowTex(256, 256, [[0, 'rgba(31,94,255,1)'], [0.08, 'rgba(47,123,255,.9)'], [0.25, 'rgba(80,165,255,.38)'], [0.6, 'rgba(120,200,255,.12)'], [1, 'rgba(160,220,255,0)']])
     this.flare.add(sprite(round, 1.5, 1.5, 0.9), sprite(round, 6, 6, 0.22), sprite(round, 9, 0.1, 0.6))
     this.flare.position.set(1.0, 1.4, -0.6)
     this.scene.add(this.flare)
@@ -270,7 +272,7 @@ export class Scene {
     this.terrainMat.uniforms.uMix.value = smooth(0.06, 0.34, p)
     this.terrainMat.uniforms.uOpacity.value = (1 + smooth(0.2, 0.4, p) * 1.3) * (1 - smooth(0.7, 0.8, p) * 0.7) * (1 - smooth(0.83, 0.9, p))
     // Objects drift and spin; later they settle down onto the plane and shrink a little.
-    const settle = smooth(0.5, 0.72, p), gather = smooth(0.1, 0.37, p)
+    const settle = smooth(0.5, 0.72, p), gather = smooth(0.03, 0.26, p)
     this.objGroups.forEach((g, i) => {
       const o = OBJECTS[i]
       g.rotation.y = t * (0.25 + i * 0.04) + i
@@ -278,7 +280,8 @@ export class Scene {
       const q = o.at.map((v, j) => lerp(v, o.mid[j], gather)); q[0] = lerp(q[0], (q[0] - .6) * .82 + .6, settle)
       if (this.narrow) q[0] = (q[0] - 0.6) * 0.62 + 0.6
       g.position.set(q[0], lerp(q[1], -0.35 + i * .04, settle) + Math.sin(t * .6 + i * 1.7) * .05, q[2] * lerp(1, 2.2, settle) - settle * 1.6)
-      g.scale.setScalar(lerp(1.2, 1.5, settle))
+      g.scale.setScalar(lerp(1.2, 1.5, settle) * lerp(o.big ?? 1, 1, gather))
+      if (o.kind === 4) g.rotation.y = Math.sin(t * .3) * .35
       this.objMats[i].uniforms.uOpacity.value = 1 - smooth(0.85, 0.93, p); this.halos[i].opacity = .16 * (1 - smooth(0.85, 0.93, p))
     })
     const far = smooth(0.2, 0.6, p)

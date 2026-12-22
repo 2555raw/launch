@@ -1,12 +1,11 @@
-// The home page: the cover video, then a dark scroll story over a 3D scene, then the chat prompt, the agents, what
-// happens to a message, a last call to action and the footer. Laid out to the reference design, in the cover video's
-// blues. Text is Xenetra's own.
+// The home page: a scroll story over a 3D scene, then the chat prompt, the agents, what
+// happens to a message, a last call to action and the footer. Laid out to the reference design, in white and the cover
+// video's blues. Text is Xenetra's own.
 import '@fontsource-variable/mona-sans/wdth.css'
 import '@fontsource-variable/geist'
 import '@fontsource-variable/geist-mono'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Cover } from '../components/Cover'
 import { BRAND } from '../theme/tokens'
 import { isZh, setLang, tr } from '../lib/i18n'
 import { XENETRA } from '../lib/xenetraToken'
@@ -17,10 +16,10 @@ import './landing.css'
 const STORY = 7.2 // screens until the prompt section arrives; the scene stays pinned one more behind it, fading
 type Chapter = { n: string; tag: [string, string]; title: [string, string]; body?: [string, string]; at: number }
 const CHAPTERS: Chapter[] = [
-  { n: '', tag: ['Private AI on BNB Chain, post-quantum', 'BNB Chain 上的私密 AI · 抗量子'], title: ['Ask anything,\nprivately.', '想问什么，\n都私密。'], at: 0 },
+  { n: '', tag: ['Private AI chat, sealed post-quantum', '私密 AI 对话 · 抗量子封存'], title: ['Ask anything,\nprivately.', '想问什么，\n都私密。'], at: 0 },
   { n: '01', tag: ['Seal', '封存'], title: ['Sealed before\nit leaves.', '离开之前，\n即已封存。'], body: ['Your browser locks each message with two key exchanges at once, ML-KEM-768 and X25519. Copies made today should stay closed to the quantum computers of tomorrow.', '浏览器用 ML-KEM-768 与 X25519 两种密钥交换同时锁住每条消息。今天被复制的内容，明天的量子计算机也应当打不开。'], at: 0.165 },
   { n: '02', tag: ['Agents', '智能体'], title: ['Six agents,\none chat.', '六个智能体，\n一个对话。'], body: ['Markets with live prices from Aster, token launches on Flap, quantum risk, code, writing, or a general helper. Pick one and ask.', '市场（Aster 实时价格）、Flap 代币发行、量子风险、代码、写作，或通用助手。选一个，直接问。'], at: 0.38 },
-  { n: '03', tag: ['Markets', '市场'], title: ['China and the US,\none wallet.', '中国与美国，\n一个钱包。'], body: ['Go long or short on 29 companies with USDT, buy share tokens, swap and bridge. Everything on BNB Chain, signed by your own wallet.', '用 USDT 做多或做空 29 家公司，买股票代币，兑换与跨链。全部在 BNB Chain，由您自己的钱包签名。'], at: 0.59 },
+  { n: '03', tag: ['Wallet', '钱包'], title: ['Swap, bridge,\ntrade.', '兑换、跨链、\n交易。'], body: ['The same site moves your money. Swap tokens, bridge from other chains, send, or go long and short on 29 companies. Your own wallet signs everything.', '同一个网站也能调动资金：兑换代币、从其他链跨入、发送，或做多做空 29 家公司。一切由您自己的钱包签名。'], at: 0.59 },
   { n: '04', tag: ['Yours', '归您'], title: ['Kept by you,\nnot by us.', '由您保存，\n而非我们。'], body: ['No sign-up and no profile. Past chats are stored in this browser alone, and one click deletes them. Your coins stay in your own wallet too.', '无需注册，没有个人档案。过往对话只存在这个浏览器里，一键即可删除。您的币也始终在您自己的钱包中。'], at: 0.78 },
   { n: '05', tag: ['Proof', '证明'], title: ['A receipt for\nevery answer.', '每个回答，\n都有回执。'], body: ['Our server signs each answer with ML-DSA-65 and your browser checks it on the spot. Launches and trades made here get a certificate as well.', '服务器用 ML-DSA-65 为每个回答签名，浏览器当场验证。在这里完成的发行和交易同样附带证书。'], at: 0.91 },
 ]
@@ -38,7 +37,15 @@ const STEPS: [string, string, string, string][] = [
   ['Coming back', '返回', 'The answer is locked with a key used for that message only, and closes with a signed receipt.', '回答用仅限该条消息的密钥上锁，并以签名回执收尾。'],
   ['Once it is done', '完成之后', 'Xenetra stores no chats on its server. Your history sits in this browser until you delete it.', '先拓的服务器不存储任何对话。历史记录留在这个浏览器里，直到您删除。'],
 ]
-const NAV: [string, string, string][] = [['/chat', 'Chat', '对话'], ['/markets', 'Markets', '市场'], ['/launch', 'Launch', '发行'], ['/docs', 'Docs', '文档'], ['/about', 'About', '关于']]
+const TOOLS: [string, string, string, string, string][] = [
+  ['/swap', 'Swap', '兑换', 'Change one token for another on BNB Chain, at a price you see before you sign.', '在 BNB Chain 上兑换代币，签名前即可看到价格。'],
+  ['/bridge', 'Bridge', '跨链', 'Bring funds in from other chains, or take them out.', '从其他链转入资金，或转出。'],
+  ['/send', 'Send', '发送', 'Pay any BNB Chain address straight from your wallet.', '直接从您的钱包向任意 BNB Chain 地址付款。'],
+  ['/markets', 'Long and short', '做多与做空', 'Take either side on 29 Chinese and US companies with USDT.', '用 USDT 做多或做空 29 家中美公司。'],
+  ['/shares', 'Shares', '股票', 'Buy tokens that track the shares of listed companies.', '购买追踪上市公司股票的代币。'],
+  ['/launch', 'Launch', '发行', 'Put your own token on Flap, with a post-quantum certificate.', '在 Flap 发行您自己的代币，附抗量子证书。'],
+]
+const NAV: [string, string, string][] = [['/chat', 'Chat', '对话'], ['/swap', 'Swap', '兑换'], ['/markets', 'Markets', '市场'], ['/launch', 'Launch', '发行'], ['/docs', 'Docs', '文档'], ['/about', 'About', '关于']]
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x))
 // Each character fades in on its own, a little out of order, so a line assembles itself.
@@ -60,10 +67,10 @@ function Header() {
     <header className="lx-header">
       <Link to="/" className="lx-brand" aria-label={`${BRAND.name} ${BRAND.zh}`}>
         <img src="/brand/avatar-64.webp" alt="" width={22} height={22} />
-        <span className="lx-word">{BRAND.name.toUpperCase()}</span>
+        <span className="lx-word">{BRAND.name.toUpperCase()}</span><span className="lx-zh" lang="zh-CN">{BRAND.zh}</span>
       </Link>
       <nav className="lx-nav" aria-label={tr('Main', '主导航')}>
-        {NAV.map(([to, en, zh]) => <Link key={to} to={to} className={to === '/docs' ? 'lx-hide-sm' : undefined}>{tr(en, zh)}</Link>)}
+        {NAV.map(([to, en, zh]) => <Link key={to} to={to} className={to === '/docs' || to === '/about' ? 'lx-hide-sm' : undefined}>{tr(en, zh)}</Link>)}
         <a href={XENETRA.x} target="_blank" rel="noopener noreferrer" className="lx-hide-sm">X</a>
         <button type="button" onClick={() => setLang(isZh ? 'en' : 'zh')} aria-label={tr('切换到中文', 'Switch to English')}>{isZh ? 'EN' : '中'}</button>
       </nav>
@@ -166,7 +173,6 @@ export default function Landing() {
   return (
     <div className="lx">
       <Header />
-      <Cover />
       <Story />
       <Ask />
       <Block className="lx-agents">
@@ -175,6 +181,12 @@ export default function Landing() {
           {AGENTS.map(([en, zh, den, dzh]) => (
             <Link key={en} to={`/chat?agent=${en.toLowerCase()}`} className="lx-card"><h3>{tr(en, zh)}</h3><p>{tr(den, dzh)}</p></Link>
           ))}
+        </div>
+      </Block>
+      <Block className="lx-agents">
+        <h2 className="lx-h2">{tr('And your wallet, on the same site.', '钱包功能，也在这里。')}</h2>
+        <div className="lx-grid">
+          {TOOLS.map(([to, en, zh, den, dzh]) => <Link key={to} to={to} className="lx-card"><h3>{tr(en, zh)}</h3><p>{tr(den, dzh)}</p></Link>)}
         </div>
       </Block>
       <Block className="lx-steps">
@@ -188,7 +200,7 @@ export default function Landing() {
       <footer className="lx-footer">
         <div className="lx-wrap">
           <nav aria-label={tr('Footer', '页脚')}>
-            <Link to="/markets">{tr('Markets', '市场')}</Link><Link to="/launch">{tr('Launch', '发行')}</Link><Link to="/about">{tr('How it works', '如何运作')}</Link>
+            <Link to="/swap">{tr('Swap', '兑换')}</Link><Link to="/bridge">{tr('Bridge', '跨链')}</Link><Link to="/markets">{tr('Markets', '市场')}</Link><Link to="/launch">{tr('Launch', '发行')}</Link><Link to="/about">{tr('How it works', '如何运作')}</Link>
             <Link to="/docs">{tr('Docs', '文档')}</Link><Link to="/terms">{tr('Terms', '条款')}</Link><Link to="/privacy">{tr('Privacy', '隐私')}</Link>
             <a href={XENETRA.x} target="_blank" rel="noopener noreferrer">X</a>
           </nav>

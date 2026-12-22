@@ -162,7 +162,7 @@ export function SwapBox({ mode }: { mode: 'swap' | 'bridge' }) {
   const groups = useMemo(() => (list: Token[]) => [...list.filter((x) => !x.share), ...list.filter((x) => x.share)], [])
 
   return (
-    <Box sx={{ ...Ct, p: { xs: 2, sm: 2.5 }, borderRadius: '16px', width: '100%', maxWidth: 480 }}>
+    <Box sx={{ ...Ct, p: { xs: 2, sm: 2.5 }, borderRadius: '16px', width: '100%' }}>
       <ModeTabs mode={mode} />
 
       <Side label={<T en="You pay" zh="支付" />} chainId={fromTk.chainId} onChain={bridge && !busy ? () => setPick('chain') : undefined} tk={fromTk} onToken={busy ? undefined : () => setPick('from')}

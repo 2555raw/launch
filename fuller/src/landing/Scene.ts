@@ -1,8 +1,9 @@
 // The landing's 3D scene: a sheet of points that bends from a curved ribbon into a terrain, a light with a lens streak,
-// seven glowing point objects (one per agent and one spare), then a framed plane, towers of cubes that rise, a network
+// seven solid objects (one per agent, and the padlock), then a framed plane, towers of cubes that rise, a network
 // that links them, and a floor of tiles seen from above. Everything is driven by one number, the scroll progress p (0..1),
 // plus a slow drift in time. Colours are ice cyan and electric blue on near-black navy.
 import * as THREE from 'three'
+import { buildObject, type Kind } from './objects'
 
 const ICE = new THREE.Color('#DDF7FF')
 const CYAN = new THREE.Color('#86CCFF')
@@ -68,30 +69,17 @@ function cloud(pos: number[], size: number | ((i: number) => number), alpha: num
 }
 const rnd = (() => { let s = 7; return () => { s = (s * 16807) % 2147483647; return s / 2147483647 } })()
 
-// The seven objects, each a small cloud of points.
-function shape(kind: number): number[] {
-  const p: number[] = []
-  const add = (x: number, y: number, z: number) => p.push(x, y, z)
-  if (kind === 0) { for (let i = 0; i < 700; i++) { const y = 1 - (i / 699) * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996; add(Math.cos(a) * r * .42, y * .42, Math.sin(a) * r * .42) } }
-  else if (kind === 1) { for (let i = 0; i < 520; i++) { const t = (i / 520) * Math.PI * 2, q = 2, r = 3; const x = Math.cos(q * t) * (r + Math.cos(r * t)), y = Math.sin(q * t) * (r + Math.cos(r * t)), z = Math.sin(r * t); add(x * .085 + (rnd() - .5) * .03, y * .085, z * .085) } }
-  else if (kind === 2) { for (let i = 0; i < 900; i++) { const arm = i % 2, t = rnd() * 3.2, a = t * 2.2 + arm * Math.PI, r = t * .16; add(Math.cos(a) * r + (rnd() - .5) * .05, (rnd() - .5) * .03, Math.sin(a) * r * .55 + (rnd() - .5) * .05) } }
-  else if (kind === 3) { for (let i = 0; i < 240; i++) { const a = (i / 240) * Math.PI * 10; add(Math.cos(a) * .12, (i / 240) * .5 - .25, Math.sin(a) * .12) } }
-  else if (kind === 4) { for (let r = 0; r < 14; r++) for (let i = 0; i < 90; i++) add((i / 89 - .5) * .74, (r / 13 - .5) * .6 + Math.sin(i * .14 + r * .5) * .006, Math.sin(i * .07 + r * .3) * .09) }
-  else if (kind === 5) { for (let i = 0; i < 700; i++) { const a = rnd() * Math.PI * 2, b = rnd() * Math.PI * 2, R = .36, r = .12; add((R + r * Math.cos(b)) * Math.cos(a), r * Math.sin(b) * .8, (R + r * Math.cos(b)) * Math.sin(a) * .55) } }
-  else { for (let i = 0; i < 520; i++) { const a = rnd() * Math.PI * 2, r = .18 + rnd() * .06; add(Math.cos(a) * r, (rnd() - .5) * .06, Math.sin(a) * r) } }
-  return p
-}
-
 // Where the objects sit, and the label each carries in the agents chapter.
 // `mid` is where they gather once the camera pulls back; `big` is the size on the opening screen.
-export const OBJECTS: { at: [number, number, number]; mid: [number, number, number]; kind: number; big?: number; label: [string, string] | null }[] = [
-  { at: [-2.64, 1.1, 0], mid: [-0.5, 0.95, 0], kind: 1, big: 1.55, label: null },
-  { at: [-1.12, 1.18, 0], mid: [0.25, 1.15, 0], kind: 0, label: ['MARKETS', '市场'] },
-  { at: [2.3, 0.88, 0.1], mid: [2.3, 1.0, 0.1], kind: 3, label: ['CODE', '代码'] },
-  { at: [0.2, 1.43, -0.1], mid: [3.3, 0.95, -0.1], kind: 4, big: 2.4, label: ['LAUNCH', '发行'] },
-  { at: [4.4, 1.0, -0.2], mid: [5.5, 0.95, -0.2], kind: 5, label: ['WRITING', '写作'] },
-  { at: [-2.75, 0.5, 0.4], mid: [0.9, 0.2, 0.8], kind: 2, big: 2.1, label: ['GENERAL', '通用'] },
-  { at: [3.3, 1.5, -0.4], mid: [0.7, 1.75, -0.4], kind: 6, label: ['QUANTUM', '量子'] },
+// `tilt` is the angle it leans at; each one sways around its front, so it never turns edge-on.
+export const OBJECTS: { at: [number, number, number]; mid: [number, number, number]; kind: Kind; big: number; tilt?: number; label: [string, string] | null }[] = [
+  { at: [0.1, 1.42, 0], mid: [-0.5, 0.95, 0], kind: 'lock', big: 2.1, label: null },
+  { at: [-1.2, 1.2, 0], mid: [0.25, 1.15, 0], kind: 'candles', big: 1.35, label: ['MARKETS', '市场'] },
+  { at: [2.25, 0.82, 0.1], mid: [1.95, 1.0, 0.1], kind: 'code', big: 1.2, label: ['CODE', '代码'] },
+  { at: [-2.6, 1.55, -0.1], mid: [3.7, 0.95, -0.1], kind: 'rocket', big: 1.5, tilt: -0.5, label: ['LAUNCH', '发行'] },
+  { at: [4.4, 1.05, -0.2], mid: [5.5, 0.95, -0.2], kind: 'pencil', big: 1.35, tilt: -0.6, label: ['WRITING', '写作'] },
+  { at: [-2.3, 0.45, 0.4], mid: [1.6, 0.42, 0.8], kind: 'chat', big: 1.3, label: ['GENERAL', '通用'] },
+  { at: [3.35, 1.62, -0.4], mid: [0.7, 1.75, -0.4], kind: 'atom', big: 1.35, label: ['QUANTUM', '量子'] },
 ]
 
 type Key = { p: number; pos: [number, number, number]; look: [number, number, number]; fov: number }
@@ -116,8 +104,8 @@ export class Scene {
   shown = 0
   mats: THREE.ShaderMaterial[] = []
   terrainMat: THREE.ShaderMaterial
-  objMats: THREE.ShaderMaterial[] = []
-  objGroups: THREE.Points[] = []
+  objFades: { opacity: THREE.IUniform; edges: THREE.LineBasicMaterial }[] = []
+  objGroups: THREE.Group[] = []
   halos: THREE.SpriteMaterial[] = []
   frameMat: THREE.ShaderMaterial
   tileMat: THREE.ShaderMaterial
@@ -145,10 +133,9 @@ export class Scene {
 
     // The objects, each with a faint halo of its own.
     for (const o of OBJECTS) {
-      const m = pointsMat(ICE)
-      const pts = new THREE.Points(cloud(shape(o.kind).map((v) => v * 0.48), 0.034, 0.95), m)
-      pts.position.set(...o.at)
-      this.scene.add(pts); this.objMats.push(m); this.objGroups.push(pts)
+      const { group, opacity, edges } = buildObject(o.kind)
+      group.position.set(...o.at)
+      this.scene.add(group); this.objFades.push({ opacity, edges }); this.objGroups.push(group)
     }
 
     // The light: a core, a wide glow and a horizontal streak.
@@ -169,7 +156,7 @@ export class Scene {
     this.flare.position.set(1.0, 1.4, -0.6)
     this.scene.add(this.flare)
     // A soft glow behind each object.
-    this.objGroups.forEach((g) => { const h = sprite(round, 1.1, 1.1, .16); g.add(h); this.halos.push(h.material as THREE.SpriteMaterial) })
+    this.objGroups.forEach((g) => { const h = sprite(round, 2.2, 2.2, .16); g.add(h); this.halos.push(h.material as THREE.SpriteMaterial) })
 
     // A framed plane with corner marks, and a floor of tiles that runs off into the distance.
     const seg = (out: number[], a: number[], b: number[]) => out.push(...a, ...b)
@@ -226,7 +213,7 @@ export class Scene {
     this.netMat = pointsMat(BLUE.clone().lerp(ICE, .8))
     this.scene.add(new THREE.Points(cloud(nt, .062, (i) => .5 + .5 * ((i * 31) % 7) / 7), this.netMat))
 
-    this.mats = [this.terrainMat, ...this.objMats, this.towerPtsMat, this.netMat]
+    this.mats = [this.terrainMat, this.towerPtsMat, this.netMat]
   }
 
   resize(w: number, h: number) {
@@ -273,14 +260,13 @@ export class Scene {
     const settle = smooth(0.5, 0.72, p), gather = smooth(0.03, 0.26, p)
     this.objGroups.forEach((g, i) => {
       const o = OBJECTS[i]
-      g.rotation.y = t * (0.25 + i * 0.04) + i
-      g.rotation.x = Math.sin(t * .3 + i) * .25
+      g.rotation.set(.16 + Math.sin(t * .4 + i) * .1, -.35 + Math.sin(t * (.45 + i * .03) + i * 1.3) * .5, o.tilt ?? 0)
       const q = o.at.map((v, j) => lerp(v, o.mid[j], gather)); q[0] = lerp(q[0], (q[0] - .6) * .82 + .6, settle)
       if (this.narrow) q[0] = (q[0] - 0.6) * 0.62 + 0.6
       g.position.set(q[0], lerp(q[1], -0.35 + i * .04, settle) + Math.sin(t * .6 + i * 1.7) * .05, q[2] * lerp(1, 2.2, settle) - settle * 1.6)
-      g.scale.setScalar(lerp(1.2, 1.5, settle) * lerp(o.big ?? 1, 1, gather))
-      if (o.kind === 4) g.rotation.y = Math.sin(t * .3) * .35
-      this.objMats[i].uniforms.uOpacity.value = 1 - smooth(0.85, 0.93, p); this.halos[i].opacity = .16 * (1 - smooth(0.85, 0.93, p))
+      g.scale.setScalar(lerp(.44, .55, settle) * lerp(o.big, 1, gather))
+      const show = 1 - smooth(0.85, 0.93, p)
+      g.visible = show > 0.004; this.objFades[i].opacity.value = show; this.objFades[i].edges.opacity = .6 * show; this.halos[i].opacity = .2 * show
     })
     const far = smooth(0.2, 0.6, p)
     this.flare.position.set(lerp(1.0, 0.7, far), lerp(1.4, 0.2, far), lerp(-0.6, -9, far)); this.flare.scale.setScalar(lerp(1, 1.7, far))

@@ -11,7 +11,7 @@ import { Pct } from './ui'
 import { Wordmark } from './Logo'
 import { WalletButton } from './Wallet'
 import { XENETRA } from '../lib/xenetraToken'
-import { BookIcon, DocIcon, BridgeIcon, RocketIcon, SearchIcon, SendIcon, SwapIcon, WalletIcon } from './icons'
+import { BookIcon, DocIcon, BridgeIcon, RocketIcon, SearchIcon, SendIcon, ShieldIcon, SwapIcon, WalletIcon } from './icons'
 
 export const NAV = [
   { to: '/chat', en: 'AI chat', zh: 'AI 对话', short: 'AI', shortZh: 'AI' },
@@ -108,7 +108,7 @@ export function Sidebar() {
   if (!isApp(pathname)) return null
   const tiles: [string, string, string, typeof BookIcon][] = [
     ['/swap', 'Swap', '兑换', SwapIcon], ['/bridge', 'Bridge', '跨链', BridgeIcon], ['/send', 'Send', '发送', SendIcon],
-    ['/shares', 'Shares', '股票', WalletIcon], ['/launch', 'Launch', '发行', RocketIcon], ['/launch#mine', 'My launches', '我的发行', RocketIcon],
+    ['/shares', 'Shares', '股票', WalletIcon], ['/launch', 'Launch', '发行', RocketIcon], ['/quantum', 'Quantum', '量子检测', ShieldIcon],
   ]
   const tag = (a: string) => ({ markets: ['MARKETS', '市场'], launch: ['LAUNCH', '发行'], quantum: ['QUANTUM', '量子'], code: ['CODE', '代码'], writing: ['WRITING', '写作'] } as Record<string, [string, string]>)[a]
   return (
@@ -218,7 +218,7 @@ export function Tabs() {
 
 export function Footer() {
   const cols: [string, string, [string, string, string][]][] = [
-    ['Product', '产品', [['/chat', 'AI chat', 'AI 对话'], ['/shares', 'Buy shares', '买股票'], ['/swap', 'Swap', '兑换'], ['/bridge', 'Bridge', '跨链'], ['/send', 'Send', '发送'], ['/launch', 'Launchpad', '发行平台']]],
+    ['Product', '产品', [['/chat', 'AI chat', 'AI 对话'], ['/quantum', 'Quantum check', '量子检测'], ['/shares', 'Buy shares', '买股票'], ['/swap', 'Swap', '兑换'], ['/bridge', 'Bridge', '跨链'], ['/send', 'Send', '发送'], ['/launch', 'Launchpad', '发行平台']]],
     ['Launches', '发行', [['/launch#mine', 'My launches', '我的发行'], ['/launch#verify', 'Check a certificate', '验证证书']]],
     ['Docs', '文档', [['/docs', 'Docs', '文档'], ['/about', 'How it works', '说明'], ['/terms', 'Terms', '条款'], ['/privacy', 'Privacy', '隐私']]],
   ]

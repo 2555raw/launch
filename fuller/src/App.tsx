@@ -23,6 +23,7 @@ const ChatPage = lazy(() => import('./pages/ChatPage'))
 const DocsPage = lazy(() => import('./pages/DocsPage'))
 const TermsPage = lazy(() => import('./pages/TermsPage'))
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'))
+const QuantumPage = lazy(() => import('./pages/QuantumPage'))
 
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
@@ -69,6 +70,7 @@ export default function App() {
               <Route path="/swap" element={<SwapPage />} />
               <Route path="/bridge" element={<SwapPage />} />
               <Route path="/send" element={<SwapPage />} />
+              <Route path="/quantum" element={<QuantumPage />} />
               <Route path="/docs" element={<DocsPage />} />
               <Route path="/terms" element={<TermsPage />} />
               <Route path="/privacy" element={<PrivacyPage />} />

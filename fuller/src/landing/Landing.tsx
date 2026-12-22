@@ -1,6 +1,6 @@
 // The home page: a scroll story over a 3D scene, then the chat prompt, the agents, what
-// happens to a message, a last call to action and the footer. Laid out to the reference design, in white and the cover
-// video's blues. Text is Xenetra's own.
+// happens to a message, a last call to action and the footer. Laid out to the reference design, in ice and electric blue
+// on near-black navy. Text is Xenetra's own.
 import '@fontsource-variable/mona-sans/wdth.css'
 import '@fontsource-variable/geist'
 import '@fontsource-variable/geist-mono'

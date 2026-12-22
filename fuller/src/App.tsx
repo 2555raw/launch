@@ -45,11 +45,11 @@ export default function App() {
   }, [pathname, hash])
   if (pathname === '/') return (
     <>
-      <Suspense fallback={<Box sx={{ minHeight: '100svh', background: '#fff' }} />}><Landing /></Suspense>
+      <Suspense fallback={<Box sx={{ minHeight: '100svh', background: '#02081A' }} />}><Landing /></Suspense>
       <WalletDialog />
     </>
   )
-  if (pathname === '/chat') return <Boundary><Suspense fallback={<Box sx={{ minHeight: '100svh', background: '#fff' }} />}><ChatPage /></Suspense></Boundary>
+  if (pathname === '/chat') return <Boundary><Suspense fallback={<Box sx={{ minHeight: '100svh', background: '#02081A' }} />}><ChatPage /></Suspense></Boundary>
   return (
     <>
       <Header />

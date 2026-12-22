@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const crypto = require('crypto');
+if (!globalThis.crypto) globalThis.crypto = crypto.webcrypto;   // Node 18 has no global crypto; the post-quantum library needs getRandomValues
 
 const ROOT = __dirname;
 const PORT = process.env.PORT || 8080;

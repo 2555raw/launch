@@ -36,8 +36,8 @@ void main(){
     vec2 go = position.xy - aMid, side = vec2(-go.y, go.x) * .35 * (z - .5);
     p = mix(aMid, position.xy, s) + side * sin(s * 3.1416) + vec2(sin(uTime + z * 60.), cos(uTime * 1.2 + z * 80.)) * 9. * (1. - s);
     // Once in place it keeps breathing a little, and some dots glint.
-    p += vec2(sin(uTime * 1.3 + z * 40.), cos(uTime * 1.1 + z * 55.)) * 1.4 * s;
-    l *= .82 + .3 * pow(.5 + .5 * sin(uTime * 2.2 + z * 97.), 6.);
+    p += vec2(sin(uTime * 1.3 + z * 40.), cos(uTime * 1.1 + z * 55.)) * .35 * s;
+    l = max(l, .78) * (.94 + .12 * pow(.5 + .5 * sin(uTime * 2.2 + z * 97.), 6.));
     a *= smoothstep(0., .35, s);
     // Leaving: the dots lift off one after another and drift away as they fade.
     float lv = ease(uLeave * 2. - z);
@@ -96,12 +96,12 @@ export class HeroDots {
     const named: [number, number][] = []
     for (const n of l.names) {
       const k = 3, g0 = sheet(1, 1).getContext('2d')!
-      g0.font = n.font; const tw = g0.measureText(n.text).width + n.size * .3
-      const cv = sheet(tw * k, n.size * 1.4 * k), g = cv.getContext('2d')!, cell = Math.max(2, n.size / 9)
-      g.scale(k, k); g.font = n.font; g.letterSpacing = '1px'; g.fillStyle = '#fff'; g.fillText(n.text, n.size * .15, n.size * 1.05)
+      g0.font = n.font; const tw = g0.measureText(n.text).width + n.text.length * 2.5 + n.size * .6
+      const cv = sheet(tw * k, n.size * 1.4 * k), g = cv.getContext('2d')!, cell = Math.max(1.5, n.size / 15)
+      g.scale(k, k); g.font = n.font; g.letterSpacing = '2px'; g.fillStyle = '#fff'; g.fillText(n.text, n.size * .15, n.size * 1.05)
       const cw = cv.width / k, ch = cv.height / k, x0 = n.x - cw / 2, y0 = n.y - ch / 2
       sample(cv, Math.round(cw / cell), (u, v, lum) => {
-        if (lum < .18) return
+        if (lum < .3) return
         const x = x0 + u * cw, y = y0 + v * ch
         named.push([x, y])
         // A name dot rises from somewhere inside the portrait's resting box.

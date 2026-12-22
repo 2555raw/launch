@@ -1,11 +1,11 @@
 // $XENETRA: the site's own token, with its contract address, chart and links. Before launch it says so plainly.
 import { useState } from 'react'
 import { Box, Typography } from '@mui/material'
-import { gutter, t } from '../theme/tokens'
+import { t } from '../theme/tokens'
 import { Ct } from '../theme/styles'
 import { T, tr } from '../lib/i18n'
+import { XLogo } from '../components/icons'
 import { XENETRA } from '../lib/xenetraToken'
-import { BRAND_LINE } from '../components/Header'
 
 const mono = { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' } as const
 const pillSx = { display: 'inline-flex', alignItems: 'center', gap: 0.75, height: 38, px: 1.75, borderRadius: '999px', border: `1px solid ${t.color.border}`, background: t.color.page, color: t.color.text, fontSize: 14, fontWeight: 600, textDecoration: 'none', '&:hover': { background: t.color.hover } } as const
@@ -16,15 +16,14 @@ export default function XenetraPage() {
   const copy = async () => { if (!ca) return; await navigator.clipboard.writeText(ca); setCopied(true); setTimeout(() => setCopied(false), 1500) }
   const flap = ca ? `https://flap.sh/bnb/${ca}` : 'https://flap.sh'
   return (
-    <Box sx={{ maxWidth: 1100, mx: 'auto', px: gutter, pt: { xs: 4, md: 6 }, pb: 6 }}>
+    <Box sx={{ maxWidth: 1040, mx: 'auto', px: { xs: 2, md: 4 }, pt: { xs: 4, md: 6 }, pb: 6 }}>
       <Box sx={{ display: 'inline-flex', px: 1.25, py: 0.5, borderRadius: '999px', background: t.color.tile, fontSize: 12, fontWeight: 600, color: t.color.textMuted }}><T en="Token" zh="代币" /></Box>
       <Typography component="h1" sx={{ mt: 1.5, fontSize: { xs: 52, md: 84 }, lineHeight: 1, fontWeight: 600, letterSpacing: '-.05em' }}>${XENETRA.ticker}</Typography>
-      <Box sx={{ mt: 1.5, width: 120, height: 4, borderRadius: 2, background: BRAND_LINE }} />
-      <Typography sx={{ mt: 2.5, maxWidth: 660, fontSize: { xs: 16, md: 18 }, lineHeight: 1.55, color: t.color.textSoft }}>
-        <T en="The token of Xenetra 先拓, launching on Flap on BNB Chain. One place for long and short on Chinese and US companies, real share tokens, and launches with a post-quantum certificate." zh="先拓的代币，即将在 BNB Chain 上通过 Flap 发行。一个地方即可做多做空中美公司、持有真实股票代币，并以后量子证书发行代币。" />
+      <Typography sx={{ mt: 2.5, maxWidth: 820, fontSize: { xs: 16, md: 18 }, lineHeight: 1.55, color: t.color.textSoft }}>
+        <T en="The token of Xenetra, launching on Flap on BNB Chain. A private AI chat sealed with post-quantum encryption, with swap, bridge and token launches paired with Chinese stocks." zh="先拓的代币，即将在 BNB Chain 上通过 Flap 发行。私密 AI 对话，以抗量子加密封存；还能兑换、跨链，并发行与中国股票配对的代币。" />
       </Typography>
 
-      <Box sx={{ ...Ct, mt: 4, p: { xs: 2, md: 2.5 }, borderRadius: '16px', maxWidth: 720 }}>
+      <Box sx={{ ...Ct, mt: 4, p: { xs: 2, md: 2.5 }, borderRadius: '16px' }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, mb: 1 }}>
           <Typography sx={{ fontSize: 13, color: t.color.textMuted }}><T en="Contract address" zh="合约地址" /></Typography>
           <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, fontSize: 12, color: t.color.textMuted }}><Box component="img" src="/logos/bnb.svg" alt="" sx={{ width: 16, height: 16 }} />BNB Chain</Box>
@@ -37,7 +36,7 @@ export default function XenetraPage() {
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 2 }}>
           <Box component="a" href={flap} target="_blank" rel="noopener noreferrer" sx={pillSx}><Box component="img" src="/logos/flap.png" alt="" sx={{ width: 18, height: 18 }} />Flap ↗</Box>
           {XENETRA.x
-            ? <Box component="a" href={XENETRA.x} target="_blank" rel="noopener noreferrer" sx={pillSx}>𝕏 ↗</Box>
+            ? <Box component="a" href={XENETRA.x} target="_blank" rel="noopener noreferrer" sx={pillSx}><XLogo />{XENETRA.handle} ↗</Box>
             : <Box sx={{ ...pillSx, color: t.color.textLabel, '&:hover': {} }}>𝕏 <T en="soon" zh="即将开放" /></Box>}
           {ca && <Box component="a" href={`https://bscscan.com/token/${ca}`} target="_blank" rel="noopener noreferrer" sx={pillSx}>BscScan ↗</Box>}
         </Box>
@@ -45,7 +44,7 @@ export default function XenetraPage() {
 
       <Typography sx={{ mt: 5, mb: 1.25, fontSize: 14, fontWeight: 600 }}><T en="Chart" zh="图表" /></Typography>
       {!ca && (
-        <Box sx={{ maxWidth: 720, height: { xs: 260, md: 340 }, borderRadius: '16px', border: `1px dashed ${t.color.borderStrong}`, background: t.color.tile, display: 'grid', placeItems: 'center', textAlign: 'center', p: 3 }}>
+        <Box sx={{ height: { xs: 260, md: 340 }, borderRadius: '16px', border: `1px dashed ${t.color.borderStrong}`, background: t.color.tile, display: 'grid', placeItems: 'center', textAlign: 'center', p: 3 }}>
           <Box>
             <Typography sx={{ fontSize: 28, fontWeight: 600, letterSpacing: '-.03em' }}>${XENETRA.ticker}</Typography>
             <Typography sx={{ mt: 1, fontSize: 14, color: t.color.textMuted }}><T en="The live chart appears here the moment $XENETRA launches on Flap." zh="$XENETRA 在 Flap 发行后，实时图表将立即显示在这里。" /></Typography>
@@ -58,7 +57,7 @@ export default function XenetraPage() {
         </Box>
       )}
 
-      <Box sx={{ mt: 4, maxWidth: 720 }}>
+      <Box sx={{ mt: 4 }}>
         <Typography component="h2" sx={{ fontSize: 18, fontWeight: 600, mb: 1.5 }}><T en="Before you buy" zh="购买前须知" /></Typography>
         <Box component="ul" sx={{ m: 0, pl: 2.5, display: 'grid', gap: 1, fontSize: 14, lineHeight: 1.6, color: t.color.textSoft }}>
           <li><T en="Only trust the contract address on this page. Check it character by character before you buy." zh="只信任本页面上的合约地址，购买前请逐字核对。" /></li>

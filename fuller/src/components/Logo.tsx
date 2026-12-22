@@ -7,6 +7,6 @@ export const Mark = ({ size = 24 }: { size?: number | string }) => (
 )
 export const Wordmark = ({ size = 22 }: { size?: number }) => (
   <Box component="span" translate="no" sx={{ display: 'inline-flex', alignItems: 'center', gap: '10px', color: t.color.text, fontSize: size, fontWeight: 600, letterSpacing: '-.035em', lineHeight: 1, whiteSpace: 'nowrap' }}>
-    <Mark size={size} />{BRAND.name}<Box component="span" lang="zh-CN" sx={{ display: { xs: 'none', sm: 'inline' }, fontSize: '.78em', fontWeight: 500, letterSpacing: '.02em', color: t.color.textMuted }}>{BRAND.zh}</Box>
+    <Mark size={size} />{BRAND.name}
   </Box>
 )

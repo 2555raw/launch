@@ -23,14 +23,12 @@ export const NAV = [
   { to: '/about', en: 'How it works', zh: '说明', short: 'About', shortZh: '说明', desktop: true },
 ] as { to: string; en: string; zh: string; short?: string; shortZh?: string; desktop?: boolean }[]
 export const isOn = (to: string, path: string) => path.startsWith(to) || (to === '/launch' && path.startsWith('/token'))
-// The page you are on: its name between brackets, underlined in the brand gradient.
-export const BRAND_LINE = 'linear-gradient(90deg, #BDF4FF, #6FD6F5, #2FA4F5, #1F5EFF, #1236B0, #07195A)'
+// The page you are on: its name between brackets.
 export function Current({ on, children }: { on: boolean; children: ReactNode }) {
   const br = { color: t.color.text, fontWeight: 400 }
   return (
-    <Box component="span" sx={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+    <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
       {on && <Box component="span" aria-hidden sx={br}>[</Box>}{children}{on && <Box component="span" aria-hidden sx={br}>]</Box>}
-      <Box component="span" aria-hidden sx={{ position: 'absolute', left: 0, right: 0, bottom: -6, height: 2, borderRadius: 1, background: BRAND_LINE, opacity: on ? 1 : 0, transform: on ? 'scaleX(1)' : 'scaleX(.4)', transition: `opacity ${t.motion.fast}, transform ${t.motion.fast}` }} />
     </Box>
   )
 }

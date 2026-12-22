@@ -4,7 +4,6 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { gutter } from './theme/tokens'
 import { Bt } from './theme/styles'
 import { T, tr } from './lib/i18n'
-import { LiveBuys } from './components/LiveBuys'
 import { BAR, StatusBar } from './components/StatusBar'
 import { Footer, Header, SIDE, Sidebar, Tabs, isApp } from './components/Header'
 import { WalletDialog } from './components/Wallet'
@@ -55,7 +54,6 @@ export default function App() {
       <Header />
       <Sidebar />
       <Box sx={{ pl: { md: isApp(pathname) ? `${SIDE}px` : 0 }, display: 'flex', flexDirection: 'column', minHeight: '100dvh', pb: { md: isApp(pathname) ? `${BAR}px` : 0 } }}>
-      <LiveBuys />
       <Box component="main" sx={{ flex: 1 }}>
         <Boundary key={pathname}>
           <Suspense fallback={<PageSkeleton />}>

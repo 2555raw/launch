@@ -1,6 +1,6 @@
 // The seven objects of the landing's 3D scene, built as solid models so each one can be recognised at a glance:
 // a padlock (sealed chats), a speech bubble (General), candlesticks (Markets), a code tag (Code), a rocket (Launch),
-// a pencil (Writing) and an atom (Quantum). Dark glass faces, a lit side toward the scene's light, and icy edges.
+// a pencil (Writing) and an atom (Quantum). Their light is broken into a screen of round dots, like the opening portrait.
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
@@ -10,7 +10,7 @@ const VS = `
 varying vec3 vN; varying vec3 vV; varying vec3 vP;
 void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = -mv.xyz; vP = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * mv; }`
 const FS = `
-uniform float uOpacity; uniform float uGlow; varying vec3 vN; varying vec3 vV; varying vec3 vP;
+uniform float uOpacity; uniform float uGlow; uniform float uCell; varying vec3 vN; varying vec3 vV; varying vec3 vP;
 void main(){
   vec3 n = normalize(vN), v = normalize(vV);
   vec3 key = normalize((viewMatrix * vec4(vec3(1., 2.6, 2.2) - vP, 0.)).xyz);
@@ -20,10 +20,16 @@ void main(){
   vec3 body = mix(vec3(.03, .09, .27), vec3(.20, .47, .90), d * .75 + top * .2);
   vec3 c = body + vec3(.55, .86, 1.) * rim * .85 + vec3(.9, .97, 1.) * spec * .8;
   c = mix(c, vec3(.84, .96, 1.) * (.78 + .22 * d), uGlow);
-  gl_FragColor = vec4(c, uOpacity);
+  // Dot screen: brightness becomes the size of a dot on a hexagonal grid.
+  float l = clamp(dot(c, vec3(.25, .45, .3)) * 1.25, 0., 1.), C = uCell, rh = C * .8660254, best = 9.;
+  float r0 = floor(gl_FragCoord.y / rh);
+  for (int i = -1; i <= 1; i++) { float r = r0 + float(i), o = mod(r, 2.) * .5; float k = floor(gl_FragCoord.x / C - o); best = min(best, distance(gl_FragCoord.xy, vec2((k + .5 + o) * C, (r + .5) * rh))); }
+  float rad = C * (.16 + .42 * sqrt(l)), a = smoothstep(rad + .6, rad - .6, best);
+  vec3 ink = l < .35 ? mix(vec3(.10, .26, .75), vec3(.22, .50, 1.), l / .35) : mix(vec3(.22, .50, 1.), vec3(.88, .97, 1.), (l - .35) / .65);
+  gl_FragColor = vec4(mix(vec3(.01, .035, .11), ink, a), uOpacity);
 }`
 
-const face = (glow: number, opacity: THREE.IUniform) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, transparent: true, uniforms: { uOpacity: opacity, uGlow: { value: glow } } })
+const face = (glow: number, opacity: THREE.IUniform) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, transparent: true, uniforms: { uOpacity: opacity, uGlow: { value: glow }, uCell: { value: 3.4 * Math.min(window.devicePixelRatio || 1, 1.75) } } })
 
 /** One model, about one unit tall, and the uniform that fades all of it. */
 export function buildObject(kind: Kind): { group: THREE.Group; opacity: THREE.IUniform; edges: THREE.LineBasicMaterial } {

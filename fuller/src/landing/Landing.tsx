@@ -80,7 +80,7 @@ function Header() {
 }
 
 function Story() {
-  const box = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), labels = useRef<(HTMLSpanElement | null)[]>([]), chapters = useRef<(HTMLDivElement | null)[]>([]), frame = useRef<HTMLDivElement>(null)
+  const box = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), labels = useRef<(HTMLSpanElement | null)[]>([]), chapters = useRef<(HTMLDivElement | null)[]>([]), frame = useRef<HTMLDivElement>(null), face = useRef<HTMLDivElement>(null), head = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     const el = box.current, c = canvas.current
     if (!el || !c) return
@@ -91,11 +91,12 @@ function Story() {
       const r = el.getBoundingClientRect(), gone = -r.top / innerHeight, p = clamp(gone / (STORY - 1))
       scene?.setProgress(p)
       const out = 1 - clamp((gone - (STORY - 0.95)) / 0.5), st = stage.current
+      if (face.current) face.current.style.opacity = String(1 - clamp(p / 0.05))
       if (st) { st.style.opacity = out.toFixed(3); st.style.visibility = out > 0 ? 'visible' : 'hidden' }
       document.documentElement.classList.toggle('lx-past', gone > STORY - 0.6)
       CHAPTERS.forEach((ch, i) => {
         const node = chapters.current[i]; if (!node) return
-        const v = i === 0 ? 1 - clamp((p - 0.02) / 0.05) : i === CHAPTERS.length - 1 ? clamp((p - (ch.at - 0.055)) / 0.045) : clamp(1 - (Math.abs(p - ch.at) - 0.055) / 0.04)
+        const v = i === 0 ? 1 - clamp((p - 0.01) / 0.045) : i === CHAPTERS.length - 1 ? clamp((p - (ch.at - 0.055)) / 0.045) : clamp(1 - (Math.abs(p - ch.at) - 0.055) / 0.04)
         node.style.setProperty('--v', v.toFixed(3))
         node.style.visibility = v > 0.001 ? 'visible' : 'hidden'
       })
@@ -107,17 +108,37 @@ function Story() {
         l.style.transform = `translate(${q.x + 24}px, ${q.y - 20}px)`; l.style.opacity = String(q.on)
       })
     }
-    const size = () => { scene?.resize(c.clientWidth, c.clientHeight); place() }
+    // The opening portrait and headline: read where the page put them, and hand the boxes to the scene as dots.
+    const img = new Image(); img.src = '/brand/portrait.webp'
+    let ready = false, laid = ''
+    const layHero = () => {
+      const f = face.current, hd = head.current
+      if (!scene || !ready || !f || !hd) return
+      const o = c.getBoundingClientRect(), b = f.getBoundingClientRect(), cs = getComputedStyle(hd), size = parseFloat(cs.fontSize)
+      const key = [o.width, o.height, b.left, b.top, b.width, size].join()
+      if (key === laid) return
+      laid = key
+      const lines = [...hd.children].map((n) => { const r = n.getBoundingClientRect(); return { text: n.textContent ?? '', x: r.left - o.left, base: r.top - o.top + r.height / 2 + size * .35, font: `${cs.fontWeight} ${size}px ${cs.fontFamily}`, spacing: cs.letterSpacing, stretch: 'expanded', size } })
+      scene.setHero(img, { face: { x: b.left - o.left, y: b.top - o.top, w: b.width, h: b.height }, lines }, o.width, o.height)
+      stage.current?.classList.add('lx-dots')
+    }
+    let live = true
+    if (scene) Promise.all([img.decode(), document.fonts.load("500 40px 'Mona Sans Variable'")]).then(() => { if (live) { ready = true; layHero() } }).catch(() => { /* the plain headline stays */ })
+    const move = (e: PointerEvent) => { if (e.pointerType === 'mouse') scene?.hero.pointer(e.clientX, e.clientY, true) }
+    const leave = () => scene?.hero.pointer(0, 0, false)
+    const size = () => { scene?.resize(c.clientWidth, c.clientHeight); place(); layHero() }
     size()
+    addEventListener('pointermove', move, { passive: true }); document.documentElement.addEventListener('pointerleave', leave)
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) scene?.run(); else scene?.pause() })
     io.observe(el)
     addEventListener('scroll', place, { passive: true }); addEventListener('resize', size)
-    return () => { io.disconnect(); removeEventListener('scroll', place); removeEventListener('resize', size); scene?.dispose() }
+    return () => { live = false; removeEventListener('pointermove', move); document.documentElement.removeEventListener('pointerleave', leave); io.disconnect(); removeEventListener('scroll', place); removeEventListener('resize', size); scene?.dispose() }
   }, [])
   const go = () => { const el = box.current; if (el) scrollTo({ top: el.offsetTop + innerHeight * (STORY - 1) * 0.165, behavior: 'smooth' }) }
   return (
     <section ref={box} className="lx-story" style={{ height: `${(STORY + 1) * 100}svh` }} aria-label={tr('How Xenetra works', '先拓如何运作')}>
       <div ref={stage} className="lx-stage">
+        <div ref={face} className="lx-face" aria-hidden><img src="/brand/portrait.webp" alt="" /></div>
         <canvas ref={canvas} className="lx-canvas" aria-hidden />
         {OBJECTS.map((o, i) => o.label && <span key={i} ref={(n) => { labels.current[i] = n }} className="lx-label" aria-hidden>— {tr(...o.label)}</span>)}
         <div ref={frame} className="lx-portrait" aria-hidden>
@@ -126,7 +147,7 @@ function Story() {
         </div>
         {CHAPTERS.map((c, i) => (
           <div key={i} ref={(n) => { chapters.current[i] = n }} className={i === 0 ? 'lx-chapter lx-hero' : 'lx-chapter'}>
-            {i === 0 ? <h1 className="lx-h-hero"><Reveal text={tr(...c.title)} /></h1> : <h2 className="lx-h"><Reveal text={tr(...c.title)} /></h2>}
+            {i === 0 ? <><p className="lx-eyebrow">{tr('Xenetra on BNB Chain', '先拓 · BNB Chain')}</p><div className="lx-hbox"><i /><i /><i /><i /><h1 ref={head} className="lx-h-hero">{tr(...c.title).split('\n').map((x) => <span key={x} className="lx-line">{x}</span>)}</h1></div></> : <h2 className="lx-h"><Reveal text={tr(...c.title)} /></h2>}
             <p className="lx-tag"><Reveal text={(c.n ? `${c.n} · ` : '') + tr(...c.tag)} /></p>
             {c.body && <p className="lx-body">{tr(...c.body)}</p>}
             {i === CHAPTERS.length - 1 && (

@@ -1,8 +1,10 @@
-// The landing's 3D scene: a sheet of points that bends from a curved ribbon into a terrain, a light with a lens streak,
+// The landing's 3D scene: the opening portrait and headline in dots, then a sheet of points that bends from a curved ribbon
+// into a terrain, a light with a lens streak,
 // seven solid objects (one per agent, and the padlock), then a framed plane, towers of cubes that rise, a network
 // that links them, and a floor of tiles seen from above. Everything is driven by one number, the scroll progress p (0..1),
 // plus a slow drift in time. Colours are ice cyan and electric blue on near-black navy.
 import * as THREE from 'three'
+import { HeroDots, type HeroLayout } from './HeroDots'
 import { buildObject, type Kind } from './objects'
 
 const ICE = new THREE.Color('#DDF7FF')
@@ -72,14 +74,14 @@ const rnd = (() => { let s = 7; return () => { s = (s * 16807) % 2147483647; ret
 // Where the objects sit, and the label each carries in the agents chapter.
 // `mid` is where they gather once the camera pulls back; `big` is the size on the opening screen.
 // `tilt` is the angle it leans at; each one sways around its front, so it never turns edge-on.
-export const OBJECTS: { at: [number, number, number]; mid: [number, number, number]; kind: Kind; big: number; tilt?: number; label: [string, string] | null }[] = [
-  { at: [0.1, 1.42, 0], mid: [-0.5, 0.95, 0], kind: 'lock', big: 2.1, label: null },
-  { at: [-1.2, 1.2, 0], mid: [0.25, 1.15, 0], kind: 'candles', big: 1.35, label: ['MARKETS', '市场'] },
-  { at: [2.25, 0.82, 0.1], mid: [1.95, 1.0, 0.1], kind: 'code', big: 1.2, label: ['CODE', '代码'] },
-  { at: [-2.6, 1.55, -0.1], mid: [3.7, 0.95, -0.1], kind: 'rocket', big: 1.5, tilt: -0.5, label: ['LAUNCH', '发行'] },
-  { at: [4.4, 1.05, -0.2], mid: [5.5, 0.95, -0.2], kind: 'pencil', big: 1.35, tilt: -0.6, label: ['WRITING', '写作'] },
-  { at: [-2.3, 0.45, 0.4], mid: [1.6, 0.42, 0.8], kind: 'chat', big: 1.3, label: ['GENERAL', '通用'] },
-  { at: [3.35, 1.62, -0.4], mid: [0.7, 1.75, -0.4], kind: 'atom', big: 1.35, label: ['QUANTUM', '量子'] },
+export const OBJECTS: { mid: [number, number, number]; kind: Kind; tilt?: number; label: [string, string] | null }[] = [
+  { mid: [-0.5, 0.95, 0], kind: 'lock', label: null },
+  { mid: [0.25, 1.15, 0], kind: 'candles', label: ['MARKETS', '市场'] },
+  { mid: [2.25, 1.0, 0.1], kind: 'code', label: ['CODE', '代码'] },
+  { mid: [3.7, 0.95, -0.1], kind: 'rocket', tilt: -0.5, label: ['LAUNCH', '发行'] },
+  { mid: [5.5, 0.95, -0.2], kind: 'pencil', tilt: -0.6, label: ['WRITING', '写作'] },
+  { mid: [1.6, 0.42, 0.8], kind: 'chat', label: ['GENERAL', '通用'] },
+  { mid: [0.7, 1.75, -0.4], kind: 'atom', label: ['QUANTUM', '量子'] },
 ]
 
 type Key = { p: number; pos: [number, number, number]; look: [number, number, number]; fov: number }
@@ -114,6 +116,7 @@ export class Scene {
   netMat: THREE.ShaderMaterial
   flare: THREE.Group
   narrow = false
+  hero = new HeroDots()
   private raf = 0
   private start = performance.now()
   private still: boolean
@@ -134,7 +137,7 @@ export class Scene {
     // The objects, each with a faint halo of its own.
     for (const o of OBJECTS) {
       const { group, opacity, edges } = buildObject(o.kind)
-      group.position.set(...o.at)
+      group.position.set(...o.mid)
       this.scene.add(group); this.objFades.push({ opacity, edges }); this.objGroups.push(group)
     }
 
@@ -213,6 +216,7 @@ export class Scene {
     this.netMat = pointsMat(BLUE.clone().lerp(ICE, .8))
     this.scene.add(new THREE.Points(cloud(nt, .062, (i) => .5 + .5 * ((i * 31) % 7) / 7), this.netMat))
 
+    this.scene.add(this.hero.points)
     this.mats = [this.terrainMat, this.towerPtsMat, this.netMat]
   }
 
@@ -226,6 +230,9 @@ export class Scene {
     this.camera.updateProjectionMatrix()
     this.draw()
   }
+
+  /** Lay the opening dots over the page's own boxes. */
+  setHero(img: HTMLImageElement, l: HeroLayout, w: number, h: number) { this.hero.build(img, l, w, h, this.renderer.getPixelRatio()); if (this.still) this.draw() }
 
   setProgress(p: number) { this.p = p; if (this.still) this.draw() }
 
@@ -255,23 +262,23 @@ export class Scene {
 
     for (const m of this.mats) m.uniforms.uTime.value = t
     this.terrainMat.uniforms.uMix.value = smooth(0.06, 0.34, p)
-    this.terrainMat.uniforms.uOpacity.value = (1 + smooth(0.2, 0.4, p) * 1.3) * (1 - smooth(0.7, 0.8, p) * 0.7) * (1 - smooth(0.83, 0.9, p))
+    this.terrainMat.uniforms.uOpacity.value = smooth(0.03, 0.13, p) * (1 + smooth(0.2, 0.4, p) * 1.3) * (1 - smooth(0.7, 0.8, p) * 0.7) * (1 - smooth(0.83, 0.9, p))
     // Objects drift and spin; later they settle down onto the plane and shrink a little.
-    const settle = smooth(0.5, 0.72, p), gather = smooth(0.03, 0.26, p)
+    const settle = smooth(0.5, 0.72, p)
     this.objGroups.forEach((g, i) => {
       const o = OBJECTS[i]
       g.rotation.set(.16 + Math.sin(t * .4 + i) * .1, -.35 + Math.sin(t * (.45 + i * .03) + i * 1.3) * .5, o.tilt ?? 0)
-      const q = o.at.map((v, j) => lerp(v, o.mid[j], gather)); q[0] = lerp(q[0], (q[0] - .6) * .82 + .6, settle)
+      const q = [...o.mid]; q[0] = lerp(q[0], (q[0] - .6) * .82 + .6, settle)
       if (this.narrow) q[0] = (q[0] - 0.6) * 0.62 + 0.6
       g.position.set(q[0], lerp(q[1], -0.35 + i * .04, settle) + Math.sin(t * .6 + i * 1.7) * .05, q[2] * lerp(1, 2.2, settle) - settle * 1.6)
-      g.scale.setScalar(lerp(.44, .55, settle) * lerp(o.big, 1, gather))
-      const show = 1 - smooth(0.85, 0.93, p)
-      g.visible = show > 0.004; this.objFades[i].opacity.value = show; this.objFades[i].edges.opacity = .6 * show; this.halos[i].opacity = .2 * show
+      g.scale.setScalar(lerp(.5, .58, settle))
+      const show = smooth(0.07, 0.17, p) * (1 - smooth(0.85, 0.93, p))
+      g.visible = show > 0.004; this.objFades[i].opacity.value = show; this.objFades[i].edges.opacity = .35 * show; this.halos[i].opacity = .2 * show
     })
     const far = smooth(0.2, 0.6, p)
     this.flare.position.set(lerp(1.0, 0.7, far), lerp(1.4, 0.2, far), lerp(-0.6, -9, far)); this.flare.scale.setScalar(lerp(1, 1.7, far))
-    this.flare.visible = p < 0.86
-    ;(this.flare.children as THREE.Sprite[]).forEach((s) => { (s.material as THREE.SpriteMaterial).opacity = (s.scale.y < 1 ? .6 : s.scale.x > 5 ? .3 : .75) * (1 - smooth(0.72, 0.8, p)) })
+    this.flare.visible = p > 0.04 && p < 0.86
+    ;(this.flare.children as THREE.Sprite[]).forEach((s) => { (s.material as THREE.SpriteMaterial).opacity = (s.scale.y < 1 ? .6 : s.scale.x > 5 ? .3 : .75) * smooth(0.05, 0.16, p) * (1 - smooth(0.72, 0.8, p)) })
     this.frameMat.uniforms.uOpacity.value = smooth(0.34, 0.48, p) * (1 - smooth(0.84, 0.9, p))
     this.tileMat.uniforms.uOpacity.value = smooth(0.34, 0.5, p) * (0.6 + smooth(0.75, 0.9, p) * 0.2) * (1 - smooth(0.87, 0.92, p))
     const grow = smooth(0.62, 0.74, p) * 8
@@ -279,6 +286,7 @@ export class Scene {
     this.towerPtsMat.uniforms.uGrow.value = grow - 0.5; this.towerPtsMat.uniforms.uOpacity.value = this.towerMat.uniforms.uOpacity.value
     this.netMat.uniforms.uOpacity.value = smooth(0.68, 0.76, p) * (1 - smooth(0.84, 0.89, p))
 
+    this.hero.frame(t, p, this.still)
     this.renderer.render(this.scene, this.camera)
 
     if (this.onFrame) {
@@ -288,5 +296,5 @@ export class Scene {
     }
   }
 
-  dispose() { this.pause(); this.renderer.dispose() }
+  dispose() { this.pause(); this.hero.dispose(); this.renderer.dispose() }
 }

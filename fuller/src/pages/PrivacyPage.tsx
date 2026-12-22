@@ -18,7 +18,6 @@ export default function PrivacyPage() {
         <P en="These stay on your device, in this browser only. Clearing the site’s data removes them, so download any receipt or certificate you want to keep." zh="以下数据只保存在本设备的本浏览器中。清除网站数据会删除它们，请下载需要保留的收据或证书。" />
         <ul>
           <Li en="Your language and which wallet you last connected." zh="您的语言以及上次连接的钱包。" />
-          <Li en="The trading key that places your Aster orders, encrypted. It cannot withdraw." zh="用于下 Aster 订单的交易密钥（已加密），无法提现。" />
           <Li en="Your post-quantum (ML-DSA-65) key, encrypted, and the receipts and launch certificates it signed." zh="您的抗量子（ML-DSA-65）密钥（已加密），以及它签署的收据和发行证书。" />
           <Li en="The list of tokens you launched from this browser." zh="您在本浏览器中发行的代币列表。" />
           <Li en="Your AI chats, not encrypted on the device: anyone who can use this browser can read them. Delete them one by one or all at once in the chat’s settings." zh="您的 AI 对话，在设备上未加密：能使用此浏览器的人都能读取。可逐条删除，或在对话设置中一次全部删除。" />
@@ -42,7 +41,7 @@ export default function PrivacyPage() {
         </ul>
       </Sec>
       <Sec id="onchain" title={<T en="Public onchain" zh="链上公开信息" />}>
-        <P en="Transactions on BNB Chain, your wallet address, your Aster deposits and the name, image, links and creator of a token you launch are public and permanent. Xenetra cannot remove them." zh="BNB Chain 上的交易、您的钱包地址、您在 Aster 的存款，以及您发行代币的名称、图片、链接和创建者都是公开且永久的。先拓无法删除它们。" />
+        <P en="Transactions on BNB Chain, your wallet address and the name, image, links and creator of a token you launch are public and permanent. Xenetra cannot remove them." zh="BNB Chain 上的交易、您的钱包地址，以及您发行代币的名称、图片、链接和创建者都是公开且永久的。先拓无法删除它们。" />
         <P en={<>See also the <Link to="/terms">Terms</Link>.</>} zh={<>另请参阅<Link to="/terms">条款</Link>。</>} />
       </Sec>
     </Page>

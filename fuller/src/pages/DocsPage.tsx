@@ -5,7 +5,7 @@ import { t } from '../theme/tokens'
 import { Page, PageHero } from '../components/ui'
 import { Li, P, Sec } from '../components/Doc'
 import { T, tr } from '../lib/i18n'
-import { ASTER_USDT, ASTER_VAULT } from '../lib/aster'
+import { ASTER_USDT } from '../lib/aster'
 import { FLAP_PORTAL } from '../lib/launchpad'
 import { LIFI_DIAMOND } from '../lib/swap'
 
@@ -20,11 +20,11 @@ export default function DocsPage() {
     ['Xenetra', '先拓', 'Nothing', '无'],
   ]
   const contracts: [string, string, string][] = [
-    ['Aster vault', 'Aster 金库', ASTER_VAULT], ['Flap portal', 'Flap 发行合约', FLAP_PORTAL], ['LI.FI diamond', 'LI.FI 合约', LIFI_DIAMOND], ['USDT (BEP-20)', 'USDT (BEP-20)', ASTER_USDT],
+    ['Flap portal', 'Flap 发行合约', FLAP_PORTAL], ['LI.FI diamond', 'LI.FI 合约', LIFI_DIAMOND], ['USDT (BEP-20)', 'USDT (BEP-20)', ASTER_USDT],
   ]
   return (
     <Page>
-      <PageHero title={<T en="Docs" zh="文档" />} lead={<T en="Step by step: what you need, and how to trade, buy shares and launch on Xenetra." zh="分步说明：需要准备什么，以及如何在先拓上交易、买股票和发行代币。" />} />
+      <PageHero title={<T en="Docs" zh="文档" />} lead={<T en="Step by step: what you need, and how to buy shares, swap and launch on Xenetra." zh="分步说明：需要准备什么，以及如何在先拓上买股票、兑换和发行代币。" />} />
       <Sec id="start" title={<T en="Before you start" zh="开始之前" />}>
         <ol>
           <Li en="A wallet that works with BNB Chain, such as MetaMask, Trust Wallet, Binance Wallet, OKX Wallet or Rabby." zh="一个支持 BNB Chain 的钱包，例如 MetaMask、Trust Wallet、币安钱包、OKX 钱包或 Rabby。" />
@@ -48,7 +48,7 @@ export default function DocsPage() {
         </ol>
       </Sec>
       <Sec id="certificates" title={<T en="Check a certificate" zh="验证证书" />}>
-        <P en={<>Paste or upload a launch certificate or a trade receipt in <Link to="/launch#verify">Check a certificate</Link>. It checks the ML-DSA-65 signature and the wallet link, in your browser.</>} zh={<>在<Link to="/launch#verify">验证证书</Link>中粘贴或上传发行证书或交易收据。它会在您的浏览器中验证 ML-DSA-65 签名和钱包关联。</>} />
+        <P en={<>Paste or upload a launch certificate in <Link to="/launch#verify">Check a certificate</Link>. It checks the ML-DSA-65 signature and the wallet link, in your browser.</>} zh={<>在<Link to="/launch#verify">验证证书</Link>中粘贴或上传发行证书。它会在您的浏览器中验证 ML-DSA-65 签名和钱包关联。</>} />
       </Sec>
       <Sec id="fees" title={<T en="Fees" zh="费用" />}>
         <Box component="table" sx={{ width: '100%', borderCollapse: 'collapse', fontSize: 15, '& td': { py: 1.25, pr: 2, borderTop: `1px solid ${t.color.border}`, verticalAlign: 'top', color: t.color.textSoft }, '& td:first-of-type': { fontWeight: 600, color: t.color.text, whiteSpace: 'nowrap' } }}>
@@ -68,8 +68,6 @@ export default function DocsPage() {
         <ul>
           <Li en="A transaction failed: nothing moved except gas. Try again, or with a smaller amount." zh="交易失败：除了 Gas 之外资金没有移动。请重试，或使用更小的金额。" />
           <Li en="No quote for a share: the market may be closed or thin right now. Try again later." zh="股票代币没有报价：市场可能已休市或流动性不足。请稍后再试。" />
-          <Li en="Lost your browser data: revoke the old trading key from any trade page and enable trading again." zh="浏览器数据丢失：在任意交易页面撤销旧的交易密钥，然后重新启用交易。" />
-          <Li en="Withdrawing from Aster: use asterdex.com with the same wallet." zh="从 Aster 提现：使用同一钱包访问 asterdex.com。" />
         </ul>
       </Sec>
     </Page>

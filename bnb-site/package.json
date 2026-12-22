@@ -1,8 +1,15 @@
 {
-  "name": "ambrell-site",
+  "name": "almoner-site",
   "version": "1.0.0",
   "private": true,
-  "description": "Ambrell: swap and send on BNB Chain. Static site served by a dependency-free Node server.",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=18" }
+  "description": "Almoner: endowments for AI agents. Static landing page served by a dependency-free Node server.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ethers": "6.13.4"
+  }
 }

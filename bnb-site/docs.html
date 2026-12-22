@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs · Ysley</title>
+<meta name="description" content="How to swap, send and trade perps with Ysley, and what the trading key can and cannot do.">
+<meta name="theme-color" content="#262334">
+<link rel="icon" href="img/icon-192.png?v=4cfaeabc"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Inter:wght@400;600&family=Geist+Mono:wght@400&family=Zalando+Sans:wght@600&display=swap">
+<style>
+:root { --em:#2D293D; --deep:#262334; --gold:#BD694B; --gold2:#D5876A; --ivory:#F1E7D5; --paper:#F7F0E2; --ink:#2A2639; --mist:#5d4b3b; --soft:#8a7660; --line:rgba(107,63,47,.18); }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:#F1E7D5 url(img/im-parchment.jpg?v=314491bc) repeat; background-size:512px; color:var(--ink); font:400 16px/1.7 Inter, ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+a { color:var(--em); text-decoration-color:var(--gold2); text-underline-offset:3px; }
+a:hover { color:var(--gold); }
+::selection { background:Highlight; color:HighlightText; }
+.top { position:sticky; top:0; z-index:5; background:var(--deep); color:var(--ivory); border-bottom:1px solid rgba(213,135,106,.3); }
+.top-in { max-width:1180px; margin:0 auto; height:64px; padding:0 24px; display:flex; align-items:center; gap:24px; }
+.wm { color:var(--ivory); text-decoration:none; font:600 21px/1 "Zalando Sans", sans-serif; letter-spacing:-1.2px; }
+.wm sup { font-size:.46em; letter-spacing:0; }
+.top nav { margin-left:auto; display:flex; gap:22px; font:400 11px "Geist Mono", ui-monospace, monospace; letter-spacing:.04em; text-transform:uppercase; }
+.top nav a { color:rgba(241,231,213,.72); text-decoration:none; }
+.top nav a:hover, .top nav a[aria-current] { color:var(--ivory); }
+.top nav a[aria-current]::before { content:""; display:inline-block; width:6px; height:6px; background:var(--gold2); margin-right:8px; vertical-align:1px; }
+.hero { position:relative; overflow:hidden; background:var(--deep) url(img/hero-imperial-1280.webp?v=53047fc0) 60% 40%/cover; color:var(--ivory); }
+.hero::before { content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(38,35,52,.9), rgba(38,35,52,.55) 60%, rgba(38,35,52,.35)); }
+.hero-in { position:relative; max-width:1180px; margin:0 auto; padding:84px 24px 72px; }
+.eb { font:400 11px "Geist Mono", ui-monospace, monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--gold2); }
+.eb i { display:inline-block; width:7px; height:7px; background:var(--gold2); margin-right:10px; vertical-align:1px; }
+h1 { margin:18px 0 14px; font:500 clamp(48px,7vw,88px)/.92 "Cormorant Garamond", Georgia, serif; letter-spacing:-.01em; }
+.lede { max-width:640px; margin:0; font-size:17px; line-height:1.65; color:rgba(241,231,213,.85); }
+.meta { margin-top:28px; display:flex; flex-wrap:wrap; gap:10px 28px; font:400 11px "Geist Mono", ui-monospace, monospace; letter-spacing:.04em; text-transform:uppercase; color:rgba(241,231,213,.6); }
+.meta b { color:var(--ivory); font-weight:400; }
+.wrap { max-width:1180px; margin:0 auto; padding:56px 24px 96px; display:grid; grid-template-columns:260px minmax(0,1fr); gap:64px; }
+.toc { position:sticky; top:96px; align-self:start; max-height:calc(100vh - 120px); overflow:auto; }
+.toc b { display:block; margin-bottom:14px; font:400 11px "Geist Mono", ui-monospace, monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--soft); }
+.toc ol { list-style:none; margin:0; padding:0; display:grid; gap:2px; counter-reset:t; }
+.toc a { display:grid; grid-template-columns:34px 1fr; padding:6px 0; font-size:13.5px; line-height:1.4; color:var(--mist); text-decoration:none; border-left:1px solid transparent; }
+.toc a span { font:400 11px "Geist Mono", ui-monospace, monospace; color:var(--gold); padding-top:2px; }
+.toc a:hover, .toc a.on { color:var(--em); }
+.doc { max-width:760px; }
+.summary { margin:0 0 48px; padding:26px 28px; background:var(--paper); border:1px solid var(--line); border-left:2px solid var(--gold2); }
+.summary h2 { margin:0 0 12px; font:500 26px/1.2 "Cormorant Garamond", Georgia, serif; color:var(--em); }
+.summary ul { margin:0; padding-left:18px; }
+.summary li { margin:6px 0; color:var(--mist); }
+.summary li::marker { color:var(--gold); }
+section { padding:34px 0 10px; border-top:1px solid var(--line); scroll-margin-top:90px; }
+section h2 { margin:0 0 16px; display:flex; gap:16px; align-items:baseline; font:500 30px/1.15 "Cormorant Garamond", Georgia, serif; color:var(--em); }
+section h2 span { font:400 12px "Geist Mono", ui-monospace, monospace; color:var(--gold); min-width:34px; }
+section h3 { margin:22px 0 6px; font:600 15px/1.4 Inter, sans-serif; color:var(--ink); }
+section p, section li { color:#3e3329; }
+section ul { padding-left:20px; } section li { margin:6px 0; } section li::marker { color:var(--gold); }
+.note { margin:18px 0; padding:14px 18px; background:rgba(213,135,106,.12); border:1px solid rgba(189,105,75,.35); font-size:14.5px; color:#4a3a2c; }
+table { width:100%; border-collapse:collapse; margin:14px 0 8px; font-size:14px; }
+th, td { text-align:left; vertical-align:top; padding:10px 12px; border-bottom:1px solid var(--line); }
+th { font:400 11px "Geist Mono", ui-monospace, monospace; letter-spacing:.04em; text-transform:uppercase; color:var(--soft); background:rgba(247,240,226,.7); }
+td code, p code, li code { font:400 12.5px "Geist Mono", ui-monospace, monospace; background:rgba(232,222,208,.7); padding:1px 5px; }
+.caps { text-transform:uppercase; font-size:14px; letter-spacing:.01em; }
+footer { background:var(--deep); color:rgba(241,231,213,.7); }
+.foot-in { max-width:1180px; margin:0 auto; padding:28px 24px; display:flex; flex-wrap:wrap; gap:12px 28px; align-items:center; font:400 11px "Geist Mono", ui-monospace, monospace; letter-spacing:.04em; text-transform:uppercase; }
+.foot-in a { color:rgba(241,231,213,.8); text-decoration:none; } .foot-in a:hover { color:var(--gold2); }
+.foot-in .sp { margin-left:auto; }
+@media (max-width:900px) { .wrap { grid-template-columns:1fr; gap:28px; } .toc { position:static; max-height:none; } .top nav { gap:14px; } .top nav a:not([aria-current]):nth-child(n+3) { display:none; } }
+@media print { .top, .toc, footer { display:none; } .hero { background:none; color:#000; } .hero::before { content:none; } .wrap { display:block; } body { background:#fff; } }
+
+pre { margin:14px 0; padding:16px 18px; background:#282436; color:#efe5d2; border:1px solid rgba(213,135,106,.35); font:400 12.5px/1.6 "Geist Mono", ui-monospace, monospace; overflow:auto; }
+pre .c { color:#9fb3a8; }
+.addr { font:400 12.5px "Geist Mono", ui-monospace, monospace; overflow-wrap:anywhere; }
+td.k { white-space:nowrap; font-weight:600; }
+.st { font:400 11px "Geist Mono", ui-monospace, monospace; text-transform:uppercase; letter-spacing:.04em; color:var(--soft); }
+.st.ok { color:#a75238; }
+.warn { margin:18px 0; padding:14px 18px; background:rgba(155,52,38,.07); border:1px solid rgba(155,52,38,.35); font-size:14.5px; color:#5a2a20; }
+</style></head>
+<body>
+<header class="top"><div class="top-in"><a class="wm" href="index.html">YSLEY<sup>®</sup></a>
+<nav aria-label="Pages"><a href="docs.html" aria-current="page">Docs</a><a href="addresses.html" target="_blank" rel="noopener">Addresses</a><a href="index.html">Site</a><a href="app.html">App</a></nav></div></header>
+<div class="hero"><div class="hero-in"><span class="eb"><i></i>Docs</span><h1>Docs</h1><p class="lede">How to swap, send and trade perps with Ysley, and what the trading key can and cannot do.</p>
+<div class="meta"><span>Last updated <b>1 December 2026</b></span><span>Network <b>Elysium · chain 99901</b></span></div></div></div>
+<main class="wrap"><nav class="toc" aria-label="Contents"><b>Contents</b><ol><li><a href="#overview"><span>01</span>What Ysley is</a></li><li><a href="#start"><span>02</span>Get started</a></li><li><a href="#swap"><span>03</span>Swap and buy</a></li><li><a href="#send"><span>04</span>Send</a></li><li><a href="#perps"><span>05</span>Perps on Hyperliquid</a></li><li><a href="#key"><span>06</span>The trading key</a></li><li><a href="#limits"><span>07</span>What to know before you use it</a></li></ol></nav>
+<article class="doc"><div class="summary"><h2>In short</h2><ul><li>Swap and buy any token on Elysium through KyberSwap, simulated before you sign.</li><li>Send HYPE or USDC on Elysium.</li><li>Trade perps on Hyperliquid from your own account, signed by a trading key kept in your browser.</li><li>Ysley never holds funds and adds no fee.</li></ul></div><section id="overview"><h2><span>01</span>What Ysley is</h2><p>Ysley is a trading app for Elysium and Hyperliquid. From one screen you can swap any token on Elysium, send HYPE or USDC, and trade perps on Hyperliquid.</p><p>There is no Ysley account. You use your own wallet; every swap and send is a transaction it shows you first, and perps run from your own Hyperliquid account. Ysley never holds funds.</p><table><thead><tr><th>Tab</th><th>What it does</th><th>Where it runs</th></tr></thead><tbody><tr><td>Swap</td><td>Any token for any other on Elysium</td><td>KyberSwap router on Elysium</td></tr><tr><td>Buy</td><td>The same swap, opening on the token you want to buy</td><td>KyberSwap router on Elysium</td></tr><tr><td>Send</td><td>HYPE or USDC to another address</td><td>Elysium</td></tr><tr><td>Perps</td><td>Long or short Hyperliquid perps with leverage</td><td>Hyperliquid, from your account</td></tr></tbody></table></section><section id="start"><h2><span>02</span>Get started</h2><ol><li>Open the <a href="app.html#trade">app</a> and press <i>Connect wallet</i>. MetaMask, Rabby and other EVM wallets work; Phantom can read balances but cannot sign on Elysium yet.</li><li>For swaps and sends, hold HYPE (for gas) and the tokens you want to trade on Elysium. The app offers to switch your wallet to Elysium when needed.</li><li>For perps, deposit USDC into your Hyperliquid account at <a href="https://app.hyperliquid.xyz" target="_blank" rel="noopener">app.hyperliquid.xyz</a>.</li></ol></section><section id="swap"><h2><span>03</span>Swap and buy</h2><ul><li><b>Route:</b> the app asks KyberSwap's aggregator for the best route across the pools on Elysium and shows the quote, the minimum received and the router address.</li><li><b>Check first:</b> the swap is simulated on Elysium mainnet before your wallet is asked to sign. If it would fail, you see why.</li><li><b>Approvals:</b> selling a token the first time asks for an approval of exactly that amount, never an unlimited one.</li><li><b>Slippage:</b> set it with the gear icon. If the price moves past it, the swap fails instead of filling worse.</li></ul></section><section id="send"><h2><span>04</span>Send</h2><p>Pick HYPE or USDC, an amount and the full 0x address. The app checks the address format and your balance, switches the wallet to Elysium if needed, and tracks the transfer until it confirms. A transfer on chain cannot be reversed: check the address.</p></section><section id="perps"><h2><span>05</span>Perps on Hyperliquid</h2><ul><li><b>Markets:</b> the 40 most traded perps on Hyperliquid, with mark price, 24-hour change, funding and each market's maximum leverage, read live from Hyperliquid's API.</li><li><b>Order:</b> choose long or short, a size in USD and the leverage. The app sets the leverage on Hyperliquid (cross margin), then sends the order. <i>Market</i> is immediate-or-cancel, limited to 3% from the mark price; <i>Limit</i> rests on the book at your price until it fills or you cancel it.</li><li><b>Take profit and stop loss:</b> tick the box to attach them to a new order. Each is a reduce-only trigger that closes the position as a market order when the price reaches it.</li><li><b>Open orders and fills:</b> listed under the panel. Cancel any open order with one click.</li><li><b>Positions:</b> size, entry, liquidation price and profit or loss show under the panel. <i>Close</i> sends a reduce-only market order for the whole position.</li><li><b>Minimum:</b> Hyperliquid needs at least $10 per order.</li></ul></section><section id="key"><h2><span>06</span>The trading key</h2><p>The first time you trade perps, your wallet signs one message (Hyperliquid's <code>ApproveAgent</code>) that approves a new key created in your browser. From then on that key signs your orders, so your wallet is not asked for each one.</p><ul><li>It can place and cancel orders. Hyperliquid does not let an API key withdraw or transfer funds.</li><li>It is stored in this browser's local storage, one per wallet address, and never sent to Ysley.</li><li>Anyone with access to this browser could use it to trade. <i>Turn off the trading key</i> in the Perps tab removes it from the browser; to revoke it on Hyperliquid too, open app.hyperliquid.xyz, then More, then API.</li></ul><p>The message format and signatures are in <code>hl.js</code>, and they are checked against Hyperliquid's official Python SDK, byte for byte.</p></section><section id="limits"><h2><span>07</span>What to know before you use it</h2><ul><li>Ysley adds no fee. You pay gas on Elysium, the pool fees in the swap route, and Hyperliquid's trading fees and funding.</li><li>Leverage can lose your whole margin. Positions follow Hyperliquid's rules for margin and liquidation.</li><li>Trades are not private: swaps and sends are public on Elysium, and Hyperliquid shows positions by address.</li><li>Tokens on Elysium are not reviewed by Ysley. Anyone can create a token, including copies of known ones; check the contract address.</li></ul></section></article></main>
+<footer><div class="foot-in"><span>© 2026 Ysley</span><a href="docs.html" target="_blank" rel="noopener">Docs</a><a href="addresses.html" target="_blank" rel="noopener">Addresses</a><a href="terms.html" target="_blank" rel="noopener">Terms</a><a href="privacy.html" target="_blank" rel="noopener">Privacy</a><a class="sp" href="#top" onclick="scrollTo({top:0,behavior:'smooth'});return false">Back to top ↑</a></div></footer>
+<script>
+const links=[...document.querySelectorAll('.toc a')], secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ links.forEach(a=>a.classList.toggle('on', a.getAttribute('href')==='#'+e.target.id)); } }),{rootMargin:'-20% 0px -70% 0px'});
+secs.forEach(s=>s&&io.observe(s));
+
+</script>
+</body></html>

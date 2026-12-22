@@ -20,7 +20,8 @@ export const NAV = [
   { to: '/bridge', en: 'Bridge', zh: '跨链', desktop: true },
   { to: '/send', en: 'Send', zh: '发送', desktop: true },
   { to: '/launch', en: 'Launch', zh: '发行' },
-  { to: '/about', en: 'How it works', zh: '说明', short: 'About', shortZh: '说明' },
+  { to: '/chat', en: 'AI chat', zh: 'AI 对话', short: 'AI', shortZh: 'AI' },
+  { to: '/about', en: 'How it works', zh: '说明', short: 'About', shortZh: '说明', desktop: true },
 ] as { to: string; en: string; zh: string; short?: string; shortZh?: string; desktop?: boolean }[]
 export const isOn = (to: string, path: string) => path.startsWith(to) || (to === '/markets' && path.startsWith('/trade')) || (to === '/launch' && path.startsWith('/token'))
 // The page you are on: its name between brackets, underlined in the brand gradient.
@@ -97,6 +98,7 @@ export function Sidebar() {
   const groups: [string, string, [string, string, string, typeof TrendIcon][]][] = [
     ['Trade', '交易', [['/markets', 'Markets', '全部市场', TrendIcon], ['/markets#cn', 'Chinese companies', '中国公司', TrendIcon], ['/markets#us', 'US companies', '美国公司', TrendIcon], ['/shares', 'Buy shares', '买股票代币', WalletIcon], ['/swap', 'Swap', '兑换', SwapIcon], ['/bridge', 'Bridge', '跨链', BridgeIcon], ['/send', 'Send', '发送', SendIcon]]],
     ['Launch', '发行', [['/launch', 'Launch a token', '发行代币', RocketIcon], ['/launch#mine', 'My launches', '我的发行', RocketIcon]]],
+    ['AI', 'AI', [['/chat', 'Private AI chat', '私密 AI 对话', BookIcon]]],
     ['Learn', '了解', [['/about', 'How it works', '说明', BookIcon], ['/docs', 'Docs', '文档', BookIcon]]],
   ]
   const here = pathname + hash
@@ -186,7 +188,7 @@ export function Tabs() {
 
 export function Footer() {
   const cols: [string, string, [string, string, string][]][] = [
-    ['Product', '产品', [['/markets', 'Markets', '市场'], ['/shares', 'Buy shares', '买股票'], ['/swap', 'Swap', '兑换'], ['/bridge', 'Bridge', '跨链'], ['/send', 'Send', '发送'], ['/markets#cn', 'Chinese companies', '中国公司'], ['/markets#us', 'US companies', '美国公司'], ['/launch', 'Launchpad', '发行平台']]],
+    ['Product', '产品', [['/markets', 'Markets', '市场'], ['/chat', 'AI chat', 'AI 对话'], ['/shares', 'Buy shares', '买股票'], ['/swap', 'Swap', '兑换'], ['/bridge', 'Bridge', '跨链'], ['/send', 'Send', '发送'], ['/markets#cn', 'Chinese companies', '中国公司'], ['/markets#us', 'US companies', '美国公司'], ['/launch', 'Launchpad', '发行平台']]],
     ['Launches', '发行', [['/launch#mine', 'My launches', '我的发行'], ['/launch#verify', 'Check a certificate', '验证证书']]],
     ['Docs', '文档', [['/docs', 'Docs', '文档'], ['/about', 'How it works', '说明'], ['/terms', 'Terms', '条款'], ['/privacy', 'Privacy', '隐私']]],
   ]

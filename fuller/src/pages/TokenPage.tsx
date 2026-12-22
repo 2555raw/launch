@@ -1,14 +1,18 @@
 // A launched token's own page: its contract address, a live chart, links, and its post-quantum certificate.
 import { useEffect, useState, type ReactNode } from 'react'
-import { Box, Button, Typography } from '@mui/material'
-import { Navigate, useParams } from 'react-router-dom'
+import { Avatar, Box, Button, Typography } from '@mui/material'
+import { Link, Navigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getAddress, isAddress, parseAbi, type Address } from 'viem'
 import { gutter, t } from '../theme/tokens'
-import { Lt } from '../theme/styles'
+import { Bt, Lt } from '../theme/styles'
 import { T, tr } from '../lib/i18n'
 import { bscClient } from '../lib/bsc'
-import { GATEWAYS, PQ_TAG, flapUrl, loadLaunches } from '../lib/launchpad'
+import { COMPANY_TAG, GATEWAYS, PAIR_TAG, PQ_TAG, flapUrl, loadLaunches } from '../lib/launchpad'
+import { marketOf } from '../lib/aster'
+import { SPOT } from '../lib/spot'
+import { ChartPanel } from '../components/ChartPanel'
+import { SwapDialog } from '../components/SwapDialog'
 import { BRAND_LINE } from '../components/Header'
 
 type Meta = { description?: string; image?: string; website?: string; twitter?: string; telegram?: string }
@@ -34,11 +38,15 @@ async function loadToken(token: Address) {
 }
 
 // The launch key's hash, as the launchpad writes it into the token's description.
+// Also the pair and linked company, which it writes just above the key.
 function launchKey(description?: string) {
   const i = description?.indexOf(PQ_TAG) ?? -1
   if (!description || i < 0) return { key: undefined, about: description?.trim() }
   const key = description.slice(i + PQ_TAG.length).match(/^[0-9a-f]{64}/)?.[0]
-  return { key, about: description.slice(0, i).trim() }
+  let about = description.slice(0, i).trim()
+  const tag = (name: string) => { const m = about.match(new RegExp(`(?:^|\\n)${name} ([A-Z0-9]{1,12})\\s*$`, 'm')); if (m) about = about.replace(m[0], '').trim(); return m?.[1] }
+  const company = tag(COMPANY_TAG), pair = tag(PAIR_TAG)
+  return { key, about, company: marketOf(company) ? company : undefined, pair: pair === 'USDT' || pair === 'USDC' ? pair : undefined }
 }
 
 function Pill({ href, children }: { href: string; children: ReactNode }) {
@@ -48,6 +56,7 @@ function Pill({ href, children }: { href: string; children: ReactNode }) {
 export default function TokenPage() {
   const { address } = useParams()
   const [copied, setCopied] = useState(false)
+  const [buying, setBuying] = useState(false)
   const ok = !!address && isAddress(address)
   const token = ok ? getAddress(address) : undefined
   const q = useQuery({ queryKey: ['token', token], enabled: ok, queryFn: () => loadToken(token!), staleTime: 60_000, retry: 1 })
@@ -56,7 +65,8 @@ export default function TokenPage() {
   if (!ok) return <Navigate to="/launch" replace />
   const mine = loadLaunches().find((l) => l.token.toLowerCase() === token!.toLowerCase())
   const m = q.data?.meta
-  const { key, about } = launchKey(m?.description)
+  const { key, about, company, pair } = launchKey(m?.description)
+  const cm = marketOf(company), share = cm && SPOT.find((s) => s.m.ticker === cm.ticker)
   const copy = () => { void navigator.clipboard.writeText(token!); setCopied(true); setTimeout(() => setCopied(false), 1500) }
   const download = () => {
     if (!mine) return
@@ -83,7 +93,7 @@ export default function TokenPage() {
           <Box component="code" sx={{ ...mono, flex: 1, fontSize: { xs: 13, md: 16 }, overflowWrap: 'anywhere', py: 1 }}>{token}</Box>
           <Button onClick={copy} sx={{ ...Lt, height: 38, px: 2, fontSize: 14, flexShrink: 0 } as object}>{copied ? <T en="Copied" zh="已复制" /> : <T en="Copy" zh="复制" />}</Button>
         </Box>
-        <Typography sx={{ mt: 1, fontSize: 13, color: t.color.textLabel }}>BNB Chain · Chain ID 56</Typography>
+        <Typography sx={{ mt: 1, fontSize: 13, color: t.color.textLabel }}>BNB Chain · Chain ID 56{q.data && <> · {tr('Pair', '交易对')} {pair ?? 'BNB'}</>}</Typography>
       </Box>
 
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.25, mt: 3 }}>
@@ -93,6 +103,23 @@ export default function TokenPage() {
         {safe(m?.twitter) && <Pill href={safe(m?.twitter)!}>X</Pill>}
         {safe(m?.telegram) && <Pill href={safe(m?.telegram)!}>Telegram</Pill>}
       </Box>
+
+      {cm && (
+        <Box sx={{ mt: 6, p: { xs: 2, md: 2.5 }, borderRadius: '14px', border: `1px solid ${t.color.border}`, background: t.color.panel }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap', mb: 2 }}>
+            <Avatar src={cm.logo} alt="" sx={{ width: 36, height: 36, background: '#fff', border: `1px solid ${t.color.border}` }}>{cm.ticker[0]}</Avatar>
+            <Box sx={{ flex: 1, minWidth: 160 }}>
+              <Typography sx={{ fontSize: 12, color: t.color.textLabel }}><T en="Linked company" zh="关联公司" /> · {cm.region === 'cn' ? tr('China', '中国') : tr('United States', '美国')}</Typography>
+              <Typography sx={{ fontSize: 17, fontWeight: 600 }}>{tr(cm.name, cm.zh)} <Box component="span" sx={{ fontWeight: 400, color: t.color.textMuted }}>{cm.ticker}</Box></Typography>
+            </Box>
+            {share && <Button onClick={() => setBuying(true)} sx={{ ...Bt, height: 40, px: 2.25, fontSize: 14 } as object}><T en={`Buy ${share.symbol}`} zh={`买入 ${share.symbol}`} /></Button>}
+            <Button component={Link} to={`/trade/${cm.ticker}`} sx={{ ...Lt, height: 40, px: 2.25, fontSize: 14 } as object}><T en="Long or short" zh="做多或做空" /></Button>
+          </Box>
+          <ChartPanel m={cm} height={{ xs: 260, md: 340 }} />
+          <Typography sx={{ mt: 1.5, fontSize: 12, color: t.color.textLabel }}><T en="Chosen by the token’s creator and written into its metadata. It does not mean the company is involved with this token." zh="由代币创建者选择并写入元数据，并不代表该公司与此代币有任何关系。" /></Typography>
+          {buying && share && <SwapDialog s={share} side="buy" onClose={() => setBuying(false)} />}
+        </Box>
+      )}
 
       <Box sx={{ mt: 6 }}>
         <Typography sx={label}><T en="Chart" zh="图表" /></Typography>

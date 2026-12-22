@@ -1,9 +1,9 @@
 // The launchpad: a token on Flap in one transaction, with a post-quantum launch certificate anyone can check.
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Box, Button, InputBase, Typography } from '@mui/material'
+import { Avatar, Box, Button, InputBase, ListSubheader, MenuItem, Select, Typography } from '@mui/material'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useLocation } from 'react-router-dom'
-import { formatEther, parseEther } from 'viem'
+import { erc20Abi, formatEther, parseEther } from 'viem'
 import { t } from '../theme/tokens'
 import { Bt, Lt } from '../theme/styles'
 import { Page, PageHero, Panel } from '../components/ui'
@@ -12,11 +12,11 @@ import { useWallet } from '../components/WalletProvider'
 import { bscClient } from '../lib/bsc'
 import { errText } from '../lib/perpFormat'
 import { isTradeCertificate, verifyTrade, type TradeVerdict } from '../lib/tradeCert'
-import { marketOf } from '../lib/aster'
-import { flapUrl, launch, launchFee, loadLaunches, parseCertificate, verifyCertificate, type Launched, type Step, type Verdict } from '../lib/launchpad'
+import { marketOf, PERP_MARKETS } from '../lib/aster'
+import { QUOTES, type QuoteKey, flapUrl, launch, launchFee, loadLaunches, parseCertificate, verifyCertificate, type Launched, type Step, type Verdict } from '../lib/launchpad'
 
 const STEP: Record<Step, [string, string]> = {
-  address: ['Finding the token address…', '正在生成代币地址…'], upload: ['Uploading the image to Flap…', '正在上传图片到 Flap…'], simulate: ['Test-running the launch…', '正在模拟发行…'],
+  address: ['Finding the token address…', '正在生成代币地址…'], upload: ['Uploading the image to Flap…', '正在上传图片到 Flap…'], approve: ['Approve the first buy in your wallet…', '请在钱包中授权首次买入金额…'], simulate: ['Test-running the launch…', '正在模拟发行…'],
   switch: ['Switch to BNB Chain in your wallet…', '请在钱包中切换到 BNB Chain…'], confirm: ['Confirm in your wallet…', '请在钱包中确认…'], pending: ['Waiting for BNB Chain…', '等待 BNB Chain 确认…'],
 }
 const box = { px: 1.75, borderRadius: t.radius.input, background: t.color.tile, fontSize: 15, width: '100%' } as const
@@ -111,6 +111,8 @@ export default function LaunchPage() {
   const user = w.account?.address
   const [f, setF] = useState({ name: '', symbol: '', description: '', website: '', x: '', telegram: '', buy: '' })
   const [image, setImage] = useState<File | null>(null)
+  const [quote, setQuote] = useState<QuoteKey>('BNB')
+  const [company, setCompany] = useState('')
   const [step, setStep] = useState<Step | null>(null)
   const [error, setError] = useState('')
   const [done, setDone] = useState<Launched | null>(null)
@@ -119,11 +121,14 @@ export default function LaunchPage() {
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview) }, [preview])
   const fee = useQuery({ queryKey: ['launch-fee'], queryFn: launchFee, refetchInterval: 30_000 })
   const bal = useQuery({ queryKey: ['bnb-balance', user], enabled: !!user, refetchInterval: 20_000, queryFn: () => bscClient().getBalance({ address: user! }) })
+  const qbal = useQuery({ queryKey: ['quote-balance', quote, user], enabled: !!user && quote !== 'BNB', refetchInterval: 20_000, queryFn: () => bscClient().readContract({ address: QUOTES[quote], abi: erc20Abi, functionName: 'balanceOf', args: [user!] }) })
 
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((v) => ({ ...v, [k]: e.target.value }))
   const buy = (() => { try { return parseEther(f.buy || '0') } catch { return 0n } })()
-  const total = fee.data != null ? fee.data + buy : undefined
-  const short = bal.data != null && total != null && bal.data < total
+  const native = quote === 'BNB'
+  const total = fee.data != null ? fee.data + (native ? buy : 0n) : undefined
+  const shortQuote = !native && buy > 0n && qbal.data != null && qbal.data < buy
+  const short = (bal.data != null && total != null && bal.data < total) || shortQuote
   const linkError = (v: string) => (v && !isUrl(v) ? tr('Use a full link, starting with https://', '请输入以 https:// 开头的完整链接') : null)
   const imageError = image && image.size > 4 * 1024 * 1024 ? tr('Use an image under 4 MB.', '请使用小于 4 MB 的图片。') : null
   const ready = f.name.trim() && f.symbol.trim() && image && !imageError && ![f.website, f.x, f.telegram].some(linkError) && !short
@@ -134,9 +139,9 @@ export default function LaunchPage() {
     if (!image) return
     setError(''); setDone(null); setStep('address')
     try {
-      const r = await launch({ walletClient: w.walletClient, account: w.account, switchChain: w.switchChain, onPhase: () => {} }, { ...f, image, buy }, setStep)
+      const r = await launch({ walletClient: w.walletClient, account: w.account, switchChain: w.switchChain, onPhase: () => {} }, { ...f, image, buy, quote, company: company || undefined }, setStep)
       setDone(r)
-      setF({ name: '', symbol: '', description: '', website: '', x: '', telegram: '', buy: '' }); setImage(null)
+      setF({ name: '', symbol: '', description: '', website: '', x: '', telegram: '', buy: '' }); setImage(null); setCompany('')
     } catch (e) { setError(errText(e)) } finally { setStep(null); setMine(loadLaunches()) }
   }
   const input = { ...box, height: 46 }
@@ -151,7 +156,7 @@ export default function LaunchPage() {
         <Panel sx={{ p: { xs: 2.5, md: 3 } }}>
           <Box component="fieldset" disabled={busy} sx={{ border: 0, p: 0, m: 0, minWidth: 0, display: 'grid', gap: 2 }}>
             <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-              <Box component="label" sx={{ width: 88, height: 88, flexShrink: 0, borderRadius: '16px', background: t.color.tile, border: `1px dashed ${t.color.borderStrong}`, display: 'grid', placeItems: 'center', cursor: 'pointer', overflow: 'hidden', fontSize: 13, color: t.color.textMuted, '&:focus-within': { outline: `2px solid ${t.color.accent}` } }}>
+              <Box component="label" sx={{ width: 88, height: 88, flexShrink: 0, borderRadius: '16px', background: t.color.tile, border: `1px dashed ${t.color.borderStrong}`, display: 'grid', placeItems: 'center', cursor: 'pointer', overflow: 'hidden', position: 'relative', fontSize: 13, color: t.color.textMuted, '&:focus-within': { outline: `2px solid ${t.color.accent}` } }}>
                 {preview ? <Box component="img" src={preview} alt={tr('Token image', '代币图片')} sx={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <T en="Image" zh="图片" />}
                 <Box component="input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label={tr('Token image', '代币图片')} onChange={(e: React.ChangeEvent<HTMLInputElement>) => { const x = e.target.files?.[0]; if (x) setImage(x) }} sx={{ position: 'absolute', width: 1, height: 1, opacity: 0 }} />
               </Box>
@@ -167,14 +172,37 @@ export default function LaunchPage() {
               <Field label="X" hint={<T en="Optional" zh="选填" />} error={linkError(f.x)}><InputBase value={f.x} onChange={set('x')} placeholder="https://x.com/" sx={input} /></Field>
               <Field label="Telegram" hint={<T en="Optional" zh="选填" />} error={linkError(f.telegram)}><InputBase value={f.telegram} onChange={set('telegram')} placeholder="https://t.me/" sx={input} /></Field>
             </Box>
-            <Field label={<T en="Your first buy, in BNB" zh="首次买入（BNB）" />} hint={<T en="Optional" zh="选填" />}><InputBase value={f.buy} onChange={(e) => /^\d*\.?\d{0,6}$/.test(e.target.value) && set('buy')(e)} placeholder="0.00" inputProps={{ inputMode: 'decimal' }} sx={input} /></Field>
+            <Field label={<T en="Pair with" zh="交易对" />} hint={<T en="What people pay to buy your token" zh="买家用什么购买您的代币" />}>
+              <Box role="radiogroup" aria-label={tr('Pair with', '交易对')} sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1 }}>
+                {(['BNB', 'USDT', 'USDC'] as const).map((k) => (
+                  <Box key={k} component="button" type="button" role="radio" aria-checked={quote === k} onClick={() => { setQuote(k); setF((v) => ({ ...v, buy: '' })) }} sx={{ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1, height: 46, borderRadius: t.radius.input, fontSize: 15, fontWeight: 600, background: quote === k ? t.color.page : t.color.tile, border: `1.5px solid ${quote === k ? t.color.text : 'transparent'}`, '&:focus-visible': { outline: `2px solid ${t.color.accent}` } }}>
+                    <Box component="img" src={`/logos/tokens/${k.toLowerCase()}.png`} alt="" sx={{ width: 20, height: 20, borderRadius: '50%' }} />{k}
+                  </Box>
+                ))}
+              </Box>
+            </Field>
+            <Field label={<T en="Link a company" zh="关联公司" />} hint={<T en="Optional" zh="选填" />}>
+              <Select value={company} onChange={(e) => setCompany(e.target.value)} displayEmpty inputProps={{ 'aria-label': tr('Link a company', '关联公司') }}
+                renderValue={(v) => { const m = marketOf(v); return m ? <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><Avatar src={m.logo} alt="" sx={{ width: 22, height: 22, background: '#fff' }} />{tr(m.name, m.zh)} <Box component="span" sx={{ color: t.color.textLabel }}>{m.ticker}</Box></Box> : <Box component="span" sx={{ color: t.color.textLabel }}><T en="None" zh="不关联" /></Box> }}
+                MenuProps={{ slotProps: { paper: { sx: { maxHeight: 420 } } } }}
+                sx={{ ...input, px: 0, '& .MuiOutlinedInput-notchedOutline': { border: 'none' }, '& .MuiSelect-select': { display: 'flex', alignItems: 'center', px: 1.75 } }}>
+                <MenuItem value=""><T en="None" zh="不关联" /></MenuItem>
+                {(['cn', 'us'] as const).flatMap((r) => [
+                  <ListSubheader key={r}>{r === 'cn' ? tr('Chinese companies', '中国公司') : tr('US companies', '美国公司')}</ListSubheader>,
+                  ...PERP_MARKETS.filter((m) => m.region === r).map((m) => <MenuItem key={m.ticker} value={m.ticker} sx={{ gap: 1.25 }}><Avatar src={m.logo} alt="" sx={{ width: 22, height: 22, background: '#fff' }} />{tr(m.name, m.zh)}<Box component="span" sx={{ ml: 'auto', pl: 2, fontSize: 12, color: t.color.textLabel }}>{m.ticker}</Box></MenuItem>),
+                ])}
+              </Select>
+            </Field>
+            {company && <Typography sx={{ mt: -1, fontSize: 12, color: t.color.textLabel }}><T en="Your token page will show this company’s chart and a button to buy its share token. Flap itself only pairs with BNB, USDT or USDC." zh="您的代币页面将显示该公司的图表和购买其股票代币的按钮。Flap 本身只支持与 BNB、USDT 或 USDC 配对。" /></Typography>}
+            <Field label={<T en={`Your first buy, in ${quote}`} zh={`首次买入（${quote}）`} />} hint={<T en="Optional" zh="选填" />}><InputBase value={f.buy} onChange={(e) => /^\d*\.?\d{0,6}$/.test(e.target.value) && set('buy')(e)} placeholder="0.00" inputProps={{ inputMode: 'decimal' }} sx={input} /></Field>
             <Box sx={{ display: 'grid', gap: 0.75, fontSize: 14, '& > div': { display: 'flex', justifyContent: 'space-between', gap: 2 }, fontVariantNumeric: 'tabular-nums' }}>
               <div><Box component="span" sx={{ color: t.color.textMuted }}><T en="Network fee, about" zh="网络费（约）" /></Box><span>{fee.data != null ? `${bnb(fee.data)} BNB` : '-'}</span></div>
               <div><Box component="span" sx={{ color: t.color.textMuted }}><T en="Buy and sell tax" zh="买卖税" /></Box><span>0%</span></div>
               <div><Box component="span" sx={{ color: t.color.textMuted }}><T en="Fuller fee" zh="富乐费用" /></Box><span><T en="None" zh="无" /></span></div>
-              <div><Box component="span" sx={{ fontWeight: 600 }}><T en="You pay, about" zh="合计（约）" /></Box><Box component="span" sx={{ fontWeight: 600 }}>{total != null ? `${bnb(total)} BNB` : '-'}</Box></div>
+              <div><Box component="span" sx={{ fontWeight: 600 }}><T en="You pay, about" zh="合计（约）" /></Box><Box component="span" sx={{ fontWeight: 600 }}>{total != null ? `${bnb(total)} BNB${!native && buy > 0n ? ` + ${bnb(buy)} ${quote}` : ''}` : '-'}</Box></div>
             </Box>
-            {short && <Typography role="alert" sx={{ fontSize: 13, color: t.color.red }}><T en={`Your wallet has ${bnb(bal.data!)} BNB, which does not cover this.`} zh={`钱包中有 ${bnb(bal.data!)} BNB，不足以支付。`} /></Typography>}
+            {shortQuote && <Typography role="alert" sx={{ fontSize: 13, color: t.color.red }}><T en={`Your wallet has ${bnb(qbal.data!)} ${quote}, not enough for the first buy.`} zh={`钱包中有 ${bnb(qbal.data!)} ${quote}，不足以首次买入。`} /></Typography>}
+            {short && !shortQuote && <Typography role="alert" sx={{ fontSize: 13, color: t.color.red }}><T en={`Your wallet has ${bnb(bal.data!)} BNB, which does not cover this.`} zh={`钱包中有 ${bnb(bal.data!)} BNB，不足以支付。`} /></Typography>}
             <Button disabled={busy || (!!user && !ready)} onClick={go} sx={{ ...Bt, width: '100%', height: 50 } as object}>{busy ? <T en={STEP[step][0]} zh={STEP[step][1]} /> : user ? <T en="Launch token" zh="发行代币" /> : <T en="Connect wallet" zh="连接钱包" />}</Button>
             {error && <Typography role="alert" sx={{ fontSize: 14, color: t.color.red, overflowWrap: 'anywhere' }}>{error}</Typography>}
           </Box>

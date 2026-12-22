@@ -4,7 +4,7 @@
 // its public key goes into the token's own metadata, whose CID the token stores onchain, so nobody can swap
 // the key later. It proves who set the terms; the token and its trading use BNB Chain's usual cryptography.
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js'
-import { bytesToHex, concatBytes, decodeEventLog, encodeFunctionData, hexToBytes, keccak256, parseAbi, sha256, toBytes, zeroAddress, type Address, type Hex } from 'viem'
+import { bytesToHex, concatBytes, decodeEventLog, encodeFunctionData, erc20Abi, hexToBytes, keccak256, parseAbi, sha256, toBytes, zeroAddress, type Address, type Hex } from 'viem'
 import { FLAP_PORTAL as PORTAL_, FLAP_TOKEN_IMPL } from '../../scripts/perps-addresses.mjs'
 import { bscClient, ensureBsc, type TxCtx } from './bsc'
 
@@ -20,7 +20,16 @@ const abi = parseAbi([
   'event TokenCreated(uint256 ts, address creator, uint256 nonce, address token, string name, string symbol, string meta)',
 ])
 
-export type LaunchForm = { name: string; symbol: string; description: string; website: string; x: string; telegram: string; image: File; buy: bigint }
+export type LaunchForm = { name: string; symbol: string; description: string; website: string; x: string; telegram: string; image: File; buy: bigint; quote: QuoteKey; company?: string }
+
+// What a token can be paired with. Flap's Portal accepts only these on BNB Chain (checked against the contract:
+// share tokens such as TSLAon are refused with QuoteTokenNotAllowed). All three have 18 decimals here.
+export type QuoteKey = 'BNB' | 'USDT' | 'USDC'
+export const QUOTES: Record<QuoteKey, Address> = { BNB: zeroAddress, USDT: '0x55d398326f99059fF775485246999027B3197955', USDC: '0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d' }
+export const quoteOf = (a?: string): QuoteKey => (Object.entries(QUOTES).find(([, v]) => v.toLowerCase() === (a ?? zeroAddress).toLowerCase())?.[0] as QuoteKey) ?? 'BNB'
+// The company a launch is linked to, written into the token's own metadata next to the launch key.
+export const COMPANY_TAG = 'Linked company:'
+export const PAIR_TAG = 'Pair:'
 
 // ---------- token address ----------
 
@@ -42,17 +51,19 @@ export async function mineSalt(): Promise<{ salt: Hex; token: Address }> {
 // ---------- certificate ----------
 
 export const PQ_TAG = 'ML-DSA-65 launch key sha256:'
-export type Terms = { v: 1; chainId: 56; portal: Address; token: Address; creator: Address; name: string; symbol: string; meta: string; openingBuyWei: string; buyTax: 0; sellTax: 0 }
+export type Terms = { v: 1; chainId: 56; portal: Address; token: Address; creator: Address; name: string; symbol: string; meta: string; openingBuyWei: string; buyTax: 0; sellTax: 0; quote?: Address }
 export type Certificate = { terms: Terms; publicKey: Hex; signature: Hex; algorithm: 'ML-DSA-65' }
 // Fixed field order, so the same terms always give the same bytes whatever order a JSON file lists them in.
-const termBytes = (x: Terms) => toBytes(`fuller-launch-v1\n${JSON.stringify([x.v, x.chainId, x.portal, x.token, x.creator, x.name, x.symbol, x.meta, x.openingBuyWei, x.buyTax, x.sellTax])}`)
+// A BNB-paired launch signs exactly what it always did; a USDT or USDC pair adds the quote token at the end.
+const termBytes = (x: Terms) => toBytes(`fuller-launch-v1\n${JSON.stringify([x.v, x.chainId, x.portal, x.token, x.creator, x.name, x.symbol, x.meta, x.openingBuyWei, x.buyTax, x.sellTax, ...(x.quote ? [x.quote] : [])])}`)
 
-export type Step = 'address' | 'upload' | 'simulate' | 'switch' | 'confirm' | 'pending'
+export type Step = 'address' | 'upload' | 'switch' | 'approve' | 'simulate' | 'confirm' | 'pending'
 export type Launched = { token: Address; hash: Hex; cert: Certificate }
 
 async function upload(f: LaunchForm, creator: Address, fingerprint: string) {
   const form = new FormData()
-  const description = [f.description.trim(), `${PQ_TAG}${fingerprint}`].filter(Boolean).join('\n\n')
+  const tags = [f.quote !== 'BNB' && `${PAIR_TAG} ${f.quote}`, f.company && `${COMPANY_TAG} ${f.company}`].filter(Boolean).join('\n')
+  const description = [f.description.trim(), tags, `${PQ_TAG}${fingerprint}`].filter(Boolean).join('\n\n')
   form.append('operations', JSON.stringify({ query: 'mutation Create($file: Upload!, $meta: MetadataInput!) { create(file: $file, meta: $meta) }', variables: { file: null, meta: { website: f.website, twitter: f.x, telegram: f.telegram, description, creator } } }))
   form.append('map', JSON.stringify({ '0': ['variables.file'] }))
   form.append('0', f.image, f.image.name || 'token.png')
@@ -64,10 +75,11 @@ async function upload(f: LaunchForm, creator: Address, fingerprint: string) {
 
 const noFee = { feeType: 0, bps: 0, marketingAddress: zeroAddress, dividendToken: zeroAddress, minimumShareBalance: 0n } as const
 // A no-tax token still needs a split that adds up to 100% (paid in BNB); with both taxes at zero it never takes anything.
+// Flap requires the (unused) dividend token to be the quote token.
 const params = (f: LaunchForm, meta: string, salt: Hex) => ({
-  name: f.name.trim(), symbol: f.symbol.trim(), meta, dexThresh: 1, salt, migratorType: 3, quoteToken: zeroAddress, quoteAmt: f.buy, permitData: '0x', extensionID: `0x${'0'.repeat(64)}`, extensionData: '0x',
+  name: f.name.trim(), symbol: f.symbol.trim(), meta, dexThresh: 1, salt, migratorType: 3, quoteToken: QUOTES[f.quote], quoteAmt: f.buy, permitData: '0x', extensionID: `0x${'0'.repeat(64)}`, extensionData: '0x',
   dexId: 0, buyTaxRate: 0, sellTaxRate: 0, taxDuration: 0n, antiFarmerDuration: 2_592_000n, commissionReceiver: zeroAddress, tokenVersion: 7,
-  feeConfigs: [{ feeType: 2, bps: 10_000, marketingAddress: zeroAddress, dividendToken: zeroAddress, minimumShareBalance: 10_000n * 10n ** 18n }, noFee, noFee, noFee],
+  feeConfigs: [{ feeType: 2, bps: 10_000, marketingAddress: zeroAddress, dividendToken: QUOTES[f.quote], minimumShareBalance: 10_000n * 10n ** 18n }, { ...noFee, dividendToken: QUOTES[f.quote] }, { ...noFee, dividendToken: QUOTES[f.quote] }, { ...noFee, dividendToken: QUOTES[f.quote] }],
 } as const)
 
 const client = bscClient
@@ -84,16 +96,26 @@ export async function launch(ctx: TxCtx, f: LaunchForm, onStep: (s: Step) => voi
   onStep('upload')
   const meta = await upload(f, creator, sha256(publicKey).slice(2))
   const args = [params(f, meta, salt)] as const
-  onStep('simulate')
-  const sim = await client().simulateContract({ address: FLAP_PORTAL, abi, functionName: 'newTokenV7', args, value: f.buy, account: creator })
-  if (sim.result.toLowerCase() !== token.toLowerCase()) throw new Error('Flap would create the token at a different address than expected. Nothing was sent.')
-  const terms: Terms = { v: 1, chainId: 56, portal: FLAP_PORTAL, token, creator, name: f.name.trim(), symbol: f.symbol.trim(), meta, openingBuyWei: f.buy.toString(), buyTax: 0, sellTax: 0 }
-  const cert: Certificate = { terms, publicKey: bytesToHex(publicKey), signature: bytesToHex(ml_dsa65.sign(termBytes(terms), secretKey)), algorithm: 'ML-DSA-65' }
-  secretKey.fill(0) // one key, one launch
+  const quote = QUOTES[f.quote], native = f.quote === 'BNB', value = native ? f.buy : 0n
   onStep('switch')
   await ensureBsc(ctx)
+  // A USDT or USDC first buy: the Portal pulls exactly that amount, so it is approved for exactly that amount.
+  if (!native && f.buy > 0n) {
+    if ((await client().readContract({ address: quote, abi: erc20Abi, functionName: 'balanceOf', args: [creator] })) < f.buy) throw new Error(`Your wallet does not hold enough ${f.quote} for the first buy.`)
+    if ((await client().readContract({ address: quote, abi: erc20Abi, functionName: 'allowance', args: [creator, FLAP_PORTAL] })) < f.buy) {
+      onStep('approve')
+      const ah = await ctx.walletClient.sendTransaction({ account: creator, chain: null, to: quote, data: encodeFunctionData({ abi: erc20Abi, functionName: 'approve', args: [FLAP_PORTAL, f.buy] }) })
+      if ((await client().waitForTransactionReceipt({ hash: ah, timeout: 180_000 })).status !== 'success') throw new Error(`The ${f.quote} approval failed. Nothing was launched.`)
+    }
+  }
+  onStep('simulate')
+  const sim = await client().simulateContract({ address: FLAP_PORTAL, abi, functionName: 'newTokenV7', args, value, account: creator })
+  if (sim.result.toLowerCase() !== token.toLowerCase()) throw new Error('Flap would create the token at a different address than expected. Nothing was sent.')
+  const terms: Terms = { v: 1, chainId: 56, portal: FLAP_PORTAL, token, creator, name: f.name.trim(), symbol: f.symbol.trim(), meta, openingBuyWei: f.buy.toString(), buyTax: 0, sellTax: 0, ...(native ? {} : { quote }) }
+  const cert: Certificate = { terms, publicKey: bytesToHex(publicKey), signature: bytesToHex(ml_dsa65.sign(termBytes(terms), secretKey)), algorithm: 'ML-DSA-65' }
+  secretKey.fill(0) // one key, one launch
   onStep('confirm')
-  const hash = await ctx.walletClient.sendTransaction({ account: creator, chain: null, to: FLAP_PORTAL, data: encodeFunctionData({ abi, functionName: 'newTokenV7', args }), value: f.buy })
+  const hash = await ctx.walletClient.sendTransaction({ account: creator, chain: null, to: FLAP_PORTAL, data: encodeFunctionData({ abi, functionName: 'newTokenV7', args }), value })
   // Saved before waiting: if the tab closes now, the certificate is not lost with it.
   saveLaunch({ token, hash, cert })
   onStep('pending')

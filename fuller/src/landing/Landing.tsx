@@ -34,7 +34,7 @@ const AGENTS: [string, string, string, string][] = [
 ]
 const STEPS: [string, string, string, string][] = [
   ['Leaving your browser', '离开浏览器', 'Two locks, one post-quantum and one classical. An eavesdropper would need to break both.', '两把锁，一把抗量子，一把经典。窃听者必须两把都打开。'],
-  ['Being answered', '生成回答', 'Our server opens it in memory and passes it to the model provider, Anthropic, which can keep it for a limited time under its own policy. This step rests on trust, not on encryption.', '服务器在内存中打开消息，并交给模型提供方 Anthropic，后者可按其政策在有限时间内保留。这一步依靠信任，而非加密。'],
+  ['Being answered', '生成回答', 'Our server opens it in memory and passes it through OpenRouter to a Claude model run by Amazon or Google, asking for zero data retention. This step rests on trust, not on encryption.', '服务器在内存中打开消息，再经 OpenRouter 交给由亚马逊或谷歌运行的 Claude 模型，并要求零数据保留。这一步依靠信任，而非加密。'],
   ['Coming back', '返回', 'The answer is locked with a key used for that message only, and closes with a signed receipt.', '回答用仅限该条消息的密钥上锁，并以签名回执收尾。'],
   ['Once it is done', '完成之后', 'Xenetra stores no chats on its server. Your history sits in this browser until you delete it.', '先拓的服务器不存储任何对话。历史记录留在这个浏览器里，直到您删除。'],
 ]

@@ -1,14 +1,12 @@
 // The landing's 3D scene: a sheet of points that bends from a curved ribbon into a terrain, a light with a lens streak,
 // seven glowing point objects (one per agent and one spare), then a framed plane, towers of cubes that rise, a network
 // that links them, and a floor of tiles seen from above. Everything is driven by one number, the scroll progress p (0..1),
-// plus a slow drift in time. Colours are the cover video's blues, drawn as ink on white.
+// plus a slow drift in time. Colours are ice cyan and electric blue on near-black navy.
 import * as THREE from 'three'
 
-// Raw values: the shaders write them straight to the screen.
-const ink = (hex: number) => new THREE.Color().setHex(hex, THREE.LinearSRGBColorSpace)
-const ICE = ink(0x0b2fb0) // deep blue: objects, towers, frame
-const CYAN = ink(0x2f7bff) // electric blue: terrain and floor
-const BLUE = ink(0x1f5eff)
+const ICE = new THREE.Color('#DDF7FF')
+const CYAN = new THREE.Color('#86CCFF')
+const BLUE = new THREE.Color('#3D7BFF')
 
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
@@ -52,12 +50,12 @@ const LINE_FS = `uniform vec3 uColor; varying float vA; void main(){ if (vA<.003
 
 function pointsMat(color: THREE.Color, extra: Record<string, THREE.IUniform> = {}) {
   return new THREE.ShaderMaterial({
-    vertexShader: POINT_VS, fragmentShader: POINT_FS, transparent: true, depthWrite: false, blending: THREE.NormalBlending,
+    vertexShader: POINT_VS, fragmentShader: POINT_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     uniforms: { uColor: { value: color }, uPx: { value: 1 }, uOpacity: { value: 1 }, uTime: { value: 0 }, uMix: { value: 0 }, uTerrain: { value: 0 }, uGrow: { value: 99 }, ...extra },
   })
 }
 function lineMat(color: THREE.Color) {
-  return new THREE.ShaderMaterial({ vertexShader: LINE_VS, fragmentShader: LINE_FS, transparent: true, depthWrite: false, blending: THREE.NormalBlending,
+  return new THREE.ShaderMaterial({ vertexShader: LINE_VS, fragmentShader: LINE_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     uniforms: { uColor: { value: color }, uOpacity: { value: 0 }, uGrow: { value: 99 } } })
 }
 function cloud(pos: number[], size: number | ((i: number) => number), alpha: number | ((i: number) => number), level?: number[]) {
@@ -163,10 +161,10 @@ export class Scene {
       return new THREE.CanvasTexture(c)
     }
     const sprite = (tex: THREE.Texture, sx: number, sy: number, op: number) => {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.NormalBlending, opacity: op }))
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: op }))
       s.scale.set(sx, sy, 1); return s
     }
-    const round = glowTex(256, 256, [[0, 'rgba(31,94,255,1)'], [0.08, 'rgba(47,123,255,.9)'], [0.25, 'rgba(80,165,255,.38)'], [0.6, 'rgba(120,200,255,.12)'], [1, 'rgba(160,220,255,0)']])
+    const round = glowTex(256, 256, [[0, 'rgba(255,255,255,1)'], [0.08, 'rgba(225,248,255,.95)'], [0.25, 'rgba(120,190,255,.38)'], [0.6, 'rgba(45,105,255,.12)'], [1, 'rgba(0,0,0,0)']])
     this.flare.add(sprite(round, 1.5, 1.5, 0.9), sprite(round, 6, 6, 0.22), sprite(round, 9, 0.1, 0.6))
     this.flare.position.set(1.0, 1.4, -0.6)
     this.scene.add(this.flare)

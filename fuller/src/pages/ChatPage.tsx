@@ -218,7 +218,7 @@ export default function ChatPage() {
               {chat.turns.map((x, i) => x.role === 'user' ? <div key={i} className="cx-me">{x.content}</div> : (
                 <div key={i} className="cx-ai">
                   {x.tools?.map((tl, j) => <p key={j} className="cx-meta" style={{ margin: '0 0 6px' }}>↳ {tl}</p>)}
-                  <div>{x.content || (busy && i === chat.turns.length - 1 && !x.error ? <span style={{ color: '#5B6F90' }}>{tr('Thinking…', '思考中…')}</span> : null)}</div>
+                  <div>{x.content || (busy && i === chat.turns.length - 1 && !x.error ? <span style={{ color: '#7C8FA8' }}>{tr('Thinking…', '思考中…')}</span> : null)}</div>
                   {x.second && <div className="cx-second"><b>{tr('Second look', '复核意见')}</b>{x.second}</div>}
                   {x.error && <p role="alert" className="cx-err" style={{ textAlign: 'left' }}>{errText(x.error)}</p>}
                   {x.check && <p className="cx-meta" data-bad={x.check === 'bad'}>{x.check === 'ok' ? `${tr('✓ Sealed both ways · ML-DSA-65 receipt checked', '✓ 双向封存 · ML-DSA-65 回执已验证')} · ${x.model}${x.secondModel ? ` + ${x.secondModel}` : ''}` : tr('✕ The receipt did not check out. Do not trust this answer.', '✕ 回执验证失败，请勿信任此回答。')}</p>}

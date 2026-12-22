@@ -61,13 +61,13 @@ export default function MarketsPage() {
     <Page>
       <PageHero
         title={<T en="Chinese companies" zh="中国公司" />}
-        lead={<T en="Trade the price of a company up or down with USDT from BNB Chain. Orders fill on Aster’s order book." zh="用 BNB Chain 上的 USDT 交易公司股价的涨跌。订单在 Aster 订单簿成交。" />}
+        lead={<T en="Live prices for every Chinese company on Xenetra. Open one to see its chart, buy its share token or launch a token paired with it." zh="先拓上所有中国公司的实时价格。打开任一公司即可查看走势、买入其股票代币或发行与之关联的代币。" />}
       />
       <Search value={q} onChange={setQ} placeholder={tr('Company or ticker', '公司或代码')} />
       {stats.isError && <Typography role="alert" sx={{ mt: 2, fontSize: 14, color: t.color.red }}><T en="Prices are not loading right now. Trying again every few seconds." zh="暂时无法加载价格，正在重试。" /></Typography>}
       <Box sx={{ mt: 3 }}><MarketBlock region="cn" q={q} /></Box>
       <Typography sx={{ mt: 3, fontSize: 13, color: t.color.textMuted, maxWidth: 760 }}>
-        <T en="These are perpetual contracts, not shares: no ownership, votes or dividends. With leverage you can lose all of your margin. Not available everywhere; check the rules where you live." zh="这些是永续合约，不是股票：不含所有权、投票权或股息。使用杠杆可能损失全部保证金。部分地区不可用，请了解当地规定。" />
+        <T en="Prices are references from Aster’s market data and may be delayed. Share tokens are not available everywhere; check the rules where you live." zh="价格为来自 Aster 行情数据的参考价，可能有延迟。股票代币并非在所有地区可用，请了解当地规定。" />
       </Typography>
     </Page>
   )

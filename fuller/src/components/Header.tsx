@@ -143,7 +143,7 @@ function TickerPill({ wide = false }: { wide?: boolean }) {
   const on = useLocation().pathname === '/xenetra'
   return (
     <Box component={Link} to="/xenetra" aria-current={on ? 'page' : undefined} sx={{ ...corners, display: wide ? 'flex' : { xs: 'none', sm: 'inline-flex' }, alignItems: 'center', justifyContent: wide ? 'space-between' : 'center', gap: 1, mt: wide ? 1.5 : 0, height: wide ? 40 : 36, px: 1.5, textDecoration: 'none', color: t.color.text, fontSize: 13, fontWeight: 700, letterSpacing: '.08em', background: on ? t.color.tile : 'transparent', '&:hover': { background: t.color.tile }, '&:focus-visible': { outline: `2px solid ${t.color.accent}`, outlineOffset: 2 } }}>
-      <span>${XENETRA.ticker}</span>{wide && <Box component="span" sx={{ fontSize: 11, fontWeight: 500, letterSpacing: 0, color: t.color.textLabel }}>{XENETRA.ca ? tr('Live', '已上线') : tr('Soon', '即将发行')}</Box>}
+      <span>${XENETRA.ticker}</span>
     </Box>
   )
 }

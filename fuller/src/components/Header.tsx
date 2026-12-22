@@ -11,7 +11,7 @@ import { Pct } from './ui'
 import { Wordmark } from './Logo'
 import { WalletButton } from './Wallet'
 import { XENETRA } from '../lib/xenetraToken'
-import { BookIcon, BridgeIcon, RocketIcon, SearchIcon, SendIcon, SwapIcon, WalletIcon } from './icons'
+import { BookIcon, DocIcon, BridgeIcon, RocketIcon, SearchIcon, SendIcon, SwapIcon, WalletIcon } from './icons'
 
 export const NAV = [
   { to: '/chat', en: 'AI chat', zh: 'AI 对话', short: 'AI', shortZh: 'AI' },
@@ -95,41 +95,69 @@ export const isApp = (path: string) => path !== '/'
 const MENU = 292
 export const SIDE = Math.round(MENU / ZOOM)
 
+// Recent chats, read from where the chat page keeps them in this browser.
+type Saved = { id: string; agent: string; title: string; at: number }
+const recent = (): Saved[] => { try { return (JSON.parse(localStorage.getItem('xenetra-chats') ?? '[]') as Saved[]).filter((c) => c.title).slice(0, 4) } catch { return [] } }
+const ago = (at: number) => { const m = Math.max(1, Math.round((Date.now() - at) / 6e4)); return m < 60 ? `${m}m` : m < 1440 ? `${Math.round(m / 60)}h` : `${Math.round(m / 1440)}d` }
+const label = { px: 1.4, mt: 2, mb: 0.75, fontSize: 11, letterSpacing: '1.6px', textTransform: 'uppercase', color: t.color.textLabel } as const
+
 export function Sidebar() {
   const { pathname, hash } = useLocation()
-  const groups: [string, string, [string, string, string, typeof BookIcon][]][] = [
-    ['AI', 'AI', [['/chat', 'Private AI chat', '私密 AI 对话', BookIcon]]],
-    ['Wallet', '钱包', [['/shares', 'Buy shares', '买股票代币', WalletIcon], ['/swap', 'Swap', '兑换', SwapIcon], ['/bridge', 'Bridge', '跨链', BridgeIcon], ['/send', 'Send', '发送', SendIcon]]],
-    ['Launch', '发行', [['/launch', 'Launch a token', '发行代币', RocketIcon], ['/launch#mine', 'My launches', '我的发行', RocketIcon]]],
-    ['Learn', '了解', [['/about', 'How it works', '说明', BookIcon], ['/docs', 'Docs', '文档', BookIcon]]],
-  ]
   const here = pathname + hash
+  const [chats] = useState(recent)
   if (!isApp(pathname)) return null
-  const active = (to: string) => here === to
+  const tiles: [string, string, string, typeof BookIcon][] = [
+    ['/swap', 'Swap', '兑换', SwapIcon], ['/bridge', 'Bridge', '跨链', BridgeIcon], ['/send', 'Send', '发送', SendIcon],
+    ['/shares', 'Shares', '股票', WalletIcon], ['/launch', 'Launch', '发行', RocketIcon], ['/launch#mine', 'My launches', '我的发行', RocketIcon],
+  ]
+  const tag = (a: string) => ({ markets: ['MARKETS', '市场'], launch: ['LAUNCH', '发行'], quantum: ['QUANTUM', '量子'], code: ['CODE', '代码'], writing: ['WRITING', '写作'] } as Record<string, [string, string]>)[a]
   return (
-    <Box component="aside" aria-label={tr('Menu', '菜单')} sx={{ ...NIGHT, display: { xs: 'none', md: 'flex' }, flexDirection: 'column', position: 'fixed', zIndex: 21, top: 0, bottom: 0, left: 0, width: MENU, zoom: { md: 1 / ZOOM }, boxSizing: 'border-box', p: '14px 12px', borderRight: `1px solid ${t.color.border}`, background: t.color.panel, overflowY: 'auto', '&:has(#search-list) a::before, &:has(#search-list) a::after': { opacity: 0 } }}>
+    <Box component="aside" aria-label={tr('Menu', '菜单')} sx={{ ...NIGHT, display: { xs: 'none', md: 'flex' }, flexDirection: 'column', position: 'fixed', zIndex: 21, top: 0, bottom: 0, left: 0, width: MENU, zoom: { md: 1 / ZOOM }, boxSizing: 'border-box', padding: '14px 12px', background: t.color.page, borderRight: `1px solid ${t.color.border}`, overflowY: 'auto' }}>
       <Box component={Link} to="/" aria-label={BRAND.name} sx={{ textDecoration: 'none', px: 1, pt: 0.5, pb: 2 }}><Wordmark size={20} /></Box>
-      <Box sx={{ display: 'grid', '& > button, & > a': { width: '100%', justifyContent: 'flex-start' } }}><WalletButton /></Box>
-      <Box sx={{ mt: 1.25 }}><CompanySearch wide /></Box>
-      <TickerPill wide />
-      <Box component="nav" aria-label={tr('Main', '主导航')} sx={{ mt: 1 }}>
-        {groups.map(([en, zh, items]) => (
-          <Box key={en} sx={{ mt: 2 }}>
-            <Typography component="h2" sx={{ px: 1.5, mb: 0.5, fontSize: 12.5, color: t.color.textLabel }}><T en={en} zh={zh} /></Typography>
-            {items.map(([to, e, z, Icon]) => {
-              const on = active(to)
-              return (
-                <Box key={to} component={NavLink} to={to} aria-current={on ? 'page' : undefined} sx={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 1.6, height: 40, px: 1.5, borderRadius: '8px', fontSize: 15, fontWeight: on ? 600 : 400, textDecoration: 'none', color: on ? t.color.text : t.color.textMuted, background: on ? t.color.active : 'transparent', '&:hover': { color: t.color.text, background: on ? t.color.active : t.color.hover }, '&:focus-visible': { outline: `2px solid ${t.color.accent}` } }}>
-                  <Box component="span" sx={{ display: 'inline-flex', color: on ? t.color.text : t.color.textMuted }}><Icon size={16} /></Box><Current on={on}><T en={e} zh={z} /></Current>
-                </Box>
-              )
-            })}
+      <Box component={Link} to="/chat" sx={{ ...Bt, display: 'flex', alignItems: 'center', gap: 1.25, height: 40, px: 1.5, borderRadius: '8px', textDecoration: 'none', fontSize: 15 }}><Box component="span" sx={{ fontSize: 20, fontWeight: 400, lineHeight: 1 }}>+</Box><T en="New chat" zh="新对话" /></Box>
+      <Box sx={{ mt: 1 }}><CompanySearch wide /></Box>
+      {chats.length > 0 && <>
+        <Typography component="h2" sx={label}><T en="Recent chats" zh="最近对话" /></Typography>
+        {chats.map((c) => { const g = tag(c.agent); return (
+          <Box key={c.id} component={Link} to={`/chat#c=${c.id}`} sx={{ display: 'flex', alignItems: 'center', gap: 1, height: 34, px: 1.4, borderRadius: '8px', textDecoration: 'none', fontSize: 14, color: t.color.textSoft, '&:hover': { background: t.color.hover, color: t.color.text } }}>
+            <Box component="span" sx={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.title}</Box>
+            {g ? <Box component="span" sx={{ flex: 'none', fontSize: 10, letterSpacing: '.6px', color: t.color.accent, border: '1px solid rgba(189,244,255,.3)', borderRadius: '3px', px: 0.6 }}>{tr(...g)}</Box> : <Box component="span" sx={{ flex: 'none', fontSize: 11, color: t.color.textLabel }}>{ago(c.at)}</Box>}
           </Box>
-        ))}
+        ) })}
+      </>}
+      <Typography sx={{ display: 'flex', gap: 0.9, alignItems: 'center', px: 1.4, mt: 1.25, fontSize: 11.5, color: t.color.textLabel }}><Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', background: t.color.up, flex: 'none' }} /><T en="Chats sealed post-quantum, kept in this browser" zh="对话经后量子加密，仅存储在此浏览器" /></Typography>
+      <Box sx={{ flex: 1, minHeight: 12 }} />
+      <Typography component="h2" sx={label}><T en="Wallet" zh="钱包" /></Typography>
+      <Box component="nav" aria-label={tr('Wallet', '钱包')} sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px', px: '2px' }}>
+        {tiles.map(([to, e, z, Icon]) => {
+          const on = here === to || (to === '/launch' && pathname === '/launch' && hash !== '#mine')
+          return (
+            <Box key={to} component={NavLink} to={to} aria-current={on ? 'page' : undefined} sx={{ position: 'relative', height: 58, borderRadius: '10px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '6px', textDecoration: 'none', fontSize: 12, textAlign: 'center', lineHeight: 1.1, color: on ? t.color.text : t.color.textSoft, fontWeight: on ? 600 : 400, background: on ? t.color.active : 'rgba(150,205,255,.06)', '&:hover': { background: 'rgba(150,205,255,.12)', color: t.color.text } }}>
+              <Box component="span" sx={{ display: 'inline-flex', color: t.color.accent }}><Icon size={17} /></Box><Current on={on}><T en={e} zh={z} /></Current>
+            </Box>
+          )
+        })}
       </Box>
-      <Box sx={{ mt: 'auto', pt: 2, display: 'flex', alignItems: 'center', px: 0.5, pb: 0.5 }}>
-        <Typography sx={{ fontSize: 11, color: t.color.textLabel, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>BNB Chain · 56</Typography>
+      <TokenCard />
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, borderTop: `1px solid ${t.color.border}`, pt: 1, mt: 0.5, '& > button:first-of-type': { flex: 1, justifyContent: 'flex-start' } }}>
+        <WalletButton />
+        <Box component={NavLink} to="/about" aria-label={tr('How it works', '说明')} title={tr('How it works', '说明')} sx={{ display: 'grid', placeItems: 'center', width: 36, height: 36, borderRadius: '8px', color: pathname === '/about' ? t.color.text : t.color.textMuted, '&:hover': { background: t.color.hover } }}><BookIcon size={17} /></Box>
+        <Box component={NavLink} to="/docs" aria-label={tr('Docs', '文档')} title={tr('Docs', '文档')} sx={{ display: 'grid', placeItems: 'center', width: 36, height: 36, borderRadius: '8px', color: pathname === '/docs' ? t.color.text : t.color.textMuted, '&:hover': { background: t.color.hover } }}><DocIcon size={17} /></Box>
       </Box>
+    </Box>
+  )
+}
+
+// $XENETRA with corner marks: the contract address and a copy button once it is launched, the token page until then.
+function TokenCard() {
+  const [done, setDone] = useState(false)
+  const c = '#7FB8E6', g = `linear-gradient(${c}, ${c})`
+  return (
+    <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mt: 1.5, mb: 0.75, mx: '2px', px: 1.5, py: 1.4, background: 'rgba(150,205,255,.05)', backgroundImage: Array(8).fill(g).join(','), backgroundRepeat: 'no-repeat', backgroundSize: '8px 1.5px,1.5px 8px,8px 1.5px,1.5px 8px,8px 1.5px,1.5px 8px,8px 1.5px,1.5px 8px', backgroundPosition: 'top left,top left,top right,top right,bottom left,bottom left,bottom right,bottom right' }}>
+      <Box component={Link} to="/xenetra" sx={{ font: '600 13px ui-monospace, Menlo, monospace', letterSpacing: '1.5px', color: t.color.text, textDecoration: 'none' }}>${XENETRA.ticker}</Box>
+      {XENETRA.ca
+        ? <Box component="button" type="button" onClick={() => { void navigator.clipboard.writeText(XENETRA.ca); setDone(true); setTimeout(() => setDone(false), 1200) }} sx={{ all: 'unset', cursor: 'pointer', display: 'flex', gap: 1, fontSize: 12 }}><Box component="code" sx={{ font: '12px ui-monospace, Menlo, monospace', color: t.color.textSoft }}>CA {XENETRA.ca.slice(0, 6)}…{XENETRA.ca.slice(-4)}</Box><Box component="span" sx={{ color: t.color.accent }}>{done ? tr('Copied', '已复制') : tr('Copy', '复制')}</Box></Box>
+        : <Box component={Link} to="/xenetra" sx={{ fontSize: 12, color: t.color.accent, textDecoration: 'none' }}><T en="Token page →" zh="代币页面 →" /></Box>}
     </Box>
   )
 }

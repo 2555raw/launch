@@ -4,6 +4,7 @@ import '@fontsource-variable/mona-sans/wdth.css'
 import '@fontsource-variable/geist'
 import '@fontsource-variable/geist-mono'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { XENETRA } from '../lib/xenetraToken'
 import { Link } from 'react-router-dom'
 import { BRAND } from '../theme/tokens'
 import { isZh, setLang, tr } from '../lib/i18n'
@@ -34,6 +35,8 @@ const MODELS: { id: string; name: string; by: string; line: [string, string] }[]
 
 const load = (): Chat[] => { try { return JSON.parse(localStorage.getItem(STORE) ?? '[]') } catch { return [] } }
 const save = (c: Chat[]) => { try { localStorage.setItem(STORE, JSON.stringify(c.slice(0, 50))) } catch { /* storage full */ } }
+// How long ago, in short form.
+const ago = (t: number) => { const m = Math.max(1, Math.round((Date.now() - t) / 6e4)); return m < 60 ? `${m}m` : m < 1440 ? `${Math.round(m / 60)}h` : `${Math.round(m / 1440)}d` }
 const newChat = (agent: string, model: string): Chat => ({ id: crypto.randomUUID(), agent, model, title: '', at: Date.now(), turns: [] })
 
 const ERR: Record<string, [string, string]> = {
@@ -76,7 +79,7 @@ function Dialog({ open, onClose, title, children }: { open: boolean; onClose: ()
 
 export default function ChatPage() {
   const [chats, setChats] = useState<Chat[]>(load)
-  const [id, setId] = useState<string | null>(() => (pending() || askedAgent() ? null : load()[0]?.id ?? null))
+  const [id, setId] = useState<string | null>(() => { const want = new URLSearchParams(location.hash.slice(1)).get('c'); if (want && load().some((c) => c.id === want)) return want; return pending() || askedAgent() ? null : load()[0]?.id ?? null })
   const [agent, setAgent] = useState(() => askedAgent() ?? 'general')
   const [model, setModel] = useState('xenetra')
   const [text, setText] = useState(pending)
@@ -195,35 +198,54 @@ export default function ChatPage() {
   // Only the models that may keep the text get a line under the box; Xenetra needs none.
   const fine = mo.by ? <p className="cx-fine">{tr(`${mo.by} or its cloud can keep what you send. For private chats pick Xenetra.`, `${mo.by} 或其云服务商可能保留您发送的内容。私密对话请选择 Xenetra。`)} <button type="button" onClick={() => setPanel('sealed')}>{tr('Who can read it', '谁能读取')}</button></p> : null
 
+  // Chats grouped by day, newest first.
+  const day = (n: number) => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime() - n * 864e5 }
+  const groups = ([[tr('Today', '今天'), day(0), Infinity], [tr('Yesterday', '昨天'), day(1), day(0)], [tr('Earlier', '更早'), 0, day(1)]] as [string, number, number][])
+    .map(([l, a, b]) => [l, shown.filter((c) => c.at >= a && c.at < b)] as [string, typeof shown]).filter(([, l]) => l.length)
   return (
     <div className="cx" data-open={side} onKeyDown={(e) => { if (e.key === 'Escape') setSide(false) }}>
       <button type="button" className="cx-menu" aria-expanded={side} onClick={() => setSide(true)}><I d={ICON.menu} />{BRAND.name} {tr('chat', '对话')}</button>
       <aside className="cx-side" aria-label={tr('Chats', '对话')}>
         <Link to="/" className="cx-brand"><img src="/brand/avatar-64.webp" alt="" /><span>{BRAND.name}</span></Link>
-        <button type="button" className="cx-item" onClick={() => open(null)}><I d={ICON.pen} />{tr('New chat', '新对话')}</button>
-        <button type="button" className="cx-item" aria-expanded={find !== null} onClick={() => setFind(find === null ? '' : null)}><I d={ICON.search} />{tr('Search', '搜索')}</button>
-        {find !== null && <input className="cx-search" autoFocus value={find} onChange={(e) => setFind(e.target.value)} aria-label={tr('Search your chats', '搜索您的对话')} placeholder={tr('Search your chats', '搜索您的对话')} />}
+        <button type="button" className="cx-new" onClick={() => open(null)}><span><I d={ICON.plus} />{tr('New chat', '新对话')}</span></button>
+        <label className="cx-find"><I d={ICON.search} /><input value={find ?? ''} onChange={(e) => setFind(e.target.value || null)} aria-label={tr('Search your chats', '搜索您的对话')} placeholder={tr('Search chats', '搜索对话')} /></label>
         <div className="cx-list">
-          {shown.map((c) => (
-            <div key={c.id} className="cx-row" data-on={c.id === id}>
-              <button type="button" onClick={() => open(c.id)}>{c.title || tr('New chat', '新对话')}</button>
-              <button type="button" className="cx-del" aria-label={tr('Delete chat', '删除对话')} onClick={() => remove(c.id)}>×</button>
+          {groups.map(([label, list]) => (
+            <div key={label}>
+              <p className="cx-label">{label}</p>
+              {list.map((c) => {
+                const a = c.agent !== 'general' ? AGENTS.find((x) => x.id === c.agent) : undefined
+                return (
+                  <div key={c.id} className="cx-row" data-on={c.id === id}>
+                    <button type="button" onClick={() => open(c.id)}>{c.title || tr('New chat', '新对话')}</button>
+                    {a ? <span className="cx-tag">{tr(a.en, a.zh)}</span> : <span className="cx-ago">{ago(c.at)}</span>}
+                    <button type="button" className="cx-del" aria-label={tr('Delete chat', '删除对话')} onClick={() => remove(c.id)}>×</button>
+                  </div>
+                )
+              })}
             </div>
           ))}
-          <p className="cx-note">{find && !shown.length ? tr('Nothing found.', '没有结果。') : tr('Stored in this browser only.', '仅存储在此浏览器中。')}</p>
+          {find && !shown.length && <p className="cx-note">{tr('Nothing found.', '没有结果。')}</p>}
+          <p className="cx-sealed"><I d={ICON.lock} />{tr('Sealed post-quantum · stored only in this browser', '后量子加密 · 仅存储在此浏览器')}</p>
         </div>
-        <nav className="cx-foot" aria-label={tr('Wallet', '钱包')}>
+        <nav aria-label={tr('Wallet', '钱包')}>
           <p className="cx-label">{tr('Wallet', '钱包')}</p>
-          <Link to="/swap" className="cx-item"><I d={ICON.swap} />{tr('Swap', '兑换')}</Link>
-          <Link to="/bridge" className="cx-item"><I d={ICON.bridge} />{tr('Bridge', '跨链')}</Link>
-          <Link to="/send" className="cx-item"><I d={ICON.send} />{tr('Send', '发送')}</Link>
-          <Link to="/shares" className="cx-item"><I d={ICON.shares} />{tr('Buy shares', '买股票代币')}</Link>
-          <Link to="/launch" className="cx-item"><I d={ICON.launch} />{tr('Launch a token', '发行代币')}</Link>
+          <div className="cx-grid">
+            <Link to="/swap"><I d={ICON.swap} />{tr('Swap', '兑换')}</Link>
+            <Link to="/bridge"><I d={ICON.bridge} />{tr('Bridge', '跨链')}</Link>
+            <Link to="/send"><I d={ICON.send} />{tr('Send', '发送')}</Link>
+            <Link to="/shares"><I d={ICON.shares} />{tr('Shares', '股票')}</Link>
+            <Link to="/launch"><I d={ICON.launch} />{tr('Launch', '发行')}</Link>
+            <button type="button" onClick={() => setPanel('agents')}><I d={ICON.star} />{tr('Agents', '智能体')}</button>
+          </div>
         </nav>
-        <div className="cx-foot">
-          <button type="button" className="cx-item" onClick={() => setPanel('agents')}><I d={ICON.star} />{tr('Agents', '智能体')}</button>
-          <Link to="/docs" className="cx-item"><I d={ICON.doc} />{tr('Docs', '文档')}</Link>
-          <button type="button" className="cx-item" onClick={() => setPanel('settings')}><I d={ICON.set} />{tr('Settings', '设置')}</button>
+        <div className="cx-token">
+          <Link to="/xenetra"><b>${XENETRA.ticker}</b></Link>
+          {XENETRA.ca ? <span><code>CA {XENETRA.ca.slice(0, 6)}…{XENETRA.ca.slice(-4)}</code><button type="button" onClick={() => void navigator.clipboard.writeText(XENETRA.ca)}>{tr('Copy', '复制')}</button></span> : <Link to="/xenetra" className="cx-open">{tr('Token page', '代币页面')} →</Link>}
+        </div>
+        <div className="cx-bottom">
+          <Link to="/docs"><I d={ICON.doc} />{tr('Docs', '文档')}</Link>
+          <button type="button" onClick={() => setPanel('settings')}><I d={ICON.set} />{tr('Settings', '设置')}</button>
         </div>
       </aside>
       <main className="cx-main">

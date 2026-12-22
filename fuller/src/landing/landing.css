@@ -164,3 +164,11 @@ html.lx-on body { background: #02081A; }
 @media (prefers-reduced-motion: reduce) {
   .lx-ch { filter: none; }
 }
+
+.lx-ca { all: unset; cursor: pointer; position: relative; display: flex; align-items: center; gap: 14px; margin-top: 22px; padding: 10px 16px; max-width: 100%; box-sizing: border-box; font: 500 13px 'Geist Mono', ui-monospace, Menlo, monospace; letter-spacing: .5px; color: #C9DCEB; background: rgba(4, 13, 36, .55); backdrop-filter: blur(6px); }
+.lx-ca i { position: absolute; width: 8px; height: 8px; border: 0 solid #C9DCEB; }
+.lx-ca i:nth-child(1) { top: 0; left: 0; border-width: 1.5px 0 0 1.5px; } .lx-ca i:nth-child(2) { top: 0; right: 0; border-width: 1.5px 1.5px 0 0; }
+.lx-ca i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 1.5px 1.5px; } .lx-ca i:nth-child(4) { bottom: 0; right: 0; border-width: 0 1.5px 1.5px 0; }
+.lx-ca-k { color: #7FA6C9; } .lx-ca-v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lx-ca-c { flex: none; color: var(--ice, #BDF4FF); border-left: 1px solid rgba(201, 220, 235, .25); padding-left: 14px; text-transform: uppercase; }
+.lx-ca:hover i { border-color: #BDF4FF; }

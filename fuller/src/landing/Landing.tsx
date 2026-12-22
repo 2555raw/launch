@@ -46,9 +46,19 @@ const TOOLS: [string, string, string, string, string][] = [
   ['/launch', 'Launch', '发行', 'Launch a token paired with Alibaba, Tencent or another Chinese stock, on Flap.', '在 Flap 发行与阿里巴巴、腾讯等中国股票配对的代币。'],
   ['/launch#verify', 'Check a certificate', '验证证书', 'See whether a launch certificate is genuine, with no account.', '无需账户，即可验证发行证书的真伪。'],
 ]
+// The token's contract address under the headline, shown only once it exists.
+function CaBox({ ca }: { ca: string }) {
+  const [done, setDone] = useState(false)
+  return (
+    <button type="button" className="lx-ca" onClick={() => { void navigator.clipboard.writeText(ca); setDone(true); setTimeout(() => setDone(false), 1400) }} aria-label={tr('Copy contract address', '复制合约地址')}>
+      <i /><i /><i /><i /><span className="lx-ca-k">CA</span><span className="lx-ca-v">{ca}</span><span className="lx-ca-c">{done ? tr('Copied', '已复制') : tr('Copy', '复制')}</span>
+    </button>
+  )
+}
+
 // The six agents, as the portrait spells them out in the agents chapter.
 const AGENT_NAMES: [string, string][] = [['GENERAL', '通用'], ['MARKETS', '市场'], ['QUANTUM', '量子'], ['CODE', '代码'], ['LAUNCH', '发行'], ['WRITING', '写作']]
-const NAV: [string, string, string][] = [['/chat', 'Chat', '对话'], ['/swap', 'Swap', '兑换'], ['/launch', 'Launch', '发行'], ['/docs', 'Docs', '文档'], ['/about', 'About', '关于']]
+const NAV: [string, string, string][] = [['/xenetra', `$${XENETRA.ticker}`, `$${XENETRA.ticker}`], ['/chat', 'Chat', '对话'], ['/swap', 'Swap', '兑换'], ['/launch', 'Launch', '发行'], ['/docs', 'Docs', '文档'], ['/about', 'About', '关于']]
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x))
 // Each character fades in on its own, a little out of order, so a line assembles itself.
@@ -119,9 +129,9 @@ function Story() {
       const W = o.width, H = o.height, wide = W >= 900, s = wide ? Math.min(H * .31, W * .18) : Math.min(W * .5, H * .26)
       const mid = wide ? { x: W * .61 - s / 2, y: H * .309 - s / 2, w: s, h: s } : { x: W * .5 - s / 2, y: H * .255 - s / 2, w: s, h: s }
       // Chinese characters need more room to read as dots.
-      const fs = (wide ? Math.max(15, Math.min(26, W * .0146)) : 15) * (isZh ? 1.3 : 1)
-      const at = wide ? [[.405, .52], [.485, .462], [.575, .437], [.66, .445], [.74, .472], [.81, .525]] : [[.2, .475], [.5, .47], [.8, .475], [.2, .535], [.5, .53], [.8, .535]]
-      const names = AGENT_NAMES.map(([en, zh], i) => ({ text: tr(en, zh), x: W * at[i][0], y: H * at[i][1], size: fs, font: `600 ${fs}px ${cs.fontFamily}` }))
+      const fs = (wide ? Math.max(17, Math.min(28, W * .0165)) : 15) * (isZh ? 1.25 : 1)
+      const at = wide ? [[.38, .525], [.465, .462], [.565, .432], [.665, .44], [.75, .472], [.83, .528]] : [[.19, .475], [.5, .47], [.81, .475], [.19, .535], [.5, .53], [.81, .535]]
+      const names = AGENT_NAMES.map(([en, zh], i) => ({ text: tr(en, zh), x: W * at[i][0], y: H * at[i][1], size: fs, font: `700 ${fs}px ${cs.fontFamily}` }))
       scene.setHero(img, { face: { x: b.left - o.left, y: b.top - o.top, w: b.width, h: b.height }, lines, mid, names }, W, H)
       stage.current?.classList.add('lx-dots')
     }
@@ -151,6 +161,7 @@ function Story() {
           <div key={i} ref={(n) => { chapters.current[i] = n }} className={i === 0 ? 'lx-chapter lx-hero' : 'lx-chapter'}>
             {i === 0 ? <><p className="lx-eyebrow">{tr('Xenetra on BNB Chain', '先拓 · BNB Chain')}</p><div className="lx-hbox"><i /><i /><i /><i /><h1 ref={head} className="lx-h-hero">{tr(...c.title).split('\n').map((x) => <span key={x} className="lx-line">{x}</span>)}</h1></div></> : <h2 className="lx-h"><Reveal text={tr(...c.title)} /></h2>}
             <p className="lx-tag"><Reveal text={(c.n ? `${c.n} · ` : '') + tr(...c.tag)} /></p>
+            {i === 0 && XENETRA.ca && <CaBox ca={XENETRA.ca} />}
             {c.body && <p className="lx-body">{tr(...c.body)}</p>}
             {i === CHAPTERS.length - 1 && (
               <div className="lx-ctas">

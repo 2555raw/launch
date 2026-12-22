@@ -4,7 +4,7 @@
 // listed with addresses by any official page, so they are left out rather than guessed.
 import { useQuery } from '@tanstack/react-query'
 import { erc20Abi, formatUnits, getAddress, type Address } from 'viem'
-import { bscClient, USDT } from './bsc'
+import { bscClient } from './bsc'
 import { PERP_MARKETS, type PerpMarket } from './aster'
 
 const ONDO: Record<string, string> = {
@@ -37,7 +37,6 @@ export type SpotToken = { m: PerpMarket; token: Address; symbol: string }
 export const SPOT: SpotToken[] = PERP_MARKETS.filter((m) => ONDO[m.ticker]).map((m) => ({ m, token: getAddress(ONDO[m.ticker]), symbol: `${m.ticker}on` }))
 export const SPOT_MISSING = PERP_MARKETS.filter((m) => !ONDO[m.ticker])
 
-export const BRIDGE_URL = `https://stargate.finance/bridge?dstChain=bsc&dstToken=${USDT}`
 
 // What each contract says it is, read from BNB Chain, so a wrong address would show up as a mismatch.
 export const useSpotCheck = () => useQuery({

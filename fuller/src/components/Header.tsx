@@ -10,14 +10,17 @@ import { PERP_MARKETS, usePerpStats } from '../lib/aster'
 import { Pct } from './ui'
 import { Wordmark } from './Logo'
 import { WalletButton } from './Wallet'
-import { BookIcon, CheckIcon, RocketIcon, SearchIcon, TrendIcon, WalletIcon } from './icons'
+import { BookIcon, BridgeIcon, RocketIcon, SearchIcon, SendIcon, SwapIcon, TrendIcon, WalletIcon } from './icons'
 
 export const NAV = [
   { to: '/markets', en: 'Markets', zh: '市场' },
-  { to: '/shares', en: 'Buy shares', zh: '买股票' },
+  { to: '/shares', en: 'Buy shares', zh: '买股票', short: 'Shares', shortZh: '股票' },
+  { to: '/swap', en: 'Swap', zh: '兑换' },
+  { to: '/bridge', en: 'Bridge', zh: '跨链', desktop: true },
+  { to: '/send', en: 'Send', zh: '发送', desktop: true },
   { to: '/launch', en: 'Launch', zh: '发行' },
-  { to: '/about', en: 'How it works', zh: '说明' },
-]
+  { to: '/about', en: 'How it works', zh: '说明', short: 'About', shortZh: '说明' },
+] as { to: string; en: string; zh: string; short?: string; shortZh?: string; desktop?: boolean }[]
 export const isOn = (to: string, path: string) => path.startsWith(to) || (to === '/markets' && path.startsWith('/trade')) || (to === '/launch' && path.startsWith('/token'))
 // The page you are on: its name between brackets, underlined in the brand gradient.
 export const BRAND_LINE = 'linear-gradient(90deg, #F2B5A3, #CC978F, #C0574B, #873939, #552437, #2E163A)'
@@ -91,8 +94,8 @@ export const SIDE = 248
 export function Sidebar() {
   const { pathname, hash } = useLocation()
   const groups: [string, string, [string, string, string, typeof TrendIcon][]][] = [
-    ['Trade', '交易', [['/markets', 'Markets', '全部市场', TrendIcon], ['/markets#cn', 'Chinese companies', '中国公司', TrendIcon], ['/markets#us', 'US companies', '美国公司', TrendIcon], ['/shares', 'Buy shares', '买股票代币', WalletIcon]]],
-    ['Launch', '发行', [['/launch', 'Launch a token', '发行代币', RocketIcon], ['/launch#mine', 'My launches', '我的发行', RocketIcon], ['/launch#verify', 'Check a certificate', '验证证书', CheckIcon]]],
+    ['Trade', '交易', [['/markets', 'Markets', '全部市场', TrendIcon], ['/markets#cn', 'Chinese companies', '中国公司', TrendIcon], ['/markets#us', 'US companies', '美国公司', TrendIcon], ['/shares', 'Buy shares', '买股票代币', WalletIcon], ['/swap', 'Swap', '兑换', SwapIcon], ['/bridge', 'Bridge', '跨链', BridgeIcon], ['/send', 'Send', '发送', SendIcon]]],
+    ['Launch', '发行', [['/launch', 'Launch a token', '发行代币', RocketIcon], ['/launch#mine', 'My launches', '我的发行', RocketIcon]]],
     ['Learn', '了解', [['/about', 'How it works', '说明', BookIcon], ['/docs', 'Docs', '文档', BookIcon]]],
   ]
   const here = pathname + hash
@@ -155,12 +158,12 @@ export function Header() {
 export function Tabs() {
   const { pathname } = useLocation()
   return (
-    <Box component="nav" aria-label={tr('Sections', '栏目')} sx={{ display: { xs: 'grid', md: 'none' }, gridTemplateColumns: 'repeat(4,1fr)', position: 'fixed', zIndex: 20, insetInline: 0, bottom: 0, pb: 'env(safe-area-inset-bottom,0px)', background: t.color.page, borderTop: `1px solid ${t.color.border}` }}>
-      {NAV.map(({ to, en, zh }) => {
-        const on = isOn(to, pathname)
+    <Box component="nav" aria-label={tr('Sections', '栏目')} sx={{ display: { xs: 'grid', md: 'none' }, gridTemplateColumns: 'repeat(5,1fr)', position: 'fixed', zIndex: 20, insetInline: 0, bottom: 0, pb: 'env(safe-area-inset-bottom,0px)', background: t.color.page, borderTop: `1px solid ${t.color.border}` }}>
+      {NAV.filter((n) => !n.desktop).map(({ to, en, zh, short, shortZh }) => {
+        const on = isOn(to, pathname) || (to === '/swap' && (pathname === '/bridge' || pathname === '/send'))
         return (
           <Box key={to} component={NavLink} to={to} aria-current={on ? 'page' : undefined} sx={{ height: 58, display: 'grid', placeItems: 'center', alignContent: 'center', gap: '6px', fontSize: 13, fontWeight: on ? 600 : 400, textDecoration: 'none', color: on ? t.color.text : t.color.textMuted }}>
-            <Current on={on}><T en={en} zh={zh} /></Current>
+            <Current on={on}><T en={short ?? en} zh={shortZh ?? zh} /></Current>
           </Box>
         )
       })}
@@ -170,7 +173,7 @@ export function Tabs() {
 
 export function Footer() {
   const cols: [string, string, [string, string, string][]][] = [
-    ['Product', '产品', [['/markets', 'Markets', '市场'], ['/shares', 'Buy shares', '买股票'], ['/markets#cn', 'Chinese companies', '中国公司'], ['/markets#us', 'US companies', '美国公司'], ['/launch', 'Launchpad', '发行平台']]],
+    ['Product', '产品', [['/markets', 'Markets', '市场'], ['/shares', 'Buy shares', '买股票'], ['/swap', 'Swap', '兑换'], ['/bridge', 'Bridge', '跨链'], ['/send', 'Send', '发送'], ['/markets#cn', 'Chinese companies', '中国公司'], ['/markets#us', 'US companies', '美国公司'], ['/launch', 'Launchpad', '发行平台']]],
     ['Launches', '发行', [['/launch#mine', 'My launches', '我的发行'], ['/launch#verify', 'Check a certificate', '验证证书']]],
     ['Docs', '文档', [['/docs', 'Docs', '文档'], ['/about', 'How it works', '说明'], ['/terms', 'Terms', '条款'], ['/privacy', 'Privacy', '隐私']]],
   ]

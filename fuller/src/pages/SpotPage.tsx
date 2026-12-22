@@ -10,11 +10,10 @@ import { useWallet } from '../components/WalletProvider'
 import { usePerpStats, type Region } from '../lib/aster'
 import { price } from '../lib/perpFormat'
 import { SwapDialog } from '../components/SwapDialog'
-import { BRIDGE_URL, SPOT, SPOT_MISSING, useSpotBalances, useSpotCheck, type SpotToken } from '../lib/spot'
+import { SPOT, SPOT_MISSING, useSpotBalances, useSpotCheck, type SpotToken } from '../lib/spot'
 
 const num = { fontVariantNumeric: 'tabular-nums' } as const
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`
-const ext = { target: '_blank', rel: 'noopener noreferrer' } as const
 
 function Step({ n, title, children }: { n: number; title: ReactNode; children: ReactNode }) {
   return (
@@ -88,7 +87,7 @@ export default function SpotPage() {
       <PageHero title={<T en="Buy the share itself" zh="直接买入股票代币" />} lead={<T en="Hold a token that tracks one real share, in your own wallet on BNB Chain. Issued by Ondo Global Markets and bought with USDT right here." zh="在您自己的 BNB Chain 钱包中持有对应一股真实股票的代币。由 Ondo Global Markets 发行，直接在这里用 USDT 买入。" />} />
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0,1fr))' }, gap: 1.5, mt: 4 }}>
         <Step n={1} title={<T en="Bring USDT to BNB Chain" zh="把 USDT 转到 BNB Chain" />}>
-          <T en={<>Withdraw USDT from an exchange on the <b>BNB Smart Chain (BEP20)</b> network, or bridge it from another chain with <a href={BRIDGE_URL} {...ext}>Stargate ↗</a>. Keep a little BNB for gas.</>} zh={<>从交易所提取 USDT 时选择 <b>BNB Smart Chain (BEP20)</b> 网络，或用 <a href={BRIDGE_URL} {...ext}>Stargate ↗</a> 从其他链跨链。留一点 BNB 作为 Gas。</>} />
+          <T en={<>Withdraw USDT from an exchange on the <b>BNB Smart Chain (BEP20)</b> network, or move it from another chain with our <Link to="/bridge">Bridge</Link>. Keep a little BNB for gas; <Link to="/swap">Swap</Link> gets you some.</>} zh={<>从交易所提取 USDT 时选择 <b>BNB Smart Chain (BEP20)</b> 网络，或用本站的<Link to="/bridge">跨链</Link>从其他链转入。留一点 BNB 作为 Gas，可在<Link to="/swap">兑换</Link>中获得。</>} />
         </Step>
         <Step n={2} title={<T en="Buy it here" zh="在这里买入" />}>
           <T en="Press Buy, enter how much USDT to spend and see the live quote. Your wallet approves that amount and signs the swap; it settles on BNB Chain in seconds." zh="点击买入，输入要花费的 USDT，即可看到实时报价。您的钱包授权该金额并签署兑换，几秒内在 BNB Chain 上完成。" />

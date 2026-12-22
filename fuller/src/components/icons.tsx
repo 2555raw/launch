@@ -23,3 +23,6 @@ export const BarsIcon = (p: IconProps) => <Base {...p}><path d="M3 20h18M7 16V9M
 export const WalletIcon = (p: IconProps) => <Base {...p}><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M16 12h.01M3 10h18" /></Base>
 export const DownloadIcon = (p: IconProps) => <Base {...p}><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></Base>
 export const BellIcon = (p: IconProps) => <Base {...p}><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></Base>
+export const SwapIcon = (p: IconProps) => <Base {...p}><path d="M7 4v14M3.5 14.5 7 18l3.5-3.5M17 20V6M13.5 9.5 17 6l3.5 3.5" /></Base>
+export const BridgeIcon = (p: IconProps) => <Base {...p}><path d="M3 16h18M5 16v4M19 16v4M3 16c3-6 15-6 18 0M9 12.5V16M15 12.5V16" /></Base>
+export const SendIcon = (p: IconProps) => <Base {...p}><path d="M4 12 20 4l-6 16-3-7-7-1Z" /><path d="m11 13 4-4" /></Base>

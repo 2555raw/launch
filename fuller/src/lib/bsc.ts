@@ -7,7 +7,7 @@ export const USDT = '0x55d398326f99059fF775485246999027B3197955' as Address
 const client = createPublicClient({ chain: bsc, transport: fallback(RPC.map((u) => http(u))) })
 export const bscClient = () => client
 
-export type Phase = 'idle' | 'switching' | 'approving' | 'confirming' | 'pending' | 'done'
+export type Phase = 'idle' | 'switching' | 'approving' | 'confirming' | 'pending' | 'bridging' | 'done'
 type Meta = { name: string; rpcUrls: string[]; nativeCurrency: { name: string; symbol: string; decimals: number }; blockExplorerUrls?: string[] }
 export type TxCtx = { walletClient: WalletClient; account: { address: Address; chainId: number }; switchChain: (id: number, meta?: Meta) => Promise<void>; onPhase: (p: Phase) => void }
 export async function ensureBsc(ctx: TxCtx) {

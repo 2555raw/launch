@@ -6,6 +6,7 @@ import { formatUnits, parseUnits, type Address } from 'viem'
 import { t } from '../theme/tokens'
 import { Bt, Ct } from '../theme/styles'
 import { T, tr } from '../lib/i18n'
+import { ChartPanel } from './ChartPanel'
 import { useWallet } from './WalletProvider'
 import { errText } from '../lib/perpFormat'
 import { balanceOf, getQuote, runSwap, SLIPPAGE, USDT } from '../lib/swap'
@@ -35,12 +36,12 @@ export function SwapDialog({ s, side: initial, onClose }: { s: SpotToken; side: 
   const [text, setText] = useState('')
   const [phase, setPhase] = useState<Phase>('idle')
   const [msg, setMsg] = useState<{ ok: boolean; text: string; hash?: string } | null>(null)
-  const from = side === 'buy' ? USDT : s.token, to = side === 'buy' ? s.token : USDT
+  const from = { chainId: 56, address: side === 'buy' ? USDT : s.token }, to = { chainId: 56, address: side === 'buy' ? s.token : USDT }
   const fromSym = side === 'buy' ? 'USDT' : s.symbol, toSym = side === 'buy' ? s.symbol : 'USDT'
   const amount = parse(text), debounced = useDebounced(amount, 450)
-  const bal = useQuery({ queryKey: ['bal', from, user], enabled: !!user, queryFn: () => balanceOf(from, user!), refetchInterval: 20_000 })
+  const bal = useQuery({ queryKey: ['bal', from.address, user], enabled: !!user, queryFn: () => balanceOf(from, user!), refetchInterval: 20_000 })
   const quote = useQuery({
-    queryKey: ['swap-quote', from, to, debounced.toString()], enabled: debounced > 0n, retry: 0, refetchInterval: 20_000, staleTime: 15_000,
+    queryKey: ['swap-quote', from.address, to.address, debounced.toString()], enabled: debounced > 0n, retry: 0, refetchInterval: 20_000, staleTime: 15_000,
     queryFn: ({ signal }) => getQuote(from, to, debounced, PREVIEW, signal),
   })
   const busy = phase !== 'idle' && phase !== 'done'
@@ -56,7 +57,7 @@ export function SwapDialog({ s, side: initial, onClose }: { s: SpotToken; side: 
       // A fresh quote for this wallet, checked again, right before signing.
       const fresh = await getQuote(from, to, amount, w.account.address)
       const r = await runSwap({ walletClient: w.walletClient, account: w.account, switchChain: w.switchChain, onPhase: setPhase }, fresh)
-      setMsg({ ok: true, hash: r.hash, text: tr(`Done: you received ${fmt(r.received)} ${toSym}.`, `完成：您收到了 ${fmt(r.received)} ${toSym}。`) })
+      setMsg({ ok: true, hash: r.hash, text: tr(`Done: you received ${fmt(r.received ?? fresh.toAmount)} ${toSym}.`, `完成：您收到了 ${fmt(r.received ?? fresh.toAmount)} ${toSym}。`) })
       setText('')
       void qc.invalidateQueries({ queryKey: ['spot-balances'] }); void qc.invalidateQueries({ queryKey: ['bal'] })
     } catch (e) {
@@ -73,7 +74,13 @@ export function SwapDialog({ s, side: initial, onClose }: { s: SpotToken; side: 
     : side === 'buy' ? tr(`Buy ${s.symbol}`, `买入 ${s.symbol}`) : tr(`Sell ${s.symbol}`, `卖出 ${s.symbol}`)
 
   return (
-    <Dialog open onClose={busy ? undefined : onClose} aria-labelledby="swap-title" slotProps={{ paper: { sx: { ...Ct, width: 420, maxWidth: 'calc(100vw - 24px)', m: 1.5, p: 2.5 } } }}>
+    <Dialog open onClose={busy ? undefined : onClose} aria-labelledby="swap-title" maxWidth={false} slotProps={{ paper: { sx: { ...Ct, width: { xs: 420, md: 1040 }, maxWidth: 'calc(100vw - 24px)', maxHeight: 'calc(100dvh - 24px)', m: 1.5, p: 2.5 } } }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) 380px' }, gap: { xs: 2.5, md: 3.5 } }}>
+      <Box sx={{ order: { xs: 2, md: 0 }, minWidth: 0 }}>
+        <Typography sx={{ fontSize: 13, color: t.color.textMuted, mb: 1 }}><T en={`${s.m.name} share price`} zh={`${s.m.zh} 股价`} /></Typography>
+        <ChartPanel m={s.m} height={{ xs: 220, md: 400 }} />
+      </Box>
+      <Box sx={{ minWidth: 0 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
         <Avatar src={s.m.logo} alt="" sx={{ width: 34, height: 34, background: '#fff', border: `1px solid ${t.color.border}` }}>{s.m.ticker[0]}</Avatar>
         <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -128,6 +135,8 @@ export function SwapDialog({ s, side: initial, onClose }: { s: SpotToken; side: 
       <Typography sx={{ mt: 2, fontSize: 11.5, lineHeight: 1.6, color: t.color.textLabel }}>
         <T en="Your wallet approves only this amount and signs the swap itself; Fuller never holds your funds and adds no fee. LI.FI charges 0.25%. Ondo tokens are not offered to US persons or in some other countries." zh="您的钱包只授权本次金额并亲自签署兑换；富乐从不持有您的资金，也不额外收费。LI.FI 收取 0.25%。Ondo 代币不向美国人士及部分其他国家提供。" />
       </Typography>
+      </Box>
+      </Box>
     </Dialog>
   )
 }

@@ -55,19 +55,21 @@ export function MarketBlock({ region, q = '', limit = 99 }: { region: Region; q?
 export default function MarketsPage() {
   const [q, setQ] = useState('')
   const { hash } = useLocation()
-  useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView() }, [hash])
+  // From the menu, “Chinese companies” and “US companies” show only that block.
+  const only = hash === '#cn' ? 'cn' : hash === '#us' ? 'us' : null
+  useEffect(() => { window.scrollTo(0, 0) }, [only])
   const stats = usePerpStats()
   return (
     <Page>
       <PageHero
-        title={<T en="Go long or short on China and the US" zh="做多或做空中美公司" />}
+        title={only === 'cn' ? <T en="Long or short Chinese companies" zh="做多或做空中国公司" /> : only === 'us' ? <T en="Long or short US companies" zh="做多或做空美国公司" /> : <T en="Go long or short on China and the US" zh="做多或做空中美公司" />}
         lead={<T en="Trade the price of a company up or down with USDT from BNB Chain. Orders fill on Aster’s order book." zh="用 BNB Chain 上的 USDT 交易公司股价的涨跌。订单在 Aster 订单簿成交。" />}
       />
       <Search value={q} onChange={setQ} placeholder={tr('Company or ticker', '公司或代码')} />
       {stats.isError && <Typography role="alert" sx={{ mt: 2, fontSize: 14, color: t.color.red }}><T en="Prices are not loading right now. Trying again every few seconds." zh="暂时无法加载价格，正在重试。" /></Typography>}
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'repeat(2, minmax(0,1fr))' }, gap: 2.5, mt: 3 }}>
-        <MarketBlock region="cn" q={q} />
-        <MarketBlock region="us" q={q} />
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: only ? 'minmax(0,1fr)' : 'repeat(2, minmax(0,1fr))' }, gap: 2.5, mt: 3 }}>
+        {only !== 'us' && <MarketBlock region="cn" q={q} />}
+        {only !== 'cn' && <MarketBlock region="us" q={q} />}
       </Box>
       <Typography sx={{ mt: 3, fontSize: 13, color: t.color.textMuted, maxWidth: 760 }}>
         <T en="These are perpetual contracts, not shares: no ownership, votes or dividends. With leverage you can lose all of your margin. Not available everywhere; check the rules where you live." zh="这些是永续合约，不是股票：不含所有权、投票权或股息。使用杠杆可能损失全部保证金。部分地区不可用，请了解当地规定。" />

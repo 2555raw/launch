@@ -18,6 +18,7 @@ const LaunchPage = lazy(() => import('./pages/LaunchPage'))
 const TokenPage = lazy(() => import('./pages/TokenPage'))
 const SpotPage = lazy(() => import('./pages/SpotPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
+const SwapPage = lazy(() => import('./pages/SwapPage'))
 const DocsPage = lazy(() => import('./pages/DocsPage'))
 const TermsPage = lazy(() => import('./pages/TermsPage'))
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'))
@@ -31,7 +32,7 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   }
 }
 
-const TITLES: Record<string, string> = { '/markets': tr('Markets', '市场'), '/launch': tr('Launchpad', '发行平台'), '/about': tr('How it works', '说明'), '/shares': tr('Buy shares', '买股票'), '/docs': tr('Docs', '文档'), '/terms': tr('Terms', '条款'), '/privacy': tr('Privacy', '隐私') }
+const TITLES: Record<string, string> = { '/markets': tr('Markets', '市场'), '/launch': tr('Launchpad', '发行平台'), '/about': tr('How it works', '说明'), '/shares': tr('Buy shares', '买股票'), '/swap': tr('Swap', '兑换'), '/bridge': tr('Bridge', '跨链'), '/send': tr('Send', '发送'), '/docs': tr('Docs', '文档'), '/terms': tr('Terms', '条款'), '/privacy': tr('Privacy', '隐私') }
 export default function App() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
@@ -57,6 +58,9 @@ export default function App() {
               <Route path="/about" element={<AboutPage />} />
               <Route path="/token/:address" element={<TokenPage />} />
               <Route path="/shares" element={<SpotPage />} />
+              <Route path="/swap" element={<SwapPage />} />
+              <Route path="/bridge" element={<SwapPage />} />
+              <Route path="/send" element={<SwapPage />} />
               <Route path="/docs" element={<DocsPage />} />
               <Route path="/terms" element={<TermsPage />} />
               <Route path="/privacy" element={<PrivacyPage />} />

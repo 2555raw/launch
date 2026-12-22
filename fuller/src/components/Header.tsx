@@ -77,10 +77,16 @@ function CompanySearch({ wide = false }: { wide?: boolean }) {
   )
 }
 
+// Four corner marks drawn as backgrounds, in place of a border.
+const marks = (() => {
+  const c = t.color.borderStrong, k = '7px', w = '1.5px', g = `linear-gradient(${c}, ${c})`
+  return { backgroundImage: Array(8).fill(g).join(','), backgroundRepeat: 'no-repeat', backgroundSize: [k, w, w, k, k, w, w, k, k, w, w, k, k, w, w, k].reduce((o: string[], v, i) => (i % 2 ? (o[o.length - 1] += ` ${v}`, o) : [...o, v]), []).join(','), backgroundPosition: 'top left,top left,top right,top right,bottom left,bottom left,bottom right,bottom right' } as const
+})()
+
 export function Lang() {
-  const opt = (on: boolean) => ({ all: 'unset', cursor: 'pointer', px: 1, height: 26, display: 'grid', placeItems: 'center', borderRadius: '6px', fontSize: 12, fontWeight: 500, color: on ? t.color.onButton : t.color.textMuted, background: on ? t.color.button : 'transparent', '&:focus-visible': { outline: `2px solid ${t.color.accent}` } }) as const
+  const opt = (on: boolean) => ({ all: 'unset', cursor: 'pointer', px: 1, height: 26, display: 'grid', placeItems: 'center', borderRadius: '2px', fontSize: 12, fontWeight: 500, color: on ? t.color.onButton : t.color.textMuted, background: on ? t.color.button : 'transparent', '&:focus-visible': { outline: `2px solid ${t.color.accent}` } }) as const
   return (
-    <Box role="group" aria-label="Language / 语言" sx={{ display: 'flex', gap: 0.25, p: '4px', borderRadius: '8px', border: `1px solid ${t.color.border}` }}>
+    <Box role="group" aria-label="Language / 语言" sx={{ ...marks, display: 'flex', gap: 0.25, p: '4px' }}>
       <Box component="button" type="button" lang="zh-CN" aria-pressed={isZh} onClick={() => setLang('zh')} sx={opt(isZh)}>中</Box>
       <Box component="button" type="button" aria-pressed={!isZh} onClick={() => setLang('en')} sx={opt(!isZh)}>EN</Box>
     </Box>
@@ -214,7 +220,7 @@ export function Footer() {
           </Box>
         </Box>
         <Box sx={{ mx: gutter, py: 4, borderTop: `1px solid ${t.color.border}` }}>
-          <Typography sx={{ ...small, maxWidth: 820 }}><T en="Xenetra is an interface. It never holds your funds and nothing here is investment advice. Markets are perpetual contracts on Aster’s order book, not shares; launches are created by Flap’s contract. Both are independent of Xenetra. Leverage can cost all of your margin. Stock derivatives are not available everywhere. Market data may be delayed." zh="先拓只是一个界面，不持有您的资金，本站内容不构成投资建议。市场为 Aster 订单簿上的永续合约，并非股票；代币由 Flap 合约创建。两者均独立于先拓。杠杆可能让您损失全部保证金。股票衍生品并非在所有地区可用。行情数据可能有延迟。" /></Typography>
+          <Typography sx={{ ...small, maxWidth: 820 }}><T en="Xenetra is an interface. It never holds your funds and nothing here is investment advice. Share tokens are issued by Ondo Global Markets and launches are created by Flap’s contract; both are independent of Xenetra. Share tokens are not available everywhere. Market data may be delayed." zh="先拓只是一个界面，不持有您的资金，本站内容不构成投资建议。股票代币由 Ondo Global Markets 发行，新代币由 Flap 合约创建，两者均独立于先拓。股票代币并非在所有地区可用。行情数据可能有延迟。" /></Typography>
           <Typography sx={{ ...small, mt: 1.5, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', color: t.color.textLabel }}>BNB Smart Chain · Chain ID 56 · <T en="Green = up · Red = down" zh="绿涨 · 红跌" /></Typography>
         </Box>
       </Box>

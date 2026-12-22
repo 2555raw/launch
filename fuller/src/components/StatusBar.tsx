@@ -16,8 +16,8 @@ import { Lang, SIDE, isApp } from './Header'
 
 export const BAR = 38
 const num = { fontVariantNumeric: 'tabular-nums' } as const
-// A fixed mix of Chinese and US companies.
-const PICKS = ['BABA', 'TSLA', 'TENCENT', 'NVDA', 'XIAOMI'].map((k) => marketOf(k)!).filter(Boolean)
+// The Chinese companies shown in the bar.
+const PICKS = ['BABA', 'TENCENT', 'XIAOMI', 'POPMART', 'FUTU'].map((k) => marketOf(k)!).filter(Boolean)
 const BIG = 1000
 const LIST_MIN = 250
 const PREF = 'fuller-alerts'

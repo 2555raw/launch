@@ -15,7 +15,6 @@ export default function DocsPage() {
   const { hash } = useLocation()
   useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView() }, [hash])
   const fees: [string, string, string, string][] = [
-    ['Long / short', '做多 / 做空', 'Aster’s trading fee, shown in the order panel, plus funding while a position is open', 'Aster 的交易手续费（在下单面板显示），持仓期间另有资金费率'],
     ['Buy / sell shares', '买卖股票代币', 'LI.FI 0.25% plus the market spread; the swap window shows the total', 'LI.FI 0.25% 加市场价差；兑换窗口会显示总成本'],
     ['Launch a token', '发行代币', 'BNB Chain gas and your optional first buy', 'BNB Chain Gas 费及可选的首次买入'],
     ['Xenetra', '先拓', 'Nothing', '无'],
@@ -31,15 +30,6 @@ export default function DocsPage() {
           <Li en="A wallet that works with BNB Chain, such as MetaMask, Trust Wallet, Binance Wallet, OKX Wallet or Rabby." zh="一个支持 BNB Chain 的钱包，例如 MetaMask、Trust Wallet、币安钱包、OKX 钱包或 Rabby。" />
           <Li en="A little BNB for gas, usually well under $1 per transaction." zh="少量 BNB 作为 Gas，通常每笔交易远低于 1 美元。" />
           <Li en="USDT on BNB Chain (BEP-20). When withdrawing from an exchange, pick the BNB Smart Chain network." zh="BNB Chain 上的 USDT（BEP-20）。从交易所提现时请选择 BNB Smart Chain 网络。" />
-        </ol>
-      </Sec>
-      <Sec id="trade" title={<T en="Long and short" zh="做多与做空" />}>
-        <ol>
-          <Li en={<>Open <Link to="/markets">Markets</Link> and pick a company.</>} zh={<>打开<Link to="/markets">市场</Link>并选择一家公司。</>} />
-          <Li en="Press Enable trading and sign once (free). Then sign a second free message to link your post-quantum key." zh="点击启用交易并签名一次（免费）。然后再签署一条免费消息，关联您的抗量子密钥。" />
-          <Li en="Deposit USDT into your own Aster account: approve, then deposit." zh="将 USDT 存入您自己的 Aster 账户：先授权，再存入。" />
-          <Li en="Choose Long or Short, the margin and the leverage, and confirm. The order fills at once within 1% of the mark price." zh="选择做多或做空、保证金和杠杆，然后确认。订单会在标记价格 1% 范围内立即成交。" />
-          <Li en="Close from Positions. Each fill gets a post-quantum receipt under Certificates." zh="在持仓中平仓。每次成交都会在证书中生成抗量子收据。" />
         </ol>
       </Sec>
       <Sec id="shares" title={<T en="Buy shares" zh="买股票代币" />}>

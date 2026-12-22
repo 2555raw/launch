@@ -5,7 +5,6 @@
 // plus a slow drift in time. Colours are ice cyan and electric blue on near-black navy.
 import * as THREE from 'three'
 import { HeroDots, type HeroLayout } from './HeroDots'
-import { buildObject, type Kind } from './objects'
 
 const ICE = new THREE.Color('#DDF7FF')
 const CYAN = new THREE.Color('#86CCFF')
@@ -71,18 +70,8 @@ function cloud(pos: number[], size: number | ((i: number) => number), alpha: num
 }
 const rnd = (() => { let s = 7; return () => { s = (s * 16807) % 2147483647; return s / 2147483647 } })()
 
-// Where the objects sit, and the label each carries in the agents chapter.
-// `mid` is where they gather once the camera pulls back; `big` is the size on the opening screen.
-// `tilt` is the angle it leans at; each one sways around its front, so it never turns edge-on.
-export const OBJECTS: { mid: [number, number, number]; kind: Kind; tilt?: number; label: [string, string] | null }[] = [
-  { mid: [-0.5, 0.95, 0], kind: 'lock', label: null },
-  { mid: [0.25, 1.15, 0], kind: 'candles', label: ['MARKETS', '市场'] },
-  { mid: [2.25, 1.0, 0.1], kind: 'code', label: ['CODE', '代码'] },
-  { mid: [3.7, 0.95, -0.1], kind: 'rocket', tilt: -0.5, label: ['LAUNCH', '发行'] },
-  { mid: [5.5, 0.95, -0.2], kind: 'pencil', tilt: -0.6, label: ['WRITING', '写作'] },
-  { mid: [1.6, 0.42, 0.8], kind: 'chat', label: ['GENERAL', '通用'] },
-  { mid: [0.7, 1.75, -0.4], kind: 'atom', label: ['QUANTUM', '量子'] },
-]
+// Spots the light arcs start from, spread across the sheet.
+const SPOTS: [number, number, number][] = [[-0.5, 0.95, 0], [0.25, 1.15, 0], [2.25, 1.0, 0.1], [3.7, 0.95, -0.1], [5.5, 0.95, -0.2], [1.6, 0.42, 0.8], [0.7, 1.75, -0.4]]
 
 type Key = { p: number; pos: [number, number, number]; look: [number, number, number]; fov: number }
 // Camera path through the chapters (desktop); phones pull back and widen.
@@ -106,9 +95,6 @@ export class Scene {
   shown = 0
   mats: THREE.ShaderMaterial[] = []
   terrainMat: THREE.ShaderMaterial
-  objFades: { opacity: THREE.IUniform; edges: THREE.LineBasicMaterial }[] = []
-  objGroups: THREE.Group[] = []
-  halos: THREE.SpriteMaterial[] = []
   frameMat: THREE.ShaderMaterial
   tileMat: THREE.ShaderMaterial
   towerMat: THREE.ShaderMaterial
@@ -120,7 +106,6 @@ export class Scene {
   private raf = 0
   private start = performance.now()
   private still: boolean
-  onFrame?: (labels: { x: number; y: number; on: number }[]) => void
 
   constructor(canvas: HTMLCanvasElement, still: boolean) {
     this.still = still
@@ -133,13 +118,6 @@ export class Scene {
     for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) tp.push(i / (COLS - 1), 0, j / (ROWS - 1))
     this.terrainMat = pointsMat(CYAN, { uTerrain: { value: 1 } })
     this.scene.add(new THREE.Points(cloud(tp, 0.034, (i) => .3 + .3 * ((i * 7919) % 13) / 13), this.terrainMat))
-
-    // The objects, each with a faint halo of its own.
-    for (const o of OBJECTS) {
-      const { group, opacity, edges } = buildObject(o.kind)
-      group.position.set(...o.mid)
-      this.scene.add(group); this.objFades.push({ opacity, edges }); this.objGroups.push(group)
-    }
 
     // The light: a core, a wide glow and a horizontal streak.
     this.flare = new THREE.Group()
@@ -158,8 +136,6 @@ export class Scene {
     this.flare.add(sprite(round, 1.5, 1.5, 0.9), sprite(round, 6, 6, 0.22), sprite(round, 9, 0.1, 0.6))
     this.flare.position.set(1.0, 1.4, -0.6)
     this.scene.add(this.flare)
-    // A soft glow behind each object.
-    this.objGroups.forEach((g) => { const h = sprite(round, 2.2, 2.2, .16); g.add(h); this.halos.push(h.material as THREE.SpriteMaterial) })
 
     // A framed plane with corner marks, and a floor of tiles that runs off into the distance.
     const seg = (out: number[], a: number[], b: number[]) => out.push(...a, ...b)
@@ -211,7 +187,7 @@ export class Scene {
     // The network: dotted arcs from each object to nearby towers.
     const nt: number[] = []
     const arc = (a: number[], b: number[]) => { const n = 26, lift = .35 + Math.hypot(a[0] - b[0], a[2] - b[2]) * .12; for (let i = 1; i < n; i++) { const u = i / n; nt.push(lerp(a[0], b[0], u), lerp(a[1], b[1], u) + Math.sin(u * Math.PI) * lift, lerp(a[2], b[2], u)) } }
-    OBJECTS.forEach((o, i) => { for (let k = 0; k < 3; k++) arc([o.mid[0], -0.35 + i * .04, o.mid[2] * 2.2 - 1.6], spots[(i + k * 7) % spots.length]) })
+    SPOTS.forEach((o, i) => { for (let k = 0; k < 3; k++) arc([o[0], -0.35 + i * .04, o[2] * 2.2 - 1.6], spots[(i + k * 7) % spots.length]) })
     for (let k = 0; k < 8; k++) arc(spots[k], spots[(k * 3 + 11) % spots.length])
     this.netMat = pointsMat(BLUE.clone().lerp(ICE, .8))
     this.scene.add(new THREE.Points(cloud(nt, .062, (i) => .5 + .5 * ((i * 31) % 7) / 7), this.netMat))
@@ -263,18 +239,6 @@ export class Scene {
     for (const m of this.mats) m.uniforms.uTime.value = t
     this.terrainMat.uniforms.uMix.value = smooth(0.06, 0.34, p)
     this.terrainMat.uniforms.uOpacity.value = smooth(0.03, 0.13, p) * (1 + smooth(0.2, 0.4, p) * 1.3) * (1 - smooth(0.7, 0.8, p) * 0.7) * (1 - smooth(0.83, 0.9, p))
-    // Objects drift and spin; later they settle down onto the plane and shrink a little.
-    const settle = smooth(0.5, 0.72, p)
-    this.objGroups.forEach((g, i) => {
-      const o = OBJECTS[i]
-      g.rotation.set(.16 + Math.sin(t * .4 + i) * .1, -.35 + Math.sin(t * (.45 + i * .03) + i * 1.3) * .5, o.tilt ?? 0)
-      const q = [...o.mid]; q[0] = lerp(q[0], (q[0] - .6) * .82 + .6, settle)
-      if (this.narrow) q[0] = (q[0] - 0.6) * 0.62 + 0.6
-      g.position.set(q[0], lerp(q[1], -0.35 + i * .04, settle) + Math.sin(t * .6 + i * 1.7) * .05, q[2] * lerp(1, 2.2, settle) - settle * 1.6)
-      g.scale.setScalar(lerp(.5, .58, settle))
-      const show = smooth(0.07, 0.17, p) * (1 - smooth(0.85, 0.93, p))
-      g.visible = show > 0.004; this.objFades[i].opacity.value = show; this.objFades[i].edges.opacity = .35 * show; this.halos[i].opacity = .2 * show
-    })
     const far = smooth(0.2, 0.6, p)
     this.flare.position.set(lerp(1.0, 0.7, far), lerp(1.4, 0.2, far), lerp(-0.6, -9, far)); this.flare.scale.setScalar(lerp(1, 1.7, far))
     this.flare.visible = p > 0.04 && p < 0.86
@@ -288,12 +252,6 @@ export class Scene {
 
     this.hero.frame(t, p, this.still)
     this.renderer.render(this.scene, this.camera)
-
-    if (this.onFrame) {
-      const on = smooth(0.31, 0.35, p) * (1 - smooth(0.44, 0.49, p))
-      const w = this.renderer.domElement.clientWidth, h = this.renderer.domElement.clientHeight
-      this.onFrame(this.objGroups.map((g) => { const v = g.position.clone().project(this.camera); return { x: (v.x + 1) / 2 * w, y: (1 - v.y) / 2 * h, on } }))
-    }
   }
 
   dispose() { this.pause(); this.hero.dispose(); this.renderer.dispose() }

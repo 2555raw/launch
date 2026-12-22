@@ -16,7 +16,7 @@ export const ASTER_VAULT = VAULT as Address
 export const ASTER_USDT = USDT
 const TRADE_CHAIN = 1666 // Aster's own EIP-712 domain for orders; approvals are signed on BNB Chain (56)
 
-export type Region = 'cn' | 'us'
+export type Region = 'cn'
 export type PerpMarket = { symbol: string; ticker: string; name: string; zh: string; region: Region; logo: string }
 const mk = (region: Region, rows: [string, string, string, string?][]): PerpMarket[] =>
   rows.map(([base, name, zh, ticker]) => ({ symbol: `${base}USDT`, ticker: ticker ?? base, name, zh, region, logo: pub(`/logos/perps/${base}.webp`) }))
@@ -25,13 +25,6 @@ export const PERP_MARKETS: PerpMarket[] = [
   ...mk('cn', [
     ['BABA', 'Alibaba', '阿里巴巴'], ['TENCENT', 'Tencent', '腾讯'], ['XIAOMI', 'Xiaomi', '小米'], ['POPMART', 'Pop Mart', '泡泡玛特'],
     ['MINIMAX', 'MiniMax', 'MiniMax'], ['ZHIPU', 'Zhipu (Z.ai)', '智谱'], ['FUTU', 'Futu', '富途'],
-  ]),
-  ...mk('us', [
-    ['TSLA', 'Tesla', '特斯拉'], ['NVDA', 'NVIDIA', '英伟达'], ['AAPL', 'Apple', '苹果'], ['AMZN', 'Amazon', '亚马逊'], ['META', 'Meta', 'Meta'],
-    ['MSFT', 'Microsoft', '微软'], ['GOOGL', 'Alphabet', '谷歌'], ['AMD', 'AMD', 'AMD'], ['PLTR', 'Palantir', 'Palantir'], ['NFLX', 'Netflix', '奈飞'],
-    ['COIN', 'Coinbase', 'Coinbase'], ['MSTR', 'Strategy', 'Strategy'], ['CRCL', 'Circle', 'Circle'], ['AVGO', 'Broadcom', '博通'],
-    ['INTC', 'Intel', '英特尔'], ['MU', 'Micron', '美光'], ['ORCL', 'Oracle', '甲骨文'], ['UBER', 'Uber', '优步'], ['JPM', 'JPMorgan', '摩根大通'],
-    ['DIS', 'Disney', '迪士尼'], ['GME', 'GameStop', '游戏驿站'], ['RKLB', 'Rocket Lab', 'Rocket Lab'],
   ]),
 ]
 export const marketOf = (s?: string) => PERP_MARKETS.find((m) => m.symbol === s?.toUpperCase() || m.ticker === s?.toUpperCase())

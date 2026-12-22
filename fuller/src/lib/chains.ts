@@ -4,6 +4,7 @@ import { createPublicClient, fallback, http, zeroAddress, type Address, type Cha
 import { arbitrum, base, bsc, mainnet, optimism, polygon } from 'viem/chains'
 import { bscClient } from './bsc'
 import { SPOT } from './spot'
+import { STOCKS } from './stocks'
 
 export type ChainInfo = { id: number; name: string; zh: string; native: string; chain: Chain; rpc: string[]; explorer: string }
 export const CHAINS: ChainInfo[] = [
@@ -37,6 +38,7 @@ export const BSC_TOKENS: Token[] = [
   tk(56, '0x2170Ed0880ac9A755fd29B2688956BD959F933F8', 'ETH', 'Ethereum (BEP-20)', 18, 'eth'),
   tk(56, '0x7130d2A12B9BCbFAe4f2634d864A1Ee1Ce3Ead9c', 'BTCB', 'Bitcoin (BEP-20)', 18, 'btcb'),
   tk(56, '0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82', 'CAKE', 'PancakeSwap', 18, 'cake'),
+  ...STOCKS.map((s): Token => ({ chainId: 56, address: s.token, symbol: s.key, name: s.name, zh: s.zh, decimals: 18, logo: s.logo, share: true })),
   ...SPOT.map((s): Token => ({ chainId: 56, address: s.token, symbol: s.symbol, name: s.m.name, zh: s.m.zh, decimals: 18, logo: s.m.logo, share: true })),
 ]
 // What can be bridged in, per source chain, and what it can arrive as on BNB Chain.

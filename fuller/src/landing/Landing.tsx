@@ -19,7 +19,7 @@ const CHAPTERS: Chapter[] = [
   { n: '', tag: ['Private AI chat, sealed post-quantum', '私密 AI 对话 · 抗量子封存'], title: ['Ask anything,\nprivately.', '想问什么，\n都私密。'], at: 0 },
   { n: '01', tag: ['Seal', '封存'], title: ['Sealed before\nit leaves.', '离开之前，\n即已封存。'], body: ['Your browser locks each message with two key exchanges at once, ML-KEM-768 and X25519. Copies made today should stay closed to the quantum computers of tomorrow.', '浏览器用 ML-KEM-768 与 X25519 两种密钥交换同时锁住每条消息。今天被复制的内容，明天的量子计算机也应当打不开。'], at: 0.165 },
   { n: '02', tag: ['Agents', '智能体'], title: ['Six agents,\none chat.', '六个智能体，\n一个对话。'], body: ['Company prices, token launches on Flap, quantum risk, code, writing, or a general helper. Pick one and ask.', '公司股价、Flap 代币发行、量子风险、代码、写作，或通用助手。选一个，直接问。'], at: 0.38 },
-  { n: '03', tag: ['Wallet', '钱包'], title: ['Swap, bridge,\nlaunch.', '兑换、跨链、\n发行。'], body: ['The same site moves your money. Swap tokens, bridge from other chains, send, or launch a token of your own. Your own wallet signs everything.', '同一个网站也能调动资金：兑换代币、从其他链跨入、发送，或发行自己的代币。一切由您自己的钱包签名。'], at: 0.59 },
+  { n: '03', tag: ['Wallet', '钱包'], title: ['Swap, bridge,\nlaunch.', '兑换、跨链、\n发行。'], body: ['The same site moves your money. Swap tokens, bridge from other chains, send, or launch a token paired with a Chinese stock. Your own wallet signs everything.', '同一个网站也能调动资金：兑换代币、从其他链跨入、发送，或发行与中国股票配对的代币。一切由您自己的钱包签名。'], at: 0.59 },
   { n: '04', tag: ['Yours', '归您'], title: ['Kept by you,\nnot by us.', '由您保存，\n而非我们。'], body: ['No sign-up and no profile. Past chats are stored in this browser alone, and one click deletes them. Your coins stay in your own wallet too.', '无需注册，没有个人档案。过往对话只存在这个浏览器里，一键即可删除。您的币也始终在您自己的钱包中。'], at: 0.78 },
   { n: '05', tag: ['Proof', '证明'], title: ['A receipt for\nevery answer.', '每个回答，\n都有回执。'], body: ['Our server signs each answer with ML-DSA-65 and your browser checks it on the spot. Launches and trades made here get a certificate as well.', '服务器用 ML-DSA-65 为每个回答签名，浏览器当场验证。在这里完成的发行和交易同样附带证书。'], at: 0.91 },
 ]
@@ -42,7 +42,7 @@ const TOOLS: [string, string, string, string, string][] = [
   ['/bridge', 'Bridge', '跨链', 'Bring funds in from other chains, or take them out.', '从其他链转入资金，或转出。'],
   ['/send', 'Send', '发送', 'Pay any BNB Chain address straight from your wallet.', '直接从您的钱包向任意 BNB Chain 地址付款。'],
   ['/shares', 'Shares', '股票', 'Buy tokens that track the shares of listed companies.', '购买追踪上市公司股票的代币。'],
-  ['/launch', 'Launch', '发行', 'Put your own token on Flap, with a post-quantum certificate.', '在 Flap 发行您自己的代币，附抗量子证书。'],
+  ['/launch', 'Launch', '发行', 'Launch a token paired with Alibaba, Tencent or another Chinese stock, on Flap.', '在 Flap 发行与阿里巴巴、腾讯等中国股票配对的代币。'],
   ['/launch#verify', 'Check a certificate', '验证证书', 'See whether a launch certificate is genuine, with no account.', '无需账户，即可验证发行证书的真伪。'],
 ]
 const NAV: [string, string, string][] = [['/chat', 'Chat', '对话'], ['/swap', 'Swap', '兑换'], ['/launch', 'Launch', '发行'], ['/docs', 'Docs', '文档'], ['/about', 'About', '关于']]

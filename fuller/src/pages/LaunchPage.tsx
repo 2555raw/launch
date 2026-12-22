@@ -79,7 +79,7 @@ function Verify() {
     <Panel sx={{ p: { xs: 2.5, md: 3 }, display: 'grid', gap: 1.5, scrollMarginTop: 80 }}>
       <span id="verify" />
       <Typography component="h2" sx={{ fontSize: 18, fontWeight: 500 }}><T en="Check a certificate" zh="验证证书" /></Typography>
-      <Typography sx={{ fontSize: 14, color: t.color.textMuted }}><T en="A launch certificate or a trade receipt. Paste it here: it is checked in your browser and against BNB Chain." zh="发行证书或交易收据，粘贴到这里，将在您的浏览器中并对照 BNB Chain 验证。" /></Typography>
+      <Typography sx={{ fontSize: 14, color: t.color.textMuted }}><T en="A launch certificate. Paste it here: it is checked in your browser and against BNB Chain." zh="发行证书，粘贴到这里，将在您的浏览器中并对照 BNB Chain 验证。" /></Typography>
       <InputBase multiline minRows={3} maxRows={6} value={text} onChange={(e) => setText(e.target.value)} placeholder='{ "terms": …' inputProps={{ 'aria-label': tr('Certificate', '证书') }} sx={{ ...box, py: 1.25, fontSize: 12, fontFamily: 'ui-monospace, Menlo, monospace' }} />
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
         <Button disabled={!text.trim() || state.busy} onClick={() => run(text)} sx={{ ...Bt, height: 40, fontSize: 14 } as object}>{state.busy ? <T en="Checking…" zh="验证中…" /> : <T en="Check" zh="验证" />}</Button>

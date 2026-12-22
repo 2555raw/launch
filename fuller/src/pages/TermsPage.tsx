@@ -30,7 +30,7 @@ export default function TermsPage() {
         </ul>
       </Sec>
       <Sec id="keys" title={<T en="5. Your wallet and keys" zh="5. 您的钱包与密钥" />}>
-        <P en="You are responsible for your wallet, its recovery phrase and the devices you use. The trading key and post-quantum key are kept in your browser; if they are lost, revoke the trading key from any trade page and make new ones. Xenetra cannot recover them." zh="您需要对您的钱包、助记词以及所用设备负责。交易密钥和抗量子密钥保存在您的浏览器中；如果丢失，请在任意交易页面撤销交易密钥并重新生成。先拓无法恢复它们。" />
+        <P en="You are responsible for your wallet, its recovery phrase and the devices you use. Your post-quantum key and your chats are kept in your browser; if they are lost, Xenetra cannot recover them." zh="您需要对您的钱包、助记词以及所用设备负责。您的抗量子密钥和对话记录保存在您的浏览器中；如果丢失，先拓无法恢复它们。" />
       </Sec>
       <Sec id="launches" title={<T en="6. Tokens you launch" zh="6. 您发行的代币" />}>
         <P en="You are responsible for any token you launch and what you say about it. Do not launch tokens that pretend to be another person, company or project, that deceive buyers, or that break the law. Xenetra may stop showing any token on its pages." zh="您需要对您发行的任何代币以及您对它的描述负责。请勿发行冒充他人、公司或项目、欺骗买家或违法的代币。先拓可以停止在其页面上展示任何代币。" />

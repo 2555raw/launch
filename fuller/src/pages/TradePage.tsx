@@ -97,7 +97,7 @@ function Side({ m }: { m: PerpMarket }) {
         </Box>
       )}
       <Box sx={{ display: 'grid', gap: 1, pt: 1.75, borderTop: `1px solid ${t.color.border}` }}>
-        <Button component={Link} to="/launch" sx={{ ...(spot ? Lt : Bt), height: 42 } as object}><T en={`Launch a token paired with ${m.name}`} zh={`发行与${m.zh}关联的代币`} /></Button>
+        <Button component={Link} to={`/launch?company=${m.ticker}`} sx={{ ...(spot ? Lt : Bt), height: 42 } as object}><T en={`Launch a token paired with ${m.name}`} zh={`发行与${m.zh}关联的代币`} /></Button>
         <Button component={Link} to="/chat" sx={{ ...Lt, height: 42 } as object}><T en={`Ask the AI about ${m.name}`} zh={`向 AI 询问${m.zh}`} /></Button>
       </Box>
       {open && <SwapDialog key={`${open.s.token}-${open.side}`} s={open.s} side={open.side} onClose={() => setOpen(null)} />}

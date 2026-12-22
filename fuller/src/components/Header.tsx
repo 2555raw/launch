@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Avatar, Box, Button, InputBase, Typography } from '@mui/material'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { BRAND, NIGHT, ZOOM, gutter, t } from '../theme/tokens'
+import { BRAND, DARK_PAGES, NIGHT, ZOOM, gutter, t } from '../theme/tokens'
 import { corners, Bt, Ct } from '../theme/styles'
 import { T, isZh, setLang, tr } from '../lib/i18n'
 import { PERP_MARKETS, usePerpStats } from '../lib/aster'
@@ -175,7 +175,7 @@ function TickerPill({ wide = false }: { wide?: boolean }) {
 export function Header() {
   const { pathname } = useLocation()
   return (
-    <Box component="header" sx={{ display: isApp(pathname) ? { xs: 'block', md: 'none' } : 'block', position: 'sticky', top: 0, zIndex: 20, background: t.color.page, borderBottom: `1px solid ${t.color.border}` }}>
+    <Box component="header" sx={{ ...(DARK_PAGES.has(pathname) ? NIGHT : {}), display: isApp(pathname) ? { xs: 'block', md: 'none' } : 'block', position: 'sticky', top: 0, zIndex: 20, background: t.color.page, borderBottom: `1px solid ${t.color.border}` }}>
       <Box sx={{ px: gutter, height: 64, display: 'flex', alignItems: 'center', gap: { xs: 1, md: 5 } }}>
         <Box component={Link} to="/" aria-label={BRAND.name} sx={{ textDecoration: 'none', borderRadius: '4px', '&:focus-visible': { outline: `2px solid ${t.color.accent}`, outlineOffset: 4 } }}><Wordmark size={19} /></Box>
         <Box component="nav" aria-label={tr('Main', '主导航')} sx={{ display: { xs: 'none', md: 'flex' }, gap: 2 }}>
@@ -203,7 +203,7 @@ export function Header() {
 export function Tabs() {
   const { pathname } = useLocation()
   return (
-    <Box component="nav" aria-label={tr('Sections', '栏目')} sx={{ display: { xs: 'grid', md: 'none' }, gridTemplateColumns: 'repeat(4,1fr)', position: 'fixed', zIndex: 20, insetInline: 0, bottom: 0, pb: 'env(safe-area-inset-bottom,0px)', background: t.color.page, borderTop: `1px solid ${t.color.border}` }}>
+    <Box component="nav" aria-label={tr('Sections', '栏目')} sx={{ ...(DARK_PAGES.has(pathname) ? NIGHT : {}), display: { xs: 'grid', md: 'none' }, gridTemplateColumns: 'repeat(4,1fr)', position: 'fixed', zIndex: 20, insetInline: 0, bottom: 0, pb: 'env(safe-area-inset-bottom,0px)', background: t.color.page, borderTop: `1px solid ${t.color.border}` }}>
       {NAV.filter((n) => !n.desktop).map(({ to, en, zh, short, shortZh }) => {
         const on = isOn(to, pathname) || (to === '/swap' && (pathname === '/bridge' || pathname === '/send'))
         return (

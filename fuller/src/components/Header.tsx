@@ -10,6 +10,7 @@ import { PERP_MARKETS, usePerpStats } from '../lib/aster'
 import { Pct } from './ui'
 import { Wordmark } from './Logo'
 import { WalletButton } from './Wallet'
+import { FULLER } from '../lib/fullerToken'
 import { BookIcon, BridgeIcon, RocketIcon, SearchIcon, SendIcon, SwapIcon, TrendIcon, WalletIcon } from './icons'
 
 export const NAV = [
@@ -106,6 +107,7 @@ export function Sidebar() {
       <Box component={Link} to="/" aria-label={BRAND.name} sx={{ textDecoration: 'none', px: 1, pt: 0.75, pb: 2.25 }}><Wordmark size={18} /></Box>
       <Box sx={{ display: 'grid', '& > button, & > a': { width: '100%', justifyContent: 'flex-start' } }}><WalletButton /></Box>
       <Box sx={{ mt: 1.25 }}><CompanySearch wide /></Box>
+      <TickerPill wide />
       <Box component="nav" aria-label={tr('Main', '主导航')} sx={{ mt: 1 }}>
         {groups.map(([en, zh, items]) => (
           <Box key={en} sx={{ mt: 2 }}>
@@ -128,6 +130,16 @@ export function Sidebar() {
   )
 }
 
+// The site's own ticker, always one click away.
+function TickerPill({ wide = false }: { wide?: boolean }) {
+  const on = useLocation().pathname === '/fuller'
+  return (
+    <Box component={Link} to="/fuller" aria-current={on ? 'page' : undefined} sx={{ display: wide ? 'flex' : { xs: 'none', sm: 'inline-flex' }, alignItems: 'center', justifyContent: wide ? 'space-between' : 'center', gap: 1, mt: wide ? 1.25 : 0, height: wide ? 40 : 36, px: 1.5, borderRadius: wide ? '10px' : '999px', textDecoration: 'none', color: t.color.text, fontSize: 14, fontWeight: 700, border: `${on ? 2 : 1.5}px solid transparent`, backgroundImage: `linear-gradient(${t.color.page}, ${t.color.page}), ${BRAND_LINE}`, backgroundOrigin: 'border-box', backgroundClip: 'padding-box, border-box', '&:focus-visible': { outline: `2px solid ${t.color.accent}`, outlineOffset: 2 } }}>
+      <span>${FULLER.ticker}</span>{wide && <Box component="span" sx={{ fontSize: 11, fontWeight: 500, color: t.color.textLabel }}>{FULLER.ca ? tr('Live', '已上线') : tr('Soon', '即将发行')}</Box>}
+    </Box>
+  )
+}
+
 export function Header() {
   const { pathname } = useLocation()
   return (
@@ -145,6 +157,7 @@ export function Header() {
           })}
         </Box>
         <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center', gap: 1 }}>
+          <TickerPill />
           <CompanySearch />
           <Lang />
           <Button component={Link} to="/launch" sx={{ ...white, display: { xs: 'none', sm: 'inline-flex' } }}><T en="Launch a token" zh="发行代币" /></Button>

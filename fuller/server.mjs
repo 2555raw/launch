@@ -17,6 +17,7 @@ const PAGES = {
   '/shares': ['买股票代币', '在 BNB Chain 上用 USDT 买入 Ondo 发行的股票代币，存放在您自己的钱包。'],
   '/launch': ['发行平台', '一笔交易在 Flap 发行代币，并附带任何人都能验证的抗量子证书。'],
   '/about': ['说明', '富乐的交易与发行如何运作，以及相关风险。'],
+  '/fuller': ['$FULLER', '富乐的代币 $FULLER：合约地址、图表与 Flap 链接。'],
   '/swap': ['兑换', '在 BNB Chain 上兑换 BNB、稳定币和股票代币。'],
   '/bridge': ['跨链', '从以太坊、Arbitrum、Base、Optimism 或 Polygon 跨链到 BNB Chain。'],
   '/send': ['发送', '在 BNB Chain 上向任意地址发送 BNB、稳定币或股票代币。'],

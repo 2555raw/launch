@@ -50,6 +50,7 @@ const errText = (e: string) => tr(...(ERR[e] ?? ['Something went wrong. Try agai
 
 const I = ({ d }: { d: string }) => <svg viewBox="0 0 16 16" aria-hidden><path d={d} /></svg>
 const ICON: Record<string, string> = {
+  shield: 'M8 1.5l5.5 2v4.2c0 3.4-2.3 5.9-5.5 6.8-3.2-.9-5.5-3.4-5.5-6.8V3.5zM5.8 8l1.6 1.6 3.1-3.2',
   lock: 'M4 7h8v7H4zM5.500 7V5a2.500 2.500 0 0 1 5 0v2',
   bridge: 'M1.5 11h13M3 11V7.500M13 11V7.500M3 7.500c2-3.500 8-3.500 10 0M8 4.800V11', send: 'M14 2L7 9M14 2l-4.500 12L7 9 2 6.500z', shares: 'M2 4.500h12v8H2zM2 7h12M5 10.500h2',
   pen: 'M3 13l.6-2.6 7.7-7.7 2 2-7.7 7.7L3 13z', search: 'M7 12A5 5 0 1 0 7 2a5 5 0 0 0 0 10zM10.8 10.8L14 14', star: 'M8 1.8c.5 4 2.200 5.700 6.200 6.200-4 .5-5.700 2.200-6.200 6.200-.5-4-2.200-5.700-6.200-6.200 4-.5 5.700-2.200 6.200-6.200z',
@@ -236,7 +237,7 @@ export default function ChatPage() {
             <Link to="/send"><I d={ICON.send} />{tr('Send', '发送')}</Link>
             <Link to="/shares"><I d={ICON.shares} />{tr('Shares', '股票')}</Link>
             <Link to="/launch"><I d={ICON.launch} />{tr('Launch', '发行')}</Link>
-            <button type="button" onClick={() => setPanel('agents')}><I d={ICON.star} />{tr('Agents', '智能体')}</button>
+            <Link to="/quantum"><I d={ICON.shield} />{tr('Quantum', '量子检测')}</Link>
           </div>
         </nav>
         <div className="cx-token">
@@ -244,6 +245,7 @@ export default function ChatPage() {
           {XENETRA.ca ? <span><code>CA {XENETRA.ca.slice(0, 6)}…{XENETRA.ca.slice(-4)}</code><button type="button" onClick={() => void navigator.clipboard.writeText(XENETRA.ca)}>{tr('Copy', '复制')}</button></span> : <Link to="/xenetra" className="cx-open">{tr('Token page', '代币页面')} →</Link>}
         </div>
         <div className="cx-bottom">
+          <button type="button" onClick={() => setPanel('agents')}><I d={ICON.star} />{tr('Agents', '智能体')}</button>
           <Link to="/docs"><I d={ICON.doc} />{tr('Docs', '文档')}</Link>
           <button type="button" onClick={() => setPanel('settings')}><I d={ICON.set} />{tr('Settings', '设置')}</button>
         </div>

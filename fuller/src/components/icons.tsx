@@ -21,3 +21,5 @@ export const RocketIcon = (p: IconProps) => <Base {...p}><path d="M9 15l-3-3c1-4
 export const TrendIcon = (p: IconProps) => <Base {...p}><path d="M3 17l6-6 4 4 8-8M15 7h6v6" /></Base>
 export const BarsIcon = (p: IconProps) => <Base {...p}><path d="M3 20h18M7 16V9M12 16V4M17 16v-5" /></Base>
 export const WalletIcon = (p: IconProps) => <Base {...p}><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M16 12h.01M3 10h18" /></Base>
+export const DownloadIcon = (p: IconProps) => <Base {...p}><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></Base>
+export const BellIcon = (p: IconProps) => <Base {...p}><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></Base>

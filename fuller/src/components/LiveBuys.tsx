@@ -5,52 +5,16 @@ import { Avatar, Box } from '@mui/material'
 import { Link } from 'react-router-dom'
 import { t } from '../theme/tokens'
 import { T, tr } from '../lib/i18n'
-import { PERP_MARKETS, marketOf } from '../lib/aster'
+import { marketOf } from '../lib/aster'
+import { useLiveBuys } from '../lib/liveBuys'
 import { price } from '../lib/perpFormat'
-
-type Buy = { id: string; symbol: string; qty: number; price: number; time: number }
-type Agg = { a: number; p: string; q: string; T: number; m: boolean }
-const API = 'https://fapi.asterdex.com'
-const WS = `wss://fstream.asterdex.com/stream?streams=${PERP_MARKETS.map((m) => `${m.symbol.toLowerCase()}@aggTrade`).join('/')}`
-const KEEP = 40
-
-const ago = (ms: number) => {
-  const s = Math.max(0, Math.round((Date.now() - ms) / 1000))
-  return s < 60 ? tr(`${s}s`, `${s}秒`) : s < 3600 ? tr(`${Math.round(s / 60)}m`, `${Math.round(s / 60)}分`) : s < 86400 ? tr(`${Math.round(s / 3600)}h`, `${Math.round(s / 3600)}小时`) : tr(`${Math.round(s / 86400)}d`, `${Math.round(s / 86400)}天`)
-}
-const merge = (a: Buy[], b: Buy[]) => [...new Map([...a, ...b].map((x) => [x.id, x])).values()].sort((x, y) => y.time - x.time).slice(0, KEEP)
-
-function useLiveBuys() {
-  const [buys, setBuys] = useState<Buy[]>([])
-  useEffect(() => {
-    let dead = false, ws: WebSocket | null = null, wait = 1000, timer = 0
-    // Recent buys for each market, so the strip is full at once even when the books are quiet.
-    void Promise.all(PERP_MARKETS.map(async (m) => {
-      try {
-        const r = (await (await fetch(`${API}/fapi/v1/aggTrades?symbol=${m.symbol}&limit=20`)).json()) as Agg[]
-        return r.filter((x) => !x.m).map((x) => ({ id: `${m.symbol}-${x.a}`, symbol: m.symbol, qty: +x.q, price: +x.p, time: x.T }))
-      } catch { return [] }
-    })).then((all) => { if (!dead) setBuys((b) => merge(b, all.flat())) })
-    const open = () => {
-      ws = new WebSocket(WS)
-      ws.onopen = () => { wait = 1000 }
-      ws.onmessage = (e) => {
-        const d = (JSON.parse(e.data as string) as { data?: Agg & { s: string } }).data
-        if (d && !d.m) setBuys((b) => merge([{ id: `${d.s}-${d.a}`, symbol: d.s, qty: +d.q, price: +d.p, time: d.T }], b))
-      }
-      ws.onclose = () => { if (!dead) { timer = window.setTimeout(open, wait); wait = Math.min(wait * 2, 30_000) } }
-    }
-    open()
-    return () => { dead = true; clearTimeout(timer); ws?.close() }
-  }, [])
-  // Re-render each few seconds so the "ago" labels move.
-  const [, tick] = useState(0)
-  useEffect(() => { const i = setInterval(() => tick((n) => n + 1), 5000); return () => clearInterval(i) }, [])
-  return buys
-}
+import { ago } from '../lib/time'
 
 export function LiveBuys() {
-  const buys = useLiveBuys()
+  const buys = useLiveBuys().slice(0, 40)
+  // Re-render every few seconds so the "ago" labels move.
+  const [, tick] = useState(0)
+  useEffect(() => { const i = setInterval(() => tick((n) => n + 1), 5000); return () => clearInterval(i) }, [])
   return (
     <Box role="region" aria-label={tr('Latest buys', '最新买入')} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, height: 40, px: { xs: 2, md: 3 }, borderBottom: `1px solid ${t.color.border}`, background: t.color.page, overflow: 'hidden' }}>
       <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, flexShrink: 0, fontSize: 12, fontWeight: 600, color: t.color.text }}>
@@ -68,7 +32,7 @@ export function LiveBuys() {
                 <Avatar src={m.logo} alt="" sx={{ width: 16, height: 16, background: '#fff' }}>{m.ticker[0]}</Avatar>
                 <Box component="span" sx={{ color: t.color.up, fontWeight: 600 }}><T en="Buy" zh="买入" /></Box>
                 <b>{m.ticker}</b>
-                <span>${(b.qty * b.price).toLocaleString('en-US', { maximumFractionDigits: b.qty * b.price < 100 ? 2 : 0 })}</span>
+                <span>${b.usd.toLocaleString('en-US', { maximumFractionDigits: b.usd < 100 ? 2 : 0 })}</span>
                 <Box component="span" sx={{ color: t.color.textLabel }}>@ {price(b.price)} · {ago(b.time)}</Box>
               </Box>
             </Box>

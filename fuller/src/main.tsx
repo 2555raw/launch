@@ -8,6 +8,7 @@ import { theme } from './theme/mui'
 import { THEME_CSS } from './theme/tokens'
 import { WalletProvider } from './components/WalletProvider'
 import { initSecureStore } from './lib/secureStore'
+import './lib/install'
 import App from './App'
 import './index.css'
 

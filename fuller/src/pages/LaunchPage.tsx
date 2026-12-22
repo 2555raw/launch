@@ -107,16 +107,19 @@ function Verify() {
 }
 
 export default function LaunchPage() {
-  const { hash } = useLocation()
+  const { hash, search } = useLocation()
+  // /launch?company=TENCENT: pair with its stock token if there is one, otherwise link the company.
+  const asked = marketOf(new URLSearchParams(search).get('company') ?? '')?.ticker
+  const askedStock = STOCKS.find((x) => x.ticker === asked)
   useEffect(() => { if (hash) setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'center' }), 50) }, [hash])
   const w = useWallet()
   const user = w.account?.address
   const [f, setF] = useState({ name: '', symbol: '', description: '', website: '', x: '', telegram: '', buy: '' })
   const [image, setImage] = useState<File | null>(null)
-  const [quote, setQuote] = useState<QuoteKey>('BABAB')
+  const [quote, setQuote] = useState<QuoteKey>(askedStock ? askedStock.key as QuoteKey : asked ? 'BNB' : 'BABAB')
   const stock = stockOf(quote), pairs = useStockPairs(), prices = useStockPrices()
   const pick = (k: QuoteKey) => { setQuote(k); setF((v) => ({ ...v, buy: '' })) }
-  const [company, setCompany] = useState('')
+  const [company, setCompany] = useState(!askedStock && asked ? asked : '')
   const [step, setStep] = useState<Step | null>(null)
   const [error, setError] = useState('')
   const [done, setDone] = useState<Launched | null>(null)

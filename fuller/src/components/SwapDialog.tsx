@@ -29,11 +29,11 @@ function Line({ k, v }: { k: ReactNode; v: ReactNode }) {
   return <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, py: 0.75, fontSize: 13, borderTop: `1px solid ${t.color.border}` }}><Box sx={{ color: t.color.textMuted }}>{k}</Box><Box sx={{ ...num, textAlign: 'right' }}>{v}</Box></Box>
 }
 
-export function SwapDialog({ s, side: initial, onClose }: { s: SpotToken; side: 'buy' | 'sell'; onClose: () => void }) {
+export function SwapDialog({ s, side: initial, amount: start, onClose }: { s: SpotToken; side: 'buy' | 'sell'; amount?: string; onClose: () => void }) {
   const w = useWallet(), qc = useQueryClient()
   const user = w.account?.address
   const [side, setSide] = useState(initial)
-  const [text, setText] = useState('')
+  const [text, setText] = useState(start ?? '')
   const [phase, setPhase] = useState<Phase>('idle')
   const [msg, setMsg] = useState<{ ok: boolean; text: string; hash?: string } | null>(null)
   const from = { chainId: 56, address: side === 'buy' ? USDT : s.token }, to = { chainId: 56, address: side === 'buy' ? s.token : USDT }

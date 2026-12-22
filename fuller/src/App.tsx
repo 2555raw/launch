@@ -1,7 +1,7 @@
 import { Component, Suspense, lazy, useEffect, type ReactNode } from 'react'
 import { Box, Button, Typography } from '@mui/material'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { gutter } from './theme/tokens'
+import { DARK_PAGES, NIGHT, gutter, t } from './theme/tokens'
 import { Bt } from './theme/styles'
 import { T, tr } from './lib/i18n'
 import { BAR, StatusBar } from './components/StatusBar'
@@ -54,7 +54,7 @@ export default function App() {
     <>
       <Header />
       <Sidebar />
-      <Box sx={{ pl: { md: isApp(pathname) ? `${SIDE}px` : 0 }, display: 'flex', flexDirection: 'column', minHeight: '100dvh', pb: { md: isApp(pathname) ? `${BAR}px` : 0 } }}>
+      <Box sx={{ ...(DARK_PAGES.has(pathname) ? { ...NIGHT, background: t.color.page } : {}), pl: { md: isApp(pathname) ? `${SIDE}px` : 0 }, display: 'flex', flexDirection: 'column', minHeight: '100dvh', pb: { md: isApp(pathname) ? `${BAR}px` : 0 } }}>
       <Box component="main" sx={{ flex: 1 }}>
         <Boundary key={pathname}>
           <Suspense fallback={<PageSkeleton />}>

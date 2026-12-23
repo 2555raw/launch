@@ -175,10 +175,11 @@ function renderLanding() {
 
   const paint = () => {
     // hero: three pair cards
-    hc.innerHTML = ["TCOMon", "TCENTx", "JDon"].map(by).map((s) => `
-      <a class="hcard" href="launch.html?s=${slug2(s)}">
-        <div class="hc-top">${logo(s, "lg")}<div><b>${s.n} pair</b><small>${s.onchain} · ${s.src}</small></div><span class="hc-tag">Open</span></div>
-        <div class="hc-bot"><span class="hc-px">${fmtPx(s)}</span><span class="hc-ch"><span class="${cls(s.ch)}">${fmtPct(s.ch)}</span><small>24h</small></span></div>
+    hc.innerHTML = STOCKS.map((s) => `
+      <a class="stock-row" href="launch.html?s=${slug2(s)}">
+        ${logo(s)}
+        <div><div class="nm">${s.n}</div><div class="sub">${s.code} · ${s.onchain}</div></div>
+        <span class="chg ${cls(s.ch)}">${fmtPx(s)} ${fmtPct(s.ch)}</span>
       </a>`).join("");
     // live launches: open pairs until real launches replace them (index-page.mjs)
     const lg = $("#liveGrid");

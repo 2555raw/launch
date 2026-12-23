@@ -30,7 +30,7 @@ npm run dev
    ```
    Put the printed ID in `NEXT_PUBLIC_PLATFORM_ID`. Until then the site runs in preview mode on Raydium's default platform.
 2. **Set the variables** in Railway (see `.env.example`): `NEXT_PUBLIC_PLATFORM_ID`, `RPC_URL` (a paid RPC), optionally `PINATA_JWT`, `NEAR_INTENTS_JWT`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_TOKEN_MINT`.
-3. **Deploy**: Railway service with Root Directory `sombra`; `railway.json` holds the build and start commands.
+3. **Deploy**: Railway service with Root Directory `/sombra`; Railpack builds it and `railway.json` sets the start command.
 
 ## Rename
 

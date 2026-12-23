@@ -62,8 +62,10 @@ const $ = (s, r = document) => r.querySelector(s);
 const fmtPct = (v) => `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`;
 const cls = (v) => (v >= 0 ? "up" : "down");
 const fmtPx = (s) => (s.noPrice ? "≈ " : "") + "$" + (s.usd >= 100 ? s.usd.toFixed(2) : s.usd.toFixed(s.usd < 10 ? 3 : 2));
-const logo = (bg, m, extra = "") =>
-  `<span class="logo ${extra}" style="background:${bg}">${m}</span>`;
+const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+// Real company logos, stored in assets/logos as 96px square tiles.
+const logo = (s, extra = "") =>
+  `<img class="logo ${extra}" src="assets/logos/${slug(s.n)}.png" alt="${s.n}" width="26" height="26" loading="lazy" decoding="async">`;
 const initials = (name) => name.replace(/[^A-Za-z ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("");
 
 function toast(msg) {
@@ -156,7 +158,7 @@ function renderLanding() {
 
   pick.innerHTML = STOCKS.map((s) => `
     <a class="stock-row" href="launch.html?s=${encodeURIComponent(s.onchain)}">
-      ${logo(s.c, s.m)}
+      ${logo(s)}
       <div><div class="nm">${s.n}</div><div class="sub">${s.code} · ${s.onchain}</div></div>
       <span class="chg ${cls(s.ch)}" data-chg="${s.onchain}">${fmtPx(s)} ${fmtPct(s.ch)}</span>
     </a>`).join("");
@@ -168,7 +170,7 @@ function renderLanding() {
     ...STOCKS.map((s) => ({ n: s.n, code: s.onchain, c: s.c, m: s.m, ch: s.ch })),
     ...MORE.map(([n, code, c]) => ({ n, code, c, m: initials(n), ch: null })),
   ];
-  const item = (s) => `<div class="mq-item">${logo(s.c, s.m)}<div class="t">${s.n}<small>${s.code}</small></div>${s.ch === null ? "" : `<span class="c ${cls(s.ch)}">${fmtPct(s.ch)}</span>`}</div>`;
+  const item = (s) => `<div class="mq-item">${logo(s)}<div class="t">${s.n}<small>${s.code}</small></div>${s.ch === null ? "" : `<span class="c ${cls(s.ch)}">${fmtPct(s.ch)}</span>`}</div>`;
   const rows = [all.slice(0, 19), all.slice(19), [...all].reverse().slice(0, 18)];
   document.querySelectorAll(".marquee").forEach((m, i) => {
     const html = rows[i % rows.length].map(item).join("");
@@ -219,7 +221,7 @@ function renderLaunch() {
   const draw = () => {
     list.innerHTML = STOCKS.map((s, i) => `
     <button class="pick${i === state.sel ? " on" : ""}" data-i="${i}" type="button">
-      ${logo(s.c, s.m, "lg")}
+      ${logo(s, "lg")}
       <div><div class="nm">${s.n}</div><div class="sub">${s.code} · on-chain ${s.onchain} (${s.src})</div></div>
       <div class="px">${fmtPx(s)}<small class="${cls(s.ch)}">${s.live ? fmtPct(s.ch) : "price est."}</small></div>
     </button>`).join("");

@@ -102,8 +102,8 @@ input, textarea { font: inherit; }
 .pick-card h4 { font-size: 11px; font-weight: 500; color: var(--muted); padding: 2px 4px 8px; }
 .stock-row { display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 4px; }
 .stock-row:hover { background: var(--raise); }
-.logo { width: 26px; height: 26px; border-radius: 6px; flex: none; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px; color: #fff; letter-spacing: -.02em; }
-.logo.lg { width: 30px; height: 30px; font-size: 12px; }
+.logo { width: 26px; height: 26px; border-radius: 22%; flex: none; display: block; object-fit: cover; background: #fff; box-shadow: 0 0 0 1px rgba(31,27,14,.08); }
+.logo.lg { width: 30px; height: 30px; }
 .stock-row .nm { font-size: 12px; font-weight: 500; line-height: 1.2; }
 .stock-row .sub { font-size: 9.5px; color: var(--muted); font-family: var(--mono); }
 .stock-row .chg { margin-left: auto; font-size: 11px; font-family: var(--mono); }
@@ -149,7 +149,7 @@ input, textarea { font: inherit; }
 .marquee:hover .marquee-track { animation-play-state: paused; }
 @keyframes scroll { to { transform: translateX(-100%); } }
 .mq-item { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-.mq-item .logo { width: 20px; height: 20px; font-size: 9px; border-radius: 5px; }
+.mq-item .logo { width: 24px; height: 24px; }
 .mq-item .t { font-size: 10px; line-height: 1.15; }
 .mq-item .t small { display: block; color: var(--muted); font-size: 8.5px; font-family: var(--mono); }
 .mq-item .c { font-family: var(--mono); font-size: 10px; }
@@ -202,7 +202,7 @@ input, textarea { font: inherit; }
 .split-l .row { display: flex; gap: 8px; margin-top: 12px; }
 .split-r { background: linear-gradient(140deg, #ffe08a 0%, #fff6d6 40%, #c9ec4a 80%, #8cc414 100%); padding: 22px; display: flex; align-items: center; }
 .call { border-top: 1px solid rgba(255,255,255,.08); padding-top: 8px; margin-top: 8px; display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: start; }
-.call .logo { width: 22px; height: 22px; font-size: 9px; }
+.call .logo { width: 22px; height: 22px; }
 .call .ret { font-size: 14px; text-align: right; }
 .call .ret small { display: block; font-size: 8px; color: #a89f7c; }
 

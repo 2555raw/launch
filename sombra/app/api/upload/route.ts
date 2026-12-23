@@ -33,7 +33,7 @@ export async function POST(req: Request) {
     symbol,
     description,
     image,
-    createdOn: "https://sombra.fun",
+    createdOn: "https://zelly.fun",
     ...(website && { website }),
     ...(twitter && { twitter }),
     ...(telegram && { telegram }),

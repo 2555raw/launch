@@ -1,4 +1,4 @@
-// Coin images are fetched by Sombra's server, so opening a page never sends your IP
+// Coin images are fetched by Zelly's server, so opening a page never sends your IP
 // to an IPFS gateway or a coin creator's host.
 const MAX = 3 * 1024 * 1024;
 

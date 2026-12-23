@@ -9,7 +9,7 @@ export default function CoinsPage() {
     <>
       <div className="page-head">
         <div>
-          <h1>Coins</h1>
+          <h1 className="with-friend"><img className="friend" src="/friend-orange.png" alt="" width={56} height={56} />Coins</h1>
           <p>Every coin launched on {BRAND}, priced in ZEC.</p>
         </div>
       </div>

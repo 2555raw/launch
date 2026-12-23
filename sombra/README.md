@@ -1,4 +1,4 @@
-# Sombra
+# Zelly
 
 A private-leaning launchpad for coins that trade in ZEC on Solana.
 
@@ -7,7 +7,7 @@ A private-leaning launchpad for coins that trade in ZEC on Solana.
 - **Launch, buy and sell** on Raydium LaunchLab, paired with ZEC (`A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS`), graduation at 12 ZEC into a Raydium CPMM pool.
 - **No third-party requests from the page**: Solana RPC (`/api/rpc`), Raydium (`/api/raydium`, `/api/history`), NEAR Intents (`/api/intents/*`) and coin images (`/api/img`) all go through the server. The only exception is the Terminal (Jupiter), which loads only when the user asks.
 
-Solana is public. Sombra breaks the link between a user's own wallet and their trades; it does not hide the trades.
+Solana is public. Zelly breaks the link between a user's own wallet and their trades; it does not hide the trades.
 
 ## Stack
 

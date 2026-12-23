@@ -11,9 +11,9 @@ import { Connection, Keypair, PublicKey } from "@solana/web3.js";
 import { Raydium, TxVersion, LAUNCHPAD_PROGRAM, getPdaPlatformId } from "@raydium-io/raydium-sdk-v2";
 import BN from "bn.js";
 
-const NAME = process.env.PLATFORM_NAME || "Sombra";
-const WEB = process.env.PLATFORM_WEB || "https://sombra.fun";
-const IMG = process.env.PLATFORM_IMG || "https://sombra.fun/icon.svg";
+const NAME = process.env.PLATFORM_NAME || "Zelly";
+const WEB = process.env.PLATFORM_WEB || "https://zelly.fun";
+const IMG = process.env.PLATFORM_IMG || "https://zelly.fun/logo.png";
 // Raydium's CPMM config that graduated pools use (the one in use by LaunchLab platforms today).
 const CPMM_CONFIG = new PublicKey("D4FPEruKEHrG5TenZ2mpDGEfu1iUvTiqBxvpU8HLBvC2");
 

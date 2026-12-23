@@ -108,7 +108,7 @@ export function useSigner(): Ctx {
 }
 
 export default function Providers({ children }: { children: ReactNode }) {
-  // The connection here is only used by the wallet adapter itself; Sombra's own calls go
+  // The connection here is only used by the wallet adapter itself; Zelly's own calls go
   // through rpcConnection() in lib/launchlab.ts.
   const endpoint = typeof window === "undefined" ? "http://localhost:3000/api/rpc" : `${window.location.origin}/api/rpc`;
   return (

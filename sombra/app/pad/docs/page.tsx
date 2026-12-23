@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "How it works" };
 export default function Docs() {
   return (
     <article className="prose">
-      <div className="page-head"><div><h1>How {BRAND} works</h1><p>And, as plainly as we can put it, how private it is.</p></div></div>
+      <div className="page-head"><div><h1 className="with-friend"><img className="friend" src="/friend-blue.png" alt="" width={56} height={56} />How {BRAND} works</h1><p>And, as plainly as we can put it, how private it is.</p></div></div>
 
       <h2>In one paragraph</h2>
       <p>

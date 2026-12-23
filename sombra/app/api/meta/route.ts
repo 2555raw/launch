@@ -13,7 +13,7 @@ export async function GET(req: Request) {
       symbol: (p.get("s") ?? "").slice(0, 10),
       description: (p.get("d") ?? "").slice(0, 200),
       image,
-      createdOn: "https://sombra.fun",
+      createdOn: "https://zelly.fun",
     },
     { headers: { "cache-control": "public, max-age=31536000, immutable" } },
   );

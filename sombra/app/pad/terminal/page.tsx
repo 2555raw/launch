@@ -9,7 +9,7 @@ export default async function TerminalPage({ searchParams }: { searchParams: Pro
     <>
       <div className="page-head">
         <div>
-          <h1>Terminal</h1>
+          <h1 className="with-friend"><img className="friend" src="/friend-green.png" alt="" width={56} height={56} />Terminal</h1>
           <p>Any token Jupiter routes, with ZEC or SOL. For coins that have graduated to their own pool.</p>
         </div>
       </div>

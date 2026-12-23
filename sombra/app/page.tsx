@@ -32,15 +32,6 @@ async function coins(): Promise<Coin[]> {
   }
 }
 
-const I = {
-  eye: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.9M6.4 6.5A17 17 0 0 0 2.5 12S6 19 12 19a9.6 9.6 0 0 0 4.6-1.2"/><path d="M9.9 10a3 3 0 0 0 4.1 4.1"/></svg>,
-  key: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L20 3m-3 3l3 3m-6 0l2 2"/></svg>,
-  shield: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>,
-  route: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></svg>,
-  off: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h4"/><path d="M4 20L20 4"/></svg>,
-  curve: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 20c7 0 11-4 13-9s3-7 5-8"/><path d="M3 4v16h18"/></svg>,
-};
-
 export default async function Home() {
   const [list, zec] = await Promise.all([coins(), zecPrice()]);
   const totalMc = list.reduce((s, c) => s + c.marketCap, 0);
@@ -85,7 +76,9 @@ export default async function Home() {
               </div>
             </div>
 
-            <div className="kiln" aria-label="Biggest coins right now">
+            <div className="mascot">
+              <img src="/logo.png" alt="Zelly" width={300} height={300} />
+            <div className="kiln" aria-label="Biggest coins right now" style={{ width: "100%" }}>
               <div className="kiln-head">
                 <b>Biggest right now</b>
                 <span>progress to its own pool</span>
@@ -102,6 +95,7 @@ export default async function Home() {
                 </Link>
               ))}
             </div>
+            </div>
           </div>
 
           <div className="wrap">
@@ -110,6 +104,9 @@ export default async function Home() {
               <div className="stat"><div className="k">Combined value</div><div className="v">{usd(totalMc)}</div><div className="s">market cap of {BRAND} coins</div></div>
               <div className="stat"><div className="k">Graduated</div><div className="v">{graduated}</div><div className="s">now in their own pool</div></div>
               <div className="stat"><div className="k">ZEC</div><div className="v">{zec ? `$${zec.toFixed(2)}` : "—"}</div><div className="s">what every coin trades in</div></div>
+            </div>
+            <div className="friends-banner">
+              <img src="/friends-1000.webp" srcSet="/friends-1000.webp 1000w, /friends.webp 2000w" sizes="(max-width: 1240px) 100vw, 1200px" alt="Zelly and her friends peeking over the clouds" />
             </div>
           </div>
         </section>
@@ -155,10 +152,10 @@ export default async function Home() {
             <h2 className="title">Zcash in. Coins traded.<br />Zcash out.</h2>
             <p className="sub">Four steps, and your own wallet is in none of them.</p>
             <div className="flow">
-              <div><small>01</small><b>Make a burner</b><p>A keypair made in your browser. It signs without pop-ups. Export its key any time, burn it when you are done.</p><div className="seen"><span className="yes">Unlinked</span></div></div>
-              <div><small>02</small><b>Fund from Zcash</b><p>Send ZEC from a shielded address to a one-time address. NEAR Intents delivers it to the burner as ZEC on Solana, plus a little SOL for fees.</p><div className="seen"><span className="yes">Sender hidden</span></div></div>
-              <div><small>03</small><b>Launch or trade</b><p>One signature launches a coin on Raydium LaunchLab, paired with ZEC from its first block. Buys and sells are one click.</p><div className="seen"><span className="no">Trades public</span></div></div>
-              <div><small>04</small><b>Send it home</b><p>Sell, then send the ZEC back to any Zcash address. Shield it on arrival and the trail ends there.</p><div className="seen"><span className="yes">Ends shielded</span></div></div>
+              <div><img className="friend" src="/friend-pink.png" alt="" width={56} height={56} /><small>01</small><b>Make a burner</b><p>A keypair made in your browser. It signs without pop-ups. Export its key any time, burn it when you are done.</p><div className="seen"><span className="yes">Unlinked</span></div></div>
+              <div><img className="friend" src="/friend-purple.png" alt="" width={56} height={56} /><small>02</small><b>Fund from Zcash</b><p>Send ZEC from a shielded address to a one-time address. NEAR Intents delivers it to the burner as ZEC on Solana, plus a little SOL for fees.</p><div className="seen"><span className="yes">Sender hidden</span></div></div>
+              <div><img className="friend" src="/friend-green.png" alt="" width={56} height={56} /><small>03</small><b>Launch or trade</b><p>One signature launches a coin on Raydium LaunchLab, paired with ZEC from its first block. Buys and sells are one click.</p><div className="seen"><span className="no">Trades public</span></div></div>
+              <div><img className="friend" src="/friend-orange.png" alt="" width={56} height={56} /><small>04</small><b>Send it home</b><p>Sell, then send the ZEC back to any Zcash address. Shield it on arrival and the trail ends there.</p><div className="seen"><span className="yes">Ends shielded</span></div></div>
             </div>
           </div>
         </section>
@@ -170,8 +167,8 @@ export default async function Home() {
             <div className="fees">
               <div>
                 <div className="fee-bar" aria-hidden>
-                  <div style={{ flex: PLATFORM_FEE_PPM, background: "var(--ember)", color: "#120d02" }}>{pct(PLATFORM_FEE_PPM)}</div>
-                  <div style={{ flex: CREATOR_FEE_PPM, background: "#8a6620" }}>{pct(CREATOR_FEE_PPM)}</div>
+                  <div style={{ flex: PLATFORM_FEE_PPM, background: "var(--ember)", color: "#fff" }}>{pct(PLATFORM_FEE_PPM)}</div>
+                  <div style={{ flex: CREATOR_FEE_PPM, background: "#ffb22e" }}>{pct(CREATOR_FEE_PPM)}</div>
                   <div style={{ flex: RAYDIUM_FEE_PPM, background: "var(--bg-3)" }}>{pct(RAYDIUM_FEE_PPM)}</div>
                 </div>
                 <p className="fee-total"><b>{pct(totalFee)}</b>of every trade on the curve, in ZEC. Moving ZEC between Zcash and Solana adds no {BRAND} fee.</p>
@@ -194,25 +191,25 @@ export default async function Home() {
               <svg viewBox="0 0 1000 300" role="img" aria-label="Bonding curve rising until graduation">
                 <defs>
                   <linearGradient id="cv" x1="0" x2="1">
-                    <stop offset="0" stopColor="#4a3a14" />
-                    <stop offset=".7" stopColor="#f2b33d" />
-                    <stop offset="1" stopColor="#ffe2a3" />
+                    <stop offset="0" stopColor="#9fd3ff" />
+                    <stop offset=".7" stopColor="#0f8cff" />
+                    <stop offset="1" stopColor="#ffb22e" />
                   </linearGradient>
                   <linearGradient id="cvf" x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="0" stopColor="rgba(242,179,61,.25)" />
-                    <stop offset="1" stopColor="rgba(242,179,61,0)" />
+                    <stop offset="0" stopColor="rgba(15,140,255,.22)" />
+                    <stop offset="1" stopColor="rgba(15,140,255,0)" />
                   </linearGradient>
                 </defs>
-                {[60, 120, 180, 240].map((y) => <line key={y} x1="0" x2="1000" y1={y} y2={y} stroke="#1f2227" />)}
+                {[60, 120, 180, 240].map((y) => <line key={y} x1="0" x2="1000" y1={y} y2={y} stroke="#e3effa" />)}
                 <path d="M20 280 C 300 270, 520 230, 700 120 L 700 280 Z" fill="url(#cvf)" />
                 <path d="M20 280 C 300 270, 520 230, 700 120" fill="none" stroke="url(#cv)" strokeWidth="4" strokeLinecap="round" />
-                <path d="M700 120 C 780 90, 880 70, 980 40" fill="none" stroke="#eceae4" strokeWidth="3" strokeDasharray="2 10" strokeLinecap="round" />
-                <line x1="700" x2="700" y1="20" y2="290" stroke="#2d3138" strokeDasharray="4 6" />
-                <circle cx="20" cy="280" r="7" fill="#f2b33d" />
-                <circle cx="700" cy="120" r="9" fill="#ffe2a3" />
-                <text x="34" y="262" fill="#a2a5ac" fontSize="15">launch</text>
-                <text x="712" y="40" fill="#a2a5ac" fontSize="15">{GRADUATE_AT_ZEC} ZEC raised · own pool</text>
-                <text x="360" y="228" fill="#6f737b" fontSize="15">bonding curve</text>
+                <path d="M700 120 C 780 90, 880 70, 980 40" fill="none" stroke="#ffb22e" strokeWidth="3" strokeDasharray="2 10" strokeLinecap="round" />
+                <line x1="700" x2="700" y1="20" y2="290" stroke="#b8d6f2" strokeDasharray="4 6" />
+                <circle cx="20" cy="280" r="7" fill="#0f8cff" />
+                <circle cx="700" cy="120" r="9" fill="#ffb22e" />
+                <text x="34" y="262" fill="#4f6b87" fontSize="15">launch</text>
+                <text x="712" y="40" fill="#4f6b87" fontSize="15">{GRADUATE_AT_ZEC} ZEC raised · own pool</text>
+                <text x="360" y="228" fill="#7a90a6" fontSize="15">bonding curve</text>
               </svg>
               <div className="curve-legend">
                 <div><b>Launched in one signature</b><span>The coin and an optional first buy, in one go. About {LAUNCH_RENT_SOL} SOL of network rent, nothing else.</span></div>
@@ -228,18 +225,19 @@ export default async function Home() {
             <span className="eyebrow">05 · Built in</span>
             <h2 className="title">Everything a launchpad needs.<br />Nothing that watches you.</h2>
             <div className="grid6">
-              <div className="cell"><div className="ico">{I.key}</div><h3>Burner wallet</h3><p>Lives in this browser, signs without pop-ups, exports its key, burns in one click. Make a new one for every coin if you like.</p></div>
-              <div className="cell"><div className="ico">{I.route}</div><h3>Zcash in and out</h3><p>One-time deposit addresses through NEAR Intents, both ways. Confidential settlement when the operator turns it on.</p></div>
-              <div className="cell"><div className="ico">{I.off}</div><h3>No accounts, no trackers</h3><p>No sign-up, no email, no cookies, no analytics scripts. The page loads no third-party code until you open the Terminal.</p></div>
-              <div className="cell"><div className="ico">{I.eye}</div><h3>RPC behind a proxy</h3><p>Your browser talks only to {BRAND}. RPC providers see {BRAND}'s server, not you.</p></div>
-              <div className="cell"><div className="ico">{I.shield}</div><h3>Quoted before you sign</h3><p>Every launch and trade is built in your browser and shown as a quote, with its minimum out, before anything is signed.</p></div>
-              <div className="cell"><div className="ico">{I.curve}</div><h3>Paired with ZEC</h3><p>Every coin trades against ZEC from its first block, on Raydium LaunchLab, and graduates to a Raydium pool.</p></div>
+              <div className="cell"><img className="friend" src="/friend-yellow.png" alt="" width={56} height={56} /><h3>Burner wallet</h3><p>Lives in this browser, signs without pop-ups, exports its key, burns in one click. Make a new one for every coin if you like.</p></div>
+              <div className="cell"><img className="friend" src="/friend-pink.png" alt="" width={56} height={56} /><h3>Zcash in and out</h3><p>One-time deposit addresses through NEAR Intents, both ways. Confidential settlement when the operator turns it on.</p></div>
+              <div className="cell"><img className="friend" src="/friend-purple.png" alt="" width={56} height={56} /><h3>No accounts, no trackers</h3><p>No sign-up, no email, no cookies, no analytics scripts. The page loads no third-party code until you open the Terminal.</p></div>
+              <div className="cell"><img className="friend" src="/friend-green.png" alt="" width={56} height={56} /><h3>RPC behind a proxy</h3><p>Your browser talks only to {BRAND}. RPC providers see {BRAND}'s server, not you.</p></div>
+              <div className="cell"><img className="friend" src="/friend-red.png" alt="" width={56} height={56} /><h3>Quoted before you sign</h3><p>Every launch and trade is built in your browser and shown as a quote, with its minimum out, before anything is signed.</p></div>
+              <div className="cell"><img className="friend" src="/friend-blue.png" alt="" width={56} height={56} /><h3>Paired with ZEC</h3><p>Every coin trades against ZEC from its first block, on Raydium LaunchLab, and graduates to a Raydium pool.</p></div>
             </div>
           </div>
         </section>
 
         <section className="final">
           <div className="wrap">
+            <img className="friend lg" src="/logo.png" alt="" width={96} height={96} />
             <h2>Launch your token.<br />Keep your wallet to yourself.</h2>
             <p>The private launchpad paired with $ZEC. Fund a burner from a shielded Zcash address, launch in one signature, trade against Zcash. No account, nothing to install.</p>
             <div className="ctas">

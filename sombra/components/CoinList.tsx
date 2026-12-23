@@ -44,6 +44,7 @@ export default function CoinList() {
       {coins === null && <div className="coins">{Array.from({ length: 6 }, (_, i) => <div key={i} className="skeleton" />)}</div>}
       {coins && coins.length === 0 && (
         <div className="empty">
+          <img className="friend lg" src={error ? "/friend-red.png" : "/friend-yellow.png"} alt="" width={96} height={96} />
           <h3>{error ? "Coins could not be loaded" : "No coins yet"}</h3>
           <p>{error ? "Raydium's API did not answer. Try again in a moment." : "Be the first to launch one."}</p>
           {!error && <Link href="/pad/launch" className="btn btn-fire" style={{ marginTop: 12 }}>Launch a coin</Link>}

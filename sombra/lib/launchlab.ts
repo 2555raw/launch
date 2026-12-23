@@ -19,7 +19,7 @@ export type Signer = { publicKey: PublicKey; signAll: SignAll };
 
 export function rpcConnection(): Connection {
   const origin = typeof window === "undefined" ? "http://localhost:3000" : window.location.origin;
-  // Every RPC call goes through Sombra's own proxy, so RPC providers never see your IP.
+  // Every RPC call goes through Zelly's own proxy, so RPC providers never see your IP.
   // Confirmation is polled (see confirm()), so no websocket is needed.
   return new Connection(`${origin}/api/rpc`, { commitment: "confirmed" });
 }
@@ -28,7 +28,7 @@ async function load(connection: Connection, s: Signer) {
   const raydium = await Raydium.load({
     connection,
     owner: s.publicKey,
-    // The SDK's type covers legacy and versioned transactions; Sombra only builds v0.
+    // The SDK's type covers legacy and versioned transactions; Zelly only builds v0.
     signAllTransactions: s.signAll as never,
     cluster: "mainnet",
     disableFeatureCheck: true,
@@ -36,7 +36,7 @@ async function load(connection: Connection, s: Signer) {
     blockhashCommitment: "finalized",
     urlConfigs: { BASE_HOST: `${window.location.origin}/api/raydium` },
   });
-  // The SDK would fetch Raydium's list of launch configs from the browser. Sombra passes every
+  // The SDK would fetch Raydium's list of launch configs from the browser. Zelly passes every
   // curve parameter itself, so the list is not needed and no request leaves for Raydium.
   (raydium.api as unknown as { fetchLaunchConfigs: () => Promise<unknown[]> }).fetchLaunchConfigs = async () => [];
   return raydium;

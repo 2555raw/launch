@@ -8,7 +8,7 @@ export default function LaunchPage() {
     <>
       <div className="page-head">
         <div>
-          <h1>Launch a coin</h1>
+          <h1 className="with-friend"><img className="friend" src="/friend-pink.png" alt="" width={56} height={56} />Launch a coin</h1>
           <p>Name it, give it a picture, and sign once. It trades in ZEC from its first block.</p>
         </div>
       </div>

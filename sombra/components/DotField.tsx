@@ -41,7 +41,7 @@ export default function DotField() {
           const wave = 0.5 + 0.5 * Math.sin(x * 0.012 + y * 0.018 + t * 3);
           const a = 0.07 + wave * 0.06 + lit * 0.75;
           const r = 1 + lit * 1.4;
-          ctx.fillStyle = lit > 0.05 ? `rgba(242,179,61,${a})` : `rgba(236,234,228,${a})`;
+          ctx.fillStyle = lit > 0.05 ? `rgba(15,140,255,${a})` : `rgba(13,42,71,${a * 0.8})`;
           ctx.beginPath();
           ctx.arc(x, y, r, 0, Math.PI * 2);
           ctx.fill();

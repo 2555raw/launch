@@ -23,7 +23,7 @@ const APP = [
 export function Brand() {
   return (
     <Link href="/" className="brand" aria-label={`${BRAND} home`}>
-      <img src="/icon.svg" alt="" width={30} height={30} />
+      <img src="/logo-64.png" alt="" width={34} height={34} />
       <span>{BRAND.toLowerCase()}</span>
     </Link>
   );

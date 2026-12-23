@@ -63,11 +63,11 @@ export default function PriceChart({ poolId, symbol }: { poolId: string; symbol:
       {k && k.length === 0 && <div className="empty" style={{ padding: 40 }}>No trades yet.</div>}
       {geo && k && (
         <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }} role="img" aria-label={`${symbol} price chart`}>
-          {[0.25, 0.5, 0.75].map((f) => <line key={f} x1={0} x2={W} y1={H * f} y2={H * f} stroke="#1f2227" />)}
+          {[0.25, 0.5, 0.75].map((f) => <line key={f} x1={0} x2={W} y1={H * f} y2={H * f} stroke="#dcebf8" />)}
           {k.map((c, i) => {
             const x = P + i * geo.step + geo.step / 2;
             const up = c.c >= c.o;
-            const col = up ? "#4ade80" : "#ff5468";
+            const col = up ? "#16a34a" : "#e11d48";
             const top = geo.y(Math.max(c.o, c.c));
             const bot = geo.y(Math.min(c.o, c.c));
             return (

@@ -1,7 +1,7 @@
 // Everything the site needs to know about its brand and the chain, in one place.
 // To rename the launchpad, change BRAND and TICKER here.
-export const BRAND = "Sombra";
-export const TICKER = "SOMBRA";
+export const BRAND = "Zelly";
+export const TICKER = "ZELLY";
 export const TAGLINE = "The private launchpad paired with $ZEC.";
 export const SUBLINE = "Launch your token, trade against Zcash, keep your wallet to yourself.";
 
@@ -15,16 +15,16 @@ export const ZEC_MINT = "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS";
 export const ZEC_DECIMALS = 8;
 export const WSOL_MINT = "So11111111111111111111111111111111111111112";
 
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://sombra.fun";
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://zelly.fun";
 export const TOKEN_MINT = process.env.NEXT_PUBLIC_TOKEN_MINT || "";
-export const X_HANDLE = "sombrafun";
+export const X_HANDLE = "zellyfun";
 
-// Curve of every Sombra coin.
+// Curve of every Zelly coin.
 export const SUPPLY = 1_000_000_000;
 export const SOLD_ON_CURVE = 793_100_000;
 export const GRADUATE_AT_ZEC = 12;
 
-// Fees of the Sombra platform, as set by scripts/create-platform.mjs (parts per million).
+// Fees of the Zelly platform, as set by scripts/create-platform.mjs (parts per million).
 export const PLATFORM_FEE_PPM = 10_000; // 1%
 export const CREATOR_FEE_PPM = 5_000; // 0.5%
 export const RAYDIUM_FEE_PPM = 2_500; // 0.25%

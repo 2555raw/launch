@@ -78,7 +78,7 @@ function Reveal({ text, className }: { text: string; className?: string }) {
 function Header() {
   return (
     <header className="lx-header">
-      <Link to="/" className="lx-brand" aria-label={`${BRAND.name} ${BRAND.zh}`}>
+      <Link to="/" className="lx-brand" aria-label={`${BRAND.name} ${BRAND.zh}`} onClick={(e) => { if (location.pathname === '/') { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); if (location.hash) history.replaceState(null, '', '/') } }}>
         <img src="/brand/avatar-128.webp" alt="" width={32} height={32} />
         <span className="lx-word">{BRAND.name.toUpperCase()}</span>
       </Link>

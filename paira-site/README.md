@@ -2,7 +2,7 @@
 
 抗量子签名发射平台 — quantum-resistant signature launch platform on BNB Chain.
 
-Static site, no build step: plain HTML, CSS and vanilla JS. Colours: electric deep blue, white, bottle green.
+Static site, no build step: plain HTML, CSS and vanilla JS. Colours: yellow and pastel white. Layout follows the reference landing section by section.
 
 ```
 index.html   landing: hero with stock picker, live launches, how signing works, stock marquee,

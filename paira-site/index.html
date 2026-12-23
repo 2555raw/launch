@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PAIRA — post-quantum launchpad on BNB Chain</title>
-  <meta name="description" content="Post-quantum launchpad on BNB Chain. Every launch is signed with an ML-DSA-44 key and verified on-chain before it hits Flap.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050a2a'/%3E%3Crect x='7' y='8' width='16' height='14' rx='3' fill='none' stroke='white' stroke-width='2'/%3E%3Crect x='20' y='19' width='6' height='6' rx='1.5' fill='%231f9a64'/%3E%3C/svg%3E">
+  <title>PAIRA — launch tokens paired with HK stocks</title>
+  <meta name="description" content="Launch tokens paired with HK stocks on BNB Chain. Every launch is signed with an ML-DSA-44 post-quantum key.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23fbf6e4'/%3E%3Crect x='7' y='8' width='16' height='14' rx='3' fill='none' stroke='%231f1b0e' stroke-width='2'/%3E%3Crect x='20' y='19' width='6' height='6' rx='1.5' fill='%23f5b800'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -17,21 +17,21 @@
 <!-- HERO -->
 <header class="hero field field-hero">
   <div class="vline" style="left:9%"></div><div class="vline" style="right:9%"></div>
-  <span class="bfly" data-bfly="64,b" style="left:55%;top:40px"></span>
-  <span class="bfly" data-bfly="56,g" style="right:12%;bottom:70px"></span>
+  <span class="bfly" data-bfly="64,y" style="left:55%;top:40px"></span>
+  <span class="bfly" data-bfly="56,w" style="right:12%;bottom:70px"></span>
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <span class="pill">抗量子签名发射平台 · Quantum-resistant signature launch platform</span>
-      <h1>Post-quantum launchpad<br>on BNB Chain.</h1>
-      <p class="lead">Every launch is signed with an ML-DSA-44 key and verified on-chain before it hits Flap. Pick a Hong Kong stock, name your token, sign it with a NIST post-quantum signature and launch — no ECDSA-only key stands between your token and a quantum attacker.</p>
+      <a class="pill" href="#">𝕏 Follow @paira_xyz for new launches ↗</a>
+      <h1>Launch tokens paired<br>with HK stocks.</h1>
+      <p class="lead">Pick a Hong Kong stock, name your token and launch in seconds. Every token is paired with a real on-chain stock token, and every launch is signed with an ML-DSA-44 post-quantum key and verified before it hits Flap. Liquidity is locked forever, the price never drops below launch, and trading fees go to the creator.</p>
       <div class="hero-cta">
-        <a class="btn btn-white" href="launch.html">Launch a token ↗</a>
-        <a class="btn btn-ghost" href="#how">How signing works</a>
+        <a class="btn btn-dark" href="launch.html">Launch a token ↗</a>
+        <a class="btn btn-ghost" href="#launches">Browse tokens</a>
       </div>
       <div class="hero-stats">
-        <div><b>ML-DSA-44</b><span>FIPS 204 signature</span></div>
-        <div><b>2,420 B</b><span>signature, verified on-chain</span></div>
-        <div><b>→ Flap</b><span>only after the check passes</span></div>
+        <div><b>0.005 BNB</b><span>Launch fee</span></div>
+        <div><b>50%</b><span>of LP fees to creator</span></div>
+        <div><b>Forever</b><span>Liquidity locked</span></div>
       </div>
     </div>
     <aside class="pick-card">
@@ -43,11 +43,11 @@
 </header>
 
 <!-- LIVE LAUNCHES -->
-<section class="sec" id="how">
+<section class="sec" id="launches">
   <div class="wrap">
     <div class="sec-head">
       <h2>Live launches</h2>
-      <div class="aside">Every token carries an ML-DSA-44 signature, checkable on-chain. <span class="select">All tokens ▾</span></div>
+      <div class="aside">Every token is paired with a real stock, verifiable on-chain. <span class="select">All tokens ▾</span></div>
     </div>
     <div class="grid3">
       <div class="skel"><i></i><i></i><i></i></div>
@@ -55,11 +55,11 @@
       <div class="skel"><i></i><i></i><i></i></div>
     </div>
     <div class="grid3" style="margin-top:34px">
-      <div class="step"><span class="n">01</span><h3>Generate an ML-DSA-44 key</h3><p>Your browser makes a post-quantum key pair (FIPS 204, lattice-based). The 1,312-byte public key becomes the token's launch identity; the secret key never leaves your device.</p></div>
-      <div class="step"><span class="n">02</span><h3>Sign the launch</h3><p>Name, ticker, paired stock, supply and initial buy are hashed and signed in one 2,420-byte ML-DSA-44 signature. Change one field and the signature no longer matches.</p></div>
-      <div class="step"><span class="n">03</span><h3>Verified on-chain, then Flap</h3><p>The verifier contract on BNB Chain checks the signature against the public key. Only a launch that passes is handed to Flap; a forged or altered one is rejected. The verifier is not deployed yet — see Verified contracts.</p></div>
+      <div class="step"><span class="n">01</span><h3>Pick an HK stock</h3><p>Tencent, Alibaba, JD, PDD, Zhipu and more: 13 Hong Kong and US-listed Chinese stocks. Your token trades against that company's on-chain stock token.</p></div>
+      <div class="step"><span class="n">02</span><h3>Name it, launch it</h3><p>Name, ticker, image. The launch is signed with your ML-DSA-44 key (抗量子签名), the full 1B supply goes into the pool, and you can make the first buy in the same transaction.</p></div>
+      <div class="step"><span class="n">03</span><h3>Locked, floored, shared</h3><p>The liquidity is locked forever, the price never drops below launch, and 50% of pool fees go to the creator. Anyone can trigger the payout.</p></div>
     </div>
-    <div class="center"><a class="btn btn-white" href="launch.html">Launch a token ↗</a></div>
+    <div class="center"><a class="btn btn-dark" href="launch.html">Launch a token ↗</a></div>
   </div>
 </section>
 
@@ -71,96 +71,98 @@
   <div class="marquee"></div>
 </section>
 
-<!-- WHY POST-QUANTUM -->
-<section class="band field field-green">
+<!-- ONE PLACE -->
+<section class="band field field-soft">
   <div class="vline" style="left:9%"></div><div class="vline" style="right:9%"></div>
   <div class="band-card">
-    <span class="bfly" data-bfly="58,b" style="right:24px;top:10px"></span>
-    <span class="bfly" data-bfly="46,g" style="right:90px;top:80px"></span>
-    <h2>Launches a quantum computer can't forge.</h2>
+    <span class="bfly" data-bfly="58,y" style="right:24px;top:10px"></span>
+    <span class="bfly" data-bfly="46,w" style="right:90px;top:80px"></span>
+    <span class="bfly" data-bfly="54,y" style="right:20px;top:150px"></span>
+    <h2>One place to understand China's markets.</h2>
     <div class="band-stats">
-      <div><b>1,312</b><span>Public key<br>bytes</span></div>
-      <div><b>2,420</b><span>Signature<br>bytes</span></div>
-      <div><b>128-bit</b><span>NIST security<br>category 2</span></div>
-      <div><b>0</b><span>ECDSA-only<br>launches</span></div>
+      <div><b>37</b><span>Tracked (SH / SZ)</span></div>
+      <div><b>29</b><span>Hong Kong</span></div>
+      <div><b>29</b><span>US-listed &amp; ETFs</span></div>
+      <div><b>—</b><span>Tradable on BNB Chain</span></div>
     </div>
-    <p>ECDSA, the curve behind every Ethereum-style wallet, falls to Shor's algorithm. ML-DSA-44 is the lattice signature NIST standardised in FIPS 204. Each launch carries both, so the token's origin stays provable after the curve does not.</p>
+    <p>Prices in CNY, HKD and USD are converted live onto one scale. Bundle the companies you believe in into an index anyone can track — and when every constituent has an on-chain token, buy the whole basket directly.</p>
   </div>
 </section>
 
-<!-- SIGN / VERIFY / FLAP -->
+<!-- TRACK / INVEST / CALL -->
 <section class="sec">
   <div class="wrap">
     <div class="sec-head">
-      <h2>Sign. Verify. Flap.</h2>
-      <div class="aside">One key, three steps. Every launch is signed in your browser, checked by a contract, and only then goes live on Flap.</div>
+      <h2>Track. Invest. Call it.</h2>
+      <div class="aside">One dataset, three ways to use it. Every return is computed from real market data, and every on-chain action can be verified on the chain.</div>
     </div>
     <div class="grid3">
       <div class="feat">
-        <div class="feat-top"><h3>Key generation</h3><p>ML-DSA-44 key pair made locally with a CSPRNG seed. The public key hash is stored with the token.</p></div>
+        <div class="feat-top"><h3>Index tracking</h3><p>Combine any Shanghai, Shenzhen, Hong Kong or US stocks into an index, with NAV, volatility and drawdown computed daily in USD.</p></div>
         <div class="feat-shot">
           <div class="term">
-            <div class="hd"><span>~ paira keygen</span><span>ML-DSA-44</span></div>
-            <div><span class="bl">seed</span>  32 B · crypto.getRandomValues</div>
-            <div><span class="bl">pk</span>    1,312 B</div>
-            <div><span class="bl">sk</span>    2,560 B <span class="ok">· stays local</span></div>
-            <div><span class="bl">pkHash</span> 0x7c1e…a94b</div>
-            <div class="ok">✓ key ready</div>
+            <div class="hd"><span>~ cn-ai-index</span><span>NAV 112.4</span></div>
+            <div><span class="yl">Index</span>   China AI  <span class="tag d">7 stocks</span></div>
+            <div><span class="yl">Tencent</span> 22% <span class="tag d">Hong Kong</span></div>
+            <div><span class="yl">Cambricon</span> 18% <span class="tag d">STAR</span></div>
+            <div><span class="yl">Zhipu</span>   15% <span class="tag d">Hong Kong</span></div>
+            <div class="up">+12.40% <span style="color:#a89f7c">· since base</span></div>
+            <div style="color:#a89f7c">NAV $1.124 · computed daily in USD</div>
           </div>
         </div>
-        <div class="feat-foot"><span class="brand-sm">PAIRA</span><span>Keygen</span></div>
+        <div class="feat-foot"><span class="brand-sm">PAIRA</span><span>Track</span></div>
       </div>
       <div class="feat">
-        <div class="feat-top"><h3>On-chain verification</h3><p>The verifier contract checks the 2,420-byte signature over the launch hash before anything is deployed.</p></div>
+        <div class="feat-top"><h3>On-chain investing</h3><p>When every constituent has a tokenized version on BNB Chain, buy the whole basket with USDT in one click.</p></div>
         <div class="feat-shot g">
           <div class="term">
-            <div class="hd"><span>verifyLaunch()</span><span class="tag g">BSC</span></div>
-            <div>msg   keccak256(launch)</div>
-            <div>sig   2,420 B</div>
-            <div>pk    0x7c1e…a94b</div>
-            <div class="ok">✓ ML-DSA-44 valid</div>
-            <div class="wh">→ forward to Flap</div>
+            <div class="hd"><span>↯ Buy China ADRs · 5x stocks</span><span class="tag">BSC</span></div>
+            <div>→ Loading…</div>
+            <div>→ Loading…</div>
+            <div>→ Loading…</div>
+            <div class="wh">Preview first, then sign</div>
+            <div style="color:#a89f7c">Prices, slippage and fees for every swap are shown before you confirm.</div>
           </div>
         </div>
-        <div class="feat-foot"><span class="brand-sm">PAIRA</span><span>Verifier</span></div>
+        <div class="feat-foot"><span class="brand-sm">PAIRA</span><span>Invest</span></div>
       </div>
       <div class="feat">
-        <div class="feat-top"><h3>Live on Flap</h3><p>Verified launches go to Flap's bonding curve, paired with the stock you chose. Unsigned ones never get there.</p></div>
+        <div class="feat-top"><h3>Verified calls</h3><p>Pick a long or short call. The server records the entry price the moment you post, and results are settled using closing prices.</p></div>
         <div class="feat-shot w">
           <div class="term">
-            <div class="hd"><span>✓ Launch live</span><span class="tag">FLAP</span></div>
-            <div class="wh">Aliyun Universe · $ALIYUN</div>
-            <div>pair   ALIYUN / BABAB</div>
-            <div>sig    <span class="ok">ML-DSA-44 ✓</span></div>
-            <div>supply 1,000,000,000</div>
-            <div class="bl">curve  filling…</div>
+            <div class="hd"><span>✓ Call · recent</span><span class="tag r">• Verified</span></div>
+            <div class="wh">Long <span class="yl">China AI</span> · 7d</div>
+            <div>Entry  $93.77</div>
+            <div>Now    <span class="up">+ 21%</span></div>
+            <div class="wh" style="margin-top:4px">The leaderboard only counts results</div>
+            <div style="color:#a89f7c">Average returns, win rate and best call are all computed automatically from the record.</div>
           </div>
         </div>
-        <div class="feat-foot"><span class="brand-sm">PAIRA</span><span>Flap</span></div>
+        <div class="feat-foot"><span class="brand-sm">PAIRA</span><span>Call</span></div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- FOUR MARKETS -->
-<section class="markets field field-blue">
+<section class="markets field field-warm">
   <div class="hline" style="top:110px"></div>
-  <span class="bfly" data-bfly="50,g" style="left:20%;bottom:40px"></span>
+  <span class="bfly" data-bfly="50,w" style="left:20%;bottom:40px"></span>
   <div class="wrap"><h2>Four markets, one board</h2></div>
   <div class="mk-grid">
-    <div class="mk"><span class="mk-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="#1f3dff"><rect x="10" y="2" width="4" height="20"/><rect x="5" y="8" width="14" height="3"/><rect x="3" y="15" width="18" height="3"/></svg></span><div><h3>Shanghai<small>Indexes</small></h3><p>Shanghai Stock Exchange · Main Board / STAR</p></div></div>
-    <div class="mk"><span class="mk-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="#0b5d3b"><rect x="3" y="6" width="4" height="15"/><rect x="10" y="2" width="4" height="19"/><rect x="17" y="9" width="4" height="12"/></svg></span><div><h3>Shenzhen<small>Indexes</small></h3><p>Shenzhen Stock Exchange · Main Board / ChiNext</p></div></div>
-    <div class="mk"><span class="mk-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="#1f3dff"><rect x="10" y="2" width="4" height="20"/><rect x="3" y="7" width="18" height="3"/><rect x="5" y="14" width="14" height="3"/></svg></span><div><h3>Hong Kong<small>Stocks</small></h3><p>Hong Kong Exchange · Main Board</p></div></div>
-    <div class="mk"><span class="mk-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="#0b5d3b"><path d="M2 6h6v4h8V6h6v6l-4 4v6h-4v-4h-4v4H6v-6l-4-4z"/></svg></span><div><h3>US-listed<small>Stocks</small></h3><p>US-listed Chinese companies · ADR / ETF</p></div></div>
+    <div class="mk"><span class="mk-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="#1f1b0e"><rect x="10" y="2" width="4" height="20"/><rect x="5" y="8" width="14" height="3"/><rect x="3" y="15" width="18" height="3"/></svg></span><div><h3>Shanghai<small>Indexes</small></h3><p>Shanghai Stock Exchange · Main Board / STAR</p></div></div>
+    <div class="mk"><span class="mk-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="#1f1b0e"><rect x="3" y="6" width="4" height="15"/><rect x="10" y="2" width="4" height="19"/><rect x="17" y="9" width="4" height="12"/></svg></span><div><h3>Shenzhen<small>Indexes</small></h3><p>Shenzhen Stock Exchange · Main Board / ChiNext</p></div></div>
+    <div class="mk"><span class="mk-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="#1f1b0e"><rect x="10" y="2" width="4" height="20"/><rect x="3" y="7" width="18" height="3"/><rect x="5" y="14" width="14" height="3"/></svg></span><div><h3>Hong Kong<small>Stocks</small></h3><p>Hong Kong Exchange · Main Board</p></div></div>
+    <div class="mk"><span class="mk-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="#1f1b0e"><path d="M2 6h6v4h8V6h6v6l-4 4v6h-4v-4h-4v4H6v-6l-4-4z"/></svg></span><div><h3>US-listed<small>Stocks</small></h3><p>US-listed Chinese companies · ADR / ETF</p></div></div>
   </div>
 </section>
 
-<!-- SIGNED LAUNCHES -->
+<!-- OFFICIAL THEME INDEXES -->
 <section class="sec alt">
   <div class="wrap">
     <div class="sec-head">
-      <h2>Signed launch registry</h2>
-      <div class="aside">Every launch with its public key hash and verification result, readable on-chain. <span class="select">All launches ▾</span></div>
+      <h2>Official theme indexes</h2>
+      <div class="aside">Fixed, public constituents. Performance before launch is backfilled, shown as a dashed line. <span class="select">All indexes ▾</span></div>
     </div>
     <div class="grid3">
       <div class="skel tall"><i></i><i></i><i></i></div><div class="skel tall"><i></i><i></i><i></i></div><div class="skel tall"><i></i><i></i><i></i></div>
@@ -169,29 +171,26 @@
 
     <div class="split" style="margin-top:60px">
       <div class="split-l">
-        <h2>Don't trust the launch.<br>Verify the signature.</h2>
-        <p>Anyone can check that a token was launched by the key it claims: the public key hash, the launch hash and the ML-DSA-44 signature are all public, and the verifier contract answers the same way for everyone.</p>
-        <div class="row"><a class="btn btn-dark" href="launch.html">Sign a launch ↗</a><a class="btn btn-ghost-dark" href="#contracts">Verified contracts</a></div>
+        <h2>Make your calls public,<br>or let the data<br>speak for you.</h2>
+        <p>Pick a stock or index and set a direction, target and horizon. The server records your entry, results settle automatically, and every call goes on the public leaderboard.</p>
+        <div class="row"><a class="btn btn-dark" href="#">Make a call ↗</a><a class="btn btn-ghost-dark" href="#">Leaderboard</a></div>
       </div>
       <div class="split-r">
         <div class="term">
-          <div class="hd"><span>✓ Verification log · example</span><span><span class="tag">ML-DSA-44</span> <span class="tag g">Flap</span></span></div>
-          <div class="call"><span class="logo" style="background:#ff6a00">Ali</span>
-            <div><div class="wh">ALIYUN / BABAB</div><div>pk 0x7c1e…a94b · sig 2,420 B</div><div class="ok">valid → sent to Flap</div></div>
-            <div class="ret ok">✓<small>block 48,201,377</small></div></div>
+          <div class="hd"><span>✓ Calls board · example</span><span><span class="tag r">Long</span> <span class="tag d">7d</span> <span class="tag">Ahead</span></span></div>
           <div class="call"><span class="logo" style="background:#1d6fe0">Tc</span>
-            <div><div class="wh">PENGUIN / TENCENTB</div><div>pk 0x2b90…11fe · sig 2,420 B</div><div class="ok">valid → sent to Flap</div></div>
-            <div class="ret ok">✓<small>block 48,201,102</small></div></div>
-          <div class="call"><span class="logo" style="background:#e1251b">JD</span>
-            <div><div class="wh">DOG / JDon</div><div>pk 0x2b90…11fe · sig altered</div><div class="up">invalid → rejected</div></div>
-            <div class="ret up">✕<small>block 48,200,954</small></div></div>
+            <div><div class="wh">Tencent long</div><div>Mar 4th · 7 day horizon</div><div><span class="tag d">China AI</span> <span class="tag d">Index</span> Target 1,000.00 · Entry 893.17</div></div>
+            <div class="ret up">+2.32%<small>Current return</small></div></div>
+          <div class="call"><span class="logo" style="background:#ff6a00">Ali</span>
+            <div><div class="wh">Alibaba long</div><div>Mar 1st · 30 day horizon</div><div><span class="tag d">Shanghai</span> <span class="tag d">Composite</span> Target 120.00 · Stop 108.00</div></div>
+            <div class="ret up">+13.07%<small>Current return</small></div></div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- CONTRACTS -->
+<!-- VERIFIED CONTRACTS -->
 <section class="sec" id="contracts">
   <div class="wrap">
     <div class="sec-head">
@@ -204,14 +203,14 @@
 </section>
 
 <!-- CTA -->
-<section class="sec alt" style="padding-top:20px">
+<section class="sec" style="padding-top:10px">
   <div class="wrap">
     <div class="cta-card">
-      <span class="bfly" data-bfly="80,g" style="left:30px;top:20px"></span>
-      <span class="bfly" data-bfly="66,b" style="right:40px;bottom:20px"></span>
-      <div class="k">抗量子签名发射平台 · QUANTUM-RESISTANT SIGNATURE LAUNCH PLATFORM</div>
-      <h2>Sign it post-quantum.<br>Launch it on Flap.</h2>
-      <div class="row"><a class="btn btn-dark" href="launch.html">Launch a token ↗</a><a class="btn btn-ghost-dark" href="#how">How it works</a></div>
+      <span class="bfly" data-bfly="80,y" style="left:30px;top:20px"></span>
+      <span class="bfly" data-bfly="66,w" style="right:40px;bottom:20px"></span>
+      <div class="k">抗量子签名发射平台 · ONE STOCK · ONE TOKEN · ONE SIGNATURE</div>
+      <h2>Pick an HK stock.<br>Launch your token.</h2>
+      <div class="row"><a class="btn btn-dark" href="launch.html">Launch a token ↗</a><a class="btn btn-ghost-dark" href="#">Create index</a></div>
     </div>
   </div>
 </section>

@@ -72,7 +72,7 @@ function header(active) {
       <a class="chip-btn" href="#"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z"/></svg>@paira_xyz</a>
       <div class="lang"><button aria-label="Chinese">中</button><button class="on">EN</button></div>
       <a class="btn btn-white" href="launch.html">Launch a token</a>
-      <button class="btn btn-blue" data-connect>Connect wallet</button>
+      <button class="btn btn-dark" data-connect>Connect wallet</button>
     </div>
   </div></nav>`;
 }
@@ -83,7 +83,7 @@ function footer() {
   <footer class="foot"><div class="wrap">
     <div class="foot-in">
       <div><a class="brand" href="index.html"><span class="brand-mark">2</span> PAIRA</a>
-        <p>抗量子签名发射平台<br>Post-quantum launchpad on BNB Chain.</p></div>
+        <p>Build the market you believe in.<br>SH · SZ · HK · US-listed, one entry point.<br>抗量子签名发射平台</p></div>
       ${col("Product", ["Markets", "Index explorer", "Calls", "Launchpad", "Create index"])}
       ${col("Account", ["My holdings", "Watchlist", "My calls"])}
       ${col("Docs", ["Rules & risks", "Fees", "ML-DSA-44 signing", "Contracts", "Launchpad rules", "Developers"])}
@@ -117,14 +117,13 @@ function butterfly(size, palette) {
   }));
   return `<svg width="${size}" height="${size * BFLY.length / BFLY[0].length}" viewBox="0 0 ${size} ${size * BFLY.length / BFLY[0].length}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
 }
-const PAL_BLUE = ["#1f3dff", "#3d5bff", "#8fa3ff", "#ffffff", "#0a2bff", "#c9d3ff"];
-const PAL_GREEN = ["#0b5d3b", "#127a4f", "#1f9a64", "#6fb894", "#ffffff", "#d9f0e3"];
-const PAL_MIX = ["#1f3dff", "#0b5d3b", "#ffffff", "#127a4f", "#8fa3ff", "#1f9a64"];
+const PAL_YELLOW = ["#ffd23f", "#f5b800", "#ffe27a", "#fff3c4", "#ffc61a", "#fffdf6"];
+const PAL_WHITE = ["#fffdf6", "#fff3c4", "#ffe9a0", "#ffffff", "#ffd23f", "#f8ecc0"];
 
 function placeButterflies() {
   document.querySelectorAll("[data-bfly]").forEach((el) => {
     const [size, pal] = el.dataset.bfly.split(",");
-    const p = pal === "g" ? PAL_GREEN : pal === "b" ? PAL_BLUE : PAL_MIX;
+    const p = pal === "w" ? PAL_WHITE : PAL_YELLOW;
     el.innerHTML = butterfly(+size, p);
   });
 }

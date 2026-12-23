@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Launch a token — PAIRA</title>
   <meta name="description" content="Launch a token paired with a Hong Kong stock, signed with an ML-DSA-44 post-quantum key.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050a2a'/%3E%3Crect x='7' y='8' width='16' height='14' rx='3' fill='none' stroke='white' stroke-width='2'/%3E%3Crect x='20' y='19' width='6' height='6' rx='1.5' fill='%231f9a64'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23fbf6e4'/%3E%3Crect x='7' y='8' width='16' height='14' rx='3' fill='none' stroke='%231f1b0e' stroke-width='2'/%3E%3Crect x='20' y='19' width='6' height='6' rx='1.5' fill='%23f5b800'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -17,7 +17,7 @@
 <main class="lp">
   <div class="wrap">
     <h1>Launch a token</h1>
-    <p class="intro">Pick a Hong Kong or US-listed Chinese stock and your token will trade against its on-chain stock token. Every launch is signed with an ML-DSA-44 post-quantum key in your browser and checked before it goes to Flap. 抗量子签名发射平台 (quantum-resistant signature launch platform).</p>
+    <p class="intro">Pick a Hong Kong or US-listed Chinese stock and your token will trade against its on-chain stock token. Launching needs no liquidity capital: the full 1B supply goes into a pool, provided one-sided upward from the launch price, and is locked forever. Every launch is signed with an ML-DSA-44 post-quantum key (抗量子签名).</p>
 
     <div class="lp-grid">
       <div>
@@ -49,7 +49,7 @@
         </section>
 
         <section class="panel">
-          <div class="panel-h"><h3>3 · Initial buy <small>(optional)</small></h3><span>Signed together with the launch, so it can't be swapped or front-run</span></div>
+          <div class="panel-h"><h3>3 · Initial buy <small>(optional)</small></h3><span>Executes in the same transaction as the launch, so it can't be front-run</span></div>
           <div class="fld"><label><span id="payLbl" style="color:var(--text)">Pay BABAB</span><span id="balLbl">Balance —</span></label></div>
           <input class="buy-in" id="buy" inputmode="decimal" placeholder="0" aria-label="Initial buy amount">
           <p class="note" id="getLink"></p>
@@ -61,19 +61,20 @@
         <div class="pv-tok"><div class="pv-ic" id="pvIcon">?</div><div><b id="pvName">Untitled</b><small id="pvPair">$SYMBOL / BABAB</small></div></div>
         <div class="pv-stats">
           <div><span>Total supply</span><b>1B</b></div>
-          <div><span>Signature</span><b>ML-DSA-44</b></div>
+          <div><span>Starting market cap</span><b>≈ $5,000</b></div>
           <div><span>Launch fee</span><b>0.005 BNB</b></div>
-          <div><span>Goes live on</span><b>Flap</b></div>
+          <div><span>Creator share</span><b>50%</b></div>
         </div>
         <ul class="pv-list">
-          <li>The launch (name, ticker, pair <b id="pvPool">BABAB</b>, supply, initial buy) is hashed and signed with your ML-DSA-44 key.</li>
-          <li>The secret key is made in this browser and never leaves it.</li>
-          <li>Only a launch whose signature checks out is handed to Flap.</li>
-          <li>Change any field after signing and the signature no longer matches: sign again.</li>
+          <li>The entire supply goes into the Token/<b id="pvPool">BABAB</b> pool — no reserve, no team allocation.</li>
+          <li>The liquidity is locked forever in the launchpad contract — no one can withdraw it.</li>
+          <li>The price can never fall below the launch price (the floor).</li>
+          <li>The pool fee is 1%; 50% of the liquidity fees go to the creator, and anyone can trigger collection.</li>
+          <li>The launch is signed with an ML-DSA-44 key made in this browser; the secret key never leaves it.</li>
         </ul>
-        <button class="btn btn-blue btn-block" id="signBtn" type="button">Sign with ML-DSA-44</button>
+        <button class="btn btn-yellow btn-block" id="signBtn" type="button">Sign with ML-DSA-44</button>
         <div class="sigbox" id="sigBox" hidden></div>
-        <button class="btn btn-green btn-block" style="margin-top:8px" data-connect type="button">Connect wallet ↗</button>
+        <button class="btn btn-dark btn-block" style="margin-top:8px" data-connect type="button">Connect wallet ↗</button>
       </aside>
     </div>
   </div>

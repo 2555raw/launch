@@ -127,7 +127,7 @@ export default async function Home() {
 
         <section className="block" id="privacy">
           <div className="wrap">
-            <span className="eyebrow">01 · Privacy</span>
+            <span className="eyebrow"><img src="/friend-purple.png" alt="" width={26} height={26} />Privacy</span>
             <h2 className="title">What we hide,<br />and what nobody can.</h2>
             <p className="sub">
               Solana is a public ledger, so no Solana app can be invisible. What {BRAND} does is cut the line between you and your trades.
@@ -148,21 +148,21 @@ export default async function Home() {
 
         <section className="block" id="trip">
           <div className="wrap">
-            <span className="eyebrow">02 · The round trip</span>
+            <span className="eyebrow"><img src="/friend-pink.png" alt="" width={26} height={26} />How it works</span>
             <h2 className="title">Zcash in. Coins traded.<br />Zcash out.</h2>
             <p className="sub">Four steps, and your own wallet is in none of them.</p>
             <div className="flow">
-              <div><img className="friend" src="/friend-pink.png" alt="" width={56} height={56} /><small>01</small><b>Make a burner</b><p>A keypair made in your browser. It signs without pop-ups. Export its key any time, burn it when you are done.</p><div className="seen"><span className="yes">Unlinked</span></div></div>
-              <div><img className="friend" src="/friend-purple.png" alt="" width={56} height={56} /><small>02</small><b>Fund from Zcash</b><p>Send ZEC from a shielded address to a one-time address. NEAR Intents delivers it to the burner as ZEC on Solana, plus a little SOL for fees.</p><div className="seen"><span className="yes">Sender hidden</span></div></div>
-              <div><img className="friend" src="/friend-green.png" alt="" width={56} height={56} /><small>03</small><b>Launch or trade</b><p>One signature launches a coin on Raydium LaunchLab, paired with ZEC from its first block. Buys and sells are one click.</p><div className="seen"><span className="no">Trades public</span></div></div>
-              <div><img className="friend" src="/friend-orange.png" alt="" width={56} height={56} /><small>04</small><b>Send it home</b><p>Sell, then send the ZEC back to any Zcash address. Shield it on arrival and the trail ends there.</p><div className="seen"><span className="yes">Ends shielded</span></div></div>
+              <div><img className="friend" src="/friend-pink.png" alt="" width={56} height={56} /><b>Make a burner</b><p>A keypair made in your browser. It signs without pop-ups. Export its key any time, burn it when you are done.</p><div className="seen"><span className="yes">Unlinked</span></div></div>
+              <div><img className="friend" src="/friend-purple.png" alt="" width={56} height={56} /><b>Fund from Zcash</b><p>Send ZEC from a shielded address to a one-time address. NEAR Intents delivers it to the burner as ZEC on Solana, plus a little SOL for fees.</p><div className="seen"><span className="yes">Sender hidden</span></div></div>
+              <div><img className="friend" src="/friend-green.png" alt="" width={56} height={56} /><b>Launch or trade</b><p>One signature launches a coin on Raydium LaunchLab, paired with ZEC from its first block. Buys and sells are one click.</p><div className="seen"><span className="no">Trades public</span></div></div>
+              <div><img className="friend" src="/friend-orange.png" alt="" width={56} height={56} /><b>Send it home</b><p>Sell, then send the ZEC back to any Zcash address. Shield it on arrival and the trail ends there.</p><div className="seen"><span className="yes">Ends shielded</span></div></div>
             </div>
           </div>
         </section>
 
         <section className="block" id="fees">
           <div className="wrap">
-            <span className="eyebrow">03 · Fees</span>
+            <span className="eyebrow"><img src="/friend-yellow.png" alt="" width={26} height={26} />Fees</span>
             <h2 className="title">At most {pct(totalFee)} a trade,<br />taken on chain.</h2>
             <div className="fees">
               <div>
@@ -184,7 +184,7 @@ export default async function Home() {
 
         <section className="block" id="stages">
           <div className="wrap">
-            <span className="eyebrow">04 · Stages</span>
+            <span className="eyebrow"><img src="/friend-green.png" alt="" width={26} height={26} />From launch to pool</span>
             <h2 className="title">From first buy to its own pool.</h2>
             <p className="sub">Every coin starts on a bonding curve priced in ZEC. At {GRADUATE_AT_ZEC} ZEC raised it moves to its own Raydium pool, and it keeps trading here the same way.</p>
             <div className="curve-card">
@@ -222,7 +222,7 @@ export default async function Home() {
 
         <section className="block" id="built">
           <div className="wrap">
-            <span className="eyebrow">05 · Built in</span>
+            <span className="eyebrow"><img src="/friend-blue.png" alt="" width={26} height={26} />What's inside</span>
             <h2 className="title">Everything a launchpad needs.<br />Nothing that watches you.</h2>
             <div className="grid6">
               <div className="cell"><img className="friend" src="/friend-yellow.png" alt="" width={56} height={56} /><h3>Burner wallet</h3><p>Lives in this browser, signs without pop-ups, exports its key, burns in one click. Make a new one for every coin if you like.</p></div>

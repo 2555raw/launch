@@ -153,8 +153,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 
 /* ---------- sections ---------- */
 section.block { padding: 120px 0 40px; }
-.eyebrow { display: inline-flex; gap: 10px; align-items: center; font-family: var(--mono); font-size: 13px; color: var(--ember-2); letter-spacing: .04em; text-transform: uppercase; }
-.eyebrow::before { content: ""; width: 22px; height: 1px; background: currentColor; }
+.eyebrow { display: inline-flex; gap: 8px; align-items: center; padding: 4px 14px 4px 4px; border-radius: 999px; background: #fff; border: 1px solid var(--line); box-shadow: 0 6px 16px -10px rgba(15,110,220,.45); font-family: var(--display); font-weight: 600; font-size: 15px; color: var(--text); }
+.eyebrow img { width: 26px; height: 26px; border-radius: 50%; }
 h2.title { font-family: var(--display); font-size: clamp(38px, 5vw, 64px); line-height: 1; letter-spacing: -.01em; margin: 16px 0 18px; font-weight: 650; }
 .sub { color: var(--muted); font-size: 18px; max-width: 620px; margin: 0; }
 
@@ -307,7 +307,7 @@ footer.foot { border-top: 1px solid var(--line); padding: 56px 0 40px; font-size
 .redact:hover, .redact:focus { background: transparent; color: var(--text); }
 .privacy-table { width: 100%; border-collapse: collapse; margin-top: 40px; font-size: 15px; }
 .privacy-table th, .privacy-table td { text-align: left; padding: 16px 14px; border-top: 1px solid var(--line); vertical-align: top; }
-.privacy-table th { color: var(--dim); font-weight: 500; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+.privacy-table th { color: var(--muted); font-weight: 600; font-size: 14px; }
 .privacy-table td:first-child { color: var(--text); font-weight: 600; width: 32%; }
 .privacy-table td { color: var(--muted); }
 .yes, .no, .part { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 99px; margin-right: 8px; }

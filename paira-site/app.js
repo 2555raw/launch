@@ -79,7 +79,6 @@ function toast(msg) {
 function header(active) {
   const links = ["Launch", "Trade", "Markets", "Indexes", "Calls", "Revenue", "Rewards"];
   return `
-  <div class="announce">Our X account: <b>@paira_xyz</b> — please follow this account only.</div>
   <nav class="nav"><div class="nav-in">
     <a class="brand" href="index.html"><span class="brand-mark">2</span> PAIRA</a>
     <div class="nav-links">

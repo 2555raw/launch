@@ -322,3 +322,9 @@ input, textarea { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .marquee-track, .bfly, .skel i { animation: none; }
 }
+
+.skel.live { height: auto; gap: 4px; text-decoration: none; }
+.skel.live b { font-size: 13px; font-weight: 500; }
+.skel.live small { font-family: var(--mono); color: var(--muted); font-weight: 400; }
+.skel.live span { font-size: 10px; color: var(--muted); }
+.skel.live:hover { border-color: var(--terra); }

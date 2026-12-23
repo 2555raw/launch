@@ -30,7 +30,7 @@
           <div class="panel-h"><h3>2 · Token details</h3></div>
           <div class="td">
             <div>
-              <div class="upload" id="upload" role="button" tabindex="0">Upload image<small>Square · auto-compressed</small></div>
+              <div class="upload" id="upload" role="button" tabindex="0">Upload image<small>Preview only · not stored on-chain</small></div>
               <input type="file" id="file" accept="image/*" hidden>
             </div>
             <div class="stack">
@@ -50,7 +50,7 @@
 
         <section class="panel">
           <div class="panel-h"><h3>3 · Initial buy <small>(optional)</small></h3><span>Executes in the same transaction as the launch, so it can't be front-run</span></div>
-          <div class="fld"><label><span id="payLbl" style="color:var(--text)">Pay BABAB</span><span id="balLbl">Balance —</span></label></div>
+          <div class="fld"><label><span id="payLbl">Pay BABAB</span><span id="rateLbl"></span></label></div>
           <input class="buy-in" id="buy" inputmode="decimal" placeholder="0" aria-label="Initial buy amount">
           <p class="note" id="getLink"></p>
         </section>
@@ -61,20 +61,20 @@
         <div class="pv-tok"><div class="pv-ic" id="pvIcon">?</div><div><b id="pvName">Untitled</b><small id="pvPair">$SYMBOL / BABAB</small></div></div>
         <div class="pv-stats">
           <div><span>Total supply</span><b>1B</b></div>
-          <div><span>Starting market cap</span><b>≈ $5,000</b></div>
-          <div><span>Launch fee</span><b>0.005 BNB</b></div>
+          <div><span>Starting market cap</span><b id="pvCap">≈ $5,000</b></div>
+          <div><span>Launch fee</span><b id="pvFee">0.005 BNB</b></div>
           <div><span>Creator share</span><b>50%</b></div>
         </div>
         <ul class="pv-list">
-          <li>The entire supply goes into the Token/<b id="pvPool">BABAB</b> pool — no reserve, no team allocation.</li>
-          <li>The liquidity is locked forever in the launchpad contract — no one can withdraw it.</li>
+          <li>The entire supply goes into the Token/<b id="pvPool">BABAB</b> PancakeSwap V3 pool — no reserve, no team allocation.</li>
+          <li>The liquidity NFT is locked forever in the launchpad contract — there is no function that can withdraw it.</li>
           <li>The price can never fall below the launch price (the floor).</li>
           <li>The pool fee is 1%; 50% of the liquidity fees go to the creator, and anyone can trigger collection.</li>
-          <li>The launch is signed with an ML-DSA-44 key made in this browser; the secret key never leaves it.</li>
+          <li>The launch is signed with an ML-DSA-44 key made in this browser. The public key and signature are recorded on-chain so anyone can verify them; the secret key never leaves this page.</li>
         </ul>
-        <button class="btn btn-coral btn-block" id="signBtn" type="button">Sign with ML-DSA-44</button>
+        <button class="btn btn-coral btn-block" id="launchBtn" type="button">Connect wallet to launch</button>
         <div class="sigbox" id="sigBox" hidden></div>
-        <button class="btn btn-dark btn-block" style="margin-top:8px" data-connect type="button">Connect wallet ↗</button>
+        <p class="note" id="deployNote" hidden></p>
       </aside>
     </div>
   </div>
@@ -83,58 +83,123 @@
 <div id="site-footer"></div>
 <script src="app.js"></script>
 <script type="module">
-  // Real ML-DSA-44 (FIPS 204) keygen, sign and verify in the browser, with @noble/post-quantum.
-  // The on-chain verifier is not deployed yet, so the check shown here runs locally.
-  const box = document.getElementById("sigBox");
-  const btn = document.getElementById("signBtn");
-  const hex = (b) => [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
-  const short = (h) => `0x${h.slice(0, 8)}…${h.slice(-6)}`;
-  let lib, keys, signed;
+  import { LAUNCHPAD, pub, launchpadAbi, erc20Abi, connect, getAccount, getWallet, onAccount, wireConnectButtons, short, fmt } from "./chain.mjs";
+  import { launchTickFor, sqrtPriceX96For, priceAtTick, SUPPLY } from "./launch-math.mjs";
+  import { parseUnits, decodeEventLog, toHex } from "https://esm.sh/viem@2.21.55";
 
-  function payload() {
-    const v = (id) => document.getElementById(id).value.trim();
-    return JSON.stringify({
-      chain: 56, name: v("tName"), ticker: v("tTicker").toUpperCase(), pair: document.getElementById("pvPool").textContent,
-      supply: "1000000000", initialBuy: v("buy") || "0", x: v("lX"), telegram: v("lTg"), website: v("lWeb"), description: v("tDesc"),
-    });
+  await new Promise((r) => (window.PAIRA ? r() : document.addEventListener("DOMContentLoaded", () => setTimeout(r))));
+  const { STOCKS, toast } = window.PAIRA;
+  const $ = (s) => document.querySelector(s);
+  const btn = $("#launchBtn"), box = $("#sigBox");
+  const TARGET_CAP_USD = 5000;
+  let mldsa, keys, busy = false, fee = 5000000000000000n;
+
+  wireConnectButtons(toast);
+  if (!LAUNCHPAD) {
+    $("#deployNote").hidden = false;
+    $("#deployNote").textContent = "The launchpad contract is not deployed yet, so the last step (sending the launch) is switched off. Everything up to it, including the ML-DSA-44 signature, works.";
+  } else {
+    pub.readContract({ address: LAUNCHPAD, abi: launchpadAbi, functionName: "launchFee" }).then((f) => { fee = f; $("#pvFee").textContent = `${fmt(f)} BNB`; }).catch(() => {});
   }
 
-  btn.addEventListener("click", async () => {
-    if (!document.getElementById("tName").value.trim() || !document.getElementById("tTicker").value.trim()) {
-      box.hidden = false; box.innerHTML = `<span class="bad">Add a name and a ticker before signing.</span>`; return;
-    }
-    btn.disabled = true; btn.textContent = "Signing…";
-    try {
-      lib ||= (await import("https://esm.sh/@noble/post-quantum@0.8.0/ml-dsa.js")).ml_dsa44;
-      keys ||= lib.keygen(crypto.getRandomValues(new Uint8Array(32)));
-      const msg = new TextEncoder().encode(payload());
-      const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", msg));
-      const sig = lib.sign(digest, keys.secretKey);
-      const ok = lib.verify(sig, digest, keys.publicKey);
-      const pkHash = hex(new Uint8Array(await crypto.subtle.digest("SHA-256", keys.publicKey)));
-      signed = payload();
-      box.hidden = false;
-      box.innerHTML = `
-        <div><b>public key</b> ${keys.publicKey.length.toLocaleString()} B · ${short(pkHash)}</div>
-        <div><b>launch hash</b> ${short(hex(digest))}</div>
-        <div><b>signature</b> ${sig.length.toLocaleString()} B · ${short(hex(sig))}</div>
-        <div class="${ok ? "ok" : "bad"}">${ok ? "✓ ML-DSA-44 signature valid (checked in browser)" : "✕ signature invalid"}</div>`;
-      btn.textContent = "Signed ✓ · sign again";
-    } catch (e) {
-      box.hidden = false; box.innerHTML = `<span class="bad">Signing failed: ${e.message}</span>`;
-      btn.textContent = "Sign with ML-DSA-44";
-    } finally { btn.disabled = false; }
-  });
+  const stock = () => STOCKS[window.PAIRA_LAUNCH.sel];
+  const val = (id) => document.getElementById(id).value.trim();
+  const tickNow = () => launchTickFor(TARGET_CAP_USD, stock().usd);
 
-  document.querySelector(".lp").addEventListener("input", () => {
-    if (signed && signed !== payload()) {
-      box.innerHTML += `<div class="bad">Launch changed after signing — sign again.</div>`;
-      signed = null; btn.textContent = "Sign with ML-DSA-44";
+  function refresh() {
+    const s = stock();
+    const cap = priceAtTick(tickNow()) * SUPPLY * s.usd;
+    $("#pvCap").textContent = `≈ $${Math.round(cap).toLocaleString("en-US")}`;
+    const a = getAccount();
+    btn.textContent = busy ? btn.textContent : !a ? "Connect wallet to launch" : LAUNCHPAD ? "Sign & launch" : "Sign with ML-DSA-44 (contract not deployed)";
+    if (a) {
+      pub.readContract({ address: s.addr, abi: erc20Abi, functionName: "balanceOf", args: [a] })
+        .then((b) => { $("#rateLbl").textContent = `Balance ${fmt(b)} ${s.onchain} · 1 ${s.onchain} ≈ $${s.usd.toFixed(2)}`; }).catch(() => {});
+    }
+  }
+  document.addEventListener("paira:change", refresh);
+  onAccount(refresh);
+
+  function params(creator, salt, pk, sig) {
+    const s = stock();
+    const buy = val("buy") ? parseUnits(val("buy"), 18) : 0n;
+    const meta = JSON.stringify({ description: val("tDesc"), x: val("lX"), telegram: val("lTg"), website: val("lWeb") });
+    return { name: val("tName"), symbol: val("tTicker").toUpperCase(), quote: s.addr, launchTick: tickNow(), sqrtPriceX96: 0n,
+             initialBuy: buy, salt, meta, pqPublicKey: toHex(pk), pqSignature: toHex(sig) };
+  }
+
+  function show(lines) { box.hidden = false; box.innerHTML = lines.join(""); }
+
+  btn.addEventListener("click", async () => {
+    if (busy) return;
+    try {
+      if (!getAccount()) { await connect(); return; }
+      const name = val("tName"), sym = val("tTicker");
+      if (!name || !sym) return show([`<span class="bad">Add a name and a ticker first.</span>`]);
+      if (name.length > 64 || sym.length > 10) return show([`<span class="bad">Name up to 64 characters, ticker up to 10.</span>`]);
+      if (stock().noPrice) toast(`No live price for ${stock().onchain}: the starting market cap is an estimate.`);
+      busy = true;
+      const creator = getAccount();
+      const salt = toHex(crypto.getRandomValues(new Uint8Array(32)));
+
+      // 1. ML-DSA-44 key and signature over the contract's own launch hash
+      btn.textContent = "Signing with ML-DSA-44…";
+      mldsa ||= (await import("https://esm.sh/@noble/post-quantum@0.8.0/ml-dsa.js")).ml_dsa44;
+      keys ||= mldsa.keygen(crypto.getRandomValues(new Uint8Array(32)));
+      let p = params(creator, salt, keys.publicKey, new Uint8Array(2420));
+      let hash;
+      if (LAUNCHPAD) {
+        const token = await pub.readContract({ address: LAUNCHPAD, abi: launchpadAbi, functionName: "predictToken", args: [creator, p.name, p.symbol, salt] });
+        p.sqrtPriceX96 = sqrtPriceX96For(p.launchTick, token.toLowerCase() < p.quote.toLowerCase());
+        hash = await pub.readContract({ address: LAUNCHPAD, abi: launchpadAbi, functionName: "launchHash", args: [creator, p] });
+      } else {
+        hash = toHex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify({ ...p, initialBuy: String(p.initialBuy), creator })))));
+      }
+      const msg = Uint8Array.from(hash.slice(2).match(/../g), (h) => parseInt(h, 16));
+      const sig = mldsa.sign(msg, keys.secretKey);
+      const ok = mldsa.verify(sig, msg, keys.publicKey);
+      p.pqSignature = toHex(sig);
+      const lines = [
+        `<div><b>public key</b> ${keys.publicKey.length.toLocaleString()} B</div>`,
+        `<div><b>launch hash</b> ${hash.slice(0, 10)}…${hash.slice(-6)}</div>`,
+        `<div><b>signature</b> ${sig.length.toLocaleString()} B · <span class="${ok ? "ok" : "bad"}">${ok ? "✓ valid" : "✕ invalid"}</span></div>`,
+      ];
+      show(lines);
+      if (!ok) throw new Error("ML-DSA-44 signature did not verify");
+      if (!LAUNCHPAD) { lines.push(`<div>Contract not deployed yet: nothing was sent.</div>`); show(lines); return; }
+
+      const wallet = getWallet();
+      // 2. allowance for the initial buy
+      if (p.initialBuy > 0n) {
+        const allowance = await pub.readContract({ address: p.quote, abi: erc20Abi, functionName: "allowance", args: [creator, LAUNCHPAD] });
+        if (allowance < p.initialBuy) {
+          btn.textContent = `Approve ${stock().onchain} in your wallet…`;
+          const h = await wallet.writeContract({ account: creator, address: p.quote, abi: erc20Abi, functionName: "approve", args: [LAUNCHPAD, p.initialBuy] });
+          await pub.waitForTransactionReceipt({ hash: h });
+        }
+      }
+      // 3. the launch itself (simulated first, so a revert shows before you pay gas)
+      btn.textContent = "Confirm the launch in your wallet…";
+      const { request } = await pub.simulateContract({ account: creator, address: LAUNCHPAD, abi: launchpadAbi, functionName: "launch", args: [p], value: fee });
+      const tx = await wallet.writeContract(request);
+      btn.textContent = "Launching…";
+      const rc = await pub.waitForTransactionReceipt({ hash: tx });
+      if (rc.status !== "success") throw new Error("The launch transaction reverted");
+      let token;
+      for (const log of rc.logs) {
+        try { const ev = decodeEventLog({ abi: launchpadAbi, ...log }); if (ev.eventName === "Launched") token = ev.args.token; } catch {}
+      }
+      lines.push(`<div class="ok">✓ Launched: ${token ? short(token) : ""}</div>`,
+        `<div><a href="https://bscscan.com/tx/${tx}" target="_blank" rel="noopener">Transaction ↗</a> · ${token ? `<a href="https://bscscan.com/token/${token}" target="_blank" rel="noopener">Token ↗</a> · <a href="https://pancakeswap.finance/swap?chain=bsc&inputCurrency=${p.quote}&outputCurrency=${token}" target="_blank" rel="noopener">Trade ↗</a>` : ""}</div>`);
+      show(lines);
+      keys = null; // a fresh key for the next launch
+    } catch (e) {
+      show([`<span class="bad">${(e.shortMessage || e.message || String(e)).replace(/</g, "&lt;")}</span>`]);
+    } finally {
+      busy = false;
+      refresh();
     }
   });
-  document.getElementById("stockPick").addEventListener("click", () => setTimeout(() => {
-    if (signed && signed !== payload()) { box.innerHTML += `<div class="bad">Pair changed after signing — sign again.</div>`; signed = null; btn.textContent = "Sign with ML-DSA-44"; }
-  }));
 </script>
 </body>
 </html>

@@ -1,24 +1,45 @@
 /* PAIRA — shared data and behaviour for index.html and launch.html.
    Prices are demo figures with a small random drift; there is no market feed. */
 
+// The stock tokens a launch can pair with, on BNB Chain. Addresses are checked on-chain by the
+// contract tests (symbol, decimals, code). `usd` is a fallback price; the page loads live prices
+// from DexScreener and uses these only if that fails.
 const STOCKS = [
-  { n: "Alibaba", code: "9988.HK", onchain: "BABAB", src: "bStocks", ccy: "HK$", px: 83.85, ch: 2.88, c: "#ff6a00", m: "Ali" },
-  { n: "JD.com", code: "9618.HK", onchain: "JDon", src: "Ondo", ccy: "HK$", px: 107.0, ch: 2.98, c: "#e1251b", m: "JD" },
-  { n: "Baidu", code: "9888.HK", onchain: "BIDUon", src: "Ondo", ccy: "HK$", px: 62.55, ch: 1.87, c: "#2932e1", m: "Bd" },
-  { n: "Li Auto", code: "2015.HK", onchain: "LIon", src: "Ondo", ccy: "HK$", px: 48.28, ch: 1.56, c: "#111827", m: "Li" },
-  { n: "Bilibili", code: "9626.HK", onchain: "BILIon", src: "Ondo", ccy: "HK$", px: 102.7, ch: 1.88, c: "#00a1d6", m: "Bi" },
-  { n: "Tencent", code: "0700.HK", onchain: "TENCENTB", src: "bStocks", ccy: "HK$", px: 360.6, ch: 4.64, c: "#1d6fe0", m: "Tc" },
-  { n: "MiniMax", code: "0100.HK", onchain: "MINIMAXB", src: "bStocks", ccy: "HK$", px: 241.0, ch: 6.35, c: "#e8457c", m: "MM" },
-  { n: "Zhipu AI (Z.ai)", code: "2513.HK", onchain: "ZHIPUB", src: "bStocks", ccy: "HK$", px: 452.6, ch: -6.95, c: "#0f172a", m: "Z" },
-  { n: "PDD Holdings", code: "PDD", onchain: "PDDB", src: "bStocks", ccy: "$", px: 89.88, ch: 0.62, c: "#e02e24", m: "PD" },
-  { n: "NetEase", code: "9999.HK", onchain: "NTESon", src: "Ondo", ccy: "HK$", px: 176.0, ch: 5.14, c: "#d7000f", m: "Ne" },
-  { n: "NIO", code: "9866.HK", onchain: "NIOon", src: "Ondo", ccy: "HK$", px: 21.42, ch: 0.75, c: "#0b0b0b", m: "N" },
-  { n: "Trip.com", code: "TCOM", onchain: "TCOMon", src: "Ondo", ccy: "$", px: 42.96, ch: -0.05, c: "#287dfa", m: "Tr" },
-  { n: "Futu", code: "FUTU", onchain: "FUTUon", src: "Ondo", ccy: "$", px: 91.63, ch: 0.67, c: "#0066ff", m: "F" },
+  { n: "Alibaba", code: "BABA · 9988.HK", onchain: "BABAB", src: "bStocks", addr: "0x4eF9d3062c7F6ebA4AAE4990c5036598C6eff4ec", usd: 85.33, ch: 0.77, c: "#ff6a00", m: "Ali" },
+  { n: "JD.com", code: "JD · 9618.HK", onchain: "JDon", src: "Ondo", addr: "0xE92bE960aE64F6a914Ca77014CaC9E56DE7f36C1", usd: 27.06, ch: 0, c: "#e1251b", m: "JD" },
+  { n: "Baidu", code: "BIDU · 9888.HK", onchain: "BIDUon", src: "Ondo", addr: "0x467e59ce5D5fe01686D4A80dd1E1DAE13549AA6c", usd: 62.33, ch: 0, c: "#2932e1", m: "Bd" },
+  { n: "Li Auto", code: "LI · 2015.HK", onchain: "LIon", src: "Ondo", addr: "0x9810beac9af3C30d14cFB61cDd557E160f60FD50", usd: 11.81, ch: 0.64, c: "#111827", m: "Li" },
+  { n: "Bilibili", code: "BILI · 9626.HK", onchain: "BILIon", src: "Ondo", addr: "0x91fc7371d6dE682A1e8CFcB4EB7dA693312A03a4", usd: 13.07, ch: 1.16, c: "#00a1d6", m: "Bi" },
+  { n: "Tencent", code: "0700.HK", onchain: "TCENTx", src: "xStocks", addr: "0xfa15e42C18CF57aEEf4b1baC1CEE7754af7CFe42", usd: 46.19, ch: 6.06, c: "#1d6fe0", m: "Tc" },
+  { n: "MiniMax", code: "0100.HK", onchain: "MINIMAXx", src: "xStocks", addr: "0x561a48C0019219a620F60387D483A1F30EbF7ce9", usd: 31.0, ch: 0, c: "#e8457c", m: "MM", noPrice: true },
+  { n: "PDD Holdings", code: "PDD", onchain: "PDDon", src: "Ondo", addr: "0xF3e82EA164CB344B2b11Bad4c24b0Ea4F7BA4714", usd: 89.77, ch: 0.56, c: "#e02e24", m: "PD" },
+  { n: "NetEase", code: "NTES · 9999.HK", onchain: "NTESon", src: "Ondo", addr: "0x282973969118F9fe39bf2FF3D8DD1EFEE82CCb11", usd: 107.86, ch: 0, c: "#d7000f", m: "Ne" },
+  { n: "NIO", code: "NIO · 9866.HK", onchain: "NIOon", src: "Ondo", addr: "0xC6f9eDbeE6042a237D72493bBdA3eE2c3c62F708", usd: 2.75, ch: -1.32, c: "#0b0b0b", m: "N" },
+  { n: "Trip.com", code: "TCOM", onchain: "TCOMon", src: "Ondo", addr: "0x6459303F58244Ff1E7A42b90aA3782Dfb6Ca6969", usd: 40.0, ch: 0, c: "#287dfa", m: "Tr" },
+  { n: "Futu", code: "FUTU", onchain: "FUTUon", src: "Ondo", addr: "0x5acf40056ED51C8bBCD1b125Ef803581Ac89A627", usd: 93.11, ch: 1.21, c: "#0066ff", m: "F" },
 ];
 
+/** Live USD prices and 24h change from DexScreener (deepest pool per token). */
+async function loadLivePrices() {
+  try {
+    const r = await fetch(`https://api.dexscreener.com/tokens/v1/bsc/${STOCKS.map((s) => s.addr).join(",")}`);
+    if (!r.ok) return false;
+    const best = {};
+    for (const p of await r.json()) {
+      const a = p.baseToken?.address?.toLowerCase();
+      const liq = p.liquidity?.usd || 0;
+      if (a && p.priceUsd && (!best[a] || liq > best[a].liq)) best[a] = { liq, usd: +p.priceUsd, ch: p.priceChange?.h24 };
+    }
+    for (const s of STOCKS) {
+      const b = best[s.addr.toLowerCase()];
+      if (b) { s.usd = b.usd; s.ch = typeof b.ch === "number" ? b.ch : 0; s.live = true; s.noPrice = false; }
+    }
+    return true;
+  } catch { return false; }
+}
+
 const MORE = [
-  ["Hang Seng ETF", "2800.HK", "#0b5d3b"], ["Meituan", "3690.HK", "#ffc300"], ["Xiaomi", "1810.HK", "#ff6900"],
+  ["Zhipu AI", "2513.HK", "#0f172a"], ["Hang Seng ETF", "2800.HK", "#0b5d3b"], ["Meituan", "3690.HK", "#ffc300"], ["Xiaomi", "1810.HK", "#ff6900"],
   ["BYD", "1211.HK", "#c8102e"], ["China Mobile", "0941.HK", "#0085d0"], ["CATL", "300750", "#1f3dff"],
   ["Kweichow Moutai", "600519", "#b8282e"], ["Ping An", "2318.HK", "#f05a22"], ["Lenovo", "0992.HK", "#e2231a"],
   ["SMIC", "0981.HK", "#0b5d3b"], ["Kuaishou", "1024.HK", "#ff4906"], ["Geely", "0175.HK", "#1a3a8c"],
@@ -40,7 +61,7 @@ const CONTRACTS = [
 const $ = (s, r = document) => r.querySelector(s);
 const fmtPct = (v) => `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`;
 const cls = (v) => (v >= 0 ? "up" : "down");
-const fmtPx = (s) => `${s.ccy}${s.px.toFixed(2)}`;
+const fmtPx = (s) => (s.noPrice ? "≈ " : "") + "$" + (s.usd >= 100 ? s.usd.toFixed(2) : s.usd.toFixed(s.usd < 10 ? 3 : 2));
 const logo = (bg, m, extra = "") =>
   `<span class="logo ${extra}" style="background:${bg}">${m}</span>`;
 const initials = (name) => name.replace(/[^A-Za-z ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("");
@@ -138,14 +159,14 @@ function renderLanding() {
     <a class="stock-row" href="launch.html?s=${encodeURIComponent(s.onchain)}">
       ${logo(s.c, s.m)}
       <div><div class="nm">${s.n}</div><div class="sub">${s.code} · ${s.onchain}</div></div>
-      <span class="chg ${cls(s.ch)}" data-chg="${s.onchain}">${fmtPct(s.ch)}</span>
+      <span class="chg ${cls(s.ch)}" data-chg="${s.onchain}">${fmtPx(s)} ${fmtPct(s.ch)}</span>
     </a>`).join("");
 
   const tick = STOCKS.slice(0, 7).map((s) => `<span><b>${s.n}</b>${s.onchain} · ${fmtPx(s)} <span class="${cls(s.ch)}">${fmtPct(s.ch)}</span></span>`).join("");
-  $("#heroTicker").innerHTML = `<span><b>HK 50</b>live</span>` + tick;
+  $("#heroTicker").innerHTML = `<span><b>BNB Chain</b>stock tokens</span>` + tick;
 
   const all = [
-    ...STOCKS.map((s) => ({ n: s.n, code: s.code, c: s.c, m: s.m, ch: s.ch })),
+    ...STOCKS.map((s) => ({ n: s.n, code: s.onchain, c: s.c, m: s.m, ch: s.ch })),
     ...MORE.map(([n, code, c]) => ({ n, code, c, m: initials(n), ch: +(Math.random() * 8 - 3).toFixed(2) })),
   ];
   const item = (s) => `<div class="mq-item">${logo(s.c, s.m)}<div class="t">${s.n}<small>${s.code}</small></div><span class="c ${cls(s.ch)}">${fmtPct(s.ch)}</span></div>`;
@@ -155,13 +176,15 @@ function renderLanding() {
     m.innerHTML = `<div class="marquee-track">${html}</div><div class="marquee-track" aria-hidden="true">${html}</div>`;
   });
 
-  // demo drift on the hero list
-  setInterval(() => {
-    const s = STOCKS[Math.floor(Math.random() * STOCKS.length)];
-    s.ch = +(s.ch + (Math.random() - .5) * .3).toFixed(2);
-    const el = document.querySelector(`[data-chg="${s.onchain}"]`);
-    if (el) { el.textContent = fmtPct(s.ch); el.className = `chg ${cls(s.ch)}`; }
-  }, 1800);
+  // live prices
+  loadLivePrices().then((ok) => {
+    if (!ok) return;
+    for (const s of STOCKS) {
+      const el = document.querySelector(`[data-chg="${s.onchain}"]`);
+      if (el) { el.textContent = `${fmtPx(s)} ${fmtPct(s.ch)}`; el.className = `chg ${cls(s.ch)}`; }
+    }
+    $("#heroTicker").innerHTML = `<span><b>Live</b>DexScreener</span>` + STOCKS.slice(0, 7).map((s) => `<span><b>${s.n}</b>${s.onchain} · ${fmtPx(s)} <span class="${cls(s.ch)}">${fmtPct(s.ch)}</span></span>`).join("");
+  });
 }
 
 function renderContracts() {
@@ -191,21 +214,24 @@ function renderLaunch() {
   const list = $("#stockPick");
   if (!list) return;
   const params = new URLSearchParams(location.search);
-  let sel = Math.max(0, STOCKS.findIndex((s) => s.onchain === params.get("s")));
+  const state = (window.PAIRA_LAUNCH = { sel: Math.max(0, STOCKS.findIndex((s) => s.onchain === params.get("s"))), update: null });
   let imgURL = null;
 
-  list.innerHTML = STOCKS.map((s, i) => `
-    <button class="pick" data-i="${i}" type="button">
+  const draw = () => {
+    list.innerHTML = STOCKS.map((s, i) => `
+    <button class="pick${i === state.sel ? " on" : ""}" data-i="${i}" type="button">
       ${logo(s.c, s.m, "lg")}
       <div><div class="nm">${s.n}</div><div class="sub">${s.code} · on-chain ${s.onchain} (${s.src})</div></div>
-      <div class="px">${fmtPx(s)}<small class="${cls(s.ch)}">${fmtPct(s.ch)}</small></div>
+      <div class="px">${fmtPx(s)}<small class="${cls(s.ch)}">${s.live ? fmtPct(s.ch) : "price est."}</small></div>
     </button>`).join("");
+  };
+  draw();
 
   const name = $("#tName"), tick = $("#tTicker"), desc = $("#tDesc");
 
   function update() {
-    const s = STOCKS[sel];
-    list.querySelectorAll(".pick").forEach((b, i) => b.classList.toggle("on", i === sel));
+    const s = STOCKS[state.sel];
+    list.querySelectorAll(".pick").forEach((b, i) => b.classList.toggle("on", i === state.sel));
     const nm = name.value.trim() || "Untitled";
     const tk = tick.value.trim().toUpperCase() || "SYMBOL";
     $("#pvName").textContent = nm;
@@ -215,15 +241,16 @@ function renderLaunch() {
     $("#nameCount").textContent = `${name.value.length}/64`;
     $("#descCount").textContent = `${desc.value.length}/280`;
     $("#payLbl").textContent = `Pay ${s.onchain}`;
-    const usd = s.ccy === "$" ? s.px : s.px / 7.8;
-    $("#balLbl").textContent = `Balance — · 1 ${s.onchain} ≈ $${usd.toFixed(2)}`;
-    $("#getLink").innerHTML = `Don't have ${s.onchain}? Get it with USDT on the <a href="#">${s.n} trading page</a>.`;
+    $("#rateLbl").textContent = `1 ${s.onchain} ≈ $${s.usd.toFixed(2)}${s.live ? "" : " (estimated)"}`;
+    $("#getLink").innerHTML = `Don't have ${s.onchain}? Buy it on <a href="https://pancakeswap.finance/swap?chain=bsc&outputCurrency=${s.addr}" target="_blank" rel="noopener">PancakeSwap ↗</a> · <a href="https://bscscan.com/token/${s.addr}" target="_blank" rel="noopener">${s.onchain} on BscScan ↗</a>`;
+    document.dispatchEvent(new CustomEvent("paira:change"));
   }
+  state.update = update;
 
   list.addEventListener("click", (e) => {
     const b = e.target.closest(".pick");
     if (!b) return;
-    sel = +b.dataset.i;
+    state.sel = +b.dataset.i;
     update();
   });
   [name, tick, desc].forEach((el) => el.addEventListener("input", update));
@@ -239,6 +266,7 @@ function renderLaunch() {
     update();
   });
   update();
+  loadLivePrices().then((ok) => { if (ok) { draw(); update(); } });
 }
 
 /* ---------- boot ---------- */
@@ -250,7 +278,5 @@ document.addEventListener("DOMContentLoaded", () => {
   renderLanding();
   renderLaunch();
   renderContracts();
-  document.addEventListener("click", (e) => {
-    if (e.target.closest("[data-connect]")) toast("Wallet connection is not wired up in this demo.");
-  });
+  window.PAIRA = { STOCKS, toast, fmtPx };
 });

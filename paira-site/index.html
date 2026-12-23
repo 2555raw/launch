@@ -23,7 +23,7 @@
     <div class="hero-copy">
       <a class="pill" href="#">𝕏 Follow @paira_xyz for new launches ↗</a>
       <h1>Launch tokens paired<br>with HK stocks.</h1>
-      <p class="lead">Pick a Hong Kong stock, name your token and launch in seconds. Every token is paired with a real on-chain stock token, and every launch is signed with an ML-DSA-44 post-quantum key and verified before it hits Flap. Liquidity is locked forever, the price never drops below launch, and trading fees go to the creator.</p>
+      <p class="lead">Pick a Hong Kong stock, name your token and launch in seconds. Every token is paired with a real on-chain stock token, and every launch is signed with an ML-DSA-44 post-quantum key, recorded on-chain for anyone to verify. Liquidity is locked forever, the price never drops below launch, and trading fees go to the creator.</p>
       <div class="hero-cta">
         <a class="btn btn-coral" href="launch.html">Launch a token ↗</a>
         <a class="btn btn-ghost" href="#launches">Browse tokens</a>
@@ -49,14 +49,14 @@
       <h2>Live launches</h2>
       <div class="aside">Every token is paired with a real stock, verifiable on-chain. <span class="select">All tokens ▾</span></div>
     </div>
-    <div class="grid3">
+    <div class="grid3" id="liveGrid">
       <div class="skel"><i></i><i></i><i></i></div>
       <div class="skel"><i></i><i></i><i></i></div>
       <div class="skel"><i></i><i></i><i></i></div>
     </div>
     <div class="grid3" style="margin-top:34px">
-      <div class="step"><span class="n">01</span><h3>Pick an HK stock</h3><p>Tencent, Alibaba, JD, PDD, Zhipu and more: 13 Hong Kong and US-listed Chinese stocks. Your token trades against that company's on-chain stock token.</p></div>
-      <div class="step"><span class="n">02</span><h3>Name it, launch it</h3><p>Name, ticker, image. The launch is signed with your ML-DSA-44 key (抗量子签名), the full 1B supply goes into the pool, and you can make the first buy in the same transaction.</p></div>
+      <div class="step"><span class="n">01</span><h3>Pick an HK stock</h3><p>Alibaba, Tencent, JD, PDD, MiniMax and more: 12 Chinese stocks with an on-chain token on BNB Chain. Your token trades against that company's on-chain stock token.</p></div>
+      <div class="step"><span class="n">02</span><h3>Name it, launch it</h3><p>Name, ticker, image. The launch is signed with your ML-DSA-44 key (抗量子签名), the full 1B supply goes into a PancakeSwap V3 pool, and you can make the first buy in the same transaction.</p></div>
       <div class="step"><span class="n">03</span><h3>Locked, floored, shared</h3><p>The liquidity is locked forever, the price never drops below launch, and 50% of pool fees go to the creator. Anyone can trigger the payout.</p></div>
     </div>
     <div class="center"><a class="btn btn-coral" href="launch.html">Launch a token ↗</a></div>
@@ -198,7 +198,7 @@
       <div class="aside">Open source and verified on Sourcify with an exact match of both the deployment and the code. Check every address yourself on BscScan.</div>
     </div>
     <div class="contracts" id="contractList"></div>
-    <p class="contracts-note">Not deployed yet: the ML-DSA-44 launch verifier. Signatures are made and checked in your browser today; the on-chain verifier's address will be listed here once it is live. None of these contracts has had a third-party audit.</p>
+    <p class="contracts-note" id="lpNote">Launchpad contract: not deployed yet — its address will appear here. Each launch records its ML-DSA-44 public key and signature on-chain so anyone can verify them; the lattice signature itself is not checked by the contract (too costly in gas). None of these contracts has had a third-party audit.</p>
   </div>
 </section>
 
@@ -217,5 +217,27 @@
 
 <div id="site-footer"></div>
 <script src="app.js"></script>
+<script type="module">
+  import { LAUNCHPAD, pub, launchpadAbi, erc20Abi, wireConnectButtons, short } from "./chain.mjs";
+  await new Promise((r) => (window.PAIRA ? r() : document.addEventListener("DOMContentLoaded", () => setTimeout(r))));
+  const { STOCKS, toast } = window.PAIRA;
+  wireConnectButtons(toast);
+  if (LAUNCHPAD) {
+    document.getElementById("lpNote").innerHTML = `Launchpad contract: <a href="https://bscscan.com/address/${LAUNCHPAD}#code" target="_blank" rel="noopener">${short(LAUNCHPAD)} ↗</a>. Each launch records its ML-DSA-44 public key and signature on-chain so anyone can verify them; the lattice signature itself is not checked by the contract. None of these contracts has had a third-party audit.`;
+    (async () => {
+      const ls = await pub.readContract({ address: LAUNCHPAD, abi: launchpadAbi, functionName: "getLaunches", args: [0n, 6n] });
+      if (!ls.length) return;
+      const cards = await Promise.all(ls.map(async (l) => {
+        const [name, symbol] = await Promise.all(["name", "symbol"].map((f) => pub.readContract({ address: l.token, abi: erc20Abi, functionName: f })));
+        const q = STOCKS.find((s) => s.addr.toLowerCase() === l.quote.toLowerCase());
+        const esc = (t) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        return `<a class="skel live" href="https://pancakeswap.finance/swap?chain=bsc&inputCurrency=${l.quote}&outputCurrency=${l.token}" target="_blank" rel="noopener">
+          <b>${esc(name)} <small>$${esc(symbol)}</small></b><span>${q ? q.onchain : short(l.quote)} pair · by ${short(l.creator)}</span>
+          <span>${new Date(Number(l.createdAt) * 1000).toLocaleString()} · ML-DSA-44 ✓ recorded</span></a>`;
+      }));
+      document.getElementById("liveGrid").innerHTML = cards.join("");
+    })().catch(() => {});
+  }
+</script>
 </body>
 </html>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { TICKER, TOKEN_MINT } from "@/lib/config";
 
 type P = { usd: number; change: number } | null;
 
@@ -43,8 +44,8 @@ export default function StatusBar() {
       </div>
       <div className="sb-right">
         <span className={`sb-live${ok ? "" : " off"}`}><i />{ok ? "Live" : "Offline"}</span>
-        <a href="https://raydium.io/launchpad/" target="_blank" rel="noreferrer noopener" title="Built on Raydium LaunchLab" className="sb-ray">
-          <img src="/raydium.png" alt="Raydium" width={16} height={16} />
+        <a href={TOKEN_MINT ? `https://pump.fun/coin/${TOKEN_MINT}` : "https://pump.fun"} target="_blank" rel="noreferrer noopener" title={TOKEN_MINT ? `$${TICKER} on pump.fun` : "pump.fun"} className="sb-ray">
+          <img src="/pumpfun.png" alt="pump.fun" width={18} height={18} />
         </a>
         <Link href="/pad/docs#what-is-hidden">Privacy</Link>
         <Link href="/pad/docs#fees">Fees</Link>

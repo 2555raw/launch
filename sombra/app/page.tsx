@@ -2,6 +2,7 @@ import Link from "next/link";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import CoinImg from "@/components/CoinImg";
+import CaChip from "@/components/CaChip";
 import { fetchCoins } from "@/lib/raydium-api";
 import { usd, pct, ago } from "@/lib/format";
 import {
@@ -67,6 +68,7 @@ export default async function Home() {
                 <Link href="/pad/launch" className="b-solid">Launch a token <span aria-hidden>→</span></Link>
                 <Link href="/pad" className="b-glass">Browse coins</Link>
               </div>
+              <div className="hero-ca"><CaChip variant="glass" /></div>
               <div className="mini-stats">
                 <div><b>~{LAUNCH_RENT_SOL} SOL</b><span>to launch</span></div>
                 <div><b>{GRADUATE_AT_ZEC} ZEC</b><span>to its own pool</span></div>

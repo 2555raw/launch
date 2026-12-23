@@ -594,3 +594,19 @@ body { padding-bottom: 40px; background: #fff; }
 .wallet-adapter-dropdown-list-item:hover { background: var(--bg-2) !important; }
 .wallet-adapter-button-trigger { background: var(--ember) !important; }
 .side-toggle.mode button[aria-pressed="true"] { background: var(--ember); color: #fff; }
+
+/* $ZELLY contract address chip */
+.ca-chip { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px 0 5px; border-radius: 999px; font: inherit; font-size: 12.5px; cursor: pointer; border: 1px solid var(--line-2); background: #fff; color: var(--text); white-space: nowrap; }
+.ca-chip img { border-radius: 50%; }
+.ca-chip .ca-k { font-size: 10.5px; font-weight: 800; letter-spacing: .04em; padding: 1px 6px; border-radius: 6px; background: var(--bg-3); color: var(--ember); }
+.ca-chip .ca-v { font-family: var(--mono); }
+.ca-chip:hover { border-color: var(--ember); }
+.ca-chip.dark { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.25); color: #fff; height: 24px; }
+.ca-chip.dark .ca-k { background: rgba(255,255,255,.18); color: #ffd26b; }
+.ca-chip.glass { height: 38px; padding: 0 14px 0 6px; background: rgba(255,255,255,.2); border-color: rgba(255,255,255,.55); backdrop-filter: blur(8px); color: #fff; font-size: 13.5px; max-width: 100%; }
+.ca-chip.glass img { width: 26px; height: 26px; }
+.ca-chip.glass .ca-k { background: #fff; color: var(--ember); }
+.ca-chip.glass .ca-v { overflow: hidden; text-overflow: ellipsis; }
+.hero-ca { margin-top: 14px; }
+.announce-ca { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+@media (max-width: 640px) { .statusbar .ca-chip { display: none; } }

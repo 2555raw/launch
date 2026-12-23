@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BRAND, TICKER, TOKEN_MINT, X_HANDLE } from "@/lib/config";
 import WalletPill from "./WalletPill";
+import CaChip from "./CaChip";
 
 const LINKS = [
   { href: "/pad/launch", label: "Launch" },
@@ -71,7 +72,7 @@ export default function Nav(_: { app?: boolean }) {
     <>
       <div className="announce">
         {TOKEN_MINT ? (
-          <span><b>${TICKER}</b> is live. <Link href={`/pad/coin/${TOKEN_MINT}`}>Trade it here</Link></span>
+          <span className="announce-ca"><b>${TICKER}</b> is live <CaChip variant="dark" /> <a href={`https://pump.fun/coin/${TOKEN_MINT}`} target="_blank" rel="noreferrer noopener">Trade it on pump.fun →</a></span>
         ) : (
           <span>Our X account: <a href={`https://x.com/${X_HANDLE}`} target="_blank" rel="noreferrer noopener">@{X_HANDLE}</a> — please follow this account only.</span>
         )}

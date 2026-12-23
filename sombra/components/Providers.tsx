@@ -91,10 +91,20 @@ function SignerProvider({ children }: { children: ReactNode }) {
   return <SignerCtx.Provider value={value}>{children}</SignerCtx.Provider>;
 }
 
+// Outside the provider (static prerendering, e.g. the 404 page) there is simply no wallet.
+const NO_SIGNER: Ctx = {
+  mode: "burner",
+  setMode: () => {},
+  burner: null,
+  newBurner: () => {},
+  burnBurner: () => {},
+  exportBurner: () => null,
+  importBurner: () => {},
+  signer: null,
+};
+
 export function useSigner(): Ctx {
-  const c = useContext(SignerCtx);
-  if (!c) throw new Error("useSigner outside Providers");
-  return c;
+  return useContext(SignerCtx) ?? NO_SIGNER;
 }
 
 export default function Providers({ children }: { children: ReactNode }) {

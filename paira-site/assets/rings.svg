@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 500" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="g" x1="0.15" y1="0.1" x2="0.85" y2="0.9"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#d7f7c4"/><stop offset="0.8" stop-color="#5fdc6a"/><stop offset="1" stop-color="#18c24f"/></linearGradient>
+<radialGradient id="s" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#c9f3b8"/><stop offset="0.85" stop-color="#4fd665"/><stop offset="1" stop-color="#1bbf50"/></radialGradient>
+<filter id="soft"><feGaussianBlur stdDeviation="2.5"/></filter>
+</defs>
+<rect width="1500" height="500" fill="#b4ef4a"/>
+<g filter="url(#soft)" opacity="0.95">
+<circle cx="150" cy="250" r="260" fill="none" stroke="url(#g)" stroke-width="60"/>
+<circle cx="120" cy="300" r="130" fill="url(#s)"/>
+<circle cx="570" cy="95" r="72" fill="url(#s)"/>
+<circle cx="935" cy="40" r="155" fill="none" stroke="url(#g)" stroke-width="55"/>
+<circle cx="935" cy="30" r="75" fill="url(#s)"/>
+<circle cx="720" cy="470" r="230" fill="none" stroke="url(#g)" stroke-width="55"/>
+<circle cx="690" cy="470" r="85" fill="url(#s)"/>
+<circle cx="1380" cy="250" r="270" fill="none" stroke="url(#g)" stroke-width="60"/>
+<circle cx="1370" cy="250" r="115" fill="url(#s)"/>
+</g>
+</svg>

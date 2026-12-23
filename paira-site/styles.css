@@ -74,40 +74,19 @@ input, textarea { font: inherit; }
 .btn-coral:hover { background: #2d2814; }
 .btn-dark:hover { background: var(--ink-2); }
 
-/* gradient fields: soft yellow-lime glows seen through a halftone dot screen on white */
-.field { position: relative; overflow: hidden; isolation: isolate; background: #fffefa; }
-.field::before { content: ""; position: absolute; inset: 0; z-index: -2; filter: blur(18px); }
+/* gradient fields: lime field with white-to-green 3D rings, seen through a halftone dot screen */
+.field { position: relative; overflow: hidden; isolation: isolate; background: #b4ef4a; }
+.field::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url("assets/rings.svg") center / cover no-repeat; }
 .field::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background-image: radial-gradient(circle at center, transparent 1.3px, #fffefa 1.7px);
-  background-size: 4px 4px; }
-.field-hero::before {
-  background:
-    radial-gradient(9% 45% at 4% 10%, #b8ec1c 0%, #e6f53c 40%, transparent 75%),
-    radial-gradient(7% 30% at 13% 0%, #d4f22a 0%, transparent 75%),
-    radial-gradient(30% 22% at 58% 0%, #b8ec1c 0%, #f2f542 40%, transparent 78%),
-    radial-gradient(22% 38% at 100% 22%, #c4ef22 0%, #fff03a 40%, transparent 78%),
-    radial-gradient(12% 30% at 2% 92%, #ffe23a 0%, transparent 75%),
-    radial-gradient(10% 18% at 72% 100%, #c4ef22 0%, transparent 72%),
-    linear-gradient(#ece9dc, #ece9dc);
-}
-.field-soft::before {
-  background:
-    radial-gradient(10% 60% at 2% 30%, #b8ec1c 0%, #f2f542 40%, transparent 78%),
-    radial-gradient(28% 22% at 50% 0%, #e6f53c 0%, transparent 76%),
-    radial-gradient(14% 55% at 100% 70%, #c4ef22 0%, #fff03a 40%, transparent 78%),
-    radial-gradient(9% 22% at 82% 100%, #c4ef22 0%, transparent 72%),
-    linear-gradient(#ece9dc, #ece9dc);
-}
-.field-warm::before {
-  background:
-    radial-gradient(14% 60% at 0% 60%, #fff03a 0%, #b8ec1c 35%, transparent 78%),
-    radial-gradient(30% 24% at 40% 100%, #e6f53c 0%, transparent 76%),
-    radial-gradient(18% 60% at 100% 25%, #b8ec1c 0%, #f2f542 40%, transparent 78%),
-    radial-gradient(9% 22% at 24% 0%, #c4ef22 0%, transparent 72%),
-    linear-gradient(#ece9dc, #ece9dc);
-}
-.vline { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(31,27,14,.12); z-index: 0; }
-.hline { position: absolute; left: 0; right: 0; height: 1px; background: rgba(31,27,14,.12); z-index: 0; }
+  background-image:
+    radial-gradient(circle at center, rgba(30, 110, 10, .22) 0.9px, transparent 1.3px),
+    radial-gradient(circle at center, rgba(255, 255, 255, .35) 0.7px, transparent 1.1px);
+  background-size: 5px 5px, 5px 5px;
+  background-position: 0 0, 2.5px 2.5px; }
+.field-soft::before { background-position: 30% 50%; transform: scaleX(-1); }
+.field-warm::before { background-position: 70% 40%; }
+.vline { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.45); z-index: 0; }
+.hline { position: absolute; left: 0; right: 0; height: 1px; background: rgba(255,255,255,.45); z-index: 0; }
 
 /* hero */
 .hero { min-height: 520px; padding: 70px 0 0; }

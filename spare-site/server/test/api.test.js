@@ -18,13 +18,20 @@ const BNB_TX = { hash: '0x955528358113561d0f2f5fd36063bb701fe9f023d6001c02c46ac9
 
 // stand-in for fal.ai's queue: every request completes on the second status check
 let fal, falPort, falMode = 'ok';
+// what the stand-in Zcash explorer reports for the deposit address
+const ZEC_ADDR = 't1gR8KB84vvYGGFRyHPVhm4VAXXXNMfgPgY';
+let zecTip = 1000, zecOutputs = [];
 const falJobs = new Map();
 function startFal() {
   return new Promise(res => {
     fal = http.createServer((req, rsp) => {
       const send = (s, b) => { rsp.writeHead(s, { 'Content-Type': 'application/json' }); rsp.end(JSON.stringify(b)); };
-      if (req.headers.authorization !== 'Key test-key') return send(401, { detail: 'bad key' });
       const u = new URL(req.url, 'http://x');
+      if (u.pathname === '/zcash/outputs') {
+        assert.equal(u.searchParams.get('q'), `recipient(${ZEC_ADDR})`);
+        return send(200, { data: zecOutputs, context: { code: 200, state: zecTip } });
+      }
+      if (req.headers.authorization !== 'Key test-key') return send(401, { detail: 'bad key' });
       if (req.method === 'POST') {
         if (falMode === 'down') return send(500, { detail: 'down' });
         const id = randomBytes(8).toString('hex');
@@ -46,7 +53,8 @@ let srv, pool;
 async function startServer() {
   srv = spawn(process.execPath, ['server.js'], {
     cwd: new URL('../..', import.meta.url).pathname,
-    env: { ...process.env, PORT: String(PORT), DATABASE_URL: DB, FAL_KEY: 'test-key', FAL_QUEUE_URL: `http://127.0.0.1:${falPort}`, TREASURY_ADDRESS: USDT_TX.to, DEPOSIT_CONFIRMATIONS: '3' },
+    env: { ...process.env, PORT: String(PORT), DATABASE_URL: DB, FAL_KEY: 'test-key', FAL_QUEUE_URL: `http://127.0.0.1:${falPort}`, TREASURY_ADDRESS: USDT_TX.to, DEPOSIT_CONFIRMATIONS: '3',
+      ZEC_ADDRESS: ZEC_ADDR, ZEC_EXPLORER_URL: `http://127.0.0.1:${falPort}`, ZEC_SCAN_MS: '1', ZEC_CONFIRMATIONS: '5' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let log = '';
@@ -95,7 +103,7 @@ const waitJob = async (c, id) => {
 
 before(async () => {
   pool = new pg.Pool({ connectionString: DB });
-  await pool.query('drop table if exists jobs, deposits, ledger, sessions, nonces, users cascade');
+  await pool.query('drop table if exists zec_payments, zec_invoices, jobs, deposits, ledger, sessions, nonces, users cascade');
   await startFal();
   await startServer();
 });
@@ -103,7 +111,8 @@ after(async () => { srv?.kill(); fal?.close(); await pool?.end(); });
 
 test('config lists what is switched on, without secrets', async () => {
   const r = await (await fetch(`${BASE}/api/config`)).json();
-  assert.deepEqual(r.features, { accounts: true, deposits: true, outputs: true, holderPerks: false });
+  assert.deepEqual(r.features, { accounts: true, deposits: true, zec: true, outputs: true, holderPerks: false });
+  assert.equal(r.zecAddress, ZEC_ADDR);
   assert.equal(r.treasury, USDT_TX.to);
   assert.ok(r.catalog.length >= 6);
   assert.ok(!JSON.stringify(r).includes('test-key'));
@@ -231,4 +240,53 @@ test('deposits: transfers that did not go to the treasury are refused', async ()
   assert.equal(fresh.rowCount, 0);
   assert.equal((await d('/api/deposits', { method: 'POST', body: { tx: BNB_TX.hash } })).body.error, 'not_a_deposit');
   assert.equal((await d('/api/deposits', { method: 'POST', body: { tx: '0x1234' } })).body.error, 'bad_tx');
+});
+
+test('zcash: an invoice is paid by its exact amount, once, after enough confirmations', async () => {
+  const acct = privateKeyToAccount(generatePrivateKey());
+  const c = client();
+  await signIn(c, acct);
+  assert.equal((await c('/api/zec/invoices', { method: 'POST', body: { usd: 0.5 } })).body.error, 'bad_amount');
+  const a = (await c('/api/zec/invoices', { method: 'POST', body: { usd: 20 } })).body.invoice;
+  const b = (await c('/api/zec/invoices', { method: 'POST', body: { usd: 20 } })).body.invoice;
+  assert.equal(a.to, ZEC_ADDR);
+  assert.notEqual(a.zec, b.zec); // two open invoices never share an amount
+  const zat = Math.round(Number(a.zec) * 1e8);
+  // the amount matches the live price, rounded up by less than 0.0002 ZEC
+  assert.ok(Math.abs(Number(a.zec) - 20 / a.rate) < 0.0002, `${a.zec} vs ${20 / a.rate}`);
+  assert.equal(a.uri, `zcash:${ZEC_ADDR}?amount=${a.zec}`);
+
+  const now = new Date().toISOString().replace('T', ' ').slice(0, 19);
+  const out = (value, block, hash, time = now) => ({ block_id: block, transaction_hash: hash, index: 0, value, time, is_from_coinbase: false });
+  // a wrong amount and a mined reward do nothing
+  zecOutputs = [out(zat + 1, 990, 'aa'.repeat(32)), { ...out(zat, 990, 'ab'.repeat(32)), is_from_coinbase: true }];
+  assert.equal((await c(`/api/zec/invoices/${a.id}`)).body.invoice.status, 'open');
+  // the right amount, but only 2 confirmations
+  zecOutputs = [out(zat, 999, 'bb'.repeat(32))];
+  assert.equal((await c(`/api/zec/invoices/${a.id}`)).body.invoice.status, 'open');
+  // 5 confirmations: paid and credited
+  zecTip = 1003;
+  const paid = (await c(`/api/zec/invoices/${a.id}`)).body;
+  assert.equal(paid.invoice.status, 'paid');
+  assert.equal(paid.invoice.tx, 'bb'.repeat(32));
+  assert.equal(paid.credits, 20);
+  // seen again: no second credit
+  assert.equal((await c(`/api/zec/invoices/${a.id}`)).body.credits, 20);
+
+  // a payment made after the invoice expired is not credited
+  const z = Math.round(Number(b.zec) * 1e8);
+  await pool.query("update zec_invoices set created_at = now() - interval '3 hours', expires_at = now() - interval '2 hours' where id = $1", [b.id]);
+  zecOutputs = [out(z, 990, 'cc'.repeat(32))];
+  const late = (await c(`/api/zec/invoices/${b.id}`)).body;
+  assert.equal(late.invoice.status, 'expired_waiting');
+  assert.equal(late.credits, 20);
+  // but one sent before expiry and confirmed later is
+  const hourAgo = new Date(Date.now() - 2.5 * 3600e3).toISOString().replace('T', ' ').slice(0, 19);
+  zecOutputs = [out(z, 990, 'dd'.repeat(32), hourAgo)];
+  assert.equal((await c(`/api/zec/invoices/${b.id}`)).body.credits, 40);
+
+  // nobody else sees your invoice
+  const other = client();
+  await signIn(other, privateKeyToAccount(generatePrivateKey()));
+  assert.equal((await other(`/api/zec/invoices/${a.id}`)).status, 404);
 });

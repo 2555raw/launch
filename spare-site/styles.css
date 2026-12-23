@@ -983,3 +983,11 @@ html:lang(zh-CN) .tk-title { font-family: "Instrument Serif", Georgia, serif; }
 [data-theme="dark"] .tu-seg button.sel { background: #2a2a31; color: #fff; }
 [data-theme="dark"] .ac-jobs li { border-color: #ffffff14; }
 #topupModal .field-label { margin-top: 14px; }
+.tu-seg:has(button:nth-child(4):not([hidden])) { grid-template-columns: repeat(4, 1fr); }
+.tu-seg button[hidden] { display: none; }
+#zcAmt { font-size: 16px; font-weight: 600; }
+#zcTo { font-size: 11.5px; }
+#tuEvm[hidden], #zcBox[hidden], #zcMake[hidden], #tuSend[hidden] { display: none; }
+a.ac-btn { display: flex; align-items: center; }
+a#zcOpen { justify-content: center; box-shadow: var(--control-shadow); font-size: 14px; font-weight: 500; }
+#tuMin[hidden] { display: none; }

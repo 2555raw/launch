@@ -889,7 +889,7 @@
     <div class="ac-addr"><code id="acAddr"></code><span class="tk-net">BNB Chain</span><button class="icon-btn" id="acCopy" aria-label="Copy address"><svg class="ico"><use href="#i-copy"/></svg></button></div>
     <div class="ac-bal"><span class="label" data-en="Figxi credits">Figxi 积分</span><div class="big"><span id="acBal">0.0000</span> <small data-en="credits">积分</small></div></div>
     <p class="ac-holder" id="acHolder" hidden></p>
-    <button class="btn btn-primary ac-btn" id="acTopup"><span data-en="Top up with USDT, USDC or BNB">用 USDT、USDC 或 BNB 充值</span></button>
+    <button class="btn btn-primary ac-btn" id="acTopup"><span data-en="Top up with USDT, USDC, BNB or ZEC">用 USDT、USDC、BNB 或 ZEC 充值</span></button>
     <span class="label ac-h" data-en="Recent outputs">最近的作品</span>
     <ul class="ac-jobs" id="acJobs"></ul>
     <button class="ac-out" id="acLogout"><span data-en="Sign out">退出登录</span></button>
@@ -900,15 +900,26 @@
     <div class="modal-head"><h2 id="tuTitle" data-en="Top up credits">充值积分</h2><button class="icon-btn" aria-label="Close" data-modal-close><svg class="ico"><use href="#i-x"/></svg></button></div>
     <p id="tuOff" hidden data-en="Top-ups open soon.">充值即将开放。</p>
     <div id="tuBody">
-      <p data-en="Send from the signed-in wallet on BNB Smart Chain. Credits are added once the transfer is confirmed on chain.">在 BNB Smart Chain 上，从已登录的钱包发送。链上确认后自动加积分。</p>
-      <div class="tu-seg" id="tuAssets"><button data-asset="USDT">USDT</button><button data-asset="USDC">USDC</button><button data-asset="BNB">BNB</button></div>
+      <p id="tuIntro" data-en="Send from the signed-in wallet on BNB Smart Chain. Credits are added once the transfer is confirmed on chain.">在 BNB Smart Chain 上，从已登录的钱包发送。链上确认后自动加积分。</p>
+      <div class="tu-seg" id="tuAssets"><button data-asset="USDT">USDT</button><button data-asset="USDC">USDC</button><button data-asset="BNB">BNB</button><button data-asset="ZEC">ZEC</button></div>
       <label class="label field-label" for="tuAmt" data-en="Amount">金额</label>
       <div class="tu-amt"><input class="field" id="tuAmt" inputmode="decimal" value="10" autocomplete="off"><span id="tuUnit">USDT</span></div>
       <small class="tu-get" id="tuGet"></small>
       <button class="btn btn-primary ac-btn" id="tuSend"><span data-en="Send with my wallet">用钱包发送</span></button>
+      <button class="btn btn-primary ac-btn" id="zcMake" hidden><span data-en="Create a ZEC invoice">创建 ZEC 账单</span></button>
+      <div class="zc" id="zcBox" hidden>
+        <span class="label ac-h" data-en="Send exactly">请准确发送</span>
+        <div class="ac-addr"><code id="zcAmt"></code><span class="tk-net">ZEC</span><button class="icon-btn" id="zcAmtCopy" aria-label="Copy amount"><svg class="ico"><use href="#i-copy"/></svg></button></div>
+        <span class="label ac-h" data-en="To this Zcash address">到这个 Zcash 地址</span>
+        <div class="ac-addr"><code id="zcTo"></code><button class="icon-btn" id="zcToCopy" aria-label="Copy address"><svg class="ico"><use href="#i-copy"/></svg></button></div>
+        <a class="btn ac-btn" id="zcOpen" href="#"><span data-en="Open in my Zcash wallet">在 Zcash 钱包中打开</span></a>
+        <small class="tu-get" id="zcNote"></small>
+      </div>
+      <div id="tuEvm">
       <span class="label ac-h" data-en="Or send it yourself to">或者自己转账到</span>
       <div class="ac-addr"><code id="tuAddr"></code><button class="icon-btn" id="tuCopy" aria-label="Copy address"><svg class="ico"><use href="#i-copy"/></svg></button></div>
       <div class="tu-claim"><input class="field" id="tuHash" placeholder="0x… 交易哈希" data-en-ph="0x… transaction hash" autocomplete="off"><button class="btn" id="tuClaim"><span data-en="Check deposit">确认到账</span></button></div>
+      </div>
       <small class="tu-get" id="tuMin"></small>
       <div class="modal-msg" id="tuMsg"></div>
     </div>

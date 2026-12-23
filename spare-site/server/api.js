@@ -5,6 +5,7 @@ import { credits } from './db.js';
 import * as auth from './auth.js';
 import * as jobs from './jobs.js';
 import * as deposits from './deposits.js';
+import * as zec from './zec.js';
 
 const MAX_BODY = 6 * 1024 * 1024;
 
@@ -39,7 +40,7 @@ const STATUS = {
   insufficient_credits: 402, not_found: 404, unknown_model: 400, empty_prompt: 400, prompt_too_long: 400, need_image: 400,
   image_too_large: 413, too_many_running: 429, provider_unavailable: 503, bad_tx: 400, tx_taken: 409, tx_failed: 400,
   not_a_deposit: 400, below_minimum: 400, chain_unavailable: 503, bad_address: 400, bad_request: 400, bad_message: 400,
-  expired: 401, bad_signature: 401,
+  expired: 401, bad_signature: 401, bad_amount: 400, too_many_invoices: 429, price_unavailable: 503, try_again: 503,
 };
 
 export async function handle(req, res, url) {
@@ -54,6 +55,8 @@ export async function handle(req, res, url) {
       return send(res, 200, {
         features: features(),
         treasury: config.treasury || null,
+        zecAddress: config.zecAddress || null,
+        zecConfirmations: config.zecConfirmations,
         tokens: Object.fromEntries(Object.entries(TOKENS).map(([k, v]) => [k, v.address])),
         figxiToken: config.figxiToken || null,
         holderMin: config.holderMin,
@@ -99,6 +102,17 @@ export async function handle(req, res, url) {
       const b = await readJson(req);
       const r = await deposits.claim(me, b.tx);
       return send(res, r.status === 'pending' ? 202 : 200, { ...r, credits: Number(await credits(me)) });
+    }
+    if (path === '/api/zec/invoices' && method === 'POST') {
+      if (!features().zec) return send(res, 503, { error: 'not_configured' });
+      if (limited(`zec:${me}`, 10, 60000)) return send(res, 429, { error: 'slow_down' });
+      const b = await readJson(req);
+      return send(res, 201, { invoice: await zec.createInvoice(me, b.usd) });
+    }
+    const zm = /^\/api\/zec\/invoices\/([0-9a-f-]{36})$/.exec(path);
+    if (zm && method === 'GET') {
+      if (!features().zec) return send(res, 503, { error: 'not_configured' });
+      return send(res, 200, { invoice: await zec.getInvoice(me, zm[1]), credits: Number(await credits(me)) });
     }
     if (path === '/api/deposits' && method === 'GET') return send(res, 200, { deposits: await deposits.list(me) });
 

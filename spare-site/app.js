@@ -151,6 +151,8 @@
     below_minimum: ['低于最低充值金额', 'Below the minimum top-up'],
     chain_unavailable: ['暂时读不到 BNB Chain，请稍后再试', 'BNB Chain could not be read. Try again shortly'],
     not_configured: ['这个功能还没有开放', 'This is not switched on yet'],
+    price_unavailable: ['暂时拿不到 ZEC 价格，请稍后再试', 'The ZEC price is unavailable. Try again shortly'],
+    too_many_invoices: ['最多同时 3 张未付账单', 'Up to 3 open invoices at a time'],
   };
   const errText = code => L(...(ERRORS[code] || ['出错了，请重试', 'Something went wrong. Try again']));
 
@@ -970,11 +972,13 @@
   function openTopup() {
     if (!live.me) { openModal(); return; }
     topModal.classList.add('on');
-    const ok = feat('deposits');
+    const ok = feat('deposits') || feat('zec');
     $('#tuBody').hidden = !ok;
     $('#tuOff').hidden = ok;
     if (!ok) return;
-    $('#tuAddr').textContent = live.cfg.treasury;
+    $$('#tuAssets button').forEach(b => (b.hidden = b.dataset.asset === 'ZEC' ? !feat('zec') : !feat('deposits')));
+    if ($(`#tuAssets [data-asset="${topAsset}"]`).hidden) topAsset = feat('deposits') ? 'USDT' : 'ZEC';
+    $('#tuAddr').textContent = live.cfg.treasury || '';
     $('#tuMin').textContent = L(`最低 ${live.cfg.minDepositUsd} 美元 · 需要 ${live.cfg.confirmations} 个区块确认`, `Minimum $${live.cfg.minDepositUsd} · ${live.cfg.confirmations} block confirmations`);
     setTopMsg('');
     updateTopup();
@@ -982,8 +986,16 @@
   function setTopMsg(t) { const el = $('#tuMsg'); el.textContent = t; el.classList.toggle('on', Boolean(t)); }
   function updateTopup() {
     $$('#tuAssets button').forEach(b => b.classList.toggle('sel', b.dataset.asset === topAsset));
-    $('#tuUnit').textContent = topAsset;
-    $('#tuGet').textContent = topAsset === 'BNB'
+    const z = topAsset === 'ZEC';
+    $('#tuSend').hidden = z; $('#tuEvm').hidden = z; $('#zcMake').hidden = !z;
+    if (!z) { $('#zcBox').hidden = true; zcStop(); }
+    $('#tuUnit').textContent = z ? 'USD' : topAsset;
+    $('#tuMin').hidden = z;
+    if (z) setText($('#tuIntro'), '用 Zcash 支付：我们按实时价格开一张账单，你从任意 Zcash 钱包（包括隐私地址）发送准确金额，链上确认后自动加积分。', 'Pay with Zcash: we issue an invoice at the live price, you send the exact amount from any Zcash wallet (shielded included), and credits are added once it confirms.');
+    else setText($('#tuIntro'), '在 BNB Smart Chain 上，从已登录的钱包发送。链上确认后自动加积分。', 'Send from the signed-in wallet on BNB Smart Chain. Credits are added once the transfer is confirmed on chain.');
+    $('#tuGet').textContent = z
+      ? L(`到账 ${fmt(Number($('#tuAmt').value) || 0, 2)} 积分。按 Kraken 的 ZEC/USD 实时价格换算成 ZEC，账单 60 分钟内有效。`, `You get ${fmt(Number($('#tuAmt').value) || 0, 2)} credits, paid in ZEC at the live Kraken ZEC/USD price. The invoice is valid for 60 minutes.`)
+      : topAsset === 'BNB'
       ? L('按 Chainlink 的 BNB/USD 实时价格换算成积分', 'Converted to credits at the live Chainlink BNB/USD price')
       : L(`到账 ${fmt(Number($('#tuAmt').value) || 0, 2)} 积分（1 ${topAsset} = 1 积分）`, `You get ${fmt(Number($('#tuAmt').value) || 0, 2)} credits (1 ${topAsset} = 1 credit)`);
   }
@@ -1023,6 +1035,45 @@
     }
   });
   $('#tuClaim').addEventListener('click', () => claimDeposit($('#tuHash').value.trim()));
+
+  /* Zcash: an invoice for an exact amount to a transparent address, matched on chain by the server */
+  let zcTimer = null, zcInv = null;
+  function zcStop() { clearTimeout(zcTimer); zcTimer = null; }
+  function zcShow(inv) {
+    zcInv = inv;
+    $('#zcBox').hidden = false;
+    $('#zcAmt').textContent = inv.zec;
+    $('#zcTo').textContent = inv.to;
+    $('#zcOpen').href = inv.uri;
+    const left = Math.max(0, Math.round((new Date(inv.expiresAt) - Date.now()) / 60000));
+    $('#zcNote').textContent = inv.status === 'paid'
+      ? L(`已到账 ${fmt(inv.usd, 2)} 积分。`, `${fmt(inv.usd, 2)} credits added.`)
+      : inv.status === 'expired_waiting' || left === 0
+        ? L('账单已过期。如果你在过期前已经付款，确认后仍会入账。', 'The invoice has expired. A payment sent before it expired is still credited once confirmed.')
+        : L(`请发送准确金额，多一点少一点都无法自动匹配。可以从隐私（屏蔽）地址发送。还剩 ${left} 分钟 · 需要 ${inv.confirmations} 个区块确认（约 ${Math.ceil(inv.confirmations * 75 / 60)} 分钟）。`, `Send the exact amount; anything else cannot be matched automatically. You can send from a shielded address. ${left} min left · ${inv.confirmations} confirmations (about ${Math.ceil(inv.confirmations * 75 / 60)} min).`);
+  }
+  async function zcPoll() {
+    if (!zcInv || zcInv.status === 'paid' || !topModal.classList.contains('on')) return zcStop();
+    try {
+      const r = await api('/zec/invoices/' + zcInv.id);
+      zcShow(r.invoice);
+      if (r.invoice.status === 'paid') { setBalance(r.credits); toast(L('ZEC 充值成功', 'ZEC top-up credited')); return; }
+    } catch (e) {}
+    zcTimer = setTimeout(zcPoll, 15000);
+  }
+  $('#zcMake').addEventListener('click', async () => {
+    const usd = Number($('#tuAmt').value);
+    if (!(usd > 0)) { setTopMsg(L('请输入金额', 'Enter an amount')); return; }
+    setTopMsg('');
+    try {
+      const r = await api('/zec/invoices', { method: 'POST', body: { usd } });
+      zcStop(); zcShow(r.invoice); zcTimer = setTimeout(zcPoll, 15000);
+    } catch (e) {
+      setTopMsg(e.code === 'bad_amount' ? L(`金额需在 ${live.cfg.minDepositUsd} 到 10,000 美元之间`, `The amount must be between $${live.cfg.minDepositUsd} and $10,000`) : errText(e.code));
+    }
+  });
+  $('#zcAmtCopy').addEventListener('click', () => zcInv && navigator.clipboard.writeText(zcInv.zec).then(() => toast(L('金额已复制', 'Amount copied'))));
+  $('#zcToCopy').addEventListener('click', () => zcInv && navigator.clipboard.writeText(zcInv.to).then(() => toast(L('地址已复制', 'Address copied'))));
   let claiming = false;
   async function claimDeposit(hash) {
     if (claiming) return;

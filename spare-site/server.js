@@ -57,8 +57,11 @@ async function start() {
   if (config.databaseUrl) {
     const { migrate } = await import('./server/db.js');
     const { startSweeper } = await import('./server/jobs.js');
+    const { migrateZec, startZecWatcher } = await import('./server/zec.js');
     await migrate();
+    await migrateZec();
     startSweeper();
+    if (config.zecAddress) startZecWatcher();
   }
   server.listen(config.port, () => console.log(`figxi on :${config.port}`, JSON.stringify(features())));
 }

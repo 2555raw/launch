@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
+import ConnectButton from "./ConnectButton";
 import { useSigner } from "./Providers";
 import { short } from "@/lib/format";
 
@@ -17,5 +17,5 @@ export default function WalletPill() {
       <Link href="/pad/wallet" className="nav-chip nav-wallet">Connect wallet</Link>
     );
   }
-  return <WalletMultiButton />;
+  return <ConnectButton />;
 }

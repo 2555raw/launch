@@ -572,3 +572,25 @@ body { padding-bottom: 40px; background: #fff; }
 .lp-go:disabled { opacity: .45; cursor: not-allowed; background: var(--text); }
 @media (max-width: 960px) { .lp { grid-template-columns: 1fr; } .lp-side { position: static; } .lp-details { grid-template-columns: 1fr; } }
 .lp-card p.hint { font-size: 13px; color: var(--dim); margin: 8px 0 0; }
+
+/* wallet adapter, light Zelly theme */
+.wallet-adapter-modal-overlay { background: rgba(13,42,71,.45) !important; backdrop-filter: blur(4px); }
+.wallet-adapter-modal-wrapper { background: #fff !important; color: var(--text) !important; border: 1px solid var(--line) !important; border-radius: 18px !important; box-shadow: 0 40px 90px -30px rgba(0,40,110,.55) !important; max-width: 380px !important; padding-top: 10px; }
+.wallet-adapter-modal-title { color: var(--text) !important; font-weight: 600 !important; font-size: 22px !important; line-height: 1.25 !important; padding: 56px 36px 24px !important; }
+.wallet-adapter-modal-title::before { content: ""; display: block; width: 64px; height: 64px; margin: -32px auto 14px; border-radius: 50%; background: url(/logo.png) center / cover; box-shadow: 0 10px 24px -10px rgba(15,110,220,.6); }
+.wallet-adapter-modal-button-close { background: var(--bg-2) !important; top: 16px !important; right: 16px !important; }
+.wallet-adapter-modal-button-close svg { fill: var(--muted) !important; }
+.wallet-adapter-modal-button-close:hover svg { fill: var(--text) !important; }
+.wallet-adapter-modal-list { margin: 0 14px 16px !important; display: grid; gap: 6px; }
+.wallet-adapter-modal-list .wallet-adapter-button { color: var(--text) !important; background: var(--bg-2) !important; border: 1px solid var(--line) !important; border-radius: 12px !important; height: 52px !important; padding: 0 14px !important; font-size: 15px !important; }
+.wallet-adapter-modal-list .wallet-adapter-button:not([disabled]):hover { background: var(--bg-3) !important; border-color: var(--ember) !important; }
+.wallet-adapter-modal-list .wallet-adapter-button span { color: var(--ember) !important; font-size: 12px !important; font-weight: 700 !important; opacity: 1 !important; }
+.wallet-adapter-modal-list-more { color: var(--muted) !important; font-family: var(--body) !important; }
+.wallet-adapter-modal-list-more svg { fill: var(--muted) !important; }
+.wallet-adapter-modal-middle { padding: 0 24px 24px !important; }
+.wallet-adapter-modal-middle-button { background: var(--ember) !important; border-radius: 12px !important; font-family: var(--body) !important; }
+.wallet-adapter-dropdown-list { background: #fff !important; border: 1px solid var(--line) !important; box-shadow: 0 20px 40px -20px rgba(0,40,110,.5) !important; }
+.wallet-adapter-dropdown-list-item { color: var(--text) !important; font-family: var(--body) !important; }
+.wallet-adapter-dropdown-list-item:hover { background: var(--bg-2) !important; }
+.wallet-adapter-button-trigger { background: var(--ember) !important; }
+.side-toggle.mode button[aria-pressed="true"] { background: var(--ember); color: #fff; }

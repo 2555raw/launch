@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
+import ConnectButton from "./ConnectButton";
 import { useSigner } from "./Providers";
 import CopyChip from "./CopyChip";
 import { balances } from "@/lib/launchlab";
@@ -20,15 +20,15 @@ function Burner() {
   return (
     <div className="panel">
       <h2>Who signs</h2>
-      <div className="side-toggle" role="group" aria-label="Signing wallet">
-        <button type="button" className="buy" aria-pressed={mode === "burner"} onClick={() => setMode("burner")}>Burner</button>
-        <button type="button" className="buy" aria-pressed={mode === "wallet"} onClick={() => setMode("wallet")}>My wallet</button>
+      <div className="side-toggle mode" role="group" aria-label="Signing wallet">
+        <button type="button" aria-pressed={mode === "burner"} onClick={() => setMode("burner")}>Burner</button>
+        <button type="button" aria-pressed={mode === "wallet"} onClick={() => setMode("wallet")}>My wallet</button>
       </div>
 
       {mode === "wallet" ? (
         <>
           <p className="muted">Phantom, Solflare or any Solana wallet. Every trade asks for a signature, and everything it does is tied to that wallet.</p>
-          <WalletMultiButton />
+          <ConnectButton />
         </>
       ) : burner ? (
         <>

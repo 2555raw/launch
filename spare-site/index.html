@@ -199,9 +199,10 @@
         <!-- models -->
         <div class="pane on" data-pane="models">
           <div class="card card-pad make">
-            <h3 data-en="Make an image">生成一张图</h3>
-            <label class="label field-label" for="prompt" data-en="Prompt">提示词</label>
-            <input class="field" id="prompt" value="大理石桌面上的一块 GPU，影棚摄影" data-en-value="A studio photo of a GPU on a marble table" autocomplete="off">
+            <h3 id="makeTitle" data-en="Make an image">生成一张图</h3>
+            <label class="label field-label" id="promptLabel" for="prompt" data-en="Prompt">提示词</label>
+            <input class="field" id="prompt" value="大理石桌面上的一块 GPU，影棚摄影" data-en-value="A studio photo of a GPU on a marble table" autocomplete="off" maxlength="5000">
+            <label class="file-pick" id="imgPick" hidden><input type="file" id="imgIn" accept="image/png,image/jpeg,image/webp"><svg class="ico"><use href="#i-image"/></svg><span id="imgName" data-en="PNG, JPG or WebP, up to 4 MB">选择 PNG、JPG 或 WebP，最大 4 MB</span></label>
             <div class="make-meta">
               <div><span class="label" data-en="Model">模型</span>
                 <div class="select-wrap"><select id="modelSel" aria-label="Model"></select><svg class="ico"><use href="#i-chev"/></svg></div>
@@ -210,7 +211,7 @@
             </div>
             <p class="make-note" data-en="30% off the listed price">比标价低 30%</p>
             <button class="btn btn-primary" id="makeBtn"><span data-en="Make image">生成图像</span></button>
-            <div class="output" id="output"><canvas id="outCanvas" width="640" height="400"></canvas><span class="tag" id="outTag"></span></div>
+            <div class="output" id="output"><canvas id="outCanvas" width="640" height="400"></canvas><div class="out-media" id="outMedia"></div><span class="tag" id="outTag"></span></div>
           </div>
           <div class="card credits" data-credits-card>
             <div class="credits-head">
@@ -284,7 +285,7 @@
           <div class="term" id="agentLog">
             <span class="label">AGENT.LOG</span>
             <div class="ln"><span>→</span><span>POST /v1/outputs model=flux-schnell</span></div>
-            <div class="ln"><span>←</span><span><span class="code code-402">402</span> <span data-en="Payment required: 0.0028 USDT on BNB Chain">需要付款：BNB Chain 上 0.0028 USDT</span></span></div>
+            <div class="ln"><span>←</span><span><span class="code code-402">402</span> <span data-en="Payment required: 0.0042 USDT on BNB Chain">需要付款：BNB Chain 上 0.0042 USDT</span></span></div>
             <div class="ln"><span>→</span><span data-en="POST /v1/outputs + signed USDT authorization">POST /v1/outputs + 已签名的 USDT 授权</span></div>
             <div class="ln"><span>←</span><span><span class="code code-200">200</span> <span data-en="Output ready, payment settled">输出就绪，付款已结算</span></span></div>
           </div>
@@ -486,7 +487,7 @@
         <div class="push"><div class="term" data-replay>
           <span class="label">AGENT.LOG</span>
           <div class="ln"><span>→</span><span>POST /v1/outputs model=flux-schnell</span></div>
-          <div class="ln"><span>←</span><span><span class="code code-402">402</span> <span data-en="Payment required: 0.0028 USDT on BNB Chain">需要付款：BNB Chain 上 0.0028 USDT</span></span></div>
+          <div class="ln"><span>←</span><span><span class="code code-402">402</span> <span data-en="Payment required: 0.0042 USDT on BNB Chain">需要付款：BNB Chain 上 0.0042 USDT</span></span></div>
           <div class="ln"><span>→</span><span data-en="POST /v1/outputs + signed USDT authorization">POST /v1/outputs + 已签名的 USDT 授权</span></div>
           <div class="ln"><span>←</span><span><span class="code code-200">200</span> <span data-en="Output ready, payment settled">输出就绪，付款已结算</span></span></div>
         </div></div>
@@ -872,7 +873,7 @@
 <div class="modal-veil" id="walletModal" data-modal-close>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="wmTitle">
     <div class="modal-head"><h2 id="wmTitle" data-en="Connect wallet">连接钱包</h2><button class="icon-btn" aria-label="Close" data-modal-close><svg class="ico"><use href="#i-x"/></svg></button></div>
-    <p data-en="BNB Smart Chain · chain ID 56. Connecting only reads your address; nothing is signed or sent.">BNB Smart Chain · 链 ID 56。连接只会读取你的地址，不会签名或发送任何内容。</p>
+    <p id="wmNote" data-en="BNB Smart Chain · chain ID 56. Connecting only reads your address; nothing is signed or sent.">BNB Smart Chain · 链 ID 56。连接只会读取你的地址，不会签名或发送任何内容。</p>
     <div class="wallets">
       <button data-w="injected"><span class="wl" style="background:#f6851b">MM</span>MetaMask<small data-en="Browser">浏览器</small></button>
       <button data-w="injected"><span class="wl" style="background:#3375bb">TW</span>Trust Wallet<small data-en="Browser">浏览器</small></button>
@@ -880,6 +881,37 @@
       <button data-w="wc"><span class="wl" style="background:#3b99fc">WC</span>WalletConnect<small data-en="Mobile">手机</small></button>
     </div>
     <div class="modal-msg" id="walletMsg"></div>
+  </div>
+</div>
+<div class="modal-veil" id="acctModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="acTitle">
+    <div class="modal-head"><h2 id="acTitle" data-en="Your account">你的账户</h2><button class="icon-btn" aria-label="Close" data-modal-close><svg class="ico"><use href="#i-x"/></svg></button></div>
+    <div class="ac-addr"><code id="acAddr"></code><span class="tk-net">BNB Chain</span><button class="icon-btn" id="acCopy" aria-label="Copy address"><svg class="ico"><use href="#i-copy"/></svg></button></div>
+    <div class="ac-bal"><span class="label" data-en="Figxi credits">Figxi 积分</span><div class="big"><span id="acBal">0.0000</span> <small data-en="credits">积分</small></div></div>
+    <p class="ac-holder" id="acHolder" hidden></p>
+    <button class="btn btn-primary ac-btn" id="acTopup"><span data-en="Top up with USDT, USDC or BNB">用 USDT、USDC 或 BNB 充值</span></button>
+    <span class="label ac-h" data-en="Recent outputs">最近的作品</span>
+    <ul class="ac-jobs" id="acJobs"></ul>
+    <button class="ac-out" id="acLogout"><span data-en="Sign out">退出登录</span></button>
+  </div>
+</div>
+<div class="modal-veil" id="topupModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tuTitle">
+    <div class="modal-head"><h2 id="tuTitle" data-en="Top up credits">充值积分</h2><button class="icon-btn" aria-label="Close" data-modal-close><svg class="ico"><use href="#i-x"/></svg></button></div>
+    <p id="tuOff" hidden data-en="Top-ups open soon.">充值即将开放。</p>
+    <div id="tuBody">
+      <p data-en="Send from the signed-in wallet on BNB Smart Chain. Credits are added once the transfer is confirmed on chain.">在 BNB Smart Chain 上，从已登录的钱包发送。链上确认后自动加积分。</p>
+      <div class="tu-seg" id="tuAssets"><button data-asset="USDT">USDT</button><button data-asset="USDC">USDC</button><button data-asset="BNB">BNB</button></div>
+      <label class="label field-label" for="tuAmt" data-en="Amount">金额</label>
+      <div class="tu-amt"><input class="field" id="tuAmt" inputmode="decimal" value="10" autocomplete="off"><span id="tuUnit">USDT</span></div>
+      <small class="tu-get" id="tuGet"></small>
+      <button class="btn btn-primary ac-btn" id="tuSend"><span data-en="Send with my wallet">用钱包发送</span></button>
+      <span class="label ac-h" data-en="Or send it yourself to">或者自己转账到</span>
+      <div class="ac-addr"><code id="tuAddr"></code><button class="icon-btn" id="tuCopy" aria-label="Copy address"><svg class="ico"><use href="#i-copy"/></svg></button></div>
+      <div class="tu-claim"><input class="field" id="tuHash" placeholder="0x… 交易哈希" data-en-ph="0x… transaction hash" autocomplete="off"><button class="btn" id="tuClaim"><span data-en="Check deposit">确认到账</span></button></div>
+      <small class="tu-get" id="tuMin"></small>
+      <div class="modal-msg" id="tuMsg"></div>
+    </div>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>

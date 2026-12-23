@@ -937,3 +937,49 @@ html:lang(zh-CN) .tk-title { font-family: "Instrument Serif", Georgia, serif; }
 .tk-h2 { font-size: 13px; font-weight: 600; }
 .tk-list { margin-top: 18px; gap: 12px; font-size: 14px; line-height: 20px; color: var(--gray-700); padding-left: 18px; }
 @media (max-width: 720px) { .tk-title { font-size: 56px; } }
+
+/* ---------- live backend: outputs, account, top-ups ---------- */
+.file-pick { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-radius: 8px; box-shadow: var(--field-shadow); font-size: 13px; color: var(--muted); cursor: pointer; }
+.file-pick[hidden], .field[hidden] { display: none; }
+.file-pick input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.file-pick:hover { box-shadow: var(--field-shadow-hover); }
+.out-media { position: absolute; inset: 0; display: none; }
+.output.media .out-media { display: block; }
+.output.media canvas { visibility: hidden; }
+.out-media img, .out-media video { width: 100%; height: 100%; object-fit: cover; display: block; background: #131316; }
+.out-audio { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: var(--muted); font-size: 13px; }
+.out-audio > .ico { width: 36px; height: 36px; color: var(--accent); }
+.out-audio audio { width: min(86%, 360px); }
+.out-open { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 99px; background: #131316cc; color: #fff; font-size: 11px; line-height: 18px; }
+.out-open .ico { width: 11px; height: 11px; }
+.ac-addr { margin-top: 12px; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 6px 0 12px; border-radius: 8px; box-shadow: var(--field-shadow); }
+.ac-addr code { font: 500 13px/1 var(--mono); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tuAddr { font-size: 11.5px; }
+.ac-bal { margin-top: 16px; }
+.ac-bal .big { font-size: 28px; font-weight: 600; letter-spacing: -.02em; margin-top: 2px; }
+.ac-bal .big small { font-size: 13px; font-weight: 400; color: var(--muted); }
+.ac-holder { margin-top: 8px; font-size: 12.5px; color: var(--accent); }
+.ac-btn { width: 100%; margin-top: 14px; justify-content: center; }
+.ac-h { display: block; margin-top: 18px; }
+.ac-jobs { list-style: none; margin: 6px 0 0; padding: 0; max-height: 210px; overflow: auto; }
+.ac-jobs li { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-bottom: 1px solid var(--gray-100); font-size: 13px; }
+.ac-jobs li.muted { color: var(--muted); border: 0; }
+.ac-jobs .jt { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.ac-jobs .jt small { color: var(--muted); font-size: 12px; }
+.ac-jobs a { font-size: 12px; color: var(--accent); }
+.ac-out { margin-top: 14px; font-size: 13px; color: var(--muted); }
+.ac-out:hover { color: var(--fg, #131316); }
+.tu-seg { margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px; border-radius: 10px; background: var(--gray-100); }
+.tu-seg button { width: auto; display: block; background: none; box-shadow: none; height: 32px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.tu-seg button.sel { background: #fff; color: #131316; box-shadow: 0 1px 2px #0000001a; }
+.tu-amt { position: relative; }
+.tu-amt .field { width: 100%; padding-right: 60px; }
+.tu-amt span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font: 500 12px/1 var(--mono); color: var(--muted); }
+.tu-get { display: block; margin-top: 6px; font-size: 12px; color: var(--muted); }
+.tu-claim { margin-top: 8px; display: flex; gap: 6px; }
+.tu-claim .field { flex: 1; min-width: 0; font: 400 12px/1 var(--mono); }
+#topupModal .modal, #acctModal .modal { max-width: 400px; max-height: calc(100vh - 32px); overflow: auto; }
+[data-theme="dark"] .tu-seg { background: #ffffff0f; }
+[data-theme="dark"] .tu-seg button.sel { background: #2a2a31; color: #fff; }
+[data-theme="dark"] .ac-jobs li { border-color: #ffffff14; }
+#topupModal .field-label { margin-top: 14px; }

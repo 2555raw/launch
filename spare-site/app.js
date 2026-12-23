@@ -1,8 +1,9 @@
 /* Figxi — page behaviour.
    Language (zh default, en on demand), menus, tabs, the demo panes, the bento animations, the
    four-step player, the idle planner, the post-quantum signature demo, the wallet modal and FAQ.
-   Nothing here talks to a backend: every figure is a local simulation, and the wallet only asks an
-   injected provider for its address. */
+   When the server's API is configured (see server/), wallet sign-in, credits, BNB Chain top-ups and
+   model outputs are real; without it they fall back to a labelled local demo. GPU rental, the node
+   network, routing and agents are still simulations. */
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -47,18 +48,21 @@
   });
 
   /* ---------------- data ---------------- */
+  // the same models and prices as server/catalog.js; the live catalog from /api/config replaces them
   const MODELS = [
-    { id: 'flux-schnell', name: 'FLUX.1 [schnell]', kind: 'image', unit: ['图像 · 1 百万像素', 'Image · 1 megapixel'], list: 0.004, price: 0.0028 },
-    { id: 'z-image', name: 'Z-Image Turbo', kind: 'image', unit: ['图像 · 1 张', 'Image · 1 image'], list: 0.008, price: 0.0056 },
-    { id: 'pruna-video', name: 'Pruna Video', kind: 'video', unit: ['视频 · 5 秒', 'Video · 5 seconds'], list: 0.15, price: 0.105 },
-    { id: 'wan-video', name: 'WAN 2.6 Video', kind: 'video', unit: ['视频 · 5 秒', 'Video · 5 seconds'], list: 0.5, price: 0.35 },
-    { id: 'minimax-speech', name: 'MiniMax Speech', kind: 'voice', unit: ['语音 · 1,000 字符', 'Voice · 1,000 characters'], list: 0.08, price: 0.056 },
-    { id: 'trellis', name: 'TRELLIS', kind: '3d', unit: ['3D · 1 个资产', '3D · 1 asset'], list: 0.03, price: 0.021 },
+    { id: 'flux-schnell', name: 'FLUX.1 [schnell]', kind: 'image', unit: ['图像 · 1 百万像素', 'Image · 1 megapixel'], list: 0.006, price: 0.0042 },
+    { id: 'z-image', name: 'Z-Image Turbo', kind: 'image', unit: ['图像 · 1 张', 'Image · 1 image'], list: 0.01, price: 0.007 },
+    { id: 'qwen-image', name: 'Qwen Image', kind: 'image', unit: ['图像 · 1 百万像素', 'Image · 1 megapixel'], list: 0.04, price: 0.028 },
+    { id: 'flux-dev', name: 'FLUX.1 [dev]', kind: 'image', unit: ['图像 · 1 百万像素', 'Image · 1 megapixel'], list: 0.05, price: 0.035 },
+    { id: 'ltx-video', name: 'LTX Video', kind: 'video', unit: ['视频 · 5 秒', 'Video · 5 seconds'], list: 0.08, price: 0.056 },
+    { id: 'wan-video', name: 'WAN 2.5 Video', kind: 'video', unit: ['视频 · 5 秒 · 480p', 'Video · 5 seconds · 480p'], list: 0.5, price: 0.35 },
+    { id: 'minimax-speech', name: 'MiniMax Speech', kind: 'voice', unit: ['语音 · 1,000 字符', 'Voice · 1,000 characters'], list: 0.12, price: 0.084, perChars: 1000 },
+    { id: 'chatterbox', name: 'Chatterbox', kind: 'voice', unit: ['语音 · 1,000 字符', 'Voice · 1,000 characters'], list: 0.05, price: 0.035, perChars: 1000 },
+    { id: 'trellis', name: 'TRELLIS', kind: '3d', unit: ['3D · 1 个资产', '3D · 1 asset'], list: 0.04, price: 0.028, needsImage: true },
   ];
   const EXTRA_MODELS = [
-    { name: 'FLUX.1 [dev]', kind: 'image' }, { name: 'Qwen Image', kind: 'image' }, { name: 'Seedream 4.0', kind: 'image' },
-    { name: 'P-Image', kind: 'image' }, { name: 'WAN 2.6 Image', kind: 'image' }, { name: 'Vidu Q3', kind: 'video' },
-    { name: 'Seedance 2.5', kind: 'video' }, { name: 'Chatterbox Turbo', kind: 'voice' },
+    { name: 'Seedream 4.0', kind: 'image' }, { name: 'P-Image', kind: 'image' }, { name: 'WAN 2.6 Image', kind: 'image' },
+    { name: 'Vidu Q3', kind: 'video' }, { name: 'Seedance 2.5', kind: 'video' },
   ];
   const KIND_ICON = { image: 'i-image', video: 'i-video', voice: 'i-wave', '3d': 'i-cube' };
   const KIND_NAME = { image: ['图像', 'Image'], video: ['视频', 'Video'], voice: ['语音', 'Voice'], '3d': ['3D', '3D'] };
@@ -109,6 +113,47 @@
     $$('[data-balance]').forEach(el => (el.textContent = fmt(balance)));
   }
 
+  /* ---------------- live backend ---------------- */
+  // live.cfg comes from /api/config; live.me is the signed-in wallet. Both stay null on a static host.
+  const live = { cfg: null, me: null };
+  const feat = f => Boolean(live.cfg && live.cfg.features && live.cfg.features[f]);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function api(path, opts = {}) {
+    const r = await fetch('/api' + path, {
+      method: opts.method || 'GET', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-Figxi': '1' },
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+    });
+    let b = null;
+    try { b = await r.json(); } catch (e) {}
+    if (!r.ok) throw Object.assign(new Error((b && b.error) || 'http_' + r.status), { status: r.status, code: (b && b.error) || 'http_' + r.status });
+    return b;
+  }
+  const ERRORS = {
+    insufficient_credits: ['积分不足，请先充值', 'Not enough credits. Top up first'],
+    empty_prompt: ['请先写提示词', 'Write a prompt first'],
+    prompt_too_long: ['提示词太长了', 'That prompt is too long'],
+    need_image: ['请先选一张图片', 'Pick an image first'],
+    image_too_large: ['图片不能超过 4 MB', 'The image must be under 4 MB'],
+    too_many_running: ['同时最多 3 个任务，请稍等', 'Up to 3 jobs at a time. Wait for one to finish'],
+    provider_unavailable: ['模型服务暂时不可用，积分已退回', 'The model service is unavailable. Your credits were returned'],
+    provider_error: ['生成失败，积分已退回', 'The output failed. Your credits were returned'],
+    safety_filter: ['内容被安全过滤拦截，积分已退回', 'Blocked by the safety filter. Your credits were returned'],
+    rejected: ['模型拒绝了这个请求，积分已退回', 'The model rejected this request. Your credits were returned'],
+    no_output: ['没有生成结果，积分已退回', 'No output came back. Your credits were returned'],
+    timeout: ['生成超时，积分已退回', 'The output timed out. Your credits were returned'],
+    signed_out: ['请重新连接钱包', 'Connect your wallet again'],
+    slow_down: ['请求太频繁，请稍后再试', 'Too many requests. Try again shortly'],
+    bad_tx: ['交易哈希格式不对', 'That is not a transaction hash'],
+    tx_taken: ['这笔交易已被另一个钱包领取', 'Another wallet already claimed this transaction'],
+    tx_failed: ['这笔交易在链上失败了', 'That transaction failed on chain'],
+    not_a_deposit: ['这笔交易不是从你的钱包转入收款地址的', 'That transaction is not a transfer from your wallet to the deposit address'],
+    below_minimum: ['低于最低充值金额', 'Below the minimum top-up'],
+    chain_unavailable: ['暂时读不到 BNB Chain，请稍后再试', 'BNB Chain could not be read. Try again shortly'],
+    not_configured: ['这个功能还没有开放', 'This is not switched on yet'],
+  };
+  const errText = code => L(...(ERRORS[code] || ['出错了，请重试', 'Something went wrong. Try again']));
+
   /* ---------------- renderers ---------------- */
   function modelRow(m, as = 'div') {
     return `<${as} class="list-row" data-model="${m.id}">${icon(KIND_ICON[m.kind])}<div class="nm"><b>${m.name}</b><small>${L(...m.unit)}</small></div><div class="pr"><s>${money(m.list)}</s>${money(m.price)}</div></${as}>`;
@@ -130,8 +175,12 @@
     // model select
     const sel = $('#modelSel');
     const cur = sel.value || 'flux-schnell';
-    sel.innerHTML = MODELS.filter(m => m.kind === 'image').map(m => `<option value="${m.id}">${m.name}</option>`).join('');
-    sel.value = cur;
+    const pickable = MODELS.filter(m => feat('outputs') || m.kind === 'image');
+    sel.innerHTML = ['image', 'video', 'voice', '3d'].map(k => {
+      const ms = pickable.filter(m => m.kind === k);
+      return ms.length ? `<optgroup label="${L(...KIND_NAME[k])}">${ms.map(m => `<option value="${m.id}">${m.name}</option>`).join('')}</optgroup>` : '';
+    }).join('');
+    sel.value = pickable.some(m => m.id === cur) ? cur : pickable[0].id;
     updatePrice();
 
     // jobs list in earn tab
@@ -220,13 +269,28 @@
   });
 
   /* ---------------- models pane: make an image ---------------- */
+  // the make card follows the chosen model's kind
+  const MAKE_TEXT = {
+    image: [['生成一张图', 'Make an image'], ['提示词', 'Prompt'], ['生成图像', 'Make image']],
+    video: [['生成一段视频', 'Make a video'], ['提示词', 'Prompt'], ['生成视频', 'Make video']],
+    voice: [['生成语音', 'Make speech'], ['要朗读的文本', 'Text to read'], ['生成语音', 'Make speech']],
+    '3d': [['生成 3D 资产', 'Make a 3D asset'], ['上传一张图片', 'Upload an image'], ['生成 3D', 'Make 3D']],
+  };
+  const setText = (el, zh, en) => { if (!el) return; el.dataset.zh = zh; el.dataset.en = en; el.innerHTML = L(zh, en); };
   function updatePrice() {
     const m = MODELS.find(x => x.id === $('#modelSel').value) || MODELS[0];
-    $('#modelPrice').innerHTML = `<s>${money(m.list)}</s> ${money(m.price)}`;
+    $('#modelPrice').innerHTML = `<s>${money(m.list)}</s> ${money(m.price)}${m.perChars ? ` <small>/ 1k ${L('字符', 'chars')}</small>` : ''}`;
+    const [t, l, b] = MAKE_TEXT[m.kind];
+    setText($('#makeTitle'), ...t);
+    setText($('#promptLabel'), ...l);
+    if (!making) setText($('#makeBtn span'), ...b);
+    $('#prompt').hidden = Boolean(m.needsImage);
+    $('#imgPick').hidden = !m.needsImage;
   }
   $('#modelSel').addEventListener('change', updatePrice);
   let making = false;
   $('#makeBtn').addEventListener('click', () => {
+    if (feat('outputs')) return makeLive();
     if (making) return;
     const m = MODELS.find(x => x.id === $('#modelSel').value) || MODELS[0];
     if (balance < m.price) { toast(L('积分不足', 'Not enough credits')); return; }
@@ -237,6 +301,7 @@
     out.insertAdjacentHTML('beforeend', '<div class="shimmer"></div>');
     $('#outTag').textContent = '';
     setTimeout(() => {
+      $('#outMedia').innerHTML = ''; out.classList.remove('media');
       paintOutput($('#prompt').value);
       $('.shimmer', out)?.remove();
       setBalance(balance - m.price);
@@ -245,6 +310,75 @@
       btn.disabled = false; btn.innerHTML = `<span>${L('再生成一张', 'Make another')}</span>`; making = false;
     }, 1600);
   });
+  const readDataUrl = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+  $('#imgIn').addEventListener('change', () => {
+    const f = $('#imgIn').files[0];
+    $('#imgName').textContent = f ? f.name : L('选择 PNG、JPG 或 WebP，最大 4 MB', 'PNG, JPG or WebP, up to 4 MB');
+  });
+  function showMedia(job) {
+    const out = $('#output'), box = $('#outMedia'), url = job.output.url;
+    const safe = /^https:\/\//.test(url) ? url : '';
+    if (!safe) return;
+    const kind = job.kind;
+    box.innerHTML = kind === 'image' ? `<img alt="" src="${safe}">`
+      : kind === 'video' ? `<video src="${safe}" controls autoplay loop muted playsinline></video>`
+      : kind === 'voice' ? `<div class="out-audio">${icon('i-wave')}<audio src="${safe}" controls autoplay></audio></div>`
+      : `<div class="out-audio">${icon('i-cube')}<span>${L('3D 模型已生成', '3D model ready')} · GLB</span></div>`;
+    box.insertAdjacentHTML('beforeend', `<a class="out-open" href="${safe}" target="_blank" rel="noopener">${L('打开文件', 'Open file')}${icon('i-ext', 'ico ext')}</a>`);
+    out.classList.add('on', 'media');
+  }
+  async function makeLive() {
+    if (making) return;
+    if (!live.me) { toast(L('先连接钱包登录', 'Connect your wallet to sign in first')); openModal(); return; }
+    const m = MODELS.find(x => x.id === $('#modelSel').value) || MODELS[0];
+    const prompt = $('#prompt').value.trim();
+    let image;
+    if (m.needsImage) {
+      const f = $('#imgIn').files[0];
+      if (!f) { toast(errText('need_image')); return; }
+      if (f.size > 4 * 1024 * 1024) { toast(errText('image_too_large')); return; }
+      image = await readDataUrl(f);
+    } else if (!prompt) { toast(errText('empty_prompt')); return; }
+    making = true;
+    const btn = $('#makeBtn'); btn.disabled = true;
+    btn.innerHTML = `${icon('i-loader', 'ico spin')}<span>${L('生成中…', 'Making…')}</span>`;
+    const out = $('#output'); out.classList.add('on');
+    $('#outMedia').innerHTML = '';
+    out.classList.remove('media');
+    out.insertAdjacentHTML('beforeend', '<div class="shimmer"></div>');
+    $('#outTag').textContent = L('排队中', 'Queued');
+    try {
+      const r = await api('/jobs', { method: 'POST', body: { model: m.id, prompt, image } });
+      setBalance(r.credits);
+      let j = r.job;
+      const t0 = Date.now();
+      while ((j.status === 'queued' || j.status === 'running') && Date.now() - t0 < 15 * 60 * 1000) {
+        $('#outTag').textContent = `${L('生成中', 'Making')} · ${Math.round((Date.now() - t0) / 1000)}s`;
+        await sleep(2000);
+        const p = await api('/jobs/' + j.id);
+        j = p.job; setBalance(p.credits);
+      }
+      if (j.status === 'done') {
+        showMedia(j);
+        $('#outTag').textContent = `${m.name} · ${j.free ? L('持币免费', 'Free for holders') : '−' + money(j.cost)}`;
+        $$(`[data-credits-card] [data-model="${m.id}"]`).forEach(x => { x.classList.remove('flash'); void x.offsetWidth; x.classList.add('flash'); });
+      } else if (j.status === 'failed') {
+        toast(errText(j.error)); $('#outTag').textContent = L('失败 · 已退款', 'Failed · refunded'); out.classList.remove('on');
+      } else {
+        toast(L('还在生成，稍后在账户里查看', 'Still making. Check it later in your account'));
+      }
+    } catch (e) {
+      toast(errText(e.code));
+      out.classList.remove('on');
+      if (e.code === 'insufficient_credits') openTopup();
+      if (e.status === 401) { setSignedOut(); openModal(); }
+    } finally {
+      $('.shimmer', out)?.remove();
+      making = false; btn.disabled = false;
+      btn.innerHTML = '<span></span>';
+      setText($('#makeBtn span'), ...MAKE_TEXT[m.kind][2]);
+    }
+  }
   // a procedural "render": seeded by the prompt, in the foil palette
   function paintOutput(text) {
     const c = $('#outCanvas'), x = c.getContext('2d'), W = c.width, H = c.height;
@@ -665,7 +799,7 @@
       ? [['→', 'DELETE /v1/instances?state=running'], ['←', `<span class="code code-200">200</span> ${L('2 个实例已停止，计费已结束', '2 instances stopped, billing ended')}`]]
       : isRent
         ? [['→', `POST /v1/instances gpu="${g.name}"`], ['←', `<span class="code code-402">402</span> ${L('需要付款', 'Payment required')}: ${money(g.rate)} / hr · USDT · BNB Chain`], ['→', L('POST /v1/instances + 已签名的 USDT 授权', 'POST /v1/instances + signed USDT authorization')], ['←', `<span class="code code-200">200</span> ${g.name} ${L('运行中，按秒计费', 'running, billed per second')}`]]
-        : [['→', 'POST /v1/outputs model=flux-schnell'], ['←', `<span class="code code-402">402</span> ${L('需要付款：0.0028 USDT', 'Payment required: 0.0028 USDT')}`], ['→', L('POST /v1/outputs + 已签名的 USDT 授权', 'POST /v1/outputs + signed USDT authorization')], ['←', `<span class="code code-200">200</span> ${L('输出就绪，付款已结算', 'Output ready, payment settled')}`]];
+        : [['→', 'POST /v1/outputs model=flux-schnell'], ['←', `<span class="code code-402">402</span> ${L('需要付款：0.0042 USDT', 'Payment required: 0.0042 USDT')}`], ['→', L('POST /v1/outputs + 已签名的 USDT 授权', 'POST /v1/outputs + signed USDT authorization')], ['←', `<span class="code code-200">200</span> ${L('输出就绪，付款已结算', 'Output ready, payment settled')}`]];
     body.innerHTML = `<div class="ln on"><span>›</span><span>${t}</span></div>` + steps.map(([a, s]) => `<div class="ln"><span>${a}</span><span>${s}</span></div>`).join('');
     $$('.ln', body).forEach((l, i) => setTimeout(() => l.classList.add('on'), reduce ? 0 : 200 + i * 450));
   });
@@ -751,7 +885,8 @@
   document.addEventListener('click', e => {
     const w = e.target.closest('[data-wallet]'); if (!w) return;
     e.preventDefault(); closeSheet();
-    if (account) { toast(`${L('已连接', 'Connected')} ${short(account)}`); return; }
+    if (live.me) { openAccount(); return; }
+    if (account && !feat('accounts')) { toast(`${L('已连接', 'Connected')} ${short(account)}`); return; }
     openModal();
   });
   modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('[data-modal-close]')) closeModal(); });
@@ -766,13 +901,152 @@
       const [addr] = await eth.request({ method: 'eth_requestAccounts' });
       const chain = await eth.request({ method: 'eth_chainId' });
       account = addr;
+      if (feat('accounts')) {
+        msg.textContent = L('请在钱包中签名登录。这只证明地址归你，不发送交易，不花 gas。', 'Sign the message in your wallet to sign in. It only proves the address is yours: no transaction, no gas.');
+        const { message } = await api('/auth/nonce', { method: 'POST', body: { address: addr } });
+        const hex = '0x' + [...new TextEncoder().encode(message)].map(x => x.toString(16).padStart(2, '0')).join('');
+        const signature = await eth.request({ method: 'personal_sign', params: [hex, addr] });
+        const me = await api('/auth/verify', { method: 'POST', body: { address: addr, signature, message } });
+        setSignedIn(me);
+        msg.textContent = L(`已登录 ${short(me.address)}`, `Signed in as ${short(me.address)}`);
+        setTimeout(closeModal, 900);
+        return;
+      }
       $$('[data-wallet]').forEach(x => { if (x.classList.contains('btn')) x.innerHTML = `<span>${short(addr)}</span>`; });
       msg.textContent = chain === '0x38' ? L(`已连接 ${short(addr)} · BNB Smart Chain`, `Connected ${short(addr)} · BNB Smart Chain`) : L(`已连接 ${short(addr)}。请在钱包中切换到 BNB Smart Chain (56)。`, `Connected ${short(addr)}. Switch your wallet to BNB Smart Chain (56).`);
       setTimeout(closeModal, 1400);
     } catch (err) {
-      msg.textContent = L('连接已取消。', 'Connection cancelled.');
+      msg.textContent = err && err.code && ERRORS[err.code] ? errText(err.code) : L('连接已取消。', 'Connection cancelled.');
     }
   }));
+
+  /* ---------------- account, top-ups ---------------- */
+  const acctModal = $('#acctModal'), topModal = $('#topupModal');
+  [acctModal, topModal].forEach(md => md.addEventListener('click', e => { if (e.target === md || e.target.closest('[data-modal-close]')) md.classList.remove('on'); }));
+  function setSignedIn(me) {
+    live.me = me;
+    setBalance(me.credits);
+    $$('[data-wallet]').forEach(x => { if (x.classList.contains('btn')) x.innerHTML = `<span>${short(me.address)}</span>`; });
+  }
+  function setSignedOut() {
+    live.me = null; account = null;
+    setBalance(0);
+    $$('[data-wallet]').forEach(x => { if (x.classList.contains('btn')) setText(x.firstElementChild || x, '连接钱包', 'Connect wallet'); });
+  }
+  const jobLabel = j => ({ queued: L('排队中', 'Queued'), running: L('生成中', 'Making'), done: L('完成', 'Done'), failed: L('失败 · 已退款', 'Failed · refunded') }[j.status] || j.status);
+  async function openAccount() {
+    acctModal.classList.add('on');
+    $('#acAddr').textContent = short(live.me.address);
+    $('#acBal').textContent = fmt(balance);
+    $('#acJobs').innerHTML = `<li class="muted">${L('加载中…', 'Loading…')}</li>`;
+    try {
+      const [me, js] = await Promise.all([api('/me'), api('/jobs')]);
+      if (!me.address) throw Object.assign(new Error('signed_out'), { status: 401, code: 'signed_out' });
+      setSignedIn(me);
+      $('#acBal').textContent = fmt(me.credits);
+      const h = me.holder;
+      $('#acHolder').hidden = !h;
+      if (h) $('#acHolder').textContent = h.held >= h.min
+        ? L(`持有 ${Math.floor(h.held).toLocaleString()} $FIGXI · 今日免费：图像 ${h.free.image.limit - h.free.image.used}，视频 ${h.free.video.limit - h.free.video.used}`, `${Math.floor(h.held).toLocaleString()} $FIGXI held · free today: ${h.free.image.limit - h.free.image.used} images, ${h.free.video.limit - h.free.video.used} videos`)
+        : L(`持有 ${h.min.toLocaleString()} $FIGXI 即可每天免费生成`, `Hold ${h.min.toLocaleString()} $FIGXI for free outputs every day`);
+      $('#acJobs').innerHTML = js.jobs.length ? js.jobs.map(j => {
+        const m = MODELS.find(x => x.id === j.model);
+        const link = j.output && /^https:\/\//.test(j.output.url) ? `<a href="${j.output.url}" target="_blank" rel="noopener">${L('打开', 'Open')}</a>` : '';
+        return `<li>${icon(KIND_ICON[j.kind] || 'i-image')}<span class="jt"><b>${m ? m.name : j.model}</b><small>${jobLabel(j)} · ${j.free ? L('免费', 'Free') : money(j.cost)}</small></span>${link}</li>`;
+      }).join('') : `<li class="muted">${L('还没有作品', 'No outputs yet')}</li>`;
+    } catch (e) {
+      if (e.status === 401) { acctModal.classList.remove('on'); setSignedOut(); openModal(); }
+      else $('#acJobs').innerHTML = `<li class="muted">${errText(e.code)}</li>`;
+    }
+  }
+  $('#acTopup').addEventListener('click', () => { acctModal.classList.remove('on'); openTopup(); });
+  $('#acCopy').addEventListener('click', () => navigator.clipboard.writeText(live.me.address).then(() => toast(L('地址已复制', 'Address copied'))));
+  $('#acLogout').addEventListener('click', async () => {
+    try { await api('/auth/logout', { method: 'POST' }); } catch (e) {}
+    acctModal.classList.remove('on'); setSignedOut(); toast(L('已退出', 'Signed out'));
+  });
+
+  let topAsset = 'USDT';
+  function openTopup() {
+    if (!live.me) { openModal(); return; }
+    topModal.classList.add('on');
+    const ok = feat('deposits');
+    $('#tuBody').hidden = !ok;
+    $('#tuOff').hidden = ok;
+    if (!ok) return;
+    $('#tuAddr').textContent = live.cfg.treasury;
+    $('#tuMin').textContent = L(`最低 ${live.cfg.minDepositUsd} 美元 · 需要 ${live.cfg.confirmations} 个区块确认`, `Minimum $${live.cfg.minDepositUsd} · ${live.cfg.confirmations} block confirmations`);
+    setTopMsg('');
+    updateTopup();
+  }
+  function setTopMsg(t) { const el = $('#tuMsg'); el.textContent = t; el.classList.toggle('on', Boolean(t)); }
+  function updateTopup() {
+    $$('#tuAssets button').forEach(b => b.classList.toggle('sel', b.dataset.asset === topAsset));
+    $('#tuUnit').textContent = topAsset;
+    $('#tuGet').textContent = topAsset === 'BNB'
+      ? L('按 Chainlink 的 BNB/USD 实时价格换算成积分', 'Converted to credits at the live Chainlink BNB/USD price')
+      : L(`到账 ${fmt(Number($('#tuAmt').value) || 0, 2)} 积分（1 ${topAsset} = 1 积分）`, `You get ${fmt(Number($('#tuAmt').value) || 0, 2)} credits (1 ${topAsset} = 1 credit)`);
+  }
+  $('#tuAssets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { topAsset = b.dataset.asset; updateTopup(); } });
+  $('#tuAmt').addEventListener('input', updateTopup);
+  $('#tuCopy').addEventListener('click', () => navigator.clipboard.writeText(live.cfg.treasury).then(() => toast(L('收款地址已复制', 'Deposit address copied'))));
+  // decimal string → 18-decimal integer, without floating point
+  function toWei(str) {
+    if (!/^\d+(\.\d{1,18})?$/.test(str)) return null;
+    const [i, f = ''] = str.split('.');
+    return BigInt(i) * 10n ** 18n + BigInt((f + '0'.repeat(18)).slice(0, 18));
+  }
+  const hex64 = v => v.toString(16).padStart(64, '0');
+  $('#tuSend').addEventListener('click', async () => {
+    const eth = window.ethereum;
+    if (!eth) { setTopMsg(L('没有找到浏览器钱包。你也可以手动转账，然后粘贴交易哈希。', 'No browser wallet found. You can also send manually and paste the transaction hash.')); return; }
+    const amt = $('#tuAmt').value.trim();
+    const wei = toWei(amt);
+    if (!wei || wei === 0n) { setTopMsg(L('请输入金额', 'Enter an amount')); return; }
+    try {
+      const [from] = await eth.request({ method: 'eth_requestAccounts' });
+      if (from.toLowerCase() !== live.me.address.toLowerCase()) { setTopMsg(L(`请在钱包里切换到已登录的地址 ${short(live.me.address)}`, `Switch your wallet to the signed-in address ${short(live.me.address)}`)); return; }
+      if ((await eth.request({ method: 'eth_chainId' })) !== '0x38') {
+        setTopMsg(L('请在钱包中切换到 BNB Smart Chain…', 'Switch to BNB Smart Chain in your wallet…'));
+        await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x38' }] });
+      }
+      setTopMsg(L('请在钱包中确认转账…', 'Confirm the transfer in your wallet…'));
+      const treasury = live.cfg.treasury;
+      const txReq = topAsset === 'BNB'
+        ? { from, to: treasury, value: '0x' + wei.toString(16) }
+        : { from, to: live.cfg.tokens[topAsset], data: '0xa9059cbb' + hex64(BigInt(treasury)) + hex64(wei) };
+      const hash = await eth.request({ method: 'eth_sendTransaction', params: [txReq] });
+      $('#tuHash').value = hash;
+      await claimDeposit(hash);
+    } catch (e) {
+      setTopMsg(e && e.code === 4001 ? L('已取消。', 'Cancelled.') : L('钱包没有发出这笔交易。', 'The wallet did not send the transaction.'));
+    }
+  });
+  $('#tuClaim').addEventListener('click', () => claimDeposit($('#tuHash').value.trim()));
+  let claiming = false;
+  async function claimDeposit(hash) {
+    if (claiming) return;
+    if (!/^0x[0-9a-fA-F]{64}$/.test(hash)) { setTopMsg(errText('bad_tx')); return; }
+    claiming = true;
+    const t0 = Date.now();
+    try {
+      while (Date.now() - t0 < 5 * 60 * 1000) {
+        const r = await api('/deposits', { method: 'POST', body: { tx: hash } });
+        if (r.status === 'credited') {
+          setBalance(r.credits);
+          if (live.me) live.me.credits = r.credits;
+          setTopMsg(r.already ? L('这笔交易已经入账过了。', 'This transaction was already credited.') : L(`已到账 ${fmt(r.usd, 2)} 积分。`, `${fmt(r.usd, 2)} credits added.`));
+          toast(L('充值成功', 'Top-up credited'));
+          return;
+        }
+        setTopMsg(L(`交易已发出，等待 BNB Chain 确认… ${Math.round((Date.now() - t0) / 1000)}s`, `Sent. Waiting for BNB Chain confirmations… ${Math.round((Date.now() - t0) / 1000)}s`));
+        await sleep(3000);
+      }
+      setTopMsg(L('还没确认。稍后点「确认到账」再试，同一笔交易不会重复入账。', 'Not confirmed yet. Press "Check deposit" again later; a transaction is never credited twice.'));
+    } catch (e) {
+      setTopMsg(errText(e.code));
+    } finally { claiming = false; }
+  }
 
   /* ---------------- toast ---------------- */
   let toastT;
@@ -865,7 +1139,7 @@
         else { $('#vramRange').value = Math.min(180, Math.max(8, g.vram)); renderRoute(); goTab('routing'); }
       } }))],
       [L('模型', 'Models'), [...MODELS, ...EXTRA_MODELS].filter(m => match(m.name, ...KIND_NAME[m.kind])).slice(0, q ? 8 : 4).map(m => ({ ic: KIND_ICON[m.kind], name: m.name, sub: m.price ? `${L(...KIND_NAME[m.kind])} · ${money(m.price)}` : L(...KIND_NAME[m.kind]), run: () => {
-        if (m.kind === 'image' && m.id) { $('#modelSel').value = m.id; updatePrice(); goTab('models'); } else { go('#catalog'); }
+        if (m.id && [...$('#modelSel').options].some(o => o.value === m.id)) { $('#modelSel').value = m.id; updatePrice(); goTab('models'); } else { go('#catalog'); }
       } }))],
       [L('页面', 'Pages'), SECTIONS.filter(([zh, en]) => match(zh, en)).map(([zh, en, ic, run]) => ({ ic, name: L(zh, en), sub: '', run }))],
     ].filter(([, it]) => it.length);
@@ -900,4 +1174,21 @@
   heroArt();
   applyLang();
   renderJobCard(0);
+
+  /* ---------------- boot the live backend ---------------- */
+  (async () => {
+    try {
+      const r = await fetch('/api/config', { credentials: 'same-origin' });
+      if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) return;
+      live.cfg = await r.json();
+    } catch (e) { return; }
+    if (Array.isArray(live.cfg.catalog) && live.cfg.catalog.length) MODELS.splice(0, MODELS.length, ...live.cfg.catalog);
+    document.documentElement.classList.toggle('is-live', feat('accounts'));
+    if (feat('accounts')) {
+      setText($('#wmNote'), 'BNB Smart Chain · 链 ID 56。连接后签一条登录消息：只证明地址归你，不发送交易，不花 gas。', 'BNB Smart Chain · chain ID 56. After connecting you sign one message: it only proves the address is yours, with no transaction and no gas.');
+      setBalance(0);
+      try { const me = await api('/me'); if (me.address) setSignedIn(me); } catch (e) {}
+    }
+    renderAll();
+  })();
 })();

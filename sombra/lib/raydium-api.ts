@@ -26,7 +26,7 @@ export function toCoin(r: any): Coin {
 export type Sort = "lastTrade" | "marketCap" | "new";
 export const SORTS: Sort[] = ["lastTrade", "marketCap", "new"];
 
-export async function fetchCoins(sort: Sort = "lastTrade", size = 60): Promise<Coin[]> {
+async function fetchRaw(sort: Sort, size: number): Promise<Coin[]> {
   const url = `${LAUNCH_API}/get/list?platformId=${PLATFORM_ID}&sort=${sort}&size=${size}&mintType=default&includeNsfw=false`;
   const res = await fetch(url, { next: { revalidate: 15 } });
   if (!res.ok) throw new Error(`LaunchLab ${res.status}`);
@@ -34,6 +34,16 @@ export async function fetchCoins(sort: Sort = "lastTrade", size = 60): Promise<C
   // Only coins on the ZEC curve: those are the ones this site can trade.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return (j?.data?.rows ?? []).filter((r: any) => r.configId === ZEC_CONFIG_ID).map(toCoin);
+}
+
+export async function fetchCoins(sort: Sort = "lastTrade", size = 60): Promise<Coin[]> {
+  if (sort !== "marketCap") return fetchRaw(sort, size);
+  // Sorting by market cap across a shared platform buries ZEC coins under SOL ones, so take
+  // the ZEC coins that traded or launched lately and rank them here.
+  const [a, b] = await Promise.all([fetchRaw("lastTrade", 100), fetchRaw("new", 100)]);
+  const seen = new Map<string, Coin>();
+  for (const c of [...a, ...b]) seen.set(c.mint, c);
+  return [...seen.values()].sort((x, y) => y.marketCap - x.marketCap).slice(0, size);
 }
 
 export async function fetchCoin(mint: string): Promise<Coin | null> {

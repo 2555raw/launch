@@ -3,6 +3,7 @@ import "@fontsource-variable/fredoka";
 import "@fontsource-variable/nunito";
 import "./globals.css";
 import Providers from "@/components/Providers";
+import StatusBar from "@/components/StatusBar";
 import { BRAND, SITE_URL, SUBLINE, TAGLINE, TICKER } from "@/lib/config";
 
 const description = `${TAGLINE} ${SUBLINE} No accounts, no analytics, no trackers.`;
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <Providers>{children}</Providers>
+        <StatusBar />
       </body>
     </html>
   );

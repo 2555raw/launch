@@ -14,16 +14,20 @@ if (LAUNCHPAD) {
       const [name, symbol] = await Promise.all(["name", "symbol"].map((f) => pub.readContract({ address: l.token, abi: erc20Abi, functionName: f })));
       const q = STOCKS.find((s) => s.addr.toLowerCase() === l.quote.toLowerCase());
       const esc = (t) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-      return `<a class="skel live" href="https://pancakeswap.finance/swap?chain=bsc&inputCurrency=${l.quote}&outputCurrency=${l.token}" target="_blank" rel="noopener">
-        <b>${esc(name)} <small>$${esc(symbol)}</small></b><span>${q ? q.onchain : short(l.quote)} pair · by ${short(l.creator)}</span>
-        <span>${new Date(Number(l.createdAt) * 1000).toLocaleString()} · <span data-verify="${id}">ML-DSA-44: checking…</span></span></a>`;
+      const img = q ? `<img class="logo xl" src="assets/logos/${q.n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.png" alt="">` : "";
+      return `<a class="lcard" href="https://pancakeswap.finance/swap?chain=bsc&inputCurrency=${l.quote}&outputCurrency=${l.token}" target="_blank" rel="noopener">
+        <div class="lc-top">${img}<div class="lc-t"><b>${esc(name)}</b><small>$${esc(symbol)} · ${q ? `Paired with ${q.n} · ${q.onchain}` : short(l.quote)}</small><span>by ${short(l.creator)}</span></div></div>
+        <div class="lc-stats"><div><small>Created</small><b>${new Date(Number(l.createdAt) * 1000).toLocaleDateString()}</b></div><div><small>Launch tick</small><b>${l.launchTick}</b></div><div><small>Signature</small><b data-verify="${id}">checking…</b></div></div>
+        <div class="lc-foot"><span class="mono">${short(l.token)}</span><span class="pill-ok">Liquidity locked</span></div></a>`;
     }));
-    document.getElementById("liveGrid").innerHTML = cards.join("");
+    const grid = document.getElementById("liveGrid");
+    grid.dataset.real = "1";
+    grid.innerHTML = cards.join("");
     ls.forEach(async (l, i) => {
       const id = total - 1n - BigInt(i);
       const el = document.querySelector(`[data-verify="${id}"]`);
-      try { el.textContent = (await verifyLaunch(id, l)) ? "ML-DSA-44 ✓ verified in your browser" : "ML-DSA-44 ✕ invalid"; }
-      catch { el.textContent = "ML-DSA-44: could not check"; }
+      try { el.textContent = (await verifyLaunch(id, l)) ? "✓ valid" : "✕ invalid"; }
+      catch { el.textContent = "not checked"; }
     });
   })().catch(() => {});
 }

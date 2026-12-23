@@ -9,35 +9,35 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23fbf6e4'/%3E%3Crect x='7' y='8' width='16' height='14' rx='3' fill='none' stroke='%231f1b0e' stroke-width='2'/%3E%3Crect x='20' y='19' width='6' height='6' rx='1.5' fill='%23f5b800'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-page="Launch">
 <div id="site-header"></div>
 
 <!-- HERO -->
-<header class="hero field field-hero">
-  <div class="vline" style="left:9%"></div><div class="vline" style="right:9%"></div>
-  <span class="bfly" data-bfly="64,y" style="left:55%;top:40px"></span>
-  <span class="bfly" data-bfly="56,t" style="right:12%;bottom:70px"></span>
+<header class="hero photo" style="--img:url(assets/bg/hero.jpg)">
+  <div class="vline"></div>
   <div class="wrap hero-in">
     <div class="hero-copy">
       <a class="pill" href="#">𝕏 Follow @paira_xyz for new launches ↗</a>
       <h1>Launch tokens paired<br>with HK stocks.</h1>
       <p class="lead">Pick a Hong Kong stock, name your token and launch in seconds. Every token is paired with a real on-chain stock token, and every launch is signed with an ML-DSA-44 post-quantum key, recorded on-chain for anyone to verify. Liquidity is locked forever, the launch liquidity never sells below the launch price, and trading fees go to the creator.</p>
       <div class="hero-cta">
-        <a class="btn btn-coral" href="launch.html">Launch a token ↗</a>
-        <a class="btn btn-ghost" href="#launches">Browse tokens</a>
+        <a class="btn btn-white" href="launch.html">Launch a token ↗</a>
+        <a class="btn btn-glass" href="#launches">Browse tokens</a>
       </div>
       <div class="hero-stats">
+        <div><b>12</b><span>Stock pairs</span></div>
         <div><b>0.005 BNB</b><span>Launch fee</span></div>
         <div><b>50%</b><span>of LP fees to creator</span></div>
         <div><b>Forever</b><span>Liquidity locked</span></div>
       </div>
     </div>
-    <aside class="pick-card">
-      <h4>Pick an HK stock to start</h4>
-      <div id="pickList"></div>
+    <aside class="hero-cards">
+      <span class="bfly" data-bfly="62,p" style="left:-70px;top:-34px"></span>
+      <span class="bfly" data-bfly="46,w" style="right:-40px;bottom:-60px"></span>
+      <div id="heroCards"></div>
     </aside>
   </div>
   <div class="hero-ticker"><div class="wrap row" id="heroTicker"></div></div>
@@ -50,17 +50,13 @@
       <h2>Live launches</h2>
       <div class="aside">Every token is paired with a real stock, verifiable on-chain. <span class="select">All tokens ▾</span></div>
     </div>
-    <div class="grid3" id="liveGrid">
-      <div class="skel"><i></i><i></i><i></i></div>
-      <div class="skel"><i></i><i></i><i></i></div>
-      <div class="skel"><i></i><i></i><i></i></div>
-    </div>
+    <div class="grid3" id="liveGrid"></div>
     <div class="grid3" style="margin-top:34px">
       <div class="step"><span class="n">01</span><h3>Pick an HK stock</h3><p>Alibaba, Tencent, JD, PDD, MiniMax and more: 12 Chinese stocks with an on-chain token on BNB Chain. Your token trades against that company's on-chain stock token.</p></div>
       <div class="step"><span class="n">02</span><h3>Name it, launch it</h3><p>Name, ticker, image. The launch is signed with your ML-DSA-44 key (抗量子签名), the full 1B supply goes into a PancakeSwap V3 pool, and you can make the first buy in the same transaction.</p></div>
       <div class="step"><span class="n">03</span><h3>Locked, floored, shared</h3><p>The liquidity is locked forever, the launch liquidity never sells below the launch price, and 50% of pool fees go to the creator. Anyone can trigger the payout.</p></div>
     </div>
-    <div class="center"><a class="btn btn-coral" href="launch.html">Launch a token ↗</a></div>
+    <div class="center"><a class="btn btn-white" href="launch.html">Launch a token ↗</a></div>
   </div>
 </section>
 
@@ -73,18 +69,17 @@
 </section>
 
 <!-- ONE PLACE -->
-<section class="band field field-soft">
-  <div class="vline" style="left:9%"></div><div class="vline" style="right:9%"></div>
+<section class="band photo" style="--img:url(assets/bg/band.jpg)">
   <div class="band-card">
-    <span class="bfly" data-bfly="58,y" style="right:24px;top:10px"></span>
-    <span class="bfly" data-bfly="46,t" style="right:90px;top:80px"></span>
-    <span class="bfly" data-bfly="54,y" style="right:20px;top:150px"></span>
-    <h2>One place to understand China's markets.</h2>
+    <span class="bfly" data-bfly="58,k" style="right:40px;top:14px"></span>
+    <span class="bfly" data-bfly="46,g" style="right:120px;top:100px"></span>
+    <span class="bfly" data-bfly="54,p" style="right:24px;top:200px"></span>
+    <h2>One place<br>to understand China's<br>markets.</h2>
     <div class="band-stats">
       <div><b>37</b><span>Tracked (SH / SZ)</span></div>
       <div><b>29</b><span>Hong Kong</span></div>
       <div><b>29</b><span>US-listed &amp; ETFs</span></div>
-      <div><b>—</b><span>Tradable on BNB Chain</span></div>
+      <div><b>12</b><span>Tradable on BNB Chain</span></div>
     </div>
     <p>Prices in CNY, HKD and USD are converted live onto one scale. Bundle the companies you believe in into an index anyone can track — and when every constituent has an on-chain token, buy the whole basket directly.</p>
   </div>
@@ -100,7 +95,7 @@
     <div class="grid3">
       <div class="feat">
         <div class="feat-top"><h3>Index tracking</h3><p>Combine any Shanghai, Shenzhen, Hong Kong or US stocks into an index, with NAV, volatility and drawdown computed daily in USD.</p></div>
-        <div class="feat-shot">
+        <div class="feat-shot" style="--img:url(assets/bg/feat1.jpg)">
           <div class="term">
             <div class="hd"><span>~ cn-ai-index · example</span><span>NAV 112.4</span></div>
             <div><span class="yl">Index</span>   China AI  <span class="tag d">7 stocks</span></div>
@@ -115,12 +110,12 @@
       </div>
       <div class="feat">
         <div class="feat-top"><h3>On-chain investing</h3><p>When every constituent has a tokenized version on BNB Chain, buy the whole basket with USDT in one click.</p></div>
-        <div class="feat-shot g">
+        <div class="feat-shot" style="--img:url(assets/bg/feat2.jpg)">
           <div class="term">
             <div class="hd"><span>↯ Buy China ADRs · 5x stocks · example</span><span class="tag">BSC</span></div>
-            <div>→ Loading…</div>
-            <div>→ Loading…</div>
-            <div>→ Loading…</div>
+            <div><span class="ok">USDT →</span> BABAB <span class="yl">34%</span> <span style="color:#8a8a8a">Alibaba</span></div>
+            <div><span class="ok">USDT →</span> JDon  <span class="yl">33%</span> <span style="color:#8a8a8a">JD.com</span></div>
+            <div><span class="ok">USDT →</span> PDDon <span class="yl">33%</span> <span style="color:#8a8a8a">PDD</span></div>
             <div class="wh">Preview first, then sign</div>
             <div style="color:#a89f7c">Prices, slippage and fees for every swap are shown before you confirm.</div>
           </div>
@@ -129,7 +124,7 @@
       </div>
       <div class="feat">
         <div class="feat-top"><h3>Verified calls</h3><p>Pick a long or short call. The server records the entry price the moment you post, and results are settled using closing prices.</p></div>
-        <div class="feat-shot w">
+        <div class="feat-shot" style="--img:url(assets/bg/feat3.jpg)">
           <div class="term">
             <div class="hd"><span>✓ Call · recent · example</span><span class="tag r">• Verified</span></div>
             <div class="wh">Long <span class="yl">China AI</span> · 7d</div>
@@ -146,9 +141,8 @@
 </section>
 
 <!-- FOUR MARKETS -->
-<section class="markets field field-warm">
-  <div class="hline" style="top:110px"></div>
-  <span class="bfly" data-bfly="50,t" style="left:20%;bottom:40px"></span>
+<section class="markets photo" style="--img:url(assets/bg/markets.jpg)">
+  <div class="vline"></div><div class="hline" style="top:150px"></div>
   <div class="wrap"><h2>Four markets, one board</h2></div>
   <div class="mk-grid">
     <div class="mk"><span class="mk-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="#1f1b0e"><rect x="10" y="2" width="4" height="20"/><rect x="5" y="8" width="14" height="3"/><rect x="3" y="15" width="18" height="3"/></svg></span><div><h3>Shanghai<small>Indexes</small></h3><p>Shanghai Stock Exchange · Main Board / STAR</p></div></div>
@@ -159,16 +153,13 @@
 </section>
 
 <!-- OFFICIAL THEME INDEXES -->
-<section class="sec alt">
+<section class="sec" id="indexes">
   <div class="wrap">
     <div class="sec-head">
       <h2>Official theme indexes</h2>
-      <div class="aside">Fixed, public constituents. Performance before launch is backfilled, shown as a dashed line. <span class="select">All indexes ▾</span></div>
+      <div class="aside">Equal-weight baskets of the on-chain stock tokens. 24h change, live from DexScreener. <span class="select">All indexes ▾</span></div>
     </div>
-    <div class="grid3">
-      <div class="skel tall"><i></i><i></i><i></i></div><div class="skel tall"><i></i><i></i><i></i></div><div class="skel tall"><i></i><i></i><i></i></div>
-      <div class="skel tall"><i></i><i></i><i></i></div><div class="skel tall"><i></i><i></i><i></i></div><div class="skel tall"><i></i><i></i><i></i></div>
-    </div>
+    <div class="grid3" id="indexGrid"></div>
 
     <div class="split" style="margin-top:60px">
       <div class="split-l">
@@ -207,11 +198,11 @@
 <section class="sec" style="padding-top:10px">
   <div class="wrap">
     <div class="cta-card">
-      <span class="bfly" data-bfly="80,y" style="left:30px;top:20px"></span>
-      <span class="bfly" data-bfly="66,t" style="right:40px;bottom:20px"></span>
+      <span class="bfly" data-bfly="80,g" style="left:30px;top:20px"></span>
+      <span class="bfly" data-bfly="66,o" style="right:40px;bottom:20px"></span>
       <div class="k">抗量子签名发射平台 · ONE STOCK · ONE TOKEN · ONE SIGNATURE</div>
       <h2>Pick an HK stock.<br>Launch your token.</h2>
-      <div class="row"><a class="btn btn-coral" href="launch.html">Launch a token ↗</a><a class="btn btn-ghost-dark" href="#">Create index</a></div>
+      <div class="row"><a class="btn btn-dark" href="launch.html">Launch a token ↗</a><a class="btn btn-soft" href="#indexes">See indexes</a></div>
     </div>
   </div>
 </section>

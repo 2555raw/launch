@@ -111,7 +111,7 @@ function footer() {
       ${col("Docs", ["Rules & risks", "Fees", "ML-DSA-44 signing", "Contracts", "Launchpad rules", "Developers"])}
       ${col("Community", ["X · @paira_xyz ↗"])}
     </div>
-    <p class="foot-legal">PAIRA provides tools for building indexes, tracking markets and trading on-chain; nothing here is investment advice. Prices on this page are demo figures and not a live market feed. Tracking-only indexes cannot be bought; their performance is computed from public market data. Tokenized securities are not offered to US persons or restricted regions.</p>
+    <p class="foot-legal">PAIRA provides tools for building indexes, tracking markets and trading on-chain; nothing here is investment advice. Prices come from DexScreener and may be delayed. Tracking-only indexes cannot be bought; their performance is computed from public market data. Tokenized securities are not offered to US persons or restricted regions.</p>
     <div class="foot-meta">BNB Smart Chain · Chain ID 56 · ML-DSA-44 (FIPS 204) · Red ↑ up · Green ↓ down</div>
   </div></footer>`;
 }
@@ -139,29 +139,70 @@ function butterfly(size, palette) {
   }));
   return `<svg width="${size}" height="${size * BFLY.length / BFLY[0].length}" viewBox="0 0 ${size} ${size * BFLY.length / BFLY[0].length}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
 }
-const PAL_YELLOW = ["#ffe08a", "#e9b949", "#ffecb3", "#fff6d6", "#ffd978", "#fffdf6"];
-const PAL_TERRA = ["#8cc414", "#c9ec4a", "#f4fbd6", "#ffe08a", "#fffdf6", "#a6d81e"];
-const PAL_WHITE = ["#fffdf6", "#fff6d6", "#ffe9a0", "#ffffff", "#ffe08a", "#f8ecc0"];
+// palettes taken from the photo backgrounds: pink/blue, pale, green, pink-green, olive-orange
+const PALS = {
+  p: ["#e7838a", "#d4556a", "#f0b3a9", "#5ba6d9", "#e9a0a0", "#c9485e"],
+  w: ["#f6e4ee", "#ffffff", "#ecd3e2", "#f3c7d5", "#fbeff5", "#e4c3d6"],
+  k: ["#ecd3e2", "#f6e4ee", "#f0d58a", "#e4c3d6", "#ffffff", "#d9b0c9"],
+  g: ["#3d6e20", "#5a8a2c", "#e4c3d6", "#f6e4ee", "#7da236", "#ecd3e2"],
+  o: ["#5a8a2c", "#7da236", "#c27b2e", "#e2c33a", "#3d6e20", "#a8b84a"],
+};
 
 function placeButterflies() {
   document.querySelectorAll("[data-bfly]").forEach((el) => {
     const [size, pal] = el.dataset.bfly.split(",");
-    const p = pal === "w" ? PAL_WHITE : pal === "t" ? PAL_TERRA : PAL_YELLOW;
+    const p = PALS[pal] || PALS.p;
     el.innerHTML = butterfly(+size, p);
   });
 }
 
 /* ---------- landing page ---------- */
-function renderLanding() {
-  const pick = $("#pickList");
-  if (!pick) return;
+/* equal-weight theme baskets of the on-chain stock tokens (24h change computed live) */
+const INDEXES = [
+  { n: "China Big Tech", t: "$PBIG", d: "Alibaba, Tencent, JD.com, Baidu, NetEase and PDD.", c: ["BABAB", "TCENTx", "JDon", "BIDUon", "NTESon", "PDDon"] },
+  { n: "China AI", t: "$PAI", d: "Foundation models and AI platforms: Alibaba, Baidu, Tencent and MiniMax.", c: ["BABAB", "BIDUon", "TCENTx", "MINIMAXx"] },
+  { n: "China E-commerce", t: "$PSHOP", d: "Online retail: Alibaba, JD.com and PDD.", c: ["BABAB", "JDon", "PDDon"] },
+  { n: "China EV", t: "$PEV", d: "Electric carmakers listed in the US and Hong Kong: Li Auto and NIO.", c: ["LIon", "NIOon"] },
+  { n: "China Entertainment", t: "$PFUN", d: "Games, video and social: Tencent, NetEase and Bilibili.", c: ["TCENTx", "NTESon", "BILIon"] },
+  { n: "China Consumer & Fintech", t: "$PLIFE", d: "Travel, shopping and brokerage: Trip.com, PDD and Futu.", c: ["TCOMon", "PDDon", "FUTUon"] },
+];
 
-  pick.innerHTML = STOCKS.map((s) => `
-    <a class="stock-row" href="launch.html?s=${encodeURIComponent(s.onchain)}">
-      ${logo(s)}
-      <div><div class="nm">${s.n}</div><div class="sub">${s.code} · ${s.onchain}</div></div>
-      <span class="chg ${cls(s.ch)}" data-chg="${s.onchain}">${fmtPx(s)} ${fmtPct(s.ch)}</span>
-    </a>`).join("");
+function renderLanding() {
+  const hc = $("#heroCards");
+  if (!hc) return;
+  const by = (k) => STOCKS.find((s) => s.onchain === k);
+  const slug2 = (s) => encodeURIComponent(s.onchain);
+
+  const paint = () => {
+    // hero: three pair cards
+    hc.innerHTML = ["TCOMon", "TCENTx", "JDon"].map(by).map((s) => `
+      <a class="hcard" href="launch.html?s=${slug2(s)}">
+        <div class="hc-top">${logo(s, "lg")}<div><b>${s.n} pair</b><small>${s.onchain} · ${s.src}</small></div><span class="hc-tag">Open</span></div>
+        <div class="hc-bot"><span class="hc-px">${fmtPx(s)}</span><span class="hc-ch"><span class="${cls(s.ch)}">${fmtPct(s.ch)}</span><small>24h</small></span></div>
+      </a>`).join("");
+    // live launches: open pairs until real launches replace them (index-page.mjs)
+    const lg = $("#liveGrid");
+    if (lg && !lg.dataset.real) lg.innerHTML = ["TCOMon", "TCENTx", "JDon", "BILIon", "BABAB", "NTESon"].map(by).map((s) => `
+      <a class="lcard" href="launch.html?s=${slug2(s)}">
+        <div class="lc-top">${logo(s, "xl")}<div class="lc-t"><b>Your token</b><small>${logo(s, "xs")}Paired with ${s.n} · ${s.onchain}</small><span>Open pair · be the first to launch</span></div><span class="lc-px">${fmtPx(s)}</span></div>
+        <div class="lc-stats"><div><small>Start cap</small><b>≈ $5,000</b></div><div><small>Stock 24h</small><b class="${cls(s.ch)}">${fmtPct(s.ch)}</b></div><div><small>Supply</small><b>1B</b></div></div>
+        <div class="lc-foot"><span class="mono">${s.addr.slice(0, 6)}…${s.addr.slice(-4)}</span><span class="pill-ok">Liquidity locked</span></div>
+      </a>`).join("");
+    // theme indexes
+    const ig = $("#indexGrid");
+    if (ig) ig.innerHTML = INDEXES.map((ix) => {
+      const cs = ix.c.map(by);
+      const ch = cs.reduce((a, s) => a + (s.ch || 0), 0) / cs.length;
+      const mk = [...new Set(cs.map((s) => (s.code.includes(".HK") ? "Hong Kong" : "US-listed")))];
+      return `<div class="icard">
+        <div class="ic-h"><div><b>${ix.n}</b><small class="mono">${ix.t} · PAIRA INDEX</small></div><div class="ic-ch"><span class="${cls(ch)}">${fmtPct(ch)}</span><small>24h · equal weight</small></div></div>
+        <p>${ix.d}</p>
+        <div class="ic-logos">${cs.map((s) => logo(s)).join("")}<span class="pill-mute">Tracking only</span></div>
+        <div class="ic-foot"><span>${mk.join(" · ")} · ${cs.length} constituents</span><a href="launch.html?s=${slug2(cs[0])}">Launch →</a></div>
+      </div>`;
+    }).join("");
+  };
+  paint();
 
   const tick = STOCKS.slice(0, 7).map((s) => `<span><b>${s.n}</b>${s.onchain} · ${fmtPx(s)} <span class="${cls(s.ch)}">${fmtPct(s.ch)}</span></span>`).join("");
   $("#heroTicker").innerHTML = `<span><b>BNB Chain</b>stock tokens</span>` + tick;
@@ -180,10 +221,7 @@ function renderLanding() {
   // live prices
   loadLivePrices().then((ok) => {
     if (!ok) return;
-    for (const s of STOCKS) {
-      const el = document.querySelector(`[data-chg="${s.onchain}"]`);
-      if (el) { el.textContent = `${fmtPx(s)} ${fmtPct(s.ch)}`; el.className = `chg ${cls(s.ch)}`; }
-    }
+    paint();
     $("#heroTicker").innerHTML = `<span><b>Live</b>DexScreener</span>` + STOCKS.slice(0, 7).map((s) => `<span><b>${s.n}</b>${s.onchain} · ${fmtPx(s)} <span class="${cls(s.ch)}">${fmtPct(s.ch)}</span></span>`).join("");
   });
 }

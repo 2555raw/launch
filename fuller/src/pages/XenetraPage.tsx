@@ -42,7 +42,10 @@ export default function XenetraPage() {
         </Box>
       </Box>
 
-      <Typography sx={{ mt: 5, mb: 1.25, fontSize: 14, fontWeight: 600 }}><T en="Chart" zh="图表" /></Typography>
+      <Box sx={{ mt: 5, mb: 1.25, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
+        <Typography sx={{ fontSize: 14, fontWeight: 600 }}><T en="Chart" zh="图表" /></Typography>
+        {ca && <Box component="a" href={flap} target="_blank" rel="noopener noreferrer" sx={pillSx}><Box component="img" src="/logos/flap.png" alt="" sx={{ width: 18, height: 18 }} /><T en="Live chart on Flap ↗" zh="在 Flap 查看实时图表 ↗" /></Box>}
+      </Box>
       {!ca && (
         <Box sx={{ height: { xs: 260, md: 340 }, borderRadius: '16px', border: `1px dashed ${t.color.borderStrong}`, background: t.color.tile, display: 'grid', placeItems: 'center', textAlign: 'center', p: 3 }}>
           <Box>
@@ -56,6 +59,7 @@ export default function XenetraPage() {
           <Box component="iframe" title={tr('Price chart', '价格图表')} loading="lazy" src={`https://dexscreener.com/bsc/${ca}?embed=1&loadChartSettings=0&trades=0&tabs=0&info=0&chartLeftToolbar=0&chartTheme=light&theme=light`} sx={{ border: 0, width: '100%', height: '100%' }} />
         </Box>
       )}
+      {ca && <Typography sx={{ mt: 1, fontSize: 13, color: t.color.textMuted }}><T en="While $XENETRA trades on Flap’s bonding curve, the full live chart and trades are on Flap. This chart fills in as DEX Screener picks up the trades." zh="$XENETRA 在 Flap 联合曲线上交易期间，完整的实时图表和成交记录在 Flap 上。随着 DEX Screener 收录成交，这里的图表会同步显示。" /></Typography>}
 
       <Box sx={{ mt: 4 }}>
         <Typography component="h2" sx={{ fontSize: 18, fontWeight: 600, mb: 1.5 }}><T en="Before you buy" zh="购买前须知" /></Typography>

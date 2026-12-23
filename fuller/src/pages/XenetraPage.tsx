@@ -20,7 +20,7 @@ export default function XenetraPage() {
       <Box sx={{ display: 'inline-flex', px: 1.25, py: 0.5, borderRadius: '999px', background: t.color.tile, fontSize: 12, fontWeight: 600, color: t.color.textMuted }}><T en="Token" zh="代币" /></Box>
       <Typography component="h1" sx={{ mt: 1.5, fontSize: { xs: 52, md: 84 }, lineHeight: 1, fontWeight: 600, letterSpacing: '-.05em' }}>${XENETRA.ticker}</Typography>
       <Typography sx={{ mt: 2.5, maxWidth: 820, fontSize: { xs: 16, md: 18 }, lineHeight: 1.55, color: t.color.textSoft }}>
-        <T en="The token of Xenetra, launching on Flap on BNB Chain. A private AI chat sealed with post-quantum encryption, with swap, bridge and token launches paired with Chinese stocks." zh="先拓的代币，即将在 BNB Chain 上通过 Flap 发行。私密 AI 对话，以抗量子加密封存；还能兑换、跨链，并发行与中国股票配对的代币。" />
+        <T en="The token of Xenetra, live on Flap on BNB Chain. A private AI chat sealed with post-quantum encryption, with swap, bridge and token launches paired with Chinese stocks." zh="先拓的代币，已在 BNB Chain 上通过 Flap 发行。私密 AI 对话，以抗量子加密封存；还能兑换、跨链，并发行与中国股票配对的代币。" />
       </Typography>
 
       <Box sx={{ ...Ct, mt: 4, p: { xs: 2, md: 2.5 }, borderRadius: '16px' }}>

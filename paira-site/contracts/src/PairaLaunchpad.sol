@@ -158,6 +158,11 @@ contract PairaLaunchpad {
         bytes pqSignature;
     }
 
+    /// Payments that could not be sent (e.g. a stock token issuer froze the receiver). Claimable later.
+    mapping(address => mapping(address => uint256)) public owed;
+    /// Launch fees the treasury could not receive. Anyone can push them again with sweepFees().
+    uint256 public unsentFees;
+
     Launch[] internal _launches;
     mapping(address => uint256) public launchIdPlusOne; // token => id + 1
 
@@ -176,6 +181,8 @@ contract PairaLaunchpad {
     event LaunchMeta(uint256 indexed id, string meta);
     event InitialBuy(uint256 indexed id, address indexed buyer, uint256 quoteIn, uint256 tokensOut);
     event FeesCollected(uint256 indexed id, uint256 tokenAmount, uint256 quoteAmount, uint256 toCreatorToken, uint256 toCreatorQuote);
+    event PaymentDeferred(address indexed token, address indexed to, uint256 amount);
+    event Claimed(address indexed token, address indexed to, uint256 amount);
     event QuoteTokenSet(address indexed quote, bool allowed);
     event TreasurySet(address treasury);
     event LaunchFeeSet(uint256 fee);
@@ -317,7 +324,10 @@ contract PairaLaunchpad {
             emit InitialBuy(id, msg.sender, p.initialBuy, got);
         }
 
-        if (msg.value > 0) _sendValue(treasury, msg.value);
+        if (msg.value > 0) {
+            (bool sent,) = treasury.call{value: msg.value}("");
+            if (!sent) unsentFees += msg.value; // a broken treasury must not stop launches
+        }
     }
 
     /// @dev Swaps `amountIn` of quote for the token in the given pool, quote paid by msg.sender in
@@ -368,11 +378,28 @@ contract PairaLaunchpad {
         (tokenAmount, quoteAmount) = tokenIs0 ? (a0, a1) : (a1, a0);
         uint256 ct = tokenAmount * CREATOR_SHARE_BPS / 10_000;
         uint256 cq = quoteAmount * CREATOR_SHARE_BPS / 10_000;
-        if (ct > 0) _safeTransfer(l.token, l.creator, ct);
-        if (tokenAmount - ct > 0) _safeTransfer(l.token, treasury, tokenAmount - ct);
-        if (cq > 0) _safeTransfer(l.quote, l.creator, cq);
-        if (quoteAmount - cq > 0) _safeTransfer(l.quote, treasury, quoteAmount - cq);
+        // Each payment is independent: if one receiver cannot be paid (frozen by the stock token's
+        // issuer, for instance) its share is kept for it to claim and the others still go out.
+        _pay(l.token, l.creator, ct);
+        _pay(l.token, treasury, tokenAmount - ct);
+        _pay(l.quote, l.creator, cq);
+        _pay(l.quote, treasury, quoteAmount - cq);
         emit FeesCollected(id, tokenAmount, quoteAmount, ct, cq);
+    }
+
+    /// @notice Claims a payment that could not be sent earlier.
+    function claim(address token) external nonReentrant returns (uint256 amount) {
+        amount = owed[token][msg.sender];
+        owed[token][msg.sender] = 0;
+        if (amount > 0) _safeTransfer(token, msg.sender, amount);
+        emit Claimed(token, msg.sender, amount);
+    }
+
+    /// @notice Sends launch fees that the treasury could not receive before.
+    function sweepFees() external nonReentrant {
+        uint256 v = unsentFees;
+        unsentFees = 0;
+        if (v > 0) _sendValue(treasury, v);
     }
 
     // ================= views =================
@@ -439,6 +466,14 @@ contract PairaLaunchpad {
         (bool ok, bytes memory r) = pool.staticcall(abi.encodeWithSignature("slot0()"));
         require(ok && r.length >= 64, "slot0");
         (sqrtPriceX96, tick) = abi.decode(r, (uint160, int24));
+    }
+
+    function _pay(address t, address to, uint256 v) private {
+        if (v == 0) return;
+        (bool ok, bytes memory r) = t.call(abi.encodeWithSignature("transfer(address,uint256)", to, v));
+        if (ok && (r.length == 0 ? t.code.length > 0 : (r.length == 32 && abi.decode(r, (bool))))) return;
+        owed[t][to] += v;
+        emit PaymentDeferred(t, to, v);
     }
 
     function _safeTransfer(address t, address to, uint256 v) private {

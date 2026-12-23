@@ -21,6 +21,10 @@ interface IPoolT {
     function slot0() external view returns (uint160, int24, uint16, uint16, uint16, uint32, bool);
 }
 
+contract RejectBNB {
+    receive() external payable { revert("no"); }
+}
+
 /// Fork tests against BNB Chain mainnet: real PancakeSwap V3 and real stock tokens.
 contract PairaLaunchpadTest is Test {
     address constant FACTORY = 0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865;
@@ -319,5 +323,77 @@ contract PairaLaunchpadTest is Test {
         assertEq(ls.length, 2);
         assertEq(ls[0].quote, JDON);
         assertEq(ls[1].quote, BABAB);
+    }
+
+    /// A stock token issuer freezing the treasury must not stop the creator from being paid.
+    function test_frozenTreasuryDoesNotBlockCreatorFees() public {
+        fund(BABAB, creator, 5 ether);
+        vm.prank(creator);
+        IERC20T(BABAB).approve(address(lp), 1 ether);
+        (uint256 id, address token) = doLaunch(BABAB, -169200, 1 ether, keccak256("f"));
+        fund(BABAB, address(this), 2 ether);
+        PairaLaunchpad.Launch memory l = lp.getLaunch(id);
+        swapExact(l.pool, BABAB, token, 2 ether);
+
+        // the issuer blocks transfers to the treasury
+        vm.mockCallRevert(BABAB, abi.encodeWithSignature("transfer(address,uint256)", treasury), "frozen");
+        uint256 before = IERC20T(BABAB).balanceOf(creator);
+        (, uint256 q) = lp.collectFees(id);
+        assertGt(q, 0);
+        assertGt(IERC20T(BABAB).balanceOf(creator), before, "creator still paid");
+        uint256 held = lp.owed(BABAB, treasury);
+        assertGt(held, 0, "treasury share kept");
+
+        vm.clearMockedCalls();
+        vm.prank(treasury);
+        lp.claim(BABAB);
+        assertEq(IERC20T(BABAB).balanceOf(treasury), held);
+        assertEq(lp.owed(BABAB, treasury), 0);
+    }
+
+    /// A treasury that rejects BNB must not stop launches; the fee is kept and can be swept later.
+    function test_treasuryRejectingBnbDoesNotBlockLaunches() public {
+        lp.setTreasury(address(new RejectBNB()));
+        doLaunch(BABAB, -169200, 0, keccak256("r"));
+        assertEq(lp.unsentFees(), FEE);
+        lp.setTreasury(treasury);
+        lp.sweepFees();
+        assertEq(treasury.balance, FEE);
+        assertEq(lp.unsentFees(), 0);
+    }
+
+    function test_pqSignatureRecordedExactly() public {
+        PairaLaunchpad.LaunchParams memory p = params(BABAB, -169200, 0, keccak256("pq"), creator);
+        for (uint256 i; i < 1312; ++i) p.pqPublicKey[i] = bytes1(uint8(i));
+        for (uint256 i; i < 2420; ++i) p.pqSignature[i] = bytes1(uint8(i * 7));
+        bytes32 expected = lp.launchHash(creator, p);
+        vm.expectEmit(true, false, false, true, address(lp));
+        emit PairaLaunchpad.PqSignature(0, p.pqPublicKey, p.pqSignature);
+        vm.prank(creator);
+        (uint256 id,) = lp.launch{value: FEE}(p);
+        PairaLaunchpad.Launch memory l = lp.getLaunch(id);
+        assertEq(l.launchHash, expected, "stored hash is the one that was signed");
+        assertEq(l.pqKeyHash, keccak256(p.pqPublicKey));
+        assertEq(l.blockNumber, block.number);
+    }
+
+    /// The launch hash binds every parameter: changing any of them changes the hash.
+    function test_launchHashBindsParameters() public {
+        PairaLaunchpad.LaunchParams memory p = params(BABAB, -169200, 1 ether, keccak256("x"), creator);
+        bytes32 h = lp.launchHash(creator, p);
+        assertTrue(h != lp.launchHash(trader, p), "creator");
+        p.initialBuy = 2 ether; assertTrue(h != lp.launchHash(creator, p), "initialBuy"); p.initialBuy = 1 ether;
+        p.quote = JDON; assertTrue(h != lp.launchHash(creator, p), "quote"); p.quote = BABAB;
+        p.launchTick = -169000; assertTrue(h != lp.launchHash(creator, p), "tick"); p.launchTick = -169200;
+        p.symbol = "OTHER"; assertTrue(h != lp.launchHash(creator, p), "symbol");
+    }
+
+    /// No function can take the liquidity NFT out: the position manager only lets its owner act on it.
+    function test_positionIsHeldByLaunchpad() public {
+        (uint256 id,) = doLaunch(BABAB, -169200, 0, keccak256("n"));
+        uint256 pos = lp.getLaunch(id).positionId;
+        (bool ok, bytes memory r) = NPM.staticcall(abi.encodeWithSignature("ownerOf(uint256)", pos));
+        assertTrue(ok);
+        assertEq(abi.decode(r, (address)), address(lp));
     }
 }

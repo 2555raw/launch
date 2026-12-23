@@ -1,2 +1,15 @@
-{ "name": "paira-tools", "private": true, "type": "module",
-  "dependencies": { "@noble/post-quantum": "0.8.0", "viem": "2.21.55" } }
+{
+  "name": "paira-tools",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@noble/post-quantum": "0.8.0",
+    "viem": "2.21.55"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0"
+  },
+  "scripts": {
+    "vendor": "esbuild vendor-entry.mjs --bundle --format=esm --minify --target=es2020 --outfile=../vendor/chain-libs.js"
+  }
+}

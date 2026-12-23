@@ -167,9 +167,9 @@ function renderLanding() {
 
   const all = [
     ...STOCKS.map((s) => ({ n: s.n, code: s.onchain, c: s.c, m: s.m, ch: s.ch })),
-    ...MORE.map(([n, code, c]) => ({ n, code, c, m: initials(n), ch: +(Math.random() * 8 - 3).toFixed(2) })),
+    ...MORE.map(([n, code, c]) => ({ n, code, c, m: initials(n), ch: null })),
   ];
-  const item = (s) => `<div class="mq-item">${logo(s.c, s.m)}<div class="t">${s.n}<small>${s.code}</small></div><span class="c ${cls(s.ch)}">${fmtPct(s.ch)}</span></div>`;
+  const item = (s) => `<div class="mq-item">${logo(s.c, s.m)}<div class="t">${s.n}<small>${s.code}</small></div>${s.ch === null ? "" : `<span class="c ${cls(s.ch)}">${fmtPct(s.ch)}</span>`}</div>`;
   const rows = [all.slice(0, 19), all.slice(19), [...all].reverse().slice(0, 18)];
   document.querySelectorAll(".marquee").forEach((m, i) => {
     const html = rows[i % rows.length].map(item).join("");

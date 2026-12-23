@@ -1,8 +1,8 @@
-// Wallet and launchpad contract access for the PAIRA pages. Uses viem from esm.sh.
+// Wallet and launchpad contract access for the PAIRA pages.
+// viem and ML-DSA come from a local bundle (tools/package.json: npm run vendor), never from a CDN.
 import {
-  createPublicClient, createWalletClient, custom, http, parseAbi, getAddress, formatUnits,
-} from "https://esm.sh/viem@2.21.55";
-import { bsc } from "https://esm.sh/viem@2.21.55/chains";
+  createPublicClient, createWalletClient, custom, http, parseAbi, getAddress, formatUnits, bsc,
+} from "./vendor/chain-libs.js";
 
 /** Set this to the deployed PairaLaunchpad address (see contracts/README.md). Empty = not deployed. */
 export const LAUNCHPAD = "";
@@ -24,6 +24,7 @@ export const launchpadAbi = parseAbi([
   `function getLaunches(uint256 offset, uint256 count) view returns (${LAUNCH_STRUCT}[])`,
   "function collectFees(uint256 id) returns (uint256 tokenAmount, uint256 quoteAmount)",
   "event Launched(uint256 indexed id, address indexed token, address indexed quote, address pool, address creator, int24 launchTick, uint256 positionId, bytes32 launchHash, bytes32 pqKeyHash)",
+  "event PqSignature(uint256 indexed id, bytes publicKey, bytes signature)",
   "event InitialBuy(uint256 indexed id, address indexed buyer, uint256 quoteIn, uint256 tokensOut)",
 ]);
 
@@ -86,4 +87,14 @@ export function wireConnectButtons(toast) {
 
 export async function chainId() {
   return Number(await window.ethereum.request({ method: "eth_chainId" }));
+}
+
+/** Checks a launch's ML-DSA-44 signature from its on-chain event, in the browser. */
+export async function verifyLaunch(id, l) {
+  const { ml_dsa44, hexToBytes, keccak256 } = await import("./vendor/chain-libs.js");
+  const logs = await pub.getContractEvents({ address: LAUNCHPAD, abi: launchpadAbi, eventName: "PqSignature", args: { id }, fromBlock: l.blockNumber, toBlock: l.blockNumber });
+  if (!logs.length) return false;
+  const { publicKey, signature } = logs[0].args;
+  if (keccak256(publicKey) !== l.pqKeyHash) return false;
+  return ml_dsa44.verify(hexToBytes(signature), hexToBytes(l.launchHash), hexToBytes(publicKey));
 }

@@ -8,8 +8,9 @@ export default function LaunchPage() {
     <>
       <div className="page-head">
         <div>
-          <h1 className="with-friend"><img className="friend" src="/friend-pink.png" alt="" width={56} height={56} />Launch a coin</h1>
-          <p>Name it, give it a picture, and sign once. It trades in ZEC from its first block.</p>
+          <h1 className="lp-title">Launch a token</h1>
+          <p className="lp-lead">Name it, give it a picture, and sign once. Your token trades against ZEC from its first block on Raydium LaunchLab:
+          793.1M of the 1B supply is sold on a bonding curve, and at 12 ZEC raised it moves to its own Raydium pool with the liquidity locked.</p>
         </div>
       </div>
       <LaunchForm hasPinata={!!process.env.PINATA_JWT} />

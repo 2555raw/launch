@@ -86,91 +86,115 @@ export default function LaunchForm({ hasPinata }: { hasPinata: boolean }) {
     }
   };
 
+  const sym = symbol || "SYMBOL";
   return (
-    <div className="two-col">
-      <div className="panel">
-        <div className="row2">
-          <div className="field">
-            <label htmlFor="n">Name</label>
-            <input id="n" className="input" maxLength={32} value={name} onChange={(e) => setName(e.target.value)} placeholder="Night Owl" />
+    <div className="lp">
+      <div className="lp-main">
+        <section className="lp-card">
+          <div className="lp-h"><h2>1 · Paired with</h2><span>Every {"Zelly"} coin trades against ZEC from its first block</span></div>
+          <div className="pair-row on">
+            <img src="/zec.png" alt="" width={36} height={36} />
+            <div><b>Zcash</b><small>ZEC on Solana · bridged through NEAR Intents</small></div>
+            <span className="pair-tag">Selected</span>
           </div>
-          <div className="field">
-            <label htmlFor="s">Ticker</label>
-            <input id="s" className="input mono" maxLength={10} value={symbol} onChange={(e) => setSymbol(e.target.value.replace(/[^A-Za-z0-9]/g, "").toUpperCase())} placeholder="OWL" />
+          <div className="pair-row off" aria-disabled>
+            <img src="/sol.png" alt="" width={36} height={36} />
+            <div><b>Solana</b><small>Not offered: SOL pairs are everywhere else</small></div>
           </div>
-        </div>
-        <div className="field">
-          <label htmlFor="d">Description</label>
-          <textarea id="d" className="textarea" maxLength={hasPinata ? 500 : 80} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="What is it about?" />
-          {!hasPinata && <span className="hint">Up to 80 characters: it is stored inside the metadata link itself.</span>}
-        </div>
+        </section>
 
-        {hasPinata ? (
-          <div className="field">
-            <label htmlFor="img">Picture</label>
-            <label className="drop" htmlFor="img">
-              {preview ? <img src={preview} alt="" /> : <div className="coin-img lg coin-fallback">+</div>}
-              <span className="muted">{file ? file.name : "PNG, JPG, GIF or WEBP, up to 4 MB. Stored on IPFS."}</span>
-            </label>
-            <input id="img" className="sr-only" type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-          </div>
-        ) : (
-          <div className="field">
-            <label htmlFor="iu">Picture URL</label>
-            <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-              {preview ? <img src={preview} alt="" className="coin-img lg" /> : <div className="coin-img lg coin-fallback">?</div>}
-              <input id="iu" className="input" value={imgUrl} onChange={(e) => setImgUrl(e.target.value)} placeholder="https://…/coin.png" />
+        <section className="lp-card">
+          <div className="lp-h"><h2>2 · Token details</h2></div>
+          <div className="lp-details">
+            {hasPinata ? (
+              <label className="lp-img" htmlFor="img">
+                {preview ? <img src={preview} alt="" /> : <span>Upload image<small>Square · up to 4 MB</small></span>}
+                <input id="img" className="sr-only" type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+              </label>
+            ) : (
+              <div className="lp-img">{preview ? <img src={preview} alt="" /> : <span>Image<small>paste a link</small></span>}</div>
+            )}
+            <div className="lp-fields">
+              <div className="row2">
+                <div className="field">
+                  <label htmlFor="n">Name <em>{name.length}/32</em></label>
+                  <input id="n" className="input" maxLength={32} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Night Owl" />
+                </div>
+                <div className="field">
+                  <label htmlFor="s">Ticker</label>
+                  <input id="s" className="input mono" maxLength={10} value={symbol} onChange={(e) => setSymbol(e.target.value.replace(/[^A-Za-z0-9]/g, "").toUpperCase())} placeholder="OWL" />
+                </div>
+              </div>
+              <div className="field">
+                <label htmlFor="d">Description <em>{desc.length}/{hasPinata ? 500 : 80}</em></label>
+                <textarea id="d" className="textarea" maxLength={hasPinata ? 500 : 80} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="What is it about?" />
+              </div>
+              {!hasPinata && (
+                <div className="field">
+                  <label htmlFor="iu">Picture URL</label>
+                  <input id="iu" className="input" value={imgUrl} onChange={(e) => setImgUrl(e.target.value)} placeholder="https://…/coin.png" />
+                  <span className="hint">A short https link to a square image. The description is kept to 80 characters because it lives inside the metadata link.</span>
+                </div>
+              )}
             </div>
-            <span className="hint">A short https link to a square image.</span>
           </div>
-        )}
+          {hasPinata && (
+            <div className="row3">
+              <div className="field"><label htmlFor="x">X <em>Optional</em></label><input id="x" className="input" value={twitter} onChange={(e) => setTwitter(e.target.value)} placeholder="https://x.com/…" /></div>
+              <div className="field"><label htmlFor="t">Telegram <em>Optional</em></label><input id="t" className="input" value={telegram} onChange={(e) => setTelegram(e.target.value)} placeholder="https://t.me/…" /></div>
+              <div className="field"><label htmlFor="w">Website <em>Optional</em></label><input id="w" className="input" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://…" /></div>
+            </div>
+          )}
+        </section>
 
-        {hasPinata && (
-          <div className="row3">
-            <div className="field"><label htmlFor="w">Website</label><input id="w" className="input" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://" /></div>
-            <div className="field"><label htmlFor="x">X</label><input id="x" className="input" value={twitter} onChange={(e) => setTwitter(e.target.value)} placeholder="https://x.com/…" /></div>
-            <div className="field"><label htmlFor="t">Telegram</label><input id="t" className="input" value={telegram} onChange={(e) => setTelegram(e.target.value)} placeholder="https://t.me/…" /></div>
+        <section className="lp-card">
+          <div className="lp-h"><h2>3 · Initial buy <small>(optional)</small></h2><span>Runs in the same transaction as the launch, so nobody can buy before you</span></div>
+          <div className="field">
+            <label htmlFor="fb">Pay ZEC</label>
+            <input id="fb" className="input lp-big" inputMode="decimal" value={firstBuy} onChange={(e) => setFirstBuy(e.target.value.replace(/[^\d.]/g, ""))} />
           </div>
-        )}
-
-        <div className="field">
-          <label htmlFor="fb">First buy (ZEC, optional)</label>
-          <input id="fb" className="input" inputMode="decimal" value={firstBuy} onChange={(e) => setFirstBuy(e.target.value.replace(/[^\d.]/g, ""))} />
-          <span className="hint">Bought in the same transaction as the launch, so nobody can buy before you.</span>
-        </div>
+          <p className="hint">No ZEC on your burner yet? Fund it from a shielded Zcash address on the <Link href="/pad/wallet">wallet page</Link>.</p>
+        </section>
       </div>
 
-      <div className="panel" style={{ position: "sticky", top: 88 }}>
-        <h2>What you sign</h2>
-        <div className="lines" style={{ marginBottom: 16 }}>
-          <div><span>Supply</span><b>1,000,000,000</b></div>
-          <div><span>Sold on the curve</span><b>793,100,000</b></div>
-          <div><span>Paired with</span><b>ZEC</b></div>
-          <div><span>Own pool at</span><b>{GRADUATE_AT_ZEC} ZEC raised</b></div>
-          <div><span>Network rent</span><b>about {LAUNCH_RENT_SOL} SOL</b></div>
-          <div><span>First buy</span><b>{Number(firstBuy) > 0 ? `${firstBuy} ZEC` : "none"}</b></div>
-          <div><span>Launcher</span><b>{mode === "burner" ? "Burner wallet" : "Your wallet"}</b></div>
-          {plan && <div><span>Coin address</span><b className="mono" style={{ fontSize: 12 }}>{plan.mint.slice(0, 6)}…{plan.mint.slice(-6)}</b></div>}
-          {plan?.firstBuyTokens != null && <div><span>You get about</span><b>{plan.firstBuyTokens.toLocaleString("en-US", { maximumFractionDigits: 0 })}</b></div>}
+      <aside className="lp-card lp-side">
+        <h2>Launch preview</h2>
+        <div className="lp-coin">
+          {preview ? <img src={preview} alt="" /> : <span>?</span>}
+          <div><b>{name || "Untitled"}</b><small className="mono">${sym} / ZEC</small></div>
         </div>
+        <div className="lp-grid">
+          <div><small>Total supply</small><b>1B</b></div>
+          <div><small>Own pool at</small><b>{GRADUATE_AT_ZEC} ZEC</b></div>
+          <div><small>Network rent</small><b>~{LAUNCH_RENT_SOL} SOL</b></div>
+          <div><small>First buy</small><b>{Number(firstBuy) > 0 ? `${firstBuy} ZEC` : "none"}</b></div>
+          {plan && <div><small>Coin address</small><b className="mono" style={{ fontSize: 12 }}>{plan.mint.slice(0, 6)}…{plan.mint.slice(-6)}</b></div>}
+          {plan?.firstBuyTokens != null && <div><small>You get about</small><b>{plan.firstBuyTokens.toLocaleString("en-US", { maximumFractionDigits: 0 })}</b></div>}
+        </div>
+        <ul className="lp-rules">
+          <li>793.1M of the 1B supply is sold on a bonding curve priced in ZEC. No team allocation.</li>
+          <li>At {GRADUATE_AT_ZEC} ZEC raised it moves to its own Raydium pool, with the liquidity locked.</li>
+          <li>The launcher earns 0.5% of every trade on the curve, paid to {mode === "burner" ? "this burner" : "your wallet"}.</li>
+          <li>Built in your browser and shown here before anything is signed.</li>
+        </ul>
         {!HAS_OWN_PLATFORM && (
           <p className="notice" style={{ marginBottom: 14 }}>Preview mode: this site has no platform of its own yet, so coins launch on Raydium's default LaunchLab platform.</p>
         )}
         {!signer ? (
           mode === "burner"
-            ? <Link href="/pad/wallet" className="btn btn-fire" style={{ width: "100%" }}>Make a burner first</Link>
+            ? <Link href="/pad/wallet" className="lp-go">Connect wallet <span aria-hidden>↗</span></Link>
             : <p className="notice">Connect a wallet with the button at the top.</p>
         ) : plan ? (
-          <button type="button" className="btn btn-fire" style={{ width: "100%" }} onClick={sign} disabled={busy !== ""}>
+          <button type="button" className="lp-go" onClick={sign} disabled={busy !== ""}>
             {busy === "sign" ? "Launching…" : plan.txCount > 1 ? `Sign ${plan.txCount} transactions` : "Sign and launch"}
           </button>
         ) : (
-          <button type="button" className="btn btn-fire" style={{ width: "100%" }} onClick={build} disabled={!ok || busy !== ""}>
+          <button type="button" className="lp-go" onClick={build} disabled={!ok || busy !== ""}>
             {busy === "build" ? "Building…" : "Review launch"}
           </button>
         )}
         {err && <p className="notice err" style={{ marginTop: 12 }}>{err}</p>}
-      </div>
+      </aside>
     </div>
   );
 }

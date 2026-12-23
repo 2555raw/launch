@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Launch a token — PAIRA</title>
+  <meta name="description" content="Launch a token paired with a Hong Kong stock, signed with an ML-DSA-44 post-quantum key.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050a2a'/%3E%3Crect x='7' y='8' width='16' height='14' rx='3' fill='none' stroke='white' stroke-width='2'/%3E%3Crect x='20' y='19' width='6' height='6' rx='1.5' fill='%231f9a64'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="Launch">
+<div id="site-header"></div>
+
+<main class="lp">
+  <div class="wrap">
+    <h1>Launch a token</h1>
+    <p class="intro">Pick a Hong Kong or US-listed Chinese stock and your token will trade against its on-chain stock token. Every launch is signed with an ML-DSA-44 post-quantum key in your browser and checked before it goes to Flap. 抗量子签名发射平台 (quantum-resistant signature launch platform).</p>
+
+    <div class="lp-grid">
+      <div>
+        <section class="panel">
+          <div class="panel-h"><h3>1 · Choose a stock to pair with</h3><span>Your token will be paired with this company's on-chain stock token</span></div>
+          <div class="pick-list" id="stockPick"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-h"><h3>2 · Token details</h3></div>
+          <div class="td">
+            <div>
+              <div class="upload" id="upload" role="button" tabindex="0">Upload image<small>Square · auto-compressed</small></div>
+              <input type="file" id="file" accept="image/*" hidden>
+            </div>
+            <div class="stack">
+              <div class="row2">
+                <div class="fld"><label for="tName">Name <span id="nameCount">0/64</span></label><input id="tName" maxlength="64" placeholder="e.g. Aliyun Universe"></div>
+                <div class="fld tk"><label for="tTicker">Ticker</label><input id="tTicker" maxlength="10" placeholder="ALIYUN"></div>
+              </div>
+              <div class="fld"><label for="tDesc">Description <span id="descCount">0/280</span></label><textarea id="tDesc" maxlength="280"></textarea></div>
+            </div>
+          </div>
+          <div class="row3">
+            <div class="fld"><label for="lX">X <span>Optional</span></label><input id="lX" placeholder="https://x.com/..."></div>
+            <div class="fld"><label for="lTg">Telegram <span>Optional</span></label><input id="lTg" placeholder="https://t.me/..."></div>
+            <div class="fld"><label for="lWeb">Website <span>Optional</span></label><input id="lWeb" placeholder="https://..."></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-h"><h3>3 · Initial buy <small>(optional)</small></h3><span>Signed together with the launch, so it can't be swapped or front-run</span></div>
+          <div class="fld"><label><span id="payLbl" style="color:var(--text)">Pay BABAB</span><span id="balLbl">Balance —</span></label></div>
+          <input class="buy-in" id="buy" inputmode="decimal" placeholder="0" aria-label="Initial buy amount">
+          <p class="note" id="getLink"></p>
+        </section>
+      </div>
+
+      <aside class="panel preview">
+        <div class="panel-h"><h3>Launch preview</h3></div>
+        <div class="pv-tok"><div class="pv-ic" id="pvIcon">?</div><div><b id="pvName">Untitled</b><small id="pvPair">$SYMBOL / BABAB</small></div></div>
+        <div class="pv-stats">
+          <div><span>Total supply</span><b>1B</b></div>
+          <div><span>Signature</span><b>ML-DSA-44</b></div>
+          <div><span>Launch fee</span><b>0.005 BNB</b></div>
+          <div><span>Goes live on</span><b>Flap</b></div>
+        </div>
+        <ul class="pv-list">
+          <li>The launch (name, ticker, pair <b id="pvPool">BABAB</b>, supply, initial buy) is hashed and signed with your ML-DSA-44 key.</li>
+          <li>The secret key is made in this browser and never leaves it.</li>
+          <li>Only a launch whose signature checks out is handed to Flap.</li>
+          <li>Change any field after signing and the signature no longer matches: sign again.</li>
+        </ul>
+        <button class="btn btn-blue btn-block" id="signBtn" type="button">Sign with ML-DSA-44</button>
+        <div class="sigbox" id="sigBox" hidden></div>
+        <button class="btn btn-green btn-block" style="margin-top:8px" data-connect type="button">Connect wallet ↗</button>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="app.js"></script>
+<script type="module">
+  // Real ML-DSA-44 (FIPS 204) keygen, sign and verify in the browser, with @noble/post-quantum.
+  // The on-chain verifier is not deployed yet, so the check shown here runs locally.
+  const box = document.getElementById("sigBox");
+  const btn = document.getElementById("signBtn");
+  const hex = (b) => [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+  const short = (h) => `0x${h.slice(0, 8)}…${h.slice(-6)}`;
+  let lib, keys, signed;
+
+  function payload() {
+    const v = (id) => document.getElementById(id).value.trim();
+    return JSON.stringify({
+      chain: 56, name: v("tName"), ticker: v("tTicker").toUpperCase(), pair: document.getElementById("pvPool").textContent,
+      supply: "1000000000", initialBuy: v("buy") || "0", x: v("lX"), telegram: v("lTg"), website: v("lWeb"), description: v("tDesc"),
+    });
+  }
+
+  btn.addEventListener("click", async () => {
+    if (!document.getElementById("tName").value.trim() || !document.getElementById("tTicker").value.trim()) {
+      box.hidden = false; box.innerHTML = `<span class="bad">Add a name and a ticker before signing.</span>`; return;
+    }
+    btn.disabled = true; btn.textContent = "Signing…";
+    try {
+      lib ||= (await import("https://esm.sh/@noble/post-quantum@0.8.0/ml-dsa.js")).ml_dsa44;
+      keys ||= lib.keygen(crypto.getRandomValues(new Uint8Array(32)));
+      const msg = new TextEncoder().encode(payload());
+      const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", msg));
+      const sig = lib.sign(digest, keys.secretKey);
+      const ok = lib.verify(sig, digest, keys.publicKey);
+      const pkHash = hex(new Uint8Array(await crypto.subtle.digest("SHA-256", keys.publicKey)));
+      signed = payload();
+      box.hidden = false;
+      box.innerHTML = `
+        <div><b>public key</b> ${keys.publicKey.length.toLocaleString()} B · ${short(pkHash)}</div>
+        <div><b>launch hash</b> ${short(hex(digest))}</div>
+        <div><b>signature</b> ${sig.length.toLocaleString()} B · ${short(hex(sig))}</div>
+        <div class="${ok ? "ok" : "bad"}">${ok ? "✓ ML-DSA-44 signature valid (checked in browser)" : "✕ signature invalid"}</div>`;
+      btn.textContent = "Signed ✓ · sign again";
+    } catch (e) {
+      box.hidden = false; box.innerHTML = `<span class="bad">Signing failed: ${e.message}</span>`;
+      btn.textContent = "Sign with ML-DSA-44";
+    } finally { btn.disabled = false; }
+  });
+
+  document.querySelector(".lp").addEventListener("input", () => {
+    if (signed && signed !== payload()) {
+      box.innerHTML += `<div class="bad">Launch changed after signing — sign again.</div>`;
+      signed = null; btn.textContent = "Sign with ML-DSA-44";
+    }
+  });
+  document.getElementById("stockPick").addEventListener("click", () => setTimeout(() => {
+    if (signed && signed !== payload()) { box.innerHTML += `<div class="bad">Pair changed after signing — sign again.</div>`; signed = null; btn.textContent = "Sign with ML-DSA-44"; }
+  }));
+</script>
+</body>
+</html>

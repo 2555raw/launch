@@ -118,12 +118,13 @@ function butterfly(size, palette) {
   return `<svg width="${size}" height="${size * BFLY.length / BFLY[0].length}" viewBox="0 0 ${size} ${size * BFLY.length / BFLY[0].length}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
 }
 const PAL_YELLOW = ["#ffd23f", "#f5b800", "#ffe27a", "#fff3c4", "#ffc61a", "#fffdf6"];
+const PAL_TERRA = ["#e07a5f", "#f2a88e", "#fbe1d5", "#ffd23f", "#fffdf6", "#e8906f"];
 const PAL_WHITE = ["#fffdf6", "#fff3c4", "#ffe9a0", "#ffffff", "#ffd23f", "#f8ecc0"];
 
 function placeButterflies() {
   document.querySelectorAll("[data-bfly]").forEach((el) => {
     const [size, pal] = el.dataset.bfly.split(",");
-    const p = pal === "w" ? PAL_WHITE : PAL_YELLOW;
+    const p = pal === "w" ? PAL_WHITE : pal === "t" ? PAL_TERRA : PAL_YELLOW;
     el.innerHTML = butterfly(+size, p);
   });
 }

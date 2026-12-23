@@ -3,9 +3,9 @@ import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/inter";
 import "./globals.css";
 import Providers from "@/components/Providers";
-import { BRAND, SITE_URL, TAGLINE, TICKER } from "@/lib/config";
+import { BRAND, SITE_URL, SUBLINE, TAGLINE, TICKER } from "@/lib/config";
 
-const description = `${BRAND} is a launchpad for coins that trade in ZEC on Solana. Fund a burner wallet from a shielded Zcash address, launch or trade without a pop-up, and send it all back to Zcash. No accounts, no analytics, no trackers.`;
+const description = `${TAGLINE} ${SUBLINE} No accounts, no analytics, no trackers.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

@@ -73,16 +73,15 @@ export default async function Home() {
             <div>
               <span className="chip"><span className="dot" aria-hidden /> Live on Solana · coins that trade in ZEC</span>
               <h1>
-                Launch in<br />the <span className="fire">dark.</span>
+                The private<br />launchpad paired<br />with <span className="fire">$ZEC.</span>
               </h1>
               <p className="lead">
-                {BRAND} launches and trades coins priced in ZEC from a burner wallet that only exists in your browser.
-                Fund it from a shielded Zcash address, trade without pop-ups, and send it home when you are done.
-                Your own wallet never touches the coins.
+                Launch your token, trade against Zcash, keep your wallet to yourself. Every coin on {BRAND} is paired with ZEC
+                from its first block, and you trade from a burner funded by a shielded Zcash address, never from your own wallet.
               </p>
               <div className="ctas">
-                <Link href="/pad/wallet" className="btn btn-fire">Make a burner wallet</Link>
-                <Link href="/pad" className="btn btn-ghost">Browse coins</Link>
+                <Link href="/pad/launch" className="btn btn-fire">Launch your token</Link>
+                <Link href="/pad" className="btn btn-ghost">Trade against ZEC</Link>
               </div>
             </div>
 
@@ -241,8 +240,8 @@ export default async function Home() {
 
         <section className="final">
           <div className="wrap">
-            <h2>Launch in the dark.<br />Cash out to Zcash.</h2>
-            <p>Make a burner, fund it from a shielded address, and launch a coin in one signature. No account, nothing to install.</p>
+            <h2>Launch your token.<br />Keep your wallet to yourself.</h2>
+            <p>The private launchpad paired with $ZEC. Fund a burner from a shielded Zcash address, launch in one signature, trade against Zcash. No account, nothing to install.</p>
             <div className="ctas">
               <Link href="/pad/launch" className="btn btn-fire">Launch a coin</Link>
               <Link href="/pad" className="btn btn-ghost">Open the app</Link>

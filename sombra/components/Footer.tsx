@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BRAND, TAGLINE, X_HANDLE } from "@/lib/config";
+import { BRAND, SUBLINE, TAGLINE, X_HANDLE } from "@/lib/config";
 import { Brand } from "./Nav";
 
 export default function Footer() {
@@ -9,7 +9,7 @@ export default function Footer() {
         <div className="foot-grid">
           <div>
             <Brand />
-            <p style={{ maxWidth: 320, marginTop: 14 }}>{TAGLINE}</p>
+            <p style={{ maxWidth: 320, marginTop: 14 }}>{TAGLINE} {SUBLINE}</p>
             <p><a href={`https://x.com/${X_HANDLE}`} rel="noreferrer noopener" target="_blank">@{X_HANDLE}</a></p>
           </div>
           <div>

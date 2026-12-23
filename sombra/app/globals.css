@@ -102,7 +102,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: 1.25fr 1fr; gap: 56px; align-items: center; }
 .hero h1 {
   font-family: var(--display); font-weight: 800; letter-spacing: -.045em; line-height: .92;
-  font-size: clamp(56px, 8.4vw, 116px); margin: 22px 0 24px;
+  font-size: clamp(46px, 6.2vw, 88px); margin: 22px 0 24px;
 }
 .hero h1 .fire {
   background: linear-gradient(100deg, #ffffff 0%, var(--amber) 40%, var(--ember) 100%);

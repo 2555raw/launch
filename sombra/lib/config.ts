@@ -2,7 +2,8 @@
 // To rename the launchpad, change BRAND and TICKER here.
 export const BRAND = "Sombra";
 export const TICKER = "SOMBRA";
-export const TAGLINE = "Launch in the dark. Cash out to Zcash.";
+export const TAGLINE = "The private launchpad paired with $ZEC.";
+export const SUBLINE = "Launch your token, trade against Zcash, keep your wallet to yourself.";
 
 export const RAYDIUM_DEFAULT_PLATFORM = "4Bu96XjU84XjPDSpveTVf6LYGCkfW5FK7SNkREWcEfV4";
 export const PLATFORM_ID = process.env.NEXT_PUBLIC_PLATFORM_ID || RAYDIUM_DEFAULT_PLATFORM;

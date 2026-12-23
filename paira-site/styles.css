@@ -75,18 +75,18 @@ input, textarea { font: inherit; }
 .btn-dark:hover { background: var(--ink-2); }
 
 /* gradient fields: lime field with white-to-green 3D rings, seen through a halftone dot screen */
-.field { position: relative; overflow: hidden; isolation: isolate; background: #b4ef4a; }
+.field { position: relative; overflow: hidden; isolation: isolate; background: #f1fad6; }
 .field::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url("assets/rings.svg") center / cover no-repeat; }
 .field::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background-image:
-    radial-gradient(circle at center, rgba(30, 110, 10, .22) 0.9px, transparent 1.3px),
-    radial-gradient(circle at center, rgba(255, 255, 255, .35) 0.7px, transparent 1.1px);
+    radial-gradient(circle at center, rgba(110, 150, 40, .14) 0.9px, transparent 1.3px),
+    radial-gradient(circle at center, rgba(255, 255, 255, .5) 0.7px, transparent 1.1px);
   background-size: 5px 5px, 5px 5px;
   background-position: 0 0, 2.5px 2.5px; }
 .field-soft::before { background-position: 30% 50%; transform: scaleX(-1); }
 .field-warm::before { background-position: 70% 40%; }
-.vline { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.45); z-index: 0; }
-.hline { position: absolute; left: 0; right: 0; height: 1px; background: rgba(255,255,255,.45); z-index: 0; }
+.vline { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(120,150,60,.15); z-index: 0; }
+.hline { position: absolute; left: 0; right: 0; height: 1px; background: rgba(120,150,60,.15); z-index: 0; }
 
 /* hero */
 .hero { min-height: 520px; padding: 70px 0 0; }

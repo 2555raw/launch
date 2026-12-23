@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 500" preserveAspectRatio="xMidYMid slice">
 <defs>
-<linearGradient id="g" x1="0.15" y1="0.1" x2="0.85" y2="0.9"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#d7f7c4"/><stop offset="0.8" stop-color="#5fdc6a"/><stop offset="1" stop-color="#18c24f"/></linearGradient>
-<radialGradient id="s" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#c9f3b8"/><stop offset="0.85" stop-color="#4fd665"/><stop offset="1" stop-color="#1bbf50"/></radialGradient>
+<linearGradient id="g" x1="0.15" y1="0.1" x2="0.85" y2="0.9"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#f6fde6"/><stop offset="0.8" stop-color="#d9f2a6"/><stop offset="1" stop-color="#bfe58c"/></linearGradient>
+<radialGradient id="s" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#f3fbdf"/><stop offset="0.85" stop-color="#d6f0a2"/><stop offset="1" stop-color="#c2e790"/></radialGradient>
 <filter id="soft"><feGaussianBlur stdDeviation="2.5"/></filter>
 </defs>
-<rect width="1500" height="500" fill="#b4ef4a"/>
+<rect width="1500" height="500" fill="#f1fad6"/>
 <g filter="url(#soft)" opacity="0.95">
 <circle cx="150" cy="250" r="260" fill="none" stroke="url(#g)" stroke-width="60"/>
 <circle cx="120" cy="300" r="130" fill="url(#s)"/>

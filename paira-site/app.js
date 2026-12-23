@@ -118,7 +118,7 @@ function butterfly(size, palette) {
   return `<svg width="${size}" height="${size * BFLY.length / BFLY[0].length}" viewBox="0 0 ${size} ${size * BFLY.length / BFLY[0].length}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
 }
 const PAL_YELLOW = ["#ffe08a", "#e9b949", "#ffecb3", "#fff6d6", "#ffd978", "#fffdf6"];
-const PAL_TERRA = ["#ff5a3c", "#ff8a6b", "#ffe1d8", "#ffe08a", "#fffdf6", "#ff6f4f"];
+const PAL_TERRA = ["#8cc414", "#c9ec4a", "#f4fbd6", "#ffe08a", "#fffdf6", "#a6d81e"];
 const PAL_WHITE = ["#fffdf6", "#fff6d6", "#ffe9a0", "#ffffff", "#ffe08a", "#f8ecc0"];
 
 function placeButterflies() {

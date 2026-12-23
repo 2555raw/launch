@@ -1,4 +1,5 @@
 {
   "$schema": "https://railway.com/railway.schema.json",
-  "deploy": { "startCommand": "npm start", "healthcheckPath": "/", "restartPolicyType": "ON_FAILURE" }
+  "build": { "builder": "DOCKERFILE", "dockerfilePath": "Dockerfile" },
+  "deploy": { "healthcheckPath": "/", "restartPolicyType": "ON_FAILURE" }
 }

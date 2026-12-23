@@ -1007,6 +1007,8 @@ html:lang(en) .search-box { width: 170px; }
 @media (max-width: 1200px) { .bar .bar-chip span { display: none; } .bar .bar-chip, html:lang(en) .bar .bar-chip { width: 26px; padding: 0; } }
 @media (min-width: 1100px) { .hero-art { margin-right: 34px; } }
 /* hero stack: line weight closer to the reference */
-.hero-art .face { stroke-opacity: .68; stroke-width: 1.5; }
-.hero-art .hl { stroke-opacity: .5; }
-.hero-art .hl.soft { stroke-opacity: .32; }
+.hero-art svg * { vector-effect: non-scaling-stroke; }
+.hero-art .face, .hero-art .hb { stroke-width: .75; stroke-opacity: .55; }
+.hero-art .face.strong, .hero-art .face.foil-face { stroke-width: 1; stroke-opacity: .75; }
+.hero-art .hl { stroke-width: .6; stroke-opacity: .4; }
+.hero-art .hl.soft { stroke-width: .5; stroke-opacity: .26; }

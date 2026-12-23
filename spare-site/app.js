@@ -515,7 +515,14 @@
       const ln = (p, q, cls = 'hl') => { const A = P(...p), B = P(...q); return `<line class="${cls}" x1="${f1(A[0])}" y1="${f1(A[1])}" x2="${f1(B[0])}" y2="${f1(B[1])}"/>`; };
       const ring = (ca, cb, z, r, n = 48) => pts(Array.from({ length: n }, (_, i) => { const t = i / n * Math.PI * 2; return [ca + Math.cos(t) * r, cb + Math.sin(t) * r, z]; }));
       // rounded outline in the top plane (far end chamfered like the reference)
-      const ch = 16, CA = 33, CB = 23, top = z => [[0, 0, z], [LEN, 0, z], [LEN, WID - CB, z], [LEN - CA, WID, z], [0, WID, z]];
+      // round each corner of a flat outline: a short quadratic curve through the corner, sampled
+      const round = (arr, r) => arr.flatMap((P, i) => {
+        const A = arr[(i + arr.length - 1) % arr.length], B = arr[(i + 1) % arr.length];
+        const u = (Q) => { const d = Math.hypot(Q[0] - P[0], Q[1] - P[1]); const k = Math.min(r, d / 2) / d; return [P[0] + (Q[0] - P[0]) * k, P[1] + (Q[1] - P[1]) * k, P[2]]; };
+        const S = u(A), E = u(B);
+        return [0, .25, .5, .75, 1].map(t => [0, 1, 2].map(j => (1 - t) * (1 - t) * S[j] + 2 * (1 - t) * t * P[j] + t * t * E[j]));
+      });
+      const ch = 16, CA = 33, CB = 23, top = z => round([[0, 0, z], [LEN, 0, z], [LEN, WID - CB, z], [LEN - CA, WID, z], [0, WID, z]], 7);
       let s = `<g class="slab slab-${idx}">`;
       // hidden (back) edges
       s += pl(top(0), 'hb', 'fill="none"');
@@ -531,7 +538,7 @@
       s += pl([[3, 3, TH], [LEN - 3, 3, TH], [LEN - 3, WID - CB - 1, TH], [LEN - CA - 1, WID - 3, TH], [3, WID - 3, TH]], 'hl soft', 'fill="none"');
       // top shroud: inset outline, panels and facets
       const tz = TH;
-      s += pl([[8, 8, tz], [LEN - 8, 8, tz], [LEN - 8, WID - CB - 3, tz], [LEN - CA - 3, WID - 8, tz], [8, WID - 8, tz]], 'hl', 'fill="none"');
+      s += pl(round([[8, 8, tz], [LEN - 8, 8, tz], [LEN - 8, WID - CB - 3, tz], [LEN - CA - 3, WID - 8, tz], [8, WID - 8, tz]], 6), 'hl', 'fill="none"');
       s += pl([[20, 18, tz], [128, 18, tz], [150, 55, tz], [128, 92, tz], [20, 92, tz]], 'hl', 'fill="none" stroke-linejoin="round"');
       s += pl([[150, 20, tz], [192, 20, tz], [168, 50, tz]], 'hl', 'fill="none" stroke-linejoin="round"');
       s += pl([[150, 90, tz], [192, 90, tz], [168, 60, tz]], 'hl', 'fill="none" stroke-linejoin="round"');

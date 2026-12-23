@@ -8,7 +8,7 @@ export default function NotFound() {
         <p>This page is in the dark, even for us.</p>
         <div className="ctas">
           <Link href="/" className="btn btn-fire">Home</Link>
-          <Link href="/app" className="btn btn-ghost">Coins</Link>
+          <Link href="/pad" className="btn btn-ghost">Coins</Link>
         </div>
       </div>
     </main>

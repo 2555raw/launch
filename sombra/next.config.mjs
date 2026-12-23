@@ -2,6 +2,12 @@
 const nextConfig = {
   reactStrictMode: true,
   images: { unoptimized: true },
+  async redirects() {
+    return [
+      { source: "/app", destination: "/pad", permanent: false },
+      { source: "/app/:path*", destination: "/pad/:path*", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

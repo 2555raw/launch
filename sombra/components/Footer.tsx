@@ -14,22 +14,22 @@ export default function Footer() {
           </div>
           <div>
             <h4>App</h4>
-            <Link href="/app">Coins</Link>
-            <Link href="/app/launch">Launch</Link>
-            <Link href="/app/wallet">Burner wallet</Link>
-            <Link href="/app/terminal">Terminal</Link>
+            <Link href="/pad">Coins</Link>
+            <Link href="/pad/launch">Launch</Link>
+            <Link href="/pad/wallet">Burner wallet</Link>
+            <Link href="/pad/terminal">Terminal</Link>
           </div>
           <div>
             <h4>Privacy</h4>
-            <Link href="/app/docs#what-is-hidden">What is hidden</Link>
-            <Link href="/app/docs#what-is-not">What is not</Link>
-            <Link href="/app/docs#habits">Good habits</Link>
+            <Link href="/pad/docs#what-is-hidden">What is hidden</Link>
+            <Link href="/pad/docs#what-is-not">What is not</Link>
+            <Link href="/pad/docs#habits">Good habits</Link>
           </div>
           <div>
             <h4>Learn</h4>
-            <Link href="/app/docs">How {BRAND} works</Link>
-            <Link href="/app/docs#fees">Fees</Link>
-            <Link href="/app/docs#risks">Risks</Link>
+            <Link href="/pad/docs">How {BRAND} works</Link>
+            <Link href="/pad/docs#fees">Fees</Link>
+            <Link href="/pad/docs#risks">Risks</Link>
           </div>
         </div>
         <p className="legal">

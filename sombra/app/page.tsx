@@ -57,7 +57,7 @@ export default async function Home() {
             <>
               <span><b>${TICKER}</b> is live</span>
               <CopyChip value={TOKEN_MINT} />
-              <Link href={`/app/coin/${TOKEN_MINT}`} className="muted">Trade →</Link>
+              <Link href={`/pad/coin/${TOKEN_MINT}`} className="muted">Trade →</Link>
             </>
           ) : (
             <span className="muted">No accounts. No analytics. No trackers. <b>${TICKER}</b> is coming.</span>
@@ -81,8 +81,8 @@ export default async function Home() {
                 Your own wallet never touches the coins.
               </p>
               <div className="ctas">
-                <Link href="/app/wallet" className="btn btn-fire">Make a burner wallet</Link>
-                <Link href="/app" className="btn btn-ghost">Browse coins</Link>
+                <Link href="/pad/wallet" className="btn btn-fire">Make a burner wallet</Link>
+                <Link href="/pad" className="btn btn-ghost">Browse coins</Link>
               </div>
             </div>
 
@@ -93,7 +93,7 @@ export default async function Home() {
               </div>
               {hot.length === 0 && <p className="muted" style={{ margin: 0 }}>The first coins are about to be launched. Yours could be one.</p>}
               {hot.map((c) => (
-                <Link key={c.mint} href={`/app/coin/${c.mint}`} className="kiln-row">
+                <Link key={c.mint} href={`/pad/coin/${c.mint}`} className="kiln-row">
                   <CoinImg src={c.imgUrl} symbol={c.symbol} />
                   <div className="meta">
                     <b>${c.symbol}</b>
@@ -119,7 +119,7 @@ export default async function Home() {
           <div className="marquee" aria-label={`Coins on ${BRAND}`}>
             <div className="marquee-track">
               {[...marquee, ...marquee].map((c, i) => (
-                <Link key={`${c.mint}-${i}`} href={`/app/coin/${c.mint}`} className="marquee-item" tabIndex={i >= marquee.length ? -1 : 0}>
+                <Link key={`${c.mint}-${i}`} href={`/pad/coin/${c.mint}`} className="marquee-item" tabIndex={i >= marquee.length ? -1 : 0}>
                   <CoinImg src={c.imgUrl} symbol={c.symbol} />
                   <b>${c.symbol}</b>
                   <span className="muted">{usd(c.marketCap)}</span>
@@ -244,8 +244,8 @@ export default async function Home() {
             <h2>Launch in the dark.<br />Cash out to Zcash.</h2>
             <p>Make a burner, fund it from a shielded address, and launch a coin in one signature. No account, nothing to install.</p>
             <div className="ctas">
-              <Link href="/app/launch" className="btn btn-fire">Launch a coin</Link>
-              <Link href="/app" className="btn btn-ghost">Open the app</Link>
+              <Link href="/pad/launch" className="btn btn-fire">Launch a coin</Link>
+              <Link href="/pad" className="btn btn-ghost">Open the app</Link>
             </div>
           </div>
         </section>

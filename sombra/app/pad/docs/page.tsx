@@ -52,7 +52,7 @@ export default function Docs() {
       </p>
       <p>
         At {GRADUATE_AT_ZEC} ZEC raised, the coin graduates: its liquidity moves to its own Raydium pool and is locked. From then on it trades in the{" "}
-        <Link href="/app/terminal">Terminal</Link>.
+        <Link href="/pad/terminal">Terminal</Link>.
       </p>
 
       <h2 id="fees">Fees</h2>

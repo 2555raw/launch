@@ -31,7 +31,7 @@ export default function TradePanel({ mint, symbol, migrated }: { mint: string; s
       <div className="panel">
         <h2>Trade ${symbol}</h2>
         <p className="muted">${symbol} has graduated to its own Raydium pool. Trade it in the Terminal, which routes through Jupiter.</p>
-        <Link href={`/app/terminal?mint=${mint}`} className="btn btn-fire" style={{ width: "100%" }}>Open in Terminal</Link>
+        <Link href={`/pad/terminal?mint=${mint}`} className="btn btn-fire" style={{ width: "100%" }}>Open in Terminal</Link>
       </div>
     );
   }
@@ -101,7 +101,7 @@ export default function TradePanel({ mint, symbol, migrated }: { mint: string; s
 
       {!signer ? (
         mode === "burner"
-          ? <Link href="/app/wallet" className="btn btn-fire" style={{ width: "100%" }}>Make a burner to trade</Link>
+          ? <Link href="/pad/wallet" className="btn btn-fire" style={{ width: "100%" }}>Make a burner to trade</Link>
           : <p className="notice">Connect a wallet with the button at the top, or switch to a burner in Wallet.</p>
       ) : plan ? (
         <>

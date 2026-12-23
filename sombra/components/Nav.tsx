@@ -13,11 +13,11 @@ const LANDING = [
   { href: "#stages", label: "Stages" },
 ];
 const APP = [
-  { href: "/app", label: "Coins" },
-  { href: "/app/launch", label: "Launch" },
-  { href: "/app/wallet", label: "Wallet" },
-  { href: "/app/terminal", label: "Terminal" },
-  { href: "/app/docs", label: "How it works" },
+  { href: "/pad", label: "Coins" },
+  { href: "/pad/launch", label: "Launch" },
+  { href: "/pad/wallet", label: "Wallet" },
+  { href: "/pad/terminal", label: "Terminal" },
+  { href: "/pad/docs", label: "How it works" },
 ];
 
 export function Brand() {
@@ -53,8 +53,8 @@ export default function Nav({ app = false }: { app?: boolean }) {
         <div className="nav-right">
           {app ? <WalletPill /> : (
             <>
-              <Link href="/app/docs" className="btn btn-ghost btn-sm">How it works</Link>
-              <Link href="/app" className="btn btn-fire btn-sm">Open app</Link>
+              <Link href="/pad/docs" className="btn btn-ghost btn-sm">How it works</Link>
+              <Link href="/pad" className="btn btn-fire btn-sm">Open app</Link>
             </>
           )}
         </div>

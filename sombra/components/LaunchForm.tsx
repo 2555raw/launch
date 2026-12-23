@@ -79,7 +79,7 @@ export default function LaunchForm({ hasPinata }: { hasPinata: boolean }) {
     setBusy("sign"); setErr("");
     try {
       await plan.execute();
-      router.push(`/app/coin/${plan.mint}`);
+      router.push(`/pad/coin/${plan.mint}`);
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
       setBusy("");
@@ -158,7 +158,7 @@ export default function LaunchForm({ hasPinata }: { hasPinata: boolean }) {
         )}
         {!signer ? (
           mode === "burner"
-            ? <Link href="/app/wallet" className="btn btn-fire" style={{ width: "100%" }}>Make a burner first</Link>
+            ? <Link href="/pad/wallet" className="btn btn-fire" style={{ width: "100%" }}>Make a burner first</Link>
             : <p className="notice">Connect a wallet with the button at the top.</p>
         ) : plan ? (
           <button type="button" className="btn btn-fire" style={{ width: "100%" }} onClick={sign} disabled={busy !== ""}>

@@ -46,13 +46,13 @@ export default function CoinList() {
         <div className="empty">
           <h3>{error ? "Coins could not be loaded" : "No coins yet"}</h3>
           <p>{error ? "Raydium's API did not answer. Try again in a moment." : "Be the first to launch one."}</p>
-          {!error && <Link href="/app/launch" className="btn btn-fire" style={{ marginTop: 12 }}>Launch a coin</Link>}
+          {!error && <Link href="/pad/launch" className="btn btn-fire" style={{ marginTop: 12 }}>Launch a coin</Link>}
         </div>
       )}
       {coins && coins.length > 0 && (
         <div className="coins">
           {coins.map((c) => (
-            <Link key={c.mint} href={`/app/coin/${c.mint}`} className="coin-card">
+            <Link key={c.mint} href={`/pad/coin/${c.mint}`} className="coin-card">
               <div className="top">
                 <CoinImg src={c.imgUrl} symbol={c.symbol} />
                 <div style={{ minWidth: 0 }}>

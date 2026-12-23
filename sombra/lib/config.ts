@@ -16,7 +16,7 @@ export const ZEC_DECIMALS = 8;
 export const WSOL_MINT = "So11111111111111111111111111111111111111112";
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://zelly.fun";
-export const TOKEN_MINT = process.env.NEXT_PUBLIC_TOKEN_MINT || "";
+export const TOKEN_MINT = process.env.NEXT_PUBLIC_TOKEN_MINT || "9eMR7ybUdrpL5khAN7byGUYbJcE1JVVWcSmsXxWBpump";
 export const X_HANDLE = "zellyfun";
 
 // Curve of every Zelly coin.

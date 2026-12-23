@@ -7,7 +7,7 @@ $ZELLY is live ☁️
 The private launchpad paired with $ZEC.
 Launch your token, trade against Zcash, keep your wallet to yourself.
 
-CA: [PASTE CA HERE]
+CA: 9eMR7ybUdrpL5khAN7byGUYbJcE1JVVWcSmsXxWBpump
 
 zelly.fun
 

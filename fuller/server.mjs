@@ -14,17 +14,18 @@ const HEADERS = {
   'cross-origin-opener-policy': 'same-origin-allow-popups', 'content-security-policy': "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
 }
 const PAGES = {
-  '/markets': ['市场', '在 BNB Chain 上用 USDT 做多或做空中美公司。'],
+  '/markets': ['市场', '中国公司的实时价格、走势图，买股票代币或发行配对代币。'],
   '/shares': ['买股票代币', '在 BNB Chain 上用 USDT 买入 Ondo 发行的股票代币，存放在您自己的钱包。'],
   '/launch': ['发行平台', '在 Flap 发行与阿里巴巴、腾讯等中国股票配对的代币，并附带任何人都能验证的抗量子证书。'],
-  '/about': ['说明', '先拓的交易与发行如何运作，以及相关风险。'],
+  '/about': ['说明', '先拓的对话、兑换与发行如何运作，以及相关风险。'],
   '/xenetra': ['$XENETRA', '先拓的代币 $XENETRA：合约地址、图表与 Flap 链接。'],
   '/swap': ['兑换', '在 BNB Chain 上兑换 BNB、稳定币和股票代币。'],
   '/bridge': ['跨链', '从以太坊、Arbitrum、Base、Optimism 或 Polygon 跨链到 BNB Chain。'],
   '/send': ['发送', '在 BNB Chain 上向任意地址发送 BNB、稳定币或股票代币。'],
   '/chat': ['私密 AI 对话', '与智能体对话，消息在您的设备上用抗量子加密封存。免费，无需账户。'],
-  '/docs': ['文档', '分步说明：如何在先拓上交易、买股票代币和发行代币。'],
+  '/docs': ['文档', '分步说明：如何在先拓上买股票代币、兑换和发行代币。'],
   '/terms': ['使用条款', '使用先拓的条款与风险。'],
+  '/quantum': ['量子检测', '粘贴任意钱包地址，查看公钥是否已在链上暴露。只读，不签名。'],
   '/privacy': ['隐私', '先拓没有账户、没有追踪、也没有数据库。'],
 }
 const gz = new Map()

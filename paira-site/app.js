@@ -71,7 +71,7 @@ function header(active) {
       </label>
       <a class="chip-btn" href="#"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z"/></svg>@paira_xyz</a>
       <div class="lang"><button aria-label="Chinese">中</button><button class="on">EN</button></div>
-      <a class="btn btn-white" href="launch.html">Launch a token</a>
+      <a class="btn btn-coral" href="launch.html">Launch a token</a>
       <button class="btn btn-dark" data-connect>Connect wallet</button>
     </div>
   </div></nav>`;
@@ -117,9 +117,9 @@ function butterfly(size, palette) {
   }));
   return `<svg width="${size}" height="${size * BFLY.length / BFLY[0].length}" viewBox="0 0 ${size} ${size * BFLY.length / BFLY[0].length}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
 }
-const PAL_YELLOW = ["#ffd23f", "#f5b800", "#ffe27a", "#fff3c4", "#ffc61a", "#fffdf6"];
-const PAL_TERRA = ["#e07a5f", "#f2a88e", "#fbe1d5", "#ffd23f", "#fffdf6", "#e8906f"];
-const PAL_WHITE = ["#fffdf6", "#fff3c4", "#ffe9a0", "#ffffff", "#ffd23f", "#f8ecc0"];
+const PAL_YELLOW = ["#ffe08a", "#e9b949", "#ffecb3", "#fff6d6", "#ffd978", "#fffdf6"];
+const PAL_TERRA = ["#ff5a3c", "#ff8a6b", "#ffe1d8", "#ffe08a", "#fffdf6", "#ff6f4f"];
+const PAL_WHITE = ["#fffdf6", "#fff6d6", "#ffe9a0", "#ffffff", "#ffe08a", "#f8ecc0"];
 
 function placeButterflies() {
   document.querySelectorAll("[data-bfly]").forEach((el) => {

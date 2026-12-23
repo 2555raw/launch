@@ -104,7 +104,10 @@
   ];
   const fmt = (n, d = 4) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
   const money = n => { let t = n.toFixed(4).replace(/0+$/, ''); if (/\.\d?$/.test(t)) t = n.toFixed(2); return '$' + t; };
-  const icon = (id, cls = 'ico') => `<svg class="${cls}"><use href="#${id}"/></svg>`;
+  const icon = (id, cls = 'ico') => `<svg class="${cls}${id.startsWith('b-') ? ' bico' : ''}"><use href="#${id}"/></svg>`;
+  // the maker's mark where we have one, else the kind's icon
+  const MAKER = [[/^Qwen/, 'b-qwen'], [/^WAN/, 'b-alibaba'], [/^Seed/, 'b-bytedance'], [/^MiniMax/, 'b-minimax']];
+  const modelIco = m => (MAKER.find(([re]) => re.test(m.name)) || [0, KIND_ICON[m.kind]])[1];
 
   /* ---------------- shared credits balance ---------------- */
   let balance = 24.228;
@@ -158,10 +161,10 @@
 
   /* ---------------- renderers ---------------- */
   function modelRow(m, as = 'div') {
-    return `<${as} class="list-row" data-model="${m.id}">${icon(KIND_ICON[m.kind])}<div class="nm"><b>${m.name}</b><small>${L(...m.unit)}</small></div><div class="pr"><s>${money(m.list)}</s>${money(m.price)}</div></${as}>`;
+    return `<${as} class="list-row" data-model="${m.id}">${icon(modelIco(m))}<div class="nm"><b>${m.name}</b><small>${L(...m.unit)}</small></div><div class="pr"><s>${money(m.list)}</s>${money(m.price)}</div></${as}>`;
   }
   function gpuRow(g, as = 'div') {
-    return `<${as} class="list-row" data-gpu="${g.name}">${icon('i-gpu')}<div class="nm"><b>${g.name}</b><small>${g.vram} GB VRAM</small></div><div class="pr"><s>${money(g.list)}</s>${money(g.rate)} <small>/ hr</small></div></${as}>`;
+    return `<${as} class="list-row" data-gpu="${g.name}">${icon('b-nvidia')}<div class="nm"><b>${g.name}</b><small>${g.vram} GB VRAM</small></div><div class="pr"><s>${money(g.list)}</s>${money(g.rate)} <small>/ hr</small></div></${as}>`;
   }
   let selGpu = 'H100 SXM';
   let showAllGpus = false;
@@ -200,21 +203,23 @@
     renderRoute();
 
     // marquee
-    const gpuItems = GPUS.map(g => `<div class="mq-item"><span class="mq-ico">${icon('i-gpu')}</span><span><b>${g.name}</b><small>${g.vram} GB VRAM</small></span></div>`).join('');
-    const mItems = [...MODELS, ...EXTRA_MODELS].map(m => `<div class="mq-item"><span class="mq-ico">${icon(KIND_ICON[m.kind])}</span><span><b>${m.name}</b><small>${L(...KIND_NAME[m.kind])}</small></span></div>`).join('') +
-      `<div class="mq-item mq-pay"><span class="mq-ico">${icon('i-dollar')}</span><b>USDT</b></div>` +
-      `<div class="mq-item mq-pay"><span class="mq-ico mq-bnb">${icon('i-bnb')}</span><b>BNB Chain</b></div>` +
-      `<div class="mq-item mq-pay"><span class="mq-ico">${icon('i-bnb')}</span><b>BNB</b></div>` +
+    const gpuItems = GPUS.map(g => `<div class="mq-item"><span class="mq-ico">${icon('b-nvidia')}</span><span><b>${g.name}</b><small>${g.vram} GB VRAM</small></span></div>`).join('');
+    const mItems = [...MODELS, ...EXTRA_MODELS].map(m => `<div class="mq-item"><span class="mq-ico">${icon(modelIco(m))}</span><span><b>${m.name}</b><small>${L(...KIND_NAME[m.kind])}</small></span></div>`).join('') +
+      `<div class="mq-item mq-pay"><span class="mq-ico">${icon('b-tether')}</span><b>USDT</b></div>` +
+      `<div class="mq-item mq-pay"><span class="mq-ico">${icon('i-dollar')}</span><b>USDC</b></div>` +
+      `<div class="mq-item mq-pay"><span class="mq-ico mq-bnb">${icon('b-bnbchain')}</span><b>BNB Chain</b></div>` +
+      `<div class="mq-item mq-pay"><span class="mq-ico">${icon('b-bnb')}</span><b>BNB</b></div>` +
+      `<div class="mq-item mq-pay"><span class="mq-ico">${icon('b-zcash')}</span><b>ZEC</b></div>` +
       `<div class="mq-item mq-pay"><span class="mq-402">402</span></div>`;
     $('[data-mq="gpus"]').innerHTML = gpuItems + gpuItems;
     $('[data-mq="models"]').innerHTML = mItems + mItems;
 
     // catalog cells
     const cellG = (showAllGpus ? GPUS : ['RTX 3090', 'RTX 4090', 'L40S', 'RTX 5090', 'A100 SXM', 'H100 SXM', 'H200 SXM', 'B200', 'B300'].map(byName));
-    $('[data-gpu-cells]').innerHTML = cellG.map(g => `<div class="cell">${icon('i-gpu')}<b>${g.name}</b><small><s>${money(g.list)}</s> <em>${money(g.rate)}</em> / hr · ${g.vram} GB</small></div>`).join('');
+    $('[data-gpu-cells]').innerHTML = cellG.map(g => `<div class="cell">${icon('b-nvidia')}<b>${g.name}</b><small><s>${money(g.list)}</s> <em>${money(g.rate)}</em> / hr · ${g.vram} GB</small></div>`).join('');
     $('#allGpusLbl').textContent = showAllGpus ? L('收起', 'Show fewer') : L(`全部 ${GPUS.length} 款 GPU`, `All ${GPUS.length} GPUs`);
-    $('[data-model-cells]').innerHTML = MODELS.map(m => `<div class="cell">${icon(KIND_ICON[m.kind])}<b>${m.name}</b><small>${L(...KIND_NAME[m.kind])} · <s>${money(m.list)}</s> <em>${money(m.price)}</em></small></div>`).join('') +
-      `<div class="cell">${icon('i-dollar')}<b>USDT</b></div><div class="cell">${icon('i-bnb')}<b>BNB Chain</b></div><div class="cell"><span class="big-mark" style="margin-bottom:14px">402</span><b>HTTP 402</b></div>`;
+    $('[data-model-cells]').innerHTML = MODELS.map(m => `<div class="cell">${icon(modelIco(m))}<b>${m.name}</b><small>${L(...KIND_NAME[m.kind])} · <s>${money(m.list)}</s> <em>${money(m.price)}</em></small></div>`).join('') +
+      `<div class="cell">${icon('b-tether')}<b>USDT</b></div><div class="cell">${icon('b-bnbchain')}<b>BNB Chain</b></div><div class="cell">${icon('b-zcash')}<b>Zcash</b></div><div class="cell"><span class="big-mark" style="margin-bottom:14px">402</span><b>HTTP 402</b></div>`;
 
     renderKinds();
     renderPrompts();
@@ -473,7 +478,7 @@
   function renderRoute() {
     const v = +$('#vramRange').value, g = cheapestFor(v);
     $('#vramNeed').textContent = v + ' GB';
-    $('#routePick').innerHTML = `${icon('i-gpu')}<div class="nm"><b>${g.name}</b><small>${g.vram} GB VRAM</small></div><div class="pr"><s>${money(g.list)}</s> <b style="display:inline">${money(g.rate)}</b> <small>/ hr</small></div>`;
+    $('#routePick').innerHTML = `${icon('b-nvidia')}<div class="nm"><b>${g.name}</b><small>${g.vram} GB VRAM</small></div><div class="pr"><s>${money(g.list)}</s> <b style="display:inline">${money(g.rate)}</b> <small>/ hr</small></div>`;
   }
   $('#vramRange').addEventListener('input', renderRoute);
 
@@ -1185,7 +1190,7 @@
     const q = sInput.value.trim().toLowerCase();
     const match = (...ts) => !q || ts.some(t => t.toLowerCase().includes(q));
     const groups = [
-      ['GPU', GPUS.filter(g => match(g.name, g.vram + ' gb')).slice(0, q ? 8 : 4).map(g => ({ ic: 'i-gpu', name: g.name, sub: `${g.vram} GB · ${money(g.rate)} / hr`, run: () => {
+      ['GPU', GPUS.filter(g => match(g.name, g.vram + ' gb')).slice(0, q ? 8 : 4).map(g => ({ ic: 'b-nvidia', name: g.name, sub: `${g.vram} GB · ${money(g.rate)} / hr`, run: () => {
         if (RATE_LIST.some(r => r.name === g.name)) { selGpu = g.name; instSecs = 0; instCost = 0; instOn = true; renderAll(); goTab('rental'); }
         else { $('#vramRange').value = Math.min(180, Math.max(8, g.vram)); renderRoute(); goTab('routing'); }
       } }))],

@@ -991,3 +991,17 @@ html:lang(zh-CN) .tk-title { font-family: "Instrument Serif", Georgia, serif; }
 a.ac-btn { display: flex; align-items: center; }
 a#zcOpen { justify-content: center; box-shadow: var(--control-shadow); font-size: 14px; font-weight: 500; }
 #tuMin[hidden] { display: none; }
+.ico.bico, .bico { fill: currentColor; stroke: none; }
+
+/* bar X chip: a dark pill with the handle, in both languages */
+.bar .bar-chip { background: #131316; color: #fff; box-shadow: none; gap: 6px; padding: 0 10px; font-weight: 500; }
+.bar .bar-chip:hover { background: #2f3037; box-shadow: none; }
+.bar .bar-chip .x-ico { width: 12px; height: 12px; }
+.bar .bar-chip .ext { display: none; }
+html:lang(en) .bar .bar-chip { width: auto; padding: 0 10px; }
+html:lang(en) .bar .bar-chip span { display: inline; }
+[data-theme="dark"] .bar .bar-chip { background: #f1ede6; color: #131316; }
+[data-theme="dark"] .bar .bar-chip:hover { background: #fff; }
+html:lang(en) .search-box { width: 170px; }
+@media (max-width: 1360px) { .bar .bar-chip span { display: inline; } .bar .bar-chip { width: auto; padding: 0 10px; } html:lang(en) .search-box { width: 130px; } }
+@media (max-width: 1200px) { .bar .bar-chip span { display: none; } .bar .bar-chip, html:lang(en) .bar .bar-chip { width: 26px; padding: 0; } }

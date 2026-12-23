@@ -66,3 +66,9 @@ async function start() {
   server.listen(config.port, () => console.log(`figxi on :${config.port}`, JSON.stringify(features())));
 }
 start().catch(e => { console.error(e); process.exit(1); });
+
+// on redeploy Railway sends SIGTERM: stop taking new connections, finish the ones in flight, then exit
+process.on('SIGTERM', () => {
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(0), 10000).unref();
+});

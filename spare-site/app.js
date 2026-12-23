@@ -505,7 +505,7 @@
   function heroArt() {
     // card frame: a along the length (0 = bracket end), b across (0 = near side), z up; units in mm-ish
     const LEN = 300, WID = 110, TH = 40;
-    const AX = [420 / LEN, -200 / LEN], BX = [-230 / WID, -105 / WID], ZX = [0, -125 / TH];
+    const AX = [420 / LEN, -200 / LEN], BX = [-230 / WID, -105 / WID], ZX = [0, -110 / TH];
     const f1 = n => n.toFixed(1);
     function card(oy, idx, foil) {
       const O = [425, oy];
@@ -515,21 +515,23 @@
       const ln = (p, q, cls = 'hl') => { const A = P(...p), B = P(...q); return `<line class="${cls}" x1="${f1(A[0])}" y1="${f1(A[1])}" x2="${f1(B[0])}" y2="${f1(B[1])}"/>`; };
       const ring = (ca, cb, z, r, n = 48) => pts(Array.from({ length: n }, (_, i) => { const t = i / n * Math.PI * 2; return [ca + Math.cos(t) * r, cb + Math.sin(t) * r, z]; }));
       // rounded outline in the top plane (far end chamfered like the reference)
-      const ch = 16, top = z => [[0, 0, z], [LEN - ch, 0, z], [LEN, ch * .55, z], [LEN, WID - ch * .55, z], [LEN - ch, WID, z], [0, WID, z]];
+      const ch = 16, CA = 33, CB = 23, top = z => [[0, 0, z], [LEN, 0, z], [LEN, WID - CB, z], [LEN - CA, WID, z], [0, WID, z]];
       let s = `<g class="slab slab-${idx}">`;
       // hidden (back) edges
       s += pl(top(0), 'hb', 'fill="none"');
-      s += ln([0, WID, 0], [0, WID, TH], 'hb') + ln([LEN, WID - ch * .55, 0], [LEN, WID - ch * .55, TH], 'hb');
+      s += ln([0, WID, 0], [0, WID, TH], 'hb') + ln([LEN, WID - CB, 0], [LEN, WID - CB, TH], 'hb') + ln([LEN - CA, WID, 0], [LEN - CA, WID, TH], 'hb');
       // faces: near side, far end, bracket end, top
-      s += pl([[0, 0, 0], [LEN - ch, 0, 0], [LEN - ch, 0, TH], [0, 0, TH]], foil ? 'face foil-face' : 'face', foil ? 'fill="url(#heroFoil)"' : '');
-      if (foil) s += pl([[0, 0, 0], [LEN - ch, 0, 0], [LEN - ch, 0, TH], [0, 0, TH]], 'grain', 'filter="url(#heroGrain)"');
-      s += pl([[LEN - ch, 0, 0], [LEN, ch * .55, 0], [LEN, ch * .55, TH], [LEN - ch, 0, TH]], foil ? 'face foil-end' : 'face', foil ? 'fill="url(#heroFoil)"' : '');
-      s += pl([[LEN, ch * .55, 0], [LEN, WID - ch * .55, 0], [LEN, WID - ch * .55, TH], [LEN, ch * .55, TH]], 'face');
+      s += pl([[0, 0, 0], [LEN, 0, 0], [LEN, 0, TH], [0, 0, TH]], foil ? 'face foil-face' : 'face', foil ? 'fill="url(#heroFoil)"' : '');
+      if (foil) s += pl([[0, 0, 0], [LEN, 0, 0], [LEN, 0, TH], [0, 0, TH]], 'grain', 'filter="url(#heroGrain)"');
+      s += pl([[LEN, 0, 0], [LEN, WID - CB, 0], [LEN, WID - CB, TH], [LEN, 0, TH]], 'face');
       s += pl([[0, 0, 0], [0, WID, 0], [0, WID, TH], [0, 0, TH]], 'face' + (foil ? ' strong' : ''));
       s += pl(top(TH), 'face top');
+      // the shroud's rounded lip: a second outline just under the top edge
+      s += ln([0, 0, TH - 3], [LEN, 0, TH - 3]) + ln([LEN, 0, TH - 3], [LEN, WID - CB, TH - 3]);
+      s += pl([[3, 3, TH], [LEN - 3, 3, TH], [LEN - 3, WID - CB - 1, TH], [LEN - CA - 1, WID - 3, TH], [3, WID - 3, TH]], 'hl soft', 'fill="none"');
       // top shroud: inset outline, panels and facets
       const tz = TH;
-      s += pl([[8, 8, tz], [LEN - ch - 4, 8, tz], [LEN - 8, ch * .55 + 4, tz], [LEN - 8, WID - ch * .55 - 4, tz], [LEN - ch - 4, WID - 8, tz], [8, WID - 8, tz]], 'hl', 'fill="none"');
+      s += pl([[8, 8, tz], [LEN - 8, 8, tz], [LEN - 8, WID - CB - 3, tz], [LEN - CA - 3, WID - 8, tz], [8, WID - 8, tz]], 'hl', 'fill="none"');
       s += pl([[20, 18, tz], [128, 18, tz], [150, 55, tz], [128, 92, tz], [20, 92, tz]], 'hl', 'fill="none" stroke-linejoin="round"');
       s += pl([[150, 20, tz], [192, 20, tz], [168, 50, tz]], 'hl', 'fill="none" stroke-linejoin="round"');
       s += pl([[150, 90, tz], [192, 90, tz], [168, 60, tz]], 'hl', 'fill="none" stroke-linejoin="round"');
@@ -552,10 +554,10 @@
       s += pl([[168, 0, 4], [228, 0, 4], [228, 0, TH - 4], [168, 0, TH - 4]], foil ? 'hl on-foil' : 'hl', 'fill="none"');
       for (let k = 0; k < 20; k++) { const aa = 171 + k * 2.9; s += ln([aa, 0, 6], [aa, 0, TH - 6], foil ? 'hl on-foil' : 'hl soft'); }
       // bracket: thin plate proud of the end, plus the folded tab
-      s += pl([[-3, -2, -6], [-3, WID + 6, -6], [-3, WID + 6, TH + 3], [-3, -2, TH + 3]], 'face bracket' + (foil ? ' strong' : ''));
-      s += pl([[-3, -2, -6], [0, -2, -6], [0, -2, TH + 3], [-3, -2, TH + 3]], 'face bracket' + (foil ? ' strong' : ''));
-      s += pl([[-8, WID + 2, 4], [-3, WID + 2, 4], [-3, WID + 2, TH + 1], [-8, WID + 2, TH + 1]], 'face bracket');
-      s += pl([[-8, WID + 2, 4], [-8, WID + 10, 4], [-8, WID + 10, TH + 1], [-8, WID + 2, TH + 1]], 'face bracket');
+      s += pl([[-3, -2, 0], [-3, WID + 6, 0], [-3, WID + 6, TH + 3], [-3, -2, TH + 3]], 'face bracket' + (foil ? ' strong' : ''));
+      s += pl([[-3, -2, 0], [0, -2, 0], [0, -2, TH + 3], [-3, -2, TH + 3]], 'face bracket' + (foil ? ' strong' : ''));
+      s += pl([[-6, WID + 2, 4], [-3, WID + 2, 4], [-3, WID + 2, TH + 1], [-6, WID + 2, TH + 1]], 'face bracket');
+      s += pl([[-6, WID + 2, 4], [-6, WID + 6, 4], [-6, WID + 6, TH + 1], [-6, WID + 2, TH + 1]], 'face bracket');
       // display ports and vent slots on the bracket
       [[92, 80], [72, 60], [52, 40], [32, 18]].forEach(([b1, b0], k) => {
         s += pl([[-3, b1, TH - 7], [-3, b0, TH - 7], [-3, b0, TH - 13], [-3, b1, TH - 13]], 'hl', 'fill="none"' + (k === 3 ? ' stroke-linejoin="round"' : ''));

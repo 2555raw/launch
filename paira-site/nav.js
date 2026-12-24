@@ -3,7 +3,7 @@
 
 /* ---------- 中文 / English ---------- */
 const ZH = {
-  "Launch": "发射", "Trade": "交易", "Markets": "市场", "Security": "安全", "Post-quantum security": "抗量子安全", "Indexes": "指数", "Calls": "观点", "Prices": "价格", "Live prices": "实时价格", "Revenue": "收入", "Rewards": "奖励",
+  "Launch": "发射", "Trade": "交易", "Markets": "市场", "Security": "安全", "Post-quantum security": "抗量子安全", "Indexes": "指数", "Calls": "观点", "How it works": "运作方式", "Docs": "文档", "Privacy": "隐私", "Terms": "条款", "Prices": "价格", "Live prices": "实时价格", "Revenue": "收入", "Rewards": "奖励",
   "Launch a token": "发射代币", "Launch a token ↗": "发射代币 ↗", "Browse tokens": "浏览代币", "See indexes": "查看指数", "See stock pairs": "查看股票交易对", "See live prices": "查看实时价格",
   "𝕏 Follow @Pearitybnb for new launches ↗": "𝕏 关注 @Pearitybnb 获取最新发射 ↗",
   "Launch tokens paired<br>with HK stocks.": "发射与港股<br>配对的代币。",
@@ -68,6 +68,9 @@ const ZH = {
   "Public key": "公钥", "Signature": "签名", "Quantum computer": "量子计算机",
   "Broken by Shor's algorithm": "可被 Shor 算法破解", "No known attack": "无已知攻击",
   "Your wallet still signs the transaction with ECDSA. The ML-DSA-44 signature is recorded, not checked by the contract (too costly in gas): verification happens off-chain, by anyone.": "你的钱包仍用 ECDSA 签署交易。ML-DSA-44 签名由合约记录但不在链上校验（gas 成本过高）：任何人都可在链下验证。",
+  "Twelve stocks.<br>One pool each.<br>Your token in the middle.": "十二只股票。<br>每只一个池子。<br>你的代币居中。",
+  "Stocks to pair with": "可配对股票", "Supply, all in the pool": "供应量，全部入池", "Pool fee": "池子手续费", "Of fees to the creator": "手续费归创建者",
+  "Alibaba, Tencent, JD, Baidu, PDD and seven more, each with an on-chain stock token on BNB Chain. Your token trades against the one you pick, priced live from DexScreener.": "阿里巴巴、腾讯、京东、百度、拼多多等十二只股票，各自在 BNB Chain 上有链上股票代币。你的代币与所选股票代币交易，价格实时来自 DexScreener。",
   "Product": "产品", "Theme indexes": "主题指数", "Docs": "文档", "Overview": "概览", "Fees &amp; creator rewards": "费用与创建者奖励",
   "Launchpad rules": "发射规则", "ML-DSA-44 signing": "ML-DSA-44 签名", "Developers": "开发者", "Legal": "法律",
   "Terms of Use": "使用条款", "Privacy Policy": "隐私政策", "Risk Disclosure": "风险披露", "Community": "社区",

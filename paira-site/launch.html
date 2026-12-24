@@ -7,6 +7,22 @@
   <title>Launch a token — Pearity</title>
   <meta name="description" content="Launch a token paired with a Hong Kong stock, signed with an ML-DSA-44 post-quantum key.">
   <link rel="icon" href="assets/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Pearity">
+  <meta property="og:title" content="Launch a token — Pearity">
+  <meta property="og:description" content="Pick a Chinese stock, name your token and launch it on BNB Chain, signed with an ML-DSA-44 post-quantum key.">
+  <meta property="og:url" content="https://pearity.xyz/launch.html">
+  <meta property="og:image" content="https://pearity.xyz/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Pearitybnb">
+  <meta name="twitter:title" content="Launch a token — Pearity">
+  <meta name="twitter:description" content="Pick a Chinese stock, name your token and launch it on BNB Chain, signed with an ML-DSA-44 post-quantum key.">
+  <meta name="twitter:image" content="https://pearity.xyz/assets/og.png">
+  <meta name="theme-color" content="#16180d">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Source+Sans+3:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -73,6 +89,7 @@
           <li>The pool fee is 1%; 50% of the liquidity fees go to the creator, and anyone can trigger collection.</li>
           <li>The launch is signed with an ML-DSA-44 key made in this browser. The public key and signature are recorded on-chain so anyone can verify them; the secret key never leaves this page.</li>
         </ul>
+        <div class="liq-warn" id="liqWarn" hidden></div>
         <button class="btn btn-coral btn-block" id="launchBtn" type="button">Connect wallet to launch</button>
         <div class="sigbox" id="sigBox" hidden></div>
         <p class="note" id="deployNote" hidden></p>

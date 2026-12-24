@@ -21,12 +21,19 @@ const STOCKS = [
 
 /** Live USD prices and 24h change from DexScreener (deepest pool per token). */
 const SAFE_QUOTES = new Set(["USDT", "USDC", "BUSD", "USD1", "FDUSD", "WBNB", "BNB"]);
+const WBNB = "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c";
+const BNB = { usd: 0, ch: 0, live: false };
 async function loadLivePrices() {
   try {
-    const r = await fetch(`https://api.dexscreener.com/tokens/v1/bsc/${STOCKS.map((s) => s.addr).join(",")}`);
+    const r = await fetch(`https://api.dexscreener.com/tokens/v1/bsc/${[...STOCKS.map((s) => s.addr), WBNB].join(",")}`);
     if (!r.ok) return false;
     const best = {};
+    let bnbLiq = 0;
     for (const p of await r.json()) {
+      // BNB itself: deepest WBNB pool against a dollar stablecoin
+      if (p.baseToken?.address?.toLowerCase() === WBNB.toLowerCase() && ["USDT", "USDC", "BUSD", "FDUSD", "USD1"].includes(p.quoteToken?.symbol?.toUpperCase()) && (p.liquidity?.usd || 0) > bnbLiq && p.priceUsd) {
+        bnbLiq = p.liquidity.usd; BNB.usd = +p.priceUsd; BNB.ch = p.priceChange?.h24 || 0; BNB.live = true;
+      }
       const a = p.baseToken?.address?.toLowerCase();
       const liq = p.liquidity?.usd || 0;
       // only trust pairs quoted in a stable or BNB, with some depth (junk pairs report absurd prices)
@@ -40,6 +47,17 @@ async function loadLivePrices() {
     }
     return true;
   } catch { return false; }
+}
+
+/* One shared 20 s refresh for every part of the page that shows prices. */
+const priceSubs = new Set();
+let pricePoll = null;
+function onPrices(fn) {
+  priceSubs.add(fn);
+  if (pricePoll) return;
+  const tick = () => loadLivePrices().then((ok) => ok && priceSubs.forEach((f) => f()));
+  tick();
+  pricePoll = setInterval(() => { if (!document.hidden) tick(); }, 20000);
 }
 
 const MORE = [
@@ -88,13 +106,26 @@ const ext = `target="_blank" rel="noopener"`;
 function header(active) {
   const links = [
     ["Launch", "launch.html", ""],
-    ["Trade", home("#launches"), "launches"],
+    ["How it works", home("#launches"), "launches"],
     ["Security", home("#security"), "security"],
     ["Prices", home("#prices"), "prices"],
-    ["Revenue", doc("fees"), "", true],
-    ["Rewards", doc("fees") + "#creator-rewards", "", true],
+    ["Docs", doc("index"), "", true],
   ];
-  return `
+  const xIcon = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z"/></svg>`;
+  // the price bar only shows on the launch page; elsewhere the language switch stays in the nav
+  const onLaunch = !!document.getElementById("stockPick");
+  const navLang = `<div class="lang" role="group" aria-label="Language"><button data-lang="zh" aria-label="中文 (Chinese)">中</button><button data-lang="en" aria-label="English">EN</button></div>`;
+  const bar = !onLaunch ? "" : `
+  <div class="pbar"><div class="pbar-in">
+    <div class="pbar-tape" id="pbarTape" aria-label="Live prices"></div>
+    <span class="pbar-live"><i></i>Live</span>
+    <div class="pbar-r">
+      <a href="${X_URL}" ${ext} aria-label="Pearity on X">${xIcon}</a>
+      <a href="${doc("privacy")}" ${ext} data-i18n>Privacy</a><a href="${doc("terms")}" ${ext} data-i18n>Terms</a><a href="${doc("index")}" ${ext} data-i18n>Docs</a>
+      <div class="lang" role="group" aria-label="Language"><button data-lang="en" aria-label="English">EN</button><span>/</span><button data-lang="zh" aria-label="中文 (Chinese)">中文</button></div>
+    </div>
+  </div></div>`;
+  return `${bar}
   <nav class="nav"><div class="nav-in">
     <a class="brand" href="index.html"><img class="brand-pear" src="assets/pear.svg" alt="" width="26" height="26"> Pearity</a>
     <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
@@ -110,7 +141,7 @@ function header(active) {
         <div class="search-pop" id="searchList" role="listbox" hidden></div>
       </div>
       <a class="chip-btn" href="${X_URL}" ${ext}><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z"/></svg>@Pearitybnb</a>
-      <div class="lang" role="group" aria-label="Language"><button data-lang="zh" aria-label="中文 (Chinese)">中</button><button data-lang="en" aria-label="English">EN</button></div>
+      ${onLaunch ? "" : navLang}
       <a class="btn btn-coral" href="launch.html" data-i18n>Launch a token</a>
       <button class="btn btn-dark" data-connect>Connect wallet</button>
     </div>
@@ -226,23 +257,41 @@ function renderLanding() {
   const tick = STOCKS.slice(0, 7).map((s) => `<span><b>${s.n}</b>${s.onchain} · ${fmtPx(s)} <span class="${cls(s.ch)}">${fmtPct(s.ch)}</span></span>`).join("");
   $("#heroTicker").innerHTML = `<span><b>BNB Chain</b>stock tokens</span>` + tick;
 
-  const all = [
-    ...STOCKS.map((s) => ({ n: s.n, code: s.onchain, c: s.c, m: s.m, ch: s.ch })),
-    ...MORE.map(([n, code, c]) => ({ n, code, c, m: initials(n), ch: null })),
-  ];
-  const item = (s) => `<div class="mq-item">${logo(s)}<div class="t">${s.n}<small>${s.code}</small></div>${s.ch === null ? "" : `<span class="c ${cls(s.ch)}">${fmtPct(s.ch)}</span>`}</div>`;
-  const rows = [all.slice(0, 19), all.slice(19), [...all].reverse().slice(0, 18)];
+  const buildMarquee = () => {
+  const all = STOCKS.map((s) => ({ n: s.n, code: `${s.code.split(" · ").pop()} · ${s.onchain}`, c: s.c, m: s.m, ch: s.live ? s.ch : null, on: s.onchain }));
+  const item = (s) => `<a class="mq-item" href="launch.html?s=${s.on}">${logo(s)}<div class="t">${s.n}<small>${s.code}</small></div>${s.ch === null ? "" : `<span class="c ${cls(s.ch)}">${fmtPct(s.ch)}</span>`}</a>`;
+  const rows = [all, [...all].reverse()];
   document.querySelectorAll(".marquee").forEach((m, i) => {
     const html = rows[i % rows.length].map(item).join("");
     m.innerHTML = `<div class="marquee-track">${html}</div><div class="marquee-track" aria-hidden="true">${html}</div>`;
   });
+  };
+  buildMarquee();
 
-  // live prices
-  loadLivePrices().then((ok) => {
-    if (!ok) return;
+  // live prices (shared 20 s refresh); the marquee is rebuilt once, on the first update
+  let marqueeLive = false;
+  onPrices(() => {
     paint();
+    if (!marqueeLive) { marqueeLive = true; buildMarquee(); }
     $("#heroTicker").innerHTML = `<span><b>Live</b>DexScreener</span>` + STOCKS.slice(0, 7).map((s) => `<span><b>${s.n}</b>${s.onchain} · ${fmtPx(s)} <span class="${cls(s.ch)}">${fmtPct(s.ch)}</span></span>`).join("");
   });
+}
+
+/* Price bar above the nav: BNB, then the 12 stock tokens, scrolling. */
+function renderPriceBar() {
+  const el = $("#pbarTape");
+  if (!el) return;
+  const arrow = (v) => `<em class="${cls(v)}">${v >= 0 ? "▲" : "▼"} ${Math.abs(v).toFixed(2)}%</em>`;
+  const bnbIcon = `<svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#f3ba2f"/><path fill="#1b1b1b" d="m12 5.6 1.9 1.9-4.6 4.6L7.4 10.2zm2.9 2.9 1.9 1.9-6.5 6.5-1.9-1.9zm-8.7 2.9 1.9 1.9-1.9 1.9L4.3 13.3zm11.6 0 1.9 1.9-6.5 6.5-1.9-1.9z"/></svg>`;
+  const draw = () => {
+    const items = [];
+    if (BNB.live) items.push(`<span class="pb-i">${bnbIcon}<b>BNB</b>$${BNB.usd.toFixed(2)} ${arrow(BNB.ch)}</span>`);
+    STOCKS.forEach((s) => items.push(`<a class="pb-i" href="launch.html?s=${s.onchain}">${logo(s)}<b>${s.onchain}</b>${fmtPx(s).replace("≈ ", "")} ${s.live ? arrow(s.ch) : `<em class="muted">est.</em>`}</a>`));
+    const html = items.join("");
+    el.innerHTML = `<div class="pb-track">${html}</div><div class="pb-track" aria-hidden="true">${html}</div>`;
+  };
+  draw();
+  onPrices(draw);
 }
 
 /* Live prices board: all 12 stock tokens, refreshed from DexScreener every 20 s. */
@@ -269,9 +318,7 @@ function renderPrices() {
     $("#priceStamp").textContent = live ? `${live}/12 live · updated ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}` : "Loading prices…";
   };
   draw();
-  const tick = () => loadLivePrices().then((ok) => ok && draw());
-  tick();
-  setInterval(() => { if (!document.hidden) tick(); }, 20000);
+  onPrices(draw);
 }
 
 function renderContracts() {
@@ -313,7 +360,7 @@ function renderLaunch() {
     <button class="pick${i === state.sel ? " on" : ""}" data-i="${i}" type="button">
       ${logo(s, "lg")}
       <div><div class="nm">${s.n}</div><div class="sub">${s.code} · on-chain ${s.onchain} (${s.src})</div></div>
-      <div class="px">${fmtPx(s)}<small class="${cls(s.ch)}">${s.live ? fmtPct(s.ch) : "price est."}</small></div>
+      <div class="px">${fmtPx(s)}<small class="${s.live ? cls(s.ch) : "muted"}">${s.live ? fmtPct(s.ch) : "price est."}</small>${!s.live ? '<span class="liq-tag">no liquid pool</span>' : s.liq < 5000 ? '<span class="liq-tag">low liquidity</span>' : ""}</div>
     </button>`).join("");
   };
   draw();
@@ -332,6 +379,14 @@ function renderLaunch() {
     $("#nameCount").textContent = `${name.value.length}/64`;
     $("#descCount").textContent = `${desc.value.length}/280`;
     $("#payLbl").textContent = `Pay ${s.onchain}`;
+    const warn = $("#liqWarn");
+    if (warn) {
+      const thin = !s.live || s.liq < 5000;
+      warn.hidden = !thin;
+      if (thin) warn.innerHTML = !s.live
+        ? `<b>${s.onchain} has no pool with enough liquidity right now.</b> Its price is an estimate, so your starting market cap is too, and the first trades can move the price a lot.`
+        : `<b>${s.onchain} has low liquidity</b> (about $${Math.round(s.liq).toLocaleString("en-US")} on DexScreener). Buying it, or your token's first trades, can move the price a lot.`;
+    }
     $("#rateLbl").textContent = `1 ${s.onchain} ≈ $${s.usd.toFixed(2)}${s.live ? "" : " (estimated)"}`;
     $("#getLink").innerHTML = `Don't have ${s.onchain}? Buy it on <a href="https://pancakeswap.finance/swap?chain=bsc&outputCurrency=${s.addr}" target="_blank" rel="noopener">PancakeSwap ↗</a> · <a href="https://bscscan.com/token/${s.addr}" target="_blank" rel="noopener">${s.onchain} on BscScan ↗</a>`;
     document.dispatchEvent(new CustomEvent("pearity:change"));
@@ -357,7 +412,7 @@ function renderLaunch() {
     update();
   });
   update();
-  loadLivePrices().then((ok) => { if (ok) { draw(); update(); } });
+  onPrices(() => { draw(); update(); });
 }
 
 /* ---------- boot ---------- */
@@ -369,6 +424,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderLanding();
   renderLaunch();
   renderPrices();
+  renderPriceBar();
   renderContracts();
   setupNav();
   window.Pearity = { STOCKS, toast, fmtPx };

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+SC:wght@500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:600px;height:600px;overflow:hidden}
+.s{position:relative;width:600px;height:600px;overflow:hidden;background:#8f9e22 url(../assets/bg/hero.jpg) 30% 50%/cover;color:#fff;font-family:"JetBrains Mono",monospace}
+.s::after{content:"";position:absolute;inset:0;background:radial-gradient(420px 380px at 50% 42%,rgba(240,255,140,.18),transparent 70%),linear-gradient(180deg,rgba(24,26,12,0) 50%,rgba(24,26,12,.4))}
+#pear svg{width:100%;height:100%;display:block}
+#pear{position:absolute;left:50%;top:0;width:200px;height:200px;margin-left:-100px;image-rendering:pixelated;z-index:2;filter:drop-shadow(0 18px 18px rgba(25,25,8,.35))}
+#shadow{position:absolute;left:50%;top:372px;width:150px;height:18px;margin-left:-75px;border-radius:50%;background:rgba(25,25,8,.35);filter:blur(4px);z-index:1}
+#meter{position:absolute;left:150px;right:150px;top:420px;z-index:3}
+#meter .l{display:flex;justify-content:space-between;font-size:15px;font-weight:600;margin-bottom:9px;text-shadow:0 2px 8px rgba(25,25,8,.3)}
+#meter .l span:first-child{font-family:"JetBrains Mono","Noto Sans SC",monospace}
+.bar{display:flex;gap:4px}
+.bar i{flex:1;height:16px;background:rgba(253,248,230,.25)}
+#end{position:absolute;left:0;right:0;top:404px;text-align:center;z-index:3}
+#end b{display:block;font-family:"Pixelify Sans",sans-serif;font-weight:600;font-size:56px;line-height:1;text-shadow:0 4px 20px rgba(25,25,8,.3)}
+#end span{display:block;margin-top:12px;font-family:"Noto Sans SC",sans-serif;font-size:20px;letter-spacing:.2em;opacity:.92}
+#tag{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:13px;letter-spacing:.08em;opacity:.8;z-index:3}
+.sp{position:absolute;width:10px;height:10px;background:#f3ff9e;box-shadow:0 0 12px 3px rgba(243,255,158,.6);z-index:3}
+</style></head><body>
+<div class="s">
+  <div id="shadow"></div>
+  <div id="pear"></div>
+  <div id="meter"><div class="l"><span>Ripening · 成熟中</span><span id="pct">0%</span></div><div class="bar" id="bar"></div></div>
+  <div id="end"><b>Pearity — soon.</b><span>配瑞，即将上线</span></div>
+  <div id="tag">PICK A STOCK · PAIR A TOKEN · @PEARITYBNB</div>
+</div>
+<script>
+const N = 16, bar = document.getElementById("bar");
+for (let i = 0; i < N; i++) bar.append(document.createElement("i"));
+const cells = [...bar.children];
+const sparks = [[-150,-60],[150,-90],[-120,70],[130,40],[0,-150],[-170,10],[170,-10]].map(([x,y]) => { const d = document.createElement("i"); d.className = "sp"; d.dataset.x = x; d.dataset.y = y; document.querySelector(".s").append(d); return d; });
+const pear = document.getElementById("pear"), shadow = document.getElementById("shadow"), meter = document.getElementById("meter"), end = document.getElementById("end"), pct = document.getElementById("pct");
+const clamp = (v) => Math.max(0, Math.min(1, v));
+const ease = (t) => 1 - Math.pow(1 - t, 3);
+const REST = 170; // pear top at rest
+// ripening: only green pixels move toward yellow; stem and flesh keep their colour
+let greens = null;
+const hsl = (hex) => { let [r,g,b] = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16)/255); const mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2; let h=0,s=0; if(mx!==mn){const d=mx-mn; s=l>.5?d/(2-mx-mn):d/(mx+mn); h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4; h*=60;} return [h,s*100,l*100]; };
+window.setPear = (svg) => { document.getElementById("pear").innerHTML = svg; greens = [...document.querySelectorAll("#pear rect")].map(e => [e, hsl(e.getAttribute("fill"))]).filter(([, [h, s]]) => h >= 58 && h <= 140 && s > 25); };
+const ripen = (r) => { if (!greens) return; for (const [e, [h, s, l]] of greens) e.setAttribute("fill", `hsl(${h + (50 - h) * r} ${s + (88 - s) * r * 0.5}% ${l + 6 * r}%)`); };
+// t in seconds, loop length 4.0 s
+window.render = (t) => {
+  // 0-0.55 drop with bounce
+  let y = REST, sx = 1, sy = 1, rot = 0;
+  if (t < 0.45) { const k = t / 0.45; y = -220 + (REST + 220) * k * k; }
+  else if (t < 0.7) { const k = (t - 0.45) / 0.25; const sq = Math.sin(k * Math.PI); sx = 1 + 0.16 * sq; sy = 1 - 0.16 * sq; y = REST + 26 * sq; }
+  // ripening 0.8 - 2.4
+  const r = clamp((t - 0.8) / 1.6);
+  if (t > 0.8 && t < 2.4) rot = Math.sin(t * 14) * 4 * (1 - r * 0.5);
+  // pop 2.45 - 2.75
+  if (t > 2.45 && t < 2.8) { const k = (t - 2.45) / 0.35; const sq = Math.sin(k * Math.PI); y = REST - 40 * sq; sx = 1 - 0.06 * sq; sy = 1 + 0.08 * sq; }
+  pear.style.top = y + "px";
+  pear.style.transform = `rotate(${rot}deg) scale(${sx},${sy})`;
+  pear.style.transformOrigin = "50% 100%";
+  ripen(r);
+  const near = clamp((y + 220) / (REST + 220));
+  shadow.style.opacity = near; shadow.style.transform = `scaleX(${0.4 + 0.6 * near})`;
+  const lit = Math.round(r * N);
+  cells.forEach((c, i) => c.style.background = i < lit ? `hsl(${70 - 22 * (i / N)} 75% ${48 + 6 * (i / N)}%)` : "");
+  pct.textContent = Math.round(r * 100) + "%";
+  // meter out, text in
+  const out = clamp((t - 2.5) / 0.25);
+  meter.style.opacity = t < 0.6 ? clamp((t - 0.35) / 0.25) : 1 - out;
+  const inn = ease(clamp((t - 2.7) / 0.35));
+  end.style.opacity = inn; end.style.transform = `translateY(${(1 - inn) * 14}px)`;
+  // sparks 2.45 - 3.1
+  const sk = clamp((t - 2.45) / 0.65);
+  sparks.forEach((d, i) => {
+    const on = sk > 0 && sk < 1;
+    d.style.opacity = on ? (1 - sk) : 0;
+    const e = ease(sk), s = i % 2 ? 6 : 10;
+    d.style.width = d.style.height = s + "px";
+    d.style.left = 300 + d.dataset.x * (0.55 + 0.45 * e) - s / 2 + "px";
+    d.style.top = 270 + d.dataset.y * (0.55 + 0.45 * e) - s / 2 + "px";
+  });
+  // fade to start for a clean loop
+  document.querySelector(".s").style.opacity = t > 3.75 ? 1 - clamp((t - 3.75) / 0.25) * 0.0 : 1;
+};
+</script>
+</body></html>

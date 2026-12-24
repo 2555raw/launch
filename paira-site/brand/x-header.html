@@ -25,13 +25,21 @@ h1{font-weight:300;font-size:40px;line-height:1.12;letter-spacing:-.01em;margin:
 .ticker{position:absolute;left:510px;right:70px;top:438px;z-index:2;display:flex;gap:28px;font-family:"JetBrains Mono",monospace;font-size:13px;color:rgba(255,255,255,.9);white-space:nowrap}
 .ticker b{color:#fff;font-weight:500}
 .pear{position:absolute;z-index:2;image-rendering:pixelated;filter:drop-shadow(0 10px 14px rgba(30,30,10,.3))}
+
+.br{--c:rgba(253,248,230,.85);--l:9px;--w:2px;position:relative;display:inline-flex;align-items:center;gap:9px;padding:9px 16px;
+background-image:linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c));
+background-repeat:no-repeat;background-size:var(--l) var(--w),var(--w) var(--l),var(--l) var(--w),var(--w) var(--l),var(--l) var(--w),var(--w) var(--l),var(--l) var(--w),var(--w) var(--l);
+background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%}
+.tags{display:flex;gap:12px;margin-top:4px}
+.br{font-size:16px;font-weight:600;color:#fff}
+.br.dim{font-weight:400;--c:rgba(253,248,230,.55)}
 </style></head><body>
 <div class="h">
   <div class="vl"></div><div class="hl"></div>
   <div class="copy">
     <div class="brand"><img src="../assets/pear.svg" alt=""><b>Pearity</b><span>配瑞</span></div>
     <h1>Launch tokens paired<br>with Chinese stocks.</h1>
-    <div class="pill">Post-quantum launchpad · BNB Chain · ML-DSA-44</div>
+    <div class="tags"><span class="br"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z"/></svg>@Pearitybnb</span><span class="br dim">Post-quantum · BNB Chain</span><span class="br dim">ML-DSA-44</span></div>
   </div>
   <div class="card"><h4>Pick an HK stock to start</h4>
     <div class="row"><img src="../assets/logos/alibaba.png"><div><div class="n">Alibaba</div><div class="s">9988.HK · BABAB</div></div><span class="p">✓ pair</span></div>
@@ -42,6 +50,6 @@ h1{font-weight:300;font-size:40px;line-height:1.12;letter-spacing:-.01em;margin:
   </div>
   <img class="pear" src="../assets/pear.svg" style="width:74px;left:1060px;top:300px;transform:rotate(10deg)">
   <img class="pear" src="../assets/pear.svg" style="width:54px;right:40px;top:380px;transform:scaleX(-1)">
-  <div class="ticker"><span><b>12</b> stock pairs</span><span><b>1B</b> supply, all in the pool</span><span><b>Liquidity</b> locked forever</span><span><b>50%</b> of fees to creators</span><span><b>@Pearitybnb</b></span></div>
+  <div class="ticker"><span><b>12</b> stock pairs</span><span><b>1B</b> supply, all in the pool</span><span><b>Liquidity</b> locked forever</span><span><b>50%</b> of fees to creators</span></div>
 </div>
 </body></html>

@@ -20,6 +20,7 @@ const STOCKS = [
 ];
 
 /** Live USD prices and 24h change from DexScreener (deepest pool per token). */
+const SAFE_QUOTES = new Set(["USDT", "USDC", "BUSD", "USD1", "FDUSD", "WBNB", "BNB"]);
 async function loadLivePrices() {
   try {
     const r = await fetch(`https://api.dexscreener.com/tokens/v1/bsc/${STOCKS.map((s) => s.addr).join(",")}`);
@@ -28,11 +29,14 @@ async function loadLivePrices() {
     for (const p of await r.json()) {
       const a = p.baseToken?.address?.toLowerCase();
       const liq = p.liquidity?.usd || 0;
+      // only trust pairs quoted in a stable or BNB, with some depth (junk pairs report absurd prices)
+      if (!SAFE_QUOTES.has(p.quoteToken?.symbol?.toUpperCase()) || liq < 1000) continue;
       if (a && p.priceUsd && (!best[a] || liq > best[a].liq)) best[a] = { liq, usd: +p.priceUsd, ch: p.priceChange?.h24 };
     }
     for (const s of STOCKS) {
       const b = best[s.addr.toLowerCase()];
-      if (b) { s.usd = b.usd; s.ch = typeof b.ch === "number" ? b.ch : 0; s.live = true; s.noPrice = false; }
+      // and never more than 3x away from the reference price
+      if (b && b.usd > s.usd / 3 && b.usd < s.usd * 3) { s.usd = b.usd; s.ch = typeof b.ch === "number" ? b.ch : 0; s.live = true; s.noPrice = false; }
     }
     return true;
   } catch { return false; }

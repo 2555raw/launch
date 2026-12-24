@@ -4,6 +4,7 @@ import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { join, normalize, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import { config, features } from './server/config.js';
 import { handle } from './server/api.js';
 
@@ -21,6 +22,17 @@ const SECURITY = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
 };
 
+async function versioned(html) {
+  const tags = [...html.matchAll(/(?:src|href)="((?:assets\/)?[\w.-]+\.(?:js|css))"/g)].map(m => m[1]);
+  for (const f of new Set(tags)) {
+    try {
+      const h = createHash('sha1').update(await readFile(join(ROOT, f))).digest('hex').slice(0, 10);
+      html = html.split(`="${f}"`).join(`="${f}?v=${h}"`);
+    } catch {}
+  }
+  return html;
+}
+
 async function serveFile(req, res, pathname) {
   let p = pathname === '/' ? '/index.html' : pathname;
   p = normalize(p).replace(/\\/g, '/');
@@ -29,12 +41,19 @@ async function serveFile(req, res, pathname) {
   try {
     const s = await stat(file);
     if (!s.isFile()) return false;
-    const body = await readFile(file);
-    res.writeHead(200, {
+    let body = await readFile(file);
+    // the page names each script and stylesheet with a hash of its contents, so a deploy is seen at once
+    if (p === '/index.html') body = Buffer.from(await versioned(body.toString('utf8')));
+    const etag = '"' + createHash('sha1').update(body).digest('base64url').slice(0, 20) + '"';
+    const headers = {
       'Content-Type': TYPES[extname(file)] || 'application/octet-stream',
-      'Cache-Control': p === '/index.html' ? 'no-cache' : 'public, max-age=300',
+      // the browser asks again every time; an unchanged file costs a 304 and no download
+      'Cache-Control': 'no-cache',
+      ETag: etag,
       ...SECURITY,
-    });
+    };
+    if (req.headers['if-none-match'] === etag) { res.writeHead(304, headers); res.end(); return true; }
+    res.writeHead(200, headers);
     res.end(req.method === 'HEAD' ? undefined : body);
     return true;
   } catch {

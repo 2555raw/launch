@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=Source+Sans+3:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1500px;height:500px;overflow:hidden;font-family:"Source Sans 3",sans-serif;-webkit-font-smoothing:antialiased;background:#1d1f12}
+.h{position:relative;width:1500px;height:500px;overflow:hidden;color:#fff;background:#8f9e22 url(../assets/bg/hero.jpg) 30% 40%/cover}
+/* light and depth */
+.h::before{content:"";position:absolute;inset:0;z-index:0;background:
+  radial-gradient(520px 340px at 300px 120px,rgba(236,255,120,.30),transparent 70%),
+  radial-gradient(700px 420px at 1280px 260px,rgba(20,22,8,.45),transparent 70%),
+  linear-gradient(90deg,rgba(24,26,12,.15) 0%,rgba(24,26,12,.05) 35%,rgba(24,26,12,.35) 100%),
+  linear-gradient(180deg,rgba(24,26,12,0) 55%,rgba(24,26,12,.45) 100%)}
+/* faint pixel grid */
+.h::after{content:"";position:absolute;inset:0;z-index:0;opacity:.07;background-image:
+  linear-gradient(rgba(255,255,255,1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,1) 1px,transparent 1px);
+  background-size:24px 24px;-webkit-mask-image:radial-gradient(800px 400px at 750px 250px,#000,transparent 75%)}
+.vl{position:absolute;top:0;bottom:0;left:430px;width:1px;background:linear-gradient(transparent,rgba(255,255,255,.35) 20%,rgba(255,255,255,.35) 80%,transparent);z-index:1}
+.hl{position:absolute;left:430px;right:0;top:404px;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.35),rgba(255,255,255,.12));z-index:1}
+
+.copy{position:absolute;left:470px;top:70px;z-index:3;width:560px}
+.wm{display:flex;align-items:center;gap:14px}
+.wm img{width:58px;height:58px;image-rendering:pixelated;filter:drop-shadow(0 8px 12px rgba(30,30,10,.35))}
+.wm b{font-family:"Pixelify Sans",sans-serif;font-weight:600;font-size:46px;letter-spacing:.01em;line-height:1;text-shadow:0 4px 18px rgba(30,30,10,.25)}
+.wm .zh{font-family:"Noto Sans SC",sans-serif;font-weight:500;font-size:22px;opacity:.85;align-self:flex-end;margin-bottom:5px}
+.soon{display:flex;align-items:center;gap:14px;margin:30px 0 14px}
+h1{font-weight:300;font-size:50px;line-height:1.04;letter-spacing:-.015em;text-shadow:0 6px 30px rgba(30,30,10,.25)}
+h1 em{font-style:normal;font-weight:600;color:#f3ff9e}
+.zh1{font-family:"Noto Sans SC",sans-serif;font-weight:300;font-size:25px;letter-spacing:.06em;margin-top:14px;opacity:.92}
+.zh1 b{font-weight:700;color:#f3ff9e}
+.sub{position:absolute;left:470px;top:420px;z-index:3;display:flex;gap:26px;align-items:center;font-family:"JetBrains Mono",monospace;font-size:13px;color:rgba(255,255,255,.88);letter-spacing:.02em}
+.sub i{width:5px;height:5px;background:#f3ff9e;display:inline-block}
+
+/* corner-bracket badge, same as the site */
+.br{--c:rgba(253,248,230,.95);--l:10px;--w:2px;position:relative;display:inline-flex;align-items:center;gap:10px;padding:8px 16px;font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:600;letter-spacing:.14em;color:#fff;
+background-image:linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c));
+background-repeat:no-repeat;background-size:var(--l) var(--w),var(--w) var(--l),var(--l) var(--w),var(--w) var(--l),var(--l) var(--w),var(--w) var(--l),var(--l) var(--w),var(--w) var(--l);
+background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%}
+.br .dot{width:8px;height:8px;background:#f3ff9e;box-shadow:0 0 0 4px rgba(243,255,158,.18)}
+.br.zh{font-family:"Noto Sans SC",sans-serif;letter-spacing:.3em;--c:rgba(253,248,230,.55);font-weight:500}
+
+/* card stack */
+.stack{position:absolute;right:86px;top:58px;width:350px;z-index:3}
+.back{position:absolute;inset:18px -16px -14px 16px;background:rgba(253,248,230,.28);border:1px solid rgba(253,248,230,.35);border-radius:10px;transform:rotate(3.5deg);backdrop-filter:blur(6px)}
+.card{position:relative;background:#fdf8e6;color:#2a2612;border-radius:10px;padding:16px 16px 14px;box-shadow:0 40px 80px -30px rgba(15,15,3,.85),0 0 0 1px rgba(255,255,255,.4) inset}
+.card h4{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;color:#8c865e;margin:0 2px 8px;text-transform:uppercase;letter-spacing:.08em}
+.card h4 span{font-family:"JetBrains Mono",monospace;font-weight:500;text-transform:none;letter-spacing:0}
+.row{display:flex;align-items:center;gap:10px;padding:5px 2px;border-top:1px solid rgba(42,38,18,.06)}
+.row:first-of-type{border-top:0}
+.row img{width:28px;height:28px;border-radius:22%;box-shadow:0 0 0 1px rgba(0,0,0,.08);background:#fff}
+.row .n{font-size:15px;font-weight:600;line-height:1.1}
+.row .s{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:#8c865e}
+.row .p{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:11px;color:#5d6a0a;background:#eef3cf;padding:2px 7px;border-radius:3px}
+.ripe{margin-top:12px;padding-top:12px;border-top:1px dashed rgba(42,38,18,.18)}
+.ripe .l{display:flex;justify-content:space-between;font-family:"JetBrains Mono",monospace;font-size:11.5px;color:#5c5838;margin-bottom:7px}
+.ripe .l b{color:#2a2612}
+.bar{display:flex;gap:3px}
+.bar i{flex:1;height:12px;background:#e9e3c6}
+.bar i.on{background:#9db21e}
+.bar i.on:nth-child(n+11){background:#c6d63a}
+.bar i.on:nth-child(n+14){background:#e1c93a}
+
+.pear{position:absolute;z-index:2;image-rendering:pixelated;filter:drop-shadow(0 12px 14px rgba(30,30,10,.35))}
+.pear.far{filter:blur(2.2px) drop-shadow(0 6px 8px rgba(30,30,10,.25));opacity:.75;z-index:1}
+.pear.front{z-index:4}
+.spark{position:absolute;z-index:2;width:6px;height:6px;background:#f3ff9e;box-shadow:0 0 10px 2px rgba(243,255,158,.6)}
+</style></head><body>
+<div class="h">
+  <div class="vl"></div><div class="hl"></div>
+
+  <div class="copy">
+    <div class="wm"><img src="../assets/pear.svg" alt=""><b>Pearity</b><span class="zh">配瑞</span></div>
+    <div class="soon"><span class="br"><span class="dot"></span>SOON</span><span class="br zh">即将上线</span></div>
+    <h1>Something is <em>ripening</em><br>on BNB Chain.</h1>
+    <div class="zh1">好梨，<b>正在成熟</b>。</div>
+  </div>
+  <div class="sub"><span>TOKENS × CHINESE STOCKS</span><i></i><span>ML-DSA-44 SIGNED</span><i></i><span>@PEARITYBNB</span></div>
+
+  <div class="stack">
+    <div class="back"></div>
+    <div class="card">
+      <h4>Pick a stock to pair <span>12 pairs</span></h4>
+      <div class="row"><img src="../assets/logos/alibaba.png"><div><div class="n">Alibaba</div><div class="s">9988.HK · BABAB</div></div><span class="p">✓ pair</span></div>
+      <div class="row"><img src="../assets/logos/tencent.png"><div><div class="n">Tencent</div><div class="s">0700.HK · TCENTx</div></div><span class="p">✓ pair</span></div>
+      <div class="row"><img src="../assets/logos/jd-com.png"><div><div class="n">JD.com</div><div class="s">9618.HK · JDon</div></div><span class="p">✓ pair</span></div>
+      <div class="row"><img src="../assets/logos/baidu.png"><div><div class="n">Baidu</div><div class="s">9888.HK · BIDUon</div></div><span class="p">✓ pair</span></div>
+      <div class="ripe">
+        <div class="l"><span>Ripening · 成熟中</span><b>87%</b></div>
+        <div class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+      </div>
+    </div>
+  </div>
+
+  <img class="pear far" src="../assets/pear.svg" style="width:120px;left:130px;top:40px;transform:rotate(-14deg)">
+  <img class="pear far" src="../assets/pear.svg" style="width:60px;left:975px;top:18px;transform:rotate(20deg) scaleX(-1)">
+  <img class="pear" src="../assets/pear.svg" style="width:70px;left:1000px;top:330px;transform:rotate(10deg)">
+  <img class="pear front" src="../assets/pear.svg" style="width:96px;right:28px;top:372px;transform:rotate(-8deg) scaleX(-1)">
+  <span class="spark" style="left:300px;top:150px"></span>
+  <span class="spark" style="left:1050px;top:84px;width:4px;height:4px"></span>
+  <span class="spark" style="left:1395px;top:46px"></span>
+  <span class="spark" style="left:960px;top:440px;width:4px;height:4px"></span>
+</div>
+</body></html>

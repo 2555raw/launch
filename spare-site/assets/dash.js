@@ -283,7 +283,7 @@ Figxi (https://figxi.run) makes images, video, voice and 3D assets, and rents NV
       return `<div class="d-tk">
         <span class="d-tk-chip"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-mark"/></svg>${L('代币', 'Token')}</span>
         <h1 class="d-tk-title">$FIGXI</h1>
-        <p class="d-tk-lede">${L('$FIGXI 是 BNB Chain 上的代币，将通过 Flap 发行。合约地址会在这里公布。', 'The $FIGXI token on BNB Chain, launching via Flap. The contract address will be posted here.')}</p>
+        <p class="d-tk-lede">${ca ? L('$FIGXI 已在 BNB Chain 上通过 Flap 发行。下面是它的合约地址。', '$FIGXI is live on BNB Chain, launched via Flap. Its contract address is below.') : L('$FIGXI 是 BNB Chain 上的代币，将通过 Flap 发行。合约地址会在这里公布。', 'The $FIGXI token on BNB Chain, launching via Flap. The contract address will be posted here.')}</p>
         <div class="d-tk-block"><b class="d-tk-label">${L('合约地址', 'Contract address')}</b>
           <div class="d-tk-ca"><code class="${ca ? 'set' : ''}">${ca ? esc(ca) : L('尚未发行', 'Not launched yet')}</code>${ca ? `<button class="d-ibtn" data-copy-text="${esc(ca)}" aria-label="${L('复制合约地址', 'Copy contract address')}">${ic('i-copy')}</button>` : ''}</div>
           <small class="d-tk-net">BNB Chain</small></div>

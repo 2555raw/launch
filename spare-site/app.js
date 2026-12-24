@@ -1211,7 +1211,7 @@
 
   /* ---------------- $FIGXI token page (#/figxi) ---------------- */
   // Paste the contract address here once $FIGXI is live on Flap. Until then the page says it is not launched.
-  const FIGXI_CA = '';
+  const FIGXI_CA = '0x16e30cc61f77b8f0b65c7ca4c339191667b07777';
   const FLAP_URL = FIGXI_CA ? `https://flap.sh/bnb/${FIGXI_CA}` : 'https://flap.sh/board';
   const mainView = $('#top'), tokenView = $('#tokenView');
   function fillToken() {
@@ -1220,6 +1220,8 @@
     const code = $('#tkCaText');
     code.dataset.en = FIGXI_CA; code.dataset.zh = FIGXI_CA; code.textContent = FIGXI_CA; code.classList.add('set');
     $('#tkCopy').hidden = false;
+    const lede = $('#tkLede'); lede.dataset.zh = '$FIGXI 已在 BNB Chain 上通过 Flap 发行。下面是它的合约地址。'; lede.dataset.en = '$FIGXI is live on BNB Chain, launched via Flap. Its contract address is below.'; lede.textContent = L(lede.dataset.zh, lede.dataset.en);
+    const scan = $('#tkScan'); scan.href = `https://bscscan.com/token/${FIGXI_CA}`; scan.hidden = false;
     // the hero shows the address too, once it is set
     $('#heroCaText').textContent = FIGXI_CA; $('#heroCaText').title = FIGXI_CA;
     $('#heroCaFlap').href = FLAP_URL; $('#heroCa').hidden = false;
@@ -1235,7 +1237,7 @@
     $$('[data-token-link]').forEach(x => x.classList.toggle('on', token));
     document.title = token ? `$FIGXI · ${TITLE[lang]}` : TITLE[lang];
     if (token) window.scrollTo({ top: 0, behavior: 'auto' });
-    else if (anchor) { const t = document.querySelector(anchor); if (t) requestAnimationFrame(() => t.scrollIntoView({ behavior: 'auto' })); }
+    else if (anchor && !anchor.startsWith('#/')) { let t = null; try { t = document.querySelector(anchor); } catch (e) {} if (t) requestAnimationFrame(() => t.scrollIntoView({ behavior: 'auto' })); }
     document.body.classList.toggle('sheet-open', false);
   }
   // leaving the token page through any in-page link: show the main view first, so the usual handlers can scroll

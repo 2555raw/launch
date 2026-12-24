@@ -914,7 +914,7 @@ html:lang(zh-CN) .tk-title { font-family: "Instrument Serif", Georgia, serif; }
 [data-theme="dark"] .tk-pill { background: #1c1c21; color: #fff; }
 [data-theme="dark"] .nav-token.on { background: #26262c; }
 @media (max-width: 720px) { .token-view { padding: 100px 16px 80px; } .tk-title { font-size: 60px; } .tk-block { margin-top: 40px; } }
-.tk-copy[hidden] { display: none; }
+.tk-copy[hidden], .tk-pill[hidden] { display: none; }
 .tk-title { font-style: normal; }
 
 /* token page: match the reference sizes */

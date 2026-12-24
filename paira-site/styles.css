@@ -651,7 +651,7 @@ body { background: var(--bg); }
 .pbar .lang span { color: #4d4d47; }
 body.has-pbar { padding-bottom: 30px; }
 body.has-pbar .toast { bottom: 44px; }
-@media (max-width: 900px) { .pbar-r > a, .pbar-r .pb-sep, .pbar-live, .pb-top { display: none; } .pb-i:nth-child(n+3) { display: none; } }
+@media (max-width: 900px) { .pbar-r > a, .pbar-r .pb-sep, .pbar-live { display: none; } }
 .mq-item { text-decoration: none; color: inherit; }
 
 /* thin-liquidity warnings on the launch page */

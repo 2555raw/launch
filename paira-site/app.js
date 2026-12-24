@@ -123,7 +123,6 @@ function header(active) {
   <div class="pbar" role="contentinfo"><div class="pbar-in">
     <div class="pbar-tape" id="pbarTape" aria-label="Live prices"></div>
     <div class="pbar-r">
-      <button class="pb-btn pb-top" type="button" data-top aria-label="Back to top" title="Back to top">${ic('<path d="M12 19V5M5 12l7-7 7 7"/>', 14)}</button>
       <span class="pbar-live"><i></i>Live</span>
       <span class="pb-sep"></span>
       <button class="pb-btn" type="button" data-install aria-label="Install the app" title="Install the app">${ic('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>')}</button>
@@ -295,16 +294,19 @@ function renderPriceBar() {
   document.body.classList.add("has-pbar");
   const arrow = (v) => `<em class="${cls(v)}">${v >= 0 ? "▲" : "▼"}${Math.abs(v).toFixed(2)}%</em>`;
   const bnbIcon = `<svg width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#f3ba2f"/><path fill="#1b1b1b" d="m12 5.6 1.9 1.9-4.6 4.6L7.4 10.2zm2.9 2.9 1.9 1.9-6.5 6.5-1.9-1.9zm-8.7 2.9 1.9 1.9-1.9 1.9L4.3 13.3zm11.6 0 1.9 1.9-6.5 6.5-1.9-1.9z"/></svg>`;
-  const FEATURED = ["BABAB", "TCENTx", "JDon"];
+  const FEATURED = ["BABAB", "TCENTx", "JDon", "BIDUon", "PDDon", "BILIon"];
   const draw = () => {
     const items = [`<span class="pb-i">${bnbIcon}<b>BNB</b>${BNB.live ? `$${BNB.usd.toFixed(2)} ${arrow(BNB.ch)}` : "…"}</span>`];
     FEATURED.map((t) => STOCKS.find((s) => s.onchain === t)).forEach((s) =>
-      items.push(`<a class="pb-i" href="launch.html?s=${s.onchain}">${logo(s)}<b>${s.n}</b>${fmtPx(s).replace("≈ ", "")} ${s.live ? arrow(s.ch) : `<em class="muted">est.</em>`}</a>`));
+      items.push(`<a class="pb-i" href="launch.html?s=${s.onchain}">${logo(s)}<b>${s.n.replace(" Holdings", "")}</b>${fmtPx(s).replace("≈ ", "")} ${s.live ? arrow(s.ch) : `<em class="muted">est.</em>`}</a>`));
     el.innerHTML = items.join("");
+    fit();
   };
+  // show only the items that fit whole; never a cut-off price
+  const fit = () => [...el.children].forEach((c) => { c.style.visibility = ""; c.style.visibility = c.offsetLeft + c.offsetWidth > el.clientWidth ? "hidden" : ""; });
+  window.addEventListener("resize", fit);
   draw();
   onPrices(draw);
-  document.querySelector("[data-top]")?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
   // install as an app (uses manifest.webmanifest); browsers without the prompt get instructions
   let deferred = null;
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; });

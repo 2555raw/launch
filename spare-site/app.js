@@ -1296,7 +1296,7 @@
   /* ---------------- bridge for the dashboard (assets/dash.js) ---------------- */
   const hooks = [];
   window.FIGXI = {
-    get lang() { return lang; }, L, live, feat, api, sleep, MODELS, EXTRA_MODELS, GPUS, KIND_ICON, KIND_NAME,
+    get lang() { return lang; }, L, live, feat, FIGXI_CA, FLAP_URL, api, sleep, MODELS, EXTRA_MODELS, GPUS, KIND_ICON, KIND_NAME,
     money, fmt, icon, modelIco, toast, errText, readDataUrl, paint: paintOutput,
     get balance() { return balance; }, setBalance, get account() { return live.me ? live.me.address : account; },
     openWallet: () => (live.me ? openAccount() : openModal()), openModal, openTopup, setSignedOut, applyLang,

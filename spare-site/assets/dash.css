@@ -459,3 +459,24 @@ body.in-dash { background: #1b1b1f; }
 .d-sl-notes { list-style: none; margin: 14px 0 0; padding: 0; font-size: 12px; line-height: 1.85; color: #b4b4bf; }
 .d-body > .d-gate, .d-card + .d-gate { margin-top: 26px; }
 @media (max-width: 900px) { .d-sl-spec { grid-template-columns: repeat(2, 1fr); } .d-sl-urls > div:last-child { width: auto; } }
+/* $FIGXI token page, dark version of the site's token page */
+.d-tk { max-width: 840px; margin: 0 auto; padding-top: 8px; color: #f1ede6; }
+.d-tk-chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 7px; background: #232328; box-shadow: inset 0 0 0 1px #34343c; font-size: 13px; font-weight: 500; }
+.d-tk-chip svg { width: 14px; height: 14px; color: #e2561f; }
+.d-tk-title { margin: 18px 0 0; font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: 72px; line-height: 1; letter-spacing: -1.5px; color: #fff; }
+.d-tk-lede { margin: 26px 0 0; max-width: 500px; font-size: 16px; line-height: 1.7; color: #b4b4bf; }
+.d-tk-block { margin-top: 56px; }
+.d-tk-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 14px; color: #fff; }
+.d-tk-ca { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 10px 0 18px; border-radius: 8px; background: #33333e; box-shadow: 0 0 0 3px #232328, inset 0 0 0 1px #3f3f49; }
+.d-tk-ca code { flex: 1; font: 500 14px/22px var(--mono, monospace); color: #8e8e99; overflow-wrap: anywhere; padding: 14px 0; }
+.d-tk-ca code.set { color: #fff; }
+.d-tk-net { display: block; margin-top: 14px; font-size: 12px; color: #8e8e99; }
+.d-tk-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 30px; }
+.d-tk-pill { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border-radius: 999px; background: #232328; box-shadow: inset 0 0 0 1px #3f3f49; color: #fff; font-size: 13px; font-weight: 500; text-decoration: none; }
+.d-tk-pill:hover { background: #2c2c35; }
+.d-tk-flap { width: 16px; height: 16px; color: #e2561f; fill: currentColor; }
+.d-tk-pill .tk-ext { width: 11px; height: 11px; transition: transform .15s; }
+.d-tk-pill:hover .tk-ext { transform: translate(1px, -1px); }
+.d-tk-list { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; color: #c9c9d1; }
+.d-tk-list li + li { margin-top: 10px; }
+@media (max-width: 720px) { .d-tk-title { font-size: 56px; } .d-tk-block { margin-top: 40px; } }

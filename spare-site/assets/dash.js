@@ -21,6 +21,7 @@
   const PAGES = [
     { id: 'overview', ico: 'l-house', t: ['概览', 'Overview'], g: 0 },
     { id: 'store', ico: 'l-shopping-bag', t: ['商店', 'Store'], g: 0 },
+    { id: 'token', ico: 'i-coins', t: ['$FIGXI', '$FIGXI'], g: 0 },
     { id: 'playground', ico: 'l-sparkles', t: ['体验场', 'Playground'], g: 1 },
     { id: 'catalog', ico: 'l-layout-grid', t: ['模型目录', 'Catalog'], g: 1 },
     { id: '3d', ico: 'l-box', t: ['3D', '3D'], g: 1 },
@@ -275,6 +276,26 @@ Figxi (https://figxi.run) makes images, video, voice and 3D assets, and rents NV
           ? !F.account ? gateCard(L('登录后查看已安装的模型', 'Sign in to see your installed models'), L('连接安装它们的钱包。', 'Connect the wallet that installed them.'))
           : `<section class="d-card">${empty('l-shopping-bag', L('还没有安装模型。', 'No model installed yet.'), `<button class="d-btn" data-v="browse" data-store-browse>${L('浏览商店', 'Browse the Store')}</button>`)}</section>`
           : `<div class="d-cats d-store">${cards}</div>`);
+    },
+    token() {
+      const ca = F.FIGXI_CA;
+      const out = h => `<svg class="ico tk-ext"><use href="#i-ext"/></svg>`;
+      return `<div class="d-tk">
+        <span class="d-tk-chip"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-mark"/></svg>${L('代币', 'Token')}</span>
+        <h1 class="d-tk-title">$FIGXI</h1>
+        <p class="d-tk-lede">${L('$FIGXI 是 BNB Chain 上的代币，将通过 Flap 发行。合约地址会在这里公布。', 'The $FIGXI token on BNB Chain, launching via Flap. The contract address will be posted here.')}</p>
+        <div class="d-tk-block"><b class="d-tk-label">${L('合约地址', 'Contract address')}</b>
+          <div class="d-tk-ca"><code class="${ca ? 'set' : ''}">${ca ? esc(ca) : L('尚未发行', 'Not launched yet')}</code>${ca ? `<button class="d-ibtn" data-copy-text="${esc(ca)}" aria-label="${L('复制合约地址', 'Copy contract address')}">${ic('i-copy')}</button>` : ''}</div>
+          <small class="d-tk-net">BNB Chain</small></div>
+        <div class="d-tk-links">
+          <a class="d-tk-pill" href="${esc(F.FLAP_URL)}" target="_blank" rel="noopener"><svg class="d-tk-flap" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-flap"/></svg>Flap${out()}</a>
+          ${ca ? `<a class="d-tk-pill" href="https://bscscan.com/token/${esc(ca)}" target="_blank" rel="noopener">BscScan${out()}</a>` : ''}
+          <a class="d-tk-pill" href="https://x.com/Figxirun" target="_blank" rel="noopener">${L('X 上的 @Figxirun', '@Figxirun on X')}${out()}</a>
+        </div>
+        <div class="d-tk-block"><b class="d-tk-label">${L('购买前须知', 'Before you buy')}</b>
+          <ul class="d-tk-list"><li>${L('逐个字符核对合约地址。每次发行后都会出现名字相似的仿冒代币。', 'Check the address character by character. Copies with similar names appear after every launch.')}</li>
+          <li>${L('我们只在这里和 @Figxirun 公布地址。我们绝不会私信你地址，也绝不会索要你的钱包私钥或助记词。', "We post the address only here and on @Figxirun. We will never DM you an address or ask for your wallet's keys.")}</li></ul></div>
+      </div>`;
     },
     computers() {
       return head(L('我的电脑', 'Computers'), L('把你自己的 GPU 电脑接入 Figxi，闲置时出租赚钱。', 'Connect your own GPU computers to Figxi and earn while they sit idle.')) +

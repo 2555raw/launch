@@ -491,3 +491,17 @@ body { background: var(--bg); }
 .bfly { filter: drop-shadow(0 10px 14px rgba(30,30,10,.28)); }
 .bfly:nth-of-type(2n) img { transform: scaleX(-1) rotate(-8deg); }
 .bfly:nth-of-type(3n) img { transform: rotate(10deg); }
+
+/* top bar without green: neutral greys and cream buttons */
+.nav { background: rgba(20,20,18,.95); border-bottom-color: #2a2a28; }
+.nav-links a { color: #a9a9a4; }
+.nav-links a:hover, .nav-links a.active { color: #fff; }
+.nav-links a.active::before { background: #fdf8e6; }
+.search { background: #222220; border-color: #3a3a37; }
+.chip-btn, .lang, .menu-btn { border-color: #3a3a37; }
+.lang button.on { background: #fdf8e6; color: #1d1d1b; }
+.nav .btn-coral { background: transparent; color: #fdf8e6; border: 1px solid #4a4a45; }
+.nav .btn-coral:hover { background: #2a2a27; }
+.nav .btn-dark { background: #fdf8e6; color: #1d1d1b; }
+.nav .btn-dark:hover { background: #fff; }
+@media (max-width: 1000px) { .nav-links.open { background: #141412; border-bottom-color: #2a2a28; } }

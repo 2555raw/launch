@@ -13,7 +13,8 @@
   /* ---------------- language ---------------- */
   // Chinese by default; English when chosen (saved) or with ?lang=en.
   let lang = 'zh';
-  try { lang = (new URLSearchParams(location.search).get('lang') || localStorage.getItem('figxi-lang') || 'zh') === 'en' ? 'en' : 'zh'; } catch (e) {}
+  // every new visit opens in Chinese; the language button switches it for this tab only
+  try { localStorage.removeItem('figxi-lang'); lang = (new URLSearchParams(location.search).get('lang') || sessionStorage.getItem('figxi-lang') || 'zh') === 'en' ? 'en' : 'zh'; } catch (e) {}
   const L = (zh, en) => (lang === 'en' ? en : zh);
   const TITLE = { zh: 'Figxi：BNB Chain 上的链上 GPU 云', en: 'Figxi: the onchain GPU cloud on BNB Chain' };
 
@@ -34,7 +35,7 @@
       el.setAttribute('aria-label', el.placeholder);
     });
     $$('.lang-now').forEach(el => (el.textContent = lang === 'en' ? '中文' : 'EN'));
-    try { localStorage.setItem('figxi-lang', lang); } catch (e) {}
+    try { sessionStorage.setItem('figxi-lang', lang); } catch (e) {}
     renderAll();
     if (typeof onLang === 'function') onLang();
     window.FIGXI && window.FIGXI.emit('lang');

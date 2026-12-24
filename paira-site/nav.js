@@ -3,8 +3,8 @@
 
 /* ---------- 中文 / English ---------- */
 const ZH = {
-  "Launch": "发射", "Trade": "交易", "Markets": "市场", "Indexes": "指数", "Calls": "观点", "Prices": "价格", "Live prices": "实时价格", "Revenue": "收入", "Rewards": "奖励",
-  "Launch a token": "发射代币", "Launch a token ↗": "发射代币 ↗", "Browse tokens": "浏览代币", "See indexes": "查看指数", "See stock pairs": "查看股票交易对",
+  "Launch": "发射", "Trade": "交易", "Markets": "市场", "Security": "安全", "Post-quantum security": "抗量子安全", "Indexes": "指数", "Calls": "观点", "Prices": "价格", "Live prices": "实时价格", "Revenue": "收入", "Rewards": "奖励",
+  "Launch a token": "发射代币", "Launch a token ↗": "发射代币 ↗", "Browse tokens": "浏览代币", "See indexes": "查看指数", "See stock pairs": "查看股票交易对", "See live prices": "查看实时价格",
   "𝕏 Follow @Pearitybnb for new launches ↗": "𝕏 关注 @Pearitybnb 获取最新发射 ↗",
   "Launch tokens paired<br>with HK stocks.": "发射与港股<br>配对的代币。",
   "Pick a Hong Kong stock, name your token and launch in seconds. Every token is paired with a real on-chain stock token, and every launch is signed with an ML-DSA-44 post-quantum key, recorded on-chain for anyone to verify. Liquidity is locked forever, the launch liquidity never sells below the launch price, and trading fees go to the creator.":
@@ -58,6 +58,16 @@ const ZH = {
   "Company": "公司", "On-chain token": "链上代币", "Price": "价格", "Liquidity": "流动性", "Volume 24h": "24小时成交量",
   "The 12 on-chain stock tokens your token can pair with. Deepest pool per token, live from DexScreener.": "你的代币可配对的 12 个链上股票代币。每个代币取流动性最深的池子，实时来自 DexScreener。",
   "Prices are those of the token on BNB Chain and can differ from the stock's exchange price. ≈ means no pool with enough liquidity right now, so a reference price is shown. Red ↑ up · Green ↓ down. Click a row to open it on DexScreener.": "价格为 BNB Chain 上代币的价格，可能与交易所股价不同。≈ 表示目前没有流动性足够的池子，显示的是参考价格。红涨绿跌。点击一行可在 DexScreener 打开。",
+  "Signed to outlast quantum computers.": "签名，经得起量子计算机。",
+  "Wallets on BNB Chain sign with ECDSA. A large enough quantum computer running Shor's algorithm could work out a private key from its public key.": "BNB Chain 上的钱包使用 ECDSA 签名。足够强大的量子计算机运行 Shor 算法，就能从公钥推算出私钥。",
+  "So every Pearity launch carries a second signature: <b>ML-DSA-44</b>, the lattice-based standard NIST published as FIPS 204 in 2024. No known quantum algorithm breaks it.": "因此每次配瑞发射都带有第二个签名：<b>ML-DSA-44</b>，NIST 于 2024 年发布的基于格的标准 FIPS 204。目前没有已知的量子算法能破解它。",
+  "<b>Key made in your browser.</b> The secret key never leaves the page.": "<b>密钥在浏览器中生成。</b>私钥从不离开页面。",
+  "<b>Launch signed.</b> Name, ticker, paired stock and creator are hashed and signed.": "<b>发射被签名。</b>名称、代码、配对股票和创建者经哈希后签名。",
+  "<b>Recorded on-chain.</b> Public key and signature go into the launch transaction, so anyone can verify them, as the Live launches cards do.": "<b>记录在链上。</b>公钥和签名写入发射交易，任何人都能验证，最新发射卡片就是这样做的。",
+  "How signing works ↗": "签名原理 ↗", "Today's wallets": "现在的钱包", "Every Pearity launch": "每次配瑞发射",
+  "Public key": "公钥", "Signature": "签名", "Quantum computer": "量子计算机",
+  "Broken by Shor's algorithm": "可被 Shor 算法破解", "No known attack": "无已知攻击",
+  "Your wallet still signs the transaction with ECDSA. The ML-DSA-44 signature is recorded, not checked by the contract (too costly in gas): verification happens off-chain, by anyone.": "你的钱包仍用 ECDSA 签署交易。ML-DSA-44 签名由合约记录但不在链上校验（gas 成本过高）：任何人都可在链下验证。",
   "Product": "产品", "Theme indexes": "主题指数", "Docs": "文档", "Overview": "概览", "Fees &amp; creator rewards": "费用与创建者奖励",
   "Launchpad rules": "发射规则", "ML-DSA-44 signing": "ML-DSA-44 签名", "Developers": "开发者", "Legal": "法律",
   "Terms of Use": "使用条款", "Privacy Policy": "隐私政策", "Risk Disclosure": "风险披露", "Community": "社区",
@@ -82,7 +92,7 @@ const ZH = {
   "The launchpad contract is not deployed yet, so the last step (sending the launch) is switched off. Everything up to it, including the ML-DSA-44 signature, works.":
     "发射平台合约尚未部署，因此最后一步（发送发射交易）已关闭。在此之前的所有步骤，包括 ML-DSA-44 签名，都可以正常使用。",
 };
-const I18N_SEL = "[data-i18n],h1,h2,h3,h4,.lead,.intro,.sec-head .aside > span,.sec-head .aside > a,.btn:not([data-connect]),.pill,.feat-top p,.step p,.band-card p,.split-l p,.mk p,.contracts-note,.cta-card .k,.marquee-label,.hero-stats span,.band-stats span,.panel-h span,.fld label,.note,.pv-list li,.pv-stats span,.foot p:not(.foot-legal)";
+const I18N_SEL = "[data-i18n],.pq-copy p,.pq-steps li,.pq-k,.pq-col dt,.pq-col dd,.pq-note,h1,h2,h3,h4,.lead,.intro,.sec-head .aside > span,.sec-head .aside > a,.btn:not([data-connect]),.pill,.feat-top p,.step p,.band-card p,.split-l p,.mk p,.contracts-note,.cta-card .k,.marquee-label,.hero-stats span,.band-stats span,.panel-h span,.fld label,.note,.pv-list li,.pv-stats span,.foot p:not(.foot-legal)";
 const LANG_KEY = "pearity.lang";
 
 function applyLang(lang) {

@@ -581,3 +581,27 @@ body { background: var(--bg); }
   .pr-head, .pr-row { grid-template-columns: 1.8fr 1fr .9fr; padding: 0 12px; }
   .pr-head span:nth-child(2), .pr-head span:nth-child(n+5), .pr-row > span:nth-child(2), .pr-row > span:nth-child(n+5) { display: none; }
 }
+
+/* post-quantum band */
+.pq-grid { position: relative; z-index: 1; width: min(1100px, calc(100% - 40px)); margin: 80px auto 0; display: grid; grid-template-columns: 1fr 1.05fr; gap: 48px; align-items: start; }
+.pq-copy p { font-size: 15.5px; line-height: 1.65; color: rgba(255,255,255,.9); margin-bottom: 14px; }
+.pq-copy .pq-lead { font-size: 19px; font-weight: 300; line-height: 1.5; color: #fff; }
+.pq-steps { list-style: none; counter-reset: s; margin: 22px 0 26px; padding: 0; }
+.pq-steps li { counter-increment: s; position: relative; padding: 0 0 14px 38px; font-size: 14.5px; line-height: 1.55; color: rgba(255,255,255,.88); }
+.pq-steps li::before { content: "0" counter(s); position: absolute; left: 0; top: 1px; font: 500 12px "JetBrains Mono", monospace; color: #d8de48; }
+.pq-steps b { color: #fff; font-weight: 600; }
+.pq-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pq-col { background: rgba(20,22,10,.55); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.14); border-radius: 8px; padding: 22px 20px; color: #fff; }
+.pq-col.on { background: var(--card); color: var(--ink); border-color: transparent; box-shadow: 0 26px 60px -24px rgba(0,0,0,.6); }
+.pq-k { font: 500 11px "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; opacity: .7; }
+.pq-col h3 { font-weight: 300; font-size: 34px; margin-top: 12px; letter-spacing: -.01em; }
+.pq-col small { display: block; font-size: 12px; opacity: .75; margin-top: 2px; }
+.pq-col dl { margin-top: 20px; display: grid; gap: 4px; }
+.pq-col dt { font-size: 11.5px; opacity: .65; margin-top: 10px; }
+.pq-col dd { margin: 0; font: 500 15px "JetBrains Mono", monospace; }
+.pq-col dd.bad { color: #ff8a7a; font-family: inherit; font-weight: 600; font-size: 14px; }
+.pq-col.on dd.good { color: var(--pear-dark); font-family: inherit; font-weight: 700; font-size: 14px; }
+.pq-note { grid-column: 1 / -1; font-size: 12.5px; line-height: 1.55; color: rgba(255,255,255,.75); margin-top: 4px; }
+@media (max-width: 1000px) { .pq-grid { grid-template-columns: 1fr; gap: 32px; margin-top: 60px; } }
+@media (max-width: 520px) { .pq-cmp { grid-template-columns: 1fr; } }
+.pq-copy .row { display: flex; gap: 10px; flex-wrap: wrap; }

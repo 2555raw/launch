@@ -71,3 +71,6 @@ code { background: #f1e8c4; }
 .doc p a, .doc li a, .doc td a, .note a, .dfoot a, .toc a { color: #5d6a0a; }
 .note { border-left-color: #a8c024; background: #f2f4d6; }
 .note.warn { border-left-color: #8c5a22; background: #f6ead2; }
+
+/* logo wordmark */
+.brand { font-family: "Pixelify Sans", "Source Sans 3", sans-serif; font-weight: 600; font-size: 17px; letter-spacing: .01em; }

@@ -605,3 +605,6 @@ body { background: var(--bg); }
 @media (max-width: 1000px) { .pq-grid { grid-template-columns: 1fr; gap: 32px; margin-top: 60px; } }
 @media (max-width: 520px) { .pq-cmp { grid-template-columns: 1fr; } }
 .pq-copy .row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* logo wordmark */
+.brand { font-family: "Pixelify Sans", "Source Sans 3", sans-serif; font-weight: 600; font-size: 17px; letter-spacing: .01em; }

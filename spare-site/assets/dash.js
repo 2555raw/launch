@@ -20,13 +20,18 @@
   const GROUPS = [null, ['模型', 'Models'], ['GPU', 'GPUs'], ['账户', 'Account']];
   const PAGES = [
     { id: 'overview', ico: 'i-home', t: ['概览', 'Overview'], g: 0 },
+    { id: 'store', ico: 'i-bag', t: ['商店', 'Store'], g: 0 },
     { id: 'playground', ico: 'i-sparkles', t: ['体验场', 'Playground'], g: 1 },
     { id: 'catalog', ico: 'i-grid', t: ['模型目录', 'Catalog'], g: 1 },
     { id: '3d', ico: 'i-cube', t: ['3D', '3D'], g: 1 },
     { id: 'outputs', ico: 'i-gallery', t: ['作品', 'Outputs'], g: 1 },
     { id: 'marketplace', ico: 'i-store', t: ['GPU 市场', 'Marketplace'], g: 2 },
     { id: 'instances', ico: 'i-server', t: ['我的实例', 'My instances'], g: 2 },
+    { id: 'computers', ico: 'i-monitor', t: ['我的电脑', 'Computers'], g: 2 },
+    { id: 'serverless', ico: 'i-cloud', t: ['无服务器', 'Serverless'], g: 2 },
+    { id: 'api', ico: 'i-plug', t: ['API 与 x402', 'API & x402'], g: 3 },
     { id: 'billing', ico: 'i-wallet', t: ['账单', 'Billing'], g: 3 },
+    { id: 'sshkeys', ico: 'i-key', t: ['SSH 密钥', 'SSH keys'], g: 3 },
     { id: 'settings', ico: 'i-gear', t: ['设置', 'Settings'], g: 3 },
     { id: 'docs', ico: 'i-file', t: ['文档', 'Docs'], g: -1 },
   ];
@@ -92,7 +97,7 @@
       <aside class="d-side">
         <div class="d-brand"><a href="#top" class="d-home" title="${L('返回首页', 'Back to the home page')}"><svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-mark"/></svg><span>FIGXI</span></a>
           <button class="d-iconbtn" data-d-collapse aria-label="${L('收起侧栏', 'Collapse the sidebar')}">${ic('i-panel')}</button></div>
-        <div class="d-findwrap"><label class="d-find">${ic('i-search')}<input id="dFind" type="search" autocomplete="off" placeholder="${L('查找…', 'Find…')}"><kbd>Ctrl K</kbd></label><div class="d-findpop" id="dFindPop" hidden></div></div>
+        <div class="d-findwrap"><label class="d-find">${ic('i-search')}<input id="dFind" type="search" autocomplete="off" placeholder="${L('查找…', 'Find…')}"><kbd>Ctrl</kbd><kbd>K</kbd></label><div class="d-findpop" id="dFindPop" hidden></div></div>
         <nav class="d-nav">${groups}</nav>
         <div class="d-sfoot"><button class="d-wallet" data-d-wallet>${ic('i-wallet')}<span class="d-w-t"><b>${who ? short(who) : L('连接钱包', 'Connect wallet')}</b>${who ? `<small>${num(F.balance)} ${L('积分', 'credits')}</small>` : ''}</span></button></div>
       </aside>
@@ -226,6 +231,31 @@ Figxi (https://figxi.run) makes images, video, voice and 3D assets, and rents NV
           <div class="d-card-b d-flush"><div class="d-mk-bar"><span class="d-lab">VRAM</span>${seg('vram', steps, st.vram)}<button class="d-foil d-sm" data-rent="${list[0] ? esc(list[0].name) : ''}">${L('租用最便宜的可用 GPU', 'Rent the cheapest available')}</button></div>
           <table class="d-table"><thead><tr><th>GPU</th><th>VRAM</th><th class="d-price">${L('价格', 'Price')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></section>
         <section class="d-feats">${feats}</section>`;
+    },
+    store() {
+      const packs = [[10, L('试用', 'Try it')], [25, L('常用', 'Most used')], [100, L('团队', 'For a team')]]
+        .map(([v, t]) => `<div class="d-cat"><div class="d-cat-h">${ic('i-coins')}<div><b>${v} ${L('积分', 'credits')}</b><small>$${v} · ${t}</small></div></div><div class="d-cat-b"><p>${L(`用 USDT、USDC 或 BNB 在 BNB Chain 上充值 $${v}，得到 ${v} 积分。`, `Top up $${v} in USDT, USDC or BNB on BNB Chain and get ${v} credits.`)}</p><div class="d-cat-f"><span>1 ${L('积分', 'credit')} = $1</span><button class="d-btn d-sm" data-d-buy>${L('购买', 'Buy')}</button></div></div></div>`).join('');
+      return head(L('商店', 'Store'), L('购买 Figxi 积分，或者持有 $FIGXI 获得免费额度。', 'Buy Figxi credits, or hold $FIGXI for free outputs.')) +
+        `<div class="d-cats">${packs}</div>
+        <section class="d-card"><div class="d-card-h">${ic('i-flap')}<div><b>$FIGXI</b><small>${L('持币者每天有免费生成额度。', 'Holders get free outputs every day.')}</small></div><a class="d-btn d-sm" style="margin-left:auto" href="#/figxi">${L('查看 $FIGXI', 'See $FIGXI')}</a></div></section>`;
+    },
+    computers() {
+      return head(L('我的电脑', 'Computers'), L('把你自己的 GPU 电脑接入 Figxi，闲置时出租赚钱。', 'Connect your own GPU computers to Figxi and earn while they sit idle.')) +
+        `<section class="d-card">${empty('i-monitor', L('还没有接入电脑。节点程序开放后，在这里查看你的电脑和收益。', 'No computer connected yet. Once the node app opens, your computers and earnings show here.'), `<a class="d-foil" href="#earn">${L('了解如何运行节点', 'How to run a node')}</a>`)}</section>`;
+    },
+    serverless() {
+      return head(L('无服务器', 'Serverless'), L('把模型部署成一个接口，按请求付费，空闲时不收费。', 'Deploy a model as an endpoint that you pay per request and that costs nothing while idle.')) +
+        `<section class="d-card">${empty('i-cloud', L('还没有接口。无服务器在接入算力供应商后开放。', 'No endpoint yet. Serverless opens once a compute provider is connected.'), `<a class="d-btn" href="#/app/catalog">${L('先看模型目录', 'See the Catalog')}</a>`)}</section>`;
+    },
+    api() {
+      return head(L('API 与 x402', 'API & x402'), L('用 API 密钥调用 Figxi，或者用 x402 按次付款，无需账户。', 'Call Figxi with an API key, or pay per request with x402 and no account.')) +
+        `<section class="d-card"><div class="d-card-h">${ic('i-key')}<div><b>${L('API 密钥', 'API keys')}</b><small>${L('你的智能体用密钥调用 Figxi，费用从你的积分扣除。', 'Your agent calls Figxi with a key, billed to your credits.')}</small></div><span class="d-soon" style="margin-left:auto">${L('随智能体 API 开放', 'Opens with the agent API')}</span></div>
+          <div class="d-card-b"><div class="d-kv"><span>${L('接口地址', 'Endpoint')}</span><code>https://figxi.run/api</code></div></div></section>
+        <section class="d-card"><div class="d-card-h">${ic('i-zap')}<div><b>x402</b><small>${L('收到 HTTP 402 后，用 BNB Chain 上的 USDT 为这一次请求付款，再重试。', 'On HTTP 402, pay for that one request in USDT on BNB Chain, then retry.')}</small></div><span class="d-soon" style="margin-left:auto">${L('即将开放', 'Coming soon')}</span></div></section>`;
+    },
+    sshkeys() {
+      return head(L('SSH 密钥', 'SSH keys'), L('新实例会使用这里的公钥，让你通过 SSH 连接。', 'New instances use the public keys here so you can connect over SSH.')) +
+        `<section class="d-card">${empty('i-key', L('还没有 SSH 密钥。GPU 租用开放后可以在这里添加。', 'No SSH key yet. You can add one here once GPU rental opens.'), `<a class="d-btn" href="#/app/docs">${L('阅读 GPU 文档', 'Read the GPU docs')}</a>`)}</section>`;
     },
     instances() {
       return head(L('我的实例', 'My instances'), L('你租用的 GPU 实例。', 'The GPU instances you rent.')) +

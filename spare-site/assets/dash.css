@@ -299,3 +299,44 @@ body.in-dash .modal-veil { background: #000000a0; }
 }
 .d-table .d-price { text-align: right; } .d-table td { padding-top: 10px; padding-bottom: 10px; }
 .d-wallet { align-items: center; } .d-w-t:only-child, .d-w-t b:only-child { line-height: 1.2; }
+
+/* sidebar, top bar and backgrounds measured from the reference dashboard */
+body.in-dash { background: #1b1b1f; }
+.dash { --d-bg: #1b1b1f; --d-side: #111113; --d-card: #212125; --d-in: #27272c; --d-in2: #2e2e34; --d-line: #232328; --d-line2: #2e2e35;
+  grid-template-columns: 222px 1fr; font-size: 13px; }
+.d-side { padding: 0 8px; border-right-color: #232328; }
+.d-brand { height: 50px; padding: 0 2px 0 4px; }
+.d-home { gap: 8px; font-size: 13px; }
+.d-home .brand-mark { width: 22px; height: 22px; }
+.d-findwrap { margin: 10px 0 10px; }
+.d-find { height: 30px; border-radius: 7px; background: #1f1f23; box-shadow: inset 0 0 0 1px #2e2e35; padding: 0 5px 0 9px; gap: 7px; }
+.d-find .ico { width: 14px; height: 14px; }
+.d-find input { font-size: 12.5px; }
+.d-find kbd { font-family: inherit; font-size: 11px; padding: 1px 5px; background: transparent; color: #d8d4cd; letter-spacing: .02em; }
+.d-nav { gap: 0; }
+.d-nav-h { font-size: 12px; padding: 14px 7px 6px; color: #c9c5be; }
+.d-nav-i { height: 31px; padding: 0 7px; gap: 8px; border-radius: 7px; font-size: 13px; color: #f1ede6; }
+.d-nav-i .ico { width: 15px; height: 15px; color: #c9c5be; }
+.d-nav-i.on { background: #212125; }
+.d-sfoot { margin: 0 -8px; padding: 8px; border-top-color: #232328; }
+.d-wallet { padding: 4px 6px; gap: 8px; }
+.d-wallet > .ico { width: 28px; height: 28px; padding: 6px; border-radius: 7px; background: #26262b; }
+.d-w-t b { font-size: 13px; }
+.dash.collapsed { grid-template-columns: 56px 1fr; }
+.d-top { height: 49px; padding: 0 16px; background: #1b1b1f; border-bottom-color: #232328; }
+.d-crumb { font-size: 13px; }
+.d-buy { height: 26px; padding: 0 9px; border-radius: 6px; font-size: 12.5px; font-weight: 500; }
+.d-body { padding-top: 104px; }
+.d-ph h1 { font-size: 27px; }
+.d-ph p { font-size: 13px; }
+.d-ov::before { top: -104px; background: #2a2a30; }
+.d-cats + .d-card { margin-top: 14px; }
+.d-nav-h { padding: 14px 7px 3px; }
+.d-nav-i { font-weight: 500; }
+.d-nav-i .ico { width: 16px; height: 16px; color: #f1ede6; }
+.d-nav-i.on .ico { color: #f1ede6; }
+.d-find { background: #26262c; box-shadow: inset 0 0 0 1px #34343b; }
+.d-find kbd { background: #35353c; border-radius: 4px; padding: 1px 4px; }
+.d-sfoot { padding: 10px 8px 12px; }
+.d-find kbd + kbd { margin-left: -3px; }
+.d-sfoot { height: 45px; padding: 0 8px; display: flex; align-items: center; } .d-wallet { padding: 2px 0; }

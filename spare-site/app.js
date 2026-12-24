@@ -923,9 +923,9 @@
   const WALLETS = new Map();
   window.addEventListener('eip6963:announceProvider', e => {
     const d = e.detail; if (!d || !d.info || !d.provider) return;
-    WALLETS.set(d.info.uuid || d.info.rdns || d.info.name, d); renderWallets();
+    WALLETS.set(d.info.uuid || d.info.rdns || d.info.name, d);
+    if (modal.classList.contains('on')) renderWallets();
   });
-  window.dispatchEvent(new Event('eip6963:requestProvider'));
   const GET = [
     { name: 'MetaMask', rdns: 'io.metamask', url: 'https://metamask.io/download/', tile: ['#f6851b', '#fff', 'M'] },
     { name: 'Trust Wallet', rdns: 'com.trustwallet.app', url: 'https://trustwallet.com/download', tile: ['#0500ff', '#fff', 'T'] },
@@ -950,6 +950,7 @@
     $('#wmGet').innerHTML = get.map(g => `<a class="wm-row" href="${g.url}" target="_blank" rel="noopener">${tileOf(g)}<span class="wm-name">${g.name}</span><span class="wm-inst">${L('安装', 'Install')}${icon('i-ext', 'ico ext')}</span></a>`).join('');
     $('#wmGetH').hidden = !get.length;
   }
+  window.dispatchEvent(new Event('eip6963:requestProvider'));
   async function toBsc(eth) {
     try { await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x38' }] }); }
     catch (err) {

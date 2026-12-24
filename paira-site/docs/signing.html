@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>ML-DSA-44 signing · PAIRA Docs</title>
+<meta name="description" content="Why every launch is signed with a post-quantum key, what the signature proves, and what it does not.">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<nav class="dnav"><div class="dnav-in">
+  <a class="brand" href="../index.html"><span class="brand-mark">2</span> PAIRA <span class="tag">Docs</span></a>
+  <div class="dnav-r"><a href="../index.html">Home</a><a href="../launch.html">Launch a token</a><a href="https://x.com/paira_xyz" target="_blank" rel="noopener">X ↗</a></div>
+</div></nav>
+<div class="dwrap">
+  <aside class="side"><h5>Guides</h5><ul><li><a href="index.html" class="">Overview</a></li><li><a href="fees.html" class="">Fees & creator rewards</a></li><li><a href="rules.html" class="">Launchpad rules</a></li><li><a href="signing.html" class="on">ML-DSA-44 signing</a></li><li><a href="developers.html" class="">Developers & verification</a></li></ul><h5>Legal</h5><ul><li><a href="terms.html" class="">Terms of Use</a></li><li><a href="privacy.html" class="">Privacy Policy</a></li><li><a href="risk.html" class="">Risk Disclosure</a></li></ul></aside>
+  <main class="doc">
+    <p class="crumb">PAIRA Docs · Guides</p>
+    <h1>ML-DSA-44 signing</h1>
+    <p class="lead">Why every launch is signed with a post-quantum key, what the signature proves, and what it does not.</p>
+    <p class="meta">Last updated 24 December 2026</p>
+    <nav class="toc"><b>On this page</b><ol><li><a href="#what">What ML-DSA-44 is</a></li><li><a href="#flow">How PAIRA uses it</a></li><li><a href="#proves">What the signature proves</a></li><li><a href="#not">What it does not do</a></li><li><a href="#key">Keeping your key</a></li></ol></nav>
+    
+<h2 id="what">What ML-DSA-44 is</h2>
+<p>ML-DSA (Module-Lattice Digital Signature Algorithm) is the post-quantum signature scheme standardised by NIST in FIPS 204 in August 2024. ML-DSA-44 is its smallest parameter set, aimed at NIST security category 2. Its security rests on lattice problems that are believed to resist attacks by quantum computers, unlike the elliptic-curve signatures wallets use today.</p>
+<table><tbody><tr><td>Public key</td><td>1,312 bytes</td></tr><tr><td>Signature</td><td>2,420 bytes</td></tr><tr><td>Secret key</td><td>2,560 bytes</td></tr></tbody></table>
+<h2 id="flow">How PAIRA uses it</h2>
+<ol>
+<li>When you launch, your browser generates a new ML-DSA-44 key pair with the audited <code>@noble/post-quantum</code> library. The library is bundled with the site, not loaded from a CDN.</li>
+<li>The browser asks the contract for <code>launchHash</code>: a keccak256 hash of the chain ID, the launchpad address, your wallet address, the name, ticker, stock token, launch price, first buy, salt, metadata and the public key itself.</li>
+<li>It signs that hash with the secret key and sends the public key and signature in the launch transaction.</li>
+<li>The contract stores the hash of the public key and emits the full key and signature in the <code>PqSignature</code> event.</li>
+<li>After the launch you can download the key pair. The secret key never leaves your browser unless you save it.</li>
+</ol>
+<h2 id="proves">What the signature proves</h2>
+<ul>
+<li>Whoever holds the secret key approved exactly these launch parameters, on this chain, for this contract and this creator address. The signature cannot be reused for another launch.</li>
+<li>If you keep the secret key, you can later sign any message with it and prove you are the creator, without relying on your wallet's elliptic-curve key.</li>
+</ul>
+<h2 id="not">What it does not do</h2>
+<ul>
+<li><b>The contract does not verify the lattice signature.</b> Doing so on-chain would cost far more gas than a launch. The contract checks the sizes, binds the key hash to the launch, and records everything. Verification happens off-chain: in your browser on the home page, and with the command-line tool described in <a href="developers.html">Developers</a>.</li>
+<li>Your wallet and your funds are still protected by your wallet's usual signature. ML-DSA-44 does not make your wallet quantum-resistant.</li>
+<li>A valid signature says nothing about the quality or safety of a token.</li>
+</ul>
+<h2 id="key">Keeping your key</h2>
+<p>If you download the key file, store it like a password. Anyone with the secret key can produce signatures in your name. PAIRA cannot recover a lost key, because it never had it.</p>
+
+    <footer class="dfoot">
+      <p>Questions about this page? Contact us through <a href="https://x.com/paira_xyz" target="_blank" rel="noopener">@paira_xyz</a> on X. This is the only official account.</p>
+      <p>PAIRA · BNB Smart Chain (chain ID 56) · ML-DSA-44 (FIPS 204)</p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

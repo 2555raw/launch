@@ -82,41 +82,59 @@ function toast(msg) {
 }
 
 /* ---------- shared chrome ---------- */
+const X_URL = "https://x.com/paira_xyz";
+const onHome = () => !!document.querySelector(".hero");
+const home = (hash) => (onHome() ? hash : `index.html${hash}`);
+const doc = (p) => `docs/${p}.html`;
+const ext = `target="_blank" rel="noopener"`;
+
 function header(active) {
-  const links = ["Launch", "Trade", "Markets", "Indexes", "Calls", "Revenue", "Rewards"];
+  const links = [
+    ["Launch", "launch.html", ""],
+    ["Trade", home("#launches"), "launches"],
+    ["Markets", home("#markets"), "markets"],
+    ["Indexes", home("#indexes"), "indexes"],
+    ["Calls", home("#calls"), "calls"],
+    ["Revenue", doc("fees"), "", true],
+    ["Rewards", doc("fees") + "#creator-rewards", "", true],
+  ];
   return `
   <nav class="nav"><div class="nav-in">
     <a class="brand" href="index.html"><span class="brand-mark">2</span> PAIRA</a>
-    <div class="nav-links">
-      ${links.map((l) => `<a href="${l === "Launch" ? "launch.html" : "#"}" class="${l === active ? "active" : ""}">${l}</a>`).join("")}
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
+    <div class="nav-links" id="navLinks">
+      ${links.map(([l, href, spy, newTab]) => `<a href="${href}" data-i18n data-spy="${spy}" class="${l === active ? "active" : ""}" ${newTab ? ext : ""}>${l}</a>`).join("")}
     </div>
     <div class="nav-right">
-      <label class="search">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input placeholder="Search stocks, indexes" aria-label="Search stocks and indexes"><span class="kbd">⌘K</span>
-      </label>
-      <a class="chip-btn" href="#"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z"/></svg>@paira_xyz</a>
-      <div class="lang"><button aria-label="Chinese">中</button><button class="on">EN</button></div>
-      <a class="btn btn-coral" href="launch.html">Launch a token</a>
+      <div class="search-wrap">
+        <label class="search">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="navSearch" placeholder="Search stocks, indexes" aria-label="Search stocks and indexes" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="searchList"><span class="kbd">⌘K</span>
+        </label>
+        <div class="search-pop" id="searchList" role="listbox" hidden></div>
+      </div>
+      <a class="chip-btn" href="${X_URL}" ${ext}><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z"/></svg>@paira_xyz</a>
+      <div class="lang" role="group" aria-label="Language"><button data-lang="zh" aria-label="中文 (Chinese)">中</button><button data-lang="en" aria-label="English">EN</button></div>
+      <a class="btn btn-coral" href="launch.html" data-i18n>Launch a token</a>
       <button class="btn btn-dark" data-connect>Connect wallet</button>
     </div>
   </div></nav>`;
 }
-
 function footer() {
-  const col = (h, items) => `<div><h5>${h}</h5><ul>${items.map((i) => `<li><a href="#">${i}</a></li>`).join("")}</ul></div>`;
+  const li = ([t, href, newTab]) => `<li><a href="${href}" data-i18n ${newTab ? ext : ""}>${t}</a></li>`;
+  const col = (h, items) => `<div><h5 data-i18n>${h}</h5><ul>${items.map(li).join("")}</ul></div>`;
   return `
   <footer class="foot"><div class="wrap">
     <div class="foot-in">
       <div><a class="brand" href="index.html"><span class="brand-mark">2</span> PAIRA</a>
         <p>Build the market you believe in.<br>SH · SZ · HK · US-listed, one entry point.<br>抗量子签名发射平台</p></div>
-      ${col("Product", ["Markets", "Index explorer", "Calls", "Launchpad", "Create index"])}
-      ${col("Account", ["My holdings", "Watchlist", "My calls"])}
-      ${col("Docs", ["Rules & risks", "Fees", "ML-DSA-44 signing", "Contracts", "Launchpad rules", "Developers"])}
-      ${col("Community", ["X · @paira_xyz ↗"])}
+      ${col("Product", [["Launch a token", "launch.html"], ["Live launches", home("#launches")], ["Stock pairs", home("#markets")], ["Theme indexes", home("#indexes")], ["Verified contracts", home("#contracts")]])}
+      ${col("Docs", [["Overview", doc("index"), 1], ["Fees & creator rewards", doc("fees"), 1], ["Launchpad rules", doc("rules"), 1], ["ML-DSA-44 signing", doc("signing"), 1], ["Developers", doc("developers"), 1]])}
+      ${col("Legal", [["Terms of Use", doc("terms"), 1], ["Privacy Policy", doc("privacy"), 1], ["Risk Disclosure", doc("risk"), 1]])}
+      ${col("Community", [["X · @paira_xyz ↗", X_URL, 1]])}
     </div>
-    <p class="foot-legal">PAIRA provides tools for building indexes, tracking markets and trading on-chain; nothing here is investment advice. Prices come from DexScreener and may be delayed. Tracking-only indexes cannot be bought; their performance is computed from public market data. Tokenized securities are not offered to US persons or restricted regions.</p>
-    <div class="foot-meta">BNB Smart Chain · Chain ID 56 · ML-DSA-44 (FIPS 204) · Red ↑ up · Green ↓ down</div>
+    <p class="foot-legal" data-i18n>PAIRA provides tools for launching and tracking tokens on-chain; nothing here is investment advice. Prices come from DexScreener and may be delayed. Tracking-only indexes cannot be bought; their performance is computed from public market data. Tokenized securities are not offered to US persons or restricted regions.</p>
+    <div class="foot-meta">BNB Smart Chain · Chain ID 56 · ML-DSA-44 (FIPS 204) · Red ↑ up · Green ↓ down · © 2026 PAIRA</div>
   </div></footer>`;
 }
 
@@ -316,11 +334,12 @@ function renderLaunch() {
 /* ---------- boot ---------- */
 document.addEventListener("DOMContentLoaded", () => {
   const h = $("#site-header"), f = $("#site-footer");
-  if (h) h.outerHTML = header(document.body.dataset.page || "");
+  if (h) h.outerHTML = header(onHome() ? "" : document.body.dataset.page || "");
   if (f) f.outerHTML = footer();
   placeButterflies();
   renderLanding();
   renderLaunch();
   renderContracts();
+  setupNav();
   window.PAIRA = { STOCKS, toast, fmtPx };
 });

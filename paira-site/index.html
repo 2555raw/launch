@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PAIRA — launch tokens paired with HK stocks</title>
   <meta name="description" content="Launch tokens paired with HK stocks on BNB Chain. Every launch is signed with an ML-DSA-44 post-quantum key.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23fbf6e4'/%3E%3Crect x='7' y='8' width='16' height='14' rx='3' fill='none' stroke='%231f1b0e' stroke-width='2'/%3E%3Crect x='20' y='19' width='6' height='6' rx='1.5' fill='%23f5b800'/%3E%3C/svg%3E">
+  <link rel="icon" href="assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -20,7 +20,7 @@
   <div class="vline"></div>
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <a class="pill" href="#">𝕏 Follow @paira_xyz for new launches ↗</a>
+      <a class="pill" href="https://x.com/paira_xyz" target="_blank" rel="noopener">𝕏 Follow @paira_xyz for new launches ↗</a>
       <h1>Launch tokens paired<br>with HK stocks.</h1>
       <p class="lead">Pick a Hong Kong stock, name your token and launch in seconds. Every token is paired with a real on-chain stock token, and every launch is signed with an ML-DSA-44 post-quantum key, recorded on-chain for anyone to verify. Liquidity is locked forever, the launch liquidity never sells below the launch price, and trading fees go to the creator.</p>
       <div class="hero-cta">
@@ -48,7 +48,7 @@
   <div class="wrap">
     <div class="sec-head">
       <h2>Live launches</h2>
-      <div class="aside">Every token is paired with a real stock, verifiable on-chain. <span class="select">All tokens ▾</span></div>
+      <div class="aside"><span>Every token is paired with a real stock, verifiable on-chain.</span> <a class="select" href="launch.html">12 open pairs →</a></div>
     </div>
     <div class="grid3" id="liveGrid"></div>
     <div class="grid3" style="margin-top:34px">
@@ -123,7 +123,7 @@
         <div class="feat-foot"><span class="brand-sm">PAIRA</span><span>Invest</span></div>
       </div>
       <div class="feat">
-        <div class="feat-top"><h3>Verified calls</h3><p>Pick a long or short call. The server records the entry price the moment you post, and results are settled using closing prices.</p></div>
+        <div class="feat-top"><h3>Verified calls</h3><p>Coming soon: pick a long or short call, record the entry price the moment you post, and settle results on closing prices.</p></div>
         <div class="feat-shot" style="--img:url(assets/bg/feat3.jpg)">
           <div class="term">
             <div class="hd"><span>✓ Call · recent · example</span><span class="tag r">• Verified</span></div>
@@ -141,7 +141,7 @@
 </section>
 
 <!-- FOUR MARKETS -->
-<section class="markets photo" style="--img:url(assets/bg/markets.jpg)">
+<section class="markets photo" id="markets" style="--img:url(assets/bg/markets.jpg)">
   <div class="vline"></div><div class="hline" style="top:150px"></div>
   <div class="wrap"><h2>Four markets, one board</h2></div>
   <div class="mk-grid">
@@ -157,15 +157,15 @@
   <div class="wrap">
     <div class="sec-head">
       <h2>Official theme indexes</h2>
-      <div class="aside">Equal-weight baskets of the on-chain stock tokens. 24h change, live from DexScreener. <span class="select">All indexes ▾</span></div>
+      <div class="aside"><span>Equal-weight baskets of the on-chain stock tokens. 24h change, live from DexScreener.</span> <span class="select">6 indexes</span></div>
     </div>
     <div class="grid3" id="indexGrid"></div>
 
-    <div class="split" style="margin-top:60px">
+    <div class="split" id="calls" style="margin-top:60px">
       <div class="split-l">
         <h2>Make your calls public,<br>or let the data<br>speak for you.</h2>
-        <p>Pick a stock or index and set a direction, target and horizon. The server records your entry, results settle automatically, and every call goes on the public leaderboard.</p>
-        <div class="row"><a class="btn btn-dark" href="#">Make a call ↗</a><a class="btn btn-ghost-dark" href="#">Leaderboard</a></div>
+        <p>Coming soon. Pick a stock or index and set a direction, target and horizon. Your entry is recorded, results settle automatically, and every call goes on a public leaderboard.</p>
+        <div class="row"><span class="btn btn-soft is-soon" aria-disabled="true">Coming soon</span><a class="btn btn-dark" href="https://x.com/paira_xyz" target="_blank" rel="noopener">Get notified on X ↗</a></div>
       </div>
       <div class="split-r">
         <div class="term">
@@ -209,6 +209,7 @@
 
 <div id="site-footer"></div>
 <script src="app.js"></script>
+<script src="nav.js"></script>
 <script type="module" src="index-page.mjs"></script>
 </body>
 </html>

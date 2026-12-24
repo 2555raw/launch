@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Developers &amp; verification · PAIRA Docs</title>
+<meta name="description" content="How to check a launch yourself, without trusting this website.">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<nav class="dnav"><div class="dnav-in">
+  <a class="brand" href="../index.html"><span class="brand-mark">2</span> PAIRA <span class="tag">Docs</span></a>
+  <div class="dnav-r"><a href="../index.html">Home</a><a href="../launch.html">Launch a token</a><a href="https://x.com/paira_xyz" target="_blank" rel="noopener">X ↗</a></div>
+</div></nav>
+<div class="dwrap">
+  <aside class="side"><h5>Guides</h5><ul><li><a href="index.html" class="">Overview</a></li><li><a href="fees.html" class="">Fees & creator rewards</a></li><li><a href="rules.html" class="">Launchpad rules</a></li><li><a href="signing.html" class="">ML-DSA-44 signing</a></li><li><a href="developers.html" class="on">Developers & verification</a></li></ul><h5>Legal</h5><ul><li><a href="terms.html" class="">Terms of Use</a></li><li><a href="privacy.html" class="">Privacy Policy</a></li><li><a href="risk.html" class="">Risk Disclosure</a></li></ul></aside>
+  <main class="doc">
+    <p class="crumb">PAIRA Docs · Guides</p>
+    <h1>Developers &amp; verification</h1>
+    <p class="lead">How to check a launch yourself, without trusting this website.</p>
+    <p class="meta">Last updated 24 December 2026</p>
+    <nav class="toc"><b>On this page</b><ol><li><a href="#contracts">Contracts</a></li><li><a href="#read">Reading launches</a></li><li><a href="#verify">Verifying a signature</a></li><li><a href="#site">Checking the website</a></li></ol></nav>
+    
+<div class="note">The PAIRA launchpad contract is not deployed yet. Until its address is published on the <a href="../index.html#contracts">contracts section</a> of the home page, no launch can be completed, and any address claiming to be the PAIRA launchpad is not ours.</div>
+<h2 id="contracts">Contracts</h2>
+<table><tbody>
+<tr><td>Network</td><td>BNB Smart Chain, chain ID 56</td></tr>
+<tr><td>DEX</td><td>PancakeSwap V3. Factory <code>0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865</code>, position manager <code>0x46A15B0b27311cedF172AB29E4f4766fbE7F4364</code></td></tr>
+<tr><td>Pool fee tier</td><td>10000 (1%), tick spacing 200</td></tr>
+<tr><td>Launchpad</td><td>Published on the <a href="../index.html#contracts">home page</a> once deployed, with its source verified on Sourcify and BscScan</td></tr>
+</tbody></table>
+<h2 id="read">Reading launches</h2>
+<ul>
+<li><code>launchCount()</code> and <code>getLaunches(offset, count)</code> return launches, newest first.</li>
+<li><code>getLaunch(id)</code> returns token, stock token, pool, creator, position ID, launch tick, creation time, block number, launch hash and public key hash.</li>
+<li>The <code>Launched</code>, <code>PqSignature</code>, <code>LaunchMeta</code> and <code>InitialBuy</code> events are all emitted in the block stored in <code>blockNumber</code>, so you only need to read that block.</li>
+</ul>
+<h2 id="verify">Verifying a signature</h2>
+<ol>
+<li>Read the launch with <code>getLaunch(id)</code> and fetch the <code>PqSignature</code> event for that ID from its block.</li>
+<li>Check that <code>keccak256(publicKey)</code> equals the stored <code>pqKeyHash</code>.</li>
+<li>Verify the signature over <code>launchHash</code> with any FIPS 204 ML-DSA-44 implementation.</li>
+</ol>
+<p>The repository includes <code>tools/verify-launch.mjs</code>, which does all three steps against a public RPC and prints <code>signatureValid</code> and <code>keyHashMatches</code>.</p>
+<h2 id="site">Checking the website</h2>
+<ul>
+<li>The site loads no third-party scripts. Its Content Security Policy only allows scripts from its own origin and connections to the BNB Chain RPC (<code>bsc-rpc.publicnode.com</code>) and DexScreener's price API.</li>
+<li>Wallet and signing code is bundled in <code>vendor/chain-libs.js</code> and can be rebuilt with <code>npm run vendor</code> in <code>tools/</code> to compare the hash.</li>
+<li>Prices on the site are read from DexScreener. Only pairs quoted in USDT, USDC, BUSD, USD1, FDUSD or BNB with at least $1,000 of liquidity are used, and prices more than three times away from the reference are ignored.</li>
+</ul>
+
+    <footer class="dfoot">
+      <p>Questions about this page? Contact us through <a href="https://x.com/paira_xyz" target="_blank" rel="noopener">@paira_xyz</a> on X. This is the only official account.</p>
+      <p>PAIRA · BNB Smart Chain (chain ID 56) · ML-DSA-44 (FIPS 204)</p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

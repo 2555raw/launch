@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Overview · PAIRA Docs</title>
+<meta name="description" content="What PAIRA is, what it does on-chain, and where to find each detail.">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<nav class="dnav"><div class="dnav-in">
+  <a class="brand" href="../index.html"><span class="brand-mark">2</span> PAIRA <span class="tag">Docs</span></a>
+  <div class="dnav-r"><a href="../index.html">Home</a><a href="../launch.html">Launch a token</a><a href="https://x.com/paira_xyz" target="_blank" rel="noopener">X ↗</a></div>
+</div></nav>
+<div class="dwrap">
+  <aside class="side"><h5>Guides</h5><ul><li><a href="index.html" class="on">Overview</a></li><li><a href="fees.html" class="">Fees & creator rewards</a></li><li><a href="rules.html" class="">Launchpad rules</a></li><li><a href="signing.html" class="">ML-DSA-44 signing</a></li><li><a href="developers.html" class="">Developers & verification</a></li></ul><h5>Legal</h5><ul><li><a href="terms.html" class="">Terms of Use</a></li><li><a href="privacy.html" class="">Privacy Policy</a></li><li><a href="risk.html" class="">Risk Disclosure</a></li></ul></aside>
+  <main class="doc">
+    <p class="crumb">PAIRA Docs · Guides</p>
+    <h1>Overview</h1>
+    <p class="lead">What PAIRA is, what it does on-chain, and where to find each detail.</p>
+    <p class="meta">Last updated 24 December 2026</p>
+    <nav class="toc"><b>On this page</b><ol><li><a href="#what">What PAIRA is</a></li><li><a href="#launch">What happens in a launch</a></li><li><a href="#earn">What creators earn</a></li><li><a href="#not">What PAIRA does not do</a></li><li><a href="#read">Read next</a></li></ol></nav>
+    
+<div class="note">The PAIRA launchpad contract is not deployed yet. Until its address is published on the <a href="../index.html#contracts">contracts section</a> of the home page, no launch can be completed, and any address claiming to be the PAIRA launchpad is not ours.</div>
+<h2 id="what">What PAIRA is</h2>
+<p>PAIRA is a website and a smart contract on BNB Smart Chain. With them you can create a new token whose only market is a PancakeSwap V3 pool against the on-chain token of a Chinese listed company, such as Alibaba (BABAB), Tencent (TCENTx) or JD.com (JDon).</p>
+<p>The website is an interface. It does not hold your funds and it has no accounts. Every action happens in your own wallet and is settled by the contract.</p>
+<h2 id="launch">What happens in a launch</h2>
+<ol>
+<li>You pick one of the allowed stock tokens and choose a name, ticker and optional description and links.</li>
+<li>Your browser generates an ML-DSA-44 key pair and signs a hash of every launch parameter. See <a href="signing.html">ML-DSA-44 signing</a>.</li>
+<li>One transaction creates the token with a fixed supply of 1,000,000,000, creates the pool, puts the entire supply into it as one-sided liquidity from the launch price upward, and records the signature on-chain. If you chose a first buy, it runs in the same transaction, so nobody can trade before you.</li>
+<li>The liquidity position stays in the launchpad contract forever. The contract has no function that can withdraw it.</li>
+</ol>
+<h2 id="earn">What creators earn</h2>
+<p>The pool charges a 1% fee on every trade. 50% of the fees earned by the launch liquidity goes to the creator and 50% to the PAIRA treasury. Anyone can trigger the payout. Details in <a href="fees.html">Fees &amp; creator rewards</a>.</p>
+<h2 id="not">What PAIRA does not do</h2>
+<ul>
+<li>It does not issue, hold or redeem the stock tokens. They are issued by third parties (Ondo, bStocks, xStocks) under their own terms.</li>
+<li>It does not give the tokens you create any claim on the companies whose stock tokens they are paired with. A token paired with Alibaba is not an Alibaba share and is not endorsed by Alibaba.</li>
+<li>It does not offer investment advice, custody, or any guarantee of price or liquidity.</li>
+</ul>
+<h2 id="read">Read next</h2>
+<ul><li><a href="rules.html">Launchpad rules</a>: limits the contract enforces.</li><li><a href="risk.html">Risk Disclosure</a>: read before you launch or trade.</li><li><a href="terms.html">Terms of Use</a> and <a href="privacy.html">Privacy Policy</a>.</li></ul>
+
+    <footer class="dfoot">
+      <p>Questions about this page? Contact us through <a href="https://x.com/paira_xyz" target="_blank" rel="noopener">@paira_xyz</a> on X. This is the only official account.</p>
+      <p>PAIRA · BNB Smart Chain (chain ID 56) · ML-DSA-44 (FIPS 204)</p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

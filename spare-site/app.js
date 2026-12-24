@@ -935,11 +935,18 @@
   ];
   const escW = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const tileOf = g => `<span class="wm-ic"><img alt="" src="assets/w-${g.img}.svg"></span>`;
+  const KNOWN_LOGO = {
+    'io.metamask': 'metamask', metamask: 'metamask', 'app.phantom': 'phantom', phantom: 'phantom',
+    'com.trustwallet.app': 'trust', trust: 'trust', 'com.binance.wallet': 'binance', binance: 'binance',
+    'com.okex.wallet': 'okx', okx: 'okx', 'io.rabby': 'rabby', rabby: 'rabby', 'com.coinbase.wallet': 'coinbase', coinbase: 'coinbase',
+  };
   function renderWallets() {
     const box = $('#wmInstalled'); if (!box) return;
     const list = [...WALLETS.values()];
     const inst = list.map((d, k) => {
-      const src = /^data:image\/(svg\+xml|png|webp|jpeg)[;,]/.test(d.info.icon || '') ? d.info.icon : '';
+      // known wallets get their own logo from assets/; any other wallet uses the icon it announces
+      const known = KNOWN_LOGO[d.info.rdns] || KNOWN_LOGO[(d.info.name || '').toLowerCase().replace(/ wallet$/, '')];
+      const src = known ? `assets/w-${known}.svg` : /^(data:image\/(svg\+xml|png|webp|jpeg)[;,]|https:\/\/)/.test(d.info.icon || '') ? d.info.icon : '';
       return `<button class="wm-row" data-wk="${k}"><span class="wm-ic">${src ? `<img alt="" src="${escW(src)}">` : `<b>${escW((d.info.name || '?')[0])}</b>`}</span><span class="wm-name">${escW(d.info.name)}</span><span class="wm-pill">${L('已安装', 'Installed')}</span></button>`;
     });
     if (!list.length && window.ethereum) inst.push(`<button class="wm-row" data-wk="injected"><span class="wm-ic">${icon('i-wallet')}</span><span class="wm-name">${L('浏览器钱包', 'Browser wallet')}</span><span class="wm-pill">${L('已安装', 'Installed')}</span></button>`);

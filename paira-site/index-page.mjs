@@ -1,7 +1,7 @@
 // Page script for index.html
 import { LAUNCHPAD, pub, launchpadAbi, erc20Abi, wireConnectButtons, short, verifyLaunch } from "./chain.mjs";
-await new Promise((r) => (window.PAIRA ? r() : document.addEventListener("DOMContentLoaded", () => setTimeout(r))));
-const { STOCKS, toast } = window.PAIRA;
+await new Promise((r) => (window.Pearity ? r() : document.addEventListener("DOMContentLoaded", () => setTimeout(r))));
+const { STOCKS, toast } = window.Pearity;
 wireConnectButtons(toast);
 if (LAUNCHPAD) {
   document.getElementById("lpNote").innerHTML = `Launchpad contract: <a href="https://bscscan.com/address/${LAUNCHPAD}#code" target="_blank" rel="noopener">${short(LAUNCHPAD)} ↗</a>. Each launch records its ML-DSA-44 public key and signature on-chain so anyone can verify them; the lattice signature itself is not checked by the contract. None of these contracts has had a third-party audit.`;

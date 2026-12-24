@@ -1,4 +1,4 @@
-/* PAIRA docs: charcoal frame, white paper, readable type */
+/* Pearity docs: charcoal frame, white paper, readable type */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 70px; }
 body { background: #222; color: #1d1d1f; font-family: "Source Sans 3", system-ui, sans-serif; font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }

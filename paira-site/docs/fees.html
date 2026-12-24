@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Fees &amp; creator rewards · PAIRA Docs</title>
-<meta name="description" content="Every fee PAIRA or the pool charges, who receives it, and how creators collect.">
+<title>Fees &amp; creator rewards · Pearity Docs</title>
+<meta name="description" content="Every fee Pearity or the pool charges, who receives it, and how creators collect.">
 <link rel="icon" href="../assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -13,25 +13,25 @@
 </head>
 <body>
 <nav class="dnav"><div class="dnav-in">
-  <a class="brand" href="../index.html"><span class="brand-mark">2</span> PAIRA <span class="tag">Docs</span></a>
+  <a class="brand" href="../index.html"><span class="brand-mark">P</span> Pearity <span class="tag">Docs</span></a>
   <div class="dnav-r"><a href="../index.html">Home</a><a href="../launch.html">Launch a token</a><a href="https://x.com/paira_xyz" target="_blank" rel="noopener">X ↗</a></div>
 </div></nav>
 <div class="dwrap">
   <aside class="side"><h5>Guides</h5><ul><li><a href="index.html" class="">Overview</a></li><li><a href="fees.html" class="on">Fees & creator rewards</a></li><li><a href="rules.html" class="">Launchpad rules</a></li><li><a href="signing.html" class="">ML-DSA-44 signing</a></li><li><a href="developers.html" class="">Developers & verification</a></li></ul><h5>Legal</h5><ul><li><a href="terms.html" class="">Terms of Use</a></li><li><a href="privacy.html" class="">Privacy Policy</a></li><li><a href="risk.html" class="">Risk Disclosure</a></li></ul></aside>
   <main class="doc">
-    <p class="crumb">PAIRA Docs · Guides</p>
+    <p class="crumb">Pearity Docs · Guides</p>
     <h1>Fees &amp; creator rewards</h1>
-    <p class="lead">Every fee PAIRA or the pool charges, who receives it, and how creators collect.</p>
+    <p class="lead">Every fee Pearity or the pool charges, who receives it, and how creators collect.</p>
     <p class="meta">Last updated 24 December 2026</p>
     <nav class="toc"><b>On this page</b><ol><li><a href="#summary">Summary</a></li><li><a href="#launch-fee">Launch fee</a></li><li><a href="#creator-rewards">Creator rewards</a></li><li><a href="#owed">If a payment fails</a></li><li><a href="#examples">Example</a></li></ol></nav>
     
 <h2 id="summary">Summary</h2>
 <table><thead><tr><th>Fee</th><th>Amount</th><th>Paid by</th><th>Goes to</th></tr></thead><tbody>
-<tr><td>Launch fee</td><td>0.005 BNB per launch</td><td>The creator, in the launch transaction</td><td>PAIRA treasury</td></tr>
+<tr><td>Launch fee</td><td>0.005 BNB per launch</td><td>The creator, in the launch transaction</td><td>Pearity treasury</td></tr>
 <tr><td>Pool trading fee</td><td>1% of each trade</td><td>Traders in the pool</td><td>Liquidity providers. For the launch liquidity: 50% creator, 50% treasury</td></tr>
 <tr><td>Network fee (gas)</td><td>Set by BNB Chain</td><td>Whoever sends the transaction</td><td>BNB Chain validators</td></tr>
 </tbody></table>
-<p>PAIRA charges nothing else: no fee to trade, no fee to collect rewards, no withdrawal fee.</p>
+<p>Pearity charges nothing else: no fee to trade, no fee to collect rewards, no withdrawal fee.</p>
 <h2 id="launch-fee">Launch fee</h2>
 <p>The launch fee is set in the contract (<code>launchFee</code>) and is currently planned at 0.005 BNB. The contract owner can change it for future launches, but never above the hard limit of 0.05 BNB (<code>MAX_LAUNCH_FEE</code>), which is fixed in the code. The exact amount must be sent with the launch or the transaction reverts, so you can never be charged more than what your wallet shows.</p>
 <p>If the treasury cannot receive BNB, the launch still succeeds. The fee is kept in the contract (<code>unsentFees</code>) and anyone can forward it later with <code>sweepFees()</code>.</p>
@@ -50,7 +50,7 @@
 
     <footer class="dfoot">
       <p>Questions about this page? Contact us through <a href="https://x.com/paira_xyz" target="_blank" rel="noopener">@paira_xyz</a> on X. This is the only official account.</p>
-      <p>PAIRA · BNB Smart Chain (chain ID 56) · ML-DSA-44 (FIPS 204)</p>
+      <p>Pearity · BNB Smart Chain (chain ID 56) · ML-DSA-44 (FIPS 204)</p>
     </footer>
   </main>
 </div>

@@ -3,8 +3,8 @@ import { LAUNCHPAD, pub, launchpadAbi, erc20Abi, connect, getAccount, getWallet,
 import { launchTickFor, sqrtPriceX96For, priceAtTick, SUPPLY } from "./launch-math.mjs";
 import { parseUnits, decodeEventLog, toHex, ml_dsa44 } from "./vendor/chain-libs.js";
 
-await new Promise((r) => (window.PAIRA ? r() : document.addEventListener("DOMContentLoaded", () => setTimeout(r))));
-const { STOCKS, toast } = window.PAIRA;
+await new Promise((r) => (window.Pearity ? r() : document.addEventListener("DOMContentLoaded", () => setTimeout(r))));
+const { STOCKS, toast } = window.Pearity;
 const $ = (s) => document.querySelector(s);
 const btn = $("#launchBtn"), box = $("#sigBox");
 const TARGET_CAP_USD = 5000;
@@ -110,7 +110,7 @@ btn.addEventListener("click", async () => {
     // the creator keeps the key: it is what lets them prove authorship of this launch later
     const file = new Blob([JSON.stringify({ scheme: "ML-DSA-44", launchpad: LAUNCHPAD, token, launchHash: hash,
       publicKey: toHex(keys.publicKey), secretKey: toHex(keys.secretKey) }, null, 2)], { type: "application/json" });
-    lines.push(`<div><a download="paira-mldsa44-${(token || "launch").slice(0, 10)}.json" href="${URL.createObjectURL(file)}">Download your ML-DSA-44 key ↓</a> — keep it private; it proves you made this launch.</div>`);
+    lines.push(`<div><a download="pearity-mldsa44-${(token || "launch").slice(0, 10)}.json" href="${URL.createObjectURL(file)}">Download your ML-DSA-44 key ↓</a> — keep it private; it proves you made this launch.</div>`);
     show(lines);
     keys = null; // a fresh key for the next launch
   } catch (e) {

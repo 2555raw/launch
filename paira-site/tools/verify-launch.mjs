@@ -1,4 +1,4 @@
-// Verifies the ML-DSA-44 signature of a PAIRA launch from its on-chain events.
+// Verifies the ML-DSA-44 signature of a Pearity launch from its on-chain events.
 // usage: node verify-launch.mjs <launchpad address> <launch id> [rpc url]
 import { createPublicClient, http, parseAbiItem, hexToBytes } from "viem";
 import { bsc } from "viem/chains";

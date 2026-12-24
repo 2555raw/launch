@@ -1,4 +1,4 @@
-# Auditoría interna — PAIRA launchpad
+# Auditoría interna — Pearity launchpad
 
 Fecha: 23-12-2026 · Alcance: `contracts/src/PairaLaunchpad.sol` (incluye `PairaToken`), la web (`index.html`, `launch.html`, `chain.mjs`, `launch-math.mjs`, `index-page.mjs`, `launch-page.mjs`, `app.js`) y `tools/verify-launch.mjs`.
 

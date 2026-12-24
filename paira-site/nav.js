@@ -1,4 +1,4 @@
-/* PAIRA — top bar behaviour: search (⌘K / Ctrl+K), 中/EN language switch, active section.
+/* Pearity — top bar behaviour: search (⌘K / Ctrl+K), 中/EN language switch, active section.
    Loaded after app.js, which defines STOCKS, INDEXES, logo(), fmtPx(), fmtPct(), cls() and calls setupNav(). */
 
 /* ---------- 中文 / English ---------- */
@@ -54,12 +54,12 @@ const ZH = {
     "发射平台合约：尚未部署——部署后地址会显示在这里。每次发射都会在链上记录 ML-DSA-44 公钥和签名，任何人都可以验证；格签名本身不由合约校验（gas 成本过高）。这些合约均未经过第三方审计。",
   "抗量子签名发射平台 · ONE STOCK · ONE TOKEN · ONE SIGNATURE": "抗量子签名发射平台 · 一只股票 · 一个代币 · 一个签名",
   "Pick an HK stock.<br>Launch your token.": "选择一只港股。<br>发射你的代币。",
-  "Build the market you believe in.<br>SH · SZ · HK · US-listed, one entry point.<br>抗量子签名发射平台": "建立你相信的市场。<br>沪 · 深 · 港 · 美股，一个入口。<br>抗量子签名发射平台",
+  "Build the market you believe in.<br>SH · SZ · HK · US-listed, one entry point.<br>抗量子签名发射平台": "配瑞 Pearity · 建立你相信的市场。<br>沪 · 深 · 港 · 美股，一个入口。<br>抗量子签名发射平台",
   "Product": "产品", "Theme indexes": "主题指数", "Docs": "文档", "Overview": "概览", "Fees &amp; creator rewards": "费用与创建者奖励",
   "Launchpad rules": "发射规则", "ML-DSA-44 signing": "ML-DSA-44 签名", "Developers": "开发者", "Legal": "法律",
   "Terms of Use": "使用条款", "Privacy Policy": "隐私政策", "Risk Disclosure": "风险披露", "Community": "社区",
-  "PAIRA provides tools for launching and tracking tokens on-chain; nothing here is investment advice. Prices come from DexScreener and may be delayed. Tracking-only indexes cannot be bought; their performance is computed from public market data. Tokenized securities are not offered to US persons or restricted regions.":
-    "PAIRA 提供链上发射和跟踪代币的工具；本网站内容不构成投资建议。价格来自 DexScreener，可能有延迟。仅供跟踪的指数无法购买，其表现根据公开市场数据计算。代币化证券不向美国人士或受限地区提供。",
+  "Pearity provides tools for launching and tracking tokens on-chain; nothing here is investment advice. Prices come from DexScreener and may be delayed. Tracking-only indexes cannot be bought; their performance is computed from public market data. Tokenized securities are not offered to US persons or restricted regions.":
+    "配瑞提供链上发射和跟踪代币的工具；本网站内容不构成投资建议。价格来自 DexScreener，可能有延迟。仅供跟踪的指数无法购买，其表现根据公开市场数据计算。代币化证券不向美国人士或受限地区提供。",
   // launch page
   "Pick a Hong Kong or US-listed Chinese stock and your token will trade against its on-chain stock token. Launching needs no liquidity capital: the full 1B supply goes into a pool, provided one-sided upward from the launch price, and is locked forever. Every launch is signed with an ML-DSA-44 post-quantum key (抗量子签名).":
     "选择一只港股或美股上市的中国股票，你的代币将与其链上股票代币进行交易。发射无需流动性资金：全部 10 亿供应量从发射价向上单边进入池子，并永久锁定。每次发射都使用 ML-DSA-44 抗量子密钥签名（抗量子签名）。",
@@ -195,24 +195,24 @@ const TERMS_VERSION = "2026-12-24"; // bump when Terms, Privacy or Risk Disclosu
 const CONSENT_KEY = "paira.consent";
 const CONSENT_TXT = {
   en: {
-    k: "Before you continue", h: "Accept the terms to use PAIRA",
-    p: "PAIRA is software that prepares transactions you sign with your own wallet. Launches are permanent and new tokens can lose all their value.",
+    k: "Before you continue", h: "Accept the terms to use Pearity",
+    p: "Pearity is software that prepares transactions you sign with your own wallet. Launches are permanent and new tokens can lose all their value.",
     c: [
       'I have read and agree to the <a href="docs/terms.html" target="_blank" rel="noopener">Terms of Use</a> and the <a href="docs/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.',
       'I have read the <a href="docs/risk.html" target="_blank" rel="noopener">Risk Disclosure</a> and understand I can lose all the money I use.',
       "I am at least 18 years old.",
-      "I am not a US person, not in a sanctioned or restricted region, and using PAIRA is legal where I live.",
+      "I am not a US person, not in a sanctioned or restricted region, and using Pearity is legal where I live.",
     ],
     ok: "Accept and continue", no: "Leave", note: "Your choice is saved only in this browser.",
   },
   zh: {
-    k: "继续之前", h: "接受条款以使用 PAIRA",
-    p: "PAIRA 是一款准备交易的软件，交易由你用自己的钱包签名。发射是永久的，新代币可能失去全部价值。",
+    k: "继续之前", h: "接受条款以使用配瑞",
+    p: "配瑞是一款准备交易的软件，交易由你用自己的钱包签名。发射是永久的，新代币可能失去全部价值。",
     c: [
       '我已阅读并同意<a href="docs/terms.html" target="_blank" rel="noopener">使用条款</a>和<a href="docs/privacy.html" target="_blank" rel="noopener">隐私政策</a>。',
       '我已阅读<a href="docs/risk.html" target="_blank" rel="noopener">风险披露</a>，并了解我可能损失投入的全部资金。',
       "我已年满 18 岁。",
-      "我不是美国人士，不在受制裁或受限地区，并且在我所在地使用 PAIRA 是合法的。",
+      "我不是美国人士，不在受制裁或受限地区，并且在我所在地使用配瑞是合法的。",
     ],
     ok: "接受并继续", no: "离开", note: "你的选择只保存在此浏览器中。",
   },

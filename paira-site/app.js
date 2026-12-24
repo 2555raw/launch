@@ -1,4 +1,4 @@
-/* PAIRA — shared data and behaviour for index.html and launch.html.
+/* Pearity — shared data and behaviour for index.html and launch.html.
    Prices are demo figures with a small random drift; there is no market feed. */
 
 // The stock tokens a launch can pair with, on BNB Chain. Addresses are checked on-chain by the
@@ -100,7 +100,7 @@ function header(active) {
   ];
   return `
   <nav class="nav"><div class="nav-in">
-    <a class="brand" href="index.html"><span class="brand-mark">2</span> PAIRA</a>
+    <a class="brand" href="index.html"><span class="brand-mark">P</span> Pearity</a>
     <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
     <div class="nav-links" id="navLinks">
       ${links.map(([l, href, spy, newTab]) => `<a href="${href}" data-i18n data-spy="${spy}" class="${l === active ? "active" : ""}" ${newTab ? ext : ""}>${l}</a>`).join("")}
@@ -126,15 +126,15 @@ function footer() {
   return `
   <footer class="foot"><div class="wrap">
     <div class="foot-in">
-      <div><a class="brand" href="index.html"><span class="brand-mark">2</span> PAIRA</a>
+      <div><a class="brand" href="index.html"><span class="brand-mark">P</span> Pearity</a>
         <p>Build the market you believe in.<br>SH · SZ · HK · US-listed, one entry point.<br>抗量子签名发射平台</p></div>
       ${col("Product", [["Launch a token", "launch.html"], ["Live launches", home("#launches")], ["Stock pairs", home("#markets")], ["Theme indexes", home("#indexes")], ["Verified contracts", home("#contracts")]])}
       ${col("Docs", [["Overview", doc("index"), 1], ["Fees & creator rewards", doc("fees"), 1], ["Launchpad rules", doc("rules"), 1], ["ML-DSA-44 signing", doc("signing"), 1], ["Developers", doc("developers"), 1]])}
       ${col("Legal", [["Terms of Use", doc("terms"), 1], ["Privacy Policy", doc("privacy"), 1], ["Risk Disclosure", doc("risk"), 1]])}
       ${col("Community", [["X · @paira_xyz ↗", X_URL, 1]])}
     </div>
-    <p class="foot-legal" data-i18n>PAIRA provides tools for launching and tracking tokens on-chain; nothing here is investment advice. Prices come from DexScreener and may be delayed. Tracking-only indexes cannot be bought; their performance is computed from public market data. Tokenized securities are not offered to US persons or restricted regions.</p>
-    <div class="foot-meta">BNB Smart Chain · Chain ID 56 · ML-DSA-44 (FIPS 204) · Red ↑ up · Green ↓ down · © 2026 PAIRA</div>
+    <p class="foot-legal" data-i18n>Pearity provides tools for launching and tracking tokens on-chain; nothing here is investment advice. Prices come from DexScreener and may be delayed. Tracking-only indexes cannot be bought; their performance is computed from public market data. Tokenized securities are not offered to US persons or restricted regions.</p>
+    <div class="foot-meta">BNB Smart Chain · Chain ID 56 · ML-DSA-44 (FIPS 204) · Red ↑ up · Green ↓ down · © 2026 Pearity</div>
   </div></footer>`;
 }
 
@@ -218,7 +218,7 @@ function renderLanding() {
       const ch = cs.reduce((a, s) => a + (s.ch || 0), 0) / cs.length;
       const mk = [...new Set(cs.map((s) => (s.code.includes(".HK") ? "Hong Kong" : "US-listed")))];
       return `<div class="icard">
-        <div class="ic-h"><div><b>${ix.n}</b><small class="mono">${ix.t} · PAIRA INDEX</small></div><div class="ic-ch"><span class="${cls(ch)}">${fmtPct(ch)}</span><small>24h · equal weight</small></div></div>
+        <div class="ic-h"><div><b>${ix.n}</b><small class="mono">${ix.t} · PEARITY INDEX</small></div><div class="ic-ch"><span class="${cls(ch)}">${fmtPct(ch)}</span><small>24h · equal weight</small></div></div>
         <p>${ix.d}</p>
         <div class="ic-logos">${cs.map((s) => logo(s)).join("")}<span class="pill-mute">Tracking only</span></div>
         <div class="ic-foot"><span>${mk.join(" · ")} · ${cs.length} constituents</span><a href="launch.html?s=${slug2(cs[0])}">Launch →</a></div>
@@ -341,5 +341,5 @@ document.addEventListener("DOMContentLoaded", () => {
   renderLaunch();
   renderContracts();
   setupNav();
-  window.PAIRA = { STOCKS, toast, fmtPx };
+  window.Pearity = { STOCKS, toast, fmtPx };
 });

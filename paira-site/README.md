@@ -1,4 +1,4 @@
-# PAIRA — launchpad de tokens emparejados con acciones chinas (BNB Chain)
+# Pearity — launchpad de tokens emparejados con acciones chinas (BNB Chain)
 
 抗量子签名发射平台 — quantum-resistant signature launch platform.
 

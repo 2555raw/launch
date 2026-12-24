@@ -1,4 +1,4 @@
-// Wallet and launchpad contract access for the PAIRA pages.
+// Wallet and launchpad contract access for the Pearity pages.
 // viem and ML-DSA come from a local bundle (tools/package.json: npm run vendor), never from a CDN.
 import {
   createPublicClient, createWalletClient, custom, http, parseAbi, getAddress, formatUnits, bsc,

@@ -82,7 +82,7 @@ function toast(msg) {
 }
 
 /* ---------- shared chrome ---------- */
-const X_URL = "https://x.com/paira_xyz";
+const X_URL = "https://x.com/Pearitybnb";
 const onHome = () => !!document.querySelector(".hero");
 const home = (hash) => (onHome() ? hash : `index.html${hash}`);
 const doc = (p) => `docs/${p}.html`;
@@ -113,7 +113,7 @@ function header(active) {
         </label>
         <div class="search-pop" id="searchList" role="listbox" hidden></div>
       </div>
-      <a class="chip-btn" href="${X_URL}" ${ext}><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z"/></svg>@paira_xyz</a>
+      <a class="chip-btn" href="${X_URL}" ${ext}><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z"/></svg>@Pearitybnb</a>
       <div class="lang" role="group" aria-label="Language"><button data-lang="zh" aria-label="中文 (Chinese)">中</button><button data-lang="en" aria-label="English">EN</button></div>
       <a class="btn btn-coral" href="launch.html" data-i18n>Launch a token</a>
       <button class="btn btn-dark" data-connect>Connect wallet</button>
@@ -131,7 +131,7 @@ function footer() {
       ${col("Product", [["Launch a token", "launch.html"], ["Live launches", home("#launches")], ["Stock pairs", home("#markets")], ["Theme indexes", home("#indexes")], ["Verified contracts", home("#contracts")]])}
       ${col("Docs", [["Overview", doc("index"), 1], ["Fees & creator rewards", doc("fees"), 1], ["Launchpad rules", doc("rules"), 1], ["ML-DSA-44 signing", doc("signing"), 1], ["Developers", doc("developers"), 1]])}
       ${col("Legal", [["Terms of Use", doc("terms"), 1], ["Privacy Policy", doc("privacy"), 1], ["Risk Disclosure", doc("risk"), 1]])}
-      ${col("Community", [["X · @paira_xyz ↗", X_URL, 1]])}
+      ${col("Community", [["X · @Pearitybnb ↗", X_URL, 1]])}
     </div>
     <p class="foot-legal" data-i18n>Pearity provides tools for launching and tracking tokens on-chain; nothing here is investment advice. Prices come from DexScreener and may be delayed. Tracking-only indexes cannot be bought; their performance is computed from public market data. Tokenized securities are not offered to US persons or restricted regions.</p>
     <div class="foot-meta">BNB Smart Chain · Chain ID 56 · ML-DSA-44 (FIPS 204) · Red ↑ up · Green ↓ down · © 2026 Pearity</div>

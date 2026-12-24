@@ -5,7 +5,7 @@
 const ZH = {
   "Launch": "发射", "Trade": "交易", "Markets": "市场", "Indexes": "指数", "Calls": "观点", "Revenue": "收入", "Rewards": "奖励",
   "Launch a token": "发射代币", "Launch a token ↗": "发射代币 ↗", "Browse tokens": "浏览代币", "See indexes": "查看指数",
-  "𝕏 Follow @paira_xyz for new launches ↗": "𝕏 关注 @paira_xyz 获取最新发射 ↗",
+  "𝕏 Follow @Pearitybnb for new launches ↗": "𝕏 关注 @Pearitybnb 获取最新发射 ↗",
   "Launch tokens paired<br>with HK stocks.": "发射与港股<br>配对的代币。",
   "Pick a Hong Kong stock, name your token and launch in seconds. Every token is paired with a real on-chain stock token, and every launch is signed with an ML-DSA-44 post-quantum key, recorded on-chain for anyone to verify. Liquidity is locked forever, the launch liquidity never sells below the launch price, and trading fees go to the creator.":
     "选择一只港股，为你的代币命名，几秒内即可发射。每个代币都与真实的链上股票代币配对，每次发射都使用 ML-DSA-44 抗量子密钥签名并记录在链上，任何人都可以验证。流动性永久锁定，发射流动性永远不会低于发射价卖出，交易手续费归创建者。",

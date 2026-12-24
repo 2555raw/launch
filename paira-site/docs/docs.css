@@ -55,3 +55,19 @@ th { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: u
   .dnav-r a:not(:first-child) { display: none; }
   table { display: block; overflow-x: auto; }
 }
+
+/* pear theme */
+body { background: #1d1f12; color: #2a2612; }
+.dnav { background: rgba(22,24,13,.96); border-bottom-color: #2c2f1a; }
+.brand-pear { width: 26px; height: 26px; image-rendering: pixelated; }
+.tag { border-color: #3a3d26; color: #a8a585; }
+.side { color: #c4c2a0; }
+.side a:hover { background: #2a2d18; }
+.side a.on { background: #fdf8e6; color: #2a2612; }
+.doc { background: #fdf8e6; }
+.toc, th { background: #f6eecd; }
+th, td, .meta, .dfoot { border-color: #e9dfb8; }
+code { background: #f1e8c4; }
+.doc p a, .doc li a, .doc td a, .note a, .dfoot a, .toc a { color: #5d6a0a; }
+.note { border-left-color: #a8c024; background: #f2f4d6; }
+.note.warn { border-left-color: #8c5a22; background: #f6ead2; }

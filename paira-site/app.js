@@ -100,7 +100,7 @@ function header(active) {
   ];
   return `
   <nav class="nav"><div class="nav-in">
-    <a class="brand" href="index.html"><span class="brand-mark">P</span> Pearity</a>
+    <a class="brand" href="index.html"><img class="brand-pear" src="assets/pear.svg" alt="" width="26" height="26"> Pearity</a>
     <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
     <div class="nav-links" id="navLinks">
       ${links.map(([l, href, spy, newTab]) => `<a href="${href}" data-i18n data-spy="${spy}" class="${l === active ? "active" : ""}" ${newTab ? ext : ""}>${l}</a>`).join("")}
@@ -126,7 +126,7 @@ function footer() {
   return `
   <footer class="foot"><div class="wrap">
     <div class="foot-in">
-      <div><a class="brand" href="index.html"><span class="brand-mark">P</span> Pearity</a>
+      <div><a class="brand" href="index.html"><img class="brand-pear" src="assets/pear.svg" alt="" width="26" height="26"> Pearity</a>
         <p>Build the market you believe in.<br>SH · SZ · HK · US-listed, one entry point.<br>抗量子签名发射平台</p></div>
       ${col("Product", [["Launch a token", "launch.html"], ["Live launches", home("#launches")], ["Stock pairs", home("#markets")], ["Theme indexes", home("#indexes")], ["Verified contracts", home("#contracts")]])}
       ${col("Docs", [["Overview", doc("index"), 1], ["Fees & creator rewards", doc("fees"), 1], ["Launchpad rules", doc("rules"), 1], ["ML-DSA-44 signing", doc("signing"), 1], ["Developers", doc("developers"), 1]])}
@@ -171,10 +171,10 @@ const PALS = {
 };
 
 function placeButterflies() {
+  // decorative pixel pears (the logo), placed where the markup asks for them
   document.querySelectorAll("[data-bfly]").forEach((el) => {
-    const [size, pal] = el.dataset.bfly.split(",");
-    const p = PALS[pal] || PALS.p;
-    el.innerHTML = butterfly(+size, p);
+    const size = +el.dataset.bfly.split(",")[0];
+    el.innerHTML = `<img src="assets/pear.svg" alt="" width="${size}" height="${size}">`;
   });
 }
 

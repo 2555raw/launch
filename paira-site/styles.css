@@ -419,3 +419,75 @@ a.select:hover { background: #f0f0f0; }
   .nav-links.open { display: flex; flex-direction: column; position: absolute; left: 0; right: 0; top: 50px; background: #1b1b1b; border-bottom: 1px solid #2a2a2a; padding: 8px 12px 14px; }
   .nav-links.open a { padding: 10px 8px; font-size: 15px; }
 }
+
+/* ======================================================================
+   PEAR THEME — colours taken from the logo: olive and pear greens,
+   cream flesh, brown stem.
+   ====================================================================== */
+:root {
+  --bg: #1d1f12;        /* deep olive-black */
+  --bg-2: #16180d;
+  --bg-3: #262915;
+  --card: #fdf8e6;      /* pear flesh */
+  --card-2: #f6eecd;
+  --line: #e9dfb8;
+  --line-2: #d9cc96;
+  --ink: #2a2612;
+  --ink-2: #4a4528;
+  --muted: #8c865e;
+  --muted-d: #a8a585;
+  --accent: #a8c024;    /* pear green */
+  --pear-dark: #727e0c;
+  --pear-light: #d8de48;
+  --stem: #8c5a22;
+}
+body { background: var(--bg); }
+.nav { background: rgba(22,24,13,.94); border-bottom-color: #2c2f1a; }
+.brand-pear { width: 26px; height: 26px; image-rendering: pixelated; flex: none; }
+.nav-links a { color: #b5b48e; }
+.nav-links a.active::before { background: var(--accent); }
+.search { background: #23261a; border-color: #3a3d26; }
+.chip-btn, .lang, .menu-btn { border-color: #3a3d26; }
+.lang button.on { background: var(--pear-light); color: #1d1f12; }
+.nav .btn-coral { background: var(--card); color: var(--ink); }
+.nav .btn-dark { background: var(--accent); color: #1d1f12; }
+.nav .btn-dark:hover { background: var(--pear-light); }
+.btn-white, .btn-coral { background: var(--card); color: var(--ink); }
+.btn-white:hover, .btn-coral:hover { background: #fff; }
+.btn-dark { background: #2a2612; color: var(--card); }
+.btn-dark:hover { background: #3d3820; }
+.btn-soft, .btn-ghost-dark { background: var(--card-2); color: var(--ink); }
+.btn-glass { background: rgba(253,248,230,.16); border-color: rgba(253,248,230,.34); }
+
+/* cards: pear flesh instead of white */
+.hcard, .lcard, .icard, .band-card, .feat, .ct, .panel, .split, .call, .search-pop { background: var(--card); color: var(--ink); }
+.pick-card { background: var(--card); }
+.stock-row:hover, .sr.on, .sr:hover { background: var(--card-2); }
+.pick { background: var(--card-2); }
+.pick:hover { background: #efe5bd; }
+.pick.on { background: var(--card); border-color: var(--pear-dark); }
+.ct-addr { background: var(--card-2); }
+.ct-addr:hover { background: #efe5bd; }
+.ct-kind, .step .n { color: var(--accent); }
+.select { background: var(--card); color: var(--ink); }
+.pill { background: rgba(29,31,18,.45); }
+.step { background: var(--bg-3); }
+.marquee-sec { border-color: #2c2f1a; }
+.foot { background: var(--bg-2); border-top-color: #2c2f1a; }
+.foot-legal { border-top-color: #2c2f1a; }
+.contracts-note { border-left-color: var(--accent); }
+.cta-card { background: repeating-linear-gradient(180deg, #fdf8e6 0 2px, #f6eecd 2px 4px); }
+.mk-ic { background: var(--card); color: var(--ink); }
+.pill-ok { background: #eef3cf; color: #5d6a0a; }
+.pill-mute { background: #f1ead0; }
+.toast { background: var(--card); border-left-color: var(--accent); }
+.lp .btn-coral { background: #2a2612; color: var(--card); }
+.lp .btn-coral:hover { background: #3d3820; }
+.fld input, .fld textarea, .buy-in { background: #fffdf3; }
+.upload { background: var(--card-2); }
+
+/* decorative pears */
+.bfly img { display: block; image-rendering: pixelated; }
+.bfly { filter: drop-shadow(0 10px 14px rgba(30,30,10,.28)); }
+.bfly:nth-of-type(2n) img { transform: scaleX(-1) rotate(-8deg); }
+.bfly:nth-of-type(3n) img { transform: rotate(10deg); }

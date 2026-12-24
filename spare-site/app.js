@@ -1213,6 +1213,10 @@
     const code = $('#tkCaText');
     code.dataset.en = FIGXI_CA; code.dataset.zh = FIGXI_CA; code.textContent = FIGXI_CA; code.classList.add('set');
     $('#tkCopy').hidden = false;
+    // the hero shows the address too, once it is set
+    $('#heroCaText').textContent = FIGXI_CA; $('#heroCaText').title = FIGXI_CA;
+    $('#heroCaFlap').href = FLAP_URL; $('#heroCa').hidden = false;
+    $('#heroCaCopy').addEventListener('click', () => navigator.clipboard?.writeText(FIGXI_CA).then(() => toast(L('合约地址已复制', 'Contract address copied')), () => {}));
   }
   fillToken();
   $('#tkCopy').addEventListener('click', () => {

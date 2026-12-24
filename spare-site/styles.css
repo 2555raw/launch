@@ -1014,3 +1014,17 @@ html:lang(en) .search-box { width: 196px; }
 .hero-art .hl.soft { stroke-width: .5; stroke-opacity: .26; }
 .hero-art .blade { fill: var(--card); fill-opacity: .55; stroke-opacity: .38; }
 .hero-art .pcie { fill-opacity: .9; stroke-opacity: .6; }
+/* hero contract address line, shown only once $FIGXI's address is set */
+.hero-ca { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; height: 42px; padding: 0 6px 0 6px; border-radius: 10px; background: var(--gray-100); box-shadow: inset 0 0 0 1px var(--gray-200); max-width: 100%; }
+.hero-ca[hidden] { display: none; }
+.hero-ca-tk { display: inline-flex; align-items: center; height: 30px; padding: 0 10px; border-radius: 7px; background: linear-gradient(90deg, #cfd3d6, #f08a55 60%, #e2561f); color: #111; font-size: 13px; font-weight: 600; }
+.hero-ca-lab { font-size: 12px; font-weight: 600; color: var(--gray-500); }
+.hero-ca code { font: 500 13px/1 var(--mono); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.hero-ca-copy { width: 30px; height: 30px; flex: none; }
+.hero-ca-flap { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border-radius: 7px; background: #fff; box-shadow: var(--field-shadow); font-size: 13px; font-weight: 500; flex: none; }
+.hero-ca-flap svg:first-child { width: 14px; height: 14px; color: var(--accent); fill: currentColor; }
+.hero-ca-flap .ext { width: 11px; height: 11px; }
+[data-theme="dark"] .hero-ca { background: #1c1c21; box-shadow: inset 0 0 0 1px #ffffff14; }
+[data-theme="dark"] .hero-ca-flap { background: #26262c; color: #fff; }
+@media (max-width: 560px) { .hero-ca { width: 100%; } .hero-ca-lab { display: none; } }
+@media (max-width: 720px) { .hero-ca { display: flex; width: 100%; contain: inline-size; } .hero-ca[hidden] { display: none; } .hero-ca code { flex: 1; } .hero-ca-lab { display: none; } }

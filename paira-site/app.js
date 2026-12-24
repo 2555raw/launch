@@ -275,7 +275,7 @@ function renderLaunch() {
   const list = $("#stockPick");
   if (!list) return;
   const params = new URLSearchParams(location.search);
-  const state = (window.PAIRA_LAUNCH = { sel: Math.max(0, STOCKS.findIndex((s) => s.onchain === params.get("s"))), update: null });
+  const state = (window.PEARITY_LAUNCH = { sel: Math.max(0, STOCKS.findIndex((s) => s.onchain === params.get("s"))), update: null });
   let imgURL = null;
 
   const draw = () => {
@@ -304,7 +304,7 @@ function renderLaunch() {
     $("#payLbl").textContent = `Pay ${s.onchain}`;
     $("#rateLbl").textContent = `1 ${s.onchain} ≈ $${s.usd.toFixed(2)}${s.live ? "" : " (estimated)"}`;
     $("#getLink").innerHTML = `Don't have ${s.onchain}? Buy it on <a href="https://pancakeswap.finance/swap?chain=bsc&outputCurrency=${s.addr}" target="_blank" rel="noopener">PancakeSwap ↗</a> · <a href="https://bscscan.com/token/${s.addr}" target="_blank" rel="noopener">${s.onchain} on BscScan ↗</a>`;
-    document.dispatchEvent(new CustomEvent("paira:change"));
+    document.dispatchEvent(new CustomEvent("pearity:change"));
   }
   state.update = update;
 

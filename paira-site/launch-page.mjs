@@ -18,7 +18,7 @@ if (!LAUNCHPAD) {
   pub.readContract({ address: LAUNCHPAD, abi: launchpadAbi, functionName: "launchFee" }).then((f) => { fee = f; $("#pvFee").textContent = `${fmt(f)} BNB`; }).catch(() => {});
 }
 
-const stock = () => STOCKS[window.PAIRA_LAUNCH.sel];
+const stock = () => STOCKS[window.PEARITY_LAUNCH.sel];
 const val = (id) => document.getElementById(id).value.trim();
 const tickNow = () => launchTickFor(TARGET_CAP_USD, stock().usd);
 
@@ -33,7 +33,7 @@ function refresh() {
       .then((b) => { $("#rateLbl").textContent = `Balance ${fmt(b)} ${s.onchain} · 1 ${s.onchain} ≈ $${s.usd.toFixed(2)}`; }).catch(() => {});
   }
 }
-document.addEventListener("paira:change", refresh);
+document.addEventListener("pearity:change", refresh);
 onAccount(refresh);
 
 function params(creator, salt, pk, sig) {

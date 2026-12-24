@@ -80,7 +80,7 @@ const ZH = {
     "发射平台合约尚未部署，因此最后一步（发送发射交易）已关闭。在此之前的所有步骤，包括 ML-DSA-44 签名，都可以正常使用。",
 };
 const I18N_SEL = "[data-i18n],h1,h2,h3,h4,.lead,.intro,.sec-head .aside > span,.sec-head .aside > a,.btn:not([data-connect]),.pill,.feat-top p,.step p,.band-card p,.split-l p,.mk p,.contracts-note,.cta-card .k,.marquee-label,.hero-stats span,.band-stats span,.panel-h span,.fld label,.note,.pv-list li,.pv-stats span,.foot p:not(.foot-legal)";
-const LANG_KEY = "paira.lang";
+const LANG_KEY = "pearity.lang";
 
 function applyLang(lang) {
   document.documentElement.lang = lang === "zh" ? "zh-Hans" : "en";

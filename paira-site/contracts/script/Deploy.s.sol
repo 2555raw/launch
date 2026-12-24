@@ -2,7 +2,7 @@
 pragma solidity 0.8.28;
 
 import {Script, console2} from "forge-std/Script.sol";
-import {PairaLaunchpad} from "../src/PairaLaunchpad.sol";
+import {PearityLaunchpad} from "../src/PearityLaunchpad.sol";
 
 /// forge script script/Deploy.s.sol --rpc-url bsc --broadcast --ledger   (or --interactive)
 /// Env: TREASURY = address that receives launch fees and the treasury half of pool fees.
@@ -10,7 +10,7 @@ contract Deploy is Script {
     address constant FACTORY = 0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865; // PancakeSwap V3
     address constant NPM = 0x46A15B0b27311cedF172AB29E4f4766fbE7F4364; // PancakeSwap V3 positions
 
-    function run() external returns (PairaLaunchpad lp) {
+    function run() external returns (PearityLaunchpad lp) {
         address treasury = vm.envAddress("TREASURY");
         address[] memory q = new address[](12);
         q[0] = 0x4eF9d3062c7F6ebA4AAE4990c5036598C6eff4ec; // BABAB  Alibaba (bStocks)
@@ -26,8 +26,8 @@ contract Deploy is Script {
         q[10] = 0x6459303F58244Ff1E7A42b90aA3782Dfb6Ca6969; // TCOMon Trip.com (Ondo)
         q[11] = 0x5acf40056ED51C8bBCD1b125Ef803581Ac89A627; // FUTUon Futu (Ondo)
         vm.startBroadcast();
-        lp = new PairaLaunchpad(FACTORY, NPM, treasury, 0.005 ether, q);
+        lp = new PearityLaunchpad(FACTORY, NPM, treasury, 0.005 ether, q);
         vm.stopBroadcast();
-        console2.log("PairaLaunchpad", address(lp));
+        console2.log("PearityLaunchpad", address(lp));
     }
 }

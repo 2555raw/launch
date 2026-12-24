@@ -1,6 +1,6 @@
 # Auditoría interna — Pearity launchpad
 
-Fecha: 23-12-2026 · Alcance: `contracts/src/PairaLaunchpad.sol` (incluye `PairaToken`), la web (`index.html`, `launch.html`, `chain.mjs`, `launch-math.mjs`, `index-page.mjs`, `launch-page.mjs`, `app.js`) y `tools/verify-launch.mjs`.
+Fecha: 23-12-2026 · Alcance: `contracts/src/PearityLaunchpad.sol` (incluye `PearityToken`), la web (`index.html`, `launch.html`, `chain.mjs`, `launch-math.mjs`, `index-page.mjs`, `launch-page.mjs`, `app.js`) y `tools/verify-launch.mjs`.
 
 > **Es una auditoría propia, no una auditoría externa.** La hizo el mismo equipo que escribió el código. Antes de mover dinero de terceros conviene encargar una revisión independiente.
 
@@ -36,7 +36,7 @@ Fecha: 23-12-2026 · Alcance: `contracts/src/PairaLaunchpad.sol` (incluye `Paira
 - **N-6: protocol fee de PancakeSwap.** Se queda con una parte de cada fee de swap. El 50/50 entre creador y treasury se aplica a lo que cobra el LP.
 - **N-7: precio de partida.** El tick inicial se calcula con el precio en vivo de DexScreener para que el market cap de salida sea de ~$5.000. MINIMAXx no tiene pool con precio, así que usa una estimación y la web lo avisa.
 - **N-8: gas.** Un lanzamiento consume unos 6M de gas (≈0,0006 BNB a 0,1 gwei), más la compra inicial si la hay.
-- **N-9: Slither.** `unchecked-transfer` y `unused-return` se refieren a `PairaToken`, que es nuestro y devuelve `true` o revierte. `reentrancy-*`: `collectFees` y `claim` llevan `nonReentrant`, y `owed` solo se escribe al registrar un pago fallido. `uninitialized-local` es intencionado. `missing-zero-check` en `transferOwnership` no tiene efecto, porque `address(0)` no puede aceptar. `timestamp` es el `deadline` de PancakeSwap.
+- **N-9: Slither.** `unchecked-transfer` y `unused-return` se refieren a `PearityToken`, que es nuestro y devuelve `true` o revierte. `reentrancy-*`: `collectFees` y `claim` llevan `nonReentrant`, y `owed` solo se escribe al registrar un pago fallido. `uninitialized-local` es intencionado. `missing-zero-check` en `transferOwnership` no tiene efecto, porque `address(0)` no puede aceptar. `timestamp` es el `deadline` de PancakeSwap.
 
 ## Qué no está hecho
 

@@ -2,7 +2,7 @@
 pragma solidity 0.8.28;
 
 import {Test, console2} from "forge-std/Test.sol";
-import {PairaLaunchpad, PairaToken, IPancakeV3Pool} from "../src/PairaLaunchpad.sol";
+import {PearityLaunchpad, PearityToken, IPancakeV3Pool} from "../src/PearityLaunchpad.sol";
 
 interface IERC20T {
     function balanceOf(address) external view returns (uint256);
@@ -26,7 +26,7 @@ contract RejectBNB {
 }
 
 /// Fork tests against BNB Chain mainnet: real PancakeSwap V3 and real stock tokens.
-contract PairaLaunchpadTest is Test {
+contract PearityLaunchpadTest is Test {
     address constant FACTORY = 0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865;
     address constant NPM = 0x46A15B0b27311cedF172AB29E4f4766fbE7F4364;
 
@@ -44,8 +44,8 @@ contract PairaLaunchpadTest is Test {
     address constant TCOMON = 0x6459303F58244Ff1E7A42b90aA3782Dfb6Ca6969;
     address constant FUTUON = 0x5acf40056ED51C8bBCD1b125Ef803581Ac89A627;
 
-    PairaLaunchpad lp;
-    address treasury = address(uint160(uint256(keccak256("paira.treasury.test.v1"))));
+    PearityLaunchpad lp;
+    address treasury = address(uint160(uint256(keccak256("pearity.treasury.test.v1"))));
     address creator = makeAddr("creator");
     address trader = makeAddr("trader");
     uint256 constant FEE = 0.005 ether;
@@ -61,7 +61,7 @@ contract PairaLaunchpadTest is Test {
 
     function setUp() public {
         vm.createSelectFork("bsc");
-        lp = new PairaLaunchpad(FACTORY, NPM, treasury, FEE, quotes());
+        lp = new PearityLaunchpad(FACTORY, NPM, treasury, FEE, quotes());
         vm.deal(creator, 10 ether);
         vm.deal(trader, 10 ether);
     }
@@ -90,7 +90,7 @@ contract PairaLaunchpadTest is Test {
 
     function params(address quote, int24 tick, uint256 initialBuy, bytes32 salt, address who)
         internal
-        returns (PairaLaunchpad.LaunchParams memory p)
+        returns (PearityLaunchpad.LaunchParams memory p)
     {
         p.name = "Penguin Quantum";
         p.symbol = "PQPEN";
@@ -106,7 +106,7 @@ contract PairaLaunchpadTest is Test {
     }
 
     function doLaunch(address quote, int24 tick, uint256 initialBuy, bytes32 salt) internal returns (uint256 id, address token) {
-        PairaLaunchpad.LaunchParams memory p = params(quote, tick, initialBuy, salt, creator);
+        PearityLaunchpad.LaunchParams memory p = params(quote, tick, initialBuy, salt, creator);
         vm.prank(creator);
         (id, token) = lp.launch{value: FEE}(p);
     }
@@ -149,12 +149,12 @@ contract PairaLaunchpadTest is Test {
         for (uint256 i; i < q.length; ++i) {
             int24 tick = tickFor(5000); // quote at $50: starting cap about $5k
             (uint256 id, address token) = doLaunch(q[i], tick, 0, bytes32(i));
-            PairaLaunchpad.Launch memory l = lp.getLaunch(id);
+            PearityLaunchpad.Launch memory l = lp.getLaunch(id);
             assertEq(l.token, token);
             assertEq(l.creator, creator);
-            assertEq(PairaToken(token).balanceOf(address(lp)), 0, "launchpad keeps no tokens");
+            assertEq(PearityToken(token).balanceOf(address(lp)), 0, "launchpad keeps no tokens");
             // whole supply in the pool, at most dust burned
-            assertGe(PairaToken(token).balanceOf(l.pool), lp.SUPPLY() - 1e6);
+            assertGe(PearityToken(token).balanceOf(l.pool), lp.SUPPLY() - 1e6);
             (, int24 t,,,,,) = IPoolT(l.pool).slot0();
             int24 poolTick = token < q[i] ? tick : -tick;
             assertTrue(t == poolTick || t == poolTick - 1, "pool at launch price");
@@ -169,9 +169,9 @@ contract PairaLaunchpadTest is Test {
         vm.prank(creator);
         IERC20T(BABAB).approve(address(lp), 1 ether);
         (uint256 id, address token) = doLaunch(BABAB, tick, 1 ether, keccak256("a"));
-        PairaLaunchpad.Launch memory l = lp.getLaunch(id);
+        PearityLaunchpad.Launch memory l = lp.getLaunch(id);
 
-        uint256 creatorTokens = PairaToken(token).balanceOf(creator);
+        uint256 creatorTokens = PearityToken(token).balanceOf(creator);
         assertGt(creatorTokens, 0, "initial buy delivered tokens");
         assertEq(IERC20T(BABAB).balanceOf(creator), 4 ether, "initial buy took exactly 1 BABAB");
 
@@ -184,7 +184,7 @@ contract PairaLaunchpadTest is Test {
 
         // creator dumps everything: price can never go below the launch price
         vm.startPrank(creator);
-        PairaToken(token).transfer(address(this), creatorTokens);
+        PearityToken(token).transfer(address(this), creatorTokens);
         vm.stopPrank();
         swapExact(l.pool, token, BABAB, creatorTokens);
         (, int24 t,,,,,) = IPoolT(l.pool).slot0();
@@ -216,61 +216,61 @@ contract PairaLaunchpadTest is Test {
         vm.prank(creator);
         IERC20T(PDDON).approve(address(lp), 2 ether);
         (, address token) = doLaunch(PDDON, tick, 2 ether, keccak256("b"));
-        assertGt(PairaToken(token).balanceOf(creator), 0);
+        assertGt(PearityToken(token).balanceOf(creator), 0);
     }
 
     function test_revert_wrongFee() public {
-        PairaLaunchpad.LaunchParams memory p = params(BABAB, -169200, 0, bytes32(0), creator);
+        PearityLaunchpad.LaunchParams memory p = params(BABAB, -169200, 0, bytes32(0), creator);
         vm.prank(creator);
-        vm.expectRevert(PairaLaunchpad.WrongFee.selector);
+        vm.expectRevert(PearityLaunchpad.WrongFee.selector);
         lp.launch{value: 0.001 ether}(p);
     }
 
     function test_revert_quoteNotAllowed() public {
         address usdt = 0x55d398326f99059fF775485246999027B3197955;
-        PairaLaunchpad.LaunchParams memory p = params(usdt, -169200, 0, bytes32(0), creator);
+        PearityLaunchpad.LaunchParams memory p = params(usdt, -169200, 0, bytes32(0), creator);
         vm.prank(creator);
-        vm.expectRevert(PairaLaunchpad.QuoteNotAllowed.selector);
+        vm.expectRevert(PearityLaunchpad.QuoteNotAllowed.selector);
         lp.launch{value: FEE}(p);
     }
 
     function test_revert_badTickAndPq() public {
-        PairaLaunchpad.LaunchParams memory p = params(BABAB, -169200, 0, bytes32(0), creator);
+        PearityLaunchpad.LaunchParams memory p = params(BABAB, -169200, 0, bytes32(0), creator);
         p.launchTick = -169201;
         vm.prank(creator);
-        vm.expectRevert(PairaLaunchpad.BadTick.selector);
+        vm.expectRevert(PearityLaunchpad.BadTick.selector);
         lp.launch{value: FEE}(p);
 
         p = params(BABAB, -169200, 0, bytes32(0), creator);
         p.pqPublicKey = new bytes(32);
         vm.prank(creator);
-        vm.expectRevert(PairaLaunchpad.BadPqKey.selector);
+        vm.expectRevert(PearityLaunchpad.BadPqKey.selector);
         lp.launch{value: FEE}(p);
 
         p = params(BABAB, -169200, 0, bytes32(0), creator);
         p.pqSignature = new bytes(64);
         vm.prank(creator);
-        vm.expectRevert(PairaLaunchpad.BadPqSignature.selector);
+        vm.expectRevert(PearityLaunchpad.BadPqSignature.selector);
         lp.launch{value: FEE}(p);
     }
 
     function test_revert_wrongSqrtPrice() public {
-        PairaLaunchpad.LaunchParams memory p = params(BABAB, -169200, 0, bytes32(0), creator);
+        PearityLaunchpad.LaunchParams memory p = params(BABAB, -169200, 0, bytes32(0), creator);
         p.sqrtPriceX96 = p.sqrtPriceX96 * 2; // far from the launch tick
         vm.prank(creator);
-        vm.expectRevert(PairaLaunchpad.PoolPriceMismatch.selector);
+        vm.expectRevert(PearityLaunchpad.PoolPriceMismatch.selector);
         lp.launch{value: FEE}(p);
     }
 
     /// An attacker who predicts the token address and pre-creates the pool at another price can
     /// only make the launch revert; the creator retries with a new salt.
     function test_griefedPoolRevertsThenRetryWorks() public {
-        PairaLaunchpad.LaunchParams memory p = params(BABAB, -169200, 0, keccak256("g"), creator);
+        PearityLaunchpad.LaunchParams memory p = params(BABAB, -169200, 0, keccak256("g"), creator);
         address predicted = lp.predictToken(creator, p.name, p.symbol, p.salt);
         address pool = IFactoryT(FACTORY).createPool(predicted, BABAB, 10_000);
         IPoolT(pool).initialize(uint160(1) << 96); // price 1
         vm.prank(creator);
-        vm.expectRevert(PairaLaunchpad.PoolPriceMismatch.selector);
+        vm.expectRevert(PearityLaunchpad.PoolPriceMismatch.selector);
         lp.launch{value: FEE}(p);
 
         p = params(BABAB, -169200, 0, keccak256("g2"), creator);
@@ -280,7 +280,7 @@ contract PairaLaunchpadTest is Test {
 
     /// Someone who pre-creates the pool at exactly the launch price changes nothing.
     function test_poolPreCreatedAtLaunchPriceIsFine() public {
-        PairaLaunchpad.LaunchParams memory p = params(BABAB, -169200, 0, keccak256("h"), creator);
+        PearityLaunchpad.LaunchParams memory p = params(BABAB, -169200, 0, keccak256("h"), creator);
         address predicted = lp.predictToken(creator, p.name, p.symbol, p.salt);
         address pool = IFactoryT(FACTORY).createPool(predicted, BABAB, 10_000);
         IPoolT(pool).initialize(p.sqrtPriceX96);
@@ -289,7 +289,7 @@ contract PairaLaunchpadTest is Test {
     }
 
     function test_revert_callbackFromStranger() public {
-        vm.expectRevert(PairaLaunchpad.BadCallback.selector);
+        vm.expectRevert(PearityLaunchpad.BadCallback.selector);
         lp.pancakeV3SwapCallback(1, 0, "");
     }
 
@@ -303,10 +303,10 @@ contract PairaLaunchpadTest is Test {
 
     function test_admin() public {
         vm.prank(trader);
-        vm.expectRevert(PairaLaunchpad.NotOwner.selector);
+        vm.expectRevert(PearityLaunchpad.NotOwner.selector);
         lp.setTreasury(trader);
 
-        vm.expectRevert(PairaLaunchpad.WrongFee.selector);
+        vm.expectRevert(PearityLaunchpad.WrongFee.selector);
         lp.setLaunchFee(1 ether);
 
         lp.transferOwnership(trader);
@@ -319,7 +319,7 @@ contract PairaLaunchpadTest is Test {
     function test_listNewestFirst() public {
         doLaunch(BABAB, -169200, 0, bytes32(uint256(1)));
         doLaunch(JDON, -155800, 0, bytes32(uint256(2)));
-        PairaLaunchpad.Launch[] memory ls = lp.getLaunches(0, 10);
+        PearityLaunchpad.Launch[] memory ls = lp.getLaunches(0, 10);
         assertEq(ls.length, 2);
         assertEq(ls[0].quote, JDON);
         assertEq(ls[1].quote, BABAB);
@@ -332,7 +332,7 @@ contract PairaLaunchpadTest is Test {
         IERC20T(BABAB).approve(address(lp), 1 ether);
         (uint256 id, address token) = doLaunch(BABAB, -169200, 1 ether, keccak256("f"));
         fund(BABAB, address(this), 2 ether);
-        PairaLaunchpad.Launch memory l = lp.getLaunch(id);
+        PearityLaunchpad.Launch memory l = lp.getLaunch(id);
         swapExact(l.pool, BABAB, token, 2 ether);
 
         // the issuer blocks transfers to the treasury
@@ -363,15 +363,15 @@ contract PairaLaunchpadTest is Test {
     }
 
     function test_pqSignatureRecordedExactly() public {
-        PairaLaunchpad.LaunchParams memory p = params(BABAB, -169200, 0, keccak256("pq"), creator);
+        PearityLaunchpad.LaunchParams memory p = params(BABAB, -169200, 0, keccak256("pq"), creator);
         for (uint256 i; i < 1312; ++i) p.pqPublicKey[i] = bytes1(uint8(i));
         for (uint256 i; i < 2420; ++i) p.pqSignature[i] = bytes1(uint8(i * 7));
         bytes32 expected = lp.launchHash(creator, p);
         vm.expectEmit(true, false, false, true, address(lp));
-        emit PairaLaunchpad.PqSignature(0, p.pqPublicKey, p.pqSignature);
+        emit PearityLaunchpad.PqSignature(0, p.pqPublicKey, p.pqSignature);
         vm.prank(creator);
         (uint256 id,) = lp.launch{value: FEE}(p);
-        PairaLaunchpad.Launch memory l = lp.getLaunch(id);
+        PearityLaunchpad.Launch memory l = lp.getLaunch(id);
         assertEq(l.launchHash, expected, "stored hash is the one that was signed");
         assertEq(l.pqKeyHash, keccak256(p.pqPublicKey));
         assertEq(l.blockNumber, block.number);
@@ -379,7 +379,7 @@ contract PairaLaunchpadTest is Test {
 
     /// The launch hash binds every parameter: changing any of them changes the hash.
     function test_launchHashBindsParameters() public {
-        PairaLaunchpad.LaunchParams memory p = params(BABAB, -169200, 1 ether, keccak256("x"), creator);
+        PearityLaunchpad.LaunchParams memory p = params(BABAB, -169200, 1 ether, keccak256("x"), creator);
         bytes32 h = lp.launchHash(creator, p);
         assertTrue(h != lp.launchHash(trader, p), "creator");
         p.initialBuy = 2 ether; assertTrue(h != lp.launchHash(creator, p), "initialBuy"); p.initialBuy = 1 ether;

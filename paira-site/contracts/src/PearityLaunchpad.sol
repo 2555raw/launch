@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-/// @title PAIRA launchpad: tokens paired with on-chain Chinese stock tokens on BNB Chain.
+/// @title Pearity launchpad: tokens paired with on-chain Chinese stock tokens on BNB Chain.
 /// @notice Each launch deploys a fixed-supply token, puts the whole supply into a PancakeSwap V3
 /// pool against an allowlisted stock token (BABAB, JDon, TCENTx...), one-sided from the launch
 /// price upward, and keeps the liquidity NFT in this contract forever: there is no function that
@@ -56,7 +56,7 @@ interface INonfungiblePositionManager {
 }
 
 /// @notice Fixed-supply ERC-20 minted once to the launchpad. No owner, no mint, no fees, no blacklist.
-contract PairaToken {
+contract PearityToken {
     string public name;
     string public symbol;
     uint8 public constant decimals = 18;
@@ -107,7 +107,7 @@ contract PairaToken {
     }
 }
 
-contract PairaLaunchpad {
+contract PearityLaunchpad {
     // ---- constants ----
     uint256 public constant SUPPLY = 1_000_000_000 ether;
     uint24 public constant POOL_FEE = 10_000; // 1%
@@ -246,7 +246,7 @@ contract PairaLaunchpad {
 
     /// @notice Address the token of a launch will have, before it is made.
     function predictToken(address creator, string calldata name_, string calldata symbol_, bytes32 salt) external view returns (address) {
-        bytes32 initHash = keccak256(abi.encodePacked(type(PairaToken).creationCode, abi.encode(name_, symbol_, SUPPLY, address(this))));
+        bytes32 initHash = keccak256(abi.encodePacked(type(PearityToken).creationCode, abi.encode(name_, symbol_, SUPPLY, address(this))));
         return address(uint160(uint256(keccak256(abi.encodePacked(bytes1(0xff), address(this), keccak256(abi.encode(creator, salt)), initHash)))));
     }
 
@@ -263,7 +263,7 @@ contract PairaLaunchpad {
 
         bytes32 lh = launchHash(msg.sender, p);
 
-        token = address(new PairaToken{salt: keccak256(abi.encode(msg.sender, p.salt))}(p.name, p.symbol, SUPPLY, address(this)));
+        token = address(new PearityToken{salt: keccak256(abi.encode(msg.sender, p.salt))}(p.name, p.symbol, SUPPLY, address(this)));
         bool tokenIs0 = token < p.quote;
         int24 poolTick = tokenIs0 ? p.launchTick : -p.launchTick;
 
@@ -278,7 +278,7 @@ contract PairaLaunchpad {
 
         // Whole supply, one-sided: above the launch price when the token is token0, below it
         // (in pool terms) when the token is token1. Both mean "sold upward from the launch price".
-        PairaToken(token).approve(address(positionManager), SUPPLY);
+        PearityToken(token).approve(address(positionManager), SUPPLY);
         (uint256 positionId,, uint256 used0, uint256 used1) = positionManager.mint(
             INonfungiblePositionManager.MintParams({
                 token0: tokenIs0 ? token : p.quote,
@@ -294,9 +294,9 @@ contract PairaLaunchpad {
                 deadline: block.timestamp
             })
         );
-        PairaToken(token).approve(address(positionManager), 0);
+        PearityToken(token).approve(address(positionManager), 0);
         uint256 used = tokenIs0 ? used0 : used1;
-        if (used < SUPPLY) PairaToken(token).transfer(DEAD, SUPPLY - used); // rounding dust, burned
+        if (used < SUPPLY) PearityToken(token).transfer(DEAD, SUPPLY - used); // rounding dust, burned
 
         id = _launches.length;
         bytes32 pqKeyHash = keccak256(p.pqPublicKey);
@@ -338,7 +338,7 @@ contract PairaLaunchpad {
         _cbPayer = msg.sender;
         _cbToken = quote;
         _cbMax = amountIn;
-        uint256 before = PairaToken(token).balanceOf(msg.sender);
+        uint256 before = PearityToken(token).balanceOf(msg.sender);
         IPancakeV3Pool(pool).swap(
             msg.sender, quoteIs0, int256(amountIn), quoteIs0 ? MIN_SQRT_RATIO_PLUS_ONE : MAX_SQRT_RATIO_MINUS_ONE, ""
         );
@@ -346,7 +346,7 @@ contract PairaLaunchpad {
         _cbPayer = address(0);
         _cbToken = address(0);
         _cbMax = 0;
-        out = PairaToken(token).balanceOf(msg.sender) - before;
+        out = PearityToken(token).balanceOf(msg.sender) - before;
     }
 
     function pancakeV3SwapCallback(int256 amount0Delta, int256 amount1Delta, bytes calldata) external {

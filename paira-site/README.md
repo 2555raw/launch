@@ -13,7 +13,7 @@ chain.mjs                      wallet, ABI y dirección del launchpad (LAUNCHPAD
 launch-math.mjs                precio de lanzamiento → tick → sqrtPriceX96 (lo usan la web y los tests)
 app.js, styles.css, assets/    interfaz, lista de acciones (direcciones verificadas) y precios en vivo
 vendor/chain-libs.js           viem + @noble/post-quantum empaquetados (sin CDN)
-contracts/                     PairaLaunchpad.sol, tests contra fork de BNB Chain y script de despliegue
+contracts/                     PearityLaunchpad.sol, tests contra fork de BNB Chain y script de despliegue
 tools/verify-launch.mjs        verifica la firma ML-DSA-44 de un lanzamiento desde sus eventos
 AUDIT.md                       auditoría interna
 ```

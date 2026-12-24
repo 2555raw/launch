@@ -4,7 +4,7 @@ import {
   createPublicClient, createWalletClient, custom, http, parseAbi, getAddress, formatUnits, bsc,
 } from "./vendor/chain-libs.js";
 
-/** Set this to the deployed PairaLaunchpad address (see contracts/README.md). Empty = not deployed. */
+/** Set this to the deployed PearityLaunchpad address (see contracts/README.md). Empty = not deployed. */
 export const LAUNCHPAD = "";
 
 export const RPC = "https://bsc-rpc.publicnode.com";
@@ -63,8 +63,8 @@ export async function connect() {
   }
   wallet = createWalletClient({ chain: bsc, transport: custom(eth) });
   account = getAddress(a);
-  if (!eth._pairaHooked) {
-    eth._pairaHooked = true;
+  if (!eth._pearityHooked) {
+    eth._pearityHooked = true;
     eth.on?.("accountsChanged", (x) => { account = x?.[0] ? getAddress(x[0]) : null; emit(); });
     eth.on?.("chainChanged", () => location.reload());
   }

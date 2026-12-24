@@ -342,3 +342,34 @@ body.in-dash { background: #1b1b1f; }
 .d-sfoot { height: 45px; padding: 0 8px; display: flex; align-items: center; } .d-wallet { padding: 2px 0; }
 .d-ov-mark .ico { width: 20px; height: 20px; color: #f1ede6; }
 .d-ov-mark.d-ov-claude .ico { color: #d97757; }
+.d-agent[data-agent="claude"] .bico, .d-agents [data-v="claude"] .bico { color: #d97757; }
+/* overview a little smaller, like the reference */
+.d-ov { max-width: 600px; padding-left: 60px; }
+.d-ov-mark { width: 38px; height: 38px; }
+.d-ov-mark .ico { width: 18px; height: 18px; }
+.d-ov .d-ph h1 { font-size: 26px; margin-bottom: 8px; }
+.d-ov .d-ph p { font-size: 12.5px; margin-bottom: 20px; }
+.d-agents { gap: 2px; margin-bottom: 36px; }
+.d-agent { width: 88px; height: 86px; gap: 9px; font-size: 11.5px; font-weight: 600; }
+.d-agent .ico { width: 20px; height: 20px; }
+.d-ov .d-seg button { height: 26px; font-size: 12.5px; padding: 0 10px; }
+.d-steps > li { padding-bottom: 32px; }
+.d-steps b { font-size: 13.5px; }
+.d-steps p { font-size: 12.5px; margin: 8px 0 12px; }
+.d-steps .d-foil { height: 28px; padding: 0 11px; font-size: 12.5px; }
+.d-steps .d-soon { font-size: 11.5px; }
+.d-code-h { font-size: 12px; }
+.d-code pre { font-size: 12px; line-height: 1.8; }
+.d-nav-i .ico { stroke-width: 1.75; }
+/* code card and step numbers in the reference's colours */
+.d-code { background: #232328; border-radius: 10px; padding: 3px; box-shadow: none; }
+.d-code-h { padding: 6px 8px 8px 15px; color: #fff; }
+.d-code pre { background: #33333e; border-radius: 8px; box-shadow: inset 0 0 0 1px #3f3f49; color: #f4f4f6; font-weight: 500; padding: 16px 15px; line-height: 2.95; max-height: 214px; scrollbar-color: #3f3f46 transparent; }
+.d-steps > li::before { background: #33333e; color: #c6c9d2; box-shadow: 0 0 0 4px var(--d-bg); }
+.d-ov::before { background: #1f1f24; width: 2px; }
+.d-steps b { color: #f4f4f6; }
+.d-steps p { color: #dcdce2; }
+.dash .d-agent { font-weight: 600; font-size: 11.5px; }
+.d-agent .bico { width: 22px; height: 22px; }
+.d-ov-mark .bico { width: 20px; height: 20px; }
+.d-code pre { line-height: 1.6; padding: 14px 15px; max-height: 200px; }

@@ -19,20 +19,20 @@
   /* ---------------- pages ---------------- */
   const GROUPS = [null, ['模型', 'Models'], ['GPU', 'GPUs'], ['账户', 'Account']];
   const PAGES = [
-    { id: 'overview', ico: 'i-home', t: ['概览', 'Overview'], g: 0 },
-    { id: 'store', ico: 'i-bag', t: ['商店', 'Store'], g: 0 },
-    { id: 'playground', ico: 'i-sparkles', t: ['体验场', 'Playground'], g: 1 },
-    { id: 'catalog', ico: 'i-grid', t: ['模型目录', 'Catalog'], g: 1 },
-    { id: '3d', ico: 'i-cube', t: ['3D', '3D'], g: 1 },
-    { id: 'outputs', ico: 'i-gallery', t: ['作品', 'Outputs'], g: 1 },
-    { id: 'marketplace', ico: 'i-store', t: ['GPU 市场', 'Marketplace'], g: 2 },
-    { id: 'instances', ico: 'i-server', t: ['我的实例', 'My instances'], g: 2 },
-    { id: 'computers', ico: 'i-monitor', t: ['我的电脑', 'Computers'], g: 2 },
-    { id: 'serverless', ico: 'i-cloud', t: ['无服务器', 'Serverless'], g: 2 },
-    { id: 'api', ico: 'i-plug', t: ['API 与 x402', 'API & x402'], g: 3 },
-    { id: 'billing', ico: 'i-wallet', t: ['账单', 'Billing'], g: 3 },
-    { id: 'sshkeys', ico: 'i-key', t: ['SSH 密钥', 'SSH keys'], g: 3 },
-    { id: 'settings', ico: 'i-gear', t: ['设置', 'Settings'], g: 3 },
+    { id: 'overview', ico: 'l-house', t: ['概览', 'Overview'], g: 0 },
+    { id: 'store', ico: 'l-shopping-bag', t: ['商店', 'Store'], g: 0 },
+    { id: 'playground', ico: 'l-sparkles', t: ['体验场', 'Playground'], g: 1 },
+    { id: 'catalog', ico: 'l-layout-grid', t: ['模型目录', 'Catalog'], g: 1 },
+    { id: '3d', ico: 'l-box', t: ['3D', '3D'], g: 1 },
+    { id: 'outputs', ico: 'l-images', t: ['作品', 'Outputs'], g: 1 },
+    { id: 'marketplace', ico: 'l-store', t: ['GPU 市场', 'Marketplace'], g: 2 },
+    { id: 'instances', ico: 'l-server', t: ['我的实例', 'My instances'], g: 2 },
+    { id: 'computers', ico: 'l-monitor', t: ['我的电脑', 'Computers'], g: 2 },
+    { id: 'serverless', ico: 'l-boxes', t: ['无服务器', 'Serverless'], g: 2 },
+    { id: 'api', ico: 'l-plug', t: ['API 与 x402', 'API & x402'], g: 3 },
+    { id: 'billing', ico: 'l-wallet', t: ['账单', 'Billing'], g: 3 },
+    { id: 'sshkeys', ico: 'l-key-round', t: ['SSH 密钥', 'SSH keys'], g: 3 },
+    { id: 'settings', ico: 'l-settings', t: ['设置', 'Settings'], g: 3 },
     { id: 'docs', ico: 'i-file', t: ['文档', 'Docs'], g: -1 },
   ];
   const pageOf = id => PAGES.find(p => p.id === id) || PAGES[0];
@@ -124,8 +124,8 @@
 
   /* ---------------- views ---------------- */
   const AGENTS = [
-    { id: 'claude', name: 'Claude Code', ico: 'b-claude', file: 'CLAUDE.md' },
-    { id: 'codex', name: 'Codex', ico: 'i-terminal', file: 'AGENTS.md' },
+    { id: 'claude', name: 'Claude Code', ico: 'b-claudecode', file: 'CLAUDE.md' },
+    { id: 'codex', name: 'Codex', ico: 'b-codex', file: 'AGENTS.md' },
     { id: 'cursor', name: 'Cursor', ico: 'b-cursor', file: '.cursor/rules/figxi.mdc' },
     { id: 'other', name: ['其他智能体', 'Other agents'], ico: 'i-bot', file: null },
   ];

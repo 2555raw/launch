@@ -608,3 +608,19 @@ body { background: var(--bg); }
 
 /* logo wordmark */
 .brand { font-family: "Pixelify Sans", "Source Sans 3", sans-serif; font-weight: 600; font-size: 17px; letter-spacing: .01em; }
+
+/* corner-bracket frame on the soft button of the final call-to-action */
+.cta-card .btn-soft {
+  --c: #2a2612; --l: 7px; --w: 1.5px;
+  border: 0; border-radius: 0; background-color: transparent;
+  background-image:
+    linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)),
+    linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)),
+    linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)),
+    linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c));
+  background-repeat: no-repeat;
+  background-size: var(--l) var(--w), var(--w) var(--l), var(--l) var(--w), var(--w) var(--l),
+                   var(--l) var(--w), var(--w) var(--l), var(--l) var(--w), var(--w) var(--l);
+  background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%;
+}
+.cta-card .btn-soft:hover { background-color: rgba(42,38,18,.06); }

@@ -98,6 +98,8 @@ function toast(msg) {
 
 /* ---------- shared chrome ---------- */
 const X_URL = "https://x.com/Pearitybnb";
+/** The official $PEARITY token address. Empty until it is live: the home page then shows "Coming soon". */
+const PEARITY_TOKEN = "";
 const onHome = () => !!document.querySelector(".hero");
 const home = (hash) => (onHome() ? hash : `index.html${hash}`);
 const doc = (p) => `docs/${p}.html`;
@@ -105,6 +107,7 @@ const ext = `target="_blank" rel="noopener"`;
 
 function header(active) {
   const links = [
+    ["$PEARITY", home("#token"), "token"],
     ["Launch", "launch.html", ""],
     ["How it works", home("#launches"), "launches"],
     ["Security", home("#security"), "security"],
@@ -115,13 +118,21 @@ function header(active) {
   // the price bar only shows on the launch page; elsewhere the language switch stays in the nav
   const onLaunch = !!document.getElementById("stockPick");
   const navLang = `<div class="lang" role="group" aria-label="Language"><button data-lang="zh" aria-label="中文 (Chinese)">中</button><button data-lang="en" aria-label="English">EN</button></div>`;
+  const ic = (d, w = 15) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const bar = !onLaunch ? "" : `
-  <div class="pbar"><div class="pbar-in">
+  <div class="pbar" role="contentinfo"><div class="pbar-in">
     <div class="pbar-tape" id="pbarTape" aria-label="Live prices"></div>
-    <span class="pbar-live"><i></i>Live</span>
     <div class="pbar-r">
-      <a href="${X_URL}" ${ext} aria-label="Pearity on X">${xIcon}</a>
+      <button class="pb-btn pb-top" type="button" data-top aria-label="Back to top" title="Back to top">${ic('<path d="M12 19V5M5 12l7-7 7 7"/>', 14)}</button>
+      <span class="pbar-live"><i></i>Live</span>
+      <span class="pb-sep"></span>
+      <button class="pb-btn" type="button" data-install aria-label="Install the app" title="Install the app">${ic('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>')}</button>
+      <a class="pb-btn" href="${X_URL}" ${ext} aria-label="Launch alerts on X" title="Launch alerts: follow @Pearitybnb on X">${ic('<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>')}</a>
+      <a class="pb-btn" href="${X_URL}" ${ext} aria-label="Pearity on X" title="@Pearitybnb on X">${xIcon}</a>
+      <a class="pb-btn" href="https://flap.sh" ${ext} aria-label="Flap" title="Flap"><img src="assets/flap.svg" alt="" width="16" height="16"></a>
+      <span class="pb-sep"></span>
       <a href="${doc("privacy")}" ${ext} data-i18n>Privacy</a><a href="${doc("terms")}" ${ext} data-i18n>Terms</a><a href="${doc("index")}" ${ext} data-i18n>Docs</a>
+      <span class="pb-sep"></span>
       <div class="lang" role="group" aria-label="Language"><button data-lang="en" aria-label="English">EN</button><span>/</span><button data-lang="zh" aria-label="中文 (Chinese)">中文</button></div>
     </div>
   </div></div>`;
@@ -281,17 +292,69 @@ function renderLanding() {
 function renderPriceBar() {
   const el = $("#pbarTape");
   if (!el) return;
-  const arrow = (v) => `<em class="${cls(v)}">${v >= 0 ? "▲" : "▼"} ${Math.abs(v).toFixed(2)}%</em>`;
-  const bnbIcon = `<svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#f3ba2f"/><path fill="#1b1b1b" d="m12 5.6 1.9 1.9-4.6 4.6L7.4 10.2zm2.9 2.9 1.9 1.9-6.5 6.5-1.9-1.9zm-8.7 2.9 1.9 1.9-1.9 1.9L4.3 13.3zm11.6 0 1.9 1.9-6.5 6.5-1.9-1.9z"/></svg>`;
+  document.body.classList.add("has-pbar");
+  const arrow = (v) => `<em class="${cls(v)}">${v >= 0 ? "▲" : "▼"}${Math.abs(v).toFixed(2)}%</em>`;
+  const bnbIcon = `<svg width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#f3ba2f"/><path fill="#1b1b1b" d="m12 5.6 1.9 1.9-4.6 4.6L7.4 10.2zm2.9 2.9 1.9 1.9-6.5 6.5-1.9-1.9zm-8.7 2.9 1.9 1.9-1.9 1.9L4.3 13.3zm11.6 0 1.9 1.9-6.5 6.5-1.9-1.9z"/></svg>`;
+  const FEATURED = ["BABAB", "TCENTx", "JDon"];
   const draw = () => {
-    const items = [];
-    if (BNB.live) items.push(`<span class="pb-i">${bnbIcon}<b>BNB</b>$${BNB.usd.toFixed(2)} ${arrow(BNB.ch)}</span>`);
-    STOCKS.forEach((s) => items.push(`<a class="pb-i" href="launch.html?s=${s.onchain}">${logo(s)}<b>${s.onchain}</b>${fmtPx(s).replace("≈ ", "")} ${s.live ? arrow(s.ch) : `<em class="muted">est.</em>`}</a>`));
-    const html = items.join("");
-    el.innerHTML = `<div class="pb-track">${html}</div><div class="pb-track" aria-hidden="true">${html}</div>`;
+    const items = [`<span class="pb-i">${bnbIcon}<b>BNB</b>${BNB.live ? `$${BNB.usd.toFixed(2)} ${arrow(BNB.ch)}` : "…"}</span>`];
+    FEATURED.map((t) => STOCKS.find((s) => s.onchain === t)).forEach((s) =>
+      items.push(`<a class="pb-i" href="launch.html?s=${s.onchain}">${logo(s)}<b>${s.n}</b>${fmtPx(s).replace("≈ ", "")} ${s.live ? arrow(s.ch) : `<em class="muted">est.</em>`}</a>`));
+    el.innerHTML = items.join("");
   };
   draw();
   onPrices(draw);
+  document.querySelector("[data-top]")?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  // install as an app (uses manifest.webmanifest); browsers without the prompt get instructions
+  let deferred = null;
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; });
+  document.querySelector("[data-install]")?.addEventListener("click", async () => {
+    if (deferred) { deferred.prompt(); await deferred.userChoice; deferred = null; return; }
+    const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    toast(ios ? "To install: tap Share, then Add to Home Screen." : "To install: open the browser menu and choose Install app or Add to Home screen.");
+  });
+}
+
+/* $PEARITY token block on the home page. */
+function renderToken() {
+  if (!$("#token")) return;
+  const ca = PEARITY_TOKEN;
+  const btn = (label, href, icon = "") => href
+    ? `<a class="tok-btn" href="${href}" target="_blank" rel="noopener">${icon}${label} ↗</a>`
+    : `<span class="tok-btn off" title="Available once the token is live">${icon}${label}</span>`;
+  const flapIc = `<img src="assets/flap.svg" alt="" width="16" height="16">`;
+  const flap = ca ? `https://flap.sh/bnb/${ca}` : "https://flap.sh";
+  $("#tokLinks").innerHTML = btn("Trade on Flap", flap, flapIc) + btn("Chart", ca && `https://dexscreener.com/bsc/${ca}`) + btn("View on BscScan", ca && `https://bscscan.com/token/${ca}`) + btn("@Pearitybnb on X", X_URL);
+  $("#tokPanelBtn").innerHTML = btn("Trade on Flap", flap, flapIc);
+  if (!ca) {
+    $("#tokCa").classList.add("soon");
+    $("#tokAddr").textContent = "Coming soon · posted here and on @Pearitybnb only";
+    return;
+  }
+  $("#tokLead").textContent = "The $PEARITY token, live on BNB Chain and launched via Flap. This is the only official contract address.";
+  $("#tokAddr").textContent = ca;
+  const copy = $("#tokCopy");
+  copy.disabled = false;
+  copy.addEventListener("click", () => navigator.clipboard?.writeText(ca).then(() => { copy.textContent = "Copied"; setTimeout(() => (copy.textContent = "Copy"), 1500); }, () => toast(ca)));
+  const usd = (v) => (v >= 1e9 ? `$${(v / 1e9).toFixed(2)}B` : v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `$${(v / 1e3).toFixed(1)}K` : `$${(+v).toFixed(2)}`);
+  const load = async () => {
+    try {
+      const r = await fetch(`https://api.dexscreener.com/tokens/v1/bsc/${ca}`);
+      const pairs = (await r.json()).filter((p) => p.baseToken?.address?.toLowerCase() === ca.toLowerCase());
+      if (!pairs.length) return;
+      const p = pairs.sort((x, y) => (y.liquidity?.usd || 0) - (x.liquidity?.usd || 0))[0];
+      const px = +p.priceUsd;
+      $("#tkPrice").textContent = px >= 1 ? `$${px.toFixed(4)}` : `$${px.toPrecision(4)}`;
+      const ch = p.priceChange?.h24 ?? 0;
+      $("#tkCh").innerHTML = `<span class="${cls(ch)}">${fmtPct(ch)}</span>`;
+      $("#tkMc").textContent = usd(p.marketCap || p.fdv || 0);
+      $("#tkLiq").textContent = p.liquidity?.usd ? usd(p.liquidity.usd) : "—";
+      $("#tokPanelH").textContent = "Trading on PancakeSwap";
+      $("#tokPanelP").textContent = "$PEARITY has a pool on PancakeSwap. Open the chart for live trades, or trade it on Flap.";
+    } catch {}
+  };
+  load();
+  setInterval(() => { if (!document.hidden) load(); }, 30000);
 }
 
 /* Live prices board: all 12 stock tokens, refreshed from DexScreener every 20 s. */
@@ -423,6 +486,7 @@ document.addEventListener("DOMContentLoaded", () => {
   placeButterflies();
   renderLanding();
   renderLaunch();
+  renderToken();
   renderPrices();
   renderPriceBar();
   renderContracts();

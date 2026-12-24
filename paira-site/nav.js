@@ -11,7 +11,7 @@ const ZH = {
     "选择一只港股，为你的代币命名，几秒内即可发射。每个代币都与真实的链上股票代币配对，每次发射都使用 ML-DSA-44 抗量子密钥签名并记录在链上，任何人都可以验证。流动性永久锁定，发射流动性永远不会低于发射价卖出，交易手续费归创建者。",
   "Stock pairs": "股票交易对", "Launch fee": "发射费用", "of LP fees to creator": "LP 手续费归创建者", "Liquidity locked": "流动性锁定",
   "Pick an HK stock to start": "选择一只港股开始",
-  "Live launches": "最新发射",
+  "Live launches": "最新发射", "How it works": "运作方式",
   "Every token is paired with a real stock, verifiable on-chain.": "每个代币都与真实股票配对，可在链上验证。",
   "12 open pairs →": "12 个开放交易对 →", "6 indexes": "6 个指数",
   "Pick an HK stock": "选择港股",

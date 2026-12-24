@@ -23,6 +23,8 @@ if (LAUNCHPAD) {
     const grid = document.getElementById("liveGrid");
     grid.dataset.real = "1";
     grid.innerHTML = cards.join("");
+    document.getElementById("liveBox").hidden = false;
+    document.getElementById("howHead").querySelector(".aside").remove();
     ls.forEach(async (l, i) => {
       const id = total - 1n - BigInt(i);
       const el = document.querySelector(`[data-verify="${id}"]`);

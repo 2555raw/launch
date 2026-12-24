@@ -124,7 +124,7 @@ function footer() {
     <div class="foot-in">
       <div><a class="brand" href="index.html"><img class="brand-pear" src="assets/pear.svg" alt="" width="26" height="26"> Pearity</a>
         <p>Build the market you believe in.<br>SH · SZ · HK · US-listed, one entry point.<br>抗量子签名发射平台</p></div>
-      ${col("Product", [["Launch a token", "launch.html"], ["Live launches", home("#launches")], ["Stock pairs", home("#markets")], ["Verified contracts", home("#contracts")]])}
+      ${col("Product", [["Launch a token", "launch.html"], ["How it works", home("#launches")], ["Stock pairs", home("#markets")], ["Verified contracts", home("#contracts")]])}
       ${col("Docs", [["Overview", doc("index"), 1], ["Fees & creator rewards", doc("fees"), 1], ["Launchpad rules", doc("rules"), 1], ["ML-DSA-44 signing", doc("signing"), 1], ["Developers", doc("developers"), 1]])}
       ${col("Legal", [["Terms of Use", doc("terms"), 1], ["Privacy Policy", doc("privacy"), 1], ["Risk Disclosure", doc("risk"), 1]])}
       ${col("Community", [["X · @Pearitybnb ↗", X_URL, 1]])}

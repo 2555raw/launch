@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@300&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1500px;height:500px;overflow:hidden;font-family:"Source Sans 3",sans-serif;-webkit-font-smoothing:antialiased}
+.h{position:relative;width:1500px;height:500px;background:#8f9e22 url(../assets/bg/hero.jpg) 20% 50%/cover;color:#fff;overflow:hidden}
+.h::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(29,31,18,0) 0%,rgba(29,31,18,.08) 45%,rgba(29,31,18,.30) 100%)}
+.vl{position:absolute;top:0;bottom:0;left:166px;width:1px;background:rgba(255,255,255,.28);z-index:1}
+.copy{position:absolute;left:236px;top:96px;z-index:2;width:460px}
+.copy img{width:78px;image-rendering:pixelated;filter:drop-shadow(0 10px 16px rgba(30,30,10,.3))}
+h1{font-weight:300;font-size:42px;line-height:1.12;letter-spacing:-.01em;margin:20px 0 14px}
+.zh{font-family:"Noto Sans SC",sans-serif;font-weight:300;font-size:14px;letter-spacing:.04em;color:rgba(255,255,255,.82);margin-top:8px}
+.tag{font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.6;color:rgba(255,255,255,.82);letter-spacing:.02em}
+
+.panel{position:absolute;background:#fdf8e6;color:#2a2612;border-radius:8px;z-index:2;box-shadow:0 30px 70px -26px rgba(20,20,5,.7)}
+.panel h4{font-size:13px;font-weight:400;color:#8c865e;margin:0 2px 8px}
+.stocks{left:742px;top:110px;width:300px;padding:14px 14px 10px}
+.row{display:flex;align-items:center;gap:10px;padding:5px 2px}
+.row img{width:28px;height:28px;border-radius:22%;box-shadow:0 0 0 1px rgba(0,0,0,.08);background:#fff}
+.row .n{font-size:15px;line-height:1.1}
+.row .s{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:#8c865e}
+.row .p{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:11px;color:#5d6a0a;background:#eef3cf;padding:2px 7px;border-radius:3px}
+.row.sel{background:#f3efd8;border-radius:5px;margin:0 -4px;padding:5px 6px}
+
+.launch{left:1064px;top:148px;width:248px;padding:14px 16px 14px}
+.tok{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+.tok .ic{width:34px;height:34px;border-radius:50%;background:#eef3cf;display:grid;place-items:center}
+.tok .ic img{width:24px;image-rendering:pixelated}
+.tok b{display:block;font-size:16px;font-weight:600;line-height:1.1}
+.tok small{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:#8c865e}
+.kv{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid rgba(42,38,18,.08);font-size:12.5px;color:#5c5838}
+.kv b{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:500;color:#2a2612}
+.kv .ok{color:#5d6a0a;background:#eef3cf;padding:1px 6px;border-radius:3px}
+.link{position:absolute;left:1032px;top:170px;width:34px;border-top:1px dashed rgba(253,248,230,.7);z-index:1}
+
+.pear{position:absolute;z-index:3;image-rendering:pixelated;filter:drop-shadow(0 10px 14px rgba(30,30,10,.3))}
+.copy,.panel,.pear,.link{translate:-39px -13px}
+</style></head><body>
+<div class="h">
+  <div class="vl"></div>
+  <div class="copy">
+    <img src="../assets/pear.svg" alt="">
+    <h1>Launch tokens paired<br>with Chinese stocks.</h1>
+    <div class="tag">Pick a stock. Pair a token. Wait for the pear to ripen.<br>Pearity — soon.</div>
+    <div class="zh">选一只股票。配一个代币。等梨成熟。配瑞，即将上线。</div>
+  </div>
+
+  <div class="panel stocks"><h4>Pick an HK stock to start</h4>
+    <div class="row sel"><img src="../assets/logos/alibaba.png"><div><div class="n">Alibaba</div><div class="s">9988.HK · BABAB</div></div><span class="p">✓ pair</span></div>
+    <div class="row"><img src="../assets/logos/tencent.png"><div><div class="n">Tencent</div><div class="s">0700.HK · TCENTx</div></div><span class="p">✓ pair</span></div>
+    <div class="row"><img src="../assets/logos/jd-com.png"><div><div class="n">JD.com</div><div class="s">9618.HK · JDon</div></div><span class="p">✓ pair</span></div>
+    <div class="row"><img src="../assets/logos/baidu.png"><div><div class="n">Baidu</div><div class="s">9888.HK · BIDUon</div></div><span class="p">✓ pair</span></div>
+    <div class="row"><img src="../assets/logos/netease.png"><div><div class="n">NetEase</div><div class="s">9999.HK · NTESon</div></div><span class="p">✓ pair</span></div>
+  </div>
+  <div class="link"></div>
+  <div class="panel launch"><h4>Your launch</h4>
+    <div class="tok"><span class="ic"><img src="../assets/pear.svg" alt=""></span><div><b>$PEAR</b><small>paired with BABAB</small></div></div>
+    <div class="kv"><span>Signature</span><b class="ok">ML-DSA-44 ✓</b></div>
+    <div class="kv"><span>Liquidity</span><b>locked forever</b></div>
+    <div class="kv"><span>Creator fees</span><b>50%</b></div>
+    <div class="kv"><span>Launch fee</span><b>0.005 BNB</b></div>
+  </div>
+
+  <img class="pear" src="../assets/pear.svg" style="width:70px;left:708px;top:342px;transform:rotate(10deg)">
+  <img class="pear" src="../assets/pear.svg" style="width:52px;left:1290px;top:378px;transform:scaleX(-1)">
+</div>
+</body></html>

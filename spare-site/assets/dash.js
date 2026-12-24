@@ -63,7 +63,7 @@
   const kindName = k => L(...(F.KIND_NAME[k] || [k, k]));
 
   /* ---------------- state ---------------- */
-  const st = { page: 'overview', kind: 'image', sel: {}, cat: 'all', vram: 0, outKind: 'all', storeTab: 'browse', agent: 'claude', setup: 'agent', making: false, img3d: null, img3dName: '', collapsed: false, navOpen: false, result: null };
+  const st = { page: 'overview', kind: 'image', sel: {}, cat: 'all', vram: 0, outKind: 'all', storeTab: 'browse', slTab: 'curl', agent: 'claude', setup: 'agent', making: false, img3d: null, img3dName: '', collapsed: false, navOpen: false, result: null };
   let jobs = null, deposits = null;
   const signed = () => Boolean(F.live.me);
   const needWallet = () => F.feat('accounts') && !signed();
@@ -126,10 +126,16 @@
     api: { t: ['API 与 x402', 'API & x402'], sub: ['用密钥从你的代码或智能体调用 Figxi，费用从你的 Figxi 积分扣除。', 'Call Figxi from your own code or agent with a key, and pay with your Figxi credits.'], h: ['登录后创建 API 密钥', 'Sign in to make API keys'], p: ['连接存有你积分的钱包。', 'Connect the wallet that holds your credits.'] },
     billing: { t: ['账单', 'Billing'], sub: ['你的积分余额、充值和花费。1 积分 = 1 美元。', 'Your credits, top-ups and spending. One credit is one dollar.'], h: ['登录后查看账单', 'Sign in to see your billing'], p: ['连接存有你积分的钱包。', 'Connect the wallet that holds your credits.'] },
     sshkeys: { t: ['SSH 密钥', 'SSH keys'], sub: ['新实例会使用这里的公钥，让你通过 SSH 连接。', 'New instances use the public keys here so you can connect over SSH.'], h: ['登录后添加 SSH 密钥', 'Sign in to add SSH keys'], p: ['连接你租用 GPU 时使用的钱包。', 'Connect the wallet you rent GPUs with.'] },
+    computers: { t: ['我的电脑', 'Computers'], sub: ['一台为你的智能体一直开着的云电脑，一键就绪，按秒付费。', 'A cloud computer that stays on for your agents, ready in one click and paid by the second.'], h: ['登录后启动一台电脑', 'Sign in to start a computer'], p: ['连接存有你积分的钱包。', 'Connect the wallet that holds your credits.'] },
     instances: { t: ['我的实例', 'My instances'], sub: ['你正在租用的 GPU，以及最近一天内结束的。', 'The GPUs you rent now, and those that ended in the last day.'], h: ['登录后租用 GPU', 'Sign in to rent a GPU'], p: ['连接存有你积分的钱包。', 'Connect the wallet that holds your credits.'] },
   };
   const gateCard = (h, p) => `<section class="d-gate"><span class="d-gate-ic">${ic('i-wallet')}</span><b>${h}</b><p>${p}</p><button class="d-foil" data-d-wallet>${L('连接钱包', 'Connect wallet')}</button></section>`;
   const gate = g => `<div class="d-narrow">${head(L(...g.t), L(...g.sub))}${gateCard(L(...g.h), L(...g.p))}</div>`;
+  const SL_CODE = {
+    curl: (b, m) => `curl ${b}/chat/completions \\\n  -H "Authorization: Bearer $FIGXI_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{"model":"${m}","messages":[{"role":"user","content":"Say hello in five words."}]}'`,
+    py: (b, m) => `import os\nfrom openai import OpenAI\n\nclient = OpenAI(base_url="${b}", api_key=os.environ["FIGXI_KEY"])\nr = client.chat.completions.create(\n    model="${m}",\n    messages=[{"role": "user", "content": "Say hello in five words."}],\n)\nprint(r.choices[0].message.content)`,
+    js: (b, m) => `import OpenAI from "openai";\n\nconst client = new OpenAI({ baseURL: "${b}", apiKey: process.env.FIGXI_KEY });\nconst r = await client.chat.completions.create({\n  model: "${m}",\n  messages: [{ role: "user", content: "Say hello in five words." }],\n});\nconsole.log(r.choices[0].message.content);`,
+  };
   // models the Store offers for Serverless; each names the GPU it runs on
   const STORE = [
     { name: 'Qwen2.5 Coder 32B', by: 'Alibaba', ico: 'i-terminal', gpu: 'A100 PCIe', d: ['写代码、修代码，能完成智能体任务，支持长上下文。', 'Writes and fixes code and works through agent tasks, with a long context.'] },
@@ -275,8 +281,22 @@ Figxi (https://figxi.run) makes images, video, voice and 3D assets, and rents NV
         `<section class="d-card">${empty('i-monitor', L('还没有接入电脑。节点程序开放后，在这里查看你的电脑和收益。', 'No computer connected yet. Once the node app opens, your computers and earnings show here.'), `<a class="d-foil" href="#earn">${L('了解如何运行节点', 'How to run a node')}</a>`)}</section>`;
     },
     serverless() {
-      return head(L('无服务器', 'Serverless'), L('把模型部署成一个接口，按请求付费，空闲时不收费。', 'Deploy a model as an endpoint that you pay per request and that costs nothing while idle.')) +
-        `<section class="d-card">${empty('i-cloud', L('还没有接口。无服务器在接入算力供应商后开放。', 'No endpoint yet. Serverless opens once a compute provider is connected.'), `<a class="d-btn" href="#/app/catalog">${L('先看模型目录', 'See the Catalog')}</a>`)}</section>`;
+      const base = 'https://figxi.run/api/v1/serverless/figxi-brain/v1', mdl = 'figxi-brain';
+      const spec = [[L('模型', 'Model'), 'Qwen3-8B'], [L('上下文', 'Context'), L('16,384 个 token', '16,384 tokens')], ['GPU', L('一直开着', 'Always on')],
+        [L('输入', 'Input'), L('开放时公布', 'Set at launch')], [L('输出', 'Output'), L('开放时公布', 'Set at launch')], [L('同时', 'At once'), L('8 个请求', '8 requests')]];
+      const code = SL_CODE[st.slTab](base, mdl);
+      const copyBox = v => `<div class="d-sl-copy"><code>${esc(v)}</code><button class="d-ibtn" data-copy-text="${esc(v)}" aria-label="${L('复制', 'Copy')}">${ic('i-copy')}</button></div>`;
+      return head(L('无服务器', 'Serverless'), L('调用 Figxi Brain——一个按 token 付费的现成 AI 模型；或者在 NVIDIA GPU 上运行你自己的模型，一直开着或按请求启动。两者都用 Figxi 积分付费。', 'Call Figxi Brain, a ready AI model paid by the token, or run your own model on NVIDIA GPUs, always on or started by its requests. Both are paid in Figxi credits.')) +
+        `<section class="d-card"><div class="d-card-h">${ic('l-boxes')}<div><b>Figxi Brain</b><small>${L('Figxi 一直开着的现成 AI 模型。像调用 OpenAI API 一样调用它，只为用到的 token 付费。', 'A ready AI model that Figxi keeps on. Call it the way you call the OpenAI API, and pay only for its tokens.')}</small></div><span class="d-soon" style="margin-left:auto">${L('即将开放', 'Coming soon')}</span></div>
+        <div class="d-card-b d-flush"><div class="d-sl-spec">${spec.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
+          <div class="d-sl-urls"><div><b>Base URL</b>${copyBox(base)}</div><div><b>${L('模型', 'Model')}</b>${copyBox(mdl)}</div></div>
+          <div class="d-sl-req"><div class="d-sl-reqh"><b>${L('第一个请求，密钥放在 FIGXI_KEY', 'First request, with your key in FIGXI_KEY')}</b>${seg('slTab', [['curl', 'curl'], ['py', 'Python'], ['js', 'JavaScript']], st.slTab)}</div>
+          <div class="d-code"><div class="d-code-h"><span>${st.slTab === 'curl' ? L('终端', 'Terminal') : st.slTab === 'py' ? 'Python' : 'JavaScript'}</span><button class="d-foil d-sm" data-copy-text="${esc(code)}">${ic('i-copy')}${L('复制', 'Copy')}</button></div><pre>${esc(code)}</pre></div>
+          <ul class="d-sl-notes"><li>${L('还没有开放：在 Figxi Brain 开放之前，这个地址不会回答请求，也不会扣积分。', 'Not open yet: until Figxi Brain opens, this URL answers no requests and charges nothing.')}</li>
+          <li>${L('开放后，你的钱包最多同时运行 8 个请求，多出的会收到 429 和 Retry-After。', 'Once open, your wallet runs up to 8 requests at once. One more gets a 429 with Retry-After.')}</li>
+          <li>${L('请求只为实际用到的 token 付费。', 'A request pays only for the tokens it used.')}</li></ul></div></div></section>` +
+        (F.account ? `<section class="d-card">${empty('i-cloud', L('还没有你自己的模型。无服务器在接入算力供应商后开放。', 'No model of your own yet. Serverless opens once a compute provider is connected.'), `<a class="d-btn" href="#/app/store">${L('看看商店', 'See the Store')}</a>`)}</section>`
+          : gateCard(L('登录后运行你的模型', 'Sign in to run your models'), L('连接存有你积分的钱包。', 'Connect the wallet that holds your credits.')));
     },
     api() {
       return head(L('API 与 x402', 'API & x402'), L('用 API 密钥调用 Figxi，或者用 x402 按次付款，无需账户。', 'Call Figxi with an API key, or pay per request with x402 and no account.')) +
@@ -459,6 +479,7 @@ Figxi (https://figxi.run) makes images, video, voice and 3D assets, and rents NV
     if (t.closest('[data-d-buy]')) { if (F.feat('accounts')) F.openTopup(); else F.toast(L('充值在服务器开启账户后开放。现在是演示积分。', 'Top-ups open once accounts are switched on. These are demo credits.')); return; }
     if (t.closest('[data-d-collapse]')) { st.collapsed = !st.collapsed; root.classList.toggle('collapsed', st.collapsed); return; }
     if (t.closest('[data-d-menu]')) { st.navOpen = !st.navOpen; root.classList.toggle('nav-open', st.navOpen); return; }
+    const cp = t.closest('[data-copy-text]'); if (cp) { navigator.clipboard?.writeText(cp.dataset.copyText).then(() => F.toast(L('已复制', 'Copied')), () => F.toast(L('复制失败，请手动选择', 'Copy failed. Select it by hand'))); return; }
     const ins = t.closest('[data-install]'); if (ins) { openInstall(ins.dataset.install); return; }
     if (t.closest('[data-store-browse]')) { st.storeTab = 'browse'; paint(); return; }
     const mr = t.closest('.d-mrow[data-model]'); if (mr) { st.sel[st.kind] = mr.dataset.model; paint(); return; }

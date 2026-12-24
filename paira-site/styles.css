@@ -361,3 +361,29 @@ img { display: block; }
 @media (prefers-reduced-motion: reduce) {
   .marquee-track, .bfly { animation: none; }
 }
+
+/* ---------- full-screen cover hero (scales with the screen) ---------- */
+@media (min-width: 1001px) {
+  .nav-in { width: min(1500px, calc(100% - 8vw)); }
+  .hero { --hw: min(1500px, calc(100% - 8vw)); min-height: calc(100vh - 50px); display: flex; flex-direction: column; padding: 0; }
+  .hero .vline { left: calc(50% - var(--hw) / 2 - 2vw); }
+  .hero-in { width: var(--hw); flex: 1; grid-template-columns: 1fr clamp(380px, 30vw, 520px); gap: 6vw; padding: 6vh 0; }
+  .hero .pill { font-size: clamp(11px, .8vw, 14px); padding: .45em 1.1em; }
+  .hero h1 { font-size: clamp(56px, 5.6vw, 104px); line-height: 1.06; margin: 2.4vh 0 3vh; }
+  .hero p.lead { max-width: 34em; font-size: clamp(14px, 1.05vw, 19px); }
+  .hero-cta { margin: 4vh 0 4vh; gap: 12px; }
+  .hero-cta .btn { height: clamp(36px, 2.7vw, 50px); padding: 0 1.4em; font-size: clamp(13px, .95vw, 17px); }
+  .hero-stats { gap: clamp(32px, 3vw, 56px); }
+  .hero-stats b { font-size: clamp(15px, 1.25vw, 22px); }
+  .hero-stats span { font-size: clamp(11px, .8vw, 14px); }
+  .pick-card { padding: clamp(12px, 1vw, 20px); border-radius: 8px; }
+  .pick-card h4 { font-size: clamp(12px, .85vw, 15px); padding-bottom: 1vh; }
+  .stock-row { padding: clamp(4px, .55vh, 9px) 6px; gap: 12px; }
+  .stock-row .logo { width: clamp(28px, 2.1vw, 40px); height: clamp(28px, 2.1vw, 40px); }
+  .stock-row .nm { font-size: clamp(14px, 1vw, 18px); }
+  .stock-row .sub { font-size: clamp(10px, .7vw, 12.5px); }
+  .stock-row .chg { font-size: clamp(11px, .8vw, 14px); }
+  .hero-ticker { margin-top: 0; }
+  .hero-ticker .wrap { width: var(--hw); }
+  .hero-ticker .row { font-size: clamp(10.5px, .75vw, 13px); padding: 2vh 0; }
+}

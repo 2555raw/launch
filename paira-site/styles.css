@@ -548,3 +548,10 @@ body { background: var(--bg); }
 .nav-links a.active::before { display: none; }
 @media (max-width: 1000px) { .nav-links.open a { padding: 10px 12px; } }
 .nav .chip-btn { margin-right: 6px; }
+/* search and language switch: no corner frames */
+.nav .search, .nav .lang { background-image: none; border: 0; }
+.nav .search { background-color: rgba(255,255,255,.05); border-radius: 4px; }
+.nav .search:focus-within { background-color: rgba(255,255,255,.09); }
+.nav .lang { padding: 0; }
+.nav .lang button { border-radius: 3px; }
+.nav .lang:hover { background-color: transparent; }

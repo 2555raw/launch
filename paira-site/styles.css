@@ -529,3 +529,21 @@ body { background: var(--bg); }
 .nav .search:focus-within { --c: rgba(253,248,230,.9); background-color: rgba(255,255,255,.03); }
 .nav .chip-btn:hover, .nav .btn-coral:hover, .nav .lang:hover, .nav .menu-btn:hover { --c: #fff; background-color: rgba(255,255,255,.04); }
 .nav .kbd { border-radius: 0; border-color: #4a4a45; }
+
+/* nav links: corner frame on the section you are in (and a faint one on hover) */
+.nav-links a {
+  --c: transparent; --l: 6px; --w: 1.5px; border-radius: 0; padding: 6px 11px;
+  background-image:
+    linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)),
+    linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)),
+    linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)),
+    linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c));
+  background-repeat: no-repeat;
+  background-size: var(--l) var(--w), var(--w) var(--l), var(--l) var(--w), var(--w) var(--l),
+                   var(--l) var(--w), var(--w) var(--l), var(--l) var(--w), var(--w) var(--l);
+  background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%;
+}
+.nav-links a:hover { --c: rgba(253,248,230,.35); color: #fff; }
+.nav-links a.active { --c: rgba(253,248,230,.85); color: #fff; }
+.nav-links a.active::before { display: none; }
+@media (max-width: 1000px) { .nav-links.open a { padding: 10px 12px; } }

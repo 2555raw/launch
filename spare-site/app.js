@@ -947,7 +947,7 @@
       // known wallets get their own logo from assets/; any other wallet uses the icon it announces
       const known = KNOWN_LOGO[d.info.rdns] || KNOWN_LOGO[(d.info.name || '').toLowerCase().replace(/ wallet$/, '')];
       const src = known ? `assets/w-${known}.svg` : /^(data:image\/(svg\+xml|png|webp|jpeg)[;,]|https:\/\/)/.test(d.info.icon || '') ? d.info.icon : '';
-      return `<button class="wm-row" data-wk="${k}"><span class="wm-ic">${src ? `<img alt="" src="${escW(src)}">` : `<b>${escW((d.info.name || '?')[0])}</b>`}</span><span class="wm-name">${escW(d.info.name)}</span><span class="wm-pill">${L('已安装', 'Installed')}</span></button>`;
+      return `<button class="wm-row" data-wk="${k}"><span class="wm-ic">${src ? `<img alt="" src="${escW(src)}">` : icon('i-wallet')}</span><span class="wm-name">${escW(d.info.name)}</span><span class="wm-pill">${L('已安装', 'Installed')}</span></button>`;
     });
     if (!list.length && window.ethereum) inst.push(`<button class="wm-row" data-wk="injected"><span class="wm-ic">${icon('i-wallet')}</span><span class="wm-name">${L('浏览器钱包', 'Browser wallet')}</span><span class="wm-pill">${L('已安装', 'Installed')}</span></button>`);
     if (!inst.length) inst.push(`<div class="wm-none">${L('这个浏览器里没有找到钱包扩展。安装下面任意一个，刷新页面后再连接。', 'No wallet extension was found in this browser. Install one below, reload the page, and connect.')}</div>`);

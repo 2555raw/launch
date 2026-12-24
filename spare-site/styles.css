@@ -1028,3 +1028,12 @@ html:lang(en) .search-box { width: 196px; }
 [data-theme="dark"] .hero-ca-flap { background: #26262c; color: #fff; }
 @media (max-width: 560px) { .hero-ca { width: 100%; } .hero-ca-lab { display: none; } }
 @media (max-width: 720px) { .hero-ca { display: flex; width: 100%; contain: inline-size; } .hero-ca[hidden] { display: none; } .hero-ca code { flex: 1; } .hero-ca-lab { display: none; } }
+/* sharper hero GPU: full-pixel lines, more solid faces so back lines don't ghost through, no grain */
+.hero-art svg { shape-rendering: geometricPrecision; }
+.hero-art .face, .hero-art .hb { stroke-width: 1; stroke-opacity: .7; }
+.hero-art .face.strong, .hero-art .face.foil-face { stroke-width: 1.15; stroke-opacity: .9; }
+.hero-art .hb { stroke-opacity: .28; }
+.hero-art .hl { stroke-width: 1; stroke-opacity: .55; }
+.hero-art .hl.soft { stroke-width: 1; stroke-opacity: .34; }
+.hero-art .grain { display: none; }
+.hero-art .foil-face, .hero-art .foil-end { fill-opacity: 1; }

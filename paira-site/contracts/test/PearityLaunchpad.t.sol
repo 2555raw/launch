@@ -351,6 +351,36 @@ contract PearityLaunchpadTest is Test {
         assertEq(lp.owed(BABAB, treasury), 0);
     }
 
+    /// Nobody can push the creator's or treasury's fees into `owed` by calling collectFees with
+    /// just too little gas: at every gas limit the call either pays everyone or reverts.
+    function test_lowGasCannotDeferPayments() public {
+        fund(BABAB, creator, 5 ether);
+        vm.prank(creator);
+        IERC20T(BABAB).approve(address(lp), 1 ether);
+        (uint256 id, address token) = doLaunch(BABAB, -169200, 1 ether, keccak256("g"));
+        fund(BABAB, address(this), 2 ether);
+        PearityLaunchpad.Launch memory l = lp.getLaunch(id);
+        uint256 got = swapExact(l.pool, BABAB, token, 2 ether);
+        swapExact(l.pool, token, BABAB, got / 2); // fees in both tokens
+
+        address griefer = makeAddr("griefer");
+        uint256 successes;
+        for (uint256 g = 60_000; g <= 400_000; g += 1_500) {
+            uint256 snap = vm.snapshotState();
+            vm.prank(griefer);
+            (bool ok,) = address(lp).call{gas: g}(abi.encodeCall(PearityLaunchpad.collectFees, (id)));
+            if (ok) {
+                successes++;
+                assertEq(lp.owed(token, creator), 0, "creator token share deferred");
+                assertEq(lp.owed(BABAB, creator), 0, "creator quote share deferred");
+                assertEq(lp.owed(token, treasury), 0, "treasury token share deferred");
+                assertEq(lp.owed(BABAB, treasury), 0, "treasury quote share deferred");
+            }
+            vm.revertToState(snap);
+        }
+        assertGt(successes, 0, "collectFees never succeeded in the range");
+    }
+
     /// A treasury that rejects BNB must not stop launches; the fee is kept and can be swept later.
     function test_treasuryRejectingBnbDoesNotBlockLaunches() public {
         lp.setTreasury(address(new RejectBNB()));

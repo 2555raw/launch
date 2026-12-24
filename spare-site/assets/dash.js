@@ -94,7 +94,7 @@
           <button class="d-iconbtn" data-d-collapse aria-label="${L('收起侧栏', 'Collapse the sidebar')}">${ic('i-panel')}</button></div>
         <div class="d-findwrap"><label class="d-find">${ic('i-search')}<input id="dFind" type="search" autocomplete="off" placeholder="${L('查找…', 'Find…')}"><kbd>Ctrl K</kbd></label><div class="d-findpop" id="dFindPop" hidden></div></div>
         <nav class="d-nav">${groups}</nav>
-        <div class="d-sfoot"><button class="d-wallet" data-d-wallet>${ic('i-wallet')}<span class="d-w-t"><b>${who ? short(who) : L('连接钱包', 'Connect wallet')}</b><small>${num(F.balance)} ${L('积分', 'credits')}${F.feat('accounts') ? '' : ' · ' + L('演示', 'demo')}</small></span></button></div>
+        <div class="d-sfoot"><button class="d-wallet" data-d-wallet>${ic('i-wallet')}<span class="d-w-t"><b>${who ? short(who) : L('连接钱包', 'Connect wallet')}</b>${who ? `<small>${num(F.balance)} ${L('积分', 'credits')}</small>` : ''}</span></button></div>
       </aside>
       <div class="d-main">
         <header class="d-top"><button class="d-iconbtn d-menu" data-d-menu aria-label="${L('菜单', 'Menu')}">${ic('i-menu')}</button><span class="d-crumb">${L(...pageOf(st.page).t)}</span>

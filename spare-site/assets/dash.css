@@ -298,3 +298,4 @@ body.in-dash .modal-veil { background: #000000a0; }
   .d-top .d-docs { display: none; }
 }
 .d-table .d-price { text-align: right; } .d-table td { padding-top: 10px; padding-bottom: 10px; }
+.d-wallet { align-items: center; } .d-w-t:only-child, .d-w-t b:only-child { line-height: 1.2; }

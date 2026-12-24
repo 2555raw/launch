@@ -927,14 +927,14 @@
     if (modal.classList.contains('on')) renderWallets();
   });
   const GET = [
-    { name: 'MetaMask', rdns: 'io.metamask', url: 'https://metamask.io/download/', tile: ['#f6851b', '#fff', 'M'] },
-    { name: 'Trust Wallet', rdns: 'com.trustwallet.app', url: 'https://trustwallet.com/download', tile: ['#0500ff', '#fff', 'T'] },
-    { name: 'Binance Wallet', rdns: 'com.binance.wallet', url: 'https://www.binance.com/en/web3wallet', ico: 'b-bnb', tile: ['#f0b90b', '#131316'] },
-    { name: 'OKX Wallet', rdns: 'com.okex.wallet', url: 'https://web3.okx.com/download', ico: 'b-okx', tile: ['#000', '#fff'] },
-    { name: 'Rabby', rdns: 'io.rabby', url: 'https://rabby.io/', tile: ['#7084ff', '#fff', 'R'] },
+    { name: 'MetaMask', rdns: 'io.metamask', url: 'https://metamask.io/download/', img: 'metamask' },
+    { name: 'Trust Wallet', rdns: 'com.trustwallet.app', url: 'https://trustwallet.com/download', img: 'trust' },
+    { name: 'Binance Wallet', rdns: 'com.binance.wallet', url: 'https://www.binance.com/en/web3wallet', img: 'binance' },
+    { name: 'OKX Wallet', rdns: 'com.okex.wallet', url: 'https://web3.okx.com/download', img: 'okx' },
+    { name: 'Rabby', rdns: 'io.rabby', url: 'https://rabby.io/', img: 'rabby' },
   ];
   const escW = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const tileOf = g => `<span class="wm-ic" style="background:${g.tile[0]};color:${g.tile[1]}">${g.ico ? icon(g.ico, 'ico bico') : `<b>${g.tile[2]}</b>`}</span>`;
+  const tileOf = g => `<span class="wm-ic"><img alt="" src="assets/w-${g.img}.svg"></span>`;
   function renderWallets() {
     const box = $('#wmInstalled'); if (!box) return;
     const list = [...WALLETS.values()];

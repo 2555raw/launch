@@ -1,5 +1,5 @@
 /* Figxi dashboard (#/app/...) — dark, in the site's black, steel and burnt-orange palette */
-body.in-dash > *:not(#dashView):not(.modal-veil):not(.toast):not(svg):not(script) { display: none !important; }
+body.in-dash > *:not(#dashView):not(.modal-veil):not(.d-pal-veil):not(.toast):not(svg):not(script) { display: none !important; }
 body.in-dash { background: #111113; }
 .dash {
   --d-bg: #111113; --d-side: #0b0b0d; --d-card: #18181b; --d-in: #202024; --d-in2: #26262b; --d-line: #ffffff12; --d-line2: #ffffff1f;
@@ -379,3 +379,37 @@ body.in-dash { background: #1b1b1f; }
 .d-gate b { font-size: 13.5px; font-weight: 600; color: #fff; }
 .d-gate p { margin: 6px 0 18px; font-size: 13px; color: #c9c9d1; }
 .d-gate .d-foil { height: 32px; font-size: 13.5px; font-weight: 500; }
+/* Find field measured from the reference */
+.d-find { height: 30px; border-radius: 8px; background: linear-gradient(#36363f, #30303b); box-shadow: inset 0 0 0 1px #3d3d4a, 0 1px 0 #0a0a0b; padding: 0 5px 0 9px; color: #9b9ba8; }
+.d-find:focus-within { box-shadow: inset 0 0 0 1px #e2561f88, 0 1px 0 #0a0a0b; }
+.d-find input::placeholder { color: #9b9ba8; }
+.d-find kbd { display: inline-grid; place-items: center; height: 19px; min-width: 19px; padding: 0 5px; border-radius: 4px; background: #363642; box-shadow: inset 0 0 0 1px #41414e; color: #e4e4ea; font-size: 11px; font-family: inherit; }
+.d-find kbd + kbd { margin-left: 2px; }
+.d-find .ico { width: 16px; height: 16px; color: #c9c9d1; } .d-find kbd { line-height: 1; height: 20px; align-self: center; } .d-find input { font-size: 13px; } .d-findwrap { margin: 9px 1px 10px; }
+/* search window, like the reference's command menu */
+.d-find { width: 100%; cursor: pointer; text-align: left; }
+.d-find-ph { flex: 1; font-size: 13px; color: #9b9ba8; }
+.d-pal-veil { position: fixed; inset: 0; z-index: 200; background: #0009; display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 0; color-scheme: dark; }
+.d-pal-veil[hidden] { display: none; }
+.d-pal { width: 100%; max-width: 578px; background: #222227; border-radius: 12px; box-shadow: 0 24px 70px #000c, inset 0 0 0 1px #34343c; overflow: hidden; color: #f1ede6; font-size: 13px; }
+.d-pal-in { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; }
+.d-pal-in .ico { width: 16px; height: 16px; color: #c9c9d1; }
+.d-pal-in input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: #fff; font: inherit; font-size: 14px; }
+.d-pal-in input::placeholder { color: #8e8e99; }
+.d-pal-in input::-webkit-search-cancel-button { display: none; }
+.d-pal-list { max-height: 318px; overflow-y: auto; padding: 4px 6px 6px; scrollbar-width: thin; scrollbar-color: #4a4a54 transparent; }
+.d-pal-i { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: 8px; color: #fff; text-decoration: none; }
+.d-pal-i .ico { width: 16px; height: 16px; color: #d8d8de; flex: none; }
+.d-pal-i b { font-weight: 600; font-size: 13px; }
+.d-pal-i small { margin-left: auto; font-size: 12px; color: #9b9ba8; }
+.d-pal-i.on { background: #2e2e35; }
+.d-pal-none { margin: 0; padding: 14px 10px; color: #9b9ba8; }
+.d-ph-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.d-ph-row .d-seg { margin-top: 30px; flex: none; }
+.d-store { grid-template-columns: repeat(3, minmax(0, 390px)); }
+.d-store .d-cat { background: #232328; }
+.d-store .d-cat-b { background: #33333e; box-shadow: inset 0 0 0 1px #3f3f49; gap: 18px; }
+.d-store .d-cat-b p { font-size: 13px; color: #e4e4ea; }
+.d-store .d-cat-f b { font-size: 12.5px; font-weight: 600; color: #fff; }
+.d-store .d-cat-h b { font-size: 14px; }
+@media (max-width: 900px) { .d-ph-row { flex-direction: column; } .d-ph-row .d-seg { margin-top: 0; } .d-store { grid-template-columns: 1fr; } }

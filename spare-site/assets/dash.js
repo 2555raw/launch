@@ -63,7 +63,7 @@
   const kindName = k => L(...(F.KIND_NAME[k] || [k, k]));
 
   /* ---------------- state ---------------- */
-  const st = { page: 'overview', kind: 'image', sel: {}, cat: 'all', vram: 0, outKind: 'all', agent: 'claude', setup: 'agent', making: false, img3d: null, img3dName: '', collapsed: false, navOpen: false, result: null };
+  const st = { page: 'overview', kind: 'image', sel: {}, cat: 'all', vram: 0, outKind: 'all', storeTab: 'browse', agent: 'claude', setup: 'agent', making: false, img3d: null, img3dName: '', collapsed: false, navOpen: false, result: null };
   let jobs = null, deposits = null;
   const signed = () => Boolean(F.live.me);
   const needWallet = () => F.feat('accounts') && !signed();
@@ -97,7 +97,7 @@
       <aside class="d-side">
         <div class="d-brand"><a href="#top" class="d-home" title="${L('返回首页', 'Back to the home page')}"><svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-mark"/></svg><span>FIGXI</span></a>
           <button class="d-iconbtn" data-d-collapse aria-label="${L('收起侧栏', 'Collapse the sidebar')}">${ic('i-panel')}</button></div>
-        <div class="d-findwrap"><label class="d-find">${ic('i-search')}<input id="dFind" type="search" autocomplete="off" placeholder="${L('查找…', 'Find…')}"><kbd>Ctrl</kbd><kbd>K</kbd></label><div class="d-findpop" id="dFindPop" hidden></div></div>
+        <div class="d-findwrap"><button class="d-find" id="dFind" data-d-pal>${ic('i-search')}<span class="d-find-ph">${L('查找…', 'Find…')}</span><kbd>Ctrl</kbd><kbd>K</kbd></button></div>
         <nav class="d-nav">${groups}</nav>
         <div class="d-sfoot"><button class="d-wallet" data-d-wallet>${ic('i-wallet')}<span class="d-w-t"><b>${who ? short(who) : L('连接钱包', 'Connect wallet')}</b>${who ? `<small>${num(F.balance)} ${L('积分', 'credits')}</small>` : ''}</span></button></div>
       </aside>
@@ -128,7 +128,24 @@
     sshkeys: { t: ['SSH 密钥', 'SSH keys'], sub: ['新实例会使用这里的公钥，让你通过 SSH 连接。', 'New instances use the public keys here so you can connect over SSH.'], h: ['登录后添加 SSH 密钥', 'Sign in to add SSH keys'], p: ['连接你租用 GPU 时使用的钱包。', 'Connect the wallet you rent GPUs with.'] },
     instances: { t: ['我的实例', 'My instances'], sub: ['你租用的 GPU 实例。', 'The GPU instances you rent.'], h: ['登录后查看你的实例', 'Sign in to see your instances'], p: ['连接你租用 GPU 时使用的钱包。', 'Connect the wallet you rent GPUs with.'] },
   };
-  const gate = g => head(L(...g.t), L(...g.sub)) + `<section class="d-gate"><span class="d-gate-ic">${ic('i-wallet')}</span><b>${L(...g.h)}</b><p>${L(...g.p)}</p><button class="d-foil" data-d-wallet>${L('连接钱包', 'Connect wallet')}</button></section>`;
+  const gateCard = (h, p) => `<section class="d-gate"><span class="d-gate-ic">${ic('i-wallet')}</span><b>${h}</b><p>${p}</p><button class="d-foil" data-d-wallet>${L('连接钱包', 'Connect wallet')}</button></section>`;
+  const gate = g => head(L(...g.t), L(...g.sub)) + gateCard(L(...g.h), L(...g.p));
+  // models the Store offers for Serverless; each names the GPU it runs on
+  const STORE = [
+    { name: 'Qwen2.5 Coder 32B', by: 'Alibaba', ico: 'i-terminal', gpu: 'A100 PCIe', d: ['写代码、修代码，能完成智能体任务，支持长上下文。', 'Writes and fixes code and works through agent tasks, with a long context.'] },
+    { name: 'Llama 3.1 8B Instruct', by: 'Meta', ico: 'i-bot', gpu: 'L4', d: ['快速、便宜的对话模型，适合客服、摘要和分类。', 'A fast, low-cost chat model for support, summaries and sorting text.'] },
+    { name: 'Whisper Large v3', by: 'OpenAI', ico: 'i-wave', gpu: 'RTX A4000', d: ['把语音和视频转成文字，支持近百种语言。', 'Turns speech and video into text, in close to a hundred languages.'] },
+  ];
+  function openInstall(name) {
+    const x = STORE.find(y => y.name === name); if (!x) return;
+    const g = F.GPUS.find(y => y.name === x.gpu);
+    $('#rentBody').innerHTML = `<div class="modal-head"><h2 id="rmTitle">${L('安装', 'Install')} ${esc(x.name)}</h2><button class="icon-btn" aria-label="Close" data-rent-close>${ic('i-x')}</button></div>
+      <div class="rm-spec"><div><small>GPU</small><b>${esc(g.name)}</b></div><div><small>VRAM</small><b>${g.vram} GB</b></div><div><small>${L('每小时', 'Per hour')}</small><b>${num(g.rate, 2)} ${L('积分', 'credits')}</b></div></div>
+      <p>${L('无服务器还没有开放：Figxi 还没有接入算力供应商。开放后，安装会给这个模型一个自己的接口，只在有请求时按秒扣积分。', 'Serverless is not open yet: Figxi has no compute provider connected. Once it opens, installing gives this model its own endpoint, charged by the second only while it serves requests.')}</p>
+      <p class="rm-strong">${L('现在不会安装，也不会扣任何积分。', 'Nothing is installed or charged now.')}</p>
+      <div class="rm-act"><button class="btn btn-ghost" data-rent-close>${L('知道了', 'Got it')}</button><a class="btn btn-primary" href="#/app/playground" data-rent-close>${L('改用体验场', 'Use the Playground')}</a></div>`;
+    $('#rentModal').classList.add('on');
+  }
   const walletBtn = (txt = L('连接钱包', 'Connect wallet')) => `<button class="d-foil" data-d-wallet>${txt}</button>`;
 
   /* ---------------- views ---------------- */
@@ -242,11 +259,16 @@ Figxi (https://figxi.run) makes images, video, voice and 3D assets, and rents NV
         <section class="d-feats">${feats}</section>`;
     },
     store() {
-      const packs = [[10, L('试用', 'Try it')], [25, L('常用', 'Most used')], [100, L('团队', 'For a team')]]
-        .map(([v, t]) => `<div class="d-cat"><div class="d-cat-h">${ic('i-coins')}<div><b>${v} ${L('积分', 'credits')}</b><small>$${v} · ${t}</small></div></div><div class="d-cat-b"><p>${L(`用 USDT、USDC 或 BNB 在 BNB Chain 上充值 $${v}，得到 ${v} 积分。`, `Top up $${v} in USDT, USDC or BNB on BNB Chain and get ${v} credits.`)}</p><div class="d-cat-f"><span>1 ${L('积分', 'credit')} = $1</span><button class="d-btn d-sm" data-d-buy>${L('购买', 'Buy')}</button></div></div></div>`).join('');
-      return head(L('商店', 'Store'), L('购买 Figxi 积分，或者持有 $FIGXI 获得免费额度。', 'Buy Figxi credits, or hold $FIGXI for free outputs.')) +
-        `<div class="d-cats">${packs}</div>
-        <section class="d-card"><div class="d-card-h">${ic('i-flap')}<div><b>$FIGXI</b><small>${L('持币者每天有免费生成额度。', 'Holders get free outputs every day.')}</small></div><a class="d-btn d-sm" style="margin-left:auto" href="#/figxi">${L('查看 $FIGXI', 'See $FIGXI')}</a></div></section>`;
+      const cards = STORE.map(x => {
+        const g = F.GPUS.find(y => y.name === x.gpu);
+        return `<div class="d-cat"><div class="d-cat-h">${ic(x.ico)}<div><b>${esc(x.name)}</b><small>${L('模型来自', 'Model by')} ${esc(x.by)}</small></div></div>
+          <div class="d-cat-b"><p>${L(...x.d)}</p><div class="d-cat-f"><b>${L(`${esc(g.name)}，${g.vram} GB GPU，${num(g.rate, 2)} 积分/小时`, `${esc(g.name)}, ${g.vram} GB GPU, ${num(g.rate, 2)} credits/hr`)}</b><button class="d-foil d-sm" data-install="${esc(x.name)}">${L('安装', 'Install')}</button></div></div></div>`;
+      }).join('');
+      return `<div class="d-ph d-ph-row"><div><h1>${L('商店', 'Store')}</h1><p>${st.storeTab === 'installed' ? L('你从商店安装的模型。每个都在 Figxi 无服务器上有自己的接口，按秒用 Figxi 积分付费。', 'The models you installed from the Store. Each runs at its own endpoint on Figxi Serverless, paid by the second in Figxi credits.') : L('Figxi 在自己的 GPU 上挑选并测试过的模型。安装一个，它就会在 Figxi 无服务器上拥有自己的接口，用 Figxi 积分付费。', 'Models that Figxi picked and tested on its GPUs. Install one, and it runs at its own endpoint on Figxi Serverless, paid in Figxi credits.')}</p></div>${seg('storeTab', [['browse', L('浏览', 'Browse')], ['installed', L('已安装', 'Installed')]], st.storeTab)}</div>` +
+        (st.storeTab === 'installed'
+          ? !F.account ? gateCard(L('登录后查看已安装的模型', 'Sign in to see your installed models'), L('连接安装它们的钱包。', 'Connect the wallet that installed them.'))
+          : `<section class="d-card">${empty('l-shopping-bag', L('还没有安装模型。', 'No model installed yet.'), `<button class="d-btn" data-v="browse" data-store-browse>${L('浏览商店', 'Browse the Store')}</button>`)}</section>`
+          : `<div class="d-cats d-store">${cards}</div>`);
     },
     computers() {
       return head(L('我的电脑', 'Computers'), L('把你自己的 GPU 电脑接入 Figxi，闲置时出租赚钱。', 'Connect your own GPU computers to Figxi and earn while they sit idle.')) +
@@ -437,6 +459,8 @@ Figxi (https://figxi.run) makes images, video, voice and 3D assets, and rents NV
     if (t.closest('[data-d-buy]')) { if (F.feat('accounts')) F.openTopup(); else F.toast(L('充值在服务器开启账户后开放。现在是演示积分。', 'Top-ups open once accounts are switched on. These are demo credits.')); return; }
     if (t.closest('[data-d-collapse]')) { st.collapsed = !st.collapsed; root.classList.toggle('collapsed', st.collapsed); return; }
     if (t.closest('[data-d-menu]')) { st.navOpen = !st.navOpen; root.classList.toggle('nav-open', st.navOpen); return; }
+    const ins = t.closest('[data-install]'); if (ins) { openInstall(ins.dataset.install); return; }
+    if (t.closest('[data-store-browse]')) { st.storeTab = 'browse'; paint(); return; }
     const mr = t.closest('.d-mrow[data-model]'); if (mr) { st.sel[st.kind] = mr.dataset.model; paint(); return; }
     const ag = t.closest('[data-agent]'); if (ag) { st.agent = ag.dataset.agent; paint(); return; }
     if (t.closest('[data-copy-prompt]')) { navigator.clipboard?.writeText($('#dPrompt').textContent).then(() => F.toast(L('提示词已复制', 'Prompt copied')), () => F.toast(L('复制失败，请手动选择', 'Copy failed. Select it by hand'))); return; }
@@ -456,32 +480,58 @@ Figxi (https://figxi.run) makes images, video, voice and 3D assets, and rents NV
   });
   root.addEventListener('input', e => {
     if (e.target.id === 'dPromptIn') { const c = $('#dCount'); if (c) c.textContent = `${e.target.value.length} / ${MAXP[st.kind]}`; }
-    if (e.target.id === 'dFind') find(e.target.value);
   });
   root.addEventListener('keydown', e => {
     if (e.target.id === 'dPromptIn' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('[data-act="make"]')?.click(); }
-    if (e.target.id === 'dFind' && e.key === 'Escape') { e.target.value = ''; find(''); e.target.blur(); }
-    if (e.target.id === 'dFind' && e.key === 'Enter') { const a = $('#dFindPop a'); if (a) { a.click(); } }
   });
   root.addEventListener('change', e => { if (e.target.id === 'dFile') useFile(e.target.files[0]); });
   root.addEventListener('dragover', e => { const d = e.target.closest('#dDrop'); if (d) { e.preventDefault(); d.classList.add('over'); } });
   root.addEventListener('dragleave', e => { const d = e.target.closest('#dDrop'); if (d) d.classList.remove('over'); });
   root.addEventListener('drop', e => { const d = e.target.closest('#dDrop'); if (d) { e.preventDefault(); useFile(e.dataTransfer.files[0]); } });
-  // Ctrl K focuses the sidebar search while the dashboard is open
+  /* ---------------- search window (Ctrl K) ---------------- */
+  const pal = document.createElement('div');
+  pal.className = 'd-pal-veil'; pal.hidden = true;
+  pal.innerHTML = `<div class="d-pal" role="dialog" aria-modal="true"><label class="d-pal-in">${ic('i-search')}<input id="dPalIn" type="search" autocomplete="off"></label><div class="d-pal-list" id="dPalList" role="listbox"></div></div>`;
+  document.body.appendChild(pal);
+  const palIn = pal.querySelector('#dPalIn'), palList = pal.querySelector('#dPalList');
+  let palItems = [], palSel = 0;
+  function palBuild(q) {
+    q = q.trim().toLowerCase();
+    const grp = p => (p.g > 0 ? L(...GROUPS[p.g]) : p.g < 0 ? L('帮助', 'Help') : '');
+    const items = PAGES.filter(p => !q || (p.t[0] + ' ' + p.t[1]).toLowerCase().includes(q))
+      .map(p => ({ href: `#/app/${p.id}`, ico: p.ico, name: L(...p.t), side: grp(p) }));
+    if (q) {
+      F.MODELS.filter(m => m.name.toLowerCase().includes(q)).forEach(m => items.push({ href: `#/app/${m.kind === '3d' ? '3d' : 'playground'}?model=${m.id}`, ico: F.modelIco(m), name: m.name, side: kindName(m.kind) }));
+      F.GPUS.filter(g => g.name.toLowerCase().includes(q)).forEach(g => items.push({ href: `#/app/marketplace?gpu=${encodeURIComponent(g.name)}`, ico: 'b-nvidia', name: g.name, side: `$${g.rate.toFixed(2)}/hr` }));
+    }
+    palItems = items; palSel = 0; palPaint();
+  }
+  function palPaint() {
+    palList.innerHTML = palItems.length
+      ? palItems.map((x, k) => `<a class="d-pal-i${k === palSel ? ' on' : ''}" href="${x.href}" data-k="${k}" role="option">${ic(x.ico)}<b>${esc(x.name)}</b><small>${esc(x.side)}</small></a>`).join('')
+      : `<p class="d-pal-none">${L('没有结果', 'No results')}</p>`;
+    const on = palList.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+  }
+  function palOpen() {
+    palIn.placeholder = L('搜索页面、模型和 GPU', 'Search pages, models, and GPUs');
+    palIn.value = ''; palBuild(''); pal.hidden = false; palIn.focus();
+  }
+  const palClose = () => { pal.hidden = true; };
+  palIn.addEventListener('input', () => palBuild(palIn.value));
+  palIn.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (palItems.length) { palSel = (palSel + (e.key === 'ArrowDown' ? 1 : -1) + palItems.length) % palItems.length; palPaint(); } }
+    if (e.key === 'Enter') { e.preventDefault(); const x = palItems[palSel]; if (x) { palClose(); location.hash = x.href; } }
+    if (e.key === 'Escape') { e.preventDefault(); palClose(); }
+  });
+  palList.addEventListener('mousemove', e => { const a = e.target.closest('[data-k]'); if (a && +a.dataset.k !== palSel) { palSel = +a.dataset.k; palList.querySelectorAll('.d-pal-i').forEach((n, k) => n.classList.toggle('on', k === palSel)); } });
+  palList.addEventListener('click', e => { if (e.target.closest('a')) palClose(); });
+  pal.addEventListener('mousedown', e => { if (e.target === pal) palClose(); });
+  root.addEventListener('click', e => { if (e.target.closest('[data-d-pal]')) { e.preventDefault(); if (st.navOpen) { st.navOpen = false; root.classList.remove('nav-open'); } palOpen(); } });
+  // Ctrl K opens the search window while the dashboard is open
   window.addEventListener('keydown', e => {
     if (root.hidden) return;
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); e.stopImmediatePropagation(); if (st.navOpen === false && innerWidth <= 900) { st.navOpen = true; root.classList.add('nav-open'); } $('#dFind')?.focus(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); e.stopImmediatePropagation(); if (pal.hidden) palOpen(); else palClose(); }
   }, true);
-  function find(q) {
-    const pop = $('#dFindPop'); q = q.trim().toLowerCase();
-    if (!q) { pop.hidden = true; return; }
-    const hits = [];
-    PAGES.forEach(p => { if ((p.t[0] + ' ' + p.t[1]).toLowerCase().includes(q)) hits.push(`<a href="#/app/${p.id}">${ic(p.ico)}${L(...p.t)}</a>`); });
-    F.MODELS.forEach(m => { if (m.name.toLowerCase().includes(q)) hits.push(`<a href="#/app/${m.kind === '3d' ? '3d' : 'playground'}?model=${m.id}">${ic(F.modelIco(m))}${esc(m.name)}<small>${kindName(m.kind)}</small></a>`); });
-    F.GPUS.forEach(g => { if (g.name.toLowerCase().includes(q)) hits.push(`<a href="#/app/marketplace?gpu=${encodeURIComponent(g.name)}">${ic('b-nvidia')}${esc(g.name)}<small>$${g.rate.toFixed(2)}/hr</small></a>`); });
-    pop.innerHTML = hits.slice(0, 8).join('') || `<p>${L('没有结果', 'No results')}</p>`;
-    pop.hidden = false;
-  }
 
   /* ---------------- after render ---------------- */
   function after() {

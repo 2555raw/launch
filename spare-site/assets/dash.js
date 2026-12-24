@@ -113,13 +113,22 @@
   function paint() {
     shell();
     const body = $('#dBody');
-    body.innerHTML = (VIEWS[st.page] || VIEWS.overview)();
+    const g = GATE[st.page];
+    body.innerHTML = g && !F.account ? gate(g) : (VIEWS[st.page] || VIEWS.overview)();
     after();
   }
   const head = (t, sub) => `<div class="d-ph"><h1>${t}</h1><p>${sub}</p></div>`;
   const card = (ico, t, sub, inner, cls = '') => `<section class="d-card ${cls}"><div class="d-card-h">${ic(ico)}<div><b>${t}</b><small>${sub}</small></div></div><div class="d-card-b">${inner}</div></section>`;
   const empty = (ico, t, btn = '') => `<div class="d-empty">${ic(ico)}<p>${t}</p>${btn}</div>`;
   const seg = (name, items, cur) => `<div class="d-seg" data-seg="${name}">${items.map(([v, t]) => `<button data-v="${v}" class="${String(v) === String(cur) ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  // account pages ask for a wallet first, as a sign-in card
+  const GATE = {
+    api: { t: ['API 与 x402', 'API & x402'], sub: ['用密钥从你的代码或智能体调用 Figxi，费用从你的 Figxi 积分扣除。', 'Call Figxi from your own code or agent with a key, and pay with your Figxi credits.'], h: ['登录后创建 API 密钥', 'Sign in to make API keys'], p: ['连接存有你积分的钱包。', 'Connect the wallet that holds your credits.'] },
+    billing: { t: ['账单', 'Billing'], sub: ['你的积分余额、充值和花费。1 积分 = 1 美元。', 'Your credits, top-ups and spending. One credit is one dollar.'], h: ['登录后查看账单', 'Sign in to see your billing'], p: ['连接存有你积分的钱包。', 'Connect the wallet that holds your credits.'] },
+    sshkeys: { t: ['SSH 密钥', 'SSH keys'], sub: ['新实例会使用这里的公钥，让你通过 SSH 连接。', 'New instances use the public keys here so you can connect over SSH.'], h: ['登录后添加 SSH 密钥', 'Sign in to add SSH keys'], p: ['连接你租用 GPU 时使用的钱包。', 'Connect the wallet you rent GPUs with.'] },
+    instances: { t: ['我的实例', 'My instances'], sub: ['你租用的 GPU 实例。', 'The GPU instances you rent.'], h: ['登录后查看你的实例', 'Sign in to see your instances'], p: ['连接你租用 GPU 时使用的钱包。', 'Connect the wallet you rent GPUs with.'] },
+  };
+  const gate = g => head(L(...g.t), L(...g.sub)) + `<section class="d-gate"><span class="d-gate-ic">${ic('i-wallet')}</span><b>${L(...g.h)}</b><p>${L(...g.p)}</p><button class="d-foil" data-d-wallet>${L('连接钱包', 'Connect wallet')}</button></section>`;
   const walletBtn = (txt = L('连接钱包', 'Connect wallet')) => `<button class="d-foil" data-d-wallet>${txt}</button>`;
 
   /* ---------------- views ---------------- */

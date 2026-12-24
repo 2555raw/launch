@@ -248,6 +248,8 @@ function renderLanding() {
 function renderContracts() {
   const el = $("#contractList");
   if (!el) return;
+  const lp = window.PEARITY_LAUNCHPAD;
+  if (lp && !CONTRACTS.some((c) => c.addr === lp)) CONTRACTS.unshift({ name: "Pearity Launchpad", addr: lp, role: "Creates every token, puts the full 1B supply in a PancakeSwap V3 pool paired with the stock token, locks the liquidity forever and records the ML-DSA-44 signature. Its owner can only change the treasury and the launch fee (max 0.05 BNB).", kind: "Launchpad", sourcify: true });
   const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
   el.innerHTML = CONTRACTS.map((c) => `
     <div class="ct">
@@ -260,6 +262,8 @@ function renderContracts() {
         ${c.sourcify ? `<a href="https://repo.sourcify.dev/56/${c.addr}" target="_blank" rel="noopener">Sourcify ↗</a>` : `<a href="https://flap.sh/bnb/${c.addr}" target="_blank" rel="noopener">Flap ↗</a>`}
       </div>
     </div>`).join("");
+  if (el.dataset.wired) return;
+  el.dataset.wired = "1";
   el.addEventListener("click", (e) => {
     const b = e.target.closest("[data-copy]");
     if (!b) return;

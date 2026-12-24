@@ -340,3 +340,5 @@ body.in-dash { background: #1b1b1f; }
 .d-sfoot { padding: 10px 8px 12px; }
 .d-find kbd + kbd { margin-left: -3px; }
 .d-sfoot { height: 45px; padding: 0 8px; display: flex; align-items: center; } .d-wallet { padding: 2px 0; }
+.d-ov-mark .ico { width: 20px; height: 20px; color: #f1ede6; }
+.d-ov-mark.d-ov-claude .ico { color: #d97757; }

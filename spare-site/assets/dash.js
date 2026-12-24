@@ -156,7 +156,7 @@ Figxi (https://figxi.run) makes images, video, voice and 3D assets, and rents NV
         <li><b>${L('充值积分', 'Top up credits')}</b><p>${L('用 USDT、USDC、BNB 或 ZEC 充值，1 积分 = 1 美元。', 'Top up with USDT, USDC, BNB or ZEC. One credit is one dollar.')}</p><button class="d-btn" data-d-buy>${L('购买积分', 'Buy credits')}</button></li>
         <li><b>${L('生成作品', 'Make outputs')}</b><p>${L('在体验场生成图像、视频和语音，按次付费。', 'Make images, video and voice in the Playground, paid per output.')}</p><a class="d-btn" href="#/app/playground">${L('打开体验场', 'Open the Playground')}</a></li>
         <li><b>${L('租一张 GPU', 'Rent a GPU')}</b><p>${L('28 张 NVIDIA GPU，按秒计费。', '28 NVIDIA GPUs, billed by the second.')}</p><a class="d-btn" href="#/app/marketplace">${L('打开 GPU 市场', 'Open the Marketplace')}</a></li>`;
-      return `<div class="d-ov"><div class="d-ov-mark"><svg class="brand-mark" viewBox="0 0 100 100"><use href="#i-mark"/></svg></div>
+      return `<div class="d-ov"><div class="d-ov-mark d-ov-${a.id}">${ic(a.ico)}</div>
         ${head(L('把你的智能体接入 Figxi', 'Connect your agent to Figxi'), L('选择你的智能体，然后用一段提示词完成设置，或按手动步骤来。', 'Pick your agent, then set it up with one prompt or follow the manual setup guide.'))}
         <div class="d-agents">${tiles}</div>
         ${seg('setup', [['agent', L('智能体设置', 'Agent setup')], ['manual', L('手动设置', 'Manual setup')]], st.setup)}

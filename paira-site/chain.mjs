@@ -47,10 +47,37 @@ export const getWallet = () => wallet;
 export const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 export const fmt = (v, d = 4) => Number(formatUnits(v, 18)).toLocaleString("en-US", { maximumFractionDigits: d });
 
-/** Connects the browser wallet and makes sure it is on BNB Chain. */
+// EIP-6963: wallets announce themselves; we keep them to pick MetaMask first.
+const announced = [];
+window.addEventListener("eip6963:announceProvider", (e) => announced.push(e.detail));
+window.dispatchEvent(new Event("eip6963:requestProvider"));
+let provider = null;
+
+/** MetaMask if it is installed, otherwise any injected wallet, otherwise null. */
+function pickProvider() {
+  const mm = announced.find((d) => d.info?.rdns === "io.metamask");
+  if (mm) return mm.provider;
+  const inj = window.ethereum;
+  if (!inj) return announced[0]?.provider || null;
+  return inj.providers?.find((p) => p.isMetaMask) || inj;
+}
+
+const METAMASK_DOWNLOAD = "https://metamask.io/download/";
+const isMobile = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+/** Connects MetaMask (or another wallet) and makes sure it is on BNB Chain. */
 export async function connect() {
-  const eth = window.ethereum;
-  if (!eth) throw new Error("No wallet found. Install MetaMask, Rabby or another BNB Chain wallet.");
+  const eth = pickProvider();
+  if (!eth) {
+    if (isMobile()) {
+      // opens this page inside the MetaMask app (or the store to install it)
+      location.href = `https://metamask.app.link/dapp/${location.host}${location.pathname}${location.search}`;
+    } else {
+      window.open(METAMASK_DOWNLOAD, "_blank", "noopener");
+    }
+    throw new Error("MetaMask not found. Install it, then click Connect wallet again.");
+  }
+  provider = eth;
   const [a] = await eth.request({ method: "eth_requestAccounts" });
   try {
     await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x38" }] });
@@ -86,7 +113,7 @@ export function wireConnectButtons(toast) {
 }
 
 export async function chainId() {
-  return Number(await window.ethereum.request({ method: "eth_chainId" }));
+  return Number(await (provider || pickProvider()).request({ method: "eth_chainId" }));
 }
 
 /** Checks a launch's ML-DSA-44 signature from its on-chain event, in the browser. */

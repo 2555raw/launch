@@ -37,6 +37,7 @@
     try { localStorage.setItem('figxi-lang', lang); } catch (e) {}
     renderAll();
     if (typeof onLang === 'function') onLang();
+    window.FIGXI && window.FIGXI.emit('lang');
   }
   let onLang = null;
   document.addEventListener('click', e => {
@@ -114,6 +115,7 @@
   function setBalance(v) {
     balance = Math.max(0, v);
     $$('[data-balance]').forEach(el => (el.textContent = fmt(balance)));
+    window.FIGXI && window.FIGXI.emit('me');
   }
 
   /* ---------------- live backend ---------------- */
@@ -387,8 +389,8 @@
     }
   }
   // a procedural "render": seeded by the prompt, in the foil palette
-  function paintOutput(text) {
-    const c = $('#outCanvas'), x = c.getContext('2d'), W = c.width, H = c.height;
+  function paintOutput(text, c = $('#outCanvas')) {
+    const x = c.getContext('2d'), W = c.width, H = c.height;
     let s = [...text].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7) || 1;
     const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
     const cols = ['#e2561f', '#ffb48a', '#f1ede6', '#9fb1b8', '#c2410c'];
@@ -553,16 +555,19 @@
       s += `<polygon class="hl" fill="none" points="${ring(fa, fb, tz, 46)}"/><polygon class="hl" fill="none" points="${ring(fa, fb, tz, 43, 64)}"/><polygon class="hl soft" fill="none" points="${ring(fa, fb, tz, 39)}"/>`;
       if (foil) s += `<polygon class="hub-glow" points="${ring(fa, fb, tz, 16)}" fill="url(#heroHub)"/>`;
       s += `<polygon class="hl" fill="none" points="${ring(fa, fb, tz, 14, 40)}"/><polygon class="hl" fill="none" points="${ring(fa, fb, tz, 11, 32)}"/><polygon class="hl soft" fill="none" points="${ring(fa, fb, tz, 6, 24)}"/>`;
-      for (let k = 0; k < 11; k++) {
-        const t = k / 11 * Math.PI * 2, A = P(fa + Math.cos(t) * 11, fb + Math.sin(t) * 11, tz), M = P(fa + Math.cos(t + .45) * 30, fb + Math.sin(t + .45) * 30, tz), B = P(fa + Math.cos(t + .95) * 41, fb + Math.sin(t + .95) * 41, tz);
-        s += `<path class="hl soft" fill="none" d="M${A.map(f1)} Q${M.map(f1)} ${B.map(f1)}"/>`;
+      const pol = (r, t) => P(fa + Math.cos(t) * r, fb + Math.sin(t) * r, tz).map(f1);
+      for (let k = 0; k < 9; k++) {
+        const t = k / 9 * Math.PI * 2;
+        s += `<path class="hl blade" d="M${pol(14, t)} Q${pol(29, t + .32)} ${pol(39, t + .98)} Q${pol(32, t + .78)} ${pol(14, t + .42)} Z"/>`;
       }
       // heatsink fins at the far end
       for (let k = 0; k < 14; k++) { const bb = 14 + k * 6; s += ln([LEN - 6, bb, tz], [LEN - 1, bb, tz], 'hl soft'); }
       // near side: PCIe fingers along the top edge, vent grille, end fins
-      for (let k = 0; k < 30; k++) { const aa = 22 + k * 3.6; s += ln([aa, 0, TH], [aa, 0, TH + 3], 'hl'); }
-      s += pl([[20, 0, TH], [130, 0, TH], [130, 0, TH + 3.5], [20, 0, TH + 3.5]], 'hl', 'fill="none"');
-      s += pl([[16, 0, TH - 2], [26, 0, TH - 2], [26, 0, TH + 3.5], [16, 0, TH + 3.5]], 'hl', 'fill="none"');
+      [[20, 43], [47, 132]].forEach(([a0, a1]) => {
+        s += pl([[a0, 0, TH + 4], [a1, 0, TH + 4], [a1, 6, TH + 4], [a0, 6, TH + 4]], 'face pcie');
+        s += pl([[a0, 0, TH], [a1, 0, TH], [a1, 0, TH + 4], [a0, 0, TH + 4]], 'face pcie');
+        for (let aa = a0 + 2; aa < a1 - 1; aa += 2.6) s += ln([aa, 0, TH + .6], [aa, 0, TH + 3.4], 'hl soft');
+      });
       s += pl([[168, 0, 4], [228, 0, 4], [228, 0, TH - 4], [168, 0, TH - 4]], foil ? 'hl on-foil' : 'hl', 'fill="none"');
       for (let k = 0; k < 20; k++) { const aa = 171 + k * 2.9; s += ln([aa, 0, 6], [aa, 0, TH - 6], foil ? 'hl on-foil' : 'hl soft'); }
       // bracket: thin plate proud of the end, plus the folded tab
@@ -570,6 +575,8 @@
       s += pl([[-3, -2, 0], [0, -2, 0], [0, -2, TH + 3], [-3, -2, TH + 3]], 'face bracket' + (foil ? ' strong' : ''));
       s += pl([[-6, WID + 2, 4], [-3, WID + 2, 4], [-3, WID + 2, TH + 1], [-6, WID + 2, TH + 1]], 'face bracket');
       s += pl([[-6, WID + 2, 4], [-6, WID + 6, 4], [-6, WID + 6, TH + 1], [-6, WID + 2, TH + 1]], 'face bracket');
+      s += pl([[-3, -2, TH + 3], [-3, 10, TH + 3], [-3, 10, TH + 9], [-3, 2, TH + 9]], 'face bracket');
+      s += `<polygon class="hl" fill="none" points="${pts(Array.from({ length: 20 }, (_, i) => { const t = i / 20 * Math.PI * 2; return [-3, 5 + Math.cos(t) * 1.8, TH + 6 + Math.sin(t) * 1.8]; }))}"/>`;
       // display ports and vent slots on the bracket
       [[92, 80], [72, 60], [52, 40], [32, 18]].forEach(([b1, b0], k) => {
         s += pl([[-3, b1, TH - 7], [-3, b0, TH - 7], [-3, b0, TH - 13], [-3, b1, TH - 13]], 'hl', 'fill="none"' + (k === 3 ? ' stroke-linejoin="round"' : ''));
@@ -900,7 +907,7 @@
 
   /* ---------------- wallet ---------------- */
   const modal = $('#walletModal');
-  const openModal = () => { modal.classList.add('on'); $('#walletMsg').classList.remove('on'); };
+  const openModal = () => { renderWallets(); modal.classList.add('on'); $('#walletMsg').classList.remove('on'); };
   function closeModal() { modal.classList.remove('on'); }
   let account = null;
   document.addEventListener('click', e => {
@@ -912,16 +919,61 @@
   });
   modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('[data-modal-close]')) closeModal(); });
   const short = a => a.slice(0, 6) + '…' + a.slice(-4);
-  $$('.wallets button').forEach(b => b.addEventListener('click', async () => {
+  // wallets in this browser, announced by each extension (EIP-6963); window.ethereum when none announce
+  const WALLETS = new Map();
+  window.addEventListener('eip6963:announceProvider', e => {
+    const d = e.detail; if (!d || !d.info || !d.provider) return;
+    WALLETS.set(d.info.uuid || d.info.rdns || d.info.name, d); renderWallets();
+  });
+  window.dispatchEvent(new Event('eip6963:requestProvider'));
+  const GET = [
+    { name: 'MetaMask', rdns: 'io.metamask', url: 'https://metamask.io/download/', tile: ['#f6851b', '#fff', 'M'] },
+    { name: 'Trust Wallet', rdns: 'com.trustwallet.app', url: 'https://trustwallet.com/download', tile: ['#0500ff', '#fff', 'T'] },
+    { name: 'Binance Wallet', rdns: 'com.binance.wallet', url: 'https://www.binance.com/en/web3wallet', ico: 'b-bnb', tile: ['#f0b90b', '#131316'] },
+    { name: 'OKX Wallet', rdns: 'com.okex.wallet', url: 'https://web3.okx.com/download', ico: 'b-okx', tile: ['#000', '#fff'] },
+    { name: 'Rabby', rdns: 'io.rabby', url: 'https://rabby.io/', tile: ['#7084ff', '#fff', 'R'] },
+  ];
+  const escW = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const tileOf = g => `<span class="wm-ic" style="background:${g.tile[0]};color:${g.tile[1]}">${g.ico ? icon(g.ico, 'ico bico') : `<b>${g.tile[2]}</b>`}</span>`;
+  function renderWallets() {
+    const box = $('#wmInstalled'); if (!box) return;
+    const list = [...WALLETS.values()];
+    const inst = list.map((d, k) => {
+      const src = /^data:image\/(svg\+xml|png|webp|jpeg)[;,]/.test(d.info.icon || '') ? d.info.icon : '';
+      return `<button class="wm-row" data-wk="${k}"><span class="wm-ic">${src ? `<img alt="" src="${escW(src)}">` : `<b>${escW((d.info.name || '?')[0])}</b>`}</span><span class="wm-name">${escW(d.info.name)}</span><span class="wm-pill">${L('已安装', 'Installed')}</span></button>`;
+    });
+    if (!list.length && window.ethereum) inst.push(`<button class="wm-row" data-wk="injected"><span class="wm-ic">${icon('i-wallet')}</span><span class="wm-name">${L('浏览器钱包', 'Browser wallet')}</span><span class="wm-pill">${L('已安装', 'Installed')}</span></button>`);
+    if (!inst.length) inst.push(`<div class="wm-none">${L('这个浏览器里没有找到钱包扩展。安装下面任意一个，刷新页面后再连接。', 'No wallet extension was found in this browser. Install one below, reload the page, and connect.')}</div>`);
+    box.innerHTML = inst.join('');
+    const have = new Set(list.map(d => d.info.rdns));
+    const get = GET.filter(g => !have.has(g.rdns));
+    $('#wmGet').innerHTML = get.map(g => `<a class="wm-row" href="${g.url}" target="_blank" rel="noopener">${tileOf(g)}<span class="wm-name">${g.name}</span><span class="wm-inst">${L('安装', 'Install')}${icon('i-ext', 'ico ext')}</span></a>`).join('');
+    $('#wmGetH').hidden = !get.length;
+  }
+  async function toBsc(eth) {
+    try { await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x38' }] }); }
+    catch (err) {
+      if (err && err.code === 4902) {
+        try { await eth.request({ method: 'wallet_addEthereumChain', params: [{ chainId: '0x38', chainName: 'BNB Smart Chain', nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 }, rpcUrls: ['https://bsc-dataseed.bnbchain.org'], blockExplorerUrls: ['https://bscscan.com'] }] }); } catch (e) {}
+      }
+    }
+  }
+  $('#walletModal').addEventListener('click', e => {
+    const b = e.target.closest('.wm-row[data-wk], .wm-row[data-w="wc"]'); if (!b) return;
     const msg = $('#walletMsg'); msg.classList.add('on');
     if (b.dataset.w === 'wc') { msg.textContent = L('WalletConnect 需要项目 ID，接入后即可扫码连接。目前请使用浏览器钱包。', 'WalletConnect needs a project ID; once it is added you can scan to connect. Use a browser wallet for now.'); return; }
-    const eth = window.ethereum;
-    if (!eth) { msg.textContent = L('这个浏览器里没有找到钱包扩展。安装 MetaMask、Trust Wallet 或 Binance Wallet 后再试。', 'No wallet extension was found in this browser. Install MetaMask, Trust Wallet, or Binance Wallet and try again.'); return; }
+    const eth = b.dataset.wk === 'injected' ? window.ethereum : ([...WALLETS.values()][+b.dataset.wk] || {}).provider;
+    if (!eth) { renderWallets(); return; }
+    connectWith(eth, msg);
+  });
+  async function connectWith(eth, msg) {
     try {
       msg.textContent = L('请在钱包中确认…', 'Confirm in your wallet…');
       const [addr] = await eth.request({ method: 'eth_requestAccounts' });
+      await toBsc(eth);
       const chain = await eth.request({ method: 'eth_chainId' });
       account = addr;
+      window.FIGXI && window.FIGXI.emit('me');
       if (feat('accounts')) {
         msg.textContent = L('请在钱包中签名登录。这只证明地址归你，不发送交易，不花 gas。', 'Sign the message in your wallet to sign in. It only proves the address is yours: no transaction, no gas.');
         const { message } = await api('/auth/nonce', { method: 'POST', body: { address: addr } });
@@ -939,7 +991,7 @@
     } catch (err) {
       msg.textContent = err && err.code && ERRORS[err.code] ? errText(err.code) : L('连接已取消。', 'Connection cancelled.');
     }
-  }));
+  }
 
   /* ---------------- account, top-ups ---------------- */
   const acctModal = $('#acctModal'), topModal = $('#topupModal');
@@ -1240,6 +1292,17 @@
   });
   $$('[data-search-open]').forEach(b => b.addEventListener('click', () => { closeSheet(); search.classList.add('sheet-mode'); sInput.focus(); openSearch(); }));
 
+  /* ---------------- bridge for the dashboard (assets/dash.js) ---------------- */
+  const hooks = [];
+  window.FIGXI = {
+    get lang() { return lang; }, L, live, feat, api, sleep, MODELS, EXTRA_MODELS, GPUS, KIND_ICON, KIND_NAME,
+    money, fmt, icon, modelIco, toast, errText, readDataUrl, paint: paintOutput,
+    get balance() { return balance; }, setBalance, get account() { return live.me ? live.me.address : account; },
+    openWallet: () => (live.me ? openAccount() : openModal()), openModal, openTopup, setSignedOut, applyLang,
+    setLang: l => { lang = l; applyLang(); },
+    on: f => hooks.push(f), emit: what => hooks.forEach(f => { try { f(what); } catch (e) { console.error(e); } }),
+  };
+
   /* ---------------- boot ---------------- */
   heroArt();
   applyLang();
@@ -1255,10 +1318,11 @@
     if (Array.isArray(live.cfg.catalog) && live.cfg.catalog.length) MODELS.splice(0, MODELS.length, ...live.cfg.catalog);
     document.documentElement.classList.toggle('is-live', feat('accounts'));
     if (feat('accounts')) {
-      setText($('#wmNote'), 'BNB Smart Chain · 链 ID 56。连接后签一条登录消息：只证明地址归你，不发送交易，不花 gas。', 'BNB Smart Chain · chain ID 56. After connecting you sign one message: it only proves the address is yours, with no transaction and no gas.');
+      setText($('#wmNote'), '钱包会被请求切换到 BNB Smart Chain，然后签一条登录消息：只证明地址归你，不发送交易，不花 gas。', 'Your wallet is asked to switch to BNB Smart Chain, then to sign in with a message that costs no gas and sends no transaction.');
       setBalance(0);
       try { const me = await api('/me'); if (me.address) setSignedIn(me); } catch (e) {}
     }
     renderAll();
+    window.FIGXI.emit('cfg');
   })();
 })();

@@ -1002,7 +1002,7 @@ html:lang(en) .bar .bar-chip { width: auto; padding: 0 10px; }
 html:lang(en) .bar .bar-chip span { display: inline; }
 [data-theme="dark"] .bar .bar-chip { background: #f1ede6; color: #131316; }
 [data-theme="dark"] .bar .bar-chip:hover { background: #fff; }
-html:lang(en) .search-box { width: 170px; }
+html:lang(en) .search-box { width: 196px; }
 @media (max-width: 1360px) { .bar .bar-chip span { display: inline; } .bar .bar-chip { width: auto; padding: 0 10px; } html:lang(en) .search-box { width: 130px; } }
 @media (max-width: 1200px) { .bar .bar-chip span { display: none; } .bar .bar-chip, html:lang(en) .bar .bar-chip { width: 26px; padding: 0; } }
 @media (min-width: 1100px) { .hero-art { margin-right: 34px; } }
@@ -1012,3 +1012,5 @@ html:lang(en) .search-box { width: 170px; }
 .hero-art .face.strong, .hero-art .face.foil-face { stroke-width: 1; stroke-opacity: .75; }
 .hero-art .hl { stroke-width: .6; stroke-opacity: .4; }
 .hero-art .hl.soft { stroke-width: .5; stroke-opacity: .26; }
+.hero-art .blade { fill: var(--card); fill-opacity: .55; stroke-opacity: .38; }
+.hero-art .pcie { fill-opacity: .9; stroke-opacity: .6; }

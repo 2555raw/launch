@@ -126,10 +126,10 @@
     api: { t: ['API 与 x402', 'API & x402'], sub: ['用密钥从你的代码或智能体调用 Figxi，费用从你的 Figxi 积分扣除。', 'Call Figxi from your own code or agent with a key, and pay with your Figxi credits.'], h: ['登录后创建 API 密钥', 'Sign in to make API keys'], p: ['连接存有你积分的钱包。', 'Connect the wallet that holds your credits.'] },
     billing: { t: ['账单', 'Billing'], sub: ['你的积分余额、充值和花费。1 积分 = 1 美元。', 'Your credits, top-ups and spending. One credit is one dollar.'], h: ['登录后查看账单', 'Sign in to see your billing'], p: ['连接存有你积分的钱包。', 'Connect the wallet that holds your credits.'] },
     sshkeys: { t: ['SSH 密钥', 'SSH keys'], sub: ['新实例会使用这里的公钥，让你通过 SSH 连接。', 'New instances use the public keys here so you can connect over SSH.'], h: ['登录后添加 SSH 密钥', 'Sign in to add SSH keys'], p: ['连接你租用 GPU 时使用的钱包。', 'Connect the wallet you rent GPUs with.'] },
-    instances: { t: ['我的实例', 'My instances'], sub: ['你租用的 GPU 实例。', 'The GPU instances you rent.'], h: ['登录后查看你的实例', 'Sign in to see your instances'], p: ['连接你租用 GPU 时使用的钱包。', 'Connect the wallet you rent GPUs with.'] },
+    instances: { t: ['我的实例', 'My instances'], sub: ['你正在租用的 GPU，以及最近一天内结束的。', 'The GPUs you rent now, and those that ended in the last day.'], h: ['登录后租用 GPU', 'Sign in to rent a GPU'], p: ['连接存有你积分的钱包。', 'Connect the wallet that holds your credits.'] },
   };
   const gateCard = (h, p) => `<section class="d-gate"><span class="d-gate-ic">${ic('i-wallet')}</span><b>${h}</b><p>${p}</p><button class="d-foil" data-d-wallet>${L('连接钱包', 'Connect wallet')}</button></section>`;
-  const gate = g => head(L(...g.t), L(...g.sub)) + gateCard(L(...g.h), L(...g.p));
+  const gate = g => `<div class="d-narrow">${head(L(...g.t), L(...g.sub))}${gateCard(L(...g.h), L(...g.p))}</div>`;
   // models the Store offers for Serverless; each names the GPU it runs on
   const STORE = [
     { name: 'Qwen2.5 Coder 32B', by: 'Alibaba', ico: 'i-terminal', gpu: 'A100 PCIe', d: ['写代码、修代码，能完成智能体任务，支持长上下文。', 'Writes and fixes code and works through agent tasks, with a long context.'] },

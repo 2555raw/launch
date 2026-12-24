@@ -436,3 +436,7 @@ body.in-dash { background: #1b1b1f; }
 .d-mk-bar { border-bottom-color: #3f3f49; }
 .d-price-row { border-top-color: #3f3f49; }
 .d-tag, .d-soon { background: #3f3f4a; box-shadow: inset 0 0 0 1px #4a4a56; }
+/* sign-in pages sit in a narrower column, like the reference */
+.d-narrow { max-width: 942px; margin: 0 auto; }
+.d-gate b { margin-top: 2px; }
+.d-gate p { margin: 4px 0 18px; }

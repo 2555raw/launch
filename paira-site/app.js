@@ -31,12 +31,12 @@ async function loadLivePrices() {
       const liq = p.liquidity?.usd || 0;
       // only trust pairs quoted in a stable or BNB, with some depth (junk pairs report absurd prices)
       if (!SAFE_QUOTES.has(p.quoteToken?.symbol?.toUpperCase()) || liq < 1000) continue;
-      if (a && p.priceUsd && (!best[a] || liq > best[a].liq)) best[a] = { liq, usd: +p.priceUsd, ch: p.priceChange?.h24 };
+      if (a && p.priceUsd && (!best[a] || liq > best[a].liq)) best[a] = { liq, usd: +p.priceUsd, ch: p.priceChange?.h24, vol: p.volume?.h24 || 0, url: p.url };
     }
     for (const s of STOCKS) {
       const b = best[s.addr.toLowerCase()];
       // and never more than 3x away from the reference price
-      if (b && b.usd > s.usd / 3 && b.usd < s.usd * 3) { s.usd = b.usd; s.ch = typeof b.ch === "number" ? b.ch : 0; s.live = true; s.noPrice = false; }
+      if (b && b.usd > s.usd / 3 && b.usd < s.usd * 3) { s.usd = b.usd; s.ch = typeof b.ch === "number" ? b.ch : 0; s.live = true; s.noPrice = false; s.liq = b.liq; s.vol = b.vol; s.url = b.url; }
     }
     return true;
   } catch { return false; }
@@ -90,7 +90,7 @@ function header(active) {
     ["Launch", "launch.html", ""],
     ["Trade", home("#launches"), "launches"],
     ["Markets", home("#markets"), "markets"],
-    ["Calls", home("#calls"), "calls"],
+    ["Prices", home("#prices"), "prices"],
     ["Revenue", doc("fees"), "", true],
     ["Rewards", doc("fees") + "#creator-rewards", "", true],
   ];
@@ -124,7 +124,7 @@ function footer() {
     <div class="foot-in">
       <div><a class="brand" href="index.html"><img class="brand-pear" src="assets/pear.svg" alt="" width="26" height="26"> Pearity</a>
         <p>Build the market you believe in.<br>SH · SZ · HK · US-listed, one entry point.<br>抗量子签名发射平台</p></div>
-      ${col("Product", [["Launch a token", "launch.html"], ["How it works", home("#launches")], ["Stock pairs", home("#markets")], ["Verified contracts", home("#contracts")]])}
+      ${col("Product", [["Launch a token", "launch.html"], ["How it works", home("#launches")], ["Stock pairs", home("#markets")], ["Live prices", home("#prices")], ["Verified contracts", home("#contracts")]])}
       ${col("Docs", [["Overview", doc("index"), 1], ["Fees & creator rewards", doc("fees"), 1], ["Launchpad rules", doc("rules"), 1], ["ML-DSA-44 signing", doc("signing"), 1], ["Developers", doc("developers"), 1]])}
       ${col("Legal", [["Terms of Use", doc("terms"), 1], ["Privacy Policy", doc("privacy"), 1], ["Risk Disclosure", doc("risk"), 1]])}
       ${col("Community", [["X · @Pearitybnb ↗", X_URL, 1]])}
@@ -245,6 +245,35 @@ function renderLanding() {
   });
 }
 
+/* Live prices board: all 12 stock tokens, refreshed from DexScreener every 20 s. */
+function renderPrices() {
+  const el = $("#priceRows");
+  if (!el) return;
+  const usdK = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `$${(v / 1e3).toFixed(1)}K` : `$${Math.round(v || 0)}`);
+  const prev = {};
+  const draw = () => {
+    el.innerHTML = STOCKS.map((s) => {
+      const flash = prev[s.addr] != null && prev[s.addr] !== s.usd ? (s.usd > prev[s.addr] ? " fl-up" : " fl-dn") : "";
+      prev[s.addr] = s.usd;
+      const link = s.url || `https://dexscreener.com/bsc/${s.addr}`;
+      return `<a class="pr-row${flash}" href="${link}" target="_blank" rel="noopener">
+        <span class="pr-co">${logo(s)}<span><b>${s.n}</b><small>${s.code}</small></span></span>
+        <span class="pr-tk mono">${s.onchain}<small>${s.src}</small></span>
+        <span class="pr-px mono">${s.live ? "" : "≈ "}${fmtPx(s).replace("≈ ", "")}</span>
+        <span class="pr-ch mono ${s.live ? cls(s.ch) : "muted"}">${s.live ? fmtPct(s.ch) : "—"}</span>
+        <span class="pr-lq mono">${s.live ? usdK(s.liq) : "—"}</span>
+        <span class="pr-vl mono">${s.live ? usdK(s.vol) : "—"}</span>
+        <span class="pr-go">↗</span></a>`;
+    }).join("");
+    const live = STOCKS.filter((s) => s.live).length;
+    $("#priceStamp").textContent = live ? `${live}/12 live · updated ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}` : "Loading prices…";
+  };
+  draw();
+  const tick = () => loadLivePrices().then((ok) => ok && draw());
+  tick();
+  setInterval(() => { if (!document.hidden) tick(); }, 20000);
+}
+
 function renderContracts() {
   const el = $("#contractList");
   if (!el) return;
@@ -339,6 +368,7 @@ document.addEventListener("DOMContentLoaded", () => {
   placeButterflies();
   renderLanding();
   renderLaunch();
+  renderPrices();
   renderContracts();
   setupNav();
   window.Pearity = { STOCKS, toast, fmtPx };

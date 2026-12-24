@@ -104,27 +104,18 @@
   </div>
 </section>
 
-<!-- CALLS -->
-<section class="sec">
+<!-- LIVE PRICES -->
+<section class="sec" id="prices">
   <div class="wrap">
-    <div class="split" id="calls">
-      <div class="split-l">
-        <h2>Make your calls public,<br>or let the data<br>speak for you.</h2>
-        <p>Coming soon. Pick a stock and set a direction, target and horizon. Your entry is recorded, results settle automatically, and every call goes on a public leaderboard.</p>
-        <div class="row"><span class="btn btn-soft is-soon" aria-disabled="true">Coming soon</span><a class="btn btn-dark" href="https://x.com/Pearitybnb" target="_blank" rel="noopener">Get notified on X ↗</a></div>
-      </div>
-      <div class="split-r">
-        <div class="term">
-          <div class="hd"><span>✓ Calls board · example</span><span><span class="tag r">Long</span> <span class="tag d">7d</span> <span class="tag">Ahead</span></span></div>
-          <div class="call"><img class="logo" src="assets/logos/tencent.png" alt="Tencent" width="22" height="22">
-            <div><div class="wh">Tencent long</div><div>Mar 4th · 7 day horizon</div><div><span class="tag d">Hong Kong</span> <span class="tag d">0700.HK</span> Target 1,000.00 · Entry 893.17</div></div>
-            <div class="ret up">+2.32%<small>Current return</small></div></div>
-          <div class="call"><img class="logo" src="assets/logos/alibaba.png" alt="Alibaba" width="22" height="22">
-            <div><div class="wh">Alibaba long</div><div>Mar 1st · 30 day horizon</div><div><span class="tag d">Hong Kong</span> <span class="tag d">9988.HK</span> Target 120.00 · Stop 108.00</div></div>
-            <div class="ret up">+13.07%<small>Current return</small></div></div>
-        </div>
-      </div>
+    <div class="sec-head">
+      <h2>Live prices</h2>
+      <div class="aside"><span>The 12 on-chain stock tokens your token can pair with. Deepest pool per token, live from DexScreener.</span> <span class="select" id="priceStamp">Loading prices…</span></div>
     </div>
+    <div class="prices">
+      <div class="pr-head"><span>Company</span><span>On-chain token</span><span>Price</span><span>24h</span><span>Liquidity</span><span>Volume 24h</span><span></span></div>
+      <div id="priceRows"></div>
+    </div>
+    <p class="prices-note">Prices are those of the token on BNB Chain and can differ from the stock's exchange price. ≈ means no pool with enough liquidity right now, so a reference price is shown. Red ↑ up · Green ↓ down. Click a row to open it on DexScreener.</p>
   </div>
 </section>
 

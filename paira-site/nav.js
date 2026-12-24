@@ -3,7 +3,7 @@
 
 /* ---------- 中文 / English ---------- */
 const ZH = {
-  "Launch": "发射", "Trade": "交易", "Markets": "市场", "Indexes": "指数", "Calls": "观点", "Revenue": "收入", "Rewards": "奖励",
+  "Launch": "发射", "Trade": "交易", "Markets": "市场", "Indexes": "指数", "Calls": "观点", "Prices": "价格", "Live prices": "实时价格", "Revenue": "收入", "Rewards": "奖励",
   "Launch a token": "发射代币", "Launch a token ↗": "发射代币 ↗", "Browse tokens": "浏览代币", "See indexes": "查看指数", "See stock pairs": "查看股票交易对",
   "𝕏 Follow @Pearitybnb for new launches ↗": "𝕏 关注 @Pearitybnb 获取最新发射 ↗",
   "Launch tokens paired<br>with HK stocks.": "发射与港股<br>配对的代币。",
@@ -55,6 +55,9 @@ const ZH = {
   "抗量子签名发射平台 · ONE STOCK · ONE TOKEN · ONE SIGNATURE": "抗量子签名发射平台 · 一只股票 · 一个代币 · 一个签名",
   "Pick an HK stock.<br>Launch your token.": "选择一只港股。<br>发射你的代币。",
   "Build the market you believe in.<br>SH · SZ · HK · US-listed, one entry point.<br>抗量子签名发射平台": "配瑞 Pearity · 建立你相信的市场。<br>沪 · 深 · 港 · 美股，一个入口。<br>抗量子签名发射平台",
+  "Company": "公司", "On-chain token": "链上代币", "Price": "价格", "Liquidity": "流动性", "Volume 24h": "24小时成交量",
+  "The 12 on-chain stock tokens your token can pair with. Deepest pool per token, live from DexScreener.": "你的代币可配对的 12 个链上股票代币。每个代币取流动性最深的池子，实时来自 DexScreener。",
+  "Prices are those of the token on BNB Chain and can differ from the stock's exchange price. ≈ means no pool with enough liquidity right now, so a reference price is shown. Red ↑ up · Green ↓ down. Click a row to open it on DexScreener.": "价格为 BNB Chain 上代币的价格，可能与交易所股价不同。≈ 表示目前没有流动性足够的池子，显示的是参考价格。红涨绿跌。点击一行可在 DexScreener 打开。",
   "Product": "产品", "Theme indexes": "主题指数", "Docs": "文档", "Overview": "概览", "Fees &amp; creator rewards": "费用与创建者奖励",
   "Launchpad rules": "发射规则", "ML-DSA-44 signing": "ML-DSA-44 签名", "Developers": "开发者", "Legal": "法律",
   "Terms of Use": "使用条款", "Privacy Policy": "隐私政策", "Risk Disclosure": "风险披露", "Community": "社区",

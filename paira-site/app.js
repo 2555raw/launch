@@ -98,7 +98,7 @@ function toast(msg) {
 
 /* ---------- shared chrome ---------- */
 const X_URL = "https://x.com/Pearitybnb";
-/** The official $PEARITY token address. Empty until it is live: the home page then shows "Coming soon". */
+/** The official $PEARITY token address. Empty until it is live: token.html then shows "Coming soon". */
 const PEARITY_TOKEN = "";
 const onHome = () => !!document.querySelector(".hero");
 const home = (hash) => (onHome() ? hash : `index.html${hash}`);
@@ -107,12 +107,12 @@ const ext = `target="_blank" rel="noopener"`;
 
 function header(active) {
   const links = [
-    ["$PEARITY", home("#token"), "token"],
     ["Launch", "launch.html", ""],
     ["How it works", home("#launches"), "launches"],
     ["Security", home("#security"), "security"],
     ["Prices", home("#prices"), "prices"],
     ["Docs", doc("index"), "", true],
+    ["$PEARITY", "token.html", ""],
   ];
   const xIcon = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z"/></svg>`;
   // the price bar only shows on the launch page; elsewhere the language switch stays in the nav

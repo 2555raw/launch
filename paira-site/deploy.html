@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://bsc-rpc.publicnode.com https://api.dexscreener.com; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Deploy the launchpad — Pearity</title>
+  <link rel="icon" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .dp { max-width: 760px; margin: 0 auto; padding: 70px 24px 110px; }
+    .dp h1 { font-weight: 300; font-size: 48px; letter-spacing: -.01em; }
+    .dp > p { color: #c9c4a4; margin: 12px 0 28px; line-height: 1.6; }
+    .dp-card { background: var(--card); color: var(--ink); border-radius: 8px; padding: 22px 24px; margin-bottom: 14px; }
+    .dp-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+    .dp-step { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--pear-dark); margin-bottom: 6px; }
+    .dp-kv { display: grid; grid-template-columns: 170px 1fr; gap: 8px 14px; font-size: 13.5px; }
+    .dp-kv span:nth-child(odd) { color: var(--muted); }
+    .dp-kv .mono { word-break: break-all; }
+    .dp input { width: 100%; font: 14px "JetBrains Mono", monospace; padding: 11px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
+    .dp .hint { font-size: 12.5px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+    .dp .btn { margin-top: 14px; }
+    .dp .btn[disabled] { opacity: .45; pointer-events: none; }
+    .dp-status { font-size: 14px; margin-top: 12px; line-height: 1.55; }
+    .dp-status.err { color: #c0392b; }
+    .dp-done { border: 2px solid var(--accent); }
+    .dp-done .addr { font: 600 17px "JetBrains Mono", monospace; word-break: break-all; margin: 6px 0 10px; }
+    .dp-done a { color: var(--ink); font-weight: 600; margin-right: 16px; }
+    .quotes { columns: 2; font-size: 12.5px; line-height: 1.8; }
+    .quotes span { color: var(--muted); }
+  </style>
+</head>
+<body data-page="">
+<div id="site-header"></div>
+
+<main class="dp">
+  <h1>Deploy the launchpad</h1>
+  <p>This page deploys the <b>PearityLaunchpad</b> contract to BNB Chain from your wallet, with the same code that passed the 19 tests. Your wallet becomes the owner. Nothing here sees or stores your keys: MetaMask asks you to confirm the transaction.</p>
+
+  <div class="dp-card">
+    <div class="dp-step">STEP 1</div>
+    <h3>Connect MetaMask</h3>
+    <button class="btn btn-dark" data-connect>Connect wallet</button>
+    <div class="hint" id="acctHint">Use the wallet you want as the owner. Deployment costs about 3.1M gas, well under 0.001 BNB at today's gas price.</div>
+  </div>
+
+  <div class="dp-card">
+    <div class="dp-step">STEP 2</div>
+    <h3>Treasury</h3>
+    <input id="treasury" placeholder="0x… address that receives launch fees and the treasury half of pool fees" autocomplete="off" spellcheck="false">
+    <div class="hint">Filled with your connected address. You can change it later from the owner wallet with <code>setTreasury</code>.</div>
+  </div>
+
+  <div class="dp-card">
+    <div class="dp-step">STEP 3</div>
+    <h3>Check the settings</h3>
+    <div class="dp-kv">
+      <span>Network</span><span>BNB Smart Chain (chain ID 56)</span>
+      <span>PancakeSwap V3 factory</span><span class="mono" id="kvFactory"></span>
+      <span>PancakeSwap V3 positions</span><span class="mono" id="kvNpm"></span>
+      <span>Launch fee</span><span>0.005 BNB (owner can change it, max 0.05 BNB)</span>
+      <span>Stock tokens allowed</span><span>12</span>
+    </div>
+    <div class="quotes" id="quotes" style="margin-top:12px"></div>
+  </div>
+
+  <div class="dp-card">
+    <div class="dp-step">STEP 4</div>
+    <h3>Deploy</h3>
+    <button class="btn btn-dark" id="deployBtn" disabled>Deploy PearityLaunchpad</button>
+    <div class="dp-status" id="status"></div>
+  </div>
+
+  <div class="dp-card dp-done" id="done" hidden>
+    <div class="dp-step">DEPLOYED</div>
+    <h3>PearityLaunchpad address</h3>
+    <div class="addr" id="doneAddr"></div>
+    <a id="doneScan" target="_blank" rel="noopener">BscScan ↗</a><a href="#" id="doneCopy">Copy address</a>
+    <div class="hint">Send this address to finish the setup: it goes into the site, then the contract is verified on Sourcify and shows up in Verified contracts.</div>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="app.js"></script>
+<script src="nav.js"></script>
+<script type="module" src="deploy-page.mjs"></script>
+</body>
+</html>

@@ -547,3 +547,4 @@ body { background: var(--bg); }
 .nav-links a.active { --c: rgba(253,248,230,.85); color: #fff; }
 .nav-links a.active::before { display: none; }
 @media (max-width: 1000px) { .nav-links.open a { padding: 10px 12px; } }
+.nav .chip-btn { margin-right: 6px; }

@@ -105,15 +105,7 @@ function header(active) {
       ${links.map(([l, href, spy, newTab]) => `<a href="${href}" data-i18n data-spy="${spy}" class="${l === active ? "active" : ""}" ${newTab ? ext : ""}>${l}</a>`).join("")}
     </div>
     <div class="nav-right">
-      <div class="search-wrap">
-        <label class="search">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="navSearch" placeholder="Search stocks, indexes" aria-label="Search stocks and indexes" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="searchList"><span class="kbd">⌘K</span>
-        </label>
-        <div class="search-pop" id="searchList" role="listbox" hidden></div>
-      </div>
       <a class="chip-btn" href="${X_URL}" ${ext}><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z"/></svg>@Pearitybnb</a>
-      <div class="lang" role="group" aria-label="Language"><button data-lang="zh" aria-label="中文 (Chinese)">中</button><button data-lang="en" aria-label="English">EN</button></div>
       <a class="btn btn-coral" href="launch.html" data-i18n>Launch a token</a>
       <button class="btn btn-dark" data-connect>Connect wallet</button>
     </div>

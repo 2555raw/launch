@@ -101,6 +101,8 @@ function applyLang(lang) {
 
 function setupLang() {
   let lang = "en";
+  // no language switch in the bar: always English, forget an old choice
+  if (!document.querySelector(".lang")) { try { localStorage.removeItem(LANG_KEY); } catch {} return; }
   try { lang = localStorage.getItem(LANG_KEY) || "en"; } catch {}
   applyLang(lang);
   document.querySelector(".lang")?.addEventListener("click", (e) => {

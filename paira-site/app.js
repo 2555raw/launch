@@ -56,8 +56,6 @@ const MORE = [
 /* Own contracts on BNB Chain (from prisma-markets/contracts/verify-bsc and scripts/rodra-token.mjs). */
 const CONTRACTS = [
   { name: "Quantum Vault", addr: "0x0eEcaA31310E412A61271C18091c536Cc48FA813", role: "Post-quantum accounts: funds move only with a Lamport (keccak256) one-time signature. No owner, no admin, no upgrade.", kind: "Post-quantum", sourcify: true },
-  { name: "Index factory", addr: "0x180053ca604ef797141A1A8801fBF86825dbdE47", role: "Creates every index token. No owner, no admin, no upgrade.", kind: "Factory", sourcify: true },
-  { name: "Index router", addr: "0x1B40711bee182dB336599B256875Bb781971A179", role: "Buys and sells index shares with USDT through PancakeSwap v3 in one transaction; holds nothing between transactions. Its owner can change the treasury and the fee, up to 1%.", kind: "Router", sourcify: true },
 ];
 
 /* ---------- helpers ---------- */
@@ -92,7 +90,6 @@ function header(active) {
     ["Launch", "launch.html", ""],
     ["Trade", home("#launches"), "launches"],
     ["Markets", home("#markets"), "markets"],
-    ["Indexes", home("#indexes"), "indexes"],
     ["Calls", home("#calls"), "calls"],
     ["Revenue", doc("fees"), "", true],
     ["Rewards", doc("fees") + "#creator-rewards", "", true],
@@ -108,7 +105,7 @@ function header(active) {
       <div class="search-wrap">
         <label class="search">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="navSearch" placeholder="Search stocks, indexes" aria-label="Search stocks and indexes" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="searchList"><span class="kbd">⌘K</span>
+          <input id="navSearch" placeholder="Search stocks" aria-label="Search stocks" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="searchList"><span class="kbd">⌘K</span>
         </label>
         <div class="search-pop" id="searchList" role="listbox" hidden></div>
       </div>
@@ -127,12 +124,12 @@ function footer() {
     <div class="foot-in">
       <div><a class="brand" href="index.html"><img class="brand-pear" src="assets/pear.svg" alt="" width="26" height="26"> Pearity</a>
         <p>Build the market you believe in.<br>SH · SZ · HK · US-listed, one entry point.<br>抗量子签名发射平台</p></div>
-      ${col("Product", [["Launch a token", "launch.html"], ["Live launches", home("#launches")], ["Stock pairs", home("#markets")], ["Theme indexes", home("#indexes")], ["Verified contracts", home("#contracts")]])}
+      ${col("Product", [["Launch a token", "launch.html"], ["Live launches", home("#launches")], ["Stock pairs", home("#markets")], ["Verified contracts", home("#contracts")]])}
       ${col("Docs", [["Overview", doc("index"), 1], ["Fees & creator rewards", doc("fees"), 1], ["Launchpad rules", doc("rules"), 1], ["ML-DSA-44 signing", doc("signing"), 1], ["Developers", doc("developers"), 1]])}
       ${col("Legal", [["Terms of Use", doc("terms"), 1], ["Privacy Policy", doc("privacy"), 1], ["Risk Disclosure", doc("risk"), 1]])}
       ${col("Community", [["X · @Pearitybnb ↗", X_URL, 1]])}
     </div>
-    <p class="foot-legal" data-i18n>Pearity provides tools for launching and tracking tokens on-chain; nothing here is investment advice. Prices come from DexScreener and may be delayed. Tracking-only indexes cannot be bought; their performance is computed from public market data. Tokenized securities are not offered to US persons or restricted regions.</p>
+    <p class="foot-legal" data-i18n>Pearity provides tools for launching and tracking tokens on-chain; nothing here is investment advice. Prices come from DexScreener and may be delayed. Tokenized securities are not offered to US persons or restricted regions.</p>
     <div class="foot-meta">BNB Smart Chain · Chain ID 56 · ML-DSA-44 (FIPS 204) · Red ↑ up · Green ↓ down · © 2026 Pearity</div>
   </div></footer>`;
 }

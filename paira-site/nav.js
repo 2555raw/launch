@@ -4,7 +4,7 @@
 /* ---------- 中文 / English ---------- */
 const ZH = {
   "Launch": "发射", "Trade": "交易", "Markets": "市场", "Indexes": "指数", "Calls": "观点", "Revenue": "收入", "Rewards": "奖励",
-  "Launch a token": "发射代币", "Launch a token ↗": "发射代币 ↗", "Browse tokens": "浏览代币", "See indexes": "查看指数",
+  "Launch a token": "发射代币", "Launch a token ↗": "发射代币 ↗", "Browse tokens": "浏览代币", "See indexes": "查看指数", "See stock pairs": "查看股票交易对",
   "𝕏 Follow @Pearitybnb for new launches ↗": "𝕏 关注 @Pearitybnb 获取最新发射 ↗",
   "Launch tokens paired<br>with HK stocks.": "发射与港股<br>配对的代币。",
   "Pick a Hong Kong stock, name your token and launch in seconds. Every token is paired with a real on-chain stock token, and every launch is signed with an ML-DSA-44 post-quantum key, recorded on-chain for anyone to verify. Liquidity is locked forever, the launch liquidity never sells below the launch price, and trading fees go to the creator.":
@@ -26,8 +26,8 @@ const ZH = {
   "CHINESE COMPANIES &amp; ETFS · 12 WITH AN ON-CHAIN TOKEN ON BNB CHAIN": "中国公司与 ETF · 12 家在 BNB CHAIN 上拥有链上代币",
   "One place<br>to understand China's<br>markets.": "一站式<br>了解中国<br>市场。",
   "Tracked (SH / SZ)": "跟踪（沪 / 深）", "Hong Kong": "香港", "US-listed &amp; ETFs": "美股上市与 ETF", "Tradable on BNB Chain": "可在 BNB Chain 交易",
-  "Prices in CNY, HKD and USD are converted live onto one scale. Bundle the companies you believe in into an index anyone can track — and when every constituent has an on-chain token, buy the whole basket directly.":
-    "人民币、港元和美元价格实时换算到同一标准。把你看好的公司组合成任何人都能跟踪的指数——当每个成分股都有链上代币时，可以直接买入整篮子。",
+  "Prices in CNY, HKD and USD are converted live onto one scale. Pick one of the 12 with an on-chain token and launch your own token paired with it.":
+    "人民币、港元和美元价格实时换算到同一标准。从 12 只有链上代币的股票中选一只，发射与之配对的代币。",
   "Track. Invest. Call it.": "跟踪。投资。表态。",
   "Index tracking": "指数跟踪",
   "Combine any Shanghai, Shenzhen, Hong Kong or US stocks into an index, with NAV, volatility and drawdown computed daily in USD.":
@@ -46,8 +46,8 @@ const ZH = {
   "Official theme indexes": "官方主题指数",
   "Equal-weight baskets of the on-chain stock tokens. 24h change, live from DexScreener.": "链上股票代币的等权重组合。24 小时涨跌幅，实时来自 DexScreener。",
   "Make your calls public,<br>or let the data<br>speak for you.": "公开你的观点，<br>或让数据<br>替你说话。",
-  "Coming soon. Pick a stock or index and set a direction, target and horizon. Your entry is recorded, results settle automatically, and every call goes on a public leaderboard.":
-    "即将推出。选择股票或指数，设定方向、目标和期限。入场价会被记录，结果自动结算，每个观点都会登上公开排行榜。",
+  "Coming soon. Pick a stock and set a direction, target and horizon. Your entry is recorded, results settle automatically, and every call goes on a public leaderboard.":
+    "即将推出。选择股票，设定方向、目标和期限。入场价会被记录，结果自动结算，每个观点都会登上公开排行榜。",
   "Coming soon": "即将推出", "Get notified on X ↗": "在 X 上获取通知 ↗",
   "Verified contracts": "已验证合约",
   "Launchpad contract: not deployed yet — its address will appear here. Each launch records its ML-DSA-44 public key and signature on-chain so anyone can verify them; the lattice signature itself is not checked by the contract (too costly in gas). None of these contracts has had a third-party audit.":
@@ -58,8 +58,8 @@ const ZH = {
   "Product": "产品", "Theme indexes": "主题指数", "Docs": "文档", "Overview": "概览", "Fees &amp; creator rewards": "费用与创建者奖励",
   "Launchpad rules": "发射规则", "ML-DSA-44 signing": "ML-DSA-44 签名", "Developers": "开发者", "Legal": "法律",
   "Terms of Use": "使用条款", "Privacy Policy": "隐私政策", "Risk Disclosure": "风险披露", "Community": "社区",
-  "Pearity provides tools for launching and tracking tokens on-chain; nothing here is investment advice. Prices come from DexScreener and may be delayed. Tracking-only indexes cannot be bought; their performance is computed from public market data. Tokenized securities are not offered to US persons or restricted regions.":
-    "配瑞提供链上发射和跟踪代币的工具；本网站内容不构成投资建议。价格来自 DexScreener，可能有延迟。仅供跟踪的指数无法购买，其表现根据公开市场数据计算。代币化证券不向美国人士或受限地区提供。",
+  "Pearity provides tools for launching and tracking tokens on-chain; nothing here is investment advice. Prices come from DexScreener and may be delayed. Tokenized securities are not offered to US persons or restricted regions.":
+    "配瑞提供链上发射和跟踪代币的工具；本网站内容不构成投资建议。价格来自 DexScreener，可能有延迟。代币化证券不向美国人士或受限地区提供。",
   // launch page
   "Pick a Hong Kong or US-listed Chinese stock and your token will trade against its on-chain stock token. Launching needs no liquidity capital: the full 1B supply goes into a pool, provided one-sided upward from the launch price, and is locked forever. Every launch is signed with an ML-DSA-44 post-quantum key (抗量子签名).":
     "选择一只港股或美股上市的中国股票，你的代币将与其链上股票代币进行交易。发射无需流动性资金：全部 10 亿供应量从发射价向上单边进入池子，并永久锁定。每次发射都使用 ML-DSA-44 抗量子密钥签名（抗量子签名）。",
@@ -92,7 +92,7 @@ function applyLang(lang) {
     el.innerHTML = lang === "zh" && ZH[key] ? ZH[key] : el.dataset.en;
   });
   const s = document.getElementById("navSearch");
-  if (s) s.placeholder = lang === "zh" ? "搜索股票、指数" : "Search stocks, indexes";
+  if (s) s.placeholder = lang === "zh" ? "搜索股票" : "Search stocks";
   document.querySelectorAll(".lang [data-lang]").forEach((b) => {
     b.classList.toggle("on", b.dataset.lang === lang);
     b.setAttribute("aria-pressed", b.dataset.lang === lang);
@@ -125,7 +125,7 @@ function setupSearch() {
       href: `launch.html?s=${encodeURIComponent(s.onchain)}`,
       html: `${logo(s)}<div class="sr-t"><b>${s.n}</b><small>${s.code} · ${s.onchain}</small></div><span class="sr-r ${cls(s.ch)}">${fmtPx(s)} ${fmtPct(s.ch)}</span>`,
     }));
-    const idx = INDEXES.filter((ix) => !n || norm(`${ix.n} ${ix.t}`).includes(n)).map((ix) => ({
+    const idx = [].filter((ix) => !n || norm(`${ix.n} ${ix.t}`).includes(n)).map((ix) => ({
       href: onHomePage ? "#indexes" : "index.html#indexes",
       html: `<span class="sr-ic">IX</span><div class="sr-t"><b>${ix.n}</b><small>${ix.t} · ${ix.c.length} constituents</small></div><span class="sr-r muted">Index</span>`,
     }));

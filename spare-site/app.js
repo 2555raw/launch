@@ -535,19 +535,24 @@
       s += pl(top(TH), 'face top');
       // the shroud's rounded lip: a second outline just under the top edge
       s += ln([0, 0, TH - 3], [LEN, 0, TH - 3]) + ln([LEN, 0, TH - 3], [LEN, WID - CB, TH - 3]);
+      // shell thickness: doubled bottom and vertical edges on the visible faces, like the reference
+      s += ln([0, 0, 3], [LEN, 0, 3]) + ln([LEN, 0, 3], [LEN, WID - CB, 3]);
+      s += ln([3, 0, 0], [3, 0, TH]) + ln([LEN - 3, 0, 0], [LEN - 3, 0, TH]) + ln([LEN, 3, 0], [LEN, 3, TH]);
       s += pl([[3, 3, TH], [LEN - 3, 3, TH], [LEN - 3, WID - CB - 1, TH], [LEN - CA - 1, WID - 3, TH], [3, WID - 3, TH]], 'hl soft', 'fill="none"');
       // top shroud: inset outline, panels and facets
       const tz = TH;
       s += pl(round([[8, 8, tz], [LEN - 8, 8, tz], [LEN - 8, WID - CB - 3, tz], [LEN - CA - 3, WID - 8, tz], [8, WID - 8, tz]], 6), 'hl', 'fill="none"');
-      s += pl([[20, 18, tz], [128, 18, tz], [150, 55, tz], [128, 92, tz], [20, 92, tz]], 'hl', 'fill="none" stroke-linejoin="round"');
-      s += pl([[150, 20, tz], [192, 20, tz], [168, 50, tz]], 'hl', 'fill="none" stroke-linejoin="round"');
-      s += pl([[150, 90, tz], [192, 90, tz], [168, 60, tz]], 'hl', 'fill="none" stroke-linejoin="round"');
-      s += pl([[198, 30, tz], [198, 80, tz], [178, 55, tz]], 'hl', 'fill="none" stroke-linejoin="round"');
+      s += pl(round([[18, 16, tz], [124, 16, tz], [146, 55, tz], [124, 94, tz], [18, 94, tz]], 9), 'hl', 'fill="none"');
+      s += pl(round([[148, 16, tz], [196, 16, tz], [170, 46, tz]], 6), 'hl', 'fill="none"');
+      s += pl(round([[148, 94, tz], [196, 94, tz], [170, 64, tz]], 6), 'hl', 'fill="none"');
+      s += pl(round([[200, 26, tz], [200, 84, tz], [178, 55, tz]], 6), 'hl', 'fill="none"');
+      // fan housing: a rounded frame around the rotor
+      s += pl(round([[198, 8, tz], [LEN - 10, 8, tz], [LEN - 10, WID - CB - 4, tz], [LEN - CA - 4, WID - 8, tz], [198, WID - 8, tz]], 14), 'hl soft', 'fill="none"');
       // fan
       const fa = 248, fb = 55;
-      s += `<polygon class="hl" fill="none" points="${ring(fa, fb, tz, 46)}"/><polygon class="hl soft" fill="none" points="${ring(fa, fb, tz, 41)}"/>`;
+      s += `<polygon class="hl" fill="none" points="${ring(fa, fb, tz, 46)}"/><polygon class="hl" fill="none" points="${ring(fa, fb, tz, 43, 64)}"/><polygon class="hl soft" fill="none" points="${ring(fa, fb, tz, 39)}"/>`;
       if (foil) s += `<polygon class="hub-glow" points="${ring(fa, fb, tz, 16)}" fill="url(#heroHub)"/>`;
-      s += `<polygon class="hl" fill="none" points="${ring(fa, fb, tz, 11, 32)}"/><polygon class="hl soft" fill="none" points="${ring(fa, fb, tz, 6, 24)}"/>`;
+      s += `<polygon class="hl" fill="none" points="${ring(fa, fb, tz, 14, 40)}"/><polygon class="hl" fill="none" points="${ring(fa, fb, tz, 11, 32)}"/><polygon class="hl soft" fill="none" points="${ring(fa, fb, tz, 6, 24)}"/>`;
       for (let k = 0; k < 11; k++) {
         const t = k / 11 * Math.PI * 2, A = P(fa + Math.cos(t) * 11, fb + Math.sin(t) * 11, tz), M = P(fa + Math.cos(t + .45) * 30, fb + Math.sin(t + .45) * 30, tz), B = P(fa + Math.cos(t + .95) * 41, fb + Math.sin(t + .95) * 41, tz);
         s += `<path class="hl soft" fill="none" d="M${A.map(f1)} Q${M.map(f1)} ${B.map(f1)}"/>`;

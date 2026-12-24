@@ -55,7 +55,6 @@ const MORE = [
 
 /* Own contracts on BNB Chain (from prisma-markets/contracts/verify-bsc and scripts/rodra-token.mjs). */
 const CONTRACTS = [
-  { name: "$BAOQI token", addr: "0xaa85d44e4c4b047daa500371ae1936377fbc7777", role: "The project token, launched on Flap.", kind: "Token", sourcify: false },
   { name: "Quantum Vault", addr: "0x0eEcaA31310E412A61271C18091c536Cc48FA813", role: "Post-quantum accounts: funds move only with a Lamport (keccak256) one-time signature. No owner, no admin, no upgrade.", kind: "Post-quantum", sourcify: true },
   { name: "Index factory", addr: "0x180053ca604ef797141A1A8801fBF86825dbdE47", role: "Creates every index token. No owner, no admin, no upgrade.", kind: "Factory", sourcify: true },
   { name: "Index router", addr: "0x1B40711bee182dB336599B256875Bb781971A179", role: "Buys and sells index shares with USDT through PancakeSwap v3 in one transaction; holds nothing between transactions. Its owner can change the treasury and the fee, up to 1%.", kind: "Router", sourcify: true },

@@ -255,7 +255,7 @@ img { display: block; }
 .foot-meta { margin-top: 12px; font-family: var(--mono); font-size: 9.5px; color: #6e6e6e; }
 
 /* verified contracts */
-.contracts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; }
+.contracts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
 .ct { background: #fff; color: var(--ink); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 8px; }
 .ct-h { display: flex; justify-content: space-between; font-size: 9px; font-family: var(--mono); }
 .ct-kind { color: var(--accent); text-transform: uppercase; letter-spacing: .08em; font-weight: 500; }

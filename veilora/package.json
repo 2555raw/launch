@@ -1,10 +1,8 @@
 {
-  "name": "veilora",
+  "name": "hollow-site",
   "private": true,
-  "description": "Builds the web app and runs the VEILORA server, which serves it. Used by Railway.",
-  "engines": { "node": ">=22.18" },
-  "scripts": {
-    "build": "cd app && npm ci && npm run build && cd ../server && npm ci --omit=dev",
-    "start": "cd server && STATIC_DIR=../app/dist node src/main.ts"
-  }
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": "22" },
+  "scripts": { "build": "echo static site, nothing to build", "start": "node server.mjs" }
 }

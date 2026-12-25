@@ -12,6 +12,7 @@ const cache = new Map()
 
 http.createServer((req, res) => {
   let path = decodeURIComponent(new URL(req.url, 'http://x').pathname)
+  if (path === '/api/health') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{"ok":true}') }
   if (path === '/') path = '/index.html'
   if (!ALLOWED.test(path)) path = '/index.html'
   const file = normalize(join(ROOT, path))

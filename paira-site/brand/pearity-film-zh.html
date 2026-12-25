@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Pearity product film, 1920×1080, ~47.7s. Pure HTML/SVG/Canvas, driven by window.render(t). -->
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Pixelify+Sans:wght@600&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1920px;height:1080px;overflow:hidden;background:#000;font-family:"Source Sans 3","Noto Sans SC",sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden}
+.L{position:absolute;inset:0;will-change:transform,opacity,filter}
+#bgDark{background:radial-gradient(1100px 700px at 50% 55%,#1d240a 0%,#0b0e05 55%,#050603 100%)}
+#bgLight{background:radial-gradient(1300px 900px at 50% 42%,#eef3c4 0%,#c9d66a 30%,#8f9e22 62%,#3b470a 100%)}
+#dots{position:absolute;inset:0}
+.txt{position:absolute;left:0;right:0;text-align:center;font-weight:500;white-space:nowrap}
+.h{font-size:64px;letter-spacing:-.01em}
+.glass{background:rgba(253,248,230,.12);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 40px 80px -30px rgba(10,12,4,.55);border-radius:22px}
+.card{background:#fdfcf6;color:#16180d;border-radius:18px;box-shadow:0 50px 100px -40px rgba(10,14,0,.6),0 0 0 1px rgba(0,0,0,.04)}
+.mono{font-family:"JetBrains Mono",monospace}
+.pear svg{width:100%;height:100%;display:block}
+.pear{image-rendering:pixelated}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#cursor{position:absolute;left:0;top:0;width:34px;height:34px;z-index:40;opacity:0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+#cursor .ring{position:absolute;left:-18px;top:-18px;width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.9);opacity:0}
+
+/* dashboard */
+#dash .win{position:absolute;left:210px;top:150px;width:1500px;height:800px;overflow:hidden}
+.side{position:absolute;left:0;top:0;bottom:0;width:72px;border-right:1px solid #ecebe2;display:flex;flex-direction:column;align-items:center;gap:26px;padding-top:24px}
+.side i{width:22px;height:22px;border-radius:6px;background:#e6e4d6}
+.side .pear{width:34px;height:34px}
+.top{position:absolute;left:72px;right:0;top:0;height:64px;border-bottom:1px solid #ecebe2;display:flex;align-items:center;gap:30px;padding:0 30px;font:500 15px "Source Sans 3";color:#77776f}
+.top b{color:#16180d}
+.top .cw{margin-left:auto;padding:8px 16px;border-radius:8px;background:#16180d;color:#fdf8e6;font-weight:600}
+.dmain{position:absolute;left:110px;top:100px;width:980px}
+.dmain small{font:500 15px "Source Sans 3";color:#77776f}
+.dval{font:600 58px "Source Sans 3";letter-spacing:-.02em;margin-top:4px}
+.dval em{font:600 18px "JetBrains Mono";color:#3d8a0a;font-style:normal;margin-left:14px;vertical-align:10px}
+.rail{position:absolute;right:28px;top:96px;width:340px;padding:20px;border-radius:16px;border:1px solid #ecebe2}
+.rail h5{font:600 16px "Source Sans 3";margin-bottom:12px}
+.fld{border-radius:12px;background:#f4f3ea;padding:12px 14px;margin-bottom:8px}
+.fld small{display:block;font:500 12px "Source Sans 3";color:#77776f}
+.fld b{display:flex;justify-content:space-between;align-items:center;font:600 24px "JetBrains Mono";margin-top:4px}
+.fld b span{font:600 14px "Source Sans 3";background:#fff;border-radius:20px;padding:4px 10px;display:inline-flex;gap:6px;align-items:center}
+.go{margin-top:10px;border-radius:12px;background:#16180d;color:#fdf8e6;text-align:center;padding:14px;font:600 16px "Source Sans 3"}
+.logo-s{width:20px;height:20px;border-radius:5px}
+
+/* list */
+#list .win{position:absolute;left:260px;top:120px;width:1400px;height:860px;overflow:hidden}
+.row{display:grid;grid-template-columns:60px 1fr 220px 200px 160px;align-items:center;height:72px;padding:0 28px;border-bottom:1px solid #efeee6;font:500 19px "Source Sans 3"}
+.row img{width:40px;height:40px;border-radius:10px}
+.row small{display:block;font:500 13px "JetBrains Mono";color:#8a8a80}
+.row .px{font:600 18px "JetBrains Mono"}
+.row .up{color:#3d8a0a}.row .dn{color:#c0392b}
+.row.hd{height:52px;font:600 13px "JetBrains Mono";color:#8a8a80;letter-spacing:.08em}
+.row.sel{background:#eef3c4}
+
+/* orbit */
+#orb > svg{position:absolute;inset:0}
+.pill{position:absolute;display:inline-flex;align-items:center;gap:12px;padding:14px 26px;font:600 30px "Source Sans 3";background:#16180d!important;color:#fdf8e6;border-color:#16180d!important}
+.pill .pear{width:38px;height:38px;flex:none}
+.node{position:absolute;font:500 24px "Source Sans 3";white-space:nowrap;transform:translate(-50%,-50%)}
+.node::before{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;box-shadow:0 0 16px #fff}
+.node span{position:relative;display:block;transform:translateY(-30px)}
+
+/* arch + modal */
+.icn{position:absolute;width:84px;height:84px;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;background:#fdf8e6;box-shadow:0 14px 30px -12px rgba(20,24,0,.5)}
+.icn svg{width:44px;height:44px}
+#modal .win{position:absolute;left:660px;top:170px;width:600px;padding:30px}
+#modal h4{font:600 26px "Source Sans 3"}
+#modal .sub{font:500 15px "Source Sans 3";color:#77776f;margin:4px 0 18px}
+.slider{position:relative;height:6px;border-radius:3px;background:#e6e4d6;margin:26px 6px 8px}
+.slider .fill{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#8f9e22}
+.slider .knob{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;border:3px solid #8f9e22;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.ticks{display:flex;justify-content:space-between;font:500 13px "JetBrains Mono";color:#8a8a80}
+.cbtn{margin-top:22px;border-radius:12px;background:#d8d6c6;color:#fff;text-align:center;padding:18px;font:600 19px "Source Sans 3"}
+
+/* steps */
+.step{position:absolute;left:810px;width:300px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font:600 22px "Source Sans 3";background:rgba(253,252,240,.88)!important;color:#16180d}
+.step svg{width:40px;height:40px}
+.step small{font:500 14px "JetBrains Mono";opacity:.75}
+
+/* analytics */
+#ana .win{position:absolute;left:330px;top:210px;width:1260px;height:760px;overflow:hidden}
+.lcard{position:absolute;left:70px;top:150px;width:560px;padding:24px;border-radius:16px;border:1px solid #ecebe2}
+.lcard .hd{display:flex;gap:16px;align-items:center}
+.lcard .hd img{width:58px;height:58px;border-radius:14px;border:1px solid #eee}
+.lcard .hd b{font:600 26px "Source Sans 3"}
+.lcard .hd small{display:block;font:500 15px "Source Sans 3";color:#77776f}
+.lgrid{display:grid;grid-template-columns:1fr 1fr 1fr;margin-top:20px;border:1px solid #ecebe2;border-radius:12px}
+.lgrid div{padding:14px 16px;border-left:1px solid #ecebe2;font:600 20px "Source Sans 3"}
+.lgrid div:first-child{border-left:0}
+.lgrid small{display:block;font:500 13px "Source Sans 3";color:#8a8a80;margin-bottom:4px}
+.bars{position:absolute;right:70px;top:150px;width:470px;height:330px;display:flex;align-items:flex-end;gap:12px}
+.bars i{flex:1;border-radius:5px 5px 0 0;background:#8f9e22}
+.fpill{position:absolute;padding:10px 20px;font:600 20px "Source Sans 3";border-radius:30px;white-space:nowrap}
+#wal .win{position:absolute;left:710px;top:260px;width:500px;padding:30px}
+#wal h4{font:600 26px "Source Sans 3";margin-bottom:18px}
+.wopt{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:14px;border:1px solid #ecebe2;margin-bottom:10px;font:600 20px "Source Sans 3"}
+.wopt .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center}
+.wopt small{margin-left:auto;font:600 12px "JetBrains Mono";color:#6f7d12;background:#eef3c4;padding:4px 8px;border-radius:6px}
+#wm{position:absolute;left:0;right:0;top:470px;display:flex;justify-content:center;align-items:center;gap:26px;font:600 110px "Pixelify Sans"}
+#wm .pear{width:130px;height:130px}
+</style></head><body>
+<div id="stage">
+  <div class="L" id="bgDark"></div>
+  <div class="L" id="bgLight"></div>
+  <canvas id="dots" width="1920" height="1080"></canvas>
+
+  <!-- 1 hook -->
+  <div class="L" id="s1">
+    <div class="txt h" id="t1" style="top:330px"></div>
+    <svg class="L" id="chart" viewBox="0 0 1920 1080"><defs><filter id="glw" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#8f9e22"/><stop offset="1" stop-color="#e8ff7a"/></linearGradient></defs>
+      <path id="cpath" fill="none" stroke="url(#lg)" stroke-width="5" stroke-linecap="round" filter="url(#glw)"/><circle id="cpk" r="12" fill="none" stroke="#f3ffb0" stroke-width="4" filter="url(#glw)"/></svg>
+    <div class="txt h" id="t2" style="top:300px">这就是你的机会。</div>
+  </div>
+
+  <!-- 2 dashboard -->
+  <div class="L" id="dash">
+    <div class="win card">
+      <div class="side"><div class="pear"></div><i></i><i></i><i></i><i></i></div>
+      <div class="top"><b>发射</b><span>玩法</span><span>安全</span><span>行情</span><span>$PEARITY</span><span class="cw">0x2385…05AD</span></div>
+      <div class="dmain"><small>阿里巴巴 · BABAB · 在 BNB Chain 上和你的代币配对</small><div class="dval" id="dval">$0</div>
+        <svg viewBox="0 0 980 440" width="980" height="440" style="margin-top:20px"><defs><linearGradient id="fa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f9e22" stop-opacity=".28"/><stop offset="1" stop-color="#8f9e22" stop-opacity="0"/></linearGradient></defs><path id="dfill" fill="url(#fa)"/><path id="dline" fill="none" stroke="#6f800c" stroke-width="3.5"/></svg></div>
+      <div class="rail"><h5>兑换</h5>
+        <div class="fld"><small>支付</small><b>0.25<span>BNB</span></b></div>
+        <div class="fld"><small>获得</small><b>1.36<span><img class="logo-s" src="../assets/logos/alibaba.png" alt="">BABAB</span></b></div>
+        <div class="go">买入 BABAB</div></div>
+    </div>
+    <div class="txt h" id="t3" style="top:56px">选股，配对，发射。</div>
+  </div>
+
+  <!-- 3 universe -->
+  <div class="L" id="uni"><div class="txt" id="cnt" style="top:420px;font:600 190px 'Source Sans 3';letter-spacing:-.03em">0</div><div class="txt" id="uniT" style="top:500px;font:500 54px 'Source Sans 3'">中国股票，已经上链</div><div id="uniW"></div></div>
+  <div class="L" id="list"><div class="win card" id="listWin"></div></div>
+
+  <!-- 4 orbit -->
+  <div class="L" id="orb"><svg viewBox="0 0 1920 1080"><ellipse id="e1" cx="960" cy="540" rx="300" ry="160" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/><ellipse id="e2" cx="960" cy="540" rx="620" ry="300" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/></svg>
+    <div class="pill glass" id="opill" style="left:960px;top:540px"><div class="pear"></div>配瑞 Pearity</div><div id="nodes"></div>
+    <div class="txt h" id="t5" style="top:500px">每次发射，链上可查。</div></div>
+
+  <!-- 5 arch + modal -->
+  <div class="L" id="arch"><svg viewBox="0 0 1920 1080" style="position:absolute;inset:0"><path id="apath" d="M -100 1060 Q 960 380 2020 1060" fill="none" stroke="rgba(22,24,13,.7)" stroke-width="3.5" stroke-dasharray="2 11" stroke-linecap="round"/></svg>
+    <div class="txt" id="aword" style="top:300px;font:600 100px 'Source Sans 3';letter-spacing:-.02em;color:#16180d"></div><div id="icns"></div></div>
+  <div class="L" id="modal"><div class="win card">
+    <h4>发射代币</h4><div class="sub">ML-DSA-44 签名 · 流动性永久锁定</div>
+    <div class="fld"><small>名称 · 代码</small><b>Pear<span>$PEAR</span></b></div>
+    <div class="fld"><small>配对股票</small><b>阿里巴巴<span><img class="logo-s" src="../assets/logos/alibaba.png" alt="">BABAB</span></b></div>
+    <div class="fld"><small>首次买入</small><b id="ib">0.00<span>BABAB</span></b></div>
+    <div class="slider" id="sl"><div class="fill" id="slf"></div><div class="knob" id="slk"></div></div><div class="ticks"><span>0</span><span>0.5</span><span>1</span></div>
+    <div class="cbtn" id="cbtn">签名并发射</div></div></div>
+
+  <!-- 6 compression -->
+  <div class="L" id="cmp"><div class="txt h" id="t6" style="top:110px">以前要四步</div><div class="txt h" id="t7" style="top:110px">现在只要一步。</div><div id="steps"></div></div>
+
+  <!-- 7 see it all + wallet -->
+  <div class="L" id="ana"><div class="txt h" id="t8" style="top:80px">一目了然</div>
+    <div class="win card"><div class="top" style="left:0"><b>正在发射</b><span>已验证合约</span><span>行情</span><span class="cw">连接钱包</span></div>
+      <div class="lcard"><div class="hd"><img src="../assets/logos/alibaba.png" alt=""><div><b>Pear</b><small>$PEAR · 配对阿里巴巴 · BABAB</small></div></div>
+        <div class="lgrid"><div><small>创建</small>今天</div><div><small>发射价位</small>-166600</div><div><small>签名</small><span style="color:#3d8a0a">✓ 有效</span></div></div>
+        <div style="margin-top:16px;display:flex;justify-content:space-between;font:500 14px 'JetBrains Mono';color:#8a8a80"><span>0x1592…E4cC</span><span style="background:#eef3c4;color:#4e5e08;padding:4px 10px;border-radius:6px;font-family:'Source Sans 3';font-weight:600">流动性已锁定</span></div></div>
+      <div class="bars" id="bars"></div></div>
+    <div id="fp"></div></div>
+  <div class="L" id="wal"><div class="win card"><h4>连接钱包</h4>
+    <div class="wopt" id="mm"><div class="ic" style="background:#fff1e6"><svg width="28" height="28" viewBox="0 0 24 24"><path fill="#f6851b" d="M21 3l-7.5 5.6 1.4-3.3zM3 3l7.4 5.7-1.3-3.4zM18.3 16.2l-2 3 4.3 1.2 1.2-4.1zM2.2 16.3l1.2 4.1 4.3-1.2-2-3z"/><path fill="#e2761b" d="M7.5 10.6 6.3 12.4l4.3.2-.2-4.6zM16.5 10.6l-3-2.6-.1 4.6 4.3-.2zM7.7 19.2l2.6-1.3-2.2-1.7zM13.7 17.9l2.6 1.3-.4-3z"/></svg></div>MetaMask<small>推荐</small></div>
+    <div class="wopt" style="opacity:.55"><div class="ic" style="background:#eef0ff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3b6cff" stroke-width="2.2"><path d="M5 9c4-4 10-4 14 0M7.5 12l2.5 2.5L12 12.5l2 2 2.5-2.5"/></svg></div>其他钱包</div></div></div>
+
+  <!-- 8 outro -->
+  <div class="L" id="out"><div class="txt h" id="t9" style="top:500px">配瑞已上线。别再错过。</div><div id="wm"><div class="pear"></div><span style="font:900 120px 'Noto Sans SC'">配瑞</span><span>Pearity</span></div></div>
+
+  <div id="flash"></div>
+  <div id="cursor"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M4 2.5v17.2l4.6-4.3 2.9 6.6 3-1.3-2.9-6.5 6.3-.3z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg><div class="ring"></div></div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+// cubic-bezier(0.22, 1, 0.36, 1)
+function bez(x1, y1, x2, y2) { return (x) => { let lo = 0, hi = 1, u = x; for (let i = 0; i < 22; i++) { u = (lo + hi) / 2; const bx = 3 * x1 * u * (1 - u) ** 2 + 3 * x2 * u * u * (1 - u) + u ** 3; if (bx < x) lo = u; else hi = u; } return 3 * y1 * u * (1 - u) ** 2 + 3 * y2 * u * u * (1 - u) + u ** 3; }; }
+const E = bez(0.22, 1, 0.36, 1);
+const EIO = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const spring = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.exp(-6 * x) * Math.cos(9 * x));
+
+window.setPear = (svg) => document.querySelectorAll(".pear").forEach((e) => (e.innerHTML = svg));
+
+/* camera: each scene enters from slightly far + blurred and leaves forward, so nothing hard-cuts */
+function layer(id, t, a, b, inD = .55, outD = .55, opt = {}) {
+  const el = $(id);
+  const ki = E(seg(t, a, a + inD)), ko = EIO(seg(t, b - outD, b));
+  const on = t >= a && t < b;
+  el.style.display = on ? "block" : "none";
+  if (!on) return 0;
+  const s = lerp(opt.sIn ?? 1.08, 1, ki) * lerp(1, opt.sOut ?? 0.93, ko);
+  const blur = (1 - ki) * (opt.bIn ?? 14) + ko * (opt.bOut ?? 14);
+  const x = (opt.xOut ?? 0) * ko + (opt.xIn ?? 0) * (1 - ki);
+  el.style.opacity = Math.min(ki, 1 - ko);
+  el.style.transform = `translateX(${x}px) scale(${s})`;
+  el.style.filter = blur > .3 ? `blur(${blur}px)` : "none";
+  return Math.min(ki, 1 - ko);
+}
+function textIn(el, t, a, d = 1.2, out = null) {
+  const k = E(seg(t, a, a + d)), o = out ? EIO(seg(t, out, out + .5)) : 0;
+  el.style.opacity = k * (1 - o);
+  el.style.letterSpacing = `${lerp(.12, -.01, k)}em`;
+  el.style.filter = `blur(${(1 - k) * 10 + o * 10}px)`;
+  el.style.transform = `translateY(${(1 - k) * 18 - o * 12}px)`;
+}
+
+/* dot-matrix particle field */
+const dc = $("dots").getContext("2d");
+function dots(t, amt, tint) {
+  dc.clearRect(0, 0, 1920, 1080);
+  if (amt <= 0) return;
+  const g = 18;
+  for (let y = 9; y < 1080; y += g) for (let x = 9; x < 1920; x += g) {
+    const n = Math.sin(x * .011 + t * 1.3) * Math.cos(y * .013 - t * .9) + Math.sin((x + y) * .004 + t * .6);
+    const v = clamp((n + .6) / 2.2);
+    const r = v > .55 ? 2.6 : v > .35 ? 1.8 : 1.1;
+    dc.fillStyle = `rgba(${tint},${(.06 + v * .5) * amt})`;
+    dc.fillRect(x - r / 2, y - r / 2, r, r);
+  }
+}
+
+/* text 1 letters */
+const T1 = "机会，只留给看清配对的人。";
+$("t1").textContent = T1;
+
+/* chart path */
+const CH = Array.from({ length: 60 }, (_, i) => { const x = i / 59; return [x, .25 + x * .45 + Math.sin(i * .9) * .05 + Math.sin(i * .37) * .07 + (x > .82 ? (x - .82) * 1.6 : 0)]; });
+function chartD(k, w, h, x0, y0, smooth = true) {
+  const n = Math.max(2, Math.floor(k * CH.length));
+  return CH.slice(0, n).map(([x, y], i) => `${i ? "L" : "M"}${x0 + x * w} ${y0 + h - y * h}`).join(" ");
+}
+
+/* stocks */
+const ST = [["阿里巴巴", "alibaba", "BABA · 9988.HK", "BABAB", 85.14, .34], ["腾讯", "tencent", "0700.HK", "TCENTx", 46.19, 6.06], ["京东", "jd-com", "JD · 9618.HK", "JDon", 27.55, -.01], ["百度", "baidu", "BIDU · 9888.HK", "BIDUon", 62.33, .12], ["拼多多", "pdd-holdings", "PDD", "PDDon", 89.81, -.09], ["哔哩哔哩", "bilibili", "BILI · 9626.HK", "BILIon", 12.98, 1.81], ["网易", "netease", "NTES · 9999.HK", "NTESon", 107.86, .2], ["蔚来", "nio", "NIO · 9866.HK", "NIOon", 2.75, -1.32], ["富途", "futu", "FUTU", "FUTUon", 94.28, .44], ["理想汽车", "li-auto", "LI · 2015.HK", "LIon", 11.86, .37]];
+$("listWin").innerHTML = `<div class="top" style="left:0"><b>行情</b><span>BNB Chain 上的 12 只中国股票</span></div><div style="position:absolute;top:64px;left:0;right:0">` +
+  `<div class="row hd"><span></span><span>股票</span><span>代币</span><span>价格</span><span>24小时</span></div>` +
+  ST.map((s, i) => `<div class="row" data-r="${i}"><img src="../assets/logos/${s[1]}.png" alt=""><span>${s[0]}<small>${s[2]}</small></span><span class="mono" style="font-size:16px">${s[3]}</span><span class="px">$${s[4].toFixed(2)}</span><span class="px ${s[5] >= 0 ? "up" : "dn"}">${s[5] >= 0 ? "+" : ""}${s[5].toFixed(2)}%</span></div>`).join("") + `</div>`;
+const UW = ["阿里巴巴", "腾讯", "京东", "百度", "拼多多", "哔哩哔哩", "网易", "蔚来", "富途", "理想汽车", "MiniMax", "携程"];
+UW.forEach((w) => { const d = document.createElement("div"); d.className = "txt"; d.textContent = w; d.style.cssText = "left:auto;right:auto;width:auto;font:500 30px 'Source Sans 3'"; $("uniW").append(d); });
+
+/* orbit nodes */
+const ND = [["ML-DSA-44 抗量子签名", 2, 0], ["PancakeSwap V3", 2, 1.05], ["流动性永久锁定", 2, 2.1], ["价格底线", 2, 3.15], ["50% 手续费归创建者", 2, 4.2], ["BNB Chain", 2, 5.25], ["已验证", 1, .5], ["链上", 1, 3.6]];
+ND.forEach(([n]) => { const d = document.createElement("div"); d.className = "node"; d.innerHTML = `<span>${n}</span>`; $("nodes").append(d); });
+
+/* arch icons */
+const IC = {
+  pick: '<svg viewBox="0 0 24 24" fill="none" stroke="#16180d" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+  pair: '<svg viewBox="0 0 24 24" fill="none" stroke="#16180d" stroke-width="2"><path d="M9 7H6a5 5 0 0 0 0 10h3M15 7h3a5 5 0 0 1 0 10h-3M8 12h8"/></svg>',
+  launch: '<svg viewBox="0 0 24 24" fill="none" stroke="#16180d" stroke-width="2"><path d="M12 3c3 2 5 6 4 11l-4 3-4-3C7 9 9 5 12 3z"/><circle cx="12" cy="10" r="1.6"/><path d="M8 14l-3 3M16 14l3 3M12 17v4"/></svg>',
+};
+const AW = [["选股", "pick"], ["配对", "pair"], ["发射", "launch"]];
+AW.forEach(([, k]) => { const d = document.createElement("div"); d.className = "icn"; d.innerHTML = IC[k]; $("icns").append(d); });
+const archPt = (u) => { const x = lerp(-100, 2020, u), p = (u - .5) * 2; return [x, 1060 - (1 - p * p) * 340]; };
+
+/* steps */
+const SP = [["部署代币", "1"], ["创建池子", "2"], ["添加流动性", "3"], ["锁定流动性", "4"]];
+const SIC = ['<svg viewBox="0 0 24 24" fill="none" stroke="#16180d" stroke-width="2"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6"/></svg>', '<svg viewBox="0 0 24 24" fill="none" stroke="#16180d" stroke-width="2"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg>', '<svg viewBox="0 0 24 24" fill="none" stroke="#16180d" stroke-width="2"><path d="M12 4v16M4 12h16"/></svg>', '<svg viewBox="0 0 24 24" fill="none" stroke="#16180d" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'];
+SP.forEach(([n, i], k) => { const d = document.createElement("div"); d.className = "step glass"; d.innerHTML = `${SIC[k]}<span>${n}</span><small>第 ${i} 步</small>`; $("steps").append(d); });
+const one = document.createElement("div"); one.className = "step glass"; one.id = "one"; one.style.cssText += ";width:360px;height:190px;font-size:30px"; one.innerHTML = `<div class="pear" style="width:58px;height:58px"></div><span>发射</span><small>一笔交易</small>`; $("steps").append(one);
+
+/* analytics bars and pills */
+[.3, .42, .38, .55, .5, .66, .62, .74, .7, .86, .92].forEach((h) => { const i = document.createElement("i"); i.dataset.h = h; $("bars").append(i); });
+const FP = [["股票", 240, 300], ["BNB", 1600, 260], ["兑换", 200, 820], ["验证", 1660, 760], ["ML-DSA-44", 1500, 140]];
+FP.forEach(([n]) => { const d = document.createElement("div"); d.className = "fpill glass"; d.textContent = n; $("fp").append(d); });
+
+/* cursor along a natural curve */
+const cur = $("cursor"), ring = cur.querySelector(".ring");
+function cursorPath(t, pts, a, b) { // pts: [[x,y],...] quadratic-ish via Catmull-Rom
+  const k = EIO(seg(t, a, b)), n = pts.length - 1, f = k * n, i = Math.min(n - 1, Math.floor(f)), u = f - i;
+  const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(n, i + 2)];
+  const cr = (a0, a1, a2, a3) => .5 * (2 * a1 + (-a0 + a2) * u + (2 * a0 - 5 * a1 + 4 * a2 - a3) * u * u + (-a0 + 3 * a1 - 3 * a2 + a3) * u * u * u);
+  return [cr(p0[0], p1[0], p2[0], p3[0]), cr(p0[1], p1[1], p2[1], p3[1])];
+}
+function showCursor(x, y, op, click = -1) {
+  cur.style.opacity = op; cur.style.transform = `translate(${x}px,${y}px) scale(${click >= 0 && click < .25 ? .86 : 1})`;
+  ring.style.opacity = click >= 0 && click < 1 ? 1 - click : 0;
+  ring.style.transform = `scale(${click >= 0 ? .4 + click * 1.4 : 1})`;
+}
+
+const SPEED = 1.2;
+window.DUR = 47.73 / SPEED;
+const renderAt = (t) => {
+  /* background: dark → luminous pear green → dark */
+  const light = t < 7 ? 0 : t < 7.4 ? seg(t, 7, 7.4) : t < 42.6 ? 1 : 1 - seg(t, 44.6, 45.6);
+  $("bgLight").style.opacity = light * (t > 29 && t < 37.4 ? .78 : 1);
+  const dotAmt = t < 7.2 ? seg(t, 0, 1.6) : t > 15.4 && t < 21.6 ? .55 : t > 29 && t < 37 ? .35 : 0;
+  dots(t, dotAmt, light > .5 ? "255,255,255" : "214,232,120");
+  $("flash").style.opacity = t >= 6.9 && t < 6.94 ? 1 : t >= 6.94 && t < 7.3 ? 1 - seg(t, 6.94, 7.3) : 0;
+  let curOp = 0;
+
+  // 1 hook
+  if (layer("s1", t, 0, 7.0, .01, .2, { bOut: 0, sOut: 1.1 })) {
+    textIn($("t1"), t, 1.0, 1.6, 3.5);
+    const ck = E(seg(t, 3.6, 6.4));
+    $("cpath").setAttribute("d", chartD(ck, 1700, 420, 110, 460));
+    const last = CH[Math.max(1, Math.floor(ck * CH.length)) - 1];
+    $("cpk").setAttribute("cx", 110 + last[0] * 1700); $("cpk").setAttribute("cy", 460 + 420 - last[1] * 420);
+    $("cpk").style.opacity = seg(t, 5.9, 6.3);
+    $("chart").style.opacity = seg(t, 3.6, 3.8);
+    $("chart").style.transform = `translateX(${-seg(t, 5, 7) * 120}px)`;
+    textIn($("t2"), t, 4.8, 1.2);
+  }
+  // 2 dashboard
+  if (layer("dash", t, 6.95, 10.6, .7, .5, { sIn: 1.18, bIn: 22, xOut: -400, sOut: .96 })) {
+    const v = 85.14 * E(seg(t, 7.1, 8.4));
+    $("dval").innerHTML = `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<em>+0.34%</em>`;
+    const dk = E(seg(t, 7.2, 9));
+    const d = chartD(dk, 980, 380, 0, 30);
+    $("dline").setAttribute("d", d);
+    $("dfill").setAttribute("d", d + ` L ${Math.max(1, Math.floor(dk * CH.length)) / CH.length * 980} 440 L 0 440 Z`);
+    textIn($("t3"), t, 8.2, 1);
+  }
+  // 3 universe: counter + orbiting names, whip-pan to the list, cursor clicks Alibaba
+  if (layer("uni", t, 10.4, 14.3, .5, .35, { xOut: -900, sOut: 1, bOut: 26 })) {
+    const ck = seg(t, 10.5, 11.9), n = Math.round(Math.pow(ck, 2.2) * 12);
+    $("cnt").textContent = n;
+    $("cnt").style.opacity = 1 - seg(t, 12, 12.3);
+    $("cnt").style.transform = `scale(${1 + spring(seg(t, 11.9, 12.4)) * .06})`;
+    textIn($("uniT"), t, 12.1, .9);
+    [...$("uniW").children].forEach((w, i) => {
+      const a = i / UW.length * Math.PI * 2 + t * .55, r = 1 - (i % 3) * .18;
+      const x = 960 + Math.cos(a) * 640 * r, y = 520 + Math.sin(a) * 300 * r;
+      w.style.left = x + "px"; w.style.top = y + "px"; w.style.transform = "translate(-50%,-50%)";
+      const depth = (Math.sin(a) + 1) / 2;
+      w.style.opacity = seg(t, 11.4 + i * .05, 12 + i * .05) * (.25 + depth * .6);
+      w.style.filter = `blur(${(1 - depth) * 3}px)`;
+    });
+  }
+  if (layer("list", t, 14.1, 16.0, .45, .5, { xIn: 900, sIn: 1, bIn: 26, sOut: 1.2 })) {
+    const [x, y] = cursorPath(t, [[1500, 980], [1200, 640], [820, 380], [700, 262]], 14.4, 15.3);
+    const click = t > 15.3 ? seg(t, 15.3, 15.7) : -1;
+    curOp = seg(t, 14.3, 14.5) * (1 - seg(t, 15.75, 15.95)); showCursor(x, y, curOp, click);
+    document.querySelectorAll("#listWin .row[data-r]").forEach((r) => r.classList.toggle("sel", r.dataset.r === "0" && t > 15.1));
+  }
+  // 4 orbit
+  if (layer("orb", t, 15.8, 21.8, .7, .6)) {
+    const k = E(seg(t, 16, 17.2));
+    $("e1").setAttribute("rx", 300 * k); $("e1").setAttribute("ry", 160 * k);
+    $("e2").setAttribute("rx", 620 * E(seg(t, 16.3, 17.6))); $("e2").setAttribute("ry", 300 * E(seg(t, 16.3, 17.6)));
+    ["e1", "e2"].forEach((e, i) => $(e).setAttribute("transform", `rotate(${(i ? -8 : 10) + t * (i ? -2 : 3)} 960 540)`));
+    [...$("nodes").children].forEach((nd, i) => {
+      const [, ring, ph] = ND[i], rx = ring === 2 ? 620 : 300, ry = ring === 2 ? 300 : 160, rot = (ring === 2 ? -8 : 10) + t * (ring === 2 ? -2 : 3);
+      const a = ph + t * (ring === 2 ? .16 : -.24), px = Math.cos(a) * rx * (ring === 2 ? E(seg(t, 16.3, 17.6)) : k), py = Math.sin(a) * ry * (ring === 2 ? E(seg(t, 16.3, 17.6)) : k);
+      const rr = rot * Math.PI / 180;
+      nd.style.left = 960 + px * Math.cos(rr) - py * Math.sin(rr) + "px"; nd.style.top = 540 + px * Math.sin(rr) + py * Math.cos(rr) + "px";
+      nd.style.opacity = seg(t, 16.8 + i * .12, 17.3 + i * .12) * (1 - seg(t, 19.4, 19.9));
+      nd.querySelector("span").style.opacity = ring === 2 ? 1 : 0;
+    });
+    $("opill").style.opacity = (1 - seg(t, 19.4, 19.8)); $("opill").style.transform = `translate(-50%,-50%) scale(${spring(seg(t, 15.9, 16.6))})`;
+    $("orb").querySelector(":scope > svg").style.opacity = 1 - seg(t, 19.4, 19.9);
+    textIn($("t5"), t, 19.8, 1.1);
+  }
+  // 5 arch: Pick → Pair → Launch, then the launch modal
+  if (layer("arch", t, 21.6, 26.2, .6, .6, { sOut: 1.25 })) {
+    const sweep = seg(t, 21.8, 25.6);
+    [...$("icns").children].forEach((ic, i) => {
+      const u = clamp(.5 + (i - 1) * .2 - (EIO(sweep) * 2 - 1) * .2 * 2 + 0, -.2, 1.2);
+      const uu = .5 + (i - (EIO(sweep) * 2)) * .2;
+      const [x, y] = archPt(uu); ic.style.left = x + "px"; ic.style.top = y + "px";
+      ic.style.opacity = clamp(1 - Math.abs(uu - .5) * 2.4) * seg(t, 21.7, 22.1);
+      ic.style.transform = `translate(-50%,-50%) scale(${1 + clamp(1 - Math.abs(uu - .5) * 8) * .35})`;
+    });
+    const idx = Math.min(2, Math.round(EIO(sweep) * 2));
+    const local = (EIO(sweep) * 2) - idx;
+    $("aword").textContent = AW[idx][0];
+    $("aword").style.opacity = clamp(1 - Math.abs(local) * 3.2);
+    $("aword").style.filter = `blur(${Math.abs(local) * 18}px)`;
+    $("aword").style.letterSpacing = `${-.02 + Math.abs(local) * .1}em`;
+  }
+  if (layer("modal", t, 25.7, 29.6, .7, .6, { sIn: .86, bIn: 16, sOut: .9 })) {
+    const [x, y] = cursorPath(t, [[1500, 900], [1120, 760], [860, 676], [806, 664]], 26.2, 27.1);
+    const dk = E(seg(t, 27.35, 28.3)), sx = lerp(806, 1047, dk * .5);
+    const down = t > 27.15 && t < 28.45;
+    let cx = x, cy = y;
+    if (t >= 27.1) { cx = sx; cy = 664; }
+    if (t >= 28.4) { const k = E(seg(t, 28.4, 28.95)); cx = lerp(sx, 960, k); cy = lerp(664, 800, k); }
+    $("slf").style.width = dk * 50 + "%"; $("slk").style.left = dk * 50 + "%";
+    $("slk").style.transform = `scale(${down ? 1.15 : 1})`;
+    $("ib").firstChild.textContent = (dk * .5).toFixed(2);
+    const press = t > 28.95 ? seg(t, 28.95, 29.35) : -1;
+    $("cbtn").style.background = t > 28.3 ? (press >= 0 && press < .3 ? "#4e5e08" : "#6f800c") : "#d8d6c6";
+    $("cbtn").textContent = press > .3 ? "✓ 已发射" : "签名并发射";
+    curOp = seg(t, 26.1, 26.3) * (1 - seg(t, 29.3, 29.5)); showCursor(cx, cy, curOp, press);
+  }
+  // 6 compression
+  if (layer("cmp", t, 29.5, 37.3, .6, .6)) {
+    textIn($("t6"), t, 29.7, 1.1, 33.9);
+    textIn($("t7"), t, 34.4, 1.1);
+    const col = spring(seg(t, 33.6, 34.6));
+    [...$("steps").children].forEach((s, i) => {
+      if (s.id === "one") { const k = spring(seg(t, 34.1, 34.9)); s.style.top = "470px"; s.style.left = "780px"; s.style.opacity = seg(t, 34.1, 34.4); s.style.transform = `scale(${lerp(.7, 1, k)})`; return; }
+      const base = 300 + i * 170, k = E(seg(t, 31.2 + i * .35, 31.9 + i * .35));
+      const y = lerp(base, 490, col);
+      s.style.top = y + (1 - k) * 60 + "px";
+      s.style.opacity = k * (1 - seg(t, 34.05, 34.3));
+      s.style.transform = `scale(${lerp(1, .92, col)})`;
+    });
+  }
+  // 7 see it all, then connect wallet
+  if (layer("ana", t, 37.1, 40.6, .7, .6, { sIn: 1.12, sOut: 1.3, bOut: 20 })) {
+    textIn($("t8"), t, 37.4, 1);
+    [...$("bars").children].forEach((b, i) => (b.style.height = E(seg(t, 37.6 + i * .06, 38.4 + i * .06)) * b.dataset.h * 100 + "%"));
+    [...$("fp").children].forEach((p, i) => {
+      const [, x, y] = FP[i], a = t * .6 + i;
+      p.style.left = x + Math.cos(a) * 18 + "px"; p.style.top = y + Math.sin(a) * 14 + "px";
+      p.style.opacity = seg(t, 37.8 + i * .12, 38.2 + i * .12);
+    });
+  }
+  if (layer("wal", t, 40.4, 42.9, .6, .5, { sIn: .88 })) {
+    const [x, y] = cursorPath(t, [[1450, 900], [1150, 640], [930, 400], [880, 382]], 40.8, 41.8);
+    const click = t > 41.8 ? seg(t, 41.8, 42.2) : -1;
+    $("mm").style.background = t > 41.6 ? "#f6f8e4" : "#fff"; $("mm").style.borderColor = t > 41.6 ? "#8f9e22" : "#ecebe2";
+    curOp = seg(t, 40.7, 40.9) * (1 - seg(t, 42.5, 42.7)); showCursor(x, y, curOp, click);
+  }
+  if (!curOp) cur.style.opacity = 0;
+  // 8 outro
+  if (layer("out", t, 42.7, 47.73, .7, .01)) {
+    textIn($("t9"), t, 42.9, 1.2, 44.9);
+    const k = E(seg(t, 45.8, 46.8));
+    $("wm").style.opacity = k * (1 - seg(t, 47.3, 47.73));
+    $("wm").style.transform = `scale(${lerp(.94, 1, k)})`;
+    $("wm").style.filter = `blur(${(1 - k) * 12}px)`;
+  }
+};
+window.render = (t) => renderAt(t * SPEED);
+</script>
+</body></html>

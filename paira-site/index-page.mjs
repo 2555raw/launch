@@ -8,10 +8,13 @@ if (LAUNCHPAD && document.readyState !== "loading") renderContracts();
 if (LAUNCHPAD) {
   document.getElementById("lpNote").innerHTML = `Launchpad contract: <a href="https://bscscan.com/address/${LAUNCHPAD}#code" target="_blank" rel="noopener">${short(LAUNCHPAD)} ↗</a>. Each launch records its ML-DSA-44 public key and signature on-chain so anyone can verify them; the lattice signature itself is not checked by the contract. None of these contracts has had a third-party audit.`;
   (async () => {
-    const ls = await pub.readContract({ address: LAUNCHPAD, abi: launchpadAbi, functionName: "getLaunches", args: [0n, 6n] });
+    // Launches can't be removed on-chain; these are only left off the home page (duplicates, tests).
+    const HIDDEN = new Set(["0x5e2ea229bc6f66e886230e2853f1f065d01ffb91"]);
+    const all = await pub.readContract({ address: LAUNCHPAD, abi: launchpadAbi, functionName: "getLaunches", args: [0n, 12n] });
+    const ls = all.map((l, i) => [l, i]).filter(([l]) => !HIDDEN.has(l.token.toLowerCase())).slice(0, 6);
     if (!ls.length) return;
     const total = await pub.readContract({ address: LAUNCHPAD, abi: launchpadAbi, functionName: "launchCount" });
-    const cards = await Promise.all(ls.map(async (l, i) => {
+    const cards = await Promise.all(ls.map(async ([l, i]) => {
       const id = total - 1n - BigInt(i);
       const [name, symbol] = await Promise.all(["name", "symbol"].map((f) => pub.readContract({ address: l.token, abi: erc20Abi, functionName: f })));
       const q = STOCKS.find((s) => s.addr.toLowerCase() === l.quote.toLowerCase());
@@ -27,7 +30,7 @@ if (LAUNCHPAD) {
     grid.innerHTML = cards.join("");
     document.getElementById("liveBox").hidden = false;
     document.getElementById("howHead").querySelector(".aside").remove();
-    ls.forEach(async (l, i) => {
+    ls.forEach(async ([l, i]) => {
       const id = total - 1n - BigInt(i);
       const el = document.querySelector(`[data-verify="${id}"]`);
       try { el.textContent = (await verifyLaunch(id, l)) ? "✓ valid" : "✕ invalid"; }

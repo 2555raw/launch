@@ -101,7 +101,7 @@ const X_URL = "https://x.com/Pearitybnb";
 /** The official $PEARITY token address. Empty until it is live: no CA box is shown anywhere until then. */
 const PEARITY_TOKEN = "0x929E9b30c1Bf3787d95FcAEED2e7e1e3399B7777";
 /* Set to true once the token is deployed on Flap: turns on the Flap, chart and BscScan links. */
-const FLAP_LIVE = false;
+const FLAP_LIVE = true;
 /* One CA box used everywhere ($PEARITY page, bottom bar, home); hidden until PEARITY_TOKEN is set. */
 const caBox = (k) => PEARITY_TOKEN
   ? `<div class="ca-box ca-${k}"><span class="mono">${PEARITY_TOKEN}</span><button type="button" data-copy-ca>Copy</button></div>`

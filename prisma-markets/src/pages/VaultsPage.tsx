@@ -12,13 +12,13 @@ import { resolveImg } from '../lib/img'
 import { useWallet } from '../components/wallet/WalletProvider'
 import { ExternalIcon, LockIcon, PieIcon, RefreshIcon, RouteIcon, SearchIcon, VaultIcon } from '../components/icons'
 import { Page, PageHero, Panel } from './common'
-import { AllocBar, colorFor, fmtPctPlain } from '../components/alloc'
+import { AllocBar, PALETTE, fmtPctPlain } from '../components/alloc'
 import { adoptUpdate, pendingUpdate, unfollow, useStrategies, versionOf, current as currentChange, type Strategy } from '../lib/strategies'
 import { Sk } from '../components/Skeleton'
 
-const DRAFT_KEY = 'rodra-vaults-draft'
+const DRAFT_KEY = 'verdex-vaults-draft'
 type Draft = { name: string; template?: string; chainId: number; weights: [string, number][]; rule: Rule; threshold: number }
-const DEFAULT: Draft = { name: 'China Leaders', template: 'china', chainId: DEFAULT_CHAIN, weights: TEMPLATES[0].weights, rule: TEMPLATES[0].rule, threshold: TEMPLATES[0].threshold }
+const DEFAULT: Draft = { name: 'Magnificent 7', template: 'mag7', chainId: DEFAULT_CHAIN, weights: TEMPLATES[0].weights, rule: TEMPLATES[0].rule, threshold: TEMPLATES[0].threshold }
 
 function loadDraft(): Draft {
   try {
@@ -44,7 +44,7 @@ function Label({ children }: { children: React.ReactNode }) {
 
 function Choice({ on, onClick, children, disabled }: { on: boolean; onClick: () => void; children: React.ReactNode; disabled?: boolean }) {
   return (
-    <Box component="button" type="button" onClick={onClick} disabled={disabled} aria-pressed={on} sx={{ all: 'unset', cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.5 : 1, display: 'inline-flex', alignItems: 'center', gap: '8px', height: 34, px: '12px', borderRadius: t.radius.input, fontSize: 13, fontWeight: 500, letterSpacing: '-0.02em', color: on ? '#FFFFFF' : t.color.textSecondary, background: on ? t.color.accentGrad : t.color.chip, transition: `background ${t.motion.base}, color ${t.motion.base}`, '&:hover': { background: on ? t.color.accentGrad : '#2A2A2A', opacity: on ? 0.92 : 1 } }}>
+    <Box component="button" type="button" onClick={onClick} disabled={disabled} aria-pressed={on} sx={{ all: 'unset', cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.5 : 1, display: 'inline-flex', alignItems: 'center', gap: '8px', height: 34, px: '12px', borderRadius: t.radius.input, fontSize: 13, fontWeight: 500, letterSpacing: '-0.02em', color: on ? t.color.onAccent : t.color.textSecondary, background: on ? t.color.accent : t.color.chip, transition: `background ${t.motion.base}, color ${t.motion.base}`, '&:hover': { background: on ? t.color.cream : '#2A2A2A' } }}>
       {children}
     </Box>
   )
@@ -54,7 +54,7 @@ function Step({ n, icon, title, text }: { n: number; icon: React.ReactNode; titl
   return (
     <Panel sx={{ p: 3 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.text }}>{icon}</Box>
+        <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.mark }}>{icon}</Box>
         <Typography sx={{ ...t.type.caption, color: t.color.textFaint }}>0{n}</Typography>
       </Box>
       <Typography sx={{ ...t.type.cardTitle, color: t.color.text, mt: 2.5 }}>{title}</Typography>
@@ -66,10 +66,10 @@ function Step({ n, icon, title, text }: { n: number; icon: React.ReactNode; titl
 function TemplateCard({ tpl, on, count, onClick }: { tpl: Template; on: boolean; count: number; onClick: () => void }) {
   const ws = normalise(tpl.weights.map(([ticker, weight]) => ({ ticker, weight }) as VaultAsset))
   return (
-    <Box component="button" type="button" onClick={onClick} aria-pressed={on} sx={{ all: 'unset', cursor: 'pointer', boxSizing: 'border-box', display: 'block', width: '100%', p: 2.5, borderRadius: t.radius.card, background: t.color.panel, border: `1px solid ${on ? 'rgba(176,123,87,.45)' : t.color.border}`, transition: `border-color ${t.motion.base}, background ${t.motion.base}`, '&:hover': { background: t.color.panelHover } }}>
+    <Box component="button" type="button" onClick={onClick} aria-pressed={on} sx={{ all: 'unset', cursor: 'pointer', boxSizing: 'border-box', display: 'block', width: '100%', p: 2.5, borderRadius: t.radius.card, background: t.color.panel, border: `1px solid ${on ? 'rgba(90,138,245,.45)' : t.color.border}`, transition: `border-color ${t.motion.base}, background ${t.motion.base}`, '&:hover': { background: t.color.panelHover } }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
         <Typography sx={{ fontSize: 17, fontWeight: 500, letterSpacing: '-0.02em' }}>{tpl.name}</Typography>
-        <Box sx={{ ...Vg, ml: 0, ...(on && { background: 'rgba(176,123,87,.16)', color: t.color.text }) }}>{count} assets</Box>
+        <Box sx={{ ...Vg, ml: 0, ...(on && { background: 'rgba(90,138,245,.16)', color: t.color.mark }) }}>{count} assets</Box>
       </Box>
       <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 0.5 }}>{tpl.tagline}</Typography>
       <Box sx={{ mt: 2 }}>
@@ -78,7 +78,7 @@ function TemplateCard({ tpl, on, count, onClick }: { tpl: Template; on: boolean;
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px', mt: 1.25 }}>
         {ws.map((w, i) => (
           <Typography key={w.ticker} sx={{ fontSize: 12, color: t.color.textMuted, display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
-            <Box component="span" sx={{ width: 7, height: 7, borderRadius: '50%', background: colorFor(w.ticker, i), display: 'inline-block' }} /> {w.ticker} {fmtPctPlain(w.weight)}
+            <Box component="span" sx={{ width: 7, height: 7, borderRadius: '50%', background: PALETTE[i % PALETTE.length], display: 'inline-block' }} /> {w.ticker} {fmtPctPlain(w.weight)}
           </Typography>
         ))}
       </Box>
@@ -167,9 +167,9 @@ function VaultCard({ vault, chain, chains, holder, prices, busy, onBusy, strateg
   }
 
   return (
-    <Panel sx={{ p: { xs: 2.5, md: 3 }, borderColor: due ? 'rgba(176,123,87,.35)' : 'transparent' }}>
+    <Panel sx={{ p: { xs: 2.5, md: 3 }, borderColor: due ? 'rgba(90,138,245,.35)' : 'transparent' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
-        <Box sx={{ width: 40, height: 40, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.text, flexShrink: 0 }}>
+        <Box sx={{ width: 40, height: 40, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.mark, flexShrink: 0 }}>
           <VaultIcon size={20} />
         </Box>
         <Box sx={{ minWidth: 0, flex: 1 }}>
@@ -179,7 +179,7 @@ function VaultCard({ vault, chain, chains, holder, prices, busy, onBusy, strateg
           </Typography>
           {(vault.follow || vault.sharedBy) && <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 0.25 }}>{vault.follow ? `Follows ${vault.follow.name} by ${vault.follow.manager} · v${vault.follow.version}` : `Shared by ${vault.sharedBy}`}</Typography>}
         </Box>
-        <Box sx={{ ...Vg, ml: 0, ...(due && { background: 'rgba(176,123,87,.16)', color: t.color.text }) }}>{vault.status === 'paused' ? 'Paused' : due ? 'Rebalance due' : hasDate(vault) ? `Next ${fmtDate(vault.nextRunAt)}` : 'On target'}</Box>
+        <Box sx={{ ...Vg, ml: 0, ...(due && { background: 'rgba(90,138,245,.16)', color: t.color.mark }) }}>{vault.status === 'paused' ? 'Paused' : due ? 'Rebalance due' : hasDate(vault) ? `Next ${fmtDate(vault.nextRunAt)}` : 'On target'}</Box>
       </Box>
 
       <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 2, mt: 2.5, flexWrap: 'wrap' }}>
@@ -189,7 +189,7 @@ function VaultCard({ vault, chain, chains, holder, prices, busy, onBusy, strateg
         </Box>
         <Box sx={{ textAlign: 'right' }}>
           <Typography sx={{ fontSize: 12, color: t.color.textLabel }}>Max drift</Typography>
-          <Typography sx={{ ...t.type.h4, color: state && state.maxDrift > vault.threshold ? t.color.text : t.color.text }}>{state && !empty ? `${state.maxDrift.toFixed(1)}%` : '-'}</Typography>
+          <Typography sx={{ ...t.type.h4, color: state && state.maxDrift > vault.threshold ? t.color.mark : t.color.text }}>{state && !empty ? `${state.maxDrift.toFixed(1)}%` : '-'}</Typography>
         </Box>
       </Box>
 
@@ -201,18 +201,18 @@ function VaultCard({ vault, chain, chains, holder, prices, busy, onBusy, strateg
             </Avatar>
             <Typography sx={{ fontSize: 13, fontWeight: 500 }}>{h.ticker}</Typography>
             <Box sx={{ position: 'relative', height: 8, borderRadius: 4, background: t.color.tile, overflow: 'hidden' }}>
-              <Box sx={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.min(100, h.weight)}%`, background: 'rgba(var(--ink),.12)' }} />
-              <Box sx={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.min(100, empty ? 0 : h.actual)}%`, background: colorFor(h.ticker, i), transition: 'width .4s ease' }} />
+              <Box sx={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.min(100, h.weight)}%`, background: 'rgba(255,255,255,.12)' }} />
+              <Box sx={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.min(100, empty ? 0 : h.actual)}%`, background: PALETTE[i % PALETTE.length], transition: 'width .4s ease' }} />
             </Box>
             <Typography sx={{ fontSize: 12, color: t.color.textMuted, textAlign: 'right', whiteSpace: 'nowrap' }}>
               {empty ? '0' : h.actual.toFixed(1)}% <Box component="span" sx={{ color: t.color.textFaint }}>/ {fmtPctPlain(h.weight)}</Box>{' '}
-              {!empty && <Box component="span" sx={{ color: Math.abs(h.drift) > vault.threshold ? t.color.text : t.color.textFaint }}>{fmtDrift(h.drift)}</Box>}
+              {!empty && <Box component="span" sx={{ color: Math.abs(h.drift) > vault.threshold ? t.color.mark : t.color.textFaint }}>{fmtDrift(h.drift)}</Box>}
             </Typography>
           </Box>
         ))}
       </Box>
       {update && (
-        <Box sx={{ mt: 2.5, p: 2, borderRadius: t.radius.panel, background: 'rgba(176,123,87,.08)', border: '1px solid rgba(176,123,87,.25)' }}>
+        <Box sx={{ mt: 2.5, p: 2, borderRadius: t.radius.panel, background: 'rgba(90,138,245,.08)', border: '1px solid rgba(90,138,245,.25)' }}>
           <Typography sx={{ fontSize: 13, fontWeight: 500 }}>
             {update.manager.name} updated {update.name} to v{versionOf(update)}
           </Typography>
@@ -240,7 +240,7 @@ function VaultCard({ vault, chain, chains, holder, prices, busy, onBusy, strateg
             {plan.trades.map((tr, i) => (
               <Box key={`${tr.side}-${tr.asset.ticker}`} sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: 13, color: progress && progress.step === i + 1 && running ? t.color.text : t.color.textMuted }}>
                 <Box sx={{ width: 6, height: 6, borderRadius: '50%', background: progress && progress.step > i + 1 ? t.color.mark : t.color.borderStrong, flexShrink: 0 }} />
-                <span style={{ width: 34, color: tr.side === 'sell' ? t.color.red : t.color.text, fontWeight: 500 }}>{tr.side === 'sell' ? 'Sell' : 'Buy'}</span>
+                <span style={{ width: 34, color: tr.side === 'sell' ? t.color.red : t.color.mark, fontWeight: 500 }}>{tr.side === 'sell' ? 'Sell' : 'Buy'}</span>
                 <span>{fmtUsd(tr.usd)} of {tr.asset.ticker}</span>
                 <Box component="span" sx={{ ml: 'auto', color: t.color.textFaint }}>{tr.side === 'sell' ? `→ ${vault.quote.symbol}` : `← ${vault.quote.symbol}`}</Box>
               </Box>
@@ -266,7 +266,7 @@ function VaultCard({ vault, chain, chains, holder, prices, busy, onBusy, strateg
           <Box sx={{ display: 'flex', alignItems: 'center', height: 40, borderRadius: t.radius.input, background: t.color.tile, pl: 1.5, overflow: 'hidden' }}>
             <Typography sx={{ fontSize: 14, color: t.color.textLabel }}>$</Typography>
             <InputBase type="number" inputMode="decimal" value={deposit} onChange={(e) => setDeposit(e.target.value)} placeholder="Add" inputProps={{ 'aria-label': 'Amount to add' }} sx={{ width: 72, fontSize: 14, fontWeight: 500, color: t.color.text, px: 0.75, '& input::placeholder': { color: t.color.textLabel, opacity: 1 } }} />
-            <Button onClick={() => preview(Math.max(0, Number(deposit) || 0))} disabled={!!running || busy || vault.status === 'paused' || !(Number(deposit) > 0)} sx={{ ...Lt, height: 40, px: '14px', fontSize: 14, backdropFilter: 'none', borderRadius: 0, background: 'rgba(var(--ink),.06)' }}>
+            <Button onClick={() => preview(Math.max(0, Number(deposit) || 0))} disabled={!!running || busy || vault.status === 'paused' || !(Number(deposit) > 0)} sx={{ ...Lt, height: 40, px: '14px', fontSize: 14, backdropFilter: 'none', borderRadius: 0, background: 'rgba(255,255,255,.06)' }}>
               Add {vault.quote.symbol}
             </Button>
           </Box>
@@ -279,7 +279,7 @@ function VaultCard({ vault, chain, chains, holder, prices, busy, onBusy, strateg
         </Box>
       )}
       {progress?.phase === 'failed' && progress.error && <Typography sx={{ fontSize: 13, color: t.color.red, mt: 1.5 }}>{progress.error}</Typography>}
-      {progress?.phase === 'done' && <Typography sx={{ fontSize: 13, color: t.color.text, mt: 1.5 }}>{progress.steps ? `Rebalanced in ${progress.steps} trade${progress.steps > 1 ? 's' : ''}. The tokens are in your wallet.` : 'Already on target. Nothing to trade.'}</Typography>}
+      {progress?.phase === 'done' && <Typography sx={{ fontSize: 13, color: t.color.mark, mt: 1.5 }}>{progress.steps ? `Rebalanced in ${progress.steps} trade${progress.steps > 1 ? 's' : ''}. The tokens are in your wallet.` : 'Already on target. Nothing to trade.'}</Typography>}
       <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 1.5 }}>{PLATFORM_FEE > 0 ? `${BRAND.name} fee ${(PLATFORM_FEE * 100).toFixed(2)}% per trade.` : `No ${BRAND.name} fee per trade.`}</Typography>
 
       {vault.history.length > 0 && (
@@ -299,7 +299,7 @@ function VaultCard({ vault, chain, chains, holder, prices, busy, onBusy, strateg
                     const fromDec = tr.side === 'sell' ? vault.assets.find((a) => a.ticker === tr.ticker)?.token.decimals ?? 18 : vault.quote.decimals
                     return (
                       <Box key={tr.txHash} sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: 12, color: t.color.textMuted, mt: 0.5, pl: 1.5 }}>
-                        <span style={{ color: tr.side === 'sell' ? t.color.red : t.color.text, fontWeight: 500 }}>{tr.side === 'sell' ? 'Sold' : 'Bought'}</span>
+                        <span style={{ color: tr.side === 'sell' ? t.color.red : t.color.mark, fontWeight: 500 }}>{tr.side === 'sell' ? 'Sold' : 'Bought'}</span>
                         <span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                           {Number(formatUnits(BigInt(tr.fromAmount), fromDec)).toFixed(fromDec === 6 ? 2 : 4)} {tr.fromSymbol} → {tr.toSymbol}
                         </span>
@@ -398,7 +398,7 @@ export default function VaultsPage() {
     <Page>
       <PageHero
         label="Vaults"
-        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.text }}>New</Box>}
+        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>New</Box>}
         title={
           <>
             Your allocation.
@@ -406,7 +406,7 @@ export default function VaultsPage() {
             Kept on target.
           </>
         }
-        lead="Pick a strategy or set your own weights across tokenized Chinese stocks and commodities. The vault lives in your wallet. When it drifts or its date comes, Baoqi plans the trades to bring it back and you confirm them in one sitting."
+        lead="Pick a strategy or set your own weights across tokenized stocks, ETFs and commodities. The vault lives in your wallet. When it drifts or its date comes, Assetra plans the trades to bring it back and you confirm them in one sitting."
       />
 
       <Box>
@@ -422,7 +422,7 @@ export default function VaultsPage() {
         <Panel sx={{ p: { xs: 2.5, md: 3 } }}>
           <Label>Vault</Label>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 2, height: 56, borderRadius: t.radius.input, background: t.color.tile }}>
-            <Box sx={{ display: 'flex', color: t.color.text }}>
+            <Box sx={{ display: 'flex', color: t.color.mark }}>
               <VaultIcon size={18} />
             </Box>
             <InputBase value={draft.name} onChange={(e) => setDraft({ name: e.target.value.slice(0, 40) })} placeholder="Name the vault" inputProps={{ 'aria-label': 'Vault name' }} sx={{ flex: 1, fontSize: 15, fontWeight: 500, color: t.color.text, '& input::placeholder': { color: t.color.textLabel, opacity: 1 } }} />
@@ -454,7 +454,7 @@ export default function VaultsPage() {
             <Box sx={{ display: 'grid', gap: 0.75 }}>
               {rows.map((r, i) => (
                 <Box key={r.ticker} sx={{ display: 'grid', gridTemplateColumns: '28px 1fr 84px 28px', alignItems: 'center', gap: 1.25, px: 1.5, py: 1, borderRadius: t.radius.panel, background: t.color.tile, opacity: r.asset ? 1 : 0.55 }}>
-                  <Avatar src={resolveImg(r.asset?.logo)} alt="" sx={{ width: 28, height: 28, background: z.surface2, fontSize: 11, border: `2px solid ${colorFor(r.ticker, i)}` }}>
+                  <Avatar src={resolveImg(r.asset?.logo)} alt="" sx={{ width: 28, height: 28, background: z.surface2, fontSize: 11, border: `2px solid ${PALETTE[i % PALETTE.length]}` }}>
                     {r.ticker[0]}
                   </Avatar>
                   <Box sx={{ minWidth: 0 }}>
@@ -462,7 +462,7 @@ export default function VaultsPage() {
                     <Typography sx={{ fontSize: 12, color: t.color.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.asset ? `${r.asset.name} · ${fmtUsd(prices.get(r.ticker))}` : `Not issued on ${chain?.name ?? 'this chain'}, skipped`}</Typography>
                   </Box>
                   <Box sx={{ display: 'flex', alignItems: 'center', height: 32, px: 1, borderRadius: t.radius.input, background: t.color.chip, gap: 0.25 }}>
-                    <InputBase type="number" inputMode="decimal" value={r.weight} onChange={(e) => setWeight(r.ticker, Math.max(0, Math.min(100, Number(e.target.value) || 0)))} inputProps={{ 'aria-label': `${r.ticker} weight` }} sx={{ width: 44, fontSize: 13, fontWeight: 500, color: t.color.text, '& input': { textAlign: 'right', p: 0 } }} />
+                    <InputBase type="number" inputMode="decimal" value={r.weight} onChange={(e) => setWeight(r.ticker, Math.max(0, Math.min(100, Number(e.target.value) || 0)))} aria-label={`${r.ticker} weight`} sx={{ width: 44, fontSize: 13, fontWeight: 500, color: t.color.text, '& input': { textAlign: 'right', p: 0 } }} />
                     <Typography sx={{ fontSize: 13, color: t.color.textLabel }}>%</Typography>
                   </Box>
                   <Box component="button" type="button" onClick={() => remove(r.ticker)} aria-label={`Remove ${r.ticker}`} sx={{ all: 'unset', cursor: 'pointer', width: 28, height: 28, display: 'grid', placeItems: 'center', borderRadius: '8px', color: t.color.textLabel, '&:hover': { color: t.color.text, background: t.color.hover } }}>
@@ -542,7 +542,7 @@ export default function VaultsPage() {
               const asset = onChain.find((x) => x.ticker === a.ticker)
               return (
                 <Box key={a.ticker} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 1.5, py: 1, borderRadius: t.radius.panel, background: i === 0 ? t.color.tile : 'transparent' }}>
-                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: colorFor(a.ticker, i), flexShrink: 0 }} />
+                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: PALETTE[i % PALETTE.length], flexShrink: 0 }} />
                   <Avatar src={resolveImg(asset?.logo)} alt="" sx={{ width: 22, height: 22, background: z.surface2, fontSize: 9 }}>
                     {a.ticker[0]}
                   </Avatar>
@@ -604,8 +604,8 @@ export default function VaultsPage() {
       <Box sx={{ mt: { xs: 8, md: 12 } }}>
         <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text }}>How it works</Typography>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0,1fr))' }, gap: 2.5, mt: 4 }}>
-          <Step n={1} icon={<PieIcon size={20} />} title="Set the targets" text="A curated strategy or your own weights across any tokenized Chinese stocks and commodities on the chain you choose. Up to twelve assets." />
-          <Step n={2} icon={<RefreshIcon size={20} />} title="Baoqi watches the drift" text="Balances and prices are read live from the chain. When an asset moves past your threshold, or the schedule comes round, the vault is marked due and you are reminded." />
+          <Step n={1} icon={<PieIcon size={20} />} title="Set the targets" text="A curated strategy or your own weights across any tokenized stocks, ETFs and commodities on the chain you choose. Up to twelve assets." />
+          <Step n={2} icon={<RefreshIcon size={20} />} title="Assetra watches the drift" text="Balances and prices are read live from the chain. When an asset moves past your threshold, or the schedule comes round, the vault is marked due and you are reminded." />
           <Step n={3} icon={<RouteIcon size={20} />} title="Rebalance in one sitting" text="Sells of the overweight assets, then buys of the underweight ones, each priced through the best route and confirmed in your wallet. Tokens never leave it." />
         </Box>
       </Box>

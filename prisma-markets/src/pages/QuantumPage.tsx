@@ -1,7 +1,4 @@
-import { T } from '../lib/i18n'
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { VAULT_ADDRESS } from '../lib/quantumVault'
+import { useState } from 'react'
 import { Box, Button, Typography } from '@mui/material'
 import { createPublicClient, http, isAddress, type Address, type Chain } from 'viem'
 import { arbitrum, base, bsc, mainnet, optimism, polygon } from 'viem/chains'
@@ -15,7 +12,7 @@ import { pub } from '../lib/base'
 import { useWallet } from '../components/wallet/WalletProvider'
 import { ShieldIcon } from '../components/icons'
 
-// Quantum security: what the quantum threat means for a crypto wallet, what Baoqi does about it today
+// Quantum security: what the quantum threat means for a crypto wallet, what Assetra does about it today
 // (post-quantum signatures on all of its data, verified live in the browser), a checker that shows whether
 // a wallet's public key is already exposed on-chain, and the roadmap.
 
@@ -114,7 +111,7 @@ function Live() {
         </Box>
         {note && <Typography sx={{ ...t.type.small, color: t.color.textMuted, m: 0 }}>{note}</Typography>}
       </Box>
-      {chan && <Typography sx={{ ...t.type.small, color: chan.startsWith('Round trip') ? t.color.up : t.color.textMuted, mt: 1.5, mb: 0 }}>{chan}</Typography>}
+      {chan && <Typography sx={{ ...t.type.small, color: chan.startsWith('Round trip') ? '#4ADE80' : t.color.textMuted, mt: 1.5, mb: 0 }}>{chan}</Typography>}
     </Box>
   )
 }
@@ -140,7 +137,7 @@ function Checker() {
       <Typography sx={{ ...t.type.lead, color: t.color.text, m: 0 }}>Quantum exposure checker</Typography>
       <Typography sx={{ ...body, mt: 1 }}>An address’s public key becomes visible on-chain the first time it sends a transaction. Those are the keys a future quantum computer could attack. Check any address; nothing is stored.</Typography>
       <Box sx={{ display: 'flex', gap: 1.5, mt: 2.5, flexWrap: 'wrap' }}>
-        <Box component="input" value={input} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInput(e.target.value)} placeholder={account?.address ?? '0x… wallet address'} spellCheck={false} sx={{ flex: '1 1 320px', minWidth: 0, height: 46, px: 2, borderRadius: '10px', border: `1px solid ${t.color.border}`, background: 'rgba(var(--ink),.03)', color: t.color.text, font: 'inherit', fontSize: 15, outline: 'none', '&:focus': { borderColor: t.color.mark } }} />
+        <Box component="input" value={input} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInput(e.target.value)} placeholder={account?.address ?? '0x… wallet address'} spellCheck={false} sx={{ flex: '1 1 320px', minWidth: 0, height: 46, px: 2, borderRadius: '10px', border: `1px solid ${t.color.border}`, background: 'rgba(255,255,255,.03)', color: t.color.text, font: 'inherit', fontSize: 15, outline: 'none', '&:focus': { borderColor: t.color.mark } }} />
         <Button onClick={run} disabled={busy || !isAddress(addr)} sx={{ ...Bt, height: 46 }}>
           {busy ? 'Checking…' : account && !input ? 'Check my wallet' : 'Check'}
         </Button>
@@ -158,7 +155,7 @@ function Checker() {
             {res.rows.map((r) => (
               <Box key={r.name} sx={{ display: 'flex', justifyContent: 'space-between', py: 1.1, borderTop: `1px solid ${t.color.border}`, ...t.type.small }}>
                 <span style={{ color: t.color.textMuted }}>{r.name}</span>
-                <span style={{ color: r.error ? t.color.textLabel : (r.sent ?? 0) > 0 ? '#FBBF24' : t.color.up }}>{r.error ? 'Could not read' : (r.sent ?? 0) > 0 ? `Exposed · ${r.sent} sent` : 'Not exposed'}</span>
+                <span style={{ color: r.error ? t.color.textLabel : (r.sent ?? 0) > 0 ? '#FBBF24' : '#4ADE80' }}>{r.error ? 'Could not read' : (r.sent ?? 0) > 0 ? `Exposed · ${r.sent} sent` : 'Not exposed'}</span>
               </Box>
             ))}
           </Box>
@@ -177,40 +174,13 @@ const TODAY = [
   { h: 'Open verification', p: 'The public key is published at /api/pq/key and every API response carries its signature in the x-pq-sig header, so anyone can verify our data independently.' },
 ]
 
-// The key exchange of this very connection, as the edge in front of the site reports it (Cloudflare's
-// /cdn-cgi/trace names it, e.g. kex=X25519MLKEM768). Where no such edge answers it stays unknown.
-type Kex = { state: 'checking' } | { state: 'known'; kex: string; pq: boolean } | { state: 'unknown' }
-function useTlsKex(): Kex {
-  const [k, setK] = useState<Kex>({ state: 'checking' })
-  useEffect(() => {
-    let off = false
-    fetch('/cdn-cgi/trace', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.text() : ''))
-      .then((txt) => {
-        const kex = /^kex=(.+)$/m.exec(txt)?.[1]?.trim()
-        if (!off) setK(kex ? { state: 'known', kex, pq: /MLKEM|Kyber/i.test(kex) } : { state: 'unknown' })
-      })
-      .catch(() => !off && setK({ state: 'unknown' }))
-    return () => { off = true }
-  }, [])
-  return k
-}
-
-function roadmap(kex: Kex) {
-  const tls = kex.state === 'known' && kex.pq
-    ? { when: 'Live', h: `Hybrid X25519 + ML-KEM-768 at the TLS layer: your connection to this site right now uses ${kex.kex}, so traffic recorded today cannot be decrypted later by a quantum computer.` }
-    : { when: 'Next', h: `Hybrid X25519 + ML-KEM-768 at the TLS layer on every connection to our domain, so traffic recorded today cannot be decrypted later. ${kex.state === 'known' ? `Your connection right now uses ${kex.kex}, which is not post-quantum yet (your browser may not support ML-KEM).` : kex.state === 'checking' ? 'Checking your connection…' : 'Your connection is checked here live as soon as it is switched on for the domain.'}` }
-  const vault = VAULT_ADDRESS
-    ? { when: 'Live', h: 'Post-quantum accounts: the Quantum Vault on BNB Chain moves funds only with a hash-based Lamport signature made on your device; your normal wallet only pays gas.', link: '/quantum/vault' }
-    : { when: 'Ready', h: 'Post-quantum accounts: the Quantum Vault contract (hash-based Lamport signatures over keccak256) is written and tested, and goes live once it is deployed on BNB Chain. You can create your key today.', link: '/quantum/vault' }
-  return [
-    { when: 'Live', h: 'ML-DSA-65 signatures on all data and the public API, verified in the browser; quantum exposure checker.' },
-    { when: 'Live', h: 'Private channel: personal requests sealed with hybrid ML-KEM-768 + X25519 and AES-256-GCM, replies sealed too; encrypted storage on your device.' },
-    { when: 'Live', h: 'Signed transaction previews: every swap route is signed with ML-DSA-65, and your browser refuses to send a transaction that differs from it in contract, value, calldata or spender.' },
-    tls,
-    vault,
-  ] as { when: string; h: string; link?: string }[]
-}
+const ROADMAP = [
+  { when: 'Live', h: 'ML-DSA-65 signatures on all data and the public API, verified in the browser; quantum exposure checker.' },
+  { when: 'Live', h: 'Private channel: personal requests sealed with hybrid ML-KEM-768 + X25519 and AES-256-GCM, replies sealed too; encrypted storage on your device.' },
+  { when: 'Live', h: 'Signed transaction previews: every swap route is signed with ML-DSA-65, and your browser refuses to send a transaction that differs from it in contract, value, calldata or spender.' },
+  { when: 'Next', h: 'Hybrid X25519 + ML-KEM-768 at the TLS layer on every connection to our domain, so all traffic recorded today cannot be decrypted later.' },
+  { when: 'Later', h: 'Post-quantum smart accounts, as networks and wallets add support for quantum-resistant signatures.' },
+]
 
 const SNIPPET = `import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js'
 
@@ -222,7 +192,6 @@ const pk = Uint8Array.from(atob(key.publicKey), c => c.charCodeAt(0))
 ml_dsa65.verify(sig, body, pk) // true`
 
 export default function QuantumPage() {
-  const kex = useTlsKex()
   return (
     <Page>
       <PageHero label="Quantum security" title="Built for the post-quantum era." lead={`${BRAND.name} signs everything it serves with NIST’s post-quantum standard and verifies it in your browser, and shows you where your own wallet stands.`} />
@@ -240,36 +209,6 @@ export default function QuantumPage() {
           <Typography sx={body}>Wallets today sign transactions with elliptic-curve cryptography (ECDSA and Ed25519). It cannot be broken by any existing computer. A large enough quantum computer, running Shor’s algorithm, could derive a private key from its public key.</Typography>
           <Typography sx={body}>No such machine exists yet, and estimates of when one might range from years to decades. But blockchains are permanent records and migrations take years, so the work starts now. In 2024 NIST published the first post-quantum standards: ML-KEM for encryption (FIPS 203) and ML-DSA and SLH-DSA for signatures (FIPS 204 and 205).</Typography>
           <Typography sx={body}>Your wallet’s own signatures are set by each blockchain and wallet, not by any app. What an app can do is protect everything it controls with post-quantum cryptography today, and help you understand your exposure. That is what {BRAND.name} does.</Typography>
-          <Typography sx={body}>The wider industry is preparing too. In December 2026 Binance published its post-quantum readiness plan: moving cold-wallet funds to addresses whose public keys have never appeared on chain, and a support programme for projects that need to migrate. It also notes there is no public evidence that today’s quantum computers can break the signatures Bitcoin or Ethereum use.</Typography>
-          <Box component="a" href="https://www.binance.com/en/post-quantum-security" target="_blank" rel="noopener noreferrer" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 2.25, borderRadius: t.radius.panel, border: `1px solid ${t.color.border}`, background: t.color.panel, color: t.color.text, textDecoration: 'none', transition: 'background .15s, border-color .15s', '&:hover': { background: t.color.panelHover, borderColor: 'rgba(var(--ink),.28)' } }}>
-            <Box>
-              <Typography sx={{ fontSize: 12, color: t.color.textLabel, m: 0, letterSpacing: '.04em', textTransform: 'uppercase' }}>Further reading · binance.com</Typography>
-              <Typography sx={{ fontSize: 16, fontWeight: 600, m: 0, mt: 0.5 }}>Binance: securing your assets in a post-quantum world</Typography>
-            </Box>
-            <Box component="span" aria-hidden sx={{ fontSize: 18, color: t.color.textMuted }}>↗</Box>
-          </Box>
-          <Typography sx={body}>BNB Chain is moving the same way. On 21 December 2026 it shared a demo for builders: smart accounts (ERC-4337) that send BNB with quantum-resistant signatures, checked onchain by ML-DSA-65 and SLH-DSA verifiers on BSC Testnet. ML-DSA-65 is the same standard {BRAND.name} uses to sign its data today. The demo runs on testnet, not on BNB Chain mainnet.</Typography>
-          <Box component={Link} to="/quantum/testnet" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 2.25, borderRadius: t.radius.panel, background: t.color.text, color: t.color.page, textDecoration: 'none', transition: 'opacity .15s', '&:hover': { opacity: 0.9 } }}>
-            <Box>
-              <Typography sx={{ fontSize: 12, m: 0, letterSpacing: '.04em', textTransform: 'uppercase', opacity: 0.72 }}><T en="Try it here · BSC Testnet" zh="在这里试用 · BSC 测试网" /></Typography>
-              <Typography sx={{ fontSize: 16, fontWeight: 600, m: 0, mt: 0.5 }}><T en="Run the post-quantum wallet demo in your browser" zh="在浏览器中运行抗量子钱包演示" /></Typography>
-            </Box>
-            <Box component="span" aria-hidden sx={{ fontSize: 18 }}>→</Box>
-          </Box>
-          <Box component="a" href="https://x.com/BNBCHAIN/status/2134969041462907029" target="_blank" rel="noopener noreferrer" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 2.25, borderRadius: t.radius.panel, border: `1px solid ${t.color.border}`, background: t.color.panel, color: t.color.text, textDecoration: 'none', transition: 'background .15s, border-color .15s', '&:hover': { background: t.color.panelHover, borderColor: 'rgba(var(--ink),.28)' } }}>
-            <Box>
-              <Typography sx={{ fontSize: 12, color: t.color.textLabel, m: 0, letterSpacing: '.04em', textTransform: 'uppercase' }}>BNB Chain on X</Typography>
-              <Typography sx={{ fontSize: 16, fontWeight: 600, m: 0, mt: 0.5 }}>Quantum-resistant smart accounts: the wallet demo</Typography>
-            </Box>
-            <Box component="span" aria-hidden sx={{ fontSize: 18, color: t.color.textMuted }}>↗</Box>
-          </Box>
-          <Box component="a" href="https://github.com/bnb-chain/erc4337-pqc-wallet-demo" target="_blank" rel="noopener noreferrer" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 2.25, borderRadius: t.radius.panel, border: `1px solid ${t.color.border}`, background: t.color.panel, color: t.color.text, textDecoration: 'none', transition: 'background .15s, border-color .15s', '&:hover': { background: t.color.panelHover, borderColor: 'rgba(var(--ink),.28)' } }}>
-            <Box>
-              <Typography sx={{ fontSize: 12, color: t.color.textLabel, m: 0, letterSpacing: '.04em', textTransform: 'uppercase' }}>github.com/bnb-chain</Typography>
-              <Typography sx={{ fontSize: 16, fontWeight: 600, m: 0, mt: 0.5 }}>erc4337-pqc-wallet-demo: the open-source code</Typography>
-            </Box>
-            <Box component="span" aria-hidden sx={{ fontSize: 18, color: t.color.textMuted }}>↗</Box>
-          </Box>
         </Box>
       </Box>
 
@@ -278,7 +217,7 @@ export default function QuantumPage() {
         <Box sx={{ mt: 4, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' }, gap: 2.5 }}>
           {TODAY.map((x) => (
             <Box key={x.h} sx={{ ...In, p: 3 }}>
-              <Box sx={{ color: t.color.text, display: 'flex' }}>
+              <Box sx={{ color: t.color.mark, display: 'flex' }}>
                 <ShieldIcon size={20} />
               </Box>
               <Typography sx={{ ...t.type.lead, color: t.color.text, mt: 2, mb: 0 }}>{x.h}</Typography>
@@ -288,24 +227,21 @@ export default function QuantumPage() {
         </Box>
       </Box>
 
-      <Box sx={{ mt: { xs: 8, md: 12 }, display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: { xs: 4, md: 6 } }}>
+      <Box sx={{ mt: { xs: 8, md: 12 }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: { xs: 4, md: 6 } }}>
         <Box>
           <Typography component="h2" sx={h2}>Roadmap</Typography>
           <Box sx={{ mt: 3 }}>
-            {roadmap(kex).map((r, i) => (
-              <Box key={i} sx={{ display: 'grid', gridTemplateColumns: '64px minmax(0, 1fr)', gap: 2, py: 2, borderTop: `1px solid ${t.color.border}` }}>
-                <Typography sx={{ ...t.type.small, color: r.when === 'Live' ? t.color.up : t.color.textLabel, m: 0 }}>{r.when}</Typography>
-                <Typography sx={{ ...body, color: r.when === 'Live' ? t.color.text : t.color.textMuted, m: 0, overflowWrap: 'anywhere' }}>
-                  {r.h}
-                  {r.link && <> <Box component={Link} to={r.link} sx={{ color: t.color.text, textDecoration: 'none', whiteSpace: 'nowrap' }}><T en="Open the Quantum Vault →" zh="打开量子金库 →" /></Box></>}
-                </Typography>
+            {ROADMAP.map((r, i) => (
+              <Box key={i} sx={{ display: 'grid', gridTemplateColumns: '64px 1fr', gap: 2, py: 2, borderTop: `1px solid ${t.color.border}` }}>
+                <Typography sx={{ ...t.type.small, color: r.when === 'Live' ? '#4ADE80' : t.color.textLabel, m: 0 }}>{r.when}</Typography>
+                <Typography sx={{ ...body, color: r.when === 'Live' ? t.color.text : t.color.textMuted, m: 0 }}>{r.h}</Typography>
               </Box>
             ))}
           </Box>
         </Box>
         <Box>
           <Typography component="h2" sx={h2}>Verify it yourself</Typography>
-          <Box component="pre" tabIndex={0} aria-label="Verification code example" sx={{ mt: 3, p: 2.5, borderRadius: '12px', border: `1px solid ${t.color.border}`, background: t.color.panel, color: t.color.textSoft, fontSize: 12.5, lineHeight: 1.6, overflowX: 'auto', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }} className="notranslate" translate="no">
+          <Box component="pre" sx={{ mt: 3, p: 2.5, borderRadius: '12px', border: `1px solid ${t.color.border}`, background: '#050507', color: t.color.textSoft, fontSize: 12.5, lineHeight: 1.6, overflowX: 'auto', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }} className="notranslate" translate="no">
             {SNIPPET}
           </Box>
         </Box>

@@ -19,7 +19,7 @@ function Checker() {
       if (!p) continue
       if ((a.dir === 'above' && p.priceUsd >= a.level) || (a.dir === 'below' && p.priceUsd <= a.level)) {
         watch.fire(a.id)
-        notify(`${a.ticker} is ${a.dir} $${a.level}`, `${a.ticker} is at $${p.priceUsd.toFixed(2)} in its pool on BNB Chain.`, `/assets/${a.ticker}`)
+        notify(`${a.ticker} is ${a.dir} $${a.level}`, `${a.ticker} is at $${p.priceUsd.toFixed(2)} in its pool on Robinhood Chain.`, `/assets/${a.ticker}`)
       }
     }
   }, [s.alerts, assets.data, pools.data])

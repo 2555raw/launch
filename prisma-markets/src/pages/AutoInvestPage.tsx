@@ -13,9 +13,9 @@ import { CalendarIcon, ExternalIcon, LockIcon, RouteIcon, SearchIcon } from '../
 import { Page, PageHero, Panel } from './common'
 
 const AMOUNTS = [25, 50, 100, 250, 500]
-const DRAFT_KEY = 'rodra-auto-invest-draft'
+const DRAFT_KEY = 'verdex-auto-invest-draft'
 type Draft = { ticker: string; version?: string; amount: number; cadence: Cadence; pay: string }
-const DEFAULT: Draft = { ticker: 'BABA', amount: 100, cadence: 'week', pay: '56' }
+const DEFAULT: Draft = { ticker: 'NVDA', amount: 100, cadence: 'week', pay: '8453' }
 const payKey = (p: PlanToken) => `${p.chainId}`
 
 function loadDraft(): Draft {
@@ -42,7 +42,7 @@ function Label({ children }: { children: React.ReactNode }) {
 
 function Choice({ on, onClick, children, disabled }: { on: boolean; onClick: () => void; children: React.ReactNode; disabled?: boolean }) {
   return (
-    <Box component="button" type="button" onClick={onClick} disabled={disabled} aria-pressed={on} sx={{ all: 'unset', cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.5 : 1, display: 'inline-flex', alignItems: 'center', gap: '8px', height: 34, px: '12px', borderRadius: t.radius.input, fontSize: 13, fontWeight: 500, letterSpacing: '-0.02em', color: on ? '#FFFFFF' : t.color.textSecondary, background: on ? t.color.accentGrad : t.color.chip, transition: `background ${t.motion.base}, color ${t.motion.base}`, '&:hover': { background: on ? t.color.accentGrad : '#2A2A2A', opacity: on ? 0.92 : 1 } }}>
+    <Box component="button" type="button" onClick={onClick} disabled={disabled} aria-pressed={on} sx={{ all: 'unset', cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.5 : 1, display: 'inline-flex', alignItems: 'center', gap: '8px', height: 34, px: '12px', borderRadius: t.radius.input, fontSize: 13, fontWeight: 500, letterSpacing: '-0.02em', color: on ? t.color.onAccent : t.color.textSecondary, background: on ? t.color.accent : t.color.chip, transition: `background ${t.motion.base}, color ${t.motion.base}`, '&:hover': { background: on ? t.color.cream : '#2A2A2A' } }}>
       {children}
     </Box>
   )
@@ -52,7 +52,7 @@ function Step({ n, icon, title, text }: { n: number; icon: React.ReactNode; titl
   return (
     <Panel sx={{ p: 3 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.text }}>{icon}</Box>
+        <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.mark }}>{icon}</Box>
         <Typography sx={{ ...t.type.caption, color: t.color.textFaint }}>0{n}</Typography>
       </Box>
       <Typography sx={{ ...t.type.cardTitle, color: t.color.text, mt: 2.5 }}>{title}</Typography>
@@ -69,7 +69,7 @@ function PlanCard({ plan, chains, onRun, running }: { plan: Plan; chains: ChainX
   const payChain = chains?.find((c) => c.id === plan.pay.chainId)
   const targetChain = chains?.find((c) => c.id === plan.target.chainId)
   return (
-    <Panel sx={{ p: { xs: 2.5, md: 3 }, borderColor: due ? 'rgba(176,123,87,.35)' : 'transparent' }}>
+    <Panel sx={{ p: { xs: 2.5, md: 3 }, borderColor: due ? 'rgba(90,138,245,.35)' : 'transparent' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
         <Avatar src={resolveImg(plan.logo)} alt="" sx={{ width: 40, height: 40, background: z.surface2, fontSize: 13 }}>
           {plan.ticker[0]}
@@ -84,7 +84,7 @@ function PlanCard({ plan, chains, onRun, running }: { plan: Plan; chains: ChainX
             <Avatar src={chainLogo(targetChain)} alt="" sx={{ width: 14, height: 14, background: 'transparent' }} /> {plan.target.symbol} on {targetChain?.name ?? plan.target.chainId}
           </Typography>
         </Box>
-        <Box sx={{ ...Vg, ml: 0, ...(due && { background: 'rgba(176,123,87,.16)', color: t.color.text }) }}>{plan.status === 'paused' ? 'Paused' : due ? 'Due now' : `Next ${fmtDate(plan.nextRunAt)}`}</Box>
+        <Box sx={{ ...Vg, ml: 0, ...(due && { background: 'rgba(90,138,245,.16)', color: t.color.mark }) }}>{plan.status === 'paused' ? 'Paused' : due ? 'Due now' : `Next ${fmtDate(plan.nextRunAt)}`}</Box>
       </Box>
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 2.5 }}>
         <Button onClick={() => onRun(plan)} disabled={busy || plan.status === 'paused'} sx={{ ...Bt, height: 40, px: '16px', fontSize: 14, gap: 1 }}>
@@ -98,7 +98,7 @@ function PlanCard({ plan, chains, onRun, running }: { plan: Plan; chains: ChainX
         </Button>
       </Box>
       {running?.id === plan.id && running.error && <Typography sx={{ fontSize: 13, color: t.color.red, mt: 1.5 }}>{running.error}</Typography>}
-      {running?.id === plan.id && running.phase === 'done' && <Typography sx={{ fontSize: 13, color: t.color.text, mt: 1.5 }}>Bought. The tokens are in your wallet, and the next buy is {fmtDate(plan.nextRunAt)}.</Typography>}
+      {running?.id === plan.id && running.phase === 'done' && <Typography sx={{ fontSize: 13, color: t.color.mark, mt: 1.5 }}>Bought. The tokens are in your wallet, and the next buy is {fmtDate(plan.nextRunAt)}.</Typography>}
       <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 1.5 }}>{PLATFORM_FEE > 0 ? `${BRAND.name} fee ${(PLATFORM_FEE * 100).toFixed(2)}% per buy.` : `No ${BRAND.name} fee per buy.`}</Typography>
       {plan.history.length > 0 && (
         <Box sx={{ mt: 2, pt: 2, borderTop: `1px solid ${t.color.border}`, display: 'grid', gap: 0.75 }}>
@@ -202,7 +202,7 @@ export default function AutoInvestPage() {
     <Page>
       <PageHero
         label="Auto-Invest"
-        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.text }}>New</Box>}
+        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>New</Box>}
         title={
           <>
             Buy the market.
@@ -390,9 +390,9 @@ export default function AutoInvestPage() {
       <Box sx={{ mt: { xs: 8, md: 12 } }}>
         <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text }}>How it works</Typography>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0,1fr))' }, gap: 2.5, mt: 4 }}>
-          <Step n={1} icon={<CalendarIcon size={20} />} title="Choose the plan" text="The asset and its version, the amount, how often, and what you pay with. Any tokenized stock, ETF, commodity or basket Baoqi lists on an EVM chain." />
+          <Step n={1} icon={<CalendarIcon size={20} />} title="Choose the plan" text="The asset and its version, the amount, how often, and what you pay with. Any tokenized stock, ETF, commodity or basket Assetra lists on an EVM chain." />
           <Step n={2} icon={<LockIcon size={20} />} title="Approve once, then one tap" text="The first buy approves the pay token for the router once. Every buy after that is a single confirmation in your wallet when it is due." />
-          <Step n={3} icon={<RouteIcon size={20} />} title="Every buy, best route" text="On each date the order is priced live across every DEX and bridge Baoqi reaches, and the tokens settle in your wallet. No custody at any point." />
+          <Step n={3} icon={<RouteIcon size={20} />} title="Every buy, best route" text="On each date the order is priced live across every DEX and bridge Assetra reaches, and the tokens settle in your wallet. No custody at any point." />
         </Box>
       </Box>
 

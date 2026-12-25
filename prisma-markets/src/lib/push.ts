@@ -3,7 +3,7 @@
 import { pqPost } from './pqChannel'
 import { getSecure, setSecure } from './secureStore'
 
-export const PUSH_FOLLOW_KEY = 'rodra-push-follow'
+export const PUSH_FOLLOW_KEY = 'verdex-push-follow'
 const KEY = PUSH_FOLLOW_KEY
 export const pushSupported = () => typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
 // The followed wallets are kept encrypted on this device (secureStore).
@@ -28,7 +28,7 @@ export async function current() {
   return (await reg?.pushManager.getSubscription()) ?? null
 }
 export async function enable(addresses: string[]) {
-  if (!pushSupported()) throw new Error('This browser has no push notifications. On iPhone, add Baoqi to the home screen first.')
+  if (!pushSupported()) throw new Error('This browser has no push notifications. On iPhone, add Assetra to the home screen first.')
   if ((await Notification.requestPermission()) !== 'granted') throw new Error('Notifications are blocked for this site in the browser settings')
   const { key } = await (await fetch('/api/push/key')).json()
   if (!key) throw new Error('Notifications are not set up on the server yet')

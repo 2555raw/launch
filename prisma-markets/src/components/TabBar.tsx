@@ -2,7 +2,7 @@ import { Box, useMediaQuery } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { t } from '../theme/tokens'
-import { BriefcaseIcon, GridIcon, PieIcon, SwapIcon } from './icons'
+import { BriefcaseIcon, GridIcon, HandCoinIcon, LayersIcon, SwapIcon } from './icons'
 import { actions, useStore } from '../store'
 
 type Tab = { label: string; icon: React.ComponentType<{ size?: number }>; path: string; match: (pathname: string, tradeActive: boolean) => boolean; trade?: boolean }
@@ -10,7 +10,8 @@ type Tab = { label: string; icon: React.ComponentType<{ size?: number }>; path: 
 const TABS: Tab[] = [
   { label: 'Markets', icon: GridIcon, path: '/assets', match: (p) => p.startsWith('/assets') || p.startsWith('/issuers') },
   { label: 'Trade', icon: SwapIcon, path: '/', match: (_, trade) => trade, trade: true },
-  { label: 'Invest', icon: PieIcon, path: '/index', match: (p) => ['/index', '/vaults', '/pools'].some((m) => p.startsWith(m)) },
+  { label: 'Baskets', icon: LayersIcon, path: '/rwa-baskets', match: (p) => p.startsWith('/rwa-baskets') || p.startsWith('/rwa-pools') },
+  { label: 'Lend', icon: HandCoinIcon, path: '/lend', match: (p) => p.startsWith('/lend') },
   { label: 'Portfolio', icon: BriefcaseIcon, path: '/portfolio', match: (p) => p.startsWith('/portfolio') },
 ]
 
@@ -48,7 +49,7 @@ export function TabBar() {
         height: 60,
         pb: 'var(--sab)',
         boxSizing: 'content-box',
-        background: 'rgba(var(--page-rgb),.88)',
+        background: 'rgba(6,6,6,.88)',
         backdropFilter: 'blur(18px)',
         WebkitBackdropFilter: 'blur(18px)',
         borderTop: `1px solid ${t.color.border}`,
@@ -77,7 +78,7 @@ export function TabBar() {
               height: 60,
               color: on ? t.color.text : t.color.textLabel,
               transition: `color ${t.motion.base}, transform ${t.motion.fast}`,
-              '& .tab-icon': { display: 'flex', color: on ? t.color.text : 'inherit', transition: `color ${t.motion.base}, transform ${t.motion.base}` },
+              '& .tab-icon': { display: 'flex', color: on ? t.color.mark : 'inherit', transition: `color ${t.motion.base}, transform ${t.motion.base}` },
               '&:active': { transform: 'scale(0.92)' },
               '&:focus-visible': { outline: `1px solid ${t.color.borderButtonHover}`, outlineOffset: -6, borderRadius: '12px' },
             }}

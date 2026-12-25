@@ -5,7 +5,7 @@ import { Bt } from '../theme/styles'
 import { Pill } from '../components/ui'
 import { useChains, useTools } from '../lib/api'
 
-const KEY = 'rodra-swap-intro-seen'
+const KEY = 'verdex-swap-intro-seen'
 
 export function SwapIntro() {
   const [seen, setSeen] = useState(() => {
@@ -27,7 +27,7 @@ export function SwapIntro() {
     setSeen(true)
   }
   const stats: [string, number | undefined][] = [
-    ['Chains in', chains?.filter((c) => c.mainnet && c.chainType === 'EVM').length],
+    ['Chains', chains?.filter((c) => c.mainnet).length],
     ['Bridges', tools?.bridges.length],
     ['DEXs', tools?.exchanges.length],
   ]
@@ -49,13 +49,13 @@ export function SwapIntro() {
         textAlign: 'center',
         px: t.layout.gutter,
         pb: { xs: 'calc(40px + var(--tabbar))', md: '9vh' },
-        background: `linear-gradient(to bottom, rgba(var(--page-rgb),0) 0%, rgba(var(--page-rgb),0) 30%, rgba(var(--page-rgb),.7) 44%, ${t.color.page} 56%, ${t.color.page} 100%)`,
+        background: `linear-gradient(to bottom, rgba(6,6,6,0) 0%, rgba(6,6,6,0) 30%, rgba(6,6,6,.7) 44%, ${t.color.page} 56%, ${t.color.page} 100%)`,
       }}
     >
       <Pill sx={{ mb: 3 }}>Multi-Chain Liquidity Aggregator</Pill>
       <Typography component="h2" sx={{ ...t.type.h2, color: t.color.text, maxWidth: 980 }}>
         Swap Any Asset Across{' '}
-        <Box component="span" sx={{ color: t.color.text, whiteSpace: 'nowrap' }}>
+        <Box component="span" sx={{ color: t.color.green, whiteSpace: 'nowrap' }}>
           50+ Chains.
         </Box>
       </Typography>

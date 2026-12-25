@@ -12,8 +12,8 @@ const H = 62 // half the block's side, in face units
 const R = 14 // corner radius, in face units
 const T = 34 // block thickness on screen
 const CYCLE = 6400
-const LINE = 'rgba(var(--ink),.82)'
-const DIM = 'rgba(var(--ink),.38)'
+const LINE = 'rgba(255,255,255,.82)'
+const DIM = 'rgba(255,255,255,.38)'
 const BLUE = t.color.mark
 const GREEN = '#4ADE80'
 
@@ -59,7 +59,7 @@ function Block({ y, stroke = LINE, glow = 0, children }: { y: number; stroke?: s
           <rect x={-H} y={-H} width={H * 2} height={H * 2} rx={R} fill="none" stroke={BLUE} strokeWidth={10} style={{ filter: 'blur(7px)' }} />
         </g>
       )}
-      <path d={SIDE_PATH} fill="var(--c-page)" stroke={stroke} strokeWidth={1.1} strokeLinejoin="round" />
+      <path d={SIDE_PATH} fill="#060608" stroke={stroke} strokeWidth={1.1} strokeLinejoin="round" />
       <path d={SEAM_PATH} fill="none" stroke={stroke} strokeOpacity={0.35} strokeWidth={0.9} />
       {/* vents on the front-left face */}
       <g stroke={DIM} strokeWidth={1}>
@@ -71,7 +71,7 @@ function Block({ y, stroke = LINE, glow = 0, children }: { y: number; stroke?: s
       {/* a small panel on the front-right face */}
       <polygon points={`${f(panelA[0])},${f(panelA[1] + T * 0.5)} ${f(panelB[0])},${f(panelB[1] + T * 0.5)} ${f(panelB[0])},${f(panelB[1] + T * 0.72)} ${f(panelA[0])},${f(panelA[1] + T * 0.72)}`} fill="none" stroke={DIM} strokeWidth={1} />
       <g transform={FACE}>
-        <rect x={-H} y={-H} width={H * 2} height={H * 2} rx={R} fill="var(--c-panel)" stroke={stroke} strokeWidth={1.3} />
+        <rect x={-H} y={-H} width={H * 2} height={H * 2} rx={R} fill="#0c0c10" stroke={stroke} strokeWidth={1.3} />
         <rect x={-H + 7} y={-H + 7} width={(H - 7) * 2} height={(H - 7) * 2} rx={R - 4} fill="none" stroke={stroke} strokeOpacity={0.45} strokeWidth={1} />
         {[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => (
           <circle key={`${a}${b}`} cx={a * (H - 14)} cy={b * (H - 14)} r={1.7} fill={stroke} opacity={0.6} />
@@ -167,7 +167,7 @@ export function WalletVault() {
           [0, FRONT_Y],
           [SIDE_X, 0],
         ].map(([x, y0]) => (
-          <line key={x} x1={f(x)} y1={f(-GAP + y0 + T)} x2={f(x)} y2={f(GAP + y0)} stroke="rgba(var(--ink),.22)" strokeWidth={1} strokeDasharray="2 4" />
+          <line key={x} x1={f(x)} y1={f(-GAP + y0 + T)} x2={f(x)} y2={f(GAP + y0)} stroke="rgba(255,255,255,.22)" strokeWidth={1} strokeDasharray="2 4" />
         ))}
         <Block y={GAP}>
           <ChainGlyph />
@@ -179,7 +179,7 @@ export function WalletVault() {
           <WalletGlyph opacity={1 - lockIn} />
           <LockGlyph shut={shut} color={lockColor} opacity={lockIn} />
         </Block>
-        <text x={0} y={f(bottom - 12)} textAnchor="middle" fontSize={13} fontFamily="inherit" fill={shut > 0.5 ? GREEN : 'rgba(var(--ink),.55)'}>
+        <text x={0} y={f(bottom - 12)} textAnchor="middle" fontSize={13} fontFamily="inherit" fill={shut > 0.5 ? GREEN : 'rgba(255,255,255,.55)'}>
           {shut > 0.5 ? 'Secured · signed in your wallet' : 'Connecting wallet…'}
         </text>
       </svg>

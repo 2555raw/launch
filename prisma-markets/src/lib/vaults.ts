@@ -1,4 +1,4 @@
-// Baoqi Vaults: a target allocation across tokenized assets, held in the user's own wallet and kept on
+// Verdex Vaults: a target allocation across tokenized assets, held in the user's own wallet and kept on
 // target by rebalances the wallet confirms. A vault is a list of assets with weights, a chain, a quote
 // token to fund it with, and a rebalance rule (a schedule, a drift threshold, or both). Balances and
 // prices are read live; when the vault drifts past its threshold or its date comes, the app plans the
@@ -6,7 +6,7 @@
 // them one by one. Nothing is custodial: tokens sit in the wallet the whole time.
 import { useSyncExternalStore } from 'react'
 import { encodeFunctionData, erc20Abi, formatUnits, maxUint256, parseUnits, type Address, type WalletClient } from 'viem'
-import type { Asset, Chain } from './api'
+import { ROBINHOOD, type Asset, type Chain } from './api'
 import { assertPreview, chainMeta, fetchQuote, isNative, readAllowance, readBalance, waitForTx, type ChainX } from './lifi'
 import { PAY_TOKENS, PLATFORM_FEE, tokenPrice, type PlanToken } from './autoInvest'
 
@@ -29,19 +29,19 @@ export type Vault = { id: string; owner: Address; name: string; template?: strin
 // ticker the chain does not carry is dropped and the remaining weights are renormalised.
 export type Template = { id: string; name: string; tagline: string; about: string; weights: [string, number][]; rule: Rule; threshold: number }
 export const TEMPLATES: Template[] = [
-  { id: 'china', name: 'China Leaders', tagline: 'China’s biggest names, one line.', about: 'Alibaba, PDD and the iShares China Large-Cap ETF, with Bilibili and Futu for growth. Rebalanced each month back to the weights.', weights: [['BABA', 35], ['FXI', 30], ['PDD', 20], ['BILI', 8], ['FUTU', 7]], rule: 'month', threshold: 5 },
-  { id: 'china-consumer', name: 'China Consumer', tagline: 'Shopping, travel, video and cars.', about: 'Alibaba and PDD for e-commerce, Trip.com for travel, Bilibili for video and NIO for electric cars, at equal weight.', weights: [['BABA', 1], ['PDD', 1], ['TCOM', 1], ['BILI', 1], ['NIO', 1]], rule: 'month', threshold: 10 },
-  { id: 'gold', name: 'Gold', tagline: 'Gold, two ways.', about: 'Tether Gold, backed by physical bars, and the SPDR Gold Shares ETF, half and half.', weights: [['XAUT', 50], ['GLD', 50]], rule: 'quarter', threshold: 5 },
-  { id: 'metals', name: 'Precious Metals', tagline: 'Gold, silver, platinum and palladium.', about: 'Mostly gold, with silver, platinum and palladium around it. Rebalancing trims whichever metal ran.', weights: [['XAUT', 40], ['SLV', 25], ['PPLT', 20], ['PALL', 15]], rule: 'quarter', threshold: 5 },
-  { id: 'hard', name: 'Hard Assets', tagline: 'Metals, oil, copper and uranium.', about: 'Gold, silver, oil, copper miners, uranium and rare earths, rebalanced as each cycle turns.', weights: [['XAUT', 30], ['SLV', 15], ['USO', 15], ['COPX', 15], ['URA', 15], ['REMX', 10]], rule: 'month', threshold: 10 },
-  { id: 'china-gold', name: 'China and Gold', tagline: 'Growth with a gold floor.', about: 'Sixty percent China through Alibaba, PDD and FXI, forty percent gold. Rebalancing sells whichever side ran and buys the other.', weights: [['BABA', 25], ['FXI', 20], ['PDD', 15], ['XAUT', 40]], rule: 'quarter', threshold: 5 },
+  { id: 'mag7', name: 'Magnificent 7', tagline: 'The seven megacaps, equal weight.', about: 'Apple, Microsoft, Alphabet, Amazon, NVIDIA, Meta and Tesla at one seventh each. Equal weight means the winners get trimmed into the laggards on every rebalance.', weights: [['AAPL', 1], ['MSFT', 1], ['GOOGL', 1], ['AMZN', 1], ['NVDA', 1], ['META', 1], ['TSLA', 1]], rule: 'month', threshold: 5 },
+  { id: 'ai', name: 'AI Leaders', tagline: 'Chips, cloud and the labs that buy them.', about: 'Overweight the picks and shovels of the AI build-out: NVIDIA, Broadcom, AMD, TSMC, Micron, Microsoft, Alphabet and Palantir.', weights: [['NVDA', 25], ['AVGO', 15], ['AMD', 12], ['TSM', 12], ['MU', 10], ['MSFT', 10], ['GOOGL', 8], ['PLTR', 8]], rule: 'month', threshold: 5 },
+  { id: 'core', name: 'Core Index', tagline: 'Two indexes, one line.', about: 'S&P 500 and Nasdaq 100 exposure through SPY and QQQ, with a slice of short Treasuries to rebalance from when equities run.', weights: [['SPY', 50], ['QQQ', 30], ['SGOV', 20]], rule: 'quarter', threshold: 5 },
+  { id: 'balanced', name: 'Balanced 60/40', tagline: 'Equities and Treasuries, classic split.', about: 'Sixty percent broad equities through SPY and QQQ, forty percent in the short Treasury ETF. Rebalancing sells whichever side ran and buys the other.', weights: [['SPY', 40], ['QQQ', 20], ['SGOV', 40]], rule: 'quarter', threshold: 5 },
+  { id: 'hard', name: 'Hard Assets', tagline: 'Silver, oil and the miners of bitcoin.', about: 'Silver through SLV, oil through USO, and bitcoin exposure through MicroStrategy and Coinbase, rebalanced as each cycle turns.', weights: [['SLV', 35], ['USO', 25], ['MSTR', 25], ['COIN', 15]], rule: 'month', threshold: 10 },
+  { id: 'space', name: 'Space and Frontier', tagline: 'Launch, satellites and quantum.', about: 'SpaceX, Rocket Lab, AST SpaceMobile, Intuitive Machines, plus IonQ and Rigetti. High dispersion, so a tighter drift rule keeps the weights honest.', weights: [['SPCX', 30], ['RKLB', 20], ['ASTS', 15], ['LUNR', 10], ['IONQ', 15], ['RGTI', 10]], rule: 'drift', threshold: 10 },
 ]
 
 export const QUOTE_TOKENS = PAY_TOKENS
 export const MAX_ASSETS = 12
 
 // Store: vaults live in localStorage, filtered by owner when shown.
-const KEY = 'rodra-vaults'
+const KEY = 'verdex-vaults'
 let vaults: Vault[] = load()
 const listeners = new Set<() => void>()
 function load(): Vault[] {
@@ -195,7 +195,7 @@ export const PHASE_LABEL: Record<Phase, string> = { idle: '', switching: 'Switch
 export type Progress = { phase: Phase; step: number; steps: number; trade?: PlannedTrade; error?: string }
 
 // Execute a planned rebalance trade by trade. Each trade is a LI.FI swap on the vault's chain, approved
-// once per token, confirmed in the wallet. Swaps carry the platform fee; when the route rejects it,
+// once per token, confirmed in the wallet. Non-holders carry the Verdex fee; when the route rejects it,
 // the trade still goes through without it.
 export async function executeRebalance(v: Vault, trades: PlannedTrade[], ctx: { walletClient: WalletClient; account: { address: Address; chainId: number }; chain: ChainX; switchChain: (chainId: number, meta?: ReturnType<typeof chainMeta>) => Promise<void>; holder: boolean; driftBefore: number; onProgress: (p: Progress) => void }): Promise<Rebalance> {
   const steps = trades.length
@@ -262,7 +262,7 @@ export async function executeRebalance(v: Vault, trades: PlannedTrade[], ctx: { 
   return rb
 }
 
-// Defaults for a new vault on BNB Chain.
-export const DEFAULT_CHAIN = 56 // BNB Chain
-export const defaultQuote = (chainId: number) => QUOTE_TOKENS.find((q) => q.chainId === chainId) ?? QUOTE_TOKENS[0]
+// Defaults for a new vault on Robinhood Chain, funded with USDG.
+export const DEFAULT_CHAIN = ROBINHOOD
+export const defaultQuote = (chainId: number) => QUOTE_TOKENS.find((q) => q.chainId === chainId) ?? QUOTE_TOKENS[2]
 export const chainsWithQuote = (chains: Chain[] | undefined) => QUOTE_TOKENS.filter((q) => chains?.some((c) => c.id === q.chainId && c.chainType === 'EVM'))

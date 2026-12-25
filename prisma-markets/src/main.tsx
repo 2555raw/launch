@@ -5,7 +5,6 @@ import { ThemeProvider } from '@mui/material/styles'
 import CssBaseline from '@mui/material/CssBaseline'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { theme } from './theme/mui'
-import { THEME_CSS } from './theme/tokens'
 import { WalletProvider } from './components/wallet/WalletProvider'
 import App from './App'
 import { loadLogoPack } from './lib/logos'
@@ -22,16 +21,11 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { refetchOnWind
 
 startTranslator()
 
-// Both palettes as CSS variables; MUI puts the active scheme's class (light or dark) on <html>.
-const themeStyle = document.createElement('style')
-themeStyle.textContent = THEME_CSS
-document.head.appendChild(themeStyle)
-
 const render = () =>
   createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider theme={theme} defaultMode="light" modeStorageKey="rodra-theme">
+      <ThemeProvider theme={theme} defaultMode="dark">
         <CssBaseline />
         <WalletProvider>
           <Router>

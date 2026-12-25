@@ -16,7 +16,7 @@ if (typeof window !== 'undefined') {
   })
 }
 
-export const INSTALL_EVENT = 'rodra-install'
+export const INSTALL_EVENT = 'verdex-install'
 
 export function isStandalone() {
   if (typeof window === 'undefined') return false

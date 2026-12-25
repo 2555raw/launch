@@ -7,7 +7,7 @@ import { ArrowsUpDownIcon, ChevronDownIcon, ExternalIcon, SettingsIcon, WalletIc
 import { useSearchParams } from 'react-router-dom'
 import { pub } from '../lib/base'
 import { PLATFORM_FEE } from '../lib/autoInvest'
-import { BNB, chainLogo, useBaskets, useTokenLogo, useChains, type Chain, type Token } from '../lib/api'
+import { ARC, ROBINHOOD, chainLogo, useBaskets, useTokenLogo, useChains, type Chain, type Token } from '../lib/api'
 import { assertPreview, chainMeta, describeError, fetchQuoteWithFee, fmtAmount, fmtDuration, isNative, quoteHasFee, readAllowance, readBalance, routeFeesUsd, useQuote, waitForTx as waitFor, type Quote } from '../lib/lifi'
 import { TOKEN_LOGOS, resolveImg } from '../lib/img'
 import { useWallet } from '../components/wallet/WalletProvider'
@@ -15,12 +15,9 @@ import { actions, useStore } from '../store'
 import { TokenPicker } from './TokenPicker'
 import { Sk } from '../components/Skeleton'
 
-const USDT_BSC: Token = { chainId: BNB, address: '0x55d398326f99059ff775485246999027b3197955', symbol: 'USDT', name: 'Tether USD', decimals: 18, logoURI: TOKEN_LOGOS.USDT }
-const BNB_NATIVE: Token = { chainId: BNB, address: '0x0000000000000000000000000000000000000000', symbol: 'BNB', name: 'BNB', decimals: 18, logoURI: TOKEN_LOGOS.BNB }
-const USDC_ETH: Token = { chainId: 1, address: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', symbol: 'USDC', name: 'USD Coin', decimals: 6, logoURI: TOKEN_LOGOS.USDC }
-// Everything settles on BNB Chain: stocks are bought with USDT there, and the bridge only brings funds in.
-
-const ONLY_BNB = [BNB]
+const USDG_RH: Token = { chainId: ROBINHOOD, address: '0x5fc5360d0400a0fd4f2af552add042d716f1d168', symbol: 'USDG', name: 'Global Dollar', decimals: 6, logoURI: TOKEN_LOGOS.USDG }
+const ETH_RH: Token = { chainId: ROBINHOOD, address: '0x0000000000000000000000000000000000000000', symbol: 'ETH', name: 'ETH', decimals: 18, logoURI: TOKEN_LOGOS.ETH }
+const USDC_ARC: Token = { chainId: ARC, address: '0x3600000000000000000000000000000000000000', symbol: 'USDC', name: 'USD Coin', decimals: 6, logoURI: TOKEN_LOGOS.USDC }
 
 type Side = { chain?: Chain; token?: Token }
 type Phase = 'idle' | 'approving' | 'sending' | 'done' | 'failed'
@@ -59,29 +56,26 @@ export function SwapWidget() {
   const [error, setError] = useState<string | null>(null)
   const [balance, setBalance] = useState<bigint | null>(null)
 
-  // Defaults: swap BNB → USDT on BNB Chain; the bridge brings USDC from Ethereum into USDT on BNB Chain.
+  // Defaults: swap on Robinhood Chain, bridge Robinhood → Arc.
   useEffect(() => {
     if (!chains) return
-    const bsc = chains.find((c) => c.id === BNB)
-    const eth = chains.find((c) => c.id === 1)
-    if (!from.chain) {
-      if (tab === 'bridge' && eth) setFrom({ chain: eth, token: USDC_ETH })
-      else if (bsc) setFrom({ chain: bsc, token: BNB_NATIVE })
+    const rh = chains.find((c) => c.id === ROBINHOOD)
+    const arc = chains.find((c) => c.id === ARC)
+    if (!from.chain && rh) setFrom({ chain: rh, token: ETH_RH })
+    if (!to.chain) {
+      if (tab === 'bridge' && arc) setTo({ chain: arc, token: USDC_ARC })
+      else if (rh) setTo({ chain: rh, token: USDG_RH })
     }
-    if (!to.chain && bsc) setTo({ chain: bsc, token: USDT_BSC })
   }, [chains, from.chain, to.chain, tab])
 
-  // The receiving side is always BNB Chain; a swap happens on BNB Chain only.
   useEffect(() => {
     if (!chains) return
-    const bsc = chains.find((c) => c.id === BNB)
-    const eth = chains.find((c) => c.id === 1)
-    if (!bsc) return
-    if (to.chain?.id !== BNB) setTo({ chain: bsc, token: USDT_BSC })
-    if (tab === 'bridge' && eth && (!from.chain || from.chain.id === BNB)) setFrom({ chain: eth, token: USDC_ETH })
-    if (tab !== 'bridge' && from.chain?.id !== BNB) setFrom({ chain: bsc, token: BNB_NATIVE })
+    const rh = chains.find((c) => c.id === ROBINHOOD)
+    const arc = chains.find((c) => c.id === ARC)
+    if (tab === 'bridge' && arc && to.chain?.id === from.chain?.id) setTo({ chain: arc, token: USDC_ARC })
+    if (tab !== 'bridge' && rh && from.chain?.id === ROBINHOOD && to.chain?.id !== ROBINHOOD) setTo({ chain: rh, token: USDG_RH })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, chains])
+  }, [tab])
 
   // Deep link from a basket card: /?buy=SYMBOL preselects the basket token on its chain.
   const [params] = useSearchParams()
@@ -92,10 +86,10 @@ export function SwapWidget() {
     if (!buy || !chains) return
     // /?buy=0xTOKEN&chain=ID&sym=TICKER&dec=18 preselects a tokenized stock, paid with the chain's stablecoin.
     if (isAddress(buy)) {
-      const id = BNB
+      const id = Number(params.get('chain') ?? ROBINHOOD)
       const chain = chains.find((c) => c.id === id)
       if (!chain) return
-      const quote: Token = USDT_BSC
+      const quote: Token = id === ROBINHOOD ? USDG_RH : { chainId: 8453, address: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', symbol: 'USDC', name: 'USD Coin', decimals: 6, logoURI: TOKEN_LOGOS.USDC }
       setFrom({ chain, token: quote })
       setTo({ chain, token: { chainId: id, address: buy, symbol: params.get('sym') ?? 'Stock', name: params.get('sym') ?? 'Stock', decimals: Number(params.get('dec') ?? 18) } })
       actions.setSwapTab('swap')
@@ -132,7 +126,6 @@ export function SwapWidget() {
   const toUsd = q?.estimate.toAmountUSD ? Number(q.estimate.toAmountUSD) : 0
 
   const flip = () => {
-    if (tab === 'bridge') return // the bridge only brings funds into BNB Chain
     setFrom(to)
     setTo(from)
     setAmount('')
@@ -195,10 +188,10 @@ export function SwapWidget() {
     return { label: tab === 'bridge' || from.chain?.id !== to.chain?.id ? 'Bridge' : 'Swap', onClick: execute, disabled: false }
   })()
 
-  const explorer = from.chain?.id === BNB ? 'https://bscscan.com' : from.chain?.id === 8453 ? 'https://basescan.org' : from.chain?.id === 1 ? 'https://etherscan.io' : undefined
+  const explorer = from.chain?.id === ROBINHOOD ? 'https://robin.etherscan.io' : from.chain?.id === 8453 ? 'https://basescan.org' : from.chain?.id === 1 ? 'https://etherscan.io' : undefined
 
   return (
-    <Box id="rodra-swap-widget" sx={{ position: 'relative', boxSizing: 'content-box', width: '100%', minWidth: { xs: 0, sm: 416 }, maxWidth: 416, background: t.color.panel, borderRadius: t.radius.card, zIndex: 1, fontFamily: fonts.sans }}>
+    <Box id="verdex-swap-widget" sx={{ position: 'relative', boxSizing: 'content-box', width: '100%', minWidth: { xs: 0, sm: 416 }, maxWidth: 416, background: t.color.panel, borderRadius: t.radius.card, zIndex: 1, fontFamily: fonts.sans }}>
       <Box sx={{ display: 'flex', alignItems: 'center', px: 3, pt: 2.5, pb: 1 }}>
         <Box role="tablist" aria-label="tabs" sx={{ display: 'flex', gap: 0.5 }}>
           {(['swap', 'bridge', 'private'] as const).map((k) => (
@@ -215,7 +208,7 @@ export function SwapWidget() {
         <Box sx={{ mx: 3, mb: 1.5, p: 1.5, borderRadius: '12px', background: t.color.raised, display: 'flex', alignItems: 'center', gap: 1 }}>
           <Typography sx={{ fontSize: 13, color: t.color.textMuted, flex: 1 }}>Max slippage</Typography>
           {[0.1, 0.5, 1].map((s) => (
-            <Box key={s} component="button" onClick={() => setSlippage(s)} sx={{ all: 'unset', cursor: 'pointer', px: 1.25, py: 0.5, borderRadius: '8px', fontSize: 12, fontWeight: 500, color: slippage === s ? '#FFFFFF' : t.color.text, background: slippage === s ? t.color.accentGrad : 'rgba(var(--ink),.06)' }}>
+            <Box key={s} component="button" onClick={() => setSlippage(s)} sx={{ all: 'unset', cursor: 'pointer', px: 1.25, py: 0.5, borderRadius: '8px', fontSize: 12, fontWeight: 500, color: slippage === s ? t.color.onAccent : t.color.text, background: slippage === s ? t.color.accent : 'rgba(255,255,255,.06)' }}>
               {s}%
             </Box>
           ))}
@@ -242,7 +235,7 @@ export function SwapWidget() {
             </Box>
           </Box>
           <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', my: -1.5, zIndex: 2, position: 'relative' }}>
-            <Box component="button" aria-label="Swap" data-testid="widget-swap-tokens-button" onClick={flip} disabled={tab === 'bridge'} sx={{ all: 'unset', cursor: tab === 'bridge' ? 'default' : 'pointer', opacity: tab === 'bridge' ? 0.4 : 1, width: 32, height: 32, display: 'grid', placeItems: 'center', borderRadius: '10px', background: t.color.chip, border: `2px solid ${t.color.panel}`, color: t.color.text, '&:hover': { background: t.color.chip } }}>
+            <Box component="button" aria-label="Swap" data-testid="widget-swap-tokens-button" onClick={flip} sx={{ all: 'unset', cursor: 'pointer', width: 32, height: 32, display: 'grid', placeItems: 'center', borderRadius: '10px', background: t.color.chip, border: `2px solid ${t.color.panel}`, color: t.color.text, '&:hover': { background: t.color.chip } }}>
               <ArrowsUpDownIcon size={16} />
             </Box>
           </Box>
@@ -273,17 +266,17 @@ export function SwapWidget() {
         {quote.error && buyBasket && to.token?.address === buyBasket.address && (
           <Box sx={{ ...card, gap: 1 }}>
             <Typography sx={{ fontSize: 13, color: t.color.textSoft, lineHeight: 1.4 }}>Index baskets are minted from their underlying stocks, so DEX routes are often too thin. Mint {buyBasket.symbol} directly on Reserve instead.</Typography>
-            <Box component="a" href={`https://app.reserve.org/${buyBasket.chainId === 56 ? 'bnb' : buyBasket.chainId === 8453 ? 'base' : 'ethereum'}/index-dtf/${buyBasket.address}/overview`} target="_blank" rel="noopener noreferrer" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: 13, fontWeight: 500, color: t.color.text, textDecoration: 'none', '&:hover': { color: t.color.text } }}>
+            <Box component="a" href={`https://app.reserve.org/${buyBasket.chainId === 56 ? 'bnb' : buyBasket.chainId === 8453 ? 'base' : 'ethereum'}/index-dtf/${buyBasket.address}/overview`} target="_blank" rel="noopener noreferrer" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: 13, fontWeight: 500, color: t.color.text, textDecoration: 'none', '&:hover': { color: t.color.green } }}>
               Mint on Reserve <ExternalIcon size={12} />
             </Box>
           </Box>
         )}
         {error && <Typography sx={{ fontSize: 12, color: t.color.red, lineHeight: 1.4 }}>{error}</Typography>}
         {txHash && (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: 12, color: phase === 'done' ? t.color.text : t.color.textMuted }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: 12, color: phase === 'done' ? t.color.green : t.color.textMuted }}>
             {phase === 'done' ? 'Transfer confirmed.' : 'Transaction submitted, waiting for confirmation…'}
             {explorer && (
-              <Box component="a" href={`${explorer}/tx/${txHash}`} target="_blank" rel="noopener noreferrer" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, color: t.color.text, textDecoration: 'none', '&:hover': { color: t.color.text } }}>
+              <Box component="a" href={`${explorer}/tx/${txHash}`} target="_blank" rel="noopener noreferrer" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, color: t.color.text, textDecoration: 'none', '&:hover': { color: t.color.mark } }}>
                 View <ExternalIcon size={12} />
               </Box>
             )}
@@ -294,7 +287,7 @@ export function SwapWidget() {
         </Button>
         <Typography sx={{ fontSize: 11, color: t.color.textLabel, textAlign: 'center', lineHeight: 1.4 }}>Routes are priced live across DEXs, bridges and solvers. Non-custodial: every transaction is signed in your own wallet.</Typography>
       </Box>
-      <TokenPicker open={!!picker} onClose={() => setPicker(null)} chainId={picker === 'from' ? from.chain?.id : to.chain?.id} onSelect={selectToken} only={picker === 'from' && tab === 'bridge' ? undefined : ONLY_BNB} exclude={picker === 'from' && tab === 'bridge' ? ONLY_BNB : undefined} />
+      <TokenPicker open={!!picker} onClose={() => setPicker(null)} chainId={picker === 'from' ? from.chain?.id : to.chain?.id} onSelect={selectToken} />
     </Box>
   )
 }
@@ -314,7 +307,7 @@ function RouteSummary({ q }: { q: Quote }) {
         <Typography sx={{ fontSize: 12, color: t.color.textMuted, flex: 1 }}>Route</Typography>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
           {steps.map((s, i) => (
-            <Box key={i} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, px: 1, py: 0.25, borderRadius: '6px', background: 'rgba(var(--ink),.06)', fontWeight: 500 }}>
+            <Box key={i} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, px: 1, py: 0.25, borderRadius: '6px', background: 'rgba(255,255,255,.06)', fontWeight: 500 }}>
               <Avatar src={resolveImg(s.toolDetails.logoURI)} sx={{ width: 14, height: 14, background: z.surface2 }} />
               {s.toolDetails.name}
             </Box>

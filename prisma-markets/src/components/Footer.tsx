@@ -6,7 +6,7 @@ import { useNavSelect } from './Nav'
 import { isStandalone, openInstallSheet } from '../lib/pwa'
 import { Wordmark } from './Logo'
 import { pub } from '../lib/base'
-import { XHandle } from './XLink'
+import { XLink } from './XLink'
 import { PqBadge } from './PqBadge'
 
 // A curated footer: the main destinations only. The full map lives in the nav menus.
@@ -14,10 +14,10 @@ const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items).filter((i) => !i.soon)
 const pick = (...labels: string[]) => labels.map((l) => ALL_ITEMS.find((i) => i.label === l)).filter((i): i is NavItem => Boolean(i))
 
 const columns: { title: string; items: NavItem[] }[] = [
-  { title: 'Markets', items: pick('All markets', 'Watchlist', 'Issuers', '$BAOQI token') },
-  { title: 'Invest', items: pick('Indexes', 'Create an index', 'Vaults', 'Stock pools') },
-  { title: 'Trade', items: pick('Swap', 'Limit orders', 'Auto-invest', 'AI agent') },
-  { title: 'Resources', items: pick('Docs', 'Quantum security', 'Smart contracts', 'FAQ', 'What’s new') },
+  { title: 'Markets', items: pick('All assets', 'Watchlist', 'Private Markets', 'Issuers') },
+  { title: 'Invest', items: pick('Index', 'Vaults', 'Strategies', 'Stock Pools') },
+  { title: 'Trade', items: pick('Swap and Bridge', 'Auto-Invest', 'Orders', 'Stock Lend') },
+  { title: 'Resources', items: pick('Quantum security', 'What’s new', 'Overview', 'Fees', 'Safety', 'FAQ') },
 ]
 
 function Column({ title, children }: { title: string; children: React.ReactNode }) {
@@ -48,9 +48,11 @@ export function Footer() {
         <Box sx={{ display: 'grid', gap: { xs: 5, md: 4 }, gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(3, minmax(0, 1fr))', lg: 'minmax(0, 2.2fr) repeat(5, minmax(0, 1fr))' } }}>
           <Box sx={{ gridColumn: { xs: '1 / -1', lg: 'auto' }, pr: { lg: 6 } }}>
             <Wordmark size={24} />
-            <Typography sx={{ ...t.type.body, color: t.color.textMuted, mt: 2.5, maxWidth: 340 }}>The marketplace for tokenized Chinese stocks and commodities, on BNB Chain.</Typography>
+            <Typography sx={{ ...t.type.body, color: t.color.textMuted, mt: 2.5, maxWidth: 340 }}>The unified marketplace for tokenized stocks, ETFs, commodities and every other on-chain asset, across 50+ chains.</Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 3 }}>
-              <XHandle />
+              <Box sx={{ ml: '-9px' }}>
+                <XLink size={16} />
+              </Box>
             </Box>
           </Box>
           {columns.map((c) => (

@@ -14,9 +14,10 @@ import { scrollToId } from '../navData'
 const GROUPS: { title: string; ids: string[] }[] = [
   { title: 'Get started', ids: ['overview', 'fees', 'safety', 'faq'] },
   { title: 'Trade', ids: ['swap-and-bridge', 'private-swaps', 'tracking-a-transfer', 'supported-chains', 'auto-invest', 'orders', 'agent'] },
-  { title: 'Invest', ids: ['issuers-and-chains', 'rodra-index', 'vaults', 'phase-4'] },
-  { title: 'Earn', ids: ['rodra-pools'] },
-  { title: 'Developers', ids: ['contracts', 'api'] },
+  { title: 'Invest', ids: ['tokenized-baskets', 'verdex-index', 'vaults', 'strategies', 'private-markets', 'phase-4'] },
+  { title: 'Earn and lend', ids: ['tokenized-pools', 'verdex-pools', 'asset-yield', 'launchpad', 'lend-and-borrow', 'verdex-lend', 'leverage'] },
+  { title: 'Automation', ids: ['auto-invest-without-you', 'orders-without-you', 'vaults-without-you', 'agent-without-you', 'copy-a-wallet'] },
+  { title: 'Developers', ids: ['api', 'audit'] },
 ]
 
 // Each top-level section with the sub-sections that follow it in the source.
@@ -66,7 +67,7 @@ function DocsNav({ active }: { active: string }) {
                 {g.families.map(({ head }) => {
                   const current = head.id === activeHead
                   return (
-                    <Box key={head.id} component="a" href={`#${head.id}`} aria-current={current ? 'location' : undefined} onClick={(e: React.MouseEvent) => { e.preventDefault(); scrollToId(head.id) }} sx={{ fontSize: 13.5, lineHeight: '18px', py: 0.6, color: current ? t.color.text : t.color.textLabel, textDecoration: 'none', transition: `color ${t.motion.base}`, '&:hover': { color: t.color.text } }}>
+                    <Box key={head.id} component="a" href={`#${head.id}`} aria-current={current ? 'location' : undefined} onClick={(e: React.MouseEvent) => { e.preventDefault(); scrollToId(head.id) }} sx={{ fontSize: 13.5, lineHeight: '18px', py: 0.6, color: current ? t.color.mark : t.color.textLabel, textDecoration: 'none', transition: `color ${t.motion.base}`, '&:hover': { color: t.color.text } }}>
                       {head.title}
                     </Box>
                   )
@@ -127,8 +128,8 @@ function Block({ b }: { b: DocBlock }) {
       return (
         <Box sx={{ display: 'grid', gap: 1 }}>
           {b.items.map((s, i) => (
-            <Box key={s.title} sx={{ display: 'flex', gap: 2, p: 2, borderRadius: '12px', border: `1px solid ${z.borderSoft}`, background: 'rgba(var(--ink),.03)' }}>
-              <Box sx={{ width: 28, height: 28, flexShrink: 0, borderRadius: '8px', display: 'grid', placeItems: 'center', fontSize: 14, fontWeight: 500, background: i === b.items.length - 1 ? z.accent : 'rgba(var(--ink),.06)', color: i === b.items.length - 1 ? z.primaryText : z.text }}>{i + 1}</Box>
+            <Box key={s.title} sx={{ display: 'flex', gap: 2, p: 2, borderRadius: '12px', border: `1px solid ${z.borderSoft}`, background: 'rgba(255,255,255,.03)' }}>
+              <Box sx={{ width: 28, height: 28, flexShrink: 0, borderRadius: '8px', display: 'grid', placeItems: 'center', fontSize: 14, fontWeight: 500, background: i === b.items.length - 1 ? z.accent : 'rgba(255,255,255,.06)', color: i === b.items.length - 1 ? z.primaryText : z.text }}>{i + 1}</Box>
               <Box>
                 <Typography sx={{ fontSize: 14, fontWeight: 500 }}>{s.title}</Typography>
                 <Typography sx={{ fontSize: 14, color: t.color.textMuted, mt: 0.5, lineHeight: 1.5 }}>{s.text}</Typography>
@@ -152,16 +153,16 @@ function Block({ b }: { b: DocBlock }) {
         </Box>
       )
     case 'chains': {
-      const list = (chains ?? []).filter((c) => c.mainnet && c.chainType === 'EVM').sort((a, b) => (a.id === 56 ? -1 : b.id === 56 ? 1 : a.name.localeCompare(b.name)))
+      const list = (chains ?? []).filter((c) => c.mainnet).sort((a, b) => (a.id === 5042 ? -1 : b.id === 5042 ? 1 : a.name.localeCompare(b.name)))
       const label: Record<string, string> = { EVM: 'EVM', SVM: 'Solana', UTXO: 'Bitcoin', MVM: 'Sui', TVM: 'Tron', STL: 'Stellar' }
       return (
         <Box>
           <Typography sx={{ ...t.type.body, color: t.color.textMuted, mb: 2.5 }}>
-            {BRAND.name} runs on BNB Chain. Everything you buy, hold and index is on BNB Chain. The Bridge tab brings funds in from {list.length > 1 ? list.length - 1 : '-'} other chains, using {tools?.bridges.length ?? '-'} bridges and {tools?.exchanges.length ?? '-'} exchanges.
+            {BRAND.name} routes across {list.length || '-'} mainnet chains, using {tools?.bridges.length ?? '-'} bridges and {tools?.exchanges.length ?? '-'} exchanges. This list updates live, so new chains show up without a {BRAND.name} release.
           </Typography>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0,1fr))', sm: 'repeat(3, minmax(0,1fr))', md: 'repeat(4, minmax(0,1fr))' }, gap: 1 }}>
             {list.map((c) => (
-              <Box key={c.id} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, p: 1.25, borderRadius: '10px', border: `1px solid ${z.borderSoft}`, background: 'rgba(var(--ink),.03)' }}>
+              <Box key={c.id} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, p: 1.25, borderRadius: '10px', border: `1px solid ${z.borderSoft}`, background: 'rgba(255,255,255,.03)' }}>
                 <Avatar src={chainLogo(c)} alt="" sx={{ width: 24, height: 24, background: 'transparent' }} />
                 <Box sx={{ minWidth: 0 }}>
                   <Typography noWrap sx={{ fontSize: 13, fontWeight: 500 }}>
@@ -207,7 +208,7 @@ export default function DocsPage() {
   }, [hash])
   return (
     <Page>
-      <PageHero label="Docs" center title={`How ${BRAND.name} Works`} lead="The unified marketplace for real-world assets on BNB Chain: every issuer, one order." />
+      <PageHero label="Docs" center title={`How ${BRAND.name} Works`} lead="The unified marketplace for real-world assets: every issuer, every chain, one order." />
       <Box sx={{ ...In, p: { xs: 2.5, md: 3 }, mb: 6 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <Typography sx={{ fontSize: 16, fontWeight: 500 }}>{BRAND.name} is live</Typography>

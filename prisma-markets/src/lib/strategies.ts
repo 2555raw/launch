@@ -15,6 +15,7 @@ export type Strategy = { id: string; manager: Manager; name: string; tagline: st
 export type StrategiesFile = { updatedAt: string; about: string; strategies: Strategy[] }
 
 export const SITE = typeof location === 'undefined' ? '' : location.origin
+export const REPO = 'https://github.com/useverdex/verdex'
 export const versionOf = (s: Strategy) => s.history.length
 export const current = (s: Strategy) => s.history[s.history.length - 1]
 
@@ -24,9 +25,7 @@ export function useStrategies() {
     queryFn: async () => {
       const r = await fetch(pub('/data/strategies.json'))
       if (!r.ok) throw new Error('strategies')
-      const f = (await r.json()) as StrategiesFile
-      // Strategies are weights by ticker; they are built on BNB Chain, Baoqi's home chain.
-      return { ...f, strategies: f.strategies.map((x) => (x.chainId === 4663 ? { ...x, chainId: 56 } : x)) }
+      return (await r.json()) as StrategiesFile
     },
     staleTime: 5 * 60_000,
   })

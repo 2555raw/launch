@@ -2,24 +2,17 @@ import { useMemo, useState } from 'react'
 import { Avatar, Box, Button, Typography } from '@mui/material'
 import { Link, useSearchParams } from 'react-router-dom'
 import { t, z } from '../theme/tokens'
-import { ASSET_CATEGORIES, CHAIN_NAME_LOGOS, ISSUER_LOGOS, fmtCompact, fmtUsd, useAssets, type Asset } from '../lib/api'
+import { Bt } from '../theme/styles'
+import { ASSET_CATEGORIES, CHAIN_NAME_LOGOS, ISSUER_LOGOS, fmtCompact, fmtUsd, useAssets, useKamino, type Asset } from '../lib/api'
 import { resolveImg } from '../lib/img'
 import { AvatarStack, Cell, Chips, Page, Pagination, Panel, Row, Search, TableHead } from './common'
 import { Pill } from '../components/ui'
-import { useBnbPools, type PoolInfo } from '../lib/bnbPools'
-import { Bt } from '../theme/styles'
-
-// The BNB Chain token of an asset with the deepest pool, which is the one Buy trades.
-function bestToken(a: Asset, pools?: Record<string, PoolInfo>) {
-  const bnb = a.tokens.filter((tk) => tk.chainId === 56)
-  return [...bnb].sort((x, y) => (pools?.[y.address.toLowerCase()]?.liquidity ?? 0) - (pools?.[x.address.toLowerCase()]?.liquidity ?? 0))[0]
-}
-const buyLink = (tk: Asset['tokens'][number]) => `/?buy=${tk.address}&chain=56&sym=${encodeURIComponent(tk.symbol)}&dec=${tk.decimals}#swap`
+import { actions } from '../store'
 
 const RANK_CARDS = [
   { title: 'Most Traded', sub: 'Highest onchain volume today.', tag: '24h', key: 'volume24h' as const },
   { title: 'Top Assets', sub: 'Largest by combined onchain market cap.', tag: 'Mkt cap', key: 'marketCap' as const },
-  { title: 'Most Available', sub: 'Issued by the most issuers on BNB Chain.', tag: 'Reach', key: 'reach' as const },
+  { title: 'Most Available', sub: 'On the most issuers and chains.', tag: 'Reach', key: 'reach' as const },
 ]
 
 function reach(a: Asset) {
@@ -47,6 +40,7 @@ function AssetIdentity({ a }: { a: Asset }) {
 
 export default function AssetsPage() {
   const { data } = useAssets()
+  const { data: kamino } = useKamino()
   const [params, setParams] = useSearchParams()
   const category = (params.get('category') as (typeof ASSET_CATEGORIES)[number] | null) ?? 'All'
   const [issuer, setIssuer] = useState('All issuers')
@@ -67,7 +61,6 @@ export default function AssetsPage() {
   }, [assets, category, issuer, q, sort])
   const pages = Math.ceil(rows.length / perPage)
   const pageRows = rows.slice(page * perPage, (page + 1) * perPage)
-  const { data: pools, isLoading: poolsLoading } = useBnbPools(pageRows.flatMap((a) => a.tokens.filter((tk) => tk.chainId === 56).map((tk) => tk.address)))
   const counts = Object.fromEntries([['All', assets.length], ...ASSET_CATEGORIES.map((c) => [c, assets.filter((a) => a.category === c).length])]) as Record<string, number>
   const issuerOpts = ['All issuers', ...issuers.map((i) => i.name)]
   const ranked = (key: 'volume24h' | 'marketCap' | 'reach') => [...assets].sort((a, b) => (key === 'reach' ? reach(b) - reach(a) : b[key] - a[key])).slice(0, 5)
@@ -84,10 +77,10 @@ export default function AssetsPage() {
           <Pill>Assets</Pill>
         </Box>
         <Typography component="h1" sx={{ ...t.type.h2, color: t.color.text, m: 0 }}>
-          Explore <Box component="span" sx={{ color: t.color.text }}>Tokenized Real-World Assets</Box>
+          Explore <Box component="span" sx={{ color: t.color.mark }}>Tokenized Real-World Assets</Box>
         </Typography>
         <Typography sx={{ ...t.type.lead, color: t.color.textMuted, mt: 3, maxWidth: 680, mx: 'auto' }}>
-          <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{assets.length} assets</Box> from <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{issuers.length} issuers</Box>. Chinese stocks, the China ETF and commodities. One place.
+          <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{assets.length} assets</Box> from <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{issuers.length} issuers</Box>. Stocks, ETFs, commodities, private credit and treasuries. One place.
         </Typography>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1, mt: 4 }}>
           {issuers.map((i) => (
@@ -98,7 +91,7 @@ export default function AssetsPage() {
           ))}
         </Box>
         <Box sx={{ display: 'flex', justifyContent: 'center', mt: 5 }}>
-          <Search value={q} onChange={(v) => { setQ(v); setPage(0) }} placeholder="Search BABA, gold, Alibaba…" />
+          <Search value={q} onChange={(v) => { setQ(v); setPage(0) }} placeholder="Search AAPL, gold, SpaceX…" />
         </Box>
       </Box>
 
@@ -123,7 +116,7 @@ export default function AssetsPage() {
                   </Box>
                   <Box sx={{ textAlign: 'right' }}>
                     <Typography sx={{ fontSize: 14, fontWeight: 500 }}>{fmtUsd(a.price)}</Typography>
-                    <Typography sx={{ fontSize: 12, color: t.color.textMuted }}>{c.key === 'reach' ? `${a.issuers.length} issuer${a.issuers.length === 1 ? '' : 's'} · ${a.tokens.length} token${a.tokens.length === 1 ? '' : 's'}` : fmtCompact(a[c.key])}</Typography>
+                    <Typography sx={{ fontSize: 12, color: t.color.textMuted }}>{c.key === 'reach' ? `${a.issuers.length} issuers · ${new Set(a.tokens.map((x) => x.chainId)).size} chains` : fmtCompact(a[c.key])}</Typography>
                   </Box>
                 </Box>
               ))}
@@ -144,7 +137,7 @@ export default function AssetsPage() {
         </Box>
         <Chips options={['All', ...ASSET_CATEGORIES]} value={category} onChange={(v) => { setParams(v === 'All' ? {} : { category: v }); setPage(0) }} counts={counts} />
         <Panel sx={{ mt: 2.5, overflow: 'hidden' }}>
-          <TableHead cols={[{ label: 'Token', grow: true }, { label: 'Price', align: 'right' }, { label: 'Onchain Market Cap', align: 'right', hide: 'xs' }, { label: '24h Volume', align: 'right' }, { label: 'Issuers', hide: 'sm', w: 90 }, { label: 'Pool', hide: 'sm', w: 140 }, { label: '', w: 72 }]} />
+          <TableHead cols={[{ label: 'Token', grow: true }, { label: 'Price', align: 'right' }, { label: 'Onchain Market Cap', align: 'right', hide: 'xs' }, { label: '24h Volume', align: 'right' }, { label: 'Issuers', hide: 'sm' }, { label: 'Chains', hide: 'sm' }]} />
           <Box sx={{ display: 'none' }}>{sortBtn('price', 'Price')}{sortBtn('marketCap', 'Onchain Market Cap')}{sortBtn('volume24h', '24h Volume')}</Box>
           {pageRows.map((a) => (
             <Row key={a.ticker}>
@@ -156,32 +149,46 @@ export default function AssetsPage() {
               <Cell align="right" sx={{ fontWeight: 500 }}>{fmtUsd(a.price)}</Cell>
               <Cell align="right" hide="xs">{fmtCompact(a.marketCap)}</Cell>
               <Cell align="right">{fmtCompact(a.volume24h)}</Cell>
-              <Cell hide="sm" w={90}>
+              <Cell hide="sm">
                 <AvatarStack srcs={a.issuers.map((i) => ISSUER_LOGOS[i])} size={18} max={4} />
               </Cell>
-              <Cell hide="sm" w={140}>
-                {(() => {
-                  const tk = bestToken(a, pools)
-                  const pool = tk && pools?.[tk.address.toLowerCase()]
-                  if (!pool) return <Box component="span" sx={{ color: t.color.textLabel }}>{poolsLoading ? '…' : 'Routed by LI.FI'}</Box>
-                  return (
-                    <Box component="a" href={pool.url} target="_blank" rel="noopener noreferrer" title={`${tk!.symbol} pool on ${pool.dex}`} sx={{ display: 'flex', flexDirection: 'column', textDecoration: 'none', color: 'inherit', '&:hover .pl': { textDecoration: 'underline' } }}>
-                      <Box component="span" className="pl" sx={{ fontWeight: 500, transition: 'color .15s' }}>{fmtCompact(pool.liquidity)} ↗</Box>
-                      <Box component="span" sx={{ fontSize: 11.5, color: t.color.textMuted }}>{tk!.symbol} · {pool.dex}</Box>
-                    </Box>
-                  )
-                })()}
-              </Cell>
-              <Cell w={72} align="right">
-                {(() => {
-                  const tk = bestToken(a, pools)
-                  return tk ? <Button component={Link} to={buyLink(tk)} sx={{ ...Bt, height: 32, minWidth: 0, px: 1.75, fontSize: 13 }}>Buy</Button> : null
-                })()}
+              <Cell hide="sm">
+                <AvatarStack srcs={[...new Set(a.tokens.map((x) => x.chain))].map((c) => CHAIN_NAME_LOGOS[c])} size={18} max={4} />
               </Cell>
             </Row>
           ))}
           <Pagination page={page} pages={pages} onPage={setPage} perPage={perPage} onPerPage={(n) => { setPerPage(n); setPage(0) }} options={[10, 20, 50]} total={rows.length} />
         </Panel>
+      </Box>
+
+      <Box sx={{ mt: { xs: 8, md: 12 } }}>
+        <Box sx={{ mb: 2 }}>
+          <Pill>Lend</Pill>
+        </Box>
+        <Typography component="h2" sx={{ ...t.type.pageTitle, color: t.color.text }}>Supply Them. Borrow Against Them.</Typography>
+        <Typography sx={{ ...t.type.lead, color: t.color.textMuted, mt: 2 }}>
+          <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{kamino?.totals.assets ?? '-'} tokenized stocks</Box> are collateral on Kamino, across {kamino?.markets.length ?? '-'} markets.
+        </Typography>
+        <Panel sx={{ mt: 3, overflow: 'hidden' }}>
+          <TableHead cols={[{ label: 'Asset', grow: true }, { label: 'Market', hide: 'xs' }, { label: 'Borrow APY', align: 'right' }, { label: 'Max LTV', align: 'right' }, { label: 'Supplied', align: 'right' }]} />
+          {(kamino?.reserves ?? []).filter((r) => r.tokenized && r.status !== 'Hidden').map((r) => (
+            <Row key={r.reserve}>
+              <Cell grow>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                  <Avatar src={resolveImg(r.logo)} sx={{ width: 28, height: 28, background: z.surface2, fontSize: 11 }}>{r.symbol[0]}</Avatar>
+                  <Typography sx={{ fontSize: 14, fontWeight: 500 }}>{r.symbol}</Typography>
+                </Box>
+              </Cell>
+              <Cell hide="xs" sx={{ width: 180 }}>{r.marketName}</Cell>
+              <Cell align="right">{r.borrowApy.toFixed(2)}%</Cell>
+              <Cell align="right">{Math.round(r.maxLtv)}%</Cell>
+              <Cell align="right" sx={{ fontWeight: 500 }}>{r.totalSupplyUsd < 1 ? `$${r.totalSupplyUsd.toFixed(1)}` : fmtCompact(r.totalSupplyUsd)}</Cell>
+            </Row>
+          ))}
+        </Panel>
+        <Button component={Link} to="/lend" sx={{ ...Bt, mt: 3 }} onClick={() => actions.closeAllMenus()}>
+          Open Lend and Borrow
+        </Button>
       </Box>
     </Page>
   )

@@ -1,7 +1,13 @@
 import { useSyncExternalStore } from 'react'
 
 type State = { welcomeScreenClosed: boolean; mainMenuOpen: boolean; privateMode: boolean; swapTab: 'swap' | 'bridge' | 'private' }
-// Nothing is kept between visits: every visit to / opens on the landing page.
+// Nothing is kept between visits: every visit to / opens on the landing page. The key below held the old
+// "welcome closed" flag, which made / skip straight to the swap; it is cleared once.
+try {
+  localStorage.removeItem('verdex-store')
+} catch {
+  /* storage unavailable */
+}
 
 let state: State = { welcomeScreenClosed: false, mainMenuOpen: false, privateMode: false, swapTab: 'swap' }
 const listeners = new Set<() => void>()

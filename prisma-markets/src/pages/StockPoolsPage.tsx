@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { T, tr } from '../lib/i18n'
 import { Avatar, Box, Button, InputBase, Typography } from '@mui/material'
 import { useQueryClient } from '@tanstack/react-query'
 import { type Address } from 'viem'
 import { BRAND, t, z } from '../theme/tokens'
 import { Bt, Lt, Vg } from '../theme/styles'
-import { BNB, CHAIN_NAME_LOGOS, fmtCompact, fmtUsd, useAssets, useChains } from '../lib/api'
+import { CHAIN_NAME_LOGOS, ROBINHOOD, fmtCompact, fmtUsd, useAssets, useChains } from '../lib/api'
 import { describeError, explorerTx, type ChainX } from '../lib/lifi'
 import { PHASE_LABEL, POSITION_MANAGER, addLiquidity, collectFees, fmtFee, fmtPrice, fmtQty, fromRaw, fullRange, pairAmount, rangeTicks, readBalances, removeLiquidity, tickBand, toRaw, usePools, usePositions, type Phase, type Pool, type Position } from '../lib/pools'
 import { resolveImg } from '../lib/img'
@@ -29,7 +28,7 @@ function Label({ children }: { children: React.ReactNode }) {
 }
 function Choice({ on, onClick, children, disabled }: { on: boolean; onClick: () => void; children: React.ReactNode; disabled?: boolean }) {
   return (
-    <Box component="button" type="button" onClick={onClick} disabled={disabled} aria-pressed={on} sx={{ all: 'unset', cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.5 : 1, display: 'inline-flex', alignItems: 'center', gap: '8px', height: 34, px: '12px', borderRadius: t.radius.input, fontSize: 13, fontWeight: 500, background: on ? t.color.accentGrad : t.color.chip, color: on ? '#FFFFFF' : t.color.text, '&:hover': { background: on ? t.color.accentHover : t.color.hover } }}>
+    <Box component="button" type="button" onClick={onClick} disabled={disabled} aria-pressed={on} sx={{ all: 'unset', cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.5 : 1, display: 'inline-flex', alignItems: 'center', gap: '8px', height: 34, px: '12px', borderRadius: t.radius.input, fontSize: 13, fontWeight: 500, background: on ? t.color.accent : t.color.chip, color: on ? t.color.onAccent : t.color.text, '&:hover': { background: on ? t.color.accentHover : t.color.hover } }}>
       {children}
     </Box>
   )
@@ -38,7 +37,7 @@ function Step({ n, icon, title, text }: { n: number; icon: React.ReactNode; titl
   return (
     <Panel sx={{ p: 3 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.text }}>{icon}</Box>
+        <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.mark }}>{icon}</Box>
         <Typography sx={{ ...t.type.caption, color: t.color.textFaint }}>0{n}</Typography>
       </Box>
       <Typography sx={{ ...t.type.cardTitle, color: t.color.text, mt: 2.5 }}>{title}</Typography>
@@ -50,12 +49,12 @@ function PoolMark({ pool, size = 44 }: { pool: Pool; size?: number }) {
   return (
     <Box sx={{ position: 'relative', width: size, height: size, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
       <Avatar src={resolveImg(pool.logo)} sx={{ width: size * 0.64, height: size * 0.64, background: z.surface2, fontSize: 10 }}>{pool.ticker[0]}</Avatar>
-      <Avatar src={CHAIN_NAME_LOGOS['BNB Chain'] ?? CHAIN_NAME_LOGOS['BSC']} sx={{ width: 14, height: 14, position: 'absolute', right: 6, bottom: 6, border: `1.5px solid ${t.color.page}` }} />
+      <Avatar src={CHAIN_NAME_LOGOS['Robinhood Chain']} sx={{ width: 14, height: 14, position: 'absolute', right: 6, bottom: 6, border: `1.5px solid ${t.color.page}` }} />
     </Box>
   )
 }
 const Fee = ({ fee }: { fee: number }) => <Box component="span" sx={{ ...Vg, ml: 0, fontSize: 11 }}>{fmtFee(fee)}</Box>
-const quoteName = (p: Pool) => (p.quote.symbol === 'WETH' ? 'ETH' : p.quote.symbol === 'WBNB' ? 'BNB' : p.quote.symbol)
+const quoteName = (p: Pool) => (p.quote.symbol === 'WETH' ? 'ETH' : p.quote.symbol)
 const stockAmt = (p: Position) => (p.pool.stockIsToken0 ? p.amount0 : p.amount1)
 const quoteAmt = (p: Position) => (p.pool.stockIsToken0 ? p.amount1 : p.amount0)
 
@@ -197,8 +196,8 @@ function AddPanel({ pool, chain, onDone, onClose }: { pool: Pool; chain: ChainX 
         <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 1.5 }}>
           {preset === 4 || (preset === PRESETS.length && !(Number(lo) > 0 && Number(hi) > Number(lo))) ? `Earns at every price. Your tokens are never all in one side, and the fee share is the smallest.` : `From ${fmtPrice(band[0])} to ${fmtPrice(band[1])} ${quoteName(pool)} per ${pool.ticker}. Fees accrue while the price is inside; outside it, the position holds one token and waits.`}
         </Typography>
-        {below && <Typography sx={{ fontSize: 13, color: t.color.text, mt: 1 }}>The price is below this range, so only {pool.stockIsToken0 ? pool.ticker : quoteName(pool)} is deposited.</Typography>}
-        {above && <Typography sx={{ fontSize: 13, color: t.color.text, mt: 1 }}>The price is above this range, so only {pool.stockIsToken0 ? quoteName(pool) : pool.ticker} is deposited.</Typography>}
+        {below && <Typography sx={{ fontSize: 13, color: t.color.mark, mt: 1 }}>The price is below this range, so only {pool.stockIsToken0 ? pool.ticker : quoteName(pool)} is deposited.</Typography>}
+        {above && <Typography sx={{ fontSize: 13, color: t.color.mark, mt: 1 }}>The price is above this range, so only {pool.stockIsToken0 ? quoteName(pool) : pool.ticker} is deposited.</Typography>}
       </Box>
 
       <Box sx={{ mt: 3, display: 'grid', gap: 1.25 }}>
@@ -223,9 +222,9 @@ function AddPanel({ pool, chain, onDone, onClose }: { pool: Pool; chain: ChainX 
 
       {error && <Typography sx={{ fontSize: 12, color: t.color.red, mt: 1.5, lineHeight: 1.4 }}>{error}</Typography>}
       {tx && (
-        <Typography sx={{ fontSize: 12, color: t.color.text, mt: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Typography sx={{ fontSize: 12, color: t.color.green, mt: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
           Position added.
-          <Box component="a" href={explorerTx(chain, BNB, tx)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text, display: 'inline-flex', alignItems: 'center', gap: 0.5, textDecoration: 'none' }}>
+          <Box component="a" href={explorerTx(chain, ROBINHOOD, tx)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text, display: 'inline-flex', alignItems: 'center', gap: 0.5, textDecoration: 'none' }}>
             View <ExternalIcon size={12} />
           </Box>
         </Typography>
@@ -233,7 +232,7 @@ function AddPanel({ pool, chain, onDone, onClose }: { pool: Pool; chain: ChainX 
       <Button fullWidth onClick={submit} disabled={!!account && (!ready || busy)} sx={{ ...Bt, height: 48, mt: 2 }}>
         {!account ? 'Connect wallet' : busy ? PHASE_LABEL[phase] : short0 || short1 ? 'Insufficient balance' : 'Add liquidity'}
       </Button>
-      <Typography sx={{ fontSize: 11, color: t.color.textLabel, textAlign: 'center', mt: 1.5, lineHeight: 1.4 }}>One approval per token, then one transaction to the PancakeSwap v3 position manager on BNB Chain. The position is an NFT in your wallet.</Typography>
+      <Typography sx={{ fontSize: 11, color: t.color.textLabel, textAlign: 'center', mt: 1.5, lineHeight: 1.4 }}>One approval per token, then one transaction to the Uniswap v3 position manager on Robinhood Chain. The position is an NFT in your wallet.</Typography>
     </Panel>
   )
 }
@@ -269,7 +268,7 @@ function PositionCard({ p, chain, onChanged }: { p: Position; chain: ChainX | un
         <Box sx={{ flex: 1, minWidth: 200 }}>
           <Typography sx={{ fontSize: 15, fontWeight: 500, display: 'flex', alignItems: 'center', gap: 1 }}>
             {p.pool.ticker}/{quoteName(p.pool)} <Fee fee={p.pool.fee} />
-            <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, fontSize: 12, color: p.inRange ? t.color.text : t.color.textMuted, fontWeight: 400 }}>
+            <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, fontSize: 12, color: p.inRange ? t.color.green : t.color.textMuted, fontWeight: 400 }}>
               <Box sx={{ width: 7, height: 7, borderRadius: '50%', background: p.inRange ? t.color.green : t.color.textLabel }} /> {p.inRange ? 'In range' : 'Out of range'}
             </Box>
           </Typography>
@@ -286,7 +285,7 @@ function PositionCard({ p, chain, onChanged }: { p: Position; chain: ChainX | un
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 2, pt: 2, borderTop: `1px solid ${t.color.border}`, flexWrap: 'wrap' }}>
         <Typography sx={{ fontSize: 13, color: t.color.textMuted, flex: 1, minWidth: 180 }}>
-          Fees earned, uncollected: <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{fmtUsd(p.feesUsd, p.feesUsd < 1 ? 4 : 2)}</Box> · {fmtQty(p.pool.stockIsToken0 ? p.fees0 : p.fees1)} {p.pool.ticker} + {fmtQty(p.pool.stockIsToken0 ? p.fees1 : p.fees0)} {quoteName(p.pool)}
+          Fees earned, uncollected: <Box component="span" sx={{ color: t.color.mark, fontWeight: 500 }}>{fmtUsd(p.feesUsd, p.feesUsd < 1 ? 4 : 2)}</Box> · {fmtQty(p.pool.stockIsToken0 ? p.fees0 : p.fees1)} {p.pool.ticker} + {fmtQty(p.pool.stockIsToken0 ? p.fees1 : p.fees0)} {quoteName(p.pool)}
         </Typography>
         <Button onClick={() => run('collect')} disabled={busy || p.feesUsd <= 0} sx={{ ...Lt, backdropFilter: 'none', height: 36, px: 2 }}>
           {busy && what === 'collect' ? PHASE_LABEL[phase] : 'Collect fees'}
@@ -314,9 +313,9 @@ function PositionCard({ p, chain, onChanged }: { p: Position; chain: ChainX | un
       )}
       {error && <Typography sx={{ fontSize: 12, color: t.color.red, mt: 1.5 }}>{error}</Typography>}
       {tx && (
-        <Typography sx={{ fontSize: 12, color: t.color.text, mt: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Typography sx={{ fontSize: 12, color: t.color.green, mt: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
           {what === 'collect' ? 'Fees collected.' : 'Liquidity removed.'}
-          <Box component="a" href={explorerTx(chain, BNB, tx)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text, display: 'inline-flex', alignItems: 'center', gap: 0.5, textDecoration: 'none' }}>
+          <Box component="a" href={explorerTx(chain, ROBINHOOD, tx)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text, display: 'inline-flex', alignItems: 'center', gap: 0.5, textDecoration: 'none' }}>
             View <ExternalIcon size={12} />
           </Box>
         </Typography>
@@ -329,7 +328,7 @@ export default function StockPoolsPage() {
   const { account, openWalletMenu } = useWallet()
   const { data: assets } = useAssets()
   const { data: chains } = useChains()
-  const chain = chains?.find((c) => c.id === BNB) as ChainX | undefined
+  const chain = chains?.find((c) => c.id === ROBINHOOD) as ChainX | undefined
   const pools = usePools(assets?.assets)
   const positions = usePositions(account?.address, pools.data)
   const qc = useQueryClient()
@@ -346,20 +345,19 @@ export default function StockPoolsPage() {
     return { n: d.length, liq, vol, fees }
   }, [pools.data])
   const refresh = () => {
-    qc.invalidateQueries({ queryKey: ['rodra-positions'] })
-    qc.invalidateQueries({ queryKey: ['rodra-pools'] })
+    qc.invalidateQueries({ queryKey: ['verdex-positions'] })
+    qc.invalidateQueries({ queryKey: ['verdex-pools'] })
   }
   const pick = (p: Pool) => {
     setSel(p.address)
-    // The panel only renders once selected: wait a frame, then bring it into view (it sits below the fold).
-    setTimeout(() => document.getElementById(window.innerWidth < 900 ? 'add-panel' : 'pools-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
+    if (window.innerWidth < 900) document.getElementById('add-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   return (
     <Page>
       <PageHero
-        label={<T en="Stock Pools" zh="股票流动性池" />}
-        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.text }}>Live</Box>}
+        label="Stock Pools"
+        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>Live</Box>}
         title={
           <>
             Liquidity for tokenized stocks.
@@ -367,23 +365,23 @@ export default function StockPoolsPage() {
             From your own wallet.
           </>
         }
-        lead={`Every PancakeSwap v3 pool of a tokenized stock on BNB Chain, read from the chain as you look. Pick a pool and a price range, deposit both sides, and earn the pool's fee on every swap that crosses your range. Your positions, their fees and the exit are on this page too.`}
+        lead={`Every Uniswap v3 pool of a tokenized stock on Robinhood Chain, read from the chain as you look. Pick a pool and a price range, deposit both sides, and earn the pool's fee on every swap that crosses your range. Your positions, their fees and the exit are on this page too.`}
         action={
           <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
             <Button onClick={() => (pools.data?.[0] ? pick(pools.data[0]) : undefined)} sx={{ ...Bt, gap: 1 }}>
-              <DropIcon size={15} /> <T en="Add liquidity" zh="添加流动性" />
+              <DropIcon size={15} /> Add liquidity
             </Button>
             {!account && (
               <Button onClick={openWalletMenu} sx={{ ...Lt, backdropFilter: 'none', gap: 1 }}>
-                <WalletIcon size={14} /> <T en="See my positions" zh="查看我的仓位" />
+                <WalletIcon size={14} /> See my positions
               </Button>
             )}
           </Box>
         }
       />
 
-      <Stats items={[{ label: <T en="Pools" zh="流动性池" />, value: pools.data ? totals.n : <Sk /> }, { label: 'Liquidity', value: pools.data ? fmtCompact(totals.liq) : <Sk /> }, { label: '24h volume', value: pools.data ? fmtCompact(totals.vol) : <Sk /> }, { label: '24h fees to LPs', value: pools.data ? fmtCompact(totals.fees) : <Sk /> }]} />
-      <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>Pools from the PancakeSwap v3 factory on BNB Chain for every stock {BRAND.name} lists, against USDT, USDC and BNB. Volume and liquidity in dollars from DexScreener, price and tick from each pool, refreshed every minute.</Typography>
+      <Stats items={[{ label: 'Pools', value: pools.data ? totals.n : <Sk /> }, { label: 'Liquidity', value: pools.data ? fmtCompact(totals.liq) : <Sk /> }, { label: '24h volume', value: pools.data ? fmtCompact(totals.vol) : <Sk /> }, { label: '24h fees to LPs', value: pools.data ? fmtCompact(totals.fees) : <Sk /> }]} />
+      <Typography sx={{ fontSize: 13, color: t.color.textLabel, mt: 1.5 }}>Pools from the Uniswap v3 factory on Robinhood Chain for every stock {BRAND.name} lists, against USDG and ETH. Volume and liquidity in dollars from DexScreener, price and tick from each pool, refreshed every minute.</Typography>
 
       {account && (
         <Box sx={{ mt: { xs: 5, md: 7 } }}>
@@ -400,17 +398,17 @@ export default function StockPoolsPage() {
         </Box>
       )}
 
-      <Box id="pools-grid" sx={{ scrollMarginTop: 80, display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: selected ? 'minmax(0,1fr) 400px' : 'minmax(0,1fr)' }, gap: 2.5, mt: { xs: 5, md: 7 }, alignItems: 'start' }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: selected ? 'minmax(0,1fr) 400px' : 'minmax(0,1fr)' }, gap: 2.5, mt: { xs: 5, md: 7 }, alignItems: 'start' }}>
         <Box sx={{ minWidth: 0 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2, flexWrap: 'wrap' }}>
-            <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text, flex: 1 }}><T en="Pools" zh="流动性池" /></Typography>
+            <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text, flex: 1 }}>Pools</Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, height: 38, px: 1.5, borderRadius: t.radius.input, background: t.color.chip, width: 260 }}>
               <SearchIcon size={14} />
-              <InputBase value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search BABA, gold, PDD…" inputProps={{ 'aria-label': 'Search pools' }} sx={{ flex: 1, fontSize: 14, color: t.color.text, '& input::placeholder': { color: t.color.textLabel, opacity: 1 } }} />
+              <InputBase value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search NVDA, SPY, ETH…" inputProps={{ 'aria-label': 'Search pools' }} sx={{ flex: 1, fontSize: 14, color: t.color.text, '& input::placeholder': { color: t.color.textLabel, opacity: 1 } }} />
             </Box>
           </Box>
           <Panel sx={{ overflow: 'hidden' }}>
-            <TableHead cols={selected ? [{ label: tr('Pool', '流动性池'), grow: true }, { label: 'Liquidity', align: 'right', hide: 'xs' }, { label: 'Fee APR', align: 'right' }, { label: '', align: 'right', hide: 'xs' }] : [{ label: tr('Pool', '流动性池'), grow: true }, { label: 'Price', align: 'right', hide: 'sm' }, { label: 'Liquidity', align: 'right', hide: 'xs' }, { label: '24h volume', align: 'right', hide: 'sm' }, { label: 'Fee APR', align: 'right' }, { label: '', align: 'right', hide: 'xs' }]} />
+            <TableHead cols={selected ? [{ label: 'Pool', grow: true }, { label: 'Liquidity', align: 'right', hide: 'xs' }, { label: 'Fee APR', align: 'right' }, { label: '', align: 'right', hide: 'xs' }] : [{ label: 'Pool', grow: true }, { label: 'Price', align: 'right', hide: 'sm' }, { label: 'Liquidity', align: 'right', hide: 'xs' }, { label: '24h volume', align: 'right', hide: 'sm' }, { label: 'Fee APR', align: 'right' }, { label: '', align: 'right', hide: 'xs' }]} />
             {pools.isLoading && <Typography sx={{ p: 3, fontSize: 14, color: t.color.textMuted }}>Reading the factory…</Typography>}
             {pools.isError && <Typography sx={{ p: 3, fontSize: 14, color: t.color.red }}>The chain did not answer. Try again in a moment.</Typography>}
             {list.map((p) => (
@@ -423,7 +421,7 @@ export default function StockPoolsPage() {
                         {p.ticker}/{quoteName(p)} <Fee fee={p.fee} />
                       </Typography>
                       <Typography noWrap sx={{ fontSize: 12, color: t.color.textMuted }}>
-                        {p.name} · PancakeSwap v3 · {p.txns24h.toLocaleString('en-US')} swaps today
+                        {p.name} · Uniswap v3 · {p.txns24h.toLocaleString('en-US')} swaps today
                       </Typography>
                     </Box>
                   </Box>
@@ -431,7 +429,7 @@ export default function StockPoolsPage() {
                 {!selected && <Cell align="right" hide="sm" sx={{ fontWeight: 500 }}>{fmtUsd(p.priceUsd)}</Cell>}
                 <Cell align="right" hide="xs" sx={{ fontWeight: 500 }}>{p.liquidityUsd ? fmtUsd(p.liquidityUsd, 0) : '-'}</Cell>
                 {!selected && <Cell align="right" hide="sm" sx={{ fontWeight: 500 }}>{p.volume24hUsd ? fmtUsd(p.volume24hUsd, 0) : '-'}</Cell>}
-                <Cell align="right" sx={{ color: p.feeApr ? t.color.text : t.color.textMuted, fontWeight: 500 }}>{p.feeApr ? `${Math.round(p.feeApr)}%` : '-'}</Cell>
+                <Cell align="right" sx={{ color: p.feeApr ? t.color.green : t.color.textMuted, fontWeight: 500 }}>{p.feeApr ? `${Math.round(p.feeApr)}%` : '-'}</Cell>
                 <Cell align="right" hide="xs">
                   <Box component="span" sx={{ ...Vg, ml: 0, background: sel === p.address ? t.color.text : undefined, color: sel === p.address ? t.color.page : undefined }}>Add</Box>
                 </Cell>
@@ -440,28 +438,28 @@ export default function StockPoolsPage() {
             {pools.data && list.length === 0 && <Typography sx={{ p: 3, fontSize: 14, color: t.color.textMuted }}>No pool matches.</Typography>}
           </Panel>
         </Box>
-        <Box id="add-panel" sx={{ minWidth: 0, scrollMarginTop: 80 }}>{selected && <AddPanel key={selected.address} pool={selected} chain={chain} onDone={refresh} onClose={() => setSel(null)} />}</Box>
+        <Box id="add-panel" sx={{ minWidth: 0 }}>{selected && <AddPanel key={selected.address} pool={selected} chain={chain} onDone={refresh} onClose={() => setSel(null)} />}</Box>
       </Box>
 
       <Box sx={{ mt: { xs: 8, md: 12 } }}>
         <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text }}>How it works</Typography>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0,1fr))' }, gap: 2.5, mt: 4 }}>
-          <Step n={1} icon={<PercentIcon size={20} />} title="Pick a pool and a range" text="Each pool pairs a tokenized stock with USDT, USDC or BNB at a fixed fee tier. Your liquidity works between the two prices you set; a tighter range earns a larger share of the fees and leaves the range sooner." />
-          <Step n={2} icon={<DropIcon size={20} />} title="Deposit both sides" text="Enter one amount and the other follows from the range and the current price. One approval per token, then one transaction mints the position as an NFT in your wallet, held by the PancakeSwap v3 position manager." />
-          <Step n={3} icon={<BoltIcon size={20} />} title="Collect, or leave" text="Fees accrue in both tokens while the price is inside your range. Collect them whenever you like, remove part or all of the position in one transaction, and BNB comes back as BNB." />
+          <Step n={1} icon={<PercentIcon size={20} />} title="Pick a pool and a range" text="Each pool pairs a tokenized stock with USDG or ETH at a fixed fee tier. Your liquidity works between the two prices you set; a tighter range earns a larger share of the fees and leaves the range sooner." />
+          <Step n={2} icon={<DropIcon size={20} />} title="Deposit both sides" text="Enter one amount and the other follows from the range and the current price. One approval per token, then one transaction mints the position as an NFT in your wallet, held by the Uniswap v3 position manager." />
+          <Step n={3} icon={<BoltIcon size={20} />} title="Collect, or leave" text="Fees accrue in both tokens while the price is inside your range. Collect them whenever you like, remove part or all of the position in one transaction, and ETH comes back as ETH." />
         </Box>
       </Box>
 
       <Panel sx={{ mt: { xs: 8, md: 12 }, p: { xs: 3, md: 5 }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 4, alignItems: 'center' }}>
         <Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Box sx={{ width: 40, height: 40, borderRadius: '10px', background: t.color.page, border: `1px solid ${t.color.borderStrong}`, display: 'grid', placeItems: 'center' }}>
+            <Box sx={{ width: 40, height: 40, borderRadius: '10px', background: '#000', border: `1px solid ${t.color.borderStrong}`, display: 'grid', placeItems: 'center' }}>
               <MarkIcon size={22} />
             </Box>
             <Box sx={{ ...Vg, ml: 0 }}>Non-custodial</Box>
           </Box>
-          <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text, mt: 2.5 }}>The pools are PancakeSwap's. The position is yours.</Typography>
-          <Typography sx={{ ...t.type.body, color: t.color.textMuted, mt: 2 }}>{BRAND.name} adds no contract and takes no fee here. The page talks to the PancakeSwap v3 factory and position manager on BNB Chain, the same contracts the PancakeSwap app uses, so a position opened here shows up there and the other way round.</Typography>
+          <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text, mt: 2.5 }}>The pools are Uniswap's. The position is yours.</Typography>
+          <Typography sx={{ ...t.type.body, color: t.color.textMuted, mt: 2 }}>{BRAND.name} adds no contract and takes no fee here. The page talks to the Uniswap v3 factory and position manager on Robinhood Chain, the same contracts the Uniswap app uses, so a position opened here shows up there and the other way round.</Typography>
         </Box>
         <Box sx={{ display: 'grid', gap: 1.5 }}>
           {[
@@ -470,7 +468,7 @@ export default function StockPoolsPage() {
             [<BoltIcon size={18} />, 'Fee APR is today, not tomorrow', 'One day of the pool fee at the current volume, times 365, divided by the liquidity. It moves with volume and with how much liquidity is in range.'],
           ].map(([icon, title, text]) => (
             <Box key={title as string} sx={{ display: 'flex', gap: 1.5, p: 2, borderRadius: t.radius.panel, background: t.color.raised }}>
-              <Box sx={{ color: t.color.text, mt: 0.25, flexShrink: 0 }}>{icon}</Box>
+              <Box sx={{ color: t.color.mark, mt: 0.25, flexShrink: 0 }}>{icon}</Box>
               <Box>
                 <Typography sx={{ fontSize: 14, fontWeight: 500 }}>{title}</Typography>
                 <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 0.25 }}>{text}</Typography>

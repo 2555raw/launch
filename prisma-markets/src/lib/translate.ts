@@ -1,11 +1,11 @@
-// Chinese for the whole site through Google's page translator. Chinese is the default; English is used
-// once someone picks it. The choice is kept in localStorage and the googtrans cookie, and switching reloads the page so
+// Chinese for the whole site through Google's page translator. Nothing loads until someone picks 中文;
+// the choice is kept in localStorage and the googtrans cookie, and switching reloads the page so
 // React renders a clean tree before the translator rewrites the text.
 const KEY = 'prisma-lang'
 export type Lang = 'en' | 'zh'
 
 export const currentLang = (): Lang => {
-  try { return localStorage.getItem(KEY) === 'en' ? 'en' : 'zh' } catch { return 'zh' }
+  try { return localStorage.getItem(KEY) === 'zh' ? 'zh' : 'en' } catch { return 'en' }
 }
 
 function setCookie(value: string | null) {
@@ -41,21 +41,7 @@ function guardDom() {
 // Tickers and brand names stay as they are in Chinese: NVDA is NVDA, not 英伟达. Any element whose only
 // content is a ticker or a known name is marked translate="no" as it appears, before the translator reaches it.
 const TICKER = /^\$?[A-Z][A-Z0-9.]{1,9}(on|x)?$/
-const NAMES = new Set(['Baoqi', 'Ondo', 'Robinhood', 'Robinhood Chain', 'Coinbase', 'Coinbase Wallet', 'MetaMask', 'Rabby', 'Phantom', 'Backed', 'xStocks', 'bStocks', 'Tether', 'Tether Gold', 'Paxos', 'Maple', 'Kamino', 'Ethena', 'Reserve', 'Theo', 'USD.AI', 'Base', 'Ethereum', 'Solana', 'Arbitrum', 'Optimism', 'Polygon', 'BNB Chain', 'LI.FI', 'Uniswap', 'Spark', 'Jupiter', 'Dinari', 'Superstate', 'Securitize', 'Franklin Templeton', 'BlackRock', 'WisdomTree'])
-// Google renders the brand inside a sentence by sound (宝奇); the brand's own characters are 宝启.
-const BRAND_FIX: [RegExp, string][] = [[/宝奇|宝琦|宝琪|保齐|宝齐/g, '宝启']]
-function fixBrand(node: Node) {
-  if (node.nodeType === 3) {
-    const v = node.nodeValue ?? ''
-    let out = v
-    for (const [re, to] of BRAND_FIX) out = out.replace(re, to)
-    if (out !== v) node.nodeValue = out
-  } else if (node.nodeType === 1) {
-    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT)
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) fixBrand(n)
-  }
-}
-
+const NAMES = new Set(['Assetra', 'Ondo', 'Robinhood', 'Robinhood Chain', 'Coinbase', 'Coinbase Wallet', 'MetaMask', 'Rabby', 'Phantom', 'Backed', 'xStocks', 'bStocks', 'Tether', 'Tether Gold', 'Paxos', 'Maple', 'Kamino', 'Ethena', 'Reserve', 'Theo', 'USD.AI', 'Base', 'Ethereum', 'Solana', 'Arbitrum', 'Optimism', 'Polygon', 'BNB Chain', 'LI.FI', 'Uniswap', 'Spark', 'Jupiter', 'Dinari', 'Superstate', 'Securitize', 'Franklin Templeton', 'BlackRock', 'WisdomTree'])
 function keepNames() {
   const mark = (el: Element) => {
     if (el.hasAttribute('translate')) return
@@ -86,8 +72,6 @@ function keepNames() {
     .catch(() => {})
   new MutationObserver((muts) => {
     for (const m of muts) {
-      fixBrand(m.target)
-      m.addedNodes.forEach(fixBrand)
       if (m.type === 'characterData' && m.target.parentElement) mark(m.target.parentElement)
       m.addedNodes.forEach((n) => {
         if (n.nodeType === 1) scan(n as Element)
@@ -95,12 +79,6 @@ function keepNames() {
       })
     }
   }).observe(document.body, { childList: true, subtree: true, characterData: true })
-  // The tab title is translated too.
-  new MutationObserver(() => {
-    let t = document.title
-    for (const [re, to] of BRAND_FIX) t = t.replace(re, to)
-    if (t !== document.title) document.title = t
-  }).observe(document.head, { childList: true, subtree: true, characterData: true })
 }
 
 declare global {

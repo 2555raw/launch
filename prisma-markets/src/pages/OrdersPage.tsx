@@ -17,9 +17,9 @@ import { Sk } from '../components/Skeleton'
 
 const AMOUNTS = [50, 100, 250, 500, 1000]
 const OFFSETS = [-10, -5, -2, 2, 5, 10]
-const DRAFT_KEY = 'rodra-orders-draft'
+const DRAFT_KEY = 'verdex-orders-draft'
 type Draft = { ticker: string; version?: string; side: Side; trigger: Trigger; price: string; amount: number; units: string; expiry: string; quote: string }
-const DEFAULT: Draft = { ticker: 'BABA', side: 'buy', trigger: 'below', price: '', amount: 250, units: '', expiry: 'gtc', quote: '56' }
+const DEFAULT: Draft = { ticker: 'NVDA', side: 'buy', trigger: 'below', price: '', amount: 250, units: '', expiry: 'gtc', quote: '4663' }
 
 function loadDraft(): Draft {
   try {
@@ -46,7 +46,7 @@ function Label({ children }: { children: React.ReactNode }) {
 }
 function Choice({ on, onClick, children, disabled }: { on: boolean; onClick: () => void; children: React.ReactNode; disabled?: boolean }) {
   return (
-    <Box component="button" type="button" onClick={onClick} disabled={disabled} aria-pressed={on} sx={{ all: 'unset', cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.5 : 1, display: 'inline-flex', alignItems: 'center', gap: '8px', height: 34, px: '12px', borderRadius: t.radius.input, fontSize: 13, fontWeight: 500, letterSpacing: '-0.02em', color: on ? '#FFFFFF' : t.color.textSecondary, background: on ? t.color.accentGrad : t.color.chip, transition: `background ${t.motion.base}, color ${t.motion.base}`, '&:hover': { background: on ? t.color.accentGrad : '#2A2A2A', opacity: on ? 0.92 : 1 } }}>
+    <Box component="button" type="button" onClick={onClick} disabled={disabled} aria-pressed={on} sx={{ all: 'unset', cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.5 : 1, display: 'inline-flex', alignItems: 'center', gap: '8px', height: 34, px: '12px', borderRadius: t.radius.input, fontSize: 13, fontWeight: 500, letterSpacing: '-0.02em', color: on ? t.color.onAccent : t.color.textSecondary, background: on ? t.color.accent : t.color.chip, transition: `background ${t.motion.base}, color ${t.motion.base}`, '&:hover': { background: on ? t.color.cream : '#2A2A2A' } }}>
       {children}
     </Box>
   )
@@ -55,7 +55,7 @@ function Step({ n, icon, title, text }: { n: number; icon: React.ReactNode; titl
   return (
     <Panel sx={{ p: 3 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.text }}>{icon}</Box>
+        <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.mark }}>{icon}</Box>
         <Typography sx={{ ...t.type.caption, color: t.color.textFaint }}>0{n}</Typography>
       </Box>
       <Typography sx={{ ...t.type.cardTitle, color: t.color.text, mt: 2.5 }}>{title}</Typography>
@@ -89,7 +89,7 @@ function OrderCard({ order, chains, onFill, running }: { order: Order; chains: C
   const link = order.fill ? explorerTx(chains?.find((c) => c.id === order.fill!.chainId), order.fill.chainId, order.fill.txHash) : undefined
   const size = order.side === 'buy' ? fmtUsd(order.amountUsd ?? 0, 0) : `${fmtUnits(order.units ?? 0)} ${order.ticker}`
   return (
-    <Panel sx={{ p: { xs: 2.5, md: 3 }, borderColor: order.status === 'triggered' ? 'rgba(176,123,87,.35)' : 'transparent', opacity: live ? 1 : 0.75 }}>
+    <Panel sx={{ p: { xs: 2.5, md: 3 }, borderColor: order.status === 'triggered' ? 'rgba(90,138,245,.35)' : 'transparent', opacity: live ? 1 : 0.75 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
         <Avatar src={resolveImg(order.logo)} alt="" sx={{ width: 40, height: 40, background: z.surface2, fontSize: 13 }}>
           {order.ticker[0]}
@@ -102,14 +102,14 @@ function OrderCard({ order, chains, onFill, running }: { order: Order; chains: C
             <Avatar src={chainLogo(chain)} alt="" sx={{ width: 14, height: 14, background: 'transparent' }} /> {order.asset.symbol} on {chain?.name ?? order.asset.chainId} · {order.side === 'buy' ? `paid in ${order.quote.symbol}` : `into ${order.quote.symbol}`} · {order.expiresAt ? `until ${fmtDate(order.expiresAt)}` : 'until cancelled'}
           </Typography>
         </Box>
-        <Box sx={{ ...Vg, ml: 0, ...(order.status === 'triggered' && { background: 'rgba(176,123,87,.16)', color: t.color.text }), ...(order.status === 'filled' && { background: 'rgba(176,123,87,.1)', color: t.color.text }) }}>{STATUS[order.status]}</Box>
+        <Box sx={{ ...Vg, ml: 0, ...(order.status === 'triggered' && { background: 'rgba(90,138,245,.16)', color: t.color.mark }), ...(order.status === 'filled' && { background: 'rgba(90,138,245,.1)', color: t.color.green }) }}>{STATUS[order.status]}</Box>
       </Box>
       {live && (
         <>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', mt: 2, gap: 2 }}>
             <Typography sx={{ fontSize: 13, color: t.color.textMuted }}>
               Now {price ? fmtUsd(price) : <Sk />}
-              {dist != null && <Box component="span" sx={{ color: order.status === 'triggered' ? t.color.text : t.color.textLabel }}> · your level is {fmtPct(dist)} from here</Box>}
+              {dist != null && <Box component="span" sx={{ color: order.status === 'triggered' ? t.color.mark : t.color.textLabel }}> · your level is {fmtPct(dist)} from here</Box>}
             </Typography>
             <Typography sx={{ fontSize: 13, color: t.color.textLabel }}>Level {fmtUsd(order.price)}</Typography>
           </Box>
@@ -143,7 +143,7 @@ function OrderCard({ order, chains, onFill, running }: { order: Order; chains: C
         )}
       </Box>
       {running?.id === order.id && running.error && <Typography sx={{ fontSize: 13, color: t.color.red, mt: 1.5 }}>{running.error}</Typography>}
-      {running?.id === order.id && running.phase === 'done' && <Typography sx={{ fontSize: 13, color: t.color.text, mt: 1.5 }}>Filled. The tokens are in your wallet.</Typography>}
+      {running?.id === order.id && running.phase === 'done' && <Typography sx={{ fontSize: 13, color: t.color.mark, mt: 1.5 }}>Filled. The tokens are in your wallet.</Typography>}
       {live && <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 1.5 }}>{PLATFORM_FEE > 0 ? `${BRAND.name} fee ${(PLATFORM_FEE * 100).toFixed(2)}% on the fill.` : `No ${BRAND.name} fee on the fill.`}</Typography>}
     </Panel>
   )
@@ -170,7 +170,7 @@ export default function OrdersPage() {
   const evmIds = useMemo(() => new Set((chains ?? []).filter((c) => c.chainType === 'EVM').map((c) => c.id)), [chains])
   const asset: Asset | undefined = assets.find((a) => a.ticker === draft.ticker) ?? assets[0]
   const versions = useMemo(() => (asset?.tokens ?? []).filter((v) => evmIds.has(v.chainId)), [asset, evmIds])
-  const version: AssetToken | undefined = versions.find((v) => `${v.chainId}:${v.address}` === draft.version) ?? versions.find((v) => v.chainId === 56) ?? versions[0]
+  const version: AssetToken | undefined = versions.find((v) => `${v.chainId}:${v.address}` === draft.version) ?? versions.find((v) => v.chainId === 4663) ?? versions[0]
   const results = useMemo(() => {
     const s = q.trim().toLowerCase()
     if (!s) return []
@@ -178,8 +178,8 @@ export default function OrdersPage() {
   }, [assets, q])
   const current = version?.price ?? asset?.price ?? 0
   const level = Number(draft.price) || 0
-  const pay = QUOTE_TOKENS.find((p) => `${p.chainId}` === draft.quote) ?? QUOTE_TOKENS[0]
-  const receive = version ? defaultQuote(version.chainId) : QUOTE_TOKENS[0]
+  const pay = QUOTE_TOKENS.find((p) => `${p.chainId}` === draft.quote) ?? QUOTE_TOKENS[2]
+  const receive = version ? defaultQuote(version.chainId) : QUOTE_TOKENS[2]
   const expiry = EXPIRIES.find((e) => e.key === draft.expiry) ?? EXPIRIES[0]
   const mine = useMemo(() => orders.filter((o) => account && o.owner.toLowerCase() === account.address.toLowerCase()), [orders, account])
   const liveMine = mine.filter(isLive)
@@ -264,7 +264,7 @@ export default function OrdersPage() {
     <Page>
       <PageHero
         label="Orders"
-        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.text }}>New</Box>}
+        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>New</Box>}
         title={
           <>
             Name your price.
@@ -272,7 +272,7 @@ export default function OrdersPage() {
             Keep your keys.
           </>
         }
-        lead="Limit and stop orders on any tokenized stock, ETF or commodity. Set the level; Baoqi watches the price and, when it crosses, prepares the swap through the best route and asks your wallet to confirm it. Nothing moves before that tap."
+        lead="Limit and stop orders on any tokenized stock, ETF or commodity. Set the level; Assetra watches the price and, when it crosses, prepares the swap through the best route and asks your wallet to confirm it. Nothing moves before that tap."
       />
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.15fr 1fr' }, gap: 2.5, alignItems: 'start' }}>
@@ -440,7 +440,7 @@ export default function OrdersPage() {
           {current > 0 && levelShown > 0 && <Rail price={current} trigger={levelShown} side={draft.side} />}
           <Box sx={{ mt: 2.5, display: 'grid', gap: 0.5 }}>
             {[
-              ['Baoqi watches the price', `Every 30 seconds while the app is open, through the same feed that prices the swap.`],
+              ['Assetra watches the price', `Every 30 seconds while the app is open, through the same feed that prices the swap.`],
               ['It crosses your level', `The order turns Triggered and you get a reminder, here and as a notification.`],
               ['One tap fills it', `The swap is priced through the best route at that moment and confirmed in your wallet.`],
             ].map(([k, v], i) => (
@@ -499,8 +499,8 @@ export default function OrdersPage() {
       <Box sx={{ mt: { xs: 8, md: 12 } }}>
         <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text }}>How it works</Typography>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0,1fr))' }, gap: 2.5, mt: 4 }}>
-          <Step n={1} icon={<TargetIcon size={20} />} title="Set the level" text="Buy below, buy above, sell above, sell below. Any tokenized stock, ETF or commodity Baoqi lists on an EVM chain, with a dollar amount or a number of units." />
-          <Step n={2} icon={<LockIcon size={20} />} title="Baoqi watches, you hold" text="The price is checked every 30 seconds while the app is open. Your tokens and your stable stay in your wallet the whole time; no deposit, no allowance until the fill." />
+          <Step n={1} icon={<TargetIcon size={20} />} title="Set the level" text="Buy below, buy above, sell above, sell below. Any tokenized stock, ETF or commodity Assetra lists on an EVM chain, with a dollar amount or a number of units." />
+          <Step n={2} icon={<LockIcon size={20} />} title="Assetra watches, you hold" text="The price is checked every 30 seconds while the app is open. Your tokens and your stable stay in your wallet the whole time; no deposit, no allowance until the fill." />
           <Step n={3} icon={<RouteIcon size={20} />} title="One tap to fill" text="When the level is crossed the order is triggered and you are reminded. Confirm and the swap runs through the best route at that moment, settling in your wallet." />
         </Box>
       </Box>
@@ -512,7 +512,7 @@ export default function OrdersPage() {
           ['Is the fill guaranteed at my level?', 'No. The level is the trigger. The fill is a market swap at the moment you confirm, through the best route, so it lands at or near the level depending on how fast you tap and how the market moves. A limit that requires the exact price would need an onchain order book, which is next.'],
           ['Does it watch while the app is closed?', `Not yet. The price is checked while ${BRAND.name} is open, including the home-screen app. A level crossed while it was closed triggers on the next open at that moment's price. Session permissions (ERC-7715) will let orders fill without you present.`],
           ['Is it custodial?', `No. An open order is a note on this device. The fill is a swap your wallet confirms, and the tokens land in that wallet. ${BRAND.name} never holds funds, keys or allowances.`],
-          ['Where does the price come from?', 'The same aggregator feed that prices every swap on Baoqi, with the bundled market snapshot as fallback. It reflects the onchain price of the token, not the exchange print of the underlying stock.'],
+          ['Where does the price come from?', 'The same aggregator feed that prices every swap on Assetra, with the bundled market snapshot as fallback. It reflects the onchain price of the token, not the exchange print of the underlying stock.'],
           ['Can I sell tokens I hold from anywhere?', 'Yes. A sell order reads your balance of the token in the connected wallet, however it got there. Sells settle into the stable of the same chain.'],
         ].map(([qq, a]) => (
           <Box key={qq} sx={{ py: 2.5, borderTop: `1px solid ${t.color.border}` }}>

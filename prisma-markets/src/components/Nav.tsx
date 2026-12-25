@@ -2,18 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { AppBar, Box, Button, ClickAwayListener, Drawer, Fade, Grow, ListSubheader, MenuItem, MenuList, Paper, Popper, useMediaQuery } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { XHandle } from './XLink'
 import { BRAND, gutterPx, t } from '../theme/tokens'
-import { NavSearch } from './NavSearch'
-import { Ct, Vg, roundBtn } from '../theme/styles'
+import { XLink } from './XLink'
+import { Ct, Vg, roundBtn, tn } from '../theme/styles'
 import { ChevronDownIcon, CloseIcon, PlusIcon } from './icons'
 import { NAV_GROUPS, groupMatches, itemActive, scrollToId, type NavGroup, type NavItem } from '../navData'
 import { actions, useStore } from '../store'
 import { Wordmark } from './Logo'
 import { WalletButton } from './wallet/WalletButton'
-import { ThemeToggle } from './ThemeToggle'
 import { currentLang, setLang } from '../lib/translate'
-import { T, navLabel } from '../lib/i18n'
 
 export function useNavSelect() {
   const navigate = useNavigate()
@@ -84,10 +81,9 @@ function NavGroupButton({ group, active }: { group: NavGroup; active?: boolean }
           e.preventDefault()
           select(link)
         }}
-        sx={{ ...linkSx, color: isActive ? t.color.text : t.color.textSoft, ...(group.label === '$BAOQI' && { fontWeight: 600, color: t.color.text, borderRadius: 999, px: 1.75, background: isActive ? t.color.hover : 'transparent', '&:hover': { background: t.color.hover } }) }}
-        className={group.label === '$BAOQI' ? 'notranslate' : undefined}
+        sx={{ ...linkSx, color: isActive ? t.color.text : t.color.textSoft }}
       >
-        {navLabel(group.label)}
+        {group.label}
       </Button>
     )
   }
@@ -112,7 +108,7 @@ function NavGroupButton({ group, active }: { group: NavGroup; active?: boolean }
         onClick={(e) => (e.detail === 0 ? setOpen((v) => !v) : show())}
         sx={{ ...linkSx, gap: 0.5, color: isActive || open ? t.color.text : t.color.textSoft, '& .nav-chevron': { transition: `transform ${t.motion.base}`, transform: open ? 'rotate(180deg)' : 'none' } }}
       >
-        {navLabel(group.label)}
+        {group.label}
         <Box component="span" className="nav-chevron" sx={{ display: 'flex', opacity: 0.6 }}>
           <ChevronDownIcon size={t.icon.inline} />
         </Box>
@@ -153,14 +149,14 @@ function NavGroupButton({ group, active }: { group: NavGroup; active?: boolean }
                         whiteSpace: 'nowrap',
                         cursor: item.soon ? 'default' : 'pointer',
                         transition: `color ${t.motion.base}, background ${t.motion.base}`,
-                        '& .nav-icon': { color: on ? t.color.text : t.color.textLabel, transition: `color ${t.motion.base}` },
-                        ...(!item.soon && { '&:hover, &:focus-visible': { color: t.color.text, background: t.color.hover, outline: 'none', '& .nav-icon': { color: t.color.text } } }),
+                        '& .nav-icon': { color: on ? t.color.green : t.color.textLabel, transition: `color ${t.motion.base}` },
+                        ...(!item.soon && { '&:hover, &:focus-visible': { color: t.color.text, background: t.color.hover, outline: 'none', '& .nav-icon': { color: t.color.green } } }),
                       }}
                     >
                       <Box component="span" className="nav-icon" sx={{ display: 'flex', flexShrink: 0 }}>
                         <Icon size={t.icon.list} />
                       </Box>
-                      {navLabel(item.label)}
+                      {item.label}
                       {item.soon && (
                         <Box component="span" sx={{ ...Vg, ml: 'auto' }}>
                           Soon
@@ -190,17 +186,17 @@ function MobileMenuList({ onSelect }: { onSelect: () => void }) {
     <MenuList autoFocusItem={false} sx={{ py: 1 }}>
       {NAV_GROUPS.map((g) => [
         <ListSubheader key={g.label} disableSticky sx={{ background: 'transparent', px: 3, pt: 2.5, pb: 0.75, ...t.type.overline, color: t.color.textLabel }}>
-          {g.link ? null : navLabel(g.label)}
+          {g.link ? null : g.label}
         </ListSubheader>,
         ...(g.link ? [g.link] : g.items).map((item) => {
           const on = item.action === 'swap' ? pathname === '/' && welcomeClosed : itemActive(item, pathname, search, hash)
           const Icon = item.icon
           return (
             <MenuItem key={g.label + item.label} onClick={() => !item.soon && go(item)} aria-disabled={item.soon || undefined} sx={{ gap: 1.5, minHeight: 44, borderRadius: t.radius.panel, mx: 1.5, background: on ? t.color.active : 'transparent', cursor: item.soon ? 'default' : 'pointer', '&:hover': { background: item.soon ? 'transparent' : t.color.hover } }}>
-              <Box sx={{ display: 'flex', color: on ? t.color.text : t.color.textLabel }}>
+              <Box sx={{ display: 'flex', color: on ? t.color.green : t.color.textLabel }}>
                 <Icon size={t.icon.list} />
               </Box>
-              <Box sx={{ ...t.type.body, color: item.soon ? t.color.textLabel : on ? t.color.text : t.color.textSecondary }}>{navLabel(item.label)}</Box>
+              <Box sx={{ ...t.type.body, color: item.soon ? t.color.textLabel : on ? t.color.text : t.color.textSecondary }}>{item.label}</Box>
               {item.soon && (
                 <Box component="span" sx={Vg}>
                   Soon
@@ -216,7 +212,6 @@ function MobileMenuList({ onSelect }: { onSelect: () => void }) {
 
 // Round "+" button that opens the menu panel (Sentira style); turns into a cross while open.
 function BurgerMenu() {
-  const navigate = useNavigate()
   const theme = useTheme()
   const md = useMediaQuery(theme.breakpoints.up('md'))
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null)
@@ -260,9 +255,7 @@ function BurgerMenu() {
       ) : (
         <Drawer anchor="top" open={open} onClose={close} transitionDuration={300} slots={{ transition: Fade }} sx={{ zIndex: 1500 }} slotProps={{ paper: { square: true, sx: { maxHeight: '100dvh', width: '100%', background: t.color.page, backgroundImage: 'none', overflowY: 'auto', borderBottom: `1px solid ${t.color.border}` } } }}>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: t.layout.gutter.xs, height: t.layout.navHeight.xs }}>
-            <Box component="a" href="/" aria-label={`${BRAND.name} home`} onClick={(e: React.MouseEvent) => { e.preventDefault(); close(); actions.setWelcomeScreenClosed(false); navigate('/'); window.scrollTo({ top: 0 }) }} sx={{ display: 'flex', textDecoration: 'none', color: t.color.text }}>
-              <Wordmark size={24} />
-            </Box>
+            <Wordmark size={24} />
             <Box component="button" type="button" aria-label="Close menu" onClick={close} sx={roundBtn}>
               <CloseIcon size={16} />
             </Box>
@@ -279,34 +272,8 @@ function BurgerMenu() {
   )
 }
 
-// Bordered nav control: the X handle, the theme switch, the language switch and Create index share it.
-const outlineBox = { height: 34, borderRadius: '8px', border: `1px solid ${t.color.border}`, background: t.color.page, transition: 'border-color .15s, color .15s', '&:hover': { borderColor: 'rgba(var(--ink),.28)', color: t.color.text } } as const
-const outlineBtn = { ...outlineBox, minWidth: 0, px: 1.5, fontSize: 13, fontWeight: 500, letterSpacing: '-0.02em', color: t.color.text, whiteSpace: 'nowrap', textTransform: 'none', '&:hover': { ...outlineBox['&:hover'], background: t.color.hover } } as const
-
-// 中 | EN, the current language filled in the brand blue.
-// One link to the other language, as "中文" in English and "English" in Chinese.
-function LangSwitch() {
-  const zh = currentLang() === 'zh'
-  return (
-    <Box
-      component="button"
-      type="button"
-      onClick={() => setLang(zh ? 'en' : 'zh')}
-      lang={zh ? 'en' : 'zh-CN'}
-      aria-label={zh ? 'Switch to English' : '切换到中文'}
-      className="notranslate"
-      translate="no"
-      sx={{ border: 0, background: 'transparent', cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, fontWeight: 500, height: 34, px: 1, flexShrink: 0, borderRadius: '8px', color: t.color.textSoft, whiteSpace: 'nowrap', transition: 'color .15s, background .15s', '&:hover': { color: t.color.text, background: t.color.hover }, '&:focus-visible': { outline: `2px solid ${t.color.mark}`, outlineOffset: 2 } }}
-    >
-      {zh ? 'English' : '中文'}
-    </Box>
-  )
-}
-
 export function Nav() {
   const wide = useMediaQuery('(min-width:1240px)')
-  const roomy = useMediaQuery('(min-width:1320px)')
-  const full = useMediaQuery('(min-width:1600px)')
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const welcomeClosed = useStore((s) => s.welcomeScreenClosed)
@@ -323,14 +290,12 @@ export function Nav() {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        background: 'rgba(var(--page-rgb),.82)',
+        background: 'rgba(6,6,6,.82)',
         backdropFilter: 'blur(14px)',
         WebkitBackdropFilter: 'blur(14px)',
         borderBottom: onLanding ? 'none' : `1px solid ${t.color.border}`,
         boxShadow: 'none',
         zIndex: 1300,
-        // Everything in the bar a step smaller on desktop.
-        '@media (min-width: 900px)': { '& > *': { zoom: 0.88 } },
         height: { xs: `calc(${t.layout.navHeight.xs}px + var(--sat))`, md: `calc(${t.layout.navHeight.md}px + var(--sat))` },
         px: onLanding
           ? { xs: gutterPx.xs, sm: gutterPx.sm, md: `calc((100vw - min(${t.layout.heroFrame.md}, ${t.layout.heroFrame.max}px)) / 2 + 28px)`, xl: `calc((100vw - min(${t.layout.heroFrame.xl}, ${t.layout.heroFrame.max}px)) / 2 + 28px)` }
@@ -341,7 +306,7 @@ export function Nav() {
     >
       <Box
         component="a"
-        id="rodra-logo"
+        id="verdex-logo"
         href="/"
         aria-label={`${BRAND.name} home`}
         onClick={(e: React.MouseEvent) => {
@@ -349,7 +314,6 @@ export function Nav() {
           actions.closeAllMenus()
           actions.setWelcomeScreenClosed(false)
           navigate('/')
-          window.scrollTo({ top: 0, behavior: 'smooth' })
         }}
         sx={{ position: 'relative', display: 'flex', alignItems: 'center', textDecoration: 'none', color: t.color.text }}
       >
@@ -358,34 +322,31 @@ export function Nav() {
       {wide && (
         <Box sx={{ display: 'flex', flex: 1, ml: 4, mr: 1, gap: 0.25 }}>
           {NAV_GROUPS.map((g) => (
-            <NavGroupButton key={g.label} group={g} active={g.label === 'Trade' ? tradeActive || ['/orders', '/auto-invest', '/agent'].some((m) => pathname.startsWith(m)) : undefined} />
+            <NavGroupButton key={g.label} group={g} active={g.label === 'Trade' ? tradeActive : undefined} />
           ))}
         </Box>
       )}
       <Box sx={{ display: 'flex', flex: 1, justifyContent: 'flex-end', alignItems: 'center', gap: 1 }}>
-        {roomy && <NavSearch width={full ? 240 : 200} />}
         <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
-          <XHandle compact={!full} />
+          <XLink />
         </Box>
-        <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
-          <ThemeToggle outlined />
+        <Box component="button" type="button" className="notranslate" translate="no" onClick={() => setLang(currentLang() === 'zh' ? 'en' : 'zh')} aria-label={currentLang() === 'zh' ? 'Switch to English' : '切换到中文'} sx={{ border: 0, background: 'none', cursor: 'pointer', color: t.color.textMuted, fontFamily: 'inherit', fontSize: 14, whiteSpace: 'nowrap', flexShrink: 0, px: 1.25, py: 0.75, borderRadius: '8px', transition: 'color .15s', '&:hover': { color: t.color.text } }}>
+          {currentLang() === 'zh' ? 'EN' : '中文'}
         </Box>
-        <LangSwitch />
-        {wide && (
+        {onLanding ? (
           <Button
             onClick={() => {
               actions.closeAllMenus()
-              navigate('/index/create')
+              navigate('/assets')
               window.scrollTo({ top: 0 })
             }}
-            sx={outlineBtn}
+            sx={{ ...tn }}
           >
-            <T en="Create index" zh="创建指数" />
+            Trade Assets
           </Button>
-        )}
-        <Box sx={{ display: 'flex', '& > button': { height: 34, fontSize: 13, px: '14px', borderRadius: '8px' } }}>
+        ) : (
           <WalletButton />
-        </Box>
+        )}
         {!wide && <BurgerMenu />}
       </Box>
     </AppBar>

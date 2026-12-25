@@ -68,7 +68,7 @@ export function DueBuys() {
       if (notified.current.has(d.key)) continue
       notified.current.add(d.key)
       try {
-        if (typeof Notification !== 'undefined' && Notification.permission === 'granted') new Notification(`Baoqi: ${d.title}`, { body: 'Open Baoqi to confirm it.', tag: d.key })
+        if (typeof Notification !== 'undefined' && Notification.permission === 'granted') new Notification(`Assetra: ${d.title}`, { body: 'Open Assetra to confirm it.', tag: d.key })
       } catch {
         /* not supported */
       }
@@ -79,7 +79,7 @@ export function DueBuys() {
   const first = due[0]
   return (
     <Box role="status" sx={{ position: 'fixed', right: 16, bottom: 'calc(16px + var(--tabbar))', zIndex: 1240, maxWidth: 'calc(100vw - 32px)', width: 360, p: 2, borderRadius: t.radius.card, background: t.color.menu, border: `1px solid ${t.color.border}`, boxShadow: '0 20px 60px rgba(0,0,0,.6)', display: 'flex', alignItems: 'center', gap: 1.5 }}>
-      <Box sx={{ width: 36, height: 36, flexShrink: 0, borderRadius: '10px', background: t.color.page, border: `1px solid ${t.color.borderStrong}`, display: 'grid', placeItems: 'center' }}>
+      <Box sx={{ width: 36, height: 36, flexShrink: 0, borderRadius: '10px', background: '#000', border: `1px solid ${t.color.borderStrong}`, display: 'grid', placeItems: 'center' }}>
         <MarkIcon size={20} />
       </Box>
       <Box sx={{ minWidth: 0, flex: 1 }}>

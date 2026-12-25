@@ -12,7 +12,7 @@ export function Pill({ children, icon = true, sx }: { children: ReactNode; icon?
   return (
     <Box component="span" sx={{ ...pill, ...sx }}>
       {icon && (
-        <Box component="span" sx={{ display: 'flex', color: t.color.text }}>
+        <Box component="span" sx={{ display: 'flex', color: t.color.green }}>
           <MarkIcon size={14} />
         </Box>
       )}
@@ -23,7 +23,7 @@ export function Pill({ children, icon = true, sx }: { children: ReactNode; icon?
 
 export function Chip({ children, active, sx }: { children: ReactNode; active?: boolean; sx?: Sx }) {
   return (
-    <Box component="span" sx={{ ...chip, ...(active && { background: t.color.accentGrad, color: '#FFFFFF' }), ...sx }}>
+    <Box component="span" sx={{ ...chip, ...(active && { background: t.color.accent, color: t.color.onAccent }), ...sx }}>
       {children}
     </Box>
   )
@@ -88,11 +88,10 @@ export function CountUp({ value }: { value: string }) {
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [inView, parsed, reduced])
-  if (!parsed) return <span ref={ref} className="notranslate" translate="no">{value}</span>
+  if (!parsed) return <span ref={ref}>{value}</span>
   const shown = reduced ? parsed.target : n
-  // Kept out of browser translation: a translator swaps the text node and the count then freezes at 0.
   return (
-    <span ref={ref} className="notranslate" translate="no">
+    <span ref={ref}>
       {parsed.prefix}
       {parsed.grouped ? shown.toLocaleString('en-US') : String(shown)}
       {parsed.suffix}
@@ -101,35 +100,15 @@ export function CountUp({ value }: { value: string }) {
 }
 
 // Infinite horizontal ticker; pass the items once, they are repeated to fill the loop.
-// A row that scrolls on its own. With the pointer on it, it glides down to a crawl (eased, no jump) so a
-// logo can be read and clicked, and speeds back up when the pointer leaves.
-export function Marquee({ children, duration = 36, slow = 0.12, sx }: { children: ReactNode; duration?: number; slow?: number; sx?: Sx }) {
-  const track = useRef<HTMLDivElement>(null)
-  const raf = useRef(0)
-  const easeTo = (target: number) => {
-    const anim = track.current?.getAnimations?.()[0]
-    if (!anim) return
-    cancelAnimationFrame(raf.current)
-    const from = anim.playbackRate
-    const t0 = performance.now()
-    const ms = 700
-    const step = (now: number) => {
-      const k = Math.min(1, (now - t0) / ms)
-      const e = 1 - Math.pow(1 - k, 3)
-      anim.playbackRate = from + (target - from) * e
-      if (k < 1) raf.current = requestAnimationFrame(step)
-    }
-    raf.current = requestAnimationFrame(step)
-  }
-  useEffect(() => () => cancelAnimationFrame(raf.current), [])
+export function Marquee({ children, duration = 36, sx }: { children: ReactNode; duration?: number; sx?: Sx }) {
   const run = (k: number) => (
     <Box key={k} aria-hidden={k > 0} sx={{ display: 'flex', flexShrink: 0 }}>
       {children}
     </Box>
   )
   return (
-    <Box onMouseEnter={() => easeTo(slow)} onMouseLeave={() => easeTo(1)} onFocus={() => easeTo(0)} onBlur={() => easeTo(1)} sx={{ overflow: 'hidden', WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)', maskImage: 'linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)', ...sx }}>
-      <Box ref={track} sx={{ display: 'flex', width: 'max-content', '@keyframes tickerRtl': { from: { transform: 'translateX(0)' }, to: { transform: 'translateX(-50%)' } }, animation: `tickerRtl ${duration}s linear infinite`, '@media (prefers-reduced-motion: reduce)': { animation: 'none' } }}>
+    <Box sx={{ overflow: 'hidden', WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)', maskImage: 'linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)', ...sx }}>
+      <Box sx={{ display: 'flex', width: 'max-content', '@keyframes tickerRtl': { from: { transform: 'translateX(0)' }, to: { transform: 'translateX(-50%)' } }, animation: `tickerRtl ${duration}s linear infinite`, '&:hover': { animationPlayState: 'paused' }, '@media (prefers-reduced-motion: reduce)': { animation: 'none' } }}>
         {run(0)}
         {run(1)}
       </Box>

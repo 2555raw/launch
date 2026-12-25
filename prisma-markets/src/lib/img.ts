@@ -8,7 +8,6 @@ export const TOKEN_LOGOS = {
   USDC: '/img/tokens/usdc.png',
   USDG: '/img/tokens/usdg.png',
   BNB: '/img/tokens/bnb.png',
-  USDT: '/img/tokens/usdt.png',
 } as const
 
 const localByOrigin: Record<string, string> = {
@@ -18,7 +17,6 @@ const localByOrigin: Record<string, string> = {
   'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2/logo.png': TOKEN_LOGOS.ETH,
   'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/info/logo.png': TOKEN_LOGOS.ETH,
   'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/smartchain/info/logo.png': TOKEN_LOGOS.BNB,
-  'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/smartchain/assets/0x55d398326f99059fF775485246999027B3197955/logo.png': TOKEN_LOGOS.USDT,
 }
 
 function decodeB64Url(s: string): string | null {

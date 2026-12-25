@@ -1,4 +1,3 @@
-import { T } from '../../lib/i18n'
 import { useState } from 'react'
 import { Avatar, Box, Button, Dialog, Divider, Menu, MenuItem, Typography } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
@@ -7,7 +6,6 @@ import { Ct, Lt, tn } from '../../theme/styles'
 import { ChevronDownIcon, CheckIcon, CloseIcon, CopyIcon, WalletIcon } from '../icons'
 import { shortAddress, useWallet, type DetectedWallet } from './WalletProvider'
 import { useChains, chainLogo } from '../../lib/api'
-import { pub } from '../../lib/base'
 
 function CopyButton({ address }: { address: string }) {
   const [done, setDone] = useState(false)
@@ -23,23 +21,22 @@ function CopyButton({ address }: { address: string }) {
           setTimeout(() => setDone(false), 1200)
         })
       }}
-      sx={{ all: 'unset', cursor: 'pointer', display: 'flex', p: 0.5, borderRadius: '6px', color: z.textMuted, '&:hover': { color: z.text, background: 'rgba(var(--ink),.06)' } }}
+      sx={{ all: 'unset', cursor: 'pointer', display: 'flex', p: 0.5, borderRadius: '6px', color: z.textMuted, '&:hover': { color: z.text, background: 'rgba(255,255,255,.06)' } }}
     >
       {done ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
     </Box>
   )
 }
 
-// The four wallets we name, MetaMask first: it is the default, shown on top and marked as recommended.
-// When one is not installed it is still listed, with its own logo and a link to install it on a computer
-// or, on a phone, to open this page inside the wallet's own browser.
-const icon = (file: string) => pub(`/logos/wallets/${file}`)
+// The four wallets we name. When one is not installed it is still listed, with a link to install it on a
+// computer or, on a phone, to open this page inside the wallet's own browser.
+const icon = (bg: string, letter: string, fg = '#fff') => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="${bg}"/><text x="16" y="21.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="${fg}">${letter}</text></svg>`)
 const here = () => location.href
 const FEATURED = [
-  { name: 'MetaMask', rdns: 'io.metamask', icon: icon('metamask.png'), install: 'https://metamask.io/download/', open: () => `https://metamask.app.link/dapp/${here().replace(/^https?:\/\//, '')}` },
-  { name: 'Rabby', rdns: 'io.rabby', icon: icon('rabby.png'), install: 'https://rabby.io/', open: null },
-  { name: 'Coinbase Wallet', rdns: 'com.coinbase.wallet', icon: icon('coinbase-wallet.svg'), install: 'https://www.coinbase.com/wallet/downloads', open: () => `https://go.cb-w.com/dapp?cb_url=${encodeURIComponent(here())}` },
-  { name: 'Phantom', rdns: 'app.phantom', icon: icon('phantom.png'), install: 'https://phantom.com/download', open: () => `https://phantom.app/ul/browse/${encodeURIComponent(here())}?ref=${encodeURIComponent(location.origin)}` },
+  { name: 'MetaMask', rdns: 'io.metamask', icon: icon('#F6851B', 'M'), install: 'https://metamask.io/download/', open: () => `https://metamask.app.link/dapp/${here().replace(/^https?:\/\//, '')}` },
+  { name: 'Rabby', rdns: 'io.rabby', icon: icon('#7084FF', 'R'), install: 'https://rabby.io/', open: null },
+  { name: 'Coinbase Wallet', rdns: 'com.coinbase.wallet', icon: icon('#0052FF', 'C'), install: 'https://www.coinbase.com/wallet/downloads', open: () => `https://go.cb-w.com/dapp?cb_url=${encodeURIComponent(here())}` },
+  { name: 'Phantom', rdns: 'app.phantom', icon: icon('#AB9FF2', 'P'), install: 'https://phantom.com/download', open: () => `https://phantom.app/ul/browse/${encodeURIComponent(here())}?ref=${encodeURIComponent(location.origin)}` },
 ] as const
 const isPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
 const matches = (w: DetectedWallet, f: (typeof FEATURED)[number]) => w.rdns === f.rdns || w.name.toLowerCase().startsWith(f.name.toLowerCase().split(' ')[0])
@@ -62,62 +59,45 @@ export function WalletDialog() {
   )
 }
 
-const DEFAULT_WALLET = 'io.metamask'
-
 function WalletList() {
   const { wallets, connect, connecting } = useWallet()
   const [error, setError] = useState<string | null>(null)
+  const missing = FEATURED.filter((f) => !wallets.some((w) => matches(w, f)))
   const phone = isPhone()
-  // One row per named wallet, in our order (installed or not), then any other wallet the browser found.
-  const rows = [
-    ...FEATURED.map((f) => ({ f, w: wallets.find((w) => matches(w, f)) })),
-    ...wallets.filter((w) => !FEATURED.some((f) => matches(w, f))).map((w) => ({ f: undefined, w })),
-  ]
-  const missingAll = rows.every((r) => !r.w)
-  const tag = (
-    <Box component="span" sx={{ fontSize: 11, fontWeight: 500, color: t.color.text, border: `1px solid ${t.color.mark}`, borderRadius: '6px', px: '6px', py: '1px', ml: 1 }}>
-      Recommended
-    </Box>
-  )
+  const sorted = [...wallets].sort((a, b) => {
+    const rank = (w: DetectedWallet) => { const i = FEATURED.findIndex((f) => matches(w, f)); return i < 0 ? 99 : i }
+    return rank(a) - rank(b)
+  })
   return (
     <Box sx={{ display: 'grid', gap: 1 }}>
-      {rows.map(({ f, w }) => {
-        const isDefault = f?.rdns === DEFAULT_WALLET
-        const highlight = isDefault ? { boxShadow: `inset 0 0 0 1px ${t.color.mark}` } : {}
-        const logo = (
-          <Avatar src={f?.icon ?? w?.icon} sx={{ width: 32, height: 32, background: z.surface2, borderRadius: '8px' }}>
+      {sorted.map((w) => (
+        <Box
+          key={w.uuid}
+          component="button"
+          type="button"
+          disabled={connecting}
+          onClick={() => { setError(null); connect(w).catch((e: { code?: number; message?: string }) => setError(e?.code === 4001 ? 'The request was declined in the wallet.' : 'The wallet could not connect. Unlock it and try again.')) }}
+          sx={rowSx}
+        >
+          <Avatar src={w.icon ?? FEATURED.find((f) => matches(w, f))?.icon} sx={{ width: 32, height: 32, background: z.surface2, borderRadius: '8px' }}>
             <WalletIcon size={16} />
           </Avatar>
-        )
-        if (w) {
-          return (
-            <Box
-              key={w.uuid}
-              component="button"
-              type="button"
-              autoFocus={isDefault}
-              disabled={connecting}
-              onClick={() => { setError(null); connect(w).catch((e: { code?: number; message?: string }) => setError(e?.code === 4001 ? 'The request was declined in the wallet.' : 'The wallet could not connect. Unlock it and try again.')) }}
-              sx={{ ...rowSx, ...highlight }}
-            >
-              {logo}
-              <Box sx={{ fontSize: 14, fontWeight: 500, display: 'flex', alignItems: 'center' }}>{f?.name ?? w.name}{isDefault && tag}</Box>
-              <Box sx={{ ml: 'auto', fontSize: 12, color: z.textMuted }}>{connecting ? 'Connecting…' : 'Detected'}</Box>
-            </Box>
-          )
-        }
-        if (!f) return null
+          <Box sx={{ fontSize: 14, fontWeight: 500 }}>{w.name}</Box>
+          <Box sx={{ ml: 'auto', fontSize: 12, color: z.textMuted }}>{connecting ? 'Connecting…' : 'Detected'}</Box>
+        </Box>
+      ))}
+      {missing.map((f) => {
         const href = phone && f.open ? f.open() : f.install
         return (
-          <Box key={f.rdns} component="a" href={href} target={phone ? undefined : '_blank'} rel="noopener noreferrer" sx={{ ...rowSx, ...highlight, textDecoration: 'none', color: 'inherit' }}>
-            {logo}
-            <Box sx={{ fontSize: 14, fontWeight: 500, display: 'flex', alignItems: 'center' }}>{f.name}{isDefault && tag}</Box>
+          <Box key={f.rdns} component="a" href={href} target={phone ? undefined : '_blank'} rel="noopener noreferrer" sx={{ ...rowSx, textDecoration: 'none', color: 'inherit' }}>
+            <Avatar src={f.icon} sx={{ width: 32, height: 32, background: z.surface2, borderRadius: '8px' }} />
+            <Box sx={{ fontSize: 14, fontWeight: 500 }}>{f.name}</Box>
             <Box sx={{ ml: 'auto', fontSize: 12, color: z.textMuted }}>{phone && f.open ? 'Open in app' : 'Install'}</Box>
           </Box>
         )
       })}
       {error && <Typography role="alert" sx={{ ...t.type.small, color: z.error, mt: 0.5 }}>{error}</Typography>}
-      {phone && missingAll && (
+      {phone && missing.length === FEATURED.length && wallets.length === 0 && (
         <Typography sx={{ ...t.type.caption, color: t.color.textLabel }}>On a phone, open this page inside your wallet’s app to connect.</Typography>
       )}
     </Box>
@@ -139,7 +119,7 @@ export function WalletButton({ full }: { full?: boolean } = {}) {
         }}
         sx={{ ...tn, ...(full && { width: '100%', height: 44, fontSize: 16 }) }}
       >
-        <T en="Connect wallet" zh="连接钱包" />
+        Connect wallet
       </Button>
     )
   }

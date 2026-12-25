@@ -1,16 +1,16 @@
 // Deploys the Index factory and router from the connected wallet, then creates the launch indexes with
-// units computed from today's pool prices. One page per chain: /deploy/index (BNB Chain, PancakeSwap v3,
-// USDT) and /deploy/index/base. Not linked from the site. The connected wallet signs everything and owns
-// the router; the two addresses go into scripts/index-addresses.mjs afterwards.
+// units computed from today's pool prices. One page per chain: /deploy/index (Robinhood Chain) and
+// /deploy/index/base. Not linked from the site. The addresses go into scripts/index-addresses.mjs afterwards.
 import { useMemo, useState } from 'react'
 import { Box, Button, InputBase, Typography } from '@mui/material'
+import { Link, useParams } from 'react-router-dom'
 import { isAddress, keccak256, type Address } from 'viem'
 import { t } from '../theme/tokens'
 import { Bt, Lt } from '../theme/styles'
 import { fmtCompact, fmtUsd, useAssets, useChains } from '../lib/api'
 import { describeError, explorerTx, type ChainX } from '../lib/lifi'
 import { PHASE_LABEL, stockTokensOn, usePoolsOn, type Phase } from '../lib/pools'
-import { BSC_INDEX } from '../lib/indexChains'
+import { INDEX_CHAINS, indexChain } from '../lib/indexChains'
 import { DEFAULT_CAP, DEFAULT_FEE_BPS, FACTORY_BYTECODE, createIndex, deployFactory, deployRouter, planTemplate, routerBytecodeFor, templatesFor } from '../lib/indexes'
 import { useWallet } from '../components/wallet/WalletProvider'
 import { Page, PageHero, Panel } from './common'
@@ -18,7 +18,8 @@ import { Page, PageHero, Panel } from './common'
 type Tx = { phase: Phase; error?: string; hash?: string; address?: Address }
 
 export default function DeployIndexPage() {
-  const ic = BSC_INDEX
+  const { chainKey } = useParams()
+  const ic = indexChain(chainKey)
   const wallet = useWallet()
   const { account, openWalletMenu } = wallet
   const { data: chains } = useChains()
@@ -28,10 +29,6 @@ export default function DeployIndexPage() {
   const stocks = useMemo(() => (assets.data ? stockTokensOn(assets.data.assets, ic.id) : []), [assets.data, ic.id])
   const [factory, setFactory] = useState(ic.factoryAddress)
   const [treasury, setTreasury] = useState('')
-  const [feeBps, setFeeBps] = useState(String(DEFAULT_FEE_BPS))
-  const fee = Number(feeBps)
-  const feeOk = Number.isInteger(fee) && fee >= 0 && fee <= 100
-  const [copied, setCopied] = useState(false)
   const [fx, setFx] = useState<Tx>({ phase: 'idle' })
   const [rx, setRx] = useState<Tx>({ phase: 'idle' })
   const [cx, setCx] = useState<Record<string, Tx>>({})
@@ -40,8 +37,6 @@ export default function DeployIndexPage() {
   const plans = useMemo(() => templatesFor(ic).map((tpl) => planTemplate(ic, tpl, stocks, pools.data ?? [])), [ic, stocks, pools.data])
   const routerBytecode = routerBytecodeFor(ic)
   const q = ic.quote.symbol
-  const P = 'BSC_'
-  const lines = `export const ${P}INDEX_FACTORY_ADDRESS = '${fx.address ?? (isAddress(factory) ? factory : '')}'\nexport const ${P}INDEX_ROUTER_ADDRESS = '${rx.address ?? ''}'`
 
   const doFactory = async () => {
     if (!wallet.walletClient || !account) return
@@ -49,9 +44,9 @@ export default function DeployIndexPage() {
     try { const r = await deployFactory(ctx(setFx), ic); setFx({ phase: 'done', ...r }); setFactory(r.address) } catch (e) { setFx({ phase: 'failed', error: describeError(e) }) }
   }
   const doRouter = async () => {
-    if (!wallet.walletClient || !account || !isAddress(treasury) || !feeOk) return
+    if (!wallet.walletClient || !account || !isAddress(treasury)) return
     setRx({ phase: 'switching' })
-    try { const r = await deployRouter(ctx(setRx), ic, treasury as Address, fee); setRx({ phase: 'done', ...r }) } catch (e) { setRx({ phase: 'failed', error: describeError(e) }) }
+    try { const r = await deployRouter(ctx(setRx), ic, treasury as Address, DEFAULT_FEE_BPS); setRx({ phase: 'done', ...r }) } catch (e) { setRx({ phase: 'failed', error: describeError(e) }) }
   }
   const doCreate = async (i: number) => {
     if (!wallet.walletClient || !account || !isAddress(factory)) return
@@ -69,12 +64,15 @@ export default function DeployIndexPage() {
   const TxLine = ({ x }: { x: Tx }) => (
     <>
       {x.phase === 'failed' && <Typography sx={{ fontSize: 12, color: t.color.red }}>{x.error}</Typography>}
-      {x.phase === 'done' && x.hash && <Typography sx={{ fontSize: 12, color: t.color.text }}>{x.address ? `Deployed at ${x.address}. ` : 'Done. '}<Box component="a" href={explorerTx(chain, ic.id, x.hash)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>Transaction</Box></Typography>}
+      {x.phase === 'done' && x.hash && <Typography sx={{ fontSize: 12, color: t.color.mark }}>{x.address ? `Deployed at ${x.address}. ` : 'Done. '}<Box component="a" href={explorerTx(chain, ic.id, x.hash)} target="_blank" rel="noopener noreferrer" sx={{ color: t.color.text }}>Transaction</Box></Typography>}
     </>
   )
   return (
     <Page maxWidth={860}>
       <PageHero label={`Deploy on ${ic.name}`} title="Index contracts" lead={`Three steps from the connected wallet on ${ic.name}: the factory, the router against ${ic.dexName}'s pools in ${q}, and the launch indexes with units from today's pool prices. The wallet that deploys becomes the owner of the router (fee and treasury) and of each index it creates (the supply cap).`} />
+      <Box sx={{ display: 'flex', gap: 1, mt: 3 }}>
+        {INDEX_CHAINS.map((c) => <Button key={c.key} component={Link} to={c.key === 'robinhood' ? '/deploy/index' : `/deploy/index/${c.key}`} sx={{ ...(c.key === ic.key ? Bt : Lt), backdropFilter: 'none', height: 34, px: 1.75 }}>{c.name}</Button>)}
+      </Box>
       <Panel sx={{ p: { xs: 3, md: 4 }, mt: 3, display: 'grid', gap: 2 }}>
         <Typography sx={{ fontSize: 16, fontWeight: 500 }}>1. Factory</Typography>
         <Box sx={{ fontSize: 13, color: t.color.textMuted, display: 'grid', gap: 0.5 }}>
@@ -87,26 +85,15 @@ export default function DeployIndexPage() {
       <Panel sx={{ p: { xs: 3, md: 4 }, mt: 2.5, display: 'grid', gap: 2 }}>
         <Typography sx={{ fontSize: 16, fontWeight: 500 }}>2. Router</Typography>
         <Box sx={{ fontSize: 13, color: t.color.textMuted, display: 'grid', gap: 0.5 }}>
-          <span>Bytecode: {(routerBytecode.length - 2) / 2} bytes, keccak {keccak256(routerBytecode).slice(0, 18)}… (PancakeSwap v3 router)</span>
-          <span>Constructor: {ic.dexName} factory {ic.dexFactory}, {q} {ic.quote.address}, {ic.feeToken === '0x0000000000000000000000000000000000000000' ? 'no fee-exempt token on this chain (fee never waived)' : 'the fee-exempt token'}, the treasury below, fee {DEFAULT_FEE_BPS} bps</span>
+          <span>Bytecode: {(routerBytecode.length - 2) / 2} bytes, keccak {keccak256(routerBytecode).slice(0, 18)}… ({ic.dex === 'slipstream' ? 'Slipstream router, Aerodrome Slipstream pools keyed by tick spacing' : 'Uniswap v3 router'})</span>
+          <span>Constructor: {ic.dexName} factory {ic.dexFactory}, {q} {ic.quote.address}, {ic.verdex === '0x0000000000000000000000000000000000000000' ? 'no fee-exempt token on this chain (fee never waived)' : 'the fee-exempt token'}, the treasury below, fee {DEFAULT_FEE_BPS} bps</span>
           <span>Currently configured: {ic.routerAddress || 'none'}</span>
         </Box>
-        <Field label={`Treasury address (receives the fee in ${q})`} value={treasury} onChange={setTreasury} placeholder="0x…" />
-        {account && !treasury && <Button onClick={() => setTreasury(account.address)} sx={{ ...Lt, backdropFilter: 'none', height: 32, px: 1.5, width: 'fit-content' }}>Use my wallet as the treasury</Button>}
-        <Field label="Fee in basis points on the quote side (0 to 100; 25 = 0.25%)" value={feeBps} onChange={setFeeBps} placeholder="25" />
-        {!feeOk && <Typography sx={{ fontSize: 12, color: t.color.red }}>A whole number from 0 to 100.</Typography>}
+        <Field label={ic.key === 'base' ? 'Treasury address (receives the fee in USDC; an EOA is fine until a treasury exists on Base)' : 'Treasury address (receives the fee)'} value={treasury} onChange={setTreasury} placeholder="0x…" />
         {treasury && !isAddress(treasury) && <Typography sx={{ fontSize: 12, color: t.color.red }}>Not an address.</Typography>}
-        <Button onClick={() => (account ? void doRouter() : openWalletMenu())} disabled={!!account && (!isAddress(treasury) || !feeOk || busy(rx))} sx={{ ...Bt, height: 44, width: 'fit-content' }}>{!account ? 'Connect wallet' : busy(rx) ? PHASE_LABEL[rx.phase] : 'Deploy the router'}</Button>
+        <Button onClick={() => (account ? void doRouter() : openWalletMenu())} disabled={!!account && (!isAddress(treasury) || busy(rx))} sx={{ ...Bt, height: 44, width: 'fit-content' }}>{!account ? 'Connect wallet' : busy(rx) ? PHASE_LABEL[rx.phase] : 'Deploy the router'}</Button>
         <TxLine x={rx} />
       </Panel>
-      {(fx.address || rx.address) && (
-        <Panel sx={{ p: { xs: 3, md: 4 }, mt: 2.5, display: 'grid', gap: 1.5, border: `1px solid ${t.color.mark}` }}>
-          <Typography sx={{ fontSize: 16, fontWeight: 500 }}>Addresses for the site</Typography>
-          <Typography sx={{ fontSize: 13, color: t.color.textMuted }}>Send these two lines to whoever maintains the site (they are public, not secret). Once they are in scripts/index-addresses.mjs, Index runs on {ic.name} and the contracts page checks them.</Typography>
-          <Box component="pre" sx={{ m: 0, p: 2, borderRadius: t.radius.input, background: t.color.raised, fontSize: 12, overflowX: 'auto' }}>{lines}</Box>
-          <Button onClick={() => { void navigator.clipboard.writeText(lines); setCopied(true) }} sx={{ ...Lt, backdropFilter: 'none', height: 36, px: 2, width: 'fit-content' }}>{copied ? 'Copied' : 'Copy'}</Button>
-        </Panel>
-      )}
       <Panel sx={{ p: { xs: 3, md: 4 }, mt: 2.5, display: 'grid', gap: 2 }}>
         <Typography sx={{ fontSize: 16, fontWeight: 500 }}>3. The launch indexes</Typography>
         <Field label="Factory address" value={factory} onChange={setFactory} placeholder="0x… from step 1" />

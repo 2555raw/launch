@@ -1,7 +1,7 @@
 import type { SxProps, Theme } from '@mui/material/styles'
 import { fonts, nt, t, z } from './tokens'
 
-// Primary button: white pill with black text; blue stays on accents.
+// Primary button: white pill with black text, as in Verdex; blue stays on accents.
 export const Bt: SxProps<Theme> = {
   border: 0,
   px: '19px',
@@ -31,7 +31,7 @@ export const Lt: SxProps<Theme> = {
   height: 44,
   gap: '8px',
   borderRadius: t.radius.button,
-  background: 'rgba(var(--ink),.1)',
+  background: 'rgba(255,255,255,.1)',
   backdropFilter: 'blur(15px)',
   WebkitBackdropFilter: 'blur(15px)',
   border: 0,
@@ -44,7 +44,7 @@ export const Lt: SxProps<Theme> = {
   whiteSpace: 'nowrap',
   transition: `background ${t.motion.base}, transform ${t.motion.base}`,
   '& .btn-arrow': { transition: `transform ${t.motion.base}` },
-  '&:hover': { background: 'rgba(var(--ink),.16)', transform: 'translateY(-1px)' },
+  '&:hover': { background: 'rgba(255,255,255,.16)', transform: 'translateY(-1px)' },
   '&:hover .btn-arrow': { transform: 'translateX(3px)' },
 }
 
@@ -96,7 +96,7 @@ export const Vg = {
   lineHeight: 1.2,
   letterSpacing: '-0.04em',
   color: t.color.textSoft,
-  background: 'rgba(var(--ink),.1)',
+  background: 'rgba(255,255,255,.1)',
 } as const
 
 // "Beta" tag on the logo.
@@ -110,7 +110,7 @@ export const pte = {
   fontWeight: 600,
   lineHeight: '14px',
   letterSpacing: '0.04em',
-  color: t.color.page,
+  color: '#000',
   background: t.color.green,
   pointerEvents: 'none',
 } as const
@@ -124,7 +124,7 @@ export const Zg = {
   color: t.color.text,
   textDecoration: 'none',
   transition: `color ${t.motion.base}`,
-  '&:hover': { color: t.color.text },
+  '&:hover': { color: t.color.green },
 } as const
 
 export const monoChip = {
@@ -175,7 +175,7 @@ export const tag = {
   px: '10px',
   py: '5px',
   borderRadius: '4px',
-  background: 'rgba(var(--ink),.1)',
+  background: 'rgba(255,255,255,.1)',
   color: t.color.textSoft,
   fontSize: 12,
   lineHeight: 1.2,
@@ -197,7 +197,7 @@ export const roundBtn = {
   background: t.color.chip,
   color: t.color.text,
   transition: `background ${t.motion.base}, color ${t.motion.base}, transform ${t.motion.base}`,
-  '&:hover': { background: 'rgba(var(--ink),.14)' },
+  '&:hover': { background: '#2A2A2A' },
   '&:focus-visible': { outline: `1px solid ${t.color.borderButtonHover}`, outlineOffset: 2 },
 } as const
 

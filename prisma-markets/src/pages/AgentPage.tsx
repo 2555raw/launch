@@ -26,7 +26,7 @@ function Label({ children }: { children: React.ReactNode }) {
 }
 function Choice({ on, onClick, children, disabled }: { on: boolean; onClick: () => void; children: React.ReactNode; disabled?: boolean }) {
   return (
-    <Box component="button" type="button" onClick={onClick} disabled={disabled} aria-pressed={on} sx={{ all: 'unset', cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.5 : 1, display: 'inline-flex', alignItems: 'center', gap: '8px', height: 34, px: '12px', borderRadius: t.radius.input, fontSize: 13, fontWeight: 500, letterSpacing: '-0.02em', color: on ? '#FFFFFF' : t.color.textSecondary, background: on ? t.color.accentGrad : t.color.chip, transition: `background ${t.motion.base}, color ${t.motion.base}`, '&:hover': { background: on ? t.color.accentGrad : '#2A2A2A', opacity: on ? 0.92 : 1 } }}>
+    <Box component="button" type="button" onClick={onClick} disabled={disabled} aria-pressed={on} sx={{ all: 'unset', cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.5 : 1, display: 'inline-flex', alignItems: 'center', gap: '8px', height: 34, px: '12px', borderRadius: t.radius.input, fontSize: 13, fontWeight: 500, letterSpacing: '-0.02em', color: on ? t.color.onAccent : t.color.textSecondary, background: on ? t.color.accent : t.color.chip, transition: `background ${t.motion.base}, color ${t.motion.base}`, '&:hover': { background: on ? t.color.cream : '#2A2A2A' } }}>
       {children}
     </Box>
   )
@@ -35,7 +35,7 @@ function Step({ n, icon, title, text }: { n: number; icon: React.ReactNode; titl
   return (
     <Panel sx={{ p: 3 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.text }}>{icon}</Box>
+        <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.mark }}>{icon}</Box>
         <Typography sx={{ ...t.type.caption, color: t.color.textFaint }}>0{n}</Typography>
       </Box>
       <Typography sx={{ ...t.type.cardTitle, color: t.color.text, mt: 2.5 }}>{title}</Typography>
@@ -52,10 +52,10 @@ function ProposalCard({ p, connected, onApprove, onDismiss }: { p: Proposal; con
   const where = p.kind === 'order' ? '/orders#orders' : p.kind === 'plan' ? '/auto-invest#plans' : p.kind === 'mandate' ? mandateUrl(p) : '/vaults#vaults'
   const whereLabel = p.kind === 'order' ? 'Orders' : p.kind === 'plan' ? 'Auto-Invest' : p.kind === 'mandate' ? 'Agent without you' : 'Vaults'
   return (
-    <Box sx={{ mt: 1.5, p: 2.5, borderRadius: t.radius.card, background: t.color.tile, border: `1px solid ${p.status === 'approved' ? 'rgba(176,123,87,.35)' : t.color.border}`, opacity: p.status === 'dismissed' ? 0.55 : 1 }}>
+    <Box sx={{ mt: 1.5, p: 2.5, borderRadius: t.radius.card, background: t.color.tile, border: `1px solid ${p.status === 'approved' ? 'rgba(90,138,245,.35)' : t.color.border}`, opacity: p.status === 'dismissed' ? 0.55 : 1 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
         {p.kind === 'vault' || p.kind === 'mandate' ? (
-          <Box sx={{ width: 36, height: 36, borderRadius: '10px', background: z.surface2, display: 'grid', placeItems: 'center', color: t.color.text }}>
+          <Box sx={{ width: 36, height: 36, borderRadius: '10px', background: z.surface2, display: 'grid', placeItems: 'center', color: t.color.mark }}>
             <SparkIcon size={18} />
           </Box>
         ) : (
@@ -67,7 +67,7 @@ function ProposalCard({ p, connected, onApprove, onDismiss }: { p: Proposal; con
           <Typography sx={{ fontSize: 12, color: t.color.textLabel, letterSpacing: '.04em', textTransform: 'uppercase' }}>{kind} · needs your approval</Typography>
           <Typography sx={{ fontSize: 16, fontWeight: 500, lineHeight: 1.25, mt: 0.25 }}>{p.summary}</Typography>
         </Box>
-        <Box sx={{ ...Vg, ml: 0, ...(p.status === 'approved' && { background: 'rgba(176,123,87,.16)', color: t.color.text }) }}>{p.status === 'pending' ? 'Proposed' : p.status === 'approved' ? 'Approved' : 'Dismissed'}</Box>
+        <Box sx={{ ...Vg, ml: 0, ...(p.status === 'approved' && { background: 'rgba(90,138,245,.16)', color: t.color.mark }) }}>{p.status === 'pending' ? 'Proposed' : p.status === 'approved' ? 'Approved' : 'Dismissed'}</Box>
       </Box>
       {p.kind === 'order' && (
         <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 1.5, display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
@@ -203,7 +203,7 @@ export default function AgentPage() {
     <Page>
       <PageHero
         label="Agent"
-        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.text }}>New</Box>}
+        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>New</Box>}
         title={
           <>
             Say it.
@@ -218,7 +218,7 @@ export default function AgentPage() {
         <Panel sx={{ p: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', minHeight: 560 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, px: { xs: 2.5, md: 3 }, py: 2, borderBottom: `1px solid ${t.color.border}` }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
-              <Box sx={{ width: 32, height: 32, borderRadius: '9px', background: t.color.page, border: `1px solid ${t.color.borderStrong}`, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+              <Box sx={{ width: 32, height: 32, borderRadius: '9px', background: '#000', border: `1px solid ${t.color.borderStrong}`, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                 <MarkIcon size={16} />
               </Box>
               <Box sx={{ minWidth: 0 }}>
@@ -253,7 +253,7 @@ export default function AgentPage() {
             )}
             {items.map((i) =>
               i.role === 'user' ? (
-                <Box key={i.id} sx={{ alignSelf: 'flex-end', maxWidth: '85%', px: 2, py: 1.25, borderRadius: '16px 16px 4px 16px', background: t.color.accentGrad, color: '#FFFFFF', fontSize: 15, lineHeight: 1.4 }}>
+                <Box key={i.id} sx={{ alignSelf: 'flex-end', maxWidth: '85%', px: 2, py: 1.25, borderRadius: '16px 16px 4px 16px', background: t.color.accent, color: t.color.onAccent, fontSize: 15, lineHeight: 1.4 }}>
                   {i.text}
                 </Box>
               ) : (
@@ -281,7 +281,7 @@ export default function AgentPage() {
               <Box sx={{ display: 'flex', color: t.color.textLabel }}>
                 <SearchIcon size={16} />
               </Box>
-              <InputBase value={text} onChange={(e) => setText(e.target.value)} placeholder={ready(config) ? 'Buy $250 of BABA below $105' : 'Add a key in Setup, or pick No key to try it'} inputProps={{ 'aria-label': 'Ask the agent' }} disabled={busy} sx={{ flex: 1, fontSize: 15, color: t.color.text, '& input::placeholder': { color: t.color.textLabel, opacity: 1 } }} />
+              <InputBase value={text} onChange={(e) => setText(e.target.value)} placeholder={ready(config) ? 'Buy $250 of NVDA below $200' : 'Add a key in Setup, or pick No key to try it'} inputProps={{ 'aria-label': 'Ask the agent' }} disabled={busy} sx={{ flex: 1, fontSize: 15, color: t.color.text, '& input::placeholder': { color: t.color.textLabel, opacity: 1 } }} />
             </Box>
             <Button type="submit" disabled={busy || !text.trim()} sx={{ ...Bt, height: 48, px: '18px', gap: 1 }}>
               Send
@@ -381,7 +381,7 @@ export default function AgentPage() {
       <Box sx={{ mt: { xs: 8, md: 12 } }}>
         <Typography component="h2" sx={{ ...t.type.h3, color: t.color.text }}>How it works</Typography>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0,1fr))' }, gap: 2.5, mt: 4 }}>
-          <Step n={1} icon={<SparkIcon size={20} />} title="Ask in plain words" text="Buy BABA if it drops 5%. A hundred dollars of gold every week. A China vault with three names. The agent looks up the assets, reads the price and your balances, and asks when something is missing." />
+          <Step n={1} icon={<SparkIcon size={20} />} title="Ask in plain words" text="Buy NVDA if it drops 5%. A hundred dollars of SPY every week. An AI vault with three names. The agent looks up the assets, reads the price and your balances, and asks when something is missing." />
           <Step n={2} icon={<CheckIcon size={20} />} title="Review the card" text="Every action comes back as a proposal with every field filled in: asset, chain, level, size, cadence, weights. Approve it or dismiss it. Nothing exists until you approve." />
           <Step n={3} icon={<LockIcon size={20} />} title="Your wallet confirms" text={`Approving saves the order, plan or vault on this device, exactly as if you had built it by hand. Each trade still runs through the best route and is confirmed in your wallet. ${BRAND.name} never holds keys or funds.`} />
         </Box>
@@ -390,7 +390,7 @@ export default function AgentPage() {
       <Panel sx={{ mt: { xs: 8, md: 12 }, p: { xs: 3, md: 5 }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 4, alignItems: 'center' }}>
         <Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Box sx={{ width: 40, height: 40, borderRadius: '10px', background: t.color.page, border: `1px solid ${t.color.borderStrong}`, display: 'grid', placeItems: 'center' }}>
+            <Box sx={{ width: 40, height: 40, borderRadius: '10px', background: '#000', border: `1px solid ${t.color.borderStrong}`, display: 'grid', placeItems: 'center' }}>
               <MarkIcon size={22} />
             </Box>
             <Box sx={{ ...Vg, ml: 0 }}>Bring your own key</Box>
@@ -405,7 +405,7 @@ export default function AgentPage() {
             ['No platform fee', PLATFORM_FEE > 0 ? `A ${(PLATFORM_FEE * 100).toFixed(2)}% ${BRAND.name} fee on each trade, shown before you confirm.` : `${BRAND.name} adds no fee to the trades the agent drafts.`],
           ].map(([k, v]) => (
             <Box key={k} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', p: 2, borderRadius: t.radius.panel, background: t.color.tile }}>
-              <Box sx={{ mt: '3px', color: t.color.text, display: 'flex' }}>
+              <Box sx={{ mt: '3px', color: t.color.mark, display: 'flex' }}>
                 <CheckIcon size={16} />
               </Box>
               <Box>
@@ -424,7 +424,7 @@ export default function AgentPage() {
           ['Where does my key go?', `Into localStorage on this device and, on each request, straight to the provider you chose over HTTPS. ${BRAND.name} has no backend in the loop and never sees it. Press Forget key in Setup to remove it.`],
           ['What does it cost?', `Your provider bills the tokens each request uses, typically a fraction of a cent for a short exchange. ${BRAND.name} charges nothing for the agent. The trades themselves carry the usual route fees.`],
           ['Which models work?', `Anthropic (default ${PROVIDERS[0].model}) and OpenAI (default ${PROVIDERS[1].model}) through their official APIs. You can type another model name in Setup. Without a key, a small built-in helper drafts the same cards from the common phrasings.`],
-          ['Can it see my whole portfolio?', 'It reads the balances of the stablecoins Baoqi pays with, the assets in your existing plans, orders and vaults, and any ticker you name. It reads nothing else, and only when you ask.'],
+          ['Can it see my whole portfolio?', 'It reads the balances of the stablecoins Assetra pays with, the assets in your existing plans, orders and vaults, and any ticker you name. It reads nothing else, and only when you ask.'],
           ['Does it give investment advice?', 'No. It explains what an asset or an order type is and drafts what you ask for. It is told not to predict prices or recommend positions.'],
         ].map(([qq, a]) => (
           <Box key={qq} sx={{ py: 2.5, borderTop: `1px solid ${t.color.border}` }}>

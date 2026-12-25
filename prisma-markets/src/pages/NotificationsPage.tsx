@@ -11,7 +11,7 @@ import { EarlyGate } from '../components/EarlyGate'
 import { Page, PageHero, Panel } from './common'
 
 const WHAT = [
-  ['Orders', 'a limit or stop order fills, on BNB Chain'],
+  ['Orders', 'a limit or stop order fills, on Robinhood Chain or Base'],
   ['Auto-Invest', 'a recurring buy runs, into a stock or into any index'],
   ['Vaults', 'a vault rebalances back to its targets'],
   ['Agent', 'your agent trades within its mandate'],
@@ -40,14 +40,14 @@ export default function NotificationsPage() {
   return (
     <EarlyGate path="/notifications">
       <Page>
-        <PageHero label="Notifications" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.text }}>New</Box>}
+        <PageHero label="Notifications" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>New</Box>}
           title={<>Know when<br />it runs.</>}
           lead="Everything that runs without you can now tell you when it ran. Turn on notifications and this phone or computer gets one when an order fills, a plan buys, a vault rebalances, your agent trades, or a loan or an option of yours moves. No account and no email: the device follows wallet addresses, nothing else." />
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) minmax(0,1fr)' }, gap: 2.5, mt: 4, alignItems: 'start' }}>
           <Panel sx={{ p: { xs: 2.5, md: 3 } }}>
             <Typography sx={{ fontSize: 16, fontWeight: 500 }}>This device</Typography>
             <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 1 }}>{on === null ? 'Checking…' : on ? `On, following ${list.length ? list.map(short).join(', ') : 'no wallet yet'}.` : 'Off.'}</Typography>
-            {iosNeedsApp && <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 1.5 }}>On iPhone, notifications work from the Baoqi app: tap Share, then Add to Home Screen, and open Baoqi from there.</Typography>}
+            {iosNeedsApp && <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 1.5 }}>On iPhone, notifications work from the Assetra app: tap Share, then Add to Home Screen, and open Assetra from there.</Typography>}
             {!pushSupported() && !iosNeedsApp && <Typography sx={{ fontSize: 13, color: t.color.red, mt: 1.5 }}>This browser has no push notifications.</Typography>}
             <Typography sx={{ ...t.type.overline, color: t.color.textLabel, mt: 2.5, mb: 1 }}>Wallets to follow (up to 5)</Typography>
             <Box sx={{ display: 'grid', gap: 0.75 }}>
@@ -63,14 +63,14 @@ export default function NotificationsPage() {
               {on && <Button onClick={() => void sendTest()} sx={{ ...Lt, backdropFilter: 'none', height: 44, px: 2 }}>Send a test</Button>}
               {on && <Button disabled={busy} onClick={() => void off()} sx={{ ...Lt, backdropFilter: 'none', height: 44, px: 2 }}>Turn off</Button>}
             </Box>
-            {msg && <Typography sx={{ fontSize: 12, color: msg.ok ? t.color.text : t.color.red, mt: 1.5 }}>{msg.text}</Typography>}
+            {msg && <Typography sx={{ fontSize: 12, color: msg.ok ? t.color.mark : t.color.red, mt: 1.5 }}>{msg.text}</Typography>}
           </Panel>
           <Panel sx={{ p: { xs: 2.5, md: 3 } }}>
             <Typography sx={{ fontSize: 16, fontWeight: 500 }}>What you hear about</Typography>
             <Box sx={{ display: 'grid', gap: 0.75, mt: 2 }}>
               {WHAT.map(([k, v]) => <Box key={k} sx={{ p: 1.25, borderRadius: t.radius.input, background: t.color.raised }}><Typography sx={{ fontSize: 13, fontWeight: 500 }}>{k}</Typography><Typography sx={{ fontSize: 12, color: t.color.textMuted }}>When {v}.</Typography></Box>)}
             </Box>
-            <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 2.5 }}>The Baoqi server watches the contracts and sends the push through your browser's own push service. It knows this device's push address and the wallets you chose, nothing more. Turn it off here any time.</Typography>
+            <Typography sx={{ fontSize: 12, color: t.color.textLabel, mt: 2.5 }}>The Assetra server watches the contracts and sends the push through your browser's own push service. It knows this device's push address and the wallets you chose, nothing more. Turn it off here any time.</Typography>
           </Panel>
         </Box>
       </Page>

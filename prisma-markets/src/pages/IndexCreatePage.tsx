@@ -9,9 +9,10 @@ import { Bt, Lt, Vg } from '../theme/styles'
 import { fmtCompact, useAssets, useChains } from '../lib/api'
 import { describeError, type ChainX } from '../lib/lifi'
 import { PHASE_LABEL, stockTokensOn, usePoolsOn, type Phase } from '../lib/pools'
-import { DEFAULT_INDEX_CHAIN, INDEX_CHAINS, indexChain } from '../lib/indexChains'
+import { INDEX_CHAINS, indexChain } from '../lib/indexChains'
 import { COMMUNITY_CAP, createIndex, createdIndex, planWeights, poolForOn } from '../lib/indexes'
 import { deepEnough } from '../lib/autopilot'
+import { useFeatureOpen } from '../lib/holding'
 import { resolveImg } from '../lib/img'
 import { useWallet } from '../components/wallet/WalletProvider'
 import { BacktestPanel } from '../components/BacktestPanel'
@@ -20,7 +21,7 @@ import { Page, PageHero, Panel } from './common'
 
 type Tx = { phase: Phase; hash?: string; error?: string }
 const Label = ({ children }: { children: React.ReactNode }) => <Typography sx={{ ...t.type.overline, color: t.color.textLabel, mb: 1.25 }}>{children}</Typography>
-const nameProblem = (n: string) => (n.trim().length < 3 ? 'At least 3 characters.' : n.length > 40 ? 'At most 40 characters.' : /^\s*rodra/i.test(n) ? 'This name prefix is reserved by the index factory.' : null)
+const nameProblem = (n: string) => (n.trim().length < 3 ? 'At least 3 characters.' : n.length > 40 ? 'At most 40 characters.' : /^\s*verdex/i.test(n) ? 'This name prefix is reserved by the index factory.' : null)
 const symbolProblem = (s: string) => (!/^[A-Z0-9]{2,8}$/.test(s) ? '2 to 8 letters or digits.' : /^VX/.test(s) ? 'Tickers starting with VX are reserved by the index factory.' : null)
 
 export default function IndexCreatePage() {
@@ -28,6 +29,7 @@ export default function IndexCreatePage() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const ic = indexChain(params.get('chain') ?? undefined)
+  const baseOpen = useFeatureOpen('/index/community', wallet.account?.address)
   const { data: chains } = useChains()
   const chain = chains?.find((c) => c.id === ic.id) as ChainX | undefined
   const assets = useAssets()
@@ -43,7 +45,7 @@ export default function IndexCreatePage() {
   const setW = (i: number, v: string) => setPicked((p) => p.map((x, k) => (k === i ? { ...x, weight: Math.max(0, Number(v) || 0) / 100 } : x)))
   const sum = picked.reduce((s, x) => s + x.weight, 0)
   const plan = useMemo(() => (pools.data && picked.length ? planWeights(ic, name.trim(), symbol, picked, stocks, pools.data) : null), [pools.data, picked, ic, name, symbol, stocks])
-  const problem = (!ic.deployed ? `The index contracts are not on ${ic.name} yet. Making an index opens the moment they are.` : null) ?? nameProblem(name) ?? symbolProblem(symbol) ?? (picked.length < 2 ? 'Pick at least 2 stocks.' : Math.abs(sum - 1) > 0.002 ? 'Weights must add up to 100%.' : plan?.missing.length ? `No deep pool for ${plan.missing.join(', ')}.` : null)
+  const problem = nameProblem(name) ?? symbolProblem(symbol) ?? (picked.length < 2 ? 'Pick at least 2 stocks.' : Math.abs(sum - 1) > 0.002 ? 'Weights must add up to 100%.' : plan?.missing.length ? `No deep pool for ${plan.missing.join(', ')}.` : null)
   const shown = stocks.filter((s) => !q || s.ticker.toLowerCase().includes(q.toLowerCase()) || s.name.toLowerCase().includes(q.toLowerCase())).slice(0, q ? 40 : 24)
   const go = async () => {
     if (!wallet.walletClient || !wallet.account || !plan || problem) return
@@ -58,12 +60,12 @@ export default function IndexCreatePage() {
   }
   const page = (
     <Page>
-      <PageHero label="Make your own index" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(176,123,87,.16)', color: t.color.text }}>New</Box>}
+      <PageHero label="Make your own index" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>New</Box>}
         title={<>Your stocks. Your ticker.<br />Your index.</>}
         lead={`Up to 20 tokenized stocks at your weights, as a real ERC-20 on ${ic.name} backed by the stocks themselves. Anyone can buy it, sell it or redeem it for the stocks through the same router as the featured indexes. The units are fixed at creation and nobody can change them, including you. You pay the gas; there is nothing else to pay.`}
         action={<Button component={Link} to="/index/community" sx={{ ...Lt, height: 44, px: 2.5 }}>Community indexes</Button>} />
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 3 }}>
-        {INDEX_CHAINS.filter((c) => c.deployed && INDEX_CHAINS.length > 1).map((c) => <Box key={c.key} component="button" type="button" onClick={() => { setParams(c.key === DEFAULT_INDEX_CHAIN.key ? {} : { chain: c.key }); setPicked([]) }} aria-pressed={c.key === ic.key} sx={{ all: 'unset', cursor: 'pointer', ...Vg, ml: 0, ...(c.key === ic.key && { background: t.color.accentGrad, color: '#FFFFFF' }) }}>{c.name}</Box>)}
+        {INDEX_CHAINS.filter((c) => c.deployed && (c.key === 'robinhood' || baseOpen)).map((c) => <Box key={c.key} component="button" type="button" onClick={() => { setParams(c.key === 'robinhood' ? {} : { chain: c.key }); setPicked([]) }} aria-pressed={c.key === ic.key} sx={{ all: 'unset', cursor: 'pointer', ...Vg, ml: 0, ...(c.key === ic.key && { background: t.color.accent, color: t.color.onAccent }) }}>{c.name}</Box>)}
       </Box>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) 420px' }, gap: 2.5, mt: 4, alignItems: 'start' }}>
         <Panel sx={{ p: { xs: 2.5, md: 3 } }}>
@@ -71,7 +73,7 @@ export default function IndexCreatePage() {
           <InputBase value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a ticker or a name" inputProps={{ 'aria-label': 'Search stocks' }} sx={{ width: '100%', height: 40, px: 1.5, borderRadius: t.radius.input, background: t.color.hover, fontSize: 14 }} />
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 1.5 }}>
             {shown.map((s) => { const on = picked.some((x) => x.ticker === s.ticker); return (
-              <Box key={s.address} component="button" type="button" onClick={() => toggle(s.ticker)} aria-pressed={on} sx={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 0.75, height: 32, px: 1.25, borderRadius: t.radius.input, fontSize: 13, fontWeight: 500, background: on ? t.color.accentGrad : t.color.chip, color: on ? '#FFFFFF' : t.color.text }}>
+              <Box key={s.address} component="button" type="button" onClick={() => toggle(s.ticker)} aria-pressed={on} sx={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 0.75, height: 32, px: 1.25, borderRadius: t.radius.input, fontSize: 13, fontWeight: 500, background: on ? t.color.accent : t.color.chip, color: on ? t.color.onAccent : t.color.text }}>
                 <Avatar src={resolveImg(s.logo)} sx={{ width: 16, height: 16, background: z.surface2, fontSize: 8 }}>{s.ticker[0]}</Avatar>{s.ticker}
               </Box>) })}
             {!pools.data && <Typography sx={{ fontSize: 13, color: t.color.textMuted }}>Reading the pools on {ic.name}…</Typography>}
@@ -110,5 +112,5 @@ export default function IndexCreatePage() {
       </Box>
     </Page>
   )
-  return <EarlyGate path="/index/create">{page}</EarlyGate>
+  return <EarlyGate path={ic.key === 'base' ? '/index/community' : '/index/create'}>{page}</EarlyGate>
 }

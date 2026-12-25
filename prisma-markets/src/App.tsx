@@ -1,46 +1,70 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { Box } from '@mui/material'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import { EarlyGate } from './components/EarlyGate'
 import { t } from './theme/tokens'
 import { Nav } from './components/Nav'
 import { Footer } from './components/Footer'
 import { WalletDialog } from './components/wallet/WalletButton'
 import { TabBar } from './components/TabBar'
-import { StatusBar } from './components/StatusBar'
 import { InstallSheet } from './components/InstallSheet'
 import { DueBuys } from './components/DueBuys'
 import { Landing } from './landing/Landing'
 
 const AssetsPage = lazy(() => import('./pages/AssetsPage'))
 const IssuersPage = lazy(() => import('./pages/IssuersPage'))
+const BasketsPage = lazy(() => import('./pages/BasketsPage'))
+const DiscoverPage = lazy(() => import('./pages/DiscoverPage'))
+const PoolsPage = lazy(() => import('./pages/PoolsPage'))
+const LendPage = lazy(() => import('./pages/LendPage'))
 const PortfolioPage = lazy(() => import('./pages/PortfolioPage'))
 const AutoInvestPage = lazy(() => import('./pages/AutoInvestPage'))
 const VaultsPage = lazy(() => import('./pages/VaultsPage'))
+const StrategiesPage = lazy(() => import('./pages/StrategiesPage'))
 const OrdersPage = lazy(() => import('./pages/OrdersPage'))
 const AgentPage = lazy(() => import('./pages/AgentPage'))
 const StockPoolsPage = lazy(() => import('./pages/StockPoolsPage'))
+const AssetYieldPage = lazy(() => import('./pages/AssetYieldPage'))
+const LaunchPage = lazy(() => import('./pages/LaunchPage'))
+const PrivateMarketsPage = lazy(() => import('./pages/PrivateMarketsPage'))
+const AutoPilotPage = lazy(() => import('./pages/AutoPilotPage'))
 const IndexPage = lazy(() => import('./pages/IndexPage'))
+const DeployIndexPage = lazy(() => import('./pages/DeployIndexPage'))
+const SolanaPage = lazy(() => import('./pages/SolanaPage'))
+const OrdersWithoutYouPage = lazy(() => import('./pages/OrdersWithoutYouPage'))
+const DeployOrdersPage = lazy(() => import('./pages/DeployOrdersPage'))
+const VaultsWithoutYouPage = lazy(() => import('./pages/VaultsWithoutYouPage'))
+const DeployVaultsPage = lazy(() => import('./pages/DeployVaultsPage'))
+const AgentWithoutYouPage = lazy(() => import('./pages/AgentWithoutYouPage'))
+const DeployAgentPage = lazy(() => import('./pages/DeployAgentPage'))
 const StockPage = lazy(() => import('./pages/StockPage'))
 const IndexCreatePage = lazy(() => import('./pages/IndexCreatePage'))
 const IndexViewPage = lazy(() => import('./pages/IndexViewPage'))
 const CommunityIndexesPage = lazy(() => import('./pages/CommunityIndexesPage'))
+const GiftPage = lazy(() => import('./pages/GiftPage'))
+const TermPage = lazy(() => import('./pages/TermPage'))
+const OptionsPage = lazy(() => import('./pages/OptionsPage'))
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage'))
 const AppPage = lazy(() => import('./pages/AppPage'))
+const IdlePage = lazy(() => import('./pages/IdlePage'))
+const GiftClaimPage = lazy(() => import('./pages/GiftClaimPage'))
+const SharePage = lazy(() => import('./pages/SharePage'))
 const WatchlistPage = lazy(() => import('./pages/WatchlistPage'))
+const IndexAutoInvestPage = lazy(() => import('./pages/IndexAutoInvestPage'))
+const LeaguePage = lazy(() => import('./pages/LeaguePage'))
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { PageSkeleton } from './components/Skeleton'
 import { AlertWatcher } from './components/AlertWatcher'
+const CopyPage = lazy(() => import('./pages/CopyPage'))
+const LendMarketsPage = lazy(() => import('./pages/LendMarketsPage'))
+const DeployLendPage = lazy(() => import('./pages/DeployLendPage'))
+const LeveragePage = lazy(() => import('./pages/LeveragePage'))
+const DeployLeveragePage = lazy(() => import('./pages/DeployLeveragePage'))
+const DeployAutoInvestPage = lazy(() => import('./pages/DeployAutoInvestPage'))
 const DocsPage = lazy(() => import('./pages/DocsPage'))
 const LegalPage = lazy(() => import('./pages/LegalPage'))
 const QuantumPage = lazy(() => import('./pages/QuantumPage'))
-const DeployIndexPage = lazy(() => import('./pages/DeployIndexPage'))
-const QuantumVaultPage = lazy(() => import('./pages/QuantumVaultPage'))
-const PqWalletDemoPage = lazy(() => import('./pages/PqWalletDemoPage'))
-const DeployVaultPage = lazy(() => import('./pages/DeployVaultPage'))
-const ContractsPage = lazy(() => import('./pages/ContractsPage'))
 const ChangelogPage = lazy(() => import('./pages/ChangelogPage'))
-const TokenPage = lazy(() => import('./pages/TokenPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
 function BgLayer() {
@@ -54,7 +78,7 @@ function BgLayer() {
         overflow: 'hidden',
         background: t.color.page,
         transition: 'background .3s cubic-bezier(0.25, 0.8, 0.25, 1)',
-        '&::before': { content: '""', position: 'absolute', left: '50%', top: -320, width: 1100, height: 640, transform: 'translateX(-50%)', background: 'radial-gradient(50% 50%, rgba(176,123,87,.10) 0%, rgba(0,0,0,0) 100%)', opacity: 1, transition: 'opacity .3s cubic-bezier(0.25, 0.8, 0.25, 1)' },
+        '&::before': { content: '""', position: 'absolute', left: '50%', top: -320, width: 1100, height: 640, transform: 'translateX(-50%)', background: 'radial-gradient(50% 50%, rgba(90,138,245,.10) 0%, rgba(0,0,0,0) 100%)', opacity: 1, transition: 'opacity .3s cubic-bezier(0.25, 0.8, 0.25, 1)' },
       }}
     />
   )
@@ -66,36 +90,59 @@ const TITLES: [string, string][] = [
   ['/issuers', 'Issuers'],
   ['/rwa-baskets/discover', 'Discover Baskets'],
   ['/rwa-baskets', 'Baskets'],
+  ['/rwa-pools', 'Tokenized Pools'],
   ['/pools', 'Stock Pools'],
+  ['/yield', 'Asset Yield'],
+  ['/launch', 'Launchpad'],
+  ['/private-markets', 'Private Markets'],
+  ['/lend', 'Lend and Borrow'],
   ['/portfolio', 'Portfolio'],
+  ['/auto-invest/without-you', 'Auto-Invest without you'],
   ['/auto-invest', 'Auto-Invest'],
+  ['/deploy/auto-invest', 'Deploy Auto-Invest'],
   ['/index', 'Index'],
+  ['/lend/markets', 'Stock Lend'],
+  ['/deploy/lend', 'Deploy Stock Lend'],
+  ['/leverage', 'Leverage'],
+  ['/deploy/leverage', 'Deploy Leverage'],
+  ['/deploy/index', 'Deploy an Index'],
+  ['/solana', 'Solana baskets'],
+  ['/orders/without-you', 'Orders without you'],
+  ['/deploy/orders', 'Deploy Orders without you'],
+  ['/vaults/without-you', 'Vaults without you'],
+  ['/deploy/vaults', 'Deploy Vaults without you'],
+  ['/agent/without-you', 'Agent without you'],
+  ['/deploy/agent', 'Deploy Agent without you'],
   ['/index/create', 'Make your own index'],
   ['/index/community', 'Community indexes'],
+  ['/gift', 'Gift a stock'],
+  ['/lend/term', 'Term loans'],
+  ['/options', 'Stock options'],
   ['/notifications', 'Notifications'],
-  ['/app', 'The Baoqi app'],
+  ['/app', 'The Assetra app'],
+  ['/earn/idle', 'Yield on idle USDG'],
+  ['/gift/claim', 'A gift for you'],
+  ['/share', 'Share cards'],
   ['/watchlist', 'Watchlist'],
+  ['/index/auto-invest', 'Auto-Invest into any index'],
+  ['/league', 'Index league'],
+  ['/copy', 'Copy a wallet'],
   ['/vaults', 'Vaults'],
+  ['/strategies', 'Strategies'],
   ['/orders', 'Orders'],
   ['/agent', 'Agent'],
   ['/docs', 'Docs'],
   ['/quantum', 'Quantum security'],
-  ['/quantum/vault', 'Quantum Vault'],
-  ['/quantum/testnet', 'Post-quantum wallet demo'],
-  ['/deploy/vault', 'Deploy the Quantum Vault'],
-  ['/contracts', 'Verify the smart contracts'],
-  ['/deploy/index', 'Deploy Index'],
   ['/changelog', 'What’s new'],
-  ['/token', '$BAOQI'],
   ['/terms', 'Terms of Service'],
   ['/privacy', 'Privacy Policy'],
 ]
-const BASE_TITLE = 'Baoqi: Chinese stocks and commodities onchain'
+const BASE_TITLE = 'Assetra: one marketplace for tokenized assets'
 function RouteTitle() {
   const { pathname } = useLocation()
   useEffect(() => {
     const hit = TITLES.find(([p]) => pathname === p || pathname.startsWith(p + '/'))
-    document.title = hit ? `${hit[1]} · Baoqi` : BASE_TITLE
+    document.title = hit ? `${hit[1]} · Assetra` : BASE_TITLE
   }, [pathname])
   return null
 }
@@ -124,68 +171,62 @@ export default function App() {
             <Route path="/assets" element={<AssetsPage />} />
             <Route path="/assets/:ticker" element={<EarlyGate path="/stock"><StockPage /></EarlyGate>} />
             <Route path="/issuers" element={<IssuersPage />} />
-            <Route path="/rwa-baskets" element={<Navigate to="/index" replace />} />
-            <Route path="/rwa-baskets/discover" element={<Navigate to="/index" replace />} />
-            <Route path="/rwa-pools" element={<Navigate to="/pools" replace />} />
+            <Route path="/rwa-baskets" element={<BasketsPage />} />
+            <Route path="/rwa-baskets/discover" element={<DiscoverPage />} />
+            <Route path="/rwa-pools" element={<PoolsPage />} />
             <Route path="/pools" element={<EarlyGate path="/pools"><StockPoolsPage /></EarlyGate>} />
-            <Route path="/private-markets" element={<Navigate to="/assets" replace />} />
-            <Route path="/lend" element={<Navigate to="/index" replace />} />
+            <Route path="/yield" element={<EarlyGate path="/yield"><AssetYieldPage /></EarlyGate>} />
+            <Route path="/launch" element={<EarlyGate path="/launch"><LaunchPage /></EarlyGate>} />
+            <Route path="/private-markets" element={<EarlyGate path="/private-markets"><PrivateMarketsPage /></EarlyGate>} />
+            <Route path="/lend" element={<LendPage />} />
             <Route path="/portfolio" element={<PortfolioPage />} />
             <Route path="/auto-invest" element={<EarlyGate path="/auto-invest"><AutoInvestPage /></EarlyGate>} />
+            <Route path="/auto-invest/without-you" element={<EarlyGate path="/auto-invest/without-you"><AutoPilotPage /></EarlyGate>} />
+            <Route path="/deploy/auto-invest" element={<DeployAutoInvestPage />} />
             <Route path="/index" element={<EarlyGate path="/index"><IndexPage /></EarlyGate>} />
             <Route path="/index/create" element={<IndexCreatePage />} />
+            <Route path="/index/auto-invest" element={<IndexAutoInvestPage />} />
             <Route path="/index/community" element={<CommunityIndexesPage />} />
+            <Route path="/gift" element={<GiftPage />} />
+            <Route path="/lend/term" element={<TermPage />} />
+            <Route path="/options" element={<OptionsPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/app" element={<AppPage />} />
+            <Route path="/earn/idle" element={<IdlePage />} />
+            <Route path="/gift/claim" element={<GiftClaimPage />} />
+            <Route path="/share" element={<SharePage />} />
             <Route path="/watchlist" element={<WatchlistPage />} />
+            <Route path="/league" element={<LeaguePage />} />
             <Route path="/index/:chain/:address" element={<EarlyGate path="/index/create"><IndexViewPage /></EarlyGate>} />
+            <Route path="/deploy/index" element={<DeployIndexPage />} />
+            <Route path="/deploy/index/:chainKey" element={<DeployIndexPage />} />
+            <Route path="/solana" element={<EarlyGate path="/solana"><SolanaPage /></EarlyGate>} />
+            <Route path="/orders/without-you" element={<EarlyGate path="/orders/without-you"><OrdersWithoutYouPage /></EarlyGate>} />
+            <Route path="/deploy/orders" element={<DeployOrdersPage />} />
+            <Route path="/vaults/without-you" element={<EarlyGate path="/vaults/without-you"><VaultsWithoutYouPage /></EarlyGate>} />
+            <Route path="/deploy/vaults" element={<DeployVaultsPage />} />
+            <Route path="/agent/without-you" element={<EarlyGate path="/agent/without-you"><AgentWithoutYouPage /></EarlyGate>} />
+            <Route path="/deploy/agent" element={<DeployAgentPage />} />
+            <Route path="/copy" element={<EarlyGate path="/copy"><CopyPage /></EarlyGate>} />
+            <Route path="/lend/markets" element={<EarlyGate path="/lend/markets"><LendMarketsPage /></EarlyGate>} />
+            <Route path="/deploy/lend" element={<DeployLendPage />} />
+            <Route path="/leverage" element={<EarlyGate path="/leverage"><LeveragePage /></EarlyGate>} />
+            <Route path="/deploy/leverage" element={<DeployLeveragePage />} />
             <Route path="/vaults" element={<EarlyGate path="/vaults"><VaultsPage /></EarlyGate>} />
+            <Route path="/strategies" element={<EarlyGate path="/strategies"><StrategiesPage /></EarlyGate>} />
             <Route path="/orders" element={<EarlyGate path="/orders"><OrdersPage /></EarlyGate>} />
             <Route path="/agent" element={<EarlyGate path="/agent"><AgentPage /></EarlyGate>} />
             <Route path="/docs" element={<DocsPage />} />
             <Route path="/quantum" element={<QuantumPage />} />
-            <Route path="/quantum/vault" element={<QuantumVaultPage />} />
-            <Route path="/quantum/testnet" element={<PqWalletDemoPage />} />
             <Route path="/changelog" element={<ChangelogPage />} />
-            <Route path="/token" element={<TokenPage />} />
             <Route path="/terms" element={<LegalPage kind="terms" />} />
             <Route path="/privacy" element={<LegalPage kind="privacy" />} />
-            <Route path="/agent/without-you" element={<Navigate to="/" replace />} />
-          <Route path="/auto-invest/without-you" element={<Navigate to="/" replace />} />
-          <Route path="/copy" element={<Navigate to="/" replace />} />
-          <Route path="/deploy/agent" element={<Navigate to="/" replace />} />
-          <Route path="/deploy/auto-invest" element={<Navigate to="/" replace />} />
-          <Route path="/deploy/index" element={<DeployIndexPage />} />
-          <Route path="/deploy/vault" element={<DeployVaultPage />} />
-          <Route path="/deploy/index/:chainKey" element={<Navigate to="/deploy/index" replace />} />
-          <Route path="/contracts" element={<ContractsPage />} />
-          <Route path="/deploy/lend" element={<Navigate to="/" replace />} />
-          <Route path="/deploy/leverage" element={<Navigate to="/" replace />} />
-          <Route path="/deploy/orders" element={<Navigate to="/" replace />} />
-          <Route path="/deploy/vaults" element={<Navigate to="/" replace />} />
-          <Route path="/gift" element={<Navigate to="/" replace />} />
-          <Route path="/gift/claim" element={<Navigate to="/" replace />} />
-          <Route path="/launch" element={<Navigate to="/" replace />} />
-          <Route path="/league" element={<Navigate to="/" replace />} />
-          <Route path="/lend/markets" element={<Navigate to="/" replace />} />
-          <Route path="/lend/term" element={<Navigate to="/" replace />} />
-          <Route path="/leverage" element={<Navigate to="/" replace />} />
-          <Route path="/options" element={<Navigate to="/" replace />} />
-          <Route path="/orders/without-you" element={<Navigate to="/" replace />} />
-          <Route path="/share" element={<Navigate to="/" replace />} />
-          <Route path="/solana" element={<Navigate to="/" replace />} />
-          <Route path="/strategies" element={<Navigate to="/" replace />} />
-          <Route path="/vaults/without-you" element={<Navigate to="/" replace />} />
-          <Route path="/yield" element={<Navigate to="/" replace />} />
-          <Route path="/earn/idle" element={<Navigate to="/" replace />} />
-          <Route path="/index/auto-invest" element={<Navigate to="/" replace />} />
-          <Route path="*" element={<NotFoundPage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
         </ErrorBoundary>
       </Box>
       <Footer />
-      <StatusBar />
       <TabBar />
       <InstallSheet />
       <AlertWatcher />

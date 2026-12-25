@@ -1,29 +1,18 @@
 import { createTheme } from '@mui/material/styles'
-import { DARK, LIGHT, fonts } from './tokens'
+import { fonts, t } from './tokens'
 
 export const theme = createTheme({
   cssVariables: { colorSchemeSelector: 'class' },
   colorSchemes: {
-    light: {
-      palette: {
-        mode: 'light',
-        primary: { main: LIGHT.accent, contrastText: LIGHT.onAccent },
-        secondary: { main: LIGHT.green },
-        error: { main: LIGHT.red },
-        background: { default: LIGHT.page, paper: LIGHT.menu },
-        text: { primary: LIGHT.text, secondary: LIGHT.textSecondary },
-        divider: LIGHT.border,
-      },
-    },
     dark: {
       palette: {
         mode: 'dark',
-        primary: { main: DARK.accent, contrastText: DARK.onAccent },
-        secondary: { main: DARK.green },
-        error: { main: DARK.red },
-        background: { default: DARK.page, paper: DARK.menu },
-        text: { primary: DARK.text, secondary: DARK.textSecondary },
-        divider: DARK.border,
+        primary: { main: t.color.accent, contrastText: t.color.onAccent },
+        secondary: { main: t.color.green },
+        error: { main: t.color.red },
+        background: { default: t.color.page, paper: t.color.menu },
+        text: { primary: t.color.text, secondary: t.color.textSecondary },
+        divider: t.color.border,
       },
     },
   },
@@ -35,8 +24,6 @@ export const theme = createTheme({
     button: { textTransform: 'none', fontWeight: 500, letterSpacing: '-0.04em' },
   },
   components: {
-    // Logos sit next to their name, so they are decorative: an empty alt keeps screen readers from reading file names.
-    MuiAvatar: { defaultProps: { alt: '' } },
     MuiButtonBase: { defaultProps: { disableRipple: true } },
     MuiButton: {
       defaultProps: { disableRipple: true, disableElevation: true },

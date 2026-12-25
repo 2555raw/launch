@@ -1,4 +1,4 @@
-// Daily candles of one pool, through the Assetra API's thirty-minute cache (/api/candles/<chain>/<pool>), and the
+// Daily candles of one pool, through the Assetria API's thirty-minute cache (/api/candles/<chain>/<pool>), and the
 // small amount of maths the charts and backtests need on top of them.
 import { useQuery } from '@tanstack/react-query'
 import { verifiedJson } from './pq'

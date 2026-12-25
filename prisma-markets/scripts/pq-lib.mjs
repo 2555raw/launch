@@ -18,13 +18,13 @@ function storedSeed() {
   const dir = process.env.RAILWAY_VOLUME_MOUNT_PATH || process.env.PQ_SEED_DIR
   if (!dir) return null
   try {
-    const file = join(dir, '.assetra', 'pq-seed')
+    const file = join(dir, '.assetria', 'pq-seed')
     if (existsSync(file)) {
       const hex = readFileSync(file, 'utf8').trim()
       if (/^[0-9a-f]{64}$/.test(hex)) return Buffer.from(hex, 'hex')
     }
     const fresh = randomBytes(32)
-    mkdirSync(join(dir, '.assetra'), { recursive: true, mode: 0o700 })
+    mkdirSync(join(dir, '.assetria'), { recursive: true, mode: 0o700 })
     writeFileSync(file, fresh.toString('hex'), { mode: 0o600, flag: 'wx' })
     return fresh
   } catch (e) {
@@ -36,7 +36,7 @@ const seed = /^[0-9a-fA-F]{64}$/.test(seedHex) ? Buffer.from(seedHex, 'hex') : (
 const { publicKey, secretKey } = ml_dsa65.keygen(new Uint8Array(seed))
 const keyId = createHash('sha256').update(publicKey).digest('hex').slice(0, 16)
 // Encryption keys for the private channel, derived from the same seed with their own labels.
-const sub = (label, n) => new Uint8Array(hkdfSync('sha256', seed, Buffer.alloc(0), `assetra-pq/${label}`, n))
+const sub = (label, n) => new Uint8Array(hkdfSync('sha256', seed, Buffer.alloc(0), `assetria-pq/${label}`, n))
 const kem = ml_kem768.keygen(sub('ml-kem-768', 64))
 const xSecret = sub('x25519', 32)
 const xPublic = x25519.getPublicKey(xSecret)
@@ -64,7 +64,7 @@ export function pqSign(body) {
 // The private channel. The browser encapsulates a secret to our ML-KEM-768 key and runs X25519 with an
 // ephemeral key; both secrets go through HKDF-SHA256 into an AES-256-GCM key, so the message stays private
 // unless both the lattice and the curve are broken. The reply is sealed under the same key.
-const INFO = 'assetra-pq-channel-v1'
+const INFO = 'assetria-pq-channel-v1'
 const b = (s) => Buffer.from(String(s ?? ''), 'base64')
 export function pqOpen(env) {
   if (!env || env.pq !== 1) return null

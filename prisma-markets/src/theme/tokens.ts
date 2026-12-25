@@ -1,4 +1,4 @@
-// Design tokens for Assetra: near-black surfaces, LT Remark display type, Geist UI type, and the
+// Design tokens for Assetria: near-black surfaces, LT Remark display type, Geist UI type, and the
 // project blue (#5A8AF5 on dark, #1346E7 as its deep tone) as the one accent.
 export const t = {
   color: {
@@ -113,8 +113,8 @@ export const gutterPx = {
 
 // The product's own name. Change it here and every page, title and card follows.
 export const BRAND = {
-  name: 'Assetra',
-  wordmark: 'ASSETRA',
+  name: 'Assetria',
+  wordmark: 'ASSETRIA',
 } as const
 
 // The company's X (Twitter) profile; set VITE_X_URL to the account link.
@@ -123,12 +123,12 @@ export const SOCIAL = { x: (import.meta.env.VITE_X_URL as string | undefined) ||
 // The company behind the site, as named in the Terms of Service and the Privacy Policy. Fill these in
 // before launch; while a value is empty the legal pages use neutral wording in its place.
 export const LEGAL = {
-  entity: '', // registered company name, e.g. "Assetra Ltd."
+  entity: '', // registered company name, e.g. "Assetria Ltd."
   jurisdiction: '', // governing law and courts, e.g. "England and Wales"
-  email: '', // contact for legal and privacy requests, e.g. "legal@assetra.xyz"
+  email: '', // contact for legal and privacy requests, e.g. "legal@assetria.xyz"
   updated: '12 December 2026',
 }
 
-// The Verdex token on Robinhood Chain. Assetra has no token; the Third-party contracts it uses read this
+// The Verdex token on Robinhood Chain. Assetria has no token; the Third-party contracts it uses read this
 // one to waive their own router fees, so the pages that show those fees need its address.
 export const VERDEX_TOKEN_ADDRESS = '0x96f455a90a80dcf0c2df6703ea4ba3bedf286e43'

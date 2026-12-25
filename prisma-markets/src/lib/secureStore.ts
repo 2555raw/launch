@@ -13,7 +13,7 @@ export const secureStatus = () => ({ state, items: mem.size })
 
 function idb(): Promise<IDBDatabase> {
   return new Promise((res, rej) => {
-    const r = indexedDB.open('assetra-secure', 1)
+    const r = indexedDB.open('assetria-secure', 1)
     r.onupgradeneeded = () => r.result.createObjectStore('k')
     r.onsuccess = () => res(r.result)
     r.onerror = () => rej(r.error)
@@ -35,7 +35,7 @@ async function loadKey(): Promise<CryptoKey> {
 }
 const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u))
 const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
-const AAD = new TextEncoder().encode('assetra-secure-v1')
+const AAD = new TextEncoder().encode('assetria-secure-v1')
 
 async function encrypt(name: string, value: string) {
   if (!key) return

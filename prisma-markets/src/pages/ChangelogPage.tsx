@@ -13,8 +13,8 @@ const ENTRIES: Entry[] = [
   { date: '12 December 2026', tag: 'Security', title: 'Encrypted storage on your device', body: 'Your AI model key and followed wallets are now stored with AES-256-GCM under a key your browser cannot export. Values saved in plain text by earlier versions are encrypted automatically.' },
   { date: '12 December 2026', tag: 'Security', title: 'Post-quantum signed data', body: 'Every price, pool, index and chart is now signed with ML-DSA-65 (NIST FIPS 204) and verified in your browser before it is shown. The public API carries the same signatures.', to: '/quantum' },
   { date: '12 December 2026', tag: 'New', title: 'Quantum exposure checker', body: 'See whether a wallet’s public key has been revealed on Ethereum, Base, Arbitrum, Optimism, Polygon and BNB Chain, and what that means.', to: '/quantum' },
-  { date: '12 December 2026', tag: 'New', title: 'MetaMask, Rabby, Coinbase Wallet and Phantom', body: 'Connect any of the four in one click on desktop, or open Assetra inside the wallet’s own app on your phone.' },
-  { date: '12 December 2026', tag: 'New', title: 'Assetra in Chinese', body: 'The whole site in Simplified Chinese with one tap on 中文. Tickers and brand names stay as they are.' },
+  { date: '12 December 2026', tag: 'New', title: 'MetaMask, Rabby, Coinbase Wallet and Phantom', body: 'Connect any of the four in one click on desktop, or open Assetria inside the wallet’s own app on your phone.' },
+  { date: '12 December 2026', tag: 'New', title: 'Assetria in Chinese', body: 'The whole site in Simplified Chinese with one tap on 中文. Tickers and brand names stay as they are.' },
   { date: '12 December 2026', tag: 'Improved', title: 'Charts and asset pages', body: 'Cleaner candle charts that ignore stray trades in thin pools, and clear states for assets with no on-chain pool yet.' },
   { date: '12 December 2026', tag: 'Improved', title: 'Terms of Service and Privacy Policy', body: 'Rewritten in full, with numbered clauses, a contents rail and a plain-language risk disclosure.', to: '/terms' },
 ]

@@ -137,15 +137,15 @@ const server = http.createServer((req, res) => {
 // link shared to X, Telegram or iMessage shows what it points to.
 const PAGES = [
   ['/quantum', 'Quantum security', 'Every price and chart signed with ML-DSA-65, NIST’s post-quantum standard, and verified in your browser. Check your wallet’s quantum exposure.'],
-  ['/changelog', 'What’s new', 'Everything Assetra ships that you can see, newest first.'],
+  ['/changelog', 'What’s new', 'Everything Assetria ships that you can see, newest first.'],
   ['/assets', 'All tokenized assets', 'Tokenized stocks, ETFs, commodities and treasuries from every issuer, side by side, with the best price across every chain.'],
   ['/rwa-baskets', 'Baskets', 'Build, buy and automate baskets of tokenized assets in one transaction.'],
   ['/issuers', 'Issuers', 'Every issuer of tokenized assets, side by side.'],
   ['/lend', 'Lend and Borrow', 'Lend and borrow against tokenized assets, from your own wallet.'],
   ['/portfolio', 'Portfolio', 'Everything you hold, across every chain.'],
-  ['/docs', 'Docs', 'How Assetra works.'],
-  ['/terms', 'Terms of Service', 'The terms on which you may use Assetra.'],
-  ['/privacy', 'Privacy Policy', 'How Assetra handles information.'],
+  ['/docs', 'Docs', 'How Assetria works.'],
+  ['/terms', 'Terms of Service', 'The terms on which you may use Assetria.'],
+  ['/privacy', 'Privacy Policy', 'How Assetria handles information.'],
 ]
 let assetIndex = null
 function assetMeta(ticker) {
@@ -166,7 +166,7 @@ function sendPage(req, res, path) {
   let html = readFileSync(file, 'utf8')
   if (hit) {
     const [title, desc] = hit
-    const full = `${title} · Assetra`
+    const full = `${title} · Assetria`
     html = html
       .replace(/<title>[^<]*<\/title>/, `<title>${esc(full)}</title>`)
       .replace(/(<meta name="description" content=")[^"]*/, `$1${esc(desc)}`)
@@ -183,7 +183,7 @@ function sendPage(req, res, path) {
   res.writeHead(200, { ...headers, 'content-length': Buffer.byteLength(html) })
   return req.method === 'HEAD' ? res.end() : res.end(html)
 }
-server.listen(PORT, () => { console.log(`assetra serving ${ROOT} on :${PORT}`); if (!process.env.NO_WARM) setTimeout(warmCandles, 20_000); setInterval(() => pushPass((m) => console.log(`[push] ${m}`)).catch(() => {}), 90_000) })
+server.listen(PORT, () => { console.log(`assetria serving ${ROOT} on :${PORT}`); if (!process.env.NO_WARM) setTimeout(warmCandles, 20_000); setInterval(() => pushPass((m) => console.log(`[push] ${m}`)).catch(() => {}), 90_000) })
 // Keep every stock pool's daily candles in the cache, so charts, backtests and the league load at once. The fetches
 // are paced inside the API library; a full round takes a few minutes and runs every twenty-five.
 async function warmCandles() {

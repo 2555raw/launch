@@ -68,7 +68,7 @@ export function DueBuys() {
       if (notified.current.has(d.key)) continue
       notified.current.add(d.key)
       try {
-        if (typeof Notification !== 'undefined' && Notification.permission === 'granted') new Notification(`Assetra: ${d.title}`, { body: 'Open Assetra to confirm it.', tag: d.key })
+        if (typeof Notification !== 'undefined' && Notification.permission === 'granted') new Notification(`Assetria: ${d.title}`, { body: 'Open Assetria to confirm it.', tag: d.key })
       } catch {
         /* not supported */
       }

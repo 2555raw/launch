@@ -5,7 +5,7 @@
 // reply comes back sealed under the same key.
 import { pqKeyInfo } from './pq'
 
-const INFO = new TextEncoder().encode('assetra-pq-channel-v1')
+const INFO = new TextEncoder().encode('assetria-pq-channel-v1')
 const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u))
 const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
 const cat = (...a: Uint8Array[]) => {

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Box } from '@mui/material'
 
 // The hero illustration: an isometric launch line drawn as thin white line art on black. A feed pad
-// sends a belt into the central press, whose housing carries the Assetra mark in relief; a READY
+// sends a belt into the central press, whose housing carries the Assetria mark in relief; a READY
 // tile, a monitor and a blue LAUNCH key sit on the block in front; a second belt runs on to the
 // launch tower, and two pipes curve round to the rocket's pad. Two parts move, from one clock:
 // the mark sinks into its housing and rises again, and the rocket's nose cone is lifted on three
@@ -102,11 +102,11 @@ const band = (cx: number, cy: number, z: number, r: number) => {
   return `M${f(x - RX * r)} ${f(y)} A${f(RX * r)} ${f(RY * r)} 0 0 0 ${f(x + RX * r)} ${f(y)}`
 }
 
-// ---------- the Assetra mark as three extruded triangles ----------
+// ---------- the Assetria mark as three extruded triangles ----------
 
 // The mark as a raised plate: its outline is mapped onto the plane at height z with one SVG matrix
 // (turned 45° in the world so it reads upright on screen), then stacked from z0 to z1 for the sides.
-// The press stamps the A of Assetra: a solid letter in the same white line art as the rest, its outline
+// The press stamps the A of Assetria: a solid letter in the same white line art as the rest, its outline
 // and counter extruded from the housing. Walls facing the viewer are drawn back to front, then the top.
 const A_OUTER: P2[] = [[38, 6], [62, 6], [94, 94], [70, 94], [64, 76], [36, 76], [30, 94], [6, 94]]
 const A_HOLE: P2[] = [[50, 34], [42.5, 58], [57.5, 58]]

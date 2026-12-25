@@ -87,7 +87,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         setAccount({ address: accounts[0] as `0x${string}`, chainId: parseInt(chainHex, 16), connector: w })
         bind(w)
         try {
-          localStorage.setItem('assetra.wallet', w.uuid)
+          localStorage.setItem('assetria.wallet', w.uuid)
         } catch {
           /* ignore */
         }
@@ -103,7 +103,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let saved: string | null = null
     try {
-      saved = localStorage.getItem('assetra.wallet') ?? localStorage.getItem('verdex.wallet')
+      saved = localStorage.getItem('assetria.wallet') ?? localStorage.getItem('verdex.wallet')
     } catch {
       /* ignore */
     }
@@ -127,7 +127,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     listeners.current = null
     setAccount(null)
     try {
-      localStorage.removeItem('assetra.wallet')
+      localStorage.removeItem('assetria.wallet')
       localStorage.removeItem('verdex.wallet')
     } catch {
       /* ignore */

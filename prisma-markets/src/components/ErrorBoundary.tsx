@@ -5,7 +5,7 @@ import { Box, Button, Typography } from '@mui/material'
 import { BRAND, t } from '../theme/tokens'
 import { Bt, Lt } from '../theme/styles'
 
-const RELOADED = 'assetra.chunk-reload'
+const RELOADED = 'assetria.chunk-reload'
 const isChunkError = (e: unknown) => e instanceof Error && /dynamically imported module|Importing a module script failed|Failed to fetch dynamically|ChunkLoadError/i.test(e.message)
 
 type Props = { children: ReactNode; resetKey?: string }

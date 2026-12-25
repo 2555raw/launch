@@ -439,7 +439,8 @@ function renderLaunch() {
     const tk = tick.value.trim().toUpperCase() || "SYMBOL";
     $("#pvName").textContent = nm;
     $("#pvPair").textContent = `$${tk} / ${s.onchain}`;
-    $("#pvIcon").innerHTML = imgURL ? `<img src="${imgURL}" alt="">` : (name.value.trim() ? nm[0].toUpperCase() : "?");
+    if (imgURL) { const im = new Image(); im.alt = ""; im.src = imgURL; $("#pvIcon").replaceChildren(im); }
+    else $("#pvIcon").textContent = name.value.trim() ? nm[0].toUpperCase() : "?";
     $("#pvPool").textContent = s.onchain;
     $("#nameCount").textContent = `${name.value.length}/64`;
     $("#descCount").textContent = `${desc.value.length}/280`;
@@ -468,13 +469,22 @@ function renderLaunch() {
   tick.addEventListener("input", () => { tick.value = tick.value.replace(/[^a-z0-9]/gi, "").toUpperCase(); update(); });
 
   $("#upload").addEventListener("click", () => $("#file").click());
+  // data: URL rather than blob:, because the host's own CSP header only allows data: images
   $("#file").addEventListener("change", (e) => {
     const f = e.target.files[0];
     if (!f) return;
-    if (imgURL) URL.revokeObjectURL(imgURL);
-    imgURL = URL.createObjectURL(f);
-    $("#upload").innerHTML = `<img src="${imgURL}" alt="Token image">`;
-    update();
+    if (!/^image\/(png|jpe?g|gif|webp|avif|svg\+xml)$/.test(f.type)) { toast("Use a PNG, JPG, GIF or WebP image."); return; }
+    if (f.size > 5 * 1024 * 1024) { toast("Image too large: up to 5 MB."); return; }
+    const r = new FileReader();
+    r.onload = () => {
+      imgURL = String(r.result);
+      const img = new Image();
+      img.alt = "Token image";
+      img.src = imgURL;
+      $("#upload").replaceChildren(img);
+      update();
+    };
+    r.readAsDataURL(f);
   });
   update();
   onPrices(() => { draw(); update(); });

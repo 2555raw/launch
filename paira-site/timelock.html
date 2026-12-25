@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://bsc-rpc.publicnode.com https://api.dexscreener.com; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Timelock the launchpad — Pearity</title>
+  <link rel="icon" href="assets/favicon.svg">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <meta name="theme-color" content="#16180d">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Source+Sans+3:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .dp { max-width: 780px; margin: 0 auto; padding: 70px 24px 110px; }
+    .dp h1 { font-weight: 300; font-size: 48px; letter-spacing: -.01em; }
+    .dp > p { color: #c9c4a4; margin: 12px 0 28px; line-height: 1.6; }
+    .dp-card { background: var(--card); color: var(--ink); border-radius: 8px; padding: 22px 24px; margin-bottom: 14px; }
+    .dp-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+    .dp-step { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--pear-dark); margin-bottom: 6px; }
+    .dp-kv { display: grid; grid-template-columns: 190px 1fr; gap: 8px 14px; font-size: 13.5px; align-items: center; }
+    .dp-kv > span:nth-child(odd) { color: var(--muted); }
+    .mono { font-family: "JetBrains Mono", monospace; word-break: break-all; }
+    .dp input { width: 100%; font: 14px "JetBrains Mono", monospace; padding: 11px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
+    .dp label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; }
+    .dp .hint { font-size: 12.5px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
+    .dp .btn { margin-top: 14px; }
+    .dp .btn[disabled] { opacity: .45; pointer-events: none; }
+    .dp-status { font-size: 14px; margin-top: 12px; line-height: 1.55; }
+    .dp-status.err { color: #c0392b; }
+    .cp { font: 600 11px "JetBrains Mono", monospace; margin-left: 8px; padding: 2px 7px; border: 1px solid var(--line); border-radius: 4px; background: #fff; cursor: pointer; color: var(--ink); }
+    .ok { color: #3d6b0a; font-weight: 600; }
+    .wait { color: #9a6a00; font-weight: 600; }
+    ol.steps { margin: 6px 0 0 18px; font-size: 13.5px; line-height: 1.7; }
+  </style>
+</head>
+<body data-page="">
+<div id="site-header"></div>
+<main class="dp">
+  <h1>Timelock the launchpad</h1>
+  <p>Hands the launchpad's owner powers (stock list, treasury, launch fee) to OpenZeppelin's <b>TimelockController</b>, controlled by your Safe multisig. After that, every change has to be scheduled in public and wait the delay before it can run. Nothing here sees your keys: each step is confirmed in your wallet or your Safe.</p>
+
+  <div class="dp-card">
+    <div class="dp-step">NOW</div>
+    <h3>Current state</h3>
+    <div class="dp-kv">
+      <span>Launchpad</span><span class="mono" id="sLp"></span>
+      <span>Owner</span><span class="mono" id="sOwner">…</span>
+      <span>Pending owner</span><span class="mono" id="sPending">…</span>
+      <span>Timelock</span><span class="mono" id="sTl">not set</span>
+      <span>Timelock delay</span><span id="sDelay">—</span>
+    </div>
+  </div>
+
+  <div class="dp-card">
+    <div class="dp-step">STEP 1</div>
+    <h3>Create your Safe first</h3>
+    <ol class="steps">
+      <li>Open <a href="https://app.safe.global" target="_blank" rel="noopener">app.safe.global</a>, choose <b>BNB Smart Chain</b> and create a Safe.</li>
+      <li>Add the owners (for example 3 wallets you control on different devices) and a threshold (for example 2 of 3).</li>
+      <li>Copy the Safe address and paste it below.</li>
+    </ol>
+    <label for="safe">Safe address (will propose and execute changes)</label>
+    <input id="safe" placeholder="0x…" autocomplete="off" spellcheck="false">
+    <label for="hours">Delay, in hours</label>
+    <input id="hours" value="48" inputmode="numeric">
+    <div class="hint">48 hours is common: long enough for anyone to notice a change and react, short enough to fix things. Minimum here is 24.</div>
+  </div>
+
+  <div class="dp-card">
+    <div class="dp-step">STEP 2</div>
+    <h3>Deploy the timelock</h3>
+    <button class="btn btn-dark" data-connect>Connect wallet</button>
+    <button class="btn btn-dark" id="deployBtn" disabled>Deploy TimelockController</button>
+    <div class="hint">Any wallet can deploy it; it gets no rights. Proposer and executor: your Safe. Admin: none. Cost: about 1.6M gas, under 0.001 BNB.</div>
+    <label for="tlIn">Already deployed? Paste its address</label>
+    <input id="tlIn" placeholder="0x… timelock address" autocomplete="off" spellcheck="false">
+    <div class="dp-status" id="deployStatus"></div>
+  </div>
+
+  <div class="dp-card">
+    <div class="dp-step">STEP 3</div>
+    <h3>Offer ownership to the timelock</h3>
+    <button class="btn btn-dark" id="offerBtn" disabled>Transfer ownership to the timelock</button>
+    <div class="hint">Connect with the launchpad's current owner wallet. This only nominates the timelock: you stay the owner until step 5.</div>
+    <div class="dp-status" id="offerStatus"></div>
+  </div>
+
+  <div class="dp-card">
+    <div class="dp-step">STEP 4 · IN YOUR SAFE</div>
+    <h3>Schedule the acceptance</h3>
+    <div class="hint" style="margin-top:0">In your Safe: <b>New transaction → Transaction Builder</b>. Paste the timelock address, then the ABI below, choose <b>schedule</b> and fill in:</div>
+    <div class="dp-kv" style="margin-top:12px" id="schedKv"></div>
+    <div class="hint">Sign with your Safe owners and execute. The delay starts then.</div>
+  </div>
+
+  <div class="dp-card">
+    <div class="dp-step">STEP 5 · IN YOUR SAFE, AFTER THE DELAY</div>
+    <h3>Execute the acceptance</h3>
+    <div class="hint" style="margin-top:0">Same as step 4, but choose <b>execute</b> with the same target, value, data, predecessor and salt (no delay field).</div>
+    <div class="dp-kv" style="margin-top:12px"><span>Status</span><span id="opState">—</span></div>
+    <div class="hint">Once executed, the owner shown at the top becomes the timelock. From then on, every change is scheduled the same way: the Safe schedules, everyone can see it on BscScan, and it runs only after the delay.</div>
+  </div>
+</main>
+<div id="site-footer"></div>
+<script src="app.js"></script>
+<script src="nav.js"></script>
+<script type="module" src="timelock-page.mjs"></script>
+</body>
+</html>

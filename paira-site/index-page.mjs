@@ -9,7 +9,7 @@ if (LAUNCHPAD) {
   document.getElementById("lpNote").innerHTML = `Launchpad contract: <a href="https://bscscan.com/address/${LAUNCHPAD}#code" target="_blank" rel="noopener">${short(LAUNCHPAD)} ↗</a>. Each launch records its ML-DSA-44 public key and signature on-chain so anyone can verify them; the lattice signature itself is not checked by the contract. None of these contracts has had a third-party audit.`;
   (async () => {
     // Launches can't be removed on-chain; these are only left off the home page (duplicates, tests).
-    const HIDDEN = new Set(["0x5e2ea229bc6f66e886230e2853f1f065d01ffb91"]);
+    const HIDDEN = new Set(["0x5e2ea229bc6f66e886230e2853f1f065d01ffb91", "0x15929ce961fd4d88c6f5858cb2c928d55c19e4cc"]);
     const all = await pub.readContract({ address: LAUNCHPAD, abi: launchpadAbi, functionName: "getLaunches", args: [0n, 12n] });
     const ls = all.map((l, i) => [l, i]).filter(([l]) => !HIDDEN.has(l.token.toLowerCase())).slice(0, 6);
     if (!ls.length) return;

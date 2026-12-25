@@ -288,23 +288,80 @@ function renderLanding() {
 }
 
 /* Price bar above the nav: BNB, then the 12 stock tokens, scrolling. */
+/* TradingView symbols: the US-traded shares each stock token follows (HKEX charts can't be embedded). */
+const TV = { BABAB: "NYSE:BABA", JDon: "NASDAQ:JD", BIDUon: "NASDAQ:BIDU", LIon: "NASDAQ:LI", BILIon: "NASDAQ:BILI", TCENTx: "OTC:TCEHY", PDDon: "NASDAQ:PDD", NTESon: "NASDAQ:NTES", NIOon: "NYSE:NIO", TCOMon: "NASDAQ:TCOM", FUTUon: "NASDAQ:FUTU", BNB: "BINANCE:BNBUSDT" };
+const USDT_BSC = "0x55d398326f99059fF775485246999027B3197955";
+const BNB_ICON = (w = 16) => `<svg width="${w}" height="${w}" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#F3BA2F"/><path fill="#fff" d="M12.1 14.2 16 10.3l3.9 3.9 2.3-2.3L16 5.7l-6.2 6.2 2.3 2.3zm-6.4 1.8 2.3-2.3 2.3 2.3-2.3 2.3-2.3-2.3zm6.4 1.8L16 21.7l3.9-3.9 2.3 2.3L16 26.3l-6.2-6.2 2.3-2.3zm9.7-1.8 2.3-2.3 2.3 2.3-2.3 2.3-2.3-2.3zM18.3 16 16 13.7 14.3 15.4l-.2.2-.4.4L16 18.3l2.3-2.3z"/></svg>`;
+
+/* Asset panel: live TradingView chart, on-chain price and liquidity, buy on PancakeSwap. */
+function openAsset(key) {
+  const isBnb = key === "BNB";
+  const s = isBnb ? null : STOCKS.find((x) => x.onchain === key);
+  if (!isBnb && !s) return;
+  let m = $("#assetModal");
+  if (!m) {
+    m = document.createElement("div");
+    m.id = "assetModal";
+    m.className = "am";
+    m.innerHTML = `<div class="am-back" data-close></div><div class="am-card" role="dialog" aria-modal="true" aria-labelledby="amTitle"><button class="am-x" type="button" data-close aria-label="Close">×</button><div id="amBody"></div></div>`;
+    document.body.append(m);
+    m.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) closeAsset(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !m.hidden) closeAsset(); });
+  }
+  const sym = TV[key];
+  const chart = sym
+    ? `<iframe class="am-chart" title="${isBnb ? "BNB" : s.n} chart on TradingView" loading="lazy" referrerpolicy="no-referrer"
+        src="https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(sym)}&interval=60&theme=dark&style=1&locale=en&timezone=Etc%2FUTC&hide_side_toolbar=1&allow_symbol_change=0&saveimage=0&toolbarbg=16180d"></iframe>`
+    : `<div class="am-chart am-nochart">No embeddable chart: ${s.n} trades only in Hong Kong, and TradingView doesn't allow Hong Kong charts on other sites.</div>`;
+  const pct = (v) => `<span class="${cls(v)}">${v >= 0 ? "▲" : "▼"} ${Math.abs(v).toFixed(2)}%</span>`;
+  const usd = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `$${(v / 1e3).toFixed(1)}K` : `$${Math.round(v)}`);
+  const ext = `target="_blank" rel="noopener"`;
+  let head, stats, actions, note;
+  if (isBnb) {
+    head = `<span class="am-logo">${BNB_ICON(40)}</span><div><h3 id="amTitle">BNB</h3><small>BNB Chain's native coin</small></div>`;
+    stats = `<div><small>Price</small><b>${BNB.live ? `$${BNB.usd.toFixed(2)}` : "—"}</b></div><div><small>24h</small><b>${BNB.live ? pct(BNB.ch) : "—"}</b></div>`;
+    actions = `<a class="btn btn-white" href="https://pancakeswap.finance/swap?chain=bsc&inputCurrency=${USDT_BSC}&outputCurrency=BNB" ${ext}>Buy BNB on PancakeSwap ↗</a>`;
+    note = `Chart: BNB/USDT on Binance, live.`;
+  } else {
+    const liq = s.live && s.liq ? usd(s.liq) : "no liquid pool";
+    head = `${logo(s, "xl")}<div><h3 id="amTitle">${s.n} <span class="am-tk">${s.onchain}</span></h3><small>${s.code} · issued on BNB Chain by ${s.src}</small></div>`;
+    stats = `<div><small>On-chain price</small><b>${fmtPx(s).replace("≈ ", "")}${s.live ? "" : ` <em class="muted">est.</em>`}</b></div><div><small>24h</small><b>${s.live ? pct(s.ch) : "—"}</b></div><div><small>Pool liquidity</small><b>${liq}</b></div>`;
+    actions = `<a class="btn btn-white" href="https://pancakeswap.finance/swap?chain=bsc&inputCurrency=${USDT_BSC}&outputCurrency=${s.addr}" ${ext}>Buy ${s.onchain} on PancakeSwap ↗</a>
+      <a class="btn btn-glass" href="launch.html?s=${s.onchain}">Launch a token paired with ${s.onchain}</a>
+      <a class="am-link" href="https://bscscan.com/token/${s.addr}" ${ext}>BscScan ↗</a><a class="am-link" href="https://dexscreener.com/bsc/${s.addr}" ${ext}>DexScreener ↗</a>`;
+    note = (sym ? `Chart: ${sym.split(":")[1]} on ${sym.split(":")[0]}, the US-traded shares of ${s.n}. The ${s.onchain} token has its own price, set by its on-chain pool. ` : "")
+      + (!s.live ? `<b>${s.onchain} has no pool with real liquidity right now: buying it may cost far more than the stock is worth.</b>` : s.liq < 10000 ? `<b>Thin liquidity: large buys move the price a lot.</b>` : "");
+  }
+  $("#amBody").innerHTML = `<div class="am-head">${head}</div><div class="am-stats">${stats}</div>${chart}<p class="am-note">${note}</p><div class="am-act">${actions}</div>`;
+  m.hidden = false;
+  document.body.classList.add("am-open");
+  m.querySelector(".am-x").focus();
+}
+function closeAsset() {
+  const m = $("#assetModal");
+  if (!m) return;
+  m.hidden = true;
+  $("#amBody").innerHTML = ""; // unloads the chart
+  document.body.classList.remove("am-open");
+}
+
 function renderPriceBar() {
   const el = $("#pbarTape");
   if (!el) return;
   document.body.classList.add("has-pbar");
   const arrow = (v) => `<em class="${cls(v)}">${v >= 0 ? "▲" : "▼"}${Math.abs(v).toFixed(2)}%</em>`;
-  const bnbIcon = `<svg width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#f3ba2f"/><path fill="#1b1b1b" d="m12 5.6 1.9 1.9-4.6 4.6L7.4 10.2zm2.9 2.9 1.9 1.9-6.5 6.5-1.9-1.9zm-8.7 2.9 1.9 1.9-1.9 1.9L4.3 13.3zm11.6 0 1.9 1.9-6.5 6.5-1.9-1.9z"/></svg>`;
   const FEATURED = ["BABAB", "TCENTx", "JDon", "BIDUon", "PDDon", "BILIon"];
   const draw = () => {
-    const items = [`<span class="pb-i">${bnbIcon}<b>BNB</b>${BNB.live ? `$${BNB.usd.toFixed(2)} ${arrow(BNB.ch)}` : "…"}</span>`];
+    const items = [`<button type="button" class="pb-i" data-asset="BNB" title="BNB · chart and buy">${BNB_ICON(15)}<b>BNB</b><span>${BNB.live ? `$${BNB.usd.toFixed(2)}` : "…"}</span>${BNB.live ? arrow(BNB.ch) : ""}</button>`];
     FEATURED.map((t) => STOCKS.find((s) => s.onchain === t)).forEach((s) =>
-      items.push(`<a class="pb-i" href="launch.html?s=${s.onchain}">${logo(s)}<b>${s.n.replace(" Holdings", "")}</b>${fmtPx(s).replace("≈ ", "")} ${s.live ? arrow(s.ch) : `<em class="muted">est.</em>`}</a>`));
+      items.push(`<button type="button" class="pb-i" data-asset="${s.onchain}" title="${s.n} · chart and buy">${logo(s)}<b>${s.n.replace(" Holdings", "")}</b><span>${fmtPx(s).replace("≈ ", "")}</span>${s.live ? arrow(s.ch) : `<em class="muted">est.</em>`}</button>`));
     el.innerHTML = items.join("");
     fit();
   };
   // show only the items that fit whole; never a cut-off price
   const fit = () => [...el.children].forEach((c) => { c.style.visibility = ""; c.style.visibility = c.offsetLeft + c.offsetWidth > el.clientWidth ? "hidden" : ""; });
   window.addEventListener("resize", fit);
+  el.addEventListener("click", (e) => { const b = e.target.closest("[data-asset]"); if (b) openAsset(b.dataset.asset); });
   draw();
   onPrices(draw);
   // install as an app (uses manifest.webmanifest); browsers without the prompt get instructions

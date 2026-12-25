@@ -689,3 +689,37 @@ body.has-pbar .toast { bottom: 44px; }
 .tok-safe li { margin-bottom: 8px; }
 @media (max-width: 800px) { .tok-stats { grid-template-columns: repeat(2, 1fr); gap: 18px; } .tok-grid { grid-template-columns: 1fr; } .tok-ca .mono { font-size: 13px; } }
 #liveBox { margin-bottom: 72px; }
+
+/* price bar items as buttons */
+.pbar-tape { gap: 4px; }
+.pb-i { font: inherit; background: none; border: 0; cursor: pointer; padding: 3px 9px; border-radius: 5px; gap: 6px; transition: background .15s; }
+.pb-i:hover, .pb-i:focus-visible { background: rgba(253,248,230,.08); outline: none; }
+.pb-i > span { color: #e9e9e2; }
+.pb-i svg { flex: none; }
+.pb-i + .pb-i { position: relative; }
+.pb-i + .pb-i::before { content: ""; position: absolute; left: -2px; top: 7px; bottom: 7px; width: 1px; background: #2a2b21; }
+
+/* asset panel */
+.am { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px; }
+.am[hidden] { display: none; }
+.am-back { position: absolute; inset: 0; background: rgba(10,11,6,.72); backdrop-filter: blur(4px); }
+.am-card { position: relative; width: min(920px, 100%); max-height: calc(100vh - 40px); overflow: auto; background: #16180d; color: #f3efdf; border: 1px solid #2e2f26; border-radius: 12px; padding: 22px 24px 20px; box-shadow: 0 40px 90px -30px rgba(0,0,0,.8); }
+.am-x { position: absolute; right: 14px; top: 10px; background: none; border: 0; color: #9c9c95; font-size: 28px; line-height: 1; cursor: pointer; }
+.am-x:hover { color: #fff; }
+.am-head { display: flex; align-items: center; gap: 14px; }
+.am-head .logo, .am-logo { width: 44px; height: 44px; border-radius: 10px; flex: none; }
+.am-head h3 { font-size: 22px; font-weight: 600; }
+.am-tk { font: 500 13px "JetBrains Mono", monospace; color: #c9c4a4; margin-left: 6px; }
+.am-head small { color: #9c9c95; font-size: 13px; }
+.am-stats { display: flex; gap: 36px; margin: 18px 0 14px; }
+.am-stats small { display: block; font-size: 12px; color: #9c9c95; }
+.am-stats b { display: block; margin-top: 3px; font: 500 18px "JetBrains Mono", monospace; }
+.am-stats .up { color: #ff6b5e; } .am-stats .down { color: #4fd18b; }
+.am-chart { display: block; width: 100%; height: 440px; border: 0; border-radius: 8px; background: #0e0f09; }
+.am-nochart { display: grid; place-items: center; text-align: center; padding: 30px; color: #9c9c95; font-size: 14px; }
+.am-note { margin: 12px 0 0; font-size: 12.5px; line-height: 1.55; color: #9c9c95; }
+.am-note b { color: #f0c36a; font-weight: 600; }
+.am-act { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.am-link { color: #c9c4a4; font-size: 13px; margin-left: 6px; }
+body.am-open { overflow: hidden; }
+@media (max-width: 700px) { .am-card { padding: 18px 16px; } .am-chart { height: 320px; } .am-stats { gap: 20px; } }

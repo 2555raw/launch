@@ -1,99 +1,111 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+SC:wght@500;900&display=swap" rel="stylesheet">
+<!-- Pearity reel: same cut timing as the reference (26 cuts, then logo + typed name), 8.567s, synced to its audio. -->
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+SC:wght@500;900&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{width:1920px;height:1080px;overflow:hidden;background:#000;font-family:"Source Sans 3",sans-serif}
 #stage{position:relative;width:1920px;height:1080px;overflow:hidden}
-.sc{position:absolute;inset:0;opacity:0;overflow:hidden}
+.cd{position:absolute;inset:0;display:none;overflow:hidden;transform-origin:50% 50%}
+.light{background:#ecece6}
 canvas.mk{position:absolute;inset:0;width:1920px;height:1080px;image-rendering:pixelated}
-.logo{position:absolute;image-rendering:pixelated}
-.logo svg{width:100%;height:100%;display:block}
-.c{left:50%;top:50%;transform:translate(-50%,-50%)}
-
-/* 1 market + giant words */
-#s1 .tint{position:absolute;inset:0;background:linear-gradient(rgba(28,20,12,.80),rgba(28,20,12,.86))}
-#s1 .dots{position:absolute;inset:0;background-image:radial-gradient(rgba(253,248,230,.22) 1.6px,transparent 1.8px);background-size:60px 60px}
-#s1 .big{position:absolute;left:0;white-space:nowrap;font-family:"Pixelify Sans";font-weight:700;color:rgba(170,120,72,.55);letter-spacing:.02em;line-height:1}
-#s1 .big.top{font-size:420px;top:-120px}
-#s1 .big.bot{font-family:"Noto Sans SC";font-weight:900;font-size:430px;bottom:-170px;color:rgba(170,120,72,.42)}
-
-/* 2 light grid */
-#s2{background:#f2f2ec}
-#s2 .gl{position:absolute;background:#dcdcd2}
-
-/* 3 word carousel */
-#s3{background:#000}
-#s3 .row{position:absolute;top:50%;left:0;height:60px;margin-top:-30px;white-space:nowrap}
-#s3 .w{position:absolute;top:0;font:500 30px "Source Sans 3";color:#fff;line-height:60px;transform:translateX(-50%)}
-
-/* 4 phone profile */
-#s4 .tint{position:absolute;inset:0;background:rgba(10,10,6,.55)}
-.phone{position:absolute;width:470px;height:960px;border-radius:64px;background:#000;border:7px solid #a88a5e;box-shadow:0 0 0 2px #3b2f1d,0 60px 120px -30px rgba(0,0,0,.8);overflow:hidden}
-.phone .isl{position:absolute;left:50%;top:16px;width:126px;height:34px;margin-left:-63px;border-radius:20px;background:#000;z-index:3}
-.phone .time{position:absolute;left:44px;top:20px;font:600 20px "Source Sans 3";color:#fff;z-index:3}
-.phone .hdr{position:absolute;left:0;right:0;top:0;height:200px;background:#8f9e22 url(x-header-tw.png) center/cover}
-.phone .pfp{position:absolute;left:24px;top:150px;width:112px;height:112px;border-radius:50%;background:#fdf8e6;border:5px solid #000;display:grid;place-items:center}
-.phone .pfp div{width:74px;height:74px;image-rendering:pixelated}
-.phone .follow{position:absolute;right:22px;top:214px;padding:9px 24px;border-radius:30px;background:#fff;color:#000;font:700 19px "Source Sans 3"}
-.phone .nm{position:absolute;left:26px;top:280px;right:26px;color:#fff}
-.phone .nm b{font:700 30px "Source Sans 3";display:flex;align-items:center;gap:8px}
-.phone .nm b i{width:24px;height:24px;border-radius:50%;background:#1d9bf0;display:inline-grid;place-items:center;font:700 15px sans-serif;color:#fff;font-style:normal}
-.phone .nm small{display:block;font:400 20px "Source Sans 3";color:#71767b;margin-top:2px}
-.phone .nm p{margin-top:18px;font:400 21px/1.4 "Source Sans 3"}
-.phone .nm .meta{margin-top:14px;font:400 18px "Source Sans 3";color:#71767b}
-.phone .nm .meta a{color:#1d9bf0;margin-right:18px}
-.phone .tabs{position:absolute;left:0;right:0;top:560px;display:flex;justify-content:space-around;border-bottom:1px solid #2f3336;font:600 19px "Source Sans 3";color:#71767b;padding-bottom:16px}
-.phone .tabs span:first-child{color:#fff}
-
-/* 5 search */
-#s5{background:#ebebe6}
-#s5 .bar{position:absolute;left:50%;top:50%;width:760px;height:96px;margin:-48px 0 0 -380px;border-radius:48px;background:#dcdcd5;display:flex;align-items:center;gap:22px;padding:0 34px;font:400 34px "Source Sans 3";color:#555}
-#s5 .bar .logo{position:static;width:46px;height:46px}
-#s5 .bar .caret{display:inline-block;width:2px;height:38px;background:#222;vertical-align:middle;margin-left:2px}
-#s5 .res{position:absolute;left:50%;top:50%;width:760px;margin:66px 0 0 -380px;border-radius:24px;background:#fff;box-shadow:0 30px 60px -30px rgba(0,0,0,.25);overflow:hidden}
-#s5 .res div{display:flex;align-items:center;gap:20px;padding:20px 30px;font:500 26px "Source Sans 3";color:#222;border-top:1px solid #eee}
-#s5 .res div:first-child{border-top:0}
-#s5 .res img{width:46px;height:46px;border-radius:10px}
-#s5 .res small{margin-left:auto;font:600 20px "JetBrains Mono";color:#6f7d12}
-#s5 .side{position:absolute;left:130px;top:430px;font:400 20px/2 "Source Sans 3";color:#999}
-
-/* 7 menu list */
-#s7{background:#8f9e22}
-#s7 .lst{position:absolute;left:940px;top:0;font:600 62px "Source Sans 3";color:#fdf8e6;line-height:84px}
-#s7 .lst div{position:absolute;left:0;white-space:nowrap}
-#s7 .tag{position:absolute;left:110px;top:110px;font:500 22px "JetBrains Mono";color:rgba(253,248,230,.7)}
-
-/* 8 end */
-#s8{background:#000}
-#s8 .wm{position:absolute;top:50%;font:600 120px "Pixelify Sans";color:#fff;line-height:1;transform:translateY(-50%);white-space:nowrap}
-#s8 .wm .cur{display:inline-block;width:8px;height:110px;background:#fff;margin-left:8px;vertical-align:-12px}
-#s8 .zh{position:absolute;left:0;right:0;top:640px;text-align:center;font:500 30px "Noto Sans SC";letter-spacing:.5em;color:#8a8a80}
-.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:50}
+.pear{position:absolute;width:118px;height:118px;image-rendering:pixelated}
+.pear svg{width:100%;height:100%;display:block}
+.cen{left:901px;top:481px}
+.tiny{font:500 15px/1.55 "Source Sans 3";color:#8d8d86}
+/* A icon card */
+#A .tile{position:absolute;left:880px;top:460px;width:160px;height:160px;border-radius:38px;background:linear-gradient(150deg,#b9c94a,#6f800c 60%,#3d4a05);box-shadow:0 30px 50px -24px rgba(40,50,0,.55);display:grid;place-items:center}
+#A .tile .pear{position:static;width:104px;height:104px}
+#A .tag{position:absolute;left:1000px;top:432px;padding:3px 10px;border-radius:12px;background:#e0583e;color:#fff;font:600 13px "Source Sans 3"}
+#A .info{position:absolute;left:1062px;top:490px}
+#A .info b{display:block;font:600 19px "Source Sans 3";color:#222}
+#A .lab{position:absolute;left:700px;top:535px}
+/* B / H / K market with gradient */
+.grad{position:absolute;inset:0;background:linear-gradient(rgba(24,17,10,.94),rgba(40,28,16,.55) 55%,rgba(244,238,222,.92))}
+.dark{position:absolute;inset:0;background:rgba(26,18,10,.84)}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(253,248,230,.22) 1.6px,transparent 1.8px);background-size:60px 60px}
+#H .tiles{position:absolute;left:744px;top:481px;display:flex;gap:18px}
+#H .tiles div{width:118px;height:118px;border-radius:28px;background:#1d1a14;border:2px solid #3a3226;display:grid;place-items:center;box-shadow:0 20px 40px -20px #000}
+#H .tiles svg{width:56px;height:56px}
+#H .tiles .pear{position:static;width:82px;height:82px}
+#K .big{position:absolute;left:-40px;white-space:nowrap;font:700 430px "Pixelify Sans";color:rgba(176,124,74,.6);line-height:1}
+#K .top{top:-150px}
+#K .bot{bottom:-185px;font-family:"Noto Sans SC";font-weight:900;color:rgba(176,124,74,.45)}
+/* C search */
+#C .bar{position:absolute;left:870px;top:490px;width:1200px;height:100px;border-radius:50px 0 0 50px;background:#dadad3;display:flex;align-items:center;padding-left:36px;gap:22px;font:400 30px "Source Sans 3";color:#8a8a84}
+#C .bar .pear{position:static;width:64px;height:64px}
+#C .bar i{width:2px;height:36px;background:#333}
+#C .side{position:absolute;left:880px;top:380px}
+/* D grid */
+#D .h,#D .v,#D2 .h,#D2 .v{position:absolute;background:#d9d9d0}
+#D .h,#D2 .h{left:0;right:0;top:539px;height:2px}
+#D .v{top:0;bottom:0;left:959px;width:2px}
+#D .note{position:absolute;left:0;right:0;top:400px;text-align:center}
+/* E phone profile */
+#E{background:#000}
+.phone{position:absolute;left:668px;top:60px;width:584px;height:1180px;border-radius:84px;border:8px solid #9c8058;background:#000;overflow:hidden}
+.phone .isl{position:absolute;left:50%;top:20px;width:150px;height:42px;margin-left:-75px;border-radius:22px;background:#000;z-index:3}
+.phone .tm{position:absolute;left:58px;top:26px;font:600 24px "Source Sans 3";color:#fff;z-index:3}
+.phone .hdr{position:absolute;left:0;right:0;top:0;height:250px;background:#8f9e22 url(x-header-tw.png) 40% center/cover}
+.phone .pfp{position:absolute;left:30px;top:190px;width:140px;height:140px;border-radius:50%;background:#fdf8e6;border:6px solid #000;display:grid;place-items:center}
+.phone .pfp .pear{position:static;width:92px;height:92px}
+.phone .fl{position:absolute;right:28px;top:268px;padding:11px 30px;border-radius:30px;background:#fff;font:700 22px "Source Sans 3"}
+.phone .nm{position:absolute;left:32px;right:32px;top:352px;color:#fff}
+.phone .nm b{font:700 36px "Source Sans 3"}
+.phone .nm b i{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#1d9bf0;font:700 17px sans-serif;font-style:normal;vertical-align:4px;margin-left:6px}
+.phone .nm small{display:block;font:400 23px "Source Sans 3";color:#71767b}
+.phone .nm p{margin-top:20px;font:400 25px/1.4 "Source Sans 3"}
+.phone .nm .mt{margin-top:16px;font:400 21px "Source Sans 3";color:#71767b}
+.phone .nm .mt a{color:#1d9bf0;margin-right:20px}
+/* F pills */
+#F .row{position:absolute;left:50%;top:503px;transform:translateX(-50%);display:flex;gap:14px;align-items:center}
+#F .row span{height:74px;display:flex;align-items:center;padding:0 30px;border-radius:8px;background:#dadad3;font:600 21px "JetBrains Mono";letter-spacing:.06em;color:#555}
+#F .row .on{background:#8f9e22;color:#fdf8e6}
+#F .row .me{background:#dededa;gap:14px;padding:0 120px 0 20px;font:600 34px "Source Sans 3";letter-spacing:0;color:#16180d}
+#F .row .me .pear{position:static;width:60px;height:60px}
+/* G words */
+#G{background:#000}
+#G .w{position:absolute;top:525px;font:500 24px "Source Sans 3";transform:translateX(-50%);white-space:nowrap}
+/* I BNB */
+#I{background:#000}
+#I svg.bnb{position:absolute;left:50%;top:50%;width:2500px;height:2500px;margin:-1250px 0 0 -1250px}
+/* J menu */
+#J{background:#8f9e22}
+#J .lst{position:absolute;left:880px;top:200px;font:600 34px/52px "Source Sans 3";color:#fdf8e6}
+#J .lst .f{opacity:.45}
+#J .lst .gap{height:52px}
+#J .corner{position:absolute;left:36px;top:30px;font:500 14px "JetBrains Mono";color:rgba(253,248,230,.6)}
+#J .pear{left:880px;top:394px;width:96px;height:96px}
+/* L phone app */
+#L .ph{position:absolute;left:760px;top:150px;width:1000px;height:1200px;border-radius:90px;border:9px solid #111;background:#f6f6f2}
+#L .ph .isl{position:absolute;left:340px;top:22px;width:150px;height:40px;border-radius:22px;background:#111}
+#L .ph .tm{position:absolute;left:60px;top:26px;font:600 22px "Source Sans 3"}
+#L .ph .pear{left:62px;top:180px;width:84px;height:84px}
+#L .ph b{position:absolute;left:62px;top:272px;font:700 44px "Source Sans 3";color:#111}
+#L .ph .tiny{position:absolute;left:62px;top:332px}
+/* end */
+#Z{background:#000}
+#Z .pear{top:481px}
+#Z .wm{position:absolute;top:499px;font:600 70px "Source Sans 3";color:#fff;line-height:82px;white-space:nowrap}
+#Z .cur{display:inline-block;width:4px;height:66px;background:#fff;margin-left:3px;vertical-align:-10px}
 </style></head><body>
 <div id="stage">
-  <div class="sc" id="s1"><canvas class="mk" id="mk1" width="480" height="270"></canvas><div class="tint"></div><div class="dots"></div><div class="big top">PEARITY PEARITY</div><div class="big bot">配瑞配瑞配瑞配瑞</div><div class="logo c" id="l1" style="width:150px;height:150px"></div></div>
-  <div class="sc" id="s2"><div class="gl" style="left:0;right:0;top:540px;height:2px"></div><div class="gl" style="left:0;right:0;top:300px;height:1px"></div><div class="gl" style="left:0;right:0;top:780px;height:1px"></div><div class="gl" id="v1" style="top:0;bottom:0;width:2px"></div><div class="gl" id="v2" style="top:0;bottom:0;width:2px"></div><div class="logo" id="l2a" style="width:110px;height:110px"></div><div class="logo" id="l2b" style="width:110px;height:110px"></div></div>
-  <div class="sc" id="s3"><div class="row" id="row"></div><div class="logo c" id="l3" style="width:96px;height:96px"></div></div>
-  <div class="sc" id="s4"><canvas class="mk" id="mk4" width="480" height="270"></canvas><div class="tint"></div>
-    <div class="phone" id="phone"><div class="isl"></div><div class="time">9:41</div><div class="hdr"></div><div class="pfp"><div class="logo" id="l4" style="position:static"></div></div><div class="follow">Follow</div>
-      <div class="nm"><b>Pearity <i>✓</i></b><small>@Pearitybnb</small><p>Launch tokens paired with Chinese stocks on BNB Chain. Alibaba, Tencent, JD, PDD and more, from your own wallet.</p><div class="meta"><a>pearity.xyz</a>Joined December 2026</div></div>
-      <div class="tabs"><span>Posts</span><span>Replies</span><span>Media</span></div></div></div>
-  <div class="sc" id="s5"><div class="side">· pick a stock<br>· pair a token<br>· launch</div><div class="bar"><div class="logo" id="l5"></div><span id="typed"></span><span class="caret" id="caret"></span></div>
-    <div class="res" id="res"><div><img src="../assets/logos/alibaba.png" alt="">Alibaba <span style="color:#999">BABAB</span><small>PAIR →</small></div><div><img src="../assets/logos/tencent.png" alt="">Tencent <span style="color:#999">TCENTx</span><small>PAIR →</small></div><div><img src="../assets/logos/jd-com.png" alt="">JD.com <span style="color:#999">JDon</span><small>PAIR →</small></div></div></div>
-  <div class="sc" id="s6"><canvas class="mk" id="mk6" width="480" height="270"></canvas></div>
-  <div class="sc" id="s7"><div class="tag">pearity.xyz</div><div class="logo" id="l7" style="width:110px;height:110px;left:780px;top:485px"></div><div class="lst" id="lst"></div></div>
-  <div class="sc" id="s8"><div class="logo" id="l8" style="width:130px;height:130px;top:475px"></div><div class="wm" id="wm"></div><div class="zh" id="zh">配瑞</div></div>
-  <div class="flash" id="flash"></div>
+  <div class="cd light" id="A"><div class="lab tiny">launchpad</div><div class="tag">paired with Alibaba</div><div class="tile"><div class="pear"></div></div><div class="info tiny"><b>Pearity</b>BNB Chain · ML-DSA-44<br>1B supply · LP locked</div></div>
+  <div class="cd" id="B"><canvas class="mk" width="480" height="270"></canvas><div class="grad"></div><div class="pear cen"></div></div>
+  <div class="cd light" id="C"><div class="side tiny">· pick a stock<br>· pair a token<br>· launch</div><div class="bar"><div class="pear"></div><i></i>Ask Pearity…</div></div>
+  <div class="cd" id="D" style="background:#f3f3ef"><div class="h"></div><div class="v"></div><div class="note tiny">Alibaba · Tencent · JD<br>PDD · Baidu · Bilibili<br>BABAB / $PEAR</div><div class="pear cen"></div></div>
+  <div class="cd" id="E"><div class="phone"><div class="isl"></div><div class="tm">9:41</div><div class="hdr"></div><div class="pfp"><div class="pear"></div></div><div class="fl">Follow</div><div class="nm"><b>Pearity<i>✓</i></b><small>@Pearitybnb</small><p>Launch tokens paired with Chinese stocks on BNB Chain. Alibaba, Tencent, JD, PDD and more, from your own wallet.</p><div class="mt"><a>pearity.xyz</a>Joined December 2026</div></div></div></div>
+  <div class="cd light" id="F"><div class="row"><span>STOCKS</span><span class="on">PAIR</span><span class="me"><div class="pear"></div>Pearity</span><span>LAUNCH</span></div></div>
+  <div class="cd" id="G"></div>
+  <div class="cd" id="H"><canvas class="mk" width="480" height="270"></canvas><div class="grad"></div><div class="tiles"><div><svg viewBox="0 0 24 24" fill="none" stroke="#fdf8e6" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12.5h2"/><path d="M5 6l9-3 2 3"/></svg></div><div><svg viewBox="0 0 24 24" fill="none" stroke="#fdf8e6" stroke-width="1.8"><path d="M4 17l5-5 4 3 7-8"/></svg></div><div><div class="pear"></div></div></div></div>
+  <div class="cd" id="I"><svg class="bnb" viewBox="0 0 32 32"><path fill="#F0B90B" d="M12.1 14.2 16 10.3l3.9 3.9 2.3-2.3L16 5.7l-6.2 6.2 2.3 2.3zm-6.4 1.8 2.3-2.3 2.3 2.3-2.3 2.3-2.3-2.3zm6.4 1.8L16 21.7l3.9-3.9 2.3 2.3L16 26.3l-6.2-6.2 2.3-2.3zm9.7-1.8 2.3-2.3 2.3 2.3-2.3 2.3-2.3-2.3z"/></svg><div class="pear cen" style="width:96px;height:96px;left:912px;top:492px"></div></div>
+  <div class="cd" id="J"><div class="corner">pearity</div><div class="lst"><div>Stocks</div><div>Pair</div><div>Launch</div><div class="f">Sign</div><div class="gap"></div><div class="f">Verify</div><div>Swap</div><div>Vaults</div><div>Onchain</div></div><div class="pear"></div></div>
+  <div class="cd" id="D2" style="background:#f3f3ef"><div class="h"></div><div class="pear" style="left:560px;top:481px"></div><div class="pear" style="left:1242px;top:481px"></div></div>
+  <div class="cd" id="K"><canvas class="mk" width="480" height="270"></canvas><div class="dark"></div><div class="dots"></div><div class="big top">PEARITY PEARITY</div><div class="big bot">配瑞配瑞配瑞配瑞</div><div class="pear cen"></div></div>
+  <div class="cd light" id="L"><div class="ph"><div class="isl"></div><div class="tm">09:57</div><div class="pear"></div><b>Pearity</b><div class="tiny">Launch tokens paired with Chinese stocks.<br>pearity.xyz</div></div></div>
+  <div class="cd" id="Z"><div class="pear" id="zp"></div><div class="wm" id="wm"></div></div>
 </div>
 <script>
-const $ = (id) => document.getElementById(id);
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const seg = (t, a, b) => clamp((t - a) / (b - a));
-const eOut = (x) => 1 - Math.pow(1 - x, 3);
-const eInOut = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-const lerp = (a, b, k) => a + (b - a) * k;
-
 /* ---------- pixel fruit market (drawn at 480×270, shown at 4×) ---------- */
 const SPR = {
   pear:   { p: { a: "#5a3a14", g: "#9cb01c", h: "#cbe04a", d: "#6f800c" }, m: ["...a..", "...a..", "..gg..", ".gghg.", ".ghgg.", "gghggg", "gggggd", "ggggdd", ".gddd."] },
@@ -165,90 +177,51 @@ function market(cv, scroll, opt = {}) {
   if (opt.vignette) { const g = ctx.createRadialGradient(W / 2, H / 2, 60, W / 2, H / 2, 300); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.55)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
 }
 
-/* ---------- scenes ---------- */
-const WORDS = ["stocks", "pair", "launch", "swap", "sign", "verify", "onchain", "BNB Chain", "quantum"];
-WORDS.forEach((w) => { const d = document.createElement("div"); d.className = "w"; d.textContent = w; $("row").append(d); });
-const MENU = ["Stocks", "Pair", "Launch", "Swap", "Sign", "Verify", "Onchain", "Pearity"];
-MENU.forEach((w) => { const d = document.createElement("div"); d.textContent = w; $("lst").append(d); });
 
-window.setPear = (svg) => ["l1", "l2a", "l2b", "l3", "l4", "l5", "l7", "l8"].forEach((id) => ($(id).innerHTML = svg));
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const eOut = (x) => 1 - Math.pow(1 - x, 3);
 
-const S = [["s1", 0, 1.45], ["s2", 1.45, 2.35], ["s3", 2.35, 3.25], ["s4", 3.25, 4.45], ["s5", 4.45, 5.6], ["s6", 5.6, 6.5], ["s7", 6.5, 7.45], ["s8", 7.45, 9.6]];
-window.DUR = 9.6;
+window.setPear = (svg) => document.querySelectorAll(".pear").forEach((e) => (e.innerHTML = svg));
+
+// word row for G
+const WORDS = ["quantum", "BNB", "stocks", "pair", "launch", "swap", "verify"];
+WORDS.forEach((w, i) => { const d = document.createElement("div"); d.className = "w"; d.textContent = w; d.style.left = 960 + (i - 3) * 150 + (i < 3 ? -40 : i > 3 ? 40 : 0) + "px"; d.style.color = Math.abs(i - 3) === 0 ? "transparent" : Math.abs(i - 3) === 1 ? "#fff" : Math.abs(i - 3) === 2 ? "#777" : "#333"; $("G").append(d); });
+const gp = document.createElement("div"); gp.className = "pear cen"; gp.style.cssText = "width:70px;height:70px;left:925px;top:505px"; $("G").append(gp);
+
+// cut times and cards, matched to the reference
+const CUTS = [0, .133, .2, .267, .333, .4, .467, .567, .667, .767, .9, 1.033, 1.167, 1.333, 1.5, 1.667, 1.867, 2.1, 2.333, 2.6, 2.9, 3.2, 3.567, 4.0, 4.4, 4.933, 5.467];
+const CARDS = ["A", "B", "C", "D", "E", "F", "G", "H", "D", "I", "J", "J", "D", "D2", "J", "H", "G", "F", "E", "D", "K", "C", "B", "L", "A", "J"];
+const CARD_IDS = ["A", "B", "C", "D", "D2", "E", "F", "G", "H", "I", "J", "K", "L", "Z"];
+window.DUR = 8.567;
+
 window.render = (t) => {
-  for (const [id, a, b] of S) $(id).style.opacity = t >= a && t < b ? 1 : 0;
-  $("flash").style.opacity = S.reduce((m, [, a]) => Math.max(m, a > 0 ? .55 * (1 - seg(t, a, a + .12)) * (t >= a ? 1 : 0) : 0), 0);
-
-  // 1: market under giant words, logo pops
-  if (t < 1.45) {
-    market($("mk1"), 40 + t * 70);
-    const k = eOut(seg(t, 0, .5));
-    $("l1").style.transform = `translate(-50%,-50%) scale(${lerp(.6, 1, k)})`;
-    document.querySelector("#s1 .top").style.transform = `translateX(${-60 - t * 90}px)`;
-    document.querySelector("#s1 .bot").style.transform = `translateX(${-300 + t * 90}px)`;
+  let i = CUTS.findIndex((c, k) => t >= c && (k === CUTS.length - 1 || t < CUTS[k + 1]));
+  const id = t >= CUTS[CUTS.length - 1] ? "Z" : CARDS[i];
+  CARD_IDS.forEach((c) => ($(c).style.display = c === id ? "block" : "none"));
+  const el = $(id);
+  if (id !== "Z") {
+    const a = CUTS[i], b = CUTS[i + 1], k = seg(t, a, b);
+    el.style.transform = `scale(${1.035 - .035 * eOut(k)})`;
+    const cv = el.querySelector("canvas.mk");
+    if (cv) market(cv, 90 * i + t * 120, { vignette: true });
+    if (id === "J") el.querySelector(".lst").style.transform = `translateY(${-14 * k}px)`;
+    if (id === "K") { el.querySelector(".top").style.transform = `translateX(${-120 * k}px)`; el.querySelector(".bot").style.transform = `translateX(${-200 + 120 * k}px)`; }
+    return;
   }
-  // 2: two pears slide apart on a light grid
-  if (t >= 1.45 && t < 2.35) {
-    const k = eInOut(seg(t, 1.5, 2.2));
-    const xa = lerp(905, 560, k), xb = lerp(905, 1250, k);
-    $("l2a").style.left = xa + "px"; $("l2a").style.top = "485px";
-    $("l2b").style.left = xb + "px"; $("l2b").style.top = "485px";
-    $("v1").style.left = xa + 54 + "px"; $("v2").style.left = xb + 54 + "px";
-  }
-  // 3: word carousel, centre word bright
-  if (t >= 2.35 && t < 3.25) {
-    const off = lerp(0, -760, eInOut(seg(t, 2.35, 3.25)));
-    [...$("row").children].forEach((w, i) => {
-      const x = 960 + (i - 2) * 250 + off + (i >= 2 ? 130 : -130);
-      w.style.left = x + "px";
-      const d = Math.abs(x - 960);
-      w.style.opacity = clamp(1 - d / 820) * (d < 200 ? 1 : .55);
-    });
-  }
-  // 4: phone with the X profile rises over the market
-  if (t >= 3.25 && t < 4.45) {
-    market($("mk4"), 300 + (t - 3.25) * 60, { vignette: true });
-    const k = eOut(seg(t, 3.25, 3.85));
-    const p = $("phone"); p.style.left = "725px"; p.style.top = lerp(1100, 150, k) + "px";
-  }
-  // 5: search types a stock, results appear
-  if (t >= 4.45 && t < 5.6) {
-    const q = "Alibaba", n = Math.floor(clamp((t - 4.6) / .45) * q.length);
-    $("typed").textContent = n ? q.slice(0, n) : "";
-    $("typed").style.color = n ? "#222" : "#888";
-    if (!n) $("typed").textContent = "Pick a stock…";
-    $("caret").style.opacity = Math.floor(t * 4) % 2 ? 1 : 0;
-    const k = eOut(seg(t, 5.1, 5.4));
-    $("res").style.opacity = k; $("res").style.transform = `translateY(${lerp(20, 0, k)}px)`;
-  }
-  // 6: close pan along the fruit stalls (stock price tags)
-  if (t >= 5.6 && t < 6.5) {
-    market($("mk6"), 600 + (t - 5.6) * 260);
-    $("mk6").style.transform = `scale(${lerp(1.25, 1.12, seg(t, 5.6, 6.5))})`;
-  }
-  // 7: menu list scrolls past the pear
-  if (t >= 6.5 && t < 7.45) {
-    const f = lerp(-0.4, MENU.length - 1.3, eInOut(seg(t, 6.5, 7.4)));
-    [...$("lst").children].forEach((d, i) => {
-      const y = 540 + (i - f) * 84 - 42;
-      d.style.top = y + "px";
-      const dist = Math.abs(y + 42 - 540);
-      d.style.opacity = clamp(1 - dist / 420);
-    });
-  }
-  // 8: glow in, type the name
-  if (t >= 7.45) {
-    const g = seg(t, 7.45, 8.1), glow = Math.sin(g * Math.PI) * 26 + 10 * seg(t, 8, 8.4);
-    const name = "Pearity", n = Math.floor(clamp((t - 8.15) / .7) * name.length);
-    const w = n ? 130 + 36 + n * 66 : 130, x0 = 960 - w / 2;
-    $("l8").style.left = x0 + "px";
-    $("l8").style.filter = `drop-shadow(0 0 ${glow}px rgba(220,255,120,.75))`;
-    $("l8").style.opacity = eOut(seg(t, 7.45, 7.8));
-    $("wm").style.left = x0 + 166 + "px";
-    $("wm").innerHTML = name.slice(0, n) + (n && t < 9.1 ? `<span class="cur" style="opacity:${Math.floor(t * 4) % 2 ? 1 : 0}"></span>` : "");
-    $("zh").style.opacity = .9 * seg(t, 8.95, 9.25);
-    const out = seg(t, 9.35, 9.6); $("s8").style.filter = `brightness(${1 - out * .6})`;
-  }
+  // end: glow, type the name, blink, fade
+  const name = "Pearity";
+  const n = Math.floor(clamp((t - 6.45) / .62) * name.length + (t >= 6.45 ? 1 : 0));
+  const shown = name.slice(0, Math.min(n, name.length));
+  const blink = t < 6.45 ? 0 : t < 7.1 ? 1 : Math.floor((t - 7.1) * 2.2) % 2 === 0 ? 1 : 0;
+  $("wm").innerHTML = shown + (t >= 6.35 && t < 8.25 ? `<span class="cur" style="opacity:${t < 6.45 ? 1 : blink}"></span>` : "");
+  const w = $("wm").getBoundingClientRect().width;
+  const total = t >= 6.35 ? 118 + 22 + w : 118, x0 = 960 - total / 2;
+  $("zp").style.left = x0 + "px"; $("wm").style.left = x0 + 140 + "px";
+  const g = seg(t, 5.467, 6.0), glow = Math.sin(clamp(g) * Math.PI / 2) * 22 * (1 - seg(t, 6.2, 6.6) * .8);
+  $("zp").style.filter = `drop-shadow(0 0 ${glow}px rgba(230,255,140,.85)) brightness(${1 + .25 * (glow / 22)})`;
+  $("Z").style.opacity = 1 - .75 * seg(t, 8.2, 8.567);
 };
 </script>
 </body></html>

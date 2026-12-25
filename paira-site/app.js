@@ -100,6 +100,16 @@ function toast(msg) {
 const X_URL = "https://x.com/Pearitybnb";
 /** The official $PEARITY token address. Empty until it is live: token.html then shows "Coming soon". */
 const PEARITY_TOKEN = "";
+/* One CA box used everywhere ($PEARITY page, bottom bar, home): "Coming soon" until PEARITY_TOKEN is set. */
+const caBox = (k) => PEARITY_TOKEN
+  ? `<div class="ca-box ca-${k}"><span class="mono">${PEARITY_TOKEN}</span><button type="button" data-copy-ca>Copy</button></div>`
+  : `<div class="ca-box ca-${k} soon"><span>Coming soon · posted here and on @Pearitybnb only</span><button type="button" disabled>Copy</button></div>`;
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-copy-ca]") && PEARITY_TOKEN) { navigator.clipboard?.writeText(PEARITY_TOKEN).then(() => toast("CA copied")); return; }
+  const f = e.target.closest("[data-flap]"), pop = document.querySelector(".pb-pop");
+  if (f && pop) { pop.hidden = !pop.hidden; return; }
+  if (pop && !pop.hidden && !e.target.closest(".pb-pop")) pop.hidden = true;
+});
 const onHome = () => !!document.querySelector(".hero");
 const home = (hash) => (onHome() ? hash : `index.html${hash}`);
 const doc = (p) => `docs/${p}.html`;
@@ -128,7 +138,8 @@ function header(active) {
       <button class="pb-btn" type="button" data-install aria-label="Install the app" title="Install the app">${ic('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>')}</button>
       <a class="pb-btn" href="${X_URL}" ${ext} aria-label="Launch alerts on X" title="Launch alerts: follow @Pearitybnb on X">${ic('<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>')}</a>
       <a class="pb-btn" href="${X_URL}" ${ext} aria-label="Pearity on X" title="@Pearitybnb on X">${xIcon}</a>
-      <a class="pb-btn" href="https://flap.sh" ${ext} aria-label="Flap" title="Flap"><img src="assets/flap.svg" alt="" width="16" height="16"></a>
+      <span class="pb-flap"><button class="pb-btn" type="button" data-flap aria-label="$PEARITY contract address" title="$PEARITY on Flap"><img src="assets/flap.svg" alt="" width="16" height="16"></button>
+        <div class="pb-pop" hidden><b>$PEARITY</b><small>Contract address</small>${caBox("pb")}<a class="pb-poplink" href="${PEARITY_TOKEN ? `https://flap.sh/bnb/${PEARITY_TOKEN}` : "https://flap.sh"}" ${ext}><img src="assets/flap.svg" alt="" width="14" height="14"> ${PEARITY_TOKEN ? "Trade on Flap" : "Flap"} ↗</a></div></span>
       <span class="pb-sep"></span>
       <a href="${doc("privacy")}" ${ext} data-i18n>Privacy</a><a href="${doc("terms")}" ${ext} data-i18n>Terms</a><a href="${doc("index")}" ${ext} data-i18n>Docs</a>
       <span class="pb-sep"></span>
@@ -227,6 +238,8 @@ const INDEXES = [
 ];
 
 function renderLanding() {
+  const hca = $("#heroCa");
+  if (hca) hca.innerHTML = `<small>$PEARITY CA</small>${caBox("home")}`;
   const hc = $("#heroCards");
   if (!hc) return;
   const by = (k) => STOCKS.find((s) => s.onchain === k);

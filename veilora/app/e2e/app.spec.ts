@@ -20,11 +20,11 @@ function watchErrors(page: Page) {
   return errors;
 }
 
-test('landing renders in all three languages without errors or overflow', async ({ page }) => {
+test('landing renders in both languages without errors or overflow', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
   await expect(page.locator('h1')).toBeVisible();
-  for (const [code, htmlLang, word] of [['zh', 'zh-Hans', '隐私'], ['es', 'es', 'privad'], ['en', 'en', 'rivate']] as const) {
+  for (const [code, htmlLang, word] of [['zh', 'zh-Hans', '隐私'], ['en', 'en', 'rivate']] as const) {
     await page.getByTestId('lang-button').click();
     await page.getByTestId(`lang-${code}`).click();
     await expect(page.locator('html')).toHaveAttribute('lang', htmlLang);

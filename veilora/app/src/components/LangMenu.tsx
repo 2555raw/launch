@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { LANG_ORDER, useI18n } from '../i18n';
 
-const SHORT = { en: 'EN', zh: '中文', es: 'ES' } as const;
+const SHORT = { en: 'EN', zh: '中文' } as const;
 
 export function LangMenu() {
   const { lang, d, setLang } = useI18n();

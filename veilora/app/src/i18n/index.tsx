@@ -1,12 +1,11 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { en, type Dict } from './en';
 import { zh } from './zh';
-import { es } from './es';
 
-export const LANGS = { en, zh, es } as const;
+export const LANGS = { en, zh } as const;
 export type Lang = keyof typeof LANGS;
-export const LANG_ORDER: Lang[] = ['en', 'zh', 'es'];
-const HTML_LANG: Record<Lang, string> = { en: 'en', zh: 'zh-Hans', es: 'es' };
+export const LANG_ORDER: Lang[] = ['en', 'zh'];
+const HTML_LANG: Record<Lang, string> = { en: 'en', zh: 'zh-Hans' };
 const KEY = 'veilora:lang';
 
 export function detectLang(): Lang {
@@ -18,7 +17,6 @@ export function detectLang(): Lang {
   }
   const nav = (typeof navigator !== 'undefined' ? navigator.language : 'en').toLowerCase();
   if (nav.startsWith('zh')) return 'zh';
-  if (nav.startsWith('es')) return 'es';
   return 'en';
 }
 
@@ -62,4 +60,4 @@ export function useI18n() {
 }
 
 /** Number formatting that follows the chosen language. */
-export const locale = (lang: Lang) => ({ en: 'en-US', zh: 'zh-CN', es: 'es-ES' })[lang];
+export const locale = (lang: Lang) => ({ en: 'en-US', zh: 'zh-CN' })[lang];

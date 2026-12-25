@@ -5,7 +5,7 @@ export const zh: Dict = {
     title: 'VEILORA — BNB 智能链上的隐私交易',
     description: '在 BNB 智能链上用隐私余额交易，由 RAILGUN 零知识证明保护。密钥只留在你的设备上。',
   },
-  lang: { label: '语言', en: 'English', zh: '简体中文', es: 'Español' },
+  lang: { label: '语言', en: 'English', zh: '简体中文' },
   nav: { how: '工作原理', privacy: '隐私', agent: '交易代理', faq: '常见问题', open: '打开应用', home: '首页', menu: '菜单', close: '关闭' },
   hero: {
     title1: '在面纱之下',
@@ -65,6 +65,12 @@ export const zh: Dict = {
     feeLoading: '正在从合约读取 RAILGUN 费用…',
     feeError: '暂时无法读取 RAILGUN 费用。',
     notQuantum: '并非抗量子：这些证明依赖椭圆曲线，和当今几乎所有加密系统一样。',
+    hexLines: ['零知识', '证明'],
+    facts: [
+      { k: '证明系统', v: 'Groth16' },
+      { k: '曲线', v: 'BN254' },
+      { k: '抗量子', v: '否' },
+    ],
   },
   agentSection: {
     kicker: '自动交易',
@@ -81,6 +87,7 @@ export const zh: Dict = {
   },
   faq: {
     title: '常见问题，直接回答。',
+    more: '其余内容见文档',
     items: [
       { q: '安全吗？', a: '你的隐私余额由 RAILGUN 经过审计的合约持有，而不是 VEILORA。VEILORA 自己的代理金库只经过内部审查，尚未经过独立审计。代理的每笔交易都会与 Chainlink 价格核对。只投入你能承受损失的资金。' },
       { q: '是匿名的吗？', a: '不是。它是隐私的，程度更低。存入和提取是公开的，时间或金额可能把它们关联起来。VEILORA 隐藏的是哪笔存入支付了哪笔交易，无法隐藏你使用过它。' },

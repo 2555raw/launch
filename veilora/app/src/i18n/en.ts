@@ -1,11 +1,11 @@
-// Source of truth for every string in the app. zh.ts and es.ts must carry exactly these keys;
+// Source of truth for every string in the app. zh.ts must carry exactly these keys;
 // src/i18n/i18n.test.ts fails the build if one is missing, extra or loses a {placeholder}.
 export const en = {
   meta: {
     title: 'VEILORA — private trading on BNB Smart Chain',
     description: 'Trade on BNB Smart Chain from a private balance, with RAILGUN zero-knowledge proofs. Your keys stay on your device.',
   },
-  lang: { label: 'Language', en: 'English', zh: '简体中文', es: 'Español' },
+  lang: { label: 'Language', en: 'English', zh: '简体中文' },
   nav: { how: 'How it works', privacy: 'Privacy', agent: 'Agent', faq: 'FAQ', open: 'Open app', home: 'Home', menu: 'Menu', close: 'Close' },
   hero: {
     title1: 'Trade under',
@@ -74,6 +74,12 @@ export const en = {
     feeLoading: 'Reading RAILGUN’s fee from its contract…',
     feeError: 'RAILGUN’s fee could not be read right now.',
     notQuantum: 'Not post-quantum: these proofs rely on elliptic curves, like almost all of crypto today.',
+    hexLines: ['zero', 'knowledge'],
+    facts: [
+      { k: 'Proof system', v: 'Groth16' },
+      { k: 'Curve', v: 'BN254' },
+      { k: 'Post-quantum', v: 'No' },
+    ],
   },
   agentSection: {
     kicker: 'Automated trading',
@@ -90,6 +96,7 @@ export const en = {
   },
   faq: {
     title: 'Questions, answered plainly.',
+    more: 'Everything else is in the docs',
     items: [
       { q: 'Is it safe?', a: 'Your private balance is held by RAILGUN’s audited contracts, not by VEILORA. VEILORA’s own agent vault has had an internal review only, and no independent audit yet. It checks every agent trade against Chainlink prices. Only put in what you can afford to lose.' },
       { q: 'Is it anonymous?', a: 'No. It is private, which is less. Deposits and withdrawals are public, and timing or amounts can link them. VEILORA hides which deposit pays for which trade; it cannot hide that you used it.' },

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { en } from './en';
 import { zh } from './zh';
-import { es } from './es';
 import { fmt } from './index';
 
 type Leaf = { path: string; value: string };
@@ -15,7 +14,7 @@ const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1
 
 describe('translations', () => {
   const base = leaves(en);
-  for (const [name, dict] of [['zh', zh], ['es', es]] as const) {
+  for (const [name, dict] of [['zh', zh]] as const) {
     const other = new Map(leaves(dict).map((l) => [l.path, l.value]));
     it(`${name} has exactly the English keys`, () => {
       expect([...other.keys()].sort()).toEqual(base.map((l) => l.path).sort());
@@ -25,7 +24,7 @@ describe('translations', () => {
     });
     it(`${name} has no empty or untranslated strings`, () => {
       // Brand, protocol and unit names may stay identical across languages.
-      const same = new Set(['WalletConnect', 'BNB Smart Chain', 'BSC Testnet', 'Token', 'RAILGUN Relay Adapt → 0x', 'English', '简体中文', 'Español']);
+      const same = new Set(['WalletConnect', 'BNB Smart Chain', 'BSC Testnet', 'Token', 'RAILGUN Relay Adapt → 0x', 'English', '简体中文']);
       for (const l of base) {
         const v = other.get(l.path) ?? '';
         expect(v.trim().length, l.path).toBeGreaterThan(0);

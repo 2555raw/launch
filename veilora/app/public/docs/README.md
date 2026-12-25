@@ -8,7 +8,7 @@ A private trading terminal on BNB Smart Chain, built on the **RAILGUN** privacy 
 - **Out**: withdraw (unshield) to any address.
 - **Agent**: a separate, *public* vault on BNB Smart Chain where an automated agent can swap within
   limits you set on-chain, checked against Chainlink prices, and can never withdraw.
-- Interface in English, 简体中文 and Español.
+- Interface in English and 简体中文.
 
 ## What is private and what is not
 

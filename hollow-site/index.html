@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hollow — Swap privately. Launch privately.</title>
+<meta name="description" content="Swap privately. Launch privately. Leave no name on it. Token launches on BNB Chain from a one-time key.">
+<meta name="theme-color" content="#140003">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a href="#/" class="brand" aria-label="Hollow home">
+      <span class="brand-mark" data-mark="red"></span>
+      <span class="brand-word">hollow</span>
+      <span class="brand-tag" data-i18n="nav.tag">LAUNCH</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#/launches" data-route="launches" data-i18n="nav.launches">Launches</a>
+      <a href="#/swap" data-route="swap" data-i18n="nav.swap">Swap</a>
+      <a href="#/how" data-route="how" data-i18n="nav.how">How it works</a>
+    </nav>
+    <div class="top-actions">
+      <button class="pill net" id="netBtn" type="button" aria-label="Network"><span class="dot"></span><span id="netLabel">BNB Chain</span></button>
+      <button class="pill lang" id="langBtn" type="button" aria-label="Language"><span data-lang="en">EN</span><span class="sep">/</span><span data-lang="zh">中文</span></button>
+      <button class="btn btn-red btn-sm" id="connectBtn" type="button" data-i18n="wallet.connect">Connect wallet</button>
+    </div>
+  </div>
+</header>
+
+<main id="app">
+
+<!-- ============ HOME ============ -->
+<section class="view" data-view="home">
+
+  <div class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="sq"></span><span data-i18n="hero.eyebrow">Private token launches on BNB Chain</span></p>
+        <h1 class="hero-h">
+          <span data-i18n="hero.h1a">Launch a token.</span><br>
+          <span class="hero-line2"><span data-i18n="hero.h1b">Leave no</span> <span class="redact" aria-label="name"><span class="redact-word" data-i18n="hero.h1word">name</span></span> <span data-i18n="hero.h1c">on it.</span></span>
+        </h1>
+        <p class="hero-sub" data-i18n="hero.sub">A one-time key made in your browser deploys the token and seeds its PancakeSwap pool, so your wallet never shows up as the creator. It's tradeable on BNB Chain from the first block.</p>
+        <div class="hero-cta">
+          <a href="#/launch" class="btn btn-red" data-i18n="hero.cta1">Launch a token</a>
+          <a href="#/swap" class="btn btn-ghost" data-i18n="hero.cta2">Open swap</a>
+        </div>
+        <ul class="ticks">
+          <li data-i18n="hero.t1">One-time launch keys</li>
+          <li data-i18n="hero.t2">No owner, no mint, no tax</li>
+          <li data-i18n="hero.t3">Liquidity burned at launch</li>
+        </ul>
+      </div>
+      <div class="hero-art">
+        <div class="hex-orbit">
+          <canvas id="heroCanvas" width="520" height="520" aria-hidden="true"></canvas>
+          <div class="chip chip-a"><span class="muted" data-i18n="hero.chipToken">Token</span> <code id="heroAddr">0x52a1…05b9</code></div>
+          <div class="chip chip-b"><span class="muted" data-i18n="hero.chipCreator">Creator</span> <span class="bar-red"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="band-pink">
+    <div class="wrap band-in">
+      <h2 class="band-h">
+        <span data-i18n="band.a">Swap privately.</span>
+        <span data-i18n="band.b">Launch privately.</span>
+        <span class="red" data-i18n="band.c">Leave no name on it.</span>
+      </h2>
+      <div class="band-cube" id="bandCube"></div>
+    </div>
+  </div>
+
+  <div class="steps-dark">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="sec-h light" data-i18n="steps.h">Watch the launch being built.</h2>
+        <a href="#/how" class="btn btn-ghost-light" data-i18n="steps.more">Read how it works</a>
+      </div>
+      <div class="hex-path" id="hexPath"></div>
+      <div class="steps-grid">
+        <div class="step"><span class="num">01</span><h3 data-i18n="steps.s1h">A key is made</h3><p data-i18n="steps.s1p">Your browser creates a fresh key for this token alone. It has never touched your wallet, and it's never used again.</p></div>
+        <div class="step"><span class="num">02</span><h3 data-i18n="steps.s2h">The key gets gas</h3><p data-i18n="steps.s2p">Send BNB to the key from anywhere: an exchange withdrawal, a fresh wallet, or your own wallet if you don't mind the link.</p></div>
+        <div class="step"><span class="num">03</span><h3 data-i18n="steps.s3h">It deploys and seeds the pool</h3><p data-i18n="steps.s3p">The key deploys a fixed-supply token, adds it to PancakeSwap with your BNB and burns the LP tokens.</p></div>
+        <div class="step"><span class="num">04</span><h3 data-i18n="steps.s4h">It trades from the first block</h3><p data-i18n="steps.s4p">The pool is live straight away. Anyone can swap it here or on any BNB Chain DEX.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="split">
+    <div class="split-l">
+      <h2 class="split-h dark" data-i18n="split.a">The token.</h2>
+      <div class="split-cube" id="splitCube"></div>
+      <p class="split-p" data-i18n="split.pa">What everyone sees: a contract, a pool, a price.</p>
+    </div>
+    <div class="split-r">
+      <h2 class="split-h light" data-i18n="split.b">The maker.</h2>
+      <canvas id="splitCanvas" width="600" height="600" aria-hidden="true"></canvas>
+      <p class="split-p light" data-i18n="split.pb">What nobody sees: a wallet that ties it to you.</p>
+    </div>
+  </div>
+
+  <div class="facts">
+    <div class="wrap facts-in">
+      <div class="facts-side">
+        <span class="mono-label" data-i18n="facts.label">THE PART TAKEN OUT</span>
+        <div class="facts-disc"></div>
+      </div>
+      <div class="facts-table">
+        <span class="mono-label" data-i18n="facts.open">SIDES OPEN 6/6</span>
+        <dl>
+          <div><dt data-i18n="facts.k1">Deployer</dt><dd data-i18n="facts.v1">One-time key</dd></div>
+          <div><dt data-i18n="facts.k2">Owner</dt><dd data-i18n="facts.v2">None</dd></div>
+          <div><dt data-i18n="facts.k3">Mint</dt><dd data-i18n="facts.v3">Impossible after launch</dd></div>
+          <div><dt data-i18n="facts.k4">Tax</dt><dd>0%</dd></div>
+          <div><dt data-i18n="facts.k5">Liquidity</dt><dd data-i18n="facts.v5">LP tokens burned</dd></div>
+          <div><dt data-i18n="facts.k6">Chain</dt><dd>BNB Chain · PancakeSwap V2</dd></div>
+        </dl>
+      </div>
+      <div class="facts-word" aria-hidden="true">Hollow</div>
+    </div>
+    <div class="wrap">
+      <p class="facts-quote" data-i18n="facts.quote">Every launch is the same short contract. Nothing hidden inside.</p>
+    </div>
+  </div>
+
+  <div class="tiles">
+    <svg class="tiles-bg" id="tilesBg" aria-hidden="true"></svg>
+    <div class="tiles-mark" data-mark="white"></div>
+    <div class="tiles-card">
+      <h2 data-i18n="tiles.h">One contract. Every launch. No gaps.</h2>
+      <a href="#/launch" class="btn btn-red" data-i18n="hero.cta1">Launch a token</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SWAP ============ -->
+<section class="view" data-view="swap" hidden>
+  <div class="wrap page">
+    <div class="page-head">
+      <p class="mono-label red" data-i18n="swap.label">SWAP · PANCAKESWAP V2</p>
+      <h1 class="page-h" data-i18n="swap.h">Swap anything on BNB Chain.</h1>
+      <p class="page-sub" data-i18n="swap.sub">Live quotes from PancakeSwap's pools. Your wallet signs; nothing passes through us.</p>
+    </div>
+    <div class="swap-layout">
+      <form class="card swap-card" id="swapForm" autocomplete="off">
+        <div class="swap-row">
+          <div class="swap-row-top"><label for="swapIn" data-i18n="swap.pay">You pay</label><span class="bal" id="balIn"></span></div>
+          <div class="swap-row-main">
+            <input id="swapIn" inputmode="decimal" placeholder="0.0" aria-label="Amount in">
+            <button type="button" class="token-btn" id="tokInBtn"><span class="tok-ico"></span><span class="tok-sym">BNB</span><span class="caret">▾</span></button>
+          </div>
+          <div class="pct"><button type="button" data-pct="25">25%</button><button type="button" data-pct="50">50%</button><button type="button" data-pct="100">MAX</button></div>
+        </div>
+        <button type="button" class="flip" id="flipBtn" aria-label="Flip">↓↑</button>
+        <div class="swap-row">
+          <div class="swap-row-top"><label for="swapOut" data-i18n="swap.get">You get</label><span class="bal" id="balOut"></span></div>
+          <div class="swap-row-main">
+            <input id="swapOut" placeholder="0.0" readonly aria-label="Amount out">
+            <button type="button" class="token-btn" id="tokOutBtn"><span class="tok-ico"></span><span class="tok-sym">USDT</span><span class="caret">▾</span></button>
+          </div>
+        </div>
+        <div class="swap-meta">
+          <div><span data-i18n="swap.rate">Rate</span><span id="swapRate">—</span></div>
+          <div><span data-i18n="swap.min">Minimum received</span><span id="swapMin">—</span></div>
+          <div><span data-i18n="swap.route">Route</span><span id="swapRoute">—</span></div>
+          <div><span data-i18n="swap.slip">Slippage</span>
+            <span class="slip" id="slipBox"><button type="button" data-slip="0.5">0.5%</button><button type="button" data-slip="1" class="on">1%</button><button type="button" data-slip="3">3%</button><button type="button" data-slip="10">10%</button></span>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-red btn-block" id="swapBtn" data-i18n="wallet.connect">Connect wallet</button>
+        <p class="note" id="swapNote"></p>
+      </form>
+      <aside class="card side-card">
+        <span class="mono-label" data-i18n="swap.sideLabel">BEFORE YOU SWAP</span>
+        <ul class="side-list">
+          <li data-i18n="swap.side1">Quotes come straight from PancakeSwap V2 pools on BNB Chain.</li>
+          <li data-i18n="swap.side2">Paste any token address in the token picker to trade it.</li>
+          <li data-i18n="swap.side3">Selling a token takes one approval first, then the swap.</li>
+          <li data-i18n="swap.side4">New tokens move fast. Raise slippage only if a swap fails.</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LAUNCH ============ -->
+<section class="view" data-view="launch" hidden>
+  <div class="wrap page">
+    <div class="page-head">
+      <p class="mono-label red" data-i18n="launch.label">LAUNCH · ONE-TIME KEY</p>
+      <h1 class="page-h" data-i18n="launch.h">Launch a token with no name on it.</h1>
+      <p class="page-sub" data-i18n="launch.sub">Fill it in, fund the key, and the key does the rest. Keep this tab open until it says done.</p>
+    </div>
+
+    <div class="launch-layout">
+      <form class="card launch-form" id="launchForm" autocomplete="off">
+        <div class="field"><label for="lName" data-i18n="launch.name">Token name</label><input id="lName" maxlength="40" required placeholder="Hollow Cat"></div>
+        <div class="field-row">
+          <div class="field"><label for="lSym" data-i18n="launch.sym">Ticker</label><input id="lSym" maxlength="11" required placeholder="HCAT"></div>
+          <div class="field"><label for="lSupply" data-i18n="launch.supply">Total supply</label><input id="lSupply" inputmode="numeric" required value="1000000000"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="lLiq" data-i18n="launch.liq">BNB into the pool</label><input id="lLiq" inputmode="decimal" required value="0.1"></div>
+          <div class="field"><label for="lPool" data-i18n="launch.pool">% of supply into the pool</label><input id="lPool" inputmode="numeric" required value="100"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="lBuy" data-i18n="launch.buy">First buy (BNB, optional)</label><input id="lBuy" inputmode="decimal" value="0"></div>
+          <div class="field"><label for="lTo" data-i18n="launch.to">Send first buy and leftovers to</label><input id="lTo" placeholder="0x… (empty = keep in key)"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="lBurn" checked> <span data-i18n="launch.burn">Burn the LP tokens (liquidity can never be pulled)</span></label>
+        <button type="submit" class="btn btn-red btn-block" id="launchBtn" data-i18n="launch.go">Make the one-time key</button>
+        <p class="note" data-i18n="launch.note">The rest of the supply (if any) stays with the key. You can download the key and import it into any wallet.</p>
+      </form>
+
+      <div class="card launch-flow" id="launchFlow">
+        <span class="mono-label" data-i18n="launch.flow">LAUNCH STATUS</span>
+        <ol class="flow" id="flowList">
+          <li data-step="key"><span class="flow-n">01</span><div><b data-i18n="flow.key">One-time key</b><small id="fKey" data-i18n="flow.wait">Waiting</small></div></li>
+          <li data-step="fund"><span class="flow-n">02</span><div><b data-i18n="flow.fund">Fund the key</b><small id="fFund" data-i18n="flow.wait">Waiting</small></div></li>
+          <li data-step="deploy"><span class="flow-n">03</span><div><b data-i18n="flow.deploy">Deploy token</b><small id="fDeploy" data-i18n="flow.wait">Waiting</small></div></li>
+          <li data-step="pool"><span class="flow-n">04</span><div><b data-i18n="flow.pool">Seed PancakeSwap pool</b><small id="fPool" data-i18n="flow.wait">Waiting</small></div></li>
+          <li data-step="done"><span class="flow-n">05</span><div><b data-i18n="flow.done">Trading</b><small id="fDone" data-i18n="flow.wait">Waiting</small></div></li>
+        </ol>
+        <div class="fund-box" id="fundBox" hidden>
+          <span class="mono-label" data-i18n="fund.label">SEND AT LEAST</span>
+          <div class="fund-amt"><b id="fundNeed">0</b> BNB</div>
+          <div class="fund-addr"><code id="fundAddr"></code><button type="button" class="mini" id="copyAddr" data-i18n="fund.copy">Copy</button></div>
+          <p class="note" data-i18n="fund.note">Send from an exchange or a fresh wallet to keep your main wallet out of it. This page checks the balance every few seconds.</p>
+          <div class="fund-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="fundWallet" data-i18n="fund.wallet">Send from my wallet</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="dlKey" data-i18n="fund.dl">Download key</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="cancelLaunch" data-i18n="fund.cancel">Cancel</button>
+          </div>
+          <div class="fund-bal"><span data-i18n="fund.bal">Key balance</span> <b id="fundBal">0</b> BNB</div>
+        </div>
+        <div class="done-box" id="doneBox" hidden></div>
+        <p class="note err" id="launchErr"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LAUNCHES ============ -->
+<section class="view" data-view="launches" hidden>
+  <div class="wrap page">
+    <div class="page-head row">
+      <div>
+        <p class="mono-label red" data-i18n="list.label">LAUNCHES</p>
+        <h1 class="page-h" data-i18n="list.h">Tokens with no name on them.</h1>
+        <p class="page-sub" data-i18n="list.sub">Launches made from this browser, plus any token you add to watch. Prices are live from PancakeSwap.</p>
+      </div>
+      <form class="watch" id="watchForm"><input id="watchIn" placeholder="0x… token address" aria-label="Token address"><button class="btn btn-ghost btn-sm" data-i18n="list.add">Add</button></form>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="empty" id="emptyList" hidden>
+      <div class="empty-cube" id="emptyCube"></div>
+      <p data-i18n="list.empty">Nothing here yet. Launch the first one.</p>
+      <a href="#/launch" class="btn btn-red" data-i18n="hero.cta1">Launch a token</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW ============ -->
+<section class="view" data-view="how" hidden>
+  <div class="wrap page narrow">
+    <div class="page-head">
+      <p class="mono-label red" data-i18n="how.label">HOW IT WORKS</p>
+      <h1 class="page-h" data-i18n="how.h">Three steps, and your name isn't in any of them.</h1>
+    </div>
+    <div class="how-list">
+      <article><span class="num">01</span><div><h3 data-i18n="how.q1">Where does the key come from?</h3><p data-i18n="how.a1">Your browser makes it with a secure random generator the moment you press the button. It never leaves this page unless you download it. It's saved in this browser until the launch finishes, so a refresh doesn't lose it.</p></div></article>
+      <article><span class="num">02</span><div><h3 data-i18n="how.q2">How private is it, really?</h3><p data-i18n="how.a2">On-chain, the token's creator is the one-time key. Whoever funds the key is visible too, so fund it from an exchange withdrawal or a wallet you've never used, not your main wallet. Sending from your own wallet works, but it links you.</p></div></article>
+      <article><span class="num">03</span><div><h3 data-i18n="how.q3">What does the contract do?</h3><p data-i18n="how.a3">It's a plain fixed-supply ERC-20 with 18 decimals. No owner, no mint function, no tax, no blacklist, no pause. The whole supply goes to the key once; the key puts your chosen share into the pool.</p></div></article>
+      <article><span class="num">04</span><div><h3 data-i18n="how.q4">What happens to the liquidity?</h3><p data-i18n="how.a4">The key adds the tokens and BNB to PancakeSwap V2. With "burn LP" on, the LP tokens go to the dead address, so nobody — you included — can ever pull the liquidity.</p></div></article>
+      <article><span class="num">05</span><div><h3 data-i18n="how.q5">What does it cost?</h3><p data-i18n="how.a5">Only BNB Chain gas plus the BNB you put in the pool and your optional first buy. Hollow takes no fee.</p></div></article>
+      <article><span class="num">06</span><div><h3 data-i18n="how.q6">Can I try it without real money?</h3><p data-i18n="how.a6">Yes. Switch the network pill at the top to BNB Testnet and use free test BNB from a faucet. Swap and launch both work there.</p></div></article>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <a href="#/" class="brand small"><span class="brand-mark" data-mark="red"></span><span class="brand-word">hollow</span></a>
+    <nav class="foot-nav">
+      <a href="#/launches" data-i18n="nav.launches">Launches</a>
+      <a href="#/swap" data-i18n="nav.swap">Swap</a>
+      <a href="#/launch" data-i18n="hero.cta1">Launch a token</a>
+      <a href="#/how" data-i18n="nav.how">How it works</a>
+      <a href="https://bscscan.com" target="_blank" rel="noopener">BscScan</a>
+    </nav>
+  </div>
+  <div class="wrap"><p class="disclaimer" data-i18n="foot.disc">Tokens launched here are made by their creators, not by Hollow. Nothing on this site is financial advice.</p></div>
+</footer>
+
+<div class="modal" id="tokModal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="tokModalH">
+    <div class="modal-head"><h3 id="tokModalH" data-i18n="modal.h">Pick a token</h3><button type="button" class="mini" id="tokClose" aria-label="Close">✕</button></div>
+    <input id="tokSearch" placeholder="Search or paste 0x address" aria-label="Search token">
+    <ul class="tok-list" id="tokList"></ul>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/ethers.umd.min.js"></script>
+<script src="assets/token-artifact.js"></script>
+<script src="i18n.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

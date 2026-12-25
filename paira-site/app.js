@@ -99,7 +99,9 @@ function toast(msg) {
 /* ---------- shared chrome ---------- */
 const X_URL = "https://x.com/Pearitybnb";
 /** The official $PEARITY token address. Empty until it is live: no CA box is shown anywhere until then. */
-const PEARITY_TOKEN = "";
+const PEARITY_TOKEN = "0x929E9b30c1Bf3787d95FcAEED2e7e1e3399B7777";
+/* Set to true once the token is deployed on Flap: turns on the Flap, chart and BscScan links. */
+const FLAP_LIVE = false;
 /* One CA box used everywhere ($PEARITY page, bottom bar, home); hidden until PEARITY_TOKEN is set. */
 const caBox = (k) => PEARITY_TOKEN
   ? `<div class="ca-box ca-${k}"><span class="mono">${PEARITY_TOKEN}</span><button type="button" data-copy-ca>Copy</button></div>`
@@ -139,7 +141,7 @@ function header(active) {
       <a class="pb-btn" href="${X_URL}" ${ext} aria-label="Launch alerts on X" title="Launch alerts: follow @Pearitybnb on X">${ic('<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>')}</a>
       <a class="pb-btn" href="${X_URL}" ${ext} aria-label="Pearity on X" title="@Pearitybnb on X">${xIcon}</a>
       ${PEARITY_TOKEN ? `<span class="pb-flap"><button class="pb-btn" type="button" data-flap aria-label="$PEARITY contract address" title="$PEARITY on Flap"><img src="assets/flap.svg" alt="" width="16" height="16"></button>
-        <div class="pb-pop" hidden><b>$PEARITY</b><small>Contract address</small>${caBox("pb")}<a class="pb-poplink" href="https://flap.sh/bnb/${PEARITY_TOKEN}" ${ext}><img src="assets/flap.svg" alt="" width="14" height="14"> Trade on Flap ↗</a></div></span>` : `<a class="pb-btn" href="https://flap.sh" ${ext} aria-label="Flap" title="Flap"><img src="assets/flap.svg" alt="" width="16" height="16"></a>`}
+        <div class="pb-pop" hidden><b>$PEARITY</b><small>Contract address</small>${caBox("pb")}${FLAP_LIVE ? `<a class="pb-poplink" href="https://flap.sh/bnb/${PEARITY_TOKEN}" ${ext}><img src="assets/flap.svg" alt="" width="14" height="14"> Trade on Flap ↗</a>` : ""}</div></span>` : `<a class="pb-btn" href="https://flap.sh" ${ext} aria-label="Flap" title="Flap"><img src="assets/flap.svg" alt="" width="16" height="16"></a>`}
       <span class="pb-sep"></span>
       <a href="${doc("privacy")}" ${ext} data-i18n>Privacy</a><a href="${doc("terms")}" ${ext} data-i18n>Terms</a><a href="${doc("index")}" ${ext} data-i18n>Docs</a>
       <span class="pb-sep"></span>
@@ -402,14 +404,15 @@ function renderToken() {
     ? `<a class="tok-btn" href="${href}" target="_blank" rel="noopener">${icon}${label} ↗</a>`
     : `<span class="tok-btn off" title="Available once the token is live">${icon}${label}</span>`;
   const flapIc = `<img src="assets/flap.svg" alt="" width="16" height="16">`;
-  const flap = ca ? `https://flap.sh/bnb/${ca}` : "https://flap.sh";
-  $("#tokLinks").innerHTML = btn("Trade on Flap", flap, flapIc) + btn("Chart", ca && `https://dexscreener.com/bsc/${ca}`) + btn("View on BscScan", ca && `https://bscscan.com/token/${ca}`) + btn("@Pearitybnb on X", X_URL);
+  const live = ca && FLAP_LIVE;
+  const flap = live ? `https://flap.sh/bnb/${ca}` : "";
+  $("#tokLinks").innerHTML = btn("Trade on Flap", flap, flapIc) + btn("Chart", live && `https://dexscreener.com/bsc/${ca}`) + btn("View on BscScan", live && `https://bscscan.com/token/${ca}`) + btn("@Pearitybnb on X", X_URL);
   $("#tokPanelBtn").innerHTML = btn("Trade on Flap", flap, flapIc);
   if (!ca) {
     ["#tokCa", ".tok-ca-l", ".tok-chain"].forEach((q) => $(q)?.remove());
     return;
   }
-  $("#tokLead").textContent = "The $PEARITY token, live on BNB Chain and launched via Flap. This is the only official contract address.";
+  $("#tokLead").textContent = live ? "The $PEARITY token, live on BNB Chain and launched via Flap. This is the only official contract address." : "The $PEARITY token on BNB Chain, launching via Flap. This is the only official contract address.";
   $("#tokAddr").textContent = ca;
   const copy = $("#tokCopy");
   copy.disabled = false;
@@ -431,6 +434,7 @@ function renderToken() {
       $("#tokPanelP").textContent = "$PEARITY has a pool on PancakeSwap. Open the chart for live trades, or trade it on Flap.";
     } catch {}
   };
+  if (!live) return;
   load();
   setInterval(() => { if (!document.hidden) load(); }, 30000);
 }

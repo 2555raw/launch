@@ -94,11 +94,12 @@
       el.textContent = t(el.dataset.i18n, vars);
     });
     $$('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
-    $$('#langBtn [data-lang]').forEach(s => s.classList.toggle('on', s.dataset.lang === lang));
+    $$('.js-lang [data-lang]').forEach(s => s.classList.toggle('on', s.dataset.lang === lang));
     renderHexPath();
     renderCards();
+    if (pad.data) renderPad();
   }
-  $('#langBtn').addEventListener('click', () => { lang = lang === 'en' ? 'zh' : 'en'; store.set('lang', lang); applyLang(); });
+  $$('.js-lang').forEach(b => b.addEventListener('click', () => { lang = lang === 'en' ? 'zh' : 'en'; store.set('lang', lang); applyLang(); }));
 
   /* ---------------- helpers ---------------- */
   const short = a => a ? a.slice(0, 6) + '…' + a.slice(-4) : '';
@@ -161,19 +162,20 @@
     return wallet.provider.getSigner();
   }
   function renderWallet() {
-    const b = $('#connectBtn');
-    if (wallet.address) { delete b.dataset.i18n; b.textContent = short(wallet.address); b.classList.remove('btn-red'); b.classList.add('btn-ghost'); }
-    else { setT(b, 'wallet.connect'); b.classList.add('btn-red'); b.classList.remove('btn-ghost'); }
+    $$('.js-connect').forEach(b => {
+      if (wallet.address) { delete b.dataset.i18n; b.textContent = short(wallet.address); b.classList.remove('btn-red'); b.classList.add('btn-ghost'); }
+      else { setT(b, 'wallet.connect'); b.classList.add('btn-red'); b.classList.remove('btn-ghost'); }
+    });
     updateSwapButton();
     refreshBalances();
   }
-  $('#connectBtn').addEventListener('click', async () => {
+  $$('.js-connect').forEach(b => b.addEventListener('click', async () => {
     if (wallet.address) {
       if (confirm(t('wallet.disconnect') + '?')) { wallet.address = null; store.del('connected'); renderWallet(); }
       return;
     }
     connect();
-  });
+  }));
   if (eth()) {
     eth().on?.('accountsChanged', a => { wallet.address = a && a[0] ? ethers.getAddress(a[0]) : null; renderWallet(); });
     eth().on?.('chainChanged', c => { wallet.chainId = parseInt(c, 16); renderWallet(); });
@@ -185,20 +187,23 @@
   }
 
   /* ---------------- router (hash) ---------------- */
-  const VIEWS = ['home', 'swap', 'launch', 'launches', 'how'];
+  const VIEWS = ['home', 'swap', 'launch', 'launches', 'mine', 'how'];
   function route() {
     const h = location.hash.replace(/^#\/?/, '');
     const [path, qs] = h.split('?');
     const v = VIEWS.includes(path) ? path : 'home';
     $$('.view').forEach(s => { s.hidden = s.dataset.view !== v; });
-    $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.route === v));
+    $$('.nav a, .side-nav a').forEach(a => a.classList.toggle('on', a.dataset.route === v));
+    document.body.classList.toggle('app-mode', v !== 'home');
     const q = new URLSearchParams(qs || '');
     if (v === 'swap' && q.get('out')) {
       const a = addrOk(q.get('out'));
       if (a) resolveToken(a).then(tk => { if (tk) { swap.in = BNB; swap.out = tk; renderSwapTokens(); quote(); refreshBalances(); } });
     }
-    if (v === 'launches') renderCards();
+    if (v === 'mine') renderCards();
+    if (v === 'launches') loadPad();
     window.scrollTo({ top: 0 });
+    if (v === 'home') requestAnimationFrame(layoutSlides);
   }
   window.addEventListener('hashchange', route);
 
@@ -449,7 +454,7 @@
     const floor = ethers.parseEther('0.003');
     if (gasCost < floor) gasCost = floor;
     const need = BigInt(p.liq) + BigInt(p.buy) + gasCost;
-    launch = { pk: w.privateKey, address: w.address, net: netKey, params: p, need: need.toString(), stage: 'fund', hashes: {}, done: {}, createdAt: Date.now() };
+    launch = { pk: w.privateKey, address: w.address, net: netKey, params: p, need: need.toString(), stage: 'fund', hashes: {}, done: {}, createdAt: Date.now(), image: launchImg };
     saveLaunch();
     startFlow();
     document.getElementById('launchFlow').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -616,6 +621,32 @@
       list.unshift({ address: launch.token, name: launch.params.name, symbol: launch.params.symbol, decimals: 18, supply: launch.params.supply, pair: launch.pair || null, createdAt: Date.now(), mine: true, burn: launch.params.burn });
       store.set(k, list);
     }
+    listOnPad();
+  }
+
+  // Puts the finished launch on the shared launchpad. The server checks the
+  // token on-chain itself; this only tells it the address (and the image).
+  async function listOnPad() {
+    if (!launch || !launch.token || launch.listed) return renderListed();
+    try {
+      const r = await fetch('/api/launches', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ address: launch.token, image: launch.image || null }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || r.status);
+      launch.listed = true; saveLaunch();
+    } catch (e) { launch.listErr = String(e.message || e); }
+    renderListed();
+  }
+  function renderListed() {
+    const box = $('#doneBox'); if (!box || box.hidden || !launch) return;
+    let el = $('#listState');
+    if (!el) { el = document.createElement('p'); el.id = 'listState'; el.className = 'note'; box.appendChild(el); }
+    el.innerHTML = '';
+    if (launch.listed) { const a = document.createElement('a'); a.href = '#/launches'; setT(a, 'launch.listed'); el.append('✓ ', a); }
+    else if (launch.listErr) {
+      const sp = document.createElement('span'); setT(sp, 'launch.listFail'); el.append(sp, ' ');
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; setT(b, 'launch.listRetry');
+      b.addEventListener('click', () => { launch.listErr = null; listOnPad(); }); el.append(b);
+    }
   }
 
   function showDone() {
@@ -640,8 +671,10 @@
     $('#doneDl').addEventListener('click', downloadKey);
     $('#doneNew').addEventListener('click', () => {
       if (!confirm(t('done.forgetWarn'))) return;
-      launch = null; store.del('pending'); resetFlow(); $('#launchForm').reset();
+      launch = null; store.del('pending'); resetFlow(); $('#launchForm').reset(); launchImg = null; $('#imgPrev').style.backgroundImage = '';
     });
+    renderListed();
+    if (!launch.listed) listOnPad();
   }
 
   /* ---------------- launches list ---------------- */
@@ -735,7 +768,7 @@
       { x: 92, y: 4, k: 'solid', l: 'hp.4', c: '#fff' }
     ];
     host.innerHTML = `<svg class="line" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="0" y1="100" x2="100" y2="0" stroke="rgba(255,80,80,.35)" stroke-width=".25" vector-effect="non-scaling-stroke"/></svg>` +
-      nodes.map(n => `<div class="hp-node ${n.k === 'ghost' ? 'hp-ghost' : ''}" style="left:${n.x}%;top:${n.y}%">${n.k === 'solid' ? A.cube() : n.k === 'striped' ? A.striped() : A.wire(n.k)}${n.l ? `<span style="color:${n.c}">${t(n.l)}</span>` : ''}</div>`).join('');
+      nodes.map((n, i) => `<div class="hp-node ${n.k === 'ghost' ? 'hp-ghost' : ''}" style="left:${n.x}%;top:${n.y}%;--d:${(i * 0.13).toFixed(2)}s">${n.k === 'solid' ? A.cube() : n.k === 'striped' ? A.striped() : A.wire(n.k)}${n.l ? `<span style="color:${n.c}">${t(n.l)}</span>` : ''}</div>`).join('');
   }
   function initArt() {
     const A = window.Art;
@@ -753,6 +786,180 @@
     setInterval(() => { const a = ethers.hexlify(ethers.randomBytes(20)); el.textContent = a.slice(0, 6) + '…' + a.slice(-4); }, 3200);
   }
 
+  /* ---------------- launch image ---------------- */
+  let launchImg = null;
+  // Crops to a square and shrinks to 256px WebP so it stays small on the server.
+  $('#lImg').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = c.height = 256;
+      const k = Math.min(img.width, img.height);
+      c.getContext('2d').drawImage(img, (img.width - k) / 2, (img.height - k) / 2, k, k, 0, 0, 256, 256);
+      launchImg = c.toDataURL('image/webp', 0.85);
+      if (!launchImg.startsWith('data:image/webp')) launchImg = c.toDataURL('image/jpeg', 0.85);
+      $('#imgPrev').style.backgroundImage = `url(${launchImg})`;
+      URL.revokeObjectURL(img.src);
+    };
+    img.src = URL.createObjectURL(f);
+  });
+
+  /* ---------------- launchpad ---------------- */
+  const pad = { data: null, sort: 'mcap', mode: store.get('padMode', 'list'), q: '', timer: null };
+  async function loadPad() {
+    if (!pad.data) $('#padList').innerHTML = `<p class="pad-empty">${t('pad.loading')}</p>`;
+    try {
+      const r = await fetch('/api/launches', { cache: 'no-store' });
+      if (!r.ok) throw 0;
+      pad.data = await r.json();
+    } catch { pad.data = pad.data || { launches: [] }; }
+    renderPad();
+    clearTimeout(pad.timer);
+    pad.timer = setTimeout(() => { if (!$('[data-view="launches"]').hidden) loadPad(); }, 30000);
+  }
+  function usd(n) {
+    if (!n) return '$0';
+    if (n >= 1e9) return '$' + (n / 1e9).toFixed(2) + 'B';
+    if (n >= 1e6) return '$' + (n / 1e6).toFixed(2) + 'M';
+    if (n >= 1e3) return '$' + (n / 1e3).toFixed(1) + 'K';
+    if (n >= 1) return '$' + n.toFixed(2);
+    return '$' + fmt(n, 8);
+  }
+  function pct(n) {
+    const v = Number(n) || 0;
+    return { txt: (v > 0 ? '+' : '') + v.toFixed(1) + '%', cls: v > 0.05 ? 'up' : v < -0.05 ? 'down' : '' };
+  }
+  function ago(ms) {
+    const m = Math.floor((Date.now() - ms) / 60000);
+    if (m < 1) return t('t.now');
+    if (m < 60) return t('t.m', { n: m });
+    const h = Math.floor(m / 60);
+    if (h < 24) return t('t.h', { n: h });
+    const d = Math.floor(h / 24);
+    return d === 1 ? t('t.d1') : t('t.d', { n: d });
+  }
+  function tokenImg(l, cls) {
+    if (l.image) return `<img class="${cls}" src="${l.image}" alt="" loading="lazy">`;
+    const seed = parseInt(l.address.slice(2, 8), 16);
+    return `<span class="${cls} gen">${window.Art.cardArt(seed)}</span>`;
+  }
+  function spark(bars) {
+    const max = Math.max(...bars.map(b => b.v), 0);
+    return `<span class="spark">${bars.map(b => {
+      if (!b.v || !max) return '<i class="dot"></i>';
+      const h = Math.max(18, Math.round(b.v / max * 100));
+      return `<i class="bar${b.up ? '' : ' down'}" style="height:${h}%"></i>`;
+    }).join('')}</span>`;
+  }
+  function renderPad() {
+    if (!pad.data) return;
+    const q = pad.q.trim().toLowerCase();
+    let list = pad.data.launches.slice();
+    const all = list.slice();
+    if (q) list = list.filter(l => l.name.toLowerCase().includes(q) || l.symbol.toLowerCase().includes(q) || l.address.toLowerCase() === q);
+    const sorters = { mcap: (a, b) => b.mcapUsd - a.mcapUsd, vol: (a, b) => b.vol24Usd - a.vol24Usd, new: (a, b) => b.createdAt - a.createdAt, gain: (a, b) => b.change24 - a.change24 };
+    list.sort(sorters[pad.sort]);
+
+    // trending: most volume today, then market cap
+    const trend = all.slice().sort((a, b) => (b.vol24Usd - a.vol24Usd) || (b.mcapUsd - a.mcapUsd)).slice(0, 4);
+    $('#trend').innerHTML = trend.map((l, i) => {
+      const c = pct(l.change24);
+      return `<a class="trend-card" href="#/swap?out=${l.address}">${tokenImg(l, 'trend-img')}
+        <span class="trend-name"><span class="rank">${i + 1}</span> ${esc(l.name)}</span>
+        <span class="trend-mc">${usd(l.mcapUsd)} <small class="${c.cls}">${c.txt}</small></span></a>`;
+    }).join('');
+    $('#trend').closest('.pad').querySelector('.pad-sub').hidden = !trend.length;
+
+    const host = $('#padList');
+    if (!all.length) { host.innerHTML = `<div class="pad-empty"><div class="empty-cube">${window.Art.cube()}</div><p>${t('pad.empty')}</p><a href="#/launch" class="btn btn-red">${t('hero.cta1')}</a></div>`; return; }
+    if (!list.length) { host.innerHTML = `<p class="pad-empty">${t('pad.none')}</p>`; return; }
+    if (pad.mode === 'grid') {
+      host.innerHTML = `<div class="pad-grid">${list.map(l => {
+        const c = pct(l.change24);
+        return `<a class="trend-card" href="#/swap?out=${l.address}">${tokenImg(l, 'trend-img')}
+          <span class="trend-name">${esc(l.name)} <small class="tick">${esc(l.symbol)}</small></span>
+          <span class="trend-mc">${usd(l.mcapUsd)} <small class="${c.cls}">${c.txt}</small></span>
+          <span class="trend-meta">${short(l.address)} · ${ago(l.createdAt)}</span></a>`;
+      }).join('')}</div>`;
+      return;
+    }
+    host.innerHTML = `<div class="ptable" role="table">
+      <div class="prow phead" role="row"><span></span><span>${t('pad.token')}</span><span>${t('pad.pair')}</span><span>${t('pad.last24')}</span><span class="r">${pad.sort === 'vol' ? t('pad.vol24') : t('pad.mcap')}</span></div>
+      ${list.map(l => {
+        const c = pct(l.change24);
+        return `<a class="prow" role="row" href="#/swap?out=${l.address}">
+          <span>${tokenImg(l, 'prow-img')}</span>
+          <span class="ptok"><b>${esc(l.name)}</b> <small class="tick">${esc(l.symbol)}</small><br><small class="mono">⊶ ${short(l.address)} &nbsp;${ago(l.createdAt)}</small></span>
+          <span class="ppair"><span class="bnb-dot"></span>BNB</span>
+          <span>${spark(l.bars)}</span>
+          <span class="r mono"><b>${usd(pad.sort === 'vol' ? l.vol24Usd : l.mcapUsd)}</b><br><small class="${c.cls}">${c.txt}</small></span>
+        </a>`;
+      }).join('')}</div>`;
+  }
+  function esc(x) { return String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  $$('#padTabs button').forEach(b => b.addEventListener('click', () => {
+    pad.sort = b.dataset.sort;
+    $$('#padTabs button').forEach(x => x.classList.toggle('on', x === b));
+    renderPad();
+  }));
+  $$('#viewTog button').forEach(b => {
+    b.classList.toggle('on', b.dataset.mode === pad.mode);
+    b.addEventListener('click', () => {
+      pad.mode = b.dataset.mode; store.set('padMode', pad.mode);
+      $$('#viewTog button').forEach(x => x.classList.toggle('on', x === b));
+      renderPad();
+    });
+  });
+  $('#sideSearch').addEventListener('input', e => {
+    pad.q = e.target.value;
+    if ($('[data-view="launches"]').hidden) location.hash = '#/launches';
+    renderPad();
+  });
+
+  /* ---------------- home: slides and reveals ---------------- */
+  // Each home section is a sticky "slide": the next one scrolls up over it while
+  // the covered one sinks back a little. A slide taller than the screen sticks
+  // only once its bottom reaches the bottom of the screen.
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function layoutSlides() {
+    const vh = innerHeight;
+    $$('.slide').forEach((el, i) => {
+      el.style.zIndex = i + 1;
+      el.style.top = Math.min(0, vh - el.offsetHeight) + 'px';
+    });
+    onScrollSlides();
+  }
+  let slideTick = false;
+  function onScrollSlides() {
+    slideTick = false;
+    if ($('[data-view="home"]').hidden) return;
+    const slides = $$('.slide'), vh = innerHeight;
+    slides.forEach((el, i) => {
+      const next = slides[i + 1];
+      let p = 0;
+      if (next) p = Math.min(1, Math.max(0, (vh - next.getBoundingClientRect().top) / vh));
+      el.style.setProperty('--p', reduceMotion ? 0 : p.toFixed(3));
+    });
+  }
+  addEventListener('scroll', () => { if (!slideTick) { slideTick = true; requestAnimationFrame(onScrollSlides); } }, { passive: true });
+  addEventListener('resize', layoutSlides);
+  function initReveal() {
+    const els = $$('[data-reveal]');
+    if (reduceMotion || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { threshold: 0.18, rootMargin: '0px 0px -6% 0px' });
+    els.forEach(e => io.observe(e));
+    // the step path lights up node by node when it comes into view
+    const hp = $('#hexPath');
+    const io2 = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { hp.classList.add('in'); io2.disconnect(); }
+    }), { threshold: 0.3 });
+    io2.observe(hp);
+    $$('.facts-table dl > div').forEach((d, i) => { d.setAttribute('data-reveal', ''); d.style.setProperty('--d', (0.08 * i + 0.15) + 's'); io.observe(d); });
+  }
+
   /* ---------------- boot ---------------- */
   $('#lTo').dataset.i18nPh = 'launch.toPh';
   $('#watchIn').dataset.i18nPh = 'list.addPh';
@@ -762,5 +969,8 @@
   applyLang();
   renderWallet();
   route();
+  initReveal();
+  layoutSlides();
+  setTimeout(layoutSlides, 600);
   if (launch) startFlow();
 })();

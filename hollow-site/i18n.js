@@ -2,6 +2,12 @@
    data-i18n (text), data-i18n-ph (placeholder), and from app.js via t(). */
 window.I18N = {
   en: {
+    "nav.mine": "My launches", "side.search": "Search tokens",
+    "pad.h": "Launches", "pad.trending": "Trending today", "pad.mcap": "Market cap", "pad.vol": "Volume", "pad.new": "New", "pad.gain": "Gainers",
+    "pad.token": "Token", "pad.pair": "Pair", "pad.last24": "Last 24 hours", "pad.foot": "Every token pairs with BNB on PancakeSwap V2. The chart shows the last 24 hours; red means it fell.",
+    "pad.empty": "No launches yet. Be the first one.", "pad.none": "No tokens match that search.", "pad.loading": "Loading launches…", "pad.vol24": "24h volume",
+    "t.now": "now", "t.m": "{n} min", "t.h": "{n} h", "t.d1": "1 day", "t.d": "{n} days",
+    "launch.img": "Image (optional)", "launch.imgHint": "PNG, JPG, WEBP or GIF. Shown on the launchpad.", "launch.listed": "Listed on the launchpad", "launch.listFail": "Couldn't list it on the launchpad yet.", "launch.listRetry": "List it",
     "nav.tag": "LAUNCH", "nav.launches": "Launches", "nav.swap": "Swap", "nav.how": "How it works",
     "wallet.connect": "Connect wallet", "wallet.wrong": "Switch to {net}", "wallet.none": "No wallet found. Install MetaMask, OKX or Trust Wallet.",
     "wallet.connected": "Wallet connected", "wallet.disconnect": "Disconnect",
@@ -74,6 +80,12 @@ window.I18N = {
     "net.switched": "Network: {net}", "tx.rejected": "Cancelled in the wallet.", "tx.failed": "Transaction failed."
   },
   zh: {
+    "nav.mine": "我的发射", "side.search": "搜索代币",
+    "pad.h": "发射台", "pad.trending": "今日热门", "pad.mcap": "市值", "pad.vol": "交易量", "pad.new": "最新", "pad.gain": "涨幅榜",
+    "pad.token": "代币", "pad.pair": "交易对", "pad.last24": "过去 24 小时", "pad.foot": "每个代币都在 PancakeSwap V2 上与 BNB 配对。图表显示过去 24 小时；红色表示下跌。",
+    "pad.empty": "还没有发射。来做第一个吧。", "pad.none": "没有符合搜索的代币。", "pad.loading": "正在加载…", "pad.vol24": "24 小时交易量",
+    "t.now": "刚刚", "t.m": "{n} 分钟", "t.h": "{n} 小时", "t.d1": "1 天", "t.d": "{n} 天",
+    "launch.img": "图片（可选）", "launch.imgHint": "PNG、JPG、WEBP 或 GIF，会显示在发射台上。", "launch.listed": "已上架发射台", "launch.listFail": "暂时无法上架到发射台。", "launch.listRetry": "上架",
     "nav.tag": "发射", "nav.launches": "发射列表", "nav.swap": "兑换", "nav.how": "运作方式",
     "wallet.connect": "连接钱包", "wallet.wrong": "切换到 {net}", "wallet.none": "未检测到钱包。请安装 MetaMask、OKX 或 Trust Wallet。",
     "wallet.connected": "钱包已连接", "wallet.disconnect": "断开连接",

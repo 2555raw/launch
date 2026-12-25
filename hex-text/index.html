@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>zero knowledge — hex</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #141414; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="zero knowledge, escrito con caracteres hexadecimales que cambian"></canvas>
+<script>
+// Texto: ?text=zero|knowledge  (| = salto de línea)
+const params = new URLSearchParams(location.search);
+const LINES = (params.get('text') || 'zero|knowledge').split('|');
+
+const HEX = '0123456789abcdef';
+const FONT_PX = 13;            // tamaño de los caracteres
+const LINE_H = Math.round(FONT_PX * 1.0);
+const BG = '#141414';
+const DIM = 'rgba(120,120,120,0.22)';
+const PINK = [255, 143, 177]; // rosa de las letras
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let cols, rows, cw, dpr, chars, inside, heat;
+
+const rndHex = () => HEX[(Math.random() * 16) | 0];
+
+function buildMask() {
+  // Dibuja el texto en un canvas pequeño (1 píxel = 1 celda) y lo usa como máscara.
+  const m = document.createElement('canvas');
+  m.width = cols; m.height = rows;
+  const g = m.getContext('2d');
+  // tamaño de letra en celdas: que quepa a lo ancho y a lo alto
+  const aspect = cw / LINE_H;            // ancho/alto de una celda
+  let size = rows / (LINES.length * 1.08 + 0.35);
+  g.font = `900 ${size}px "Arial Black", "Helvetica Neue", Arial, sans-serif`;
+  const widest = Math.max(...LINES.map(l => g.measureText(l).width));
+  const maxW = cols * 0.9 * aspect;
+  if (widest > maxW) size *= maxW / widest;
+  g.font = `900 ${size}px "Arial Black", "Helvetica Neue", Arial, sans-serif`;
+  g.fillStyle = '#fff';
+  g.textBaseline = 'alphabetic';
+  // las celdas son más estrechas que altas: se comprime el texto en x
+  g.setTransform(1 / aspect, 0, 0, 1, 0, 0);
+  const block = LINES.length * size * 1.08;
+  let y = (rows - block) / 2 + size * 0.95;
+  for (const line of LINES) {
+    const w = g.measureText(line).width;
+    g.fillText(line, (cols * aspect - w) / 2, y);
+    y += size * 1.08;
+  }
+  const d = g.getImageData(0, 0, cols, rows).data;
+  inside = new Uint8Array(cols * rows);
+  for (let i = 0; i < inside.length; i++) inside[i] = d[i * 4 + 3] > 110 ? 1 : 0;
+}
+
+function resize() {
+  dpr = window.devicePixelRatio || 1;
+  canvas.width = innerWidth * dpr;
+  canvas.height = innerHeight * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.font = `bold ${FONT_PX}px "Courier New", ui-monospace, monospace`;
+  cw = ctx.measureText('0').width;
+  cols = Math.ceil(innerWidth / cw);
+  rows = Math.ceil(innerHeight / LINE_H);
+  chars = new Array(cols * rows);
+  heat = new Float32Array(cols * rows);
+  for (let i = 0; i < chars.length; i++) chars[i] = rndHex();
+  buildMask();
+}
+
+let last = 0;
+function frame(t) {
+  requestAnimationFrame(frame);
+  if (t - last < 45) return;   // ~22 cambios por segundo
+  last = t;
+
+  const n = chars.length;
+  // cambia caracteres al azar: más dentro de las letras
+  for (let k = 0; k < n * 0.03; k++) {
+    const i = (Math.random() * n) | 0;
+    chars[i] = rndHex();
+    if (inside[i]) heat[i] = 1;
+  }
+  for (let k = 0; k < n * 0.05; k++) {
+    const i = (Math.random() * n) | 0;
+    if (inside[i]) { chars[i] = rndHex(); heat[i] = 1; }
+  }
+  // barrido horizontal que "reescribe" una columna de letras
+  const sweep = Math.floor((t / 18) % (cols + 40)) - 20;
+  for (let r = 0; r < rows; r++) {
+    for (let dx = 0; dx < 2; dx++) {
+      const c = sweep + dx;
+      if (c < 0 || c >= cols) continue;
+      const i = r * cols + c;
+      chars[i] = rndHex();
+      if (inside[i]) heat[i] = 1;
+    }
+  }
+
+  ctx.fillStyle = BG;
+  ctx.fillRect(0, 0, innerWidth, innerHeight);
+  ctx.textBaseline = 'top';
+
+  // fondo tenue
+  ctx.fillStyle = DIM;
+  for (let r = 0; r < rows; r++) {
+    let s = '';
+    for (let c = 0; c < cols; c++) {
+      const i = r * cols + c;
+      s += inside[i] ? ' ' : chars[i];
+    }
+    ctx.fillText(s, 0, r * LINE_H);
+  }
+
+  // letras rosas; los caracteres recién cambiados brillan y se apagan
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const i = r * cols + c;
+      if (!inside[i]) continue;
+      const h = heat[i];
+      const R = PINK[0] + (255 - PINK[0]) * h;
+      const G = PINK[1] + (255 - PINK[1]) * h;
+      const B = PINK[2] + (255 - PINK[2]) * h;
+      ctx.fillStyle = `rgb(${R | 0},${G | 0},${B | 0})`;
+      ctx.fillText(chars[i], c * cw, r * LINE_H);
+      heat[i] = h * 0.82;
+    }
+  }
+}
+
+addEventListener('resize', resize);
+resize();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

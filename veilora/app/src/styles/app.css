@@ -612,9 +612,10 @@
     padding: 10px 12px;
   }
   .top [data-testid='engine-status'] {
-    max-width: 38vw;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 0;
+    gap: 0;
+    padding: 0 10px;
+    min-height: 30px;
   }
   .top .lang-btn {
     padding: 0 10px;

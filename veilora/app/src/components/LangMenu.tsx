@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { LANG_ORDER, useI18n } from '../i18n';
 
+const SHORT = { en: 'EN', zh: '中文', es: 'ES' } as const;
+
 export function LangMenu() {
   const { lang, d, setLang } = useI18n();
   const [open, setOpen] = useState(false);
@@ -24,7 +26,8 @@ export function LangMenu() {
           <circle cx="12" cy="12" r="9" />
           <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
         </svg>
-        {d.lang[lang]}
+        <span className="lang-full">{d.lang[lang]}</span>
+        <span className="lang-short" aria-hidden="true">{SHORT[lang]}</span>
       </button>
       {open && (
         <ul className="lang-list" role="listbox" aria-label={d.lang.label}>

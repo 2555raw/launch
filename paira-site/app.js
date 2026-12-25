@@ -311,7 +311,7 @@ function openAsset(key) {
   const sym = TV[key];
   const chart = sym
     ? `<iframe class="am-chart" title="${isBnb ? "BNB" : s.n} chart on TradingView" loading="lazy" referrerpolicy="no-referrer"
-        src="https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(sym)}&interval=60&theme=dark&style=1&locale=en&timezone=Etc%2FUTC&hide_side_toolbar=1&allow_symbol_change=0&saveimage=0&toolbarbg=16180d"></iframe>`
+        src="https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(sym)}&interval=D&theme=dark&style=1&locale=en&timezone=Etc%2FUTC&hide_side_toolbar=1&allow_symbol_change=0&saveimage=0&toolbarbg=16180d"></iframe>`
     : `<div class="am-chart am-nochart">No embeddable chart: ${s.n} trades only in Hong Kong, and TradingView doesn't allow Hong Kong charts on other sites.</div>`;
   const pct = (v) => `<span class="${cls(v)}">${v >= 0 ? "▲" : "▼"} ${Math.abs(v).toFixed(2)}%</span>`;
   const usd = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `$${(v / 1e3).toFixed(1)}K` : `$${Math.round(v)}`);
@@ -326,13 +326,16 @@ function openAsset(key) {
     const liq = s.live && s.liq ? usd(s.liq) : "no liquid pool";
     head = `${logo(s, "xl")}<div><h3 id="amTitle">${s.n} <span class="am-tk">${s.onchain}</span></h3><small>${s.code} · issued on BNB Chain by ${s.src}</small></div>`;
     stats = `<div><small>On-chain price</small><b>${fmtPx(s).replace("≈ ", "")}${s.live ? "" : ` <em class="muted">est.</em>`}</b></div><div><small>24h</small><b>${s.live ? pct(s.ch) : "—"}</b></div><div><small>Pool liquidity</small><b>${liq}</b></div>`;
-    actions = `<a class="btn btn-white" href="https://pancakeswap.finance/swap?chain=bsc&inputCurrency=${USDT_BSC}&outputCurrency=${s.addr}" ${ext}>Buy ${s.onchain} on PancakeSwap ↗</a>
+    const inSite = window.PearitySwap?.supports(s.onchain);
+    actions = `${inSite ? "" : `<a class="btn btn-white" href="https://pancakeswap.finance/swap?chain=bsc&inputCurrency=${USDT_BSC}&outputCurrency=${s.addr}" ${ext}>Buy ${s.onchain} on PancakeSwap ↗</a>`}
       <a class="btn btn-glass" href="launch.html?s=${s.onchain}">Launch a token paired with ${s.onchain}</a>
       <a class="am-link" href="https://bscscan.com/token/${s.addr}" ${ext}>BscScan ↗</a><a class="am-link" href="https://dexscreener.com/bsc/${s.addr}" ${ext}>DexScreener ↗</a>`;
     note = (sym ? `Chart: ${sym.split(":")[1]} on ${sym.split(":")[0]}, the US-traded shares of ${s.n}. The ${s.onchain} token has its own price, set by its on-chain pool. ` : "")
       + (!s.live ? `<b>${s.onchain} has no pool with real liquidity right now: buying it may cost far more than the stock is worth.</b>` : s.liq < 10000 ? `<b>Thin liquidity: large buys move the price a lot.</b>` : "");
   }
-  $("#amBody").innerHTML = `<div class="am-head">${head}</div><div class="am-stats">${stats}</div>${chart}<p class="am-note">${note}</p><div class="am-act">${actions}</div>`;
+  const swap = !isBnb && window.PearitySwap?.supports(s.onchain);
+  $("#amBody").innerHTML = `<div class="am-head">${head}</div><div class="am-stats">${stats}</div><div class="am-main${swap ? " has-swap" : ""}">${chart}${swap ? `<div id="amSwap"></div>` : ""}</div><p class="am-note">${note}</p><div class="am-act">${actions}</div>`;
+  if (swap) window.PearitySwap.mount($("#amSwap"), s);
   m.hidden = false;
   document.body.classList.add("am-open");
   m.querySelector(".am-x").focus();

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+SC:wght@500;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1920px;height:1080px;overflow:hidden;background:#000;font-family:"Source Sans 3",sans-serif}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden}
+.sc{position:absolute;inset:0;opacity:0;overflow:hidden}
+canvas.mk{position:absolute;inset:0;width:1920px;height:1080px;image-rendering:pixelated}
+.logo{position:absolute;image-rendering:pixelated}
+.logo svg{width:100%;height:100%;display:block}
+.c{left:50%;top:50%;transform:translate(-50%,-50%)}
+
+/* 1 market + giant words */
+#s1 .tint{position:absolute;inset:0;background:linear-gradient(rgba(28,20,12,.80),rgba(28,20,12,.86))}
+#s1 .dots{position:absolute;inset:0;background-image:radial-gradient(rgba(253,248,230,.22) 1.6px,transparent 1.8px);background-size:60px 60px}
+#s1 .big{position:absolute;left:0;white-space:nowrap;font-family:"Pixelify Sans";font-weight:700;color:rgba(170,120,72,.55);letter-spacing:.02em;line-height:1}
+#s1 .big.top{font-size:420px;top:-120px}
+#s1 .big.bot{font-family:"Noto Sans SC";font-weight:900;font-size:430px;bottom:-170px;color:rgba(170,120,72,.42)}
+
+/* 2 light grid */
+#s2{background:#f2f2ec}
+#s2 .gl{position:absolute;background:#dcdcd2}
+
+/* 3 word carousel */
+#s3{background:#000}
+#s3 .row{position:absolute;top:50%;left:0;height:60px;margin-top:-30px;white-space:nowrap}
+#s3 .w{position:absolute;top:0;font:500 30px "Source Sans 3";color:#fff;line-height:60px;transform:translateX(-50%)}
+
+/* 4 phone profile */
+#s4 .tint{position:absolute;inset:0;background:rgba(10,10,6,.55)}
+.phone{position:absolute;width:470px;height:960px;border-radius:64px;background:#000;border:7px solid #a88a5e;box-shadow:0 0 0 2px #3b2f1d,0 60px 120px -30px rgba(0,0,0,.8);overflow:hidden}
+.phone .isl{position:absolute;left:50%;top:16px;width:126px;height:34px;margin-left:-63px;border-radius:20px;background:#000;z-index:3}
+.phone .time{position:absolute;left:44px;top:20px;font:600 20px "Source Sans 3";color:#fff;z-index:3}
+.phone .hdr{position:absolute;left:0;right:0;top:0;height:200px;background:#8f9e22 url(x-header-tw.png) center/cover}
+.phone .pfp{position:absolute;left:24px;top:150px;width:112px;height:112px;border-radius:50%;background:#fdf8e6;border:5px solid #000;display:grid;place-items:center}
+.phone .pfp div{width:74px;height:74px;image-rendering:pixelated}
+.phone .follow{position:absolute;right:22px;top:214px;padding:9px 24px;border-radius:30px;background:#fff;color:#000;font:700 19px "Source Sans 3"}
+.phone .nm{position:absolute;left:26px;top:280px;right:26px;color:#fff}
+.phone .nm b{font:700 30px "Source Sans 3";display:flex;align-items:center;gap:8px}
+.phone .nm b i{width:24px;height:24px;border-radius:50%;background:#1d9bf0;display:inline-grid;place-items:center;font:700 15px sans-serif;color:#fff;font-style:normal}
+.phone .nm small{display:block;font:400 20px "Source Sans 3";color:#71767b;margin-top:2px}
+.phone .nm p{margin-top:18px;font:400 21px/1.4 "Source Sans 3"}
+.phone .nm .meta{margin-top:14px;font:400 18px "Source Sans 3";color:#71767b}
+.phone .nm .meta a{color:#1d9bf0;margin-right:18px}
+.phone .tabs{position:absolute;left:0;right:0;top:560px;display:flex;justify-content:space-around;border-bottom:1px solid #2f3336;font:600 19px "Source Sans 3";color:#71767b;padding-bottom:16px}
+.phone .tabs span:first-child{color:#fff}
+
+/* 5 search */
+#s5{background:#ebebe6}
+#s5 .bar{position:absolute;left:50%;top:50%;width:760px;height:96px;margin:-48px 0 0 -380px;border-radius:48px;background:#dcdcd5;display:flex;align-items:center;gap:22px;padding:0 34px;font:400 34px "Source Sans 3";color:#555}
+#s5 .bar .logo{position:static;width:46px;height:46px}
+#s5 .bar .caret{display:inline-block;width:2px;height:38px;background:#222;vertical-align:middle;margin-left:2px}
+#s5 .res{position:absolute;left:50%;top:50%;width:760px;margin:66px 0 0 -380px;border-radius:24px;background:#fff;box-shadow:0 30px 60px -30px rgba(0,0,0,.25);overflow:hidden}
+#s5 .res div{display:flex;align-items:center;gap:20px;padding:20px 30px;font:500 26px "Source Sans 3";color:#222;border-top:1px solid #eee}
+#s5 .res div:first-child{border-top:0}
+#s5 .res img{width:46px;height:46px;border-radius:10px}
+#s5 .res small{margin-left:auto;font:600 20px "JetBrains Mono";color:#6f7d12}
+#s5 .side{position:absolute;left:130px;top:430px;font:400 20px/2 "Source Sans 3";color:#999}
+
+/* 7 menu list */
+#s7{background:#8f9e22}
+#s7 .lst{position:absolute;left:940px;top:0;font:600 62px "Source Sans 3";color:#fdf8e6;line-height:84px}
+#s7 .lst div{position:absolute;left:0;white-space:nowrap}
+#s7 .tag{position:absolute;left:110px;top:110px;font:500 22px "JetBrains Mono";color:rgba(253,248,230,.7)}
+
+/* 8 end */
+#s8{background:#000}
+#s8 .wm{position:absolute;top:50%;font:600 120px "Pixelify Sans";color:#fff;line-height:1;transform:translateY(-50%);white-space:nowrap}
+#s8 .wm .cur{display:inline-block;width:8px;height:110px;background:#fff;margin-left:8px;vertical-align:-12px}
+#s8 .zh{position:absolute;left:0;right:0;top:640px;text-align:center;font:500 30px "Noto Sans SC";letter-spacing:.5em;color:#8a8a80}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:50}
+</style></head><body>
+<div id="stage">
+  <div class="sc" id="s1"><canvas class="mk" id="mk1" width="480" height="270"></canvas><div class="tint"></div><div class="dots"></div><div class="big top">PEARITY PEARITY</div><div class="big bot">配瑞配瑞配瑞配瑞</div><div class="logo c" id="l1" style="width:150px;height:150px"></div></div>
+  <div class="sc" id="s2"><div class="gl" style="left:0;right:0;top:540px;height:2px"></div><div class="gl" style="left:0;right:0;top:300px;height:1px"></div><div class="gl" style="left:0;right:0;top:780px;height:1px"></div><div class="gl" id="v1" style="top:0;bottom:0;width:2px"></div><div class="gl" id="v2" style="top:0;bottom:0;width:2px"></div><div class="logo" id="l2a" style="width:110px;height:110px"></div><div class="logo" id="l2b" style="width:110px;height:110px"></div></div>
+  <div class="sc" id="s3"><div class="row" id="row"></div><div class="logo c" id="l3" style="width:96px;height:96px"></div></div>
+  <div class="sc" id="s4"><canvas class="mk" id="mk4" width="480" height="270"></canvas><div class="tint"></div>
+    <div class="phone" id="phone"><div class="isl"></div><div class="time">9:41</div><div class="hdr"></div><div class="pfp"><div class="logo" id="l4" style="position:static"></div></div><div class="follow">Follow</div>
+      <div class="nm"><b>Pearity <i>✓</i></b><small>@Pearitybnb</small><p>Launch tokens paired with Chinese stocks on BNB Chain. Alibaba, Tencent, JD, PDD and more, from your own wallet.</p><div class="meta"><a>pearity.xyz</a>Joined December 2026</div></div>
+      <div class="tabs"><span>Posts</span><span>Replies</span><span>Media</span></div></div></div>
+  <div class="sc" id="s5"><div class="side">· pick a stock<br>· pair a token<br>· launch</div><div class="bar"><div class="logo" id="l5"></div><span id="typed"></span><span class="caret" id="caret"></span></div>
+    <div class="res" id="res"><div><img src="../assets/logos/alibaba.png" alt="">Alibaba <span style="color:#999">BABAB</span><small>PAIR →</small></div><div><img src="../assets/logos/tencent.png" alt="">Tencent <span style="color:#999">TCENTx</span><small>PAIR →</small></div><div><img src="../assets/logos/jd-com.png" alt="">JD.com <span style="color:#999">JDon</span><small>PAIR →</small></div></div></div>
+  <div class="sc" id="s6"><canvas class="mk" id="mk6" width="480" height="270"></canvas></div>
+  <div class="sc" id="s7"><div class="tag">pearity.xyz</div><div class="logo" id="l7" style="width:110px;height:110px;left:780px;top:485px"></div><div class="lst" id="lst"></div></div>
+  <div class="sc" id="s8"><div class="logo" id="l8" style="width:130px;height:130px;top:475px"></div><div class="wm" id="wm"></div><div class="zh" id="zh">配瑞</div></div>
+  <div class="flash" id="flash"></div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const eOut = (x) => 1 - Math.pow(1 - x, 3);
+const eInOut = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const lerp = (a, b, k) => a + (b - a) * k;
+
+/* ---------- pixel fruit market (drawn at 480×270, shown at 4×) ---------- */
+const SPR = {
+  pear:   { p: { a: "#5a3a14", g: "#9cb01c", h: "#cbe04a", d: "#6f800c" }, m: ["...a..", "...a..", "..gg..", ".gghg.", ".ghgg.", "gghggg", "gggggd", "ggggdd", ".gddd."] },
+  apple:  { p: { a: "#5a3a14", r: "#d63a2a", h: "#ff7a5c", d: "#962018" }, m: ["..a...", ".rra r", "rhrrrr", "rhrrrr", "rrrrrd", "rrrrdd", ".rddd."] },
+  orange: { p: { o: "#f39a1e", h: "#ffc65a", d: "#c06a10" }, m: [".ooo.", "ohooo", "ohooo", "ooood", ".odd."] },
+  grape:  { p: { v: "#7a3c9c", h: "#b072d0", a: "#5a3a14" }, m: ["..a..", "vhvhv", ".vhv.", "vhvhv", ".vhv.", "..v.."] },
+  lemon:  { p: { y: "#f2d23a", h: "#fff19a", d: "#c4a414" }, m: [".yyy.", "yhyyy", "yyyyd", ".ydd."] },
+};
+function sprite(ctx, k, x, y) {
+  const s = SPR[k];
+  s.m.forEach((row, j) => [...row].forEach((ch, i) => { if (s.p[ch]) { ctx.fillStyle = s.p[ch]; ctx.fillRect(x + i, y + j, 1, 1); } }));
+}
+const STALLS = [
+  { fruit: ["pear", "pear", "apple"], aw: ["#fdf8e6", "#8f9e22"], tag: "BABA", px: "$85" },
+  { fruit: ["orange", "lemon", "pear"], aw: ["#fdf8e6", "#c8442e"], tag: "TCEHY", px: "$46" },
+  { fruit: ["grape", "apple", "pear"], aw: ["#f2d23a", "#6a3c1e"], tag: "JD", px: "$27" },
+  { fruit: ["pear", "orange", "grape"], aw: ["#fdf8e6", "#2f6f8a"], tag: "PDD", px: "$90" },
+  { fruit: ["apple", "pear", "lemon"], aw: ["#fdf8e6", "#8f9e22"], tag: "BIDU", px: "$62" },
+  { fruit: ["lemon", "grape", "pear"], aw: ["#f39a1e", "#fdf8e6"], tag: "BILI", px: "$13" },
+];
+function market(cv, scroll, opt = {}) {
+  const ctx = cv.getContext("2d"); ctx.imageSmoothingEnabled = false;
+  const W = 480, H = 270;
+  // dusk sky, posterised bands
+  const sky = ["#2a1c2e", "#3c2434", "#5a2e36", "#8a4232", "#c0622e", "#e8924a"];
+  sky.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(0, i * 14, W, 15); });
+  // far city, slow parallax
+  ctx.fillStyle = "#24182a";
+  for (let i = -1; i < 18; i++) { const x = ((i * 34 - scroll * .25) % 612 + 612) % 612 - 60, h = 30 + ((i * 37) % 5) * 9; ctx.fillRect(x, 84 - h, 28, h); }
+  ctx.fillStyle = "#f2c76a";
+  for (let i = -1; i < 18; i++) { const x = ((i * 34 - scroll * .25) % 612 + 612) % 612 - 60, h = 30 + ((i * 37) % 5) * 9; for (let wy = 84 - h + 5; wy < 80; wy += 7) for (let wx = 4; wx < 26; wx += 7) if ((i + wy + wx) % 3) ctx.fillRect(x + wx, wy, 2, 3); }
+  // back wall + string lights
+  ctx.fillStyle = "#3a2618"; ctx.fillRect(0, 84, W, 50);
+  ctx.fillStyle = "#4a3020"; for (let y = 88; y < 134; y += 8) for (let x = ((y / 8) % 2) * 8 - (scroll * .6) % 16; x < W; x += 16) ctx.fillRect(x, y, 14, 6);
+  for (let x = -((scroll * .6) % 12); x < W; x += 12) { const y = 22 + Math.round(Math.sin((x + scroll * .6) / 40) * 4); ctx.fillStyle = "#1a1210"; ctx.fillRect(x, y, 12, 1); ctx.fillStyle = (Math.floor((x + scroll * .6) / 12) % 3) ? "#ffe08a" : "#ff9a5a"; ctx.fillRect(x + 5, y + 1, 2, 2); }
+  // ground
+  ctx.fillStyle = "#2a1c14"; ctx.fillRect(0, 222, W, 48);
+  ctx.fillStyle = "#34241a"; for (let y = 226; y < H; y += 6) for (let x = ((y / 6) % 2) * 6 - (scroll % 12); x < W; x += 12) ctx.fillRect(x, y, 10, 4);
+  // stalls
+  const SW = 150;
+  for (let k = -1; k < 5; k++) {
+    const idx = ((Math.floor(scroll / SW) + k) % STALLS.length + STALLS.length) % STALLS.length;
+    const st = STALLS[idx];
+    const x0 = Math.round(k * SW - (scroll % SW));
+    // posts
+    ctx.fillStyle = "#5a3a1e"; ctx.fillRect(x0 + 8, 70, 5, 152); ctx.fillRect(x0 + SW - 13, 70, 5, 152);
+    // awning stripes + scallops
+    for (let i = 0; i < 10; i++) { ctx.fillStyle = st.aw[i % 2]; ctx.fillRect(x0 + 2 + i * 14.6, 52, 15, 22); ctx.fillRect(x0 + 4 + i * 14.6, 74, 11, 4); ctx.fillRect(x0 + 6 + i * 14.6, 78, 7, 2); }
+    ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fillRect(x0 + 2, 52, SW - 4, 3);
+    // chalk sign: the stock as the "fruit of the day"
+    ctx.fillStyle = "#6a4426"; ctx.fillRect(x0 + 44, 88, 62, 30);
+    ctx.fillStyle = "#1e2a1c"; ctx.fillRect(x0 + 46, 90, 58, 26);
+    ctx.fillStyle = "#f3efdf"; ctx.font = "8px 'Pixelify Sans'"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    ctx.fillText(st.tag, x0 + 75, 101); ctx.fillStyle = "#cbe04a"; ctx.fillText(st.px, x0 + 75, 112);
+    // counter
+    ctx.fillStyle = "#7a4e28"; ctx.fillRect(x0 + 4, 176, SW - 8, 8);
+    ctx.fillStyle = "#5e3a1c"; ctx.fillRect(x0 + 4, 184, SW - 8, 38);
+    ctx.fillStyle = "#6a4422"; for (let y = 188; y < 222; y += 8) ctx.fillRect(x0 + 6, y, SW - 12, 1);
+    // crates of fruit
+    st.fruit.forEach((f, c) => {
+      const cx = x0 + 14 + c * 42;
+      ctx.fillStyle = "#a8743c"; ctx.fillRect(cx, 152, 38, 26); ctx.fillStyle = "#8a5a2a"; ctx.fillRect(cx, 160, 38, 2); ctx.fillRect(cx, 168, 38, 2);
+      const w = SPR[f].m[0].length, h = SPR[f].m.length;
+      for (let r = 0; r < 3; r++) for (let n = 0; n < 6 - r; n++) sprite(ctx, f, cx + 1 + n * (w - 0) + r * 3 - (r ? 0 : 0), 150 - h + 4 - r * (h - 3));
+      // price tag
+      ctx.fillStyle = "#fdf8e6"; ctx.fillRect(cx + 10, 172, 18, 9); ctx.fillStyle = "#3a2618"; ctx.font = "7px 'Pixelify Sans'"; ctx.fillText([st.px, "PAIR", "BNB"][c], cx + 19, 179);
+    });
+  }
+  if (opt.vignette) { const g = ctx.createRadialGradient(W / 2, H / 2, 60, W / 2, H / 2, 300); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.55)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+}
+
+/* ---------- scenes ---------- */
+const WORDS = ["stocks", "pair", "launch", "swap", "sign", "verify", "onchain", "BNB Chain", "quantum"];
+WORDS.forEach((w) => { const d = document.createElement("div"); d.className = "w"; d.textContent = w; $("row").append(d); });
+const MENU = ["Stocks", "Pair", "Launch", "Swap", "Sign", "Verify", "Onchain", "Pearity"];
+MENU.forEach((w) => { const d = document.createElement("div"); d.textContent = w; $("lst").append(d); });
+
+window.setPear = (svg) => ["l1", "l2a", "l2b", "l3", "l4", "l5", "l7", "l8"].forEach((id) => ($(id).innerHTML = svg));
+
+const S = [["s1", 0, 1.45], ["s2", 1.45, 2.35], ["s3", 2.35, 3.25], ["s4", 3.25, 4.45], ["s5", 4.45, 5.6], ["s6", 5.6, 6.5], ["s7", 6.5, 7.45], ["s8", 7.45, 9.6]];
+window.DUR = 9.6;
+window.render = (t) => {
+  for (const [id, a, b] of S) $(id).style.opacity = t >= a && t < b ? 1 : 0;
+  $("flash").style.opacity = S.reduce((m, [, a]) => Math.max(m, a > 0 ? .55 * (1 - seg(t, a, a + .12)) * (t >= a ? 1 : 0) : 0), 0);
+
+  // 1: market under giant words, logo pops
+  if (t < 1.45) {
+    market($("mk1"), 40 + t * 70);
+    const k = eOut(seg(t, 0, .5));
+    $("l1").style.transform = `translate(-50%,-50%) scale(${lerp(.6, 1, k)})`;
+    document.querySelector("#s1 .top").style.transform = `translateX(${-60 - t * 90}px)`;
+    document.querySelector("#s1 .bot").style.transform = `translateX(${-300 + t * 90}px)`;
+  }
+  // 2: two pears slide apart on a light grid
+  if (t >= 1.45 && t < 2.35) {
+    const k = eInOut(seg(t, 1.5, 2.2));
+    const xa = lerp(905, 560, k), xb = lerp(905, 1250, k);
+    $("l2a").style.left = xa + "px"; $("l2a").style.top = "485px";
+    $("l2b").style.left = xb + "px"; $("l2b").style.top = "485px";
+    $("v1").style.left = xa + 54 + "px"; $("v2").style.left = xb + 54 + "px";
+  }
+  // 3: word carousel, centre word bright
+  if (t >= 2.35 && t < 3.25) {
+    const off = lerp(0, -760, eInOut(seg(t, 2.35, 3.25)));
+    [...$("row").children].forEach((w, i) => {
+      const x = 960 + (i - 2) * 250 + off + (i >= 2 ? 130 : -130);
+      w.style.left = x + "px";
+      const d = Math.abs(x - 960);
+      w.style.opacity = clamp(1 - d / 820) * (d < 200 ? 1 : .55);
+    });
+  }
+  // 4: phone with the X profile rises over the market
+  if (t >= 3.25 && t < 4.45) {
+    market($("mk4"), 300 + (t - 3.25) * 60, { vignette: true });
+    const k = eOut(seg(t, 3.25, 3.85));
+    const p = $("phone"); p.style.left = "725px"; p.style.top = lerp(1100, 150, k) + "px";
+  }
+  // 5: search types a stock, results appear
+  if (t >= 4.45 && t < 5.6) {
+    const q = "Alibaba", n = Math.floor(clamp((t - 4.6) / .45) * q.length);
+    $("typed").textContent = n ? q.slice(0, n) : "";
+    $("typed").style.color = n ? "#222" : "#888";
+    if (!n) $("typed").textContent = "Pick a stock…";
+    $("caret").style.opacity = Math.floor(t * 4) % 2 ? 1 : 0;
+    const k = eOut(seg(t, 5.1, 5.4));
+    $("res").style.opacity = k; $("res").style.transform = `translateY(${lerp(20, 0, k)}px)`;
+  }
+  // 6: close pan along the fruit stalls (stock price tags)
+  if (t >= 5.6 && t < 6.5) {
+    market($("mk6"), 600 + (t - 5.6) * 260);
+    $("mk6").style.transform = `scale(${lerp(1.25, 1.12, seg(t, 5.6, 6.5))})`;
+  }
+  // 7: menu list scrolls past the pear
+  if (t >= 6.5 && t < 7.45) {
+    const f = lerp(-0.4, MENU.length - 1.3, eInOut(seg(t, 6.5, 7.4)));
+    [...$("lst").children].forEach((d, i) => {
+      const y = 540 + (i - f) * 84 - 42;
+      d.style.top = y + "px";
+      const dist = Math.abs(y + 42 - 540);
+      d.style.opacity = clamp(1 - dist / 420);
+    });
+  }
+  // 8: glow in, type the name
+  if (t >= 7.45) {
+    const g = seg(t, 7.45, 8.1), glow = Math.sin(g * Math.PI) * 26 + 10 * seg(t, 8, 8.4);
+    const name = "Pearity", n = Math.floor(clamp((t - 8.15) / .7) * name.length);
+    const w = n ? 130 + 36 + n * 66 : 130, x0 = 960 - w / 2;
+    $("l8").style.left = x0 + "px";
+    $("l8").style.filter = `drop-shadow(0 0 ${glow}px rgba(220,255,120,.75))`;
+    $("l8").style.opacity = eOut(seg(t, 7.45, 7.8));
+    $("wm").style.left = x0 + 166 + "px";
+    $("wm").innerHTML = name.slice(0, n) + (n && t < 9.1 ? `<span class="cur" style="opacity:${Math.floor(t * 4) % 2 ? 1 : 0}"></span>` : "");
+    $("zh").style.opacity = .9 * seg(t, 8.95, 9.25);
+    const out = seg(t, 9.35, 9.6); $("s8").style.filter = `brightness(${1 - out * .6})`;
+  }
+};
+</script>
+</body></html>

@@ -58,8 +58,8 @@
     del(k) { try { localStorage.removeItem('hollow.' + k); } catch {} }
   };
 
-  let netKey = store.get('net', 'main');
-  if (!NETS[netKey]) netKey = 'main';
+  // The site runs on BNB Chain mainnet only.
+  const netKey = 'main';
   const net = () => NETS[netKey];
   const providers = {};
   function rpc(k = netKey) {
@@ -183,21 +183,6 @@
       }).catch(() => {});
     }
   }
-
-  /* ---------------- network pill ---------------- */
-  function renderNet() {
-    $('#netLabel').textContent = net().name;
-    $('#netBtn').classList.toggle('testnet', netKey === 'test');
-  }
-  $('#netBtn').addEventListener('click', () => {
-    netKey = netKey === 'main' ? 'test' : 'main';
-    store.set('net', netKey);
-    renderNet();
-    swap.in = BNB; swap.out = net().tokens[0] || null;
-    renderSwapTokens(); quote(); updateSwapButton(); refreshBalances();
-    renderCards();
-    toast(t('net.switched', { net: net().name }));
-  });
 
   /* ---------------- router (hash) ---------------- */
   const VIEWS = ['home', 'swap', 'launch', 'launches', 'how'];
@@ -416,6 +401,7 @@
   // Gas units budgeted per launch: deploy, approve, addLiquidityETH (creates the pair), first buy, two sweeps.
   const GAS_BUDGET = 900000n + 60000n + 4600000n + 250000n + 80000n + 30000n;
   let launch = store.get('pending', null);
+  if (launch && launch.net !== 'main') launch = null;
   let pollTimer = null, running = false;
 
   function flowSet(step, cls, key, vars, html) {
@@ -506,7 +492,6 @@
     if (!launch) return;
     if (!confirm(t('fund.linkWarn'))) return;
     try {
-      if (launch.net !== netKey) { netKey = launch.net; store.set('net', netKey); renderNet(); }
       const s = await signer();
       const bal = await rpc(launch.net).getBalance(launch.address);
       const missing = BigInt(launch.need) - bal;
@@ -772,7 +757,6 @@
   $('#lTo').dataset.i18nPh = 'launch.toPh';
   $('#watchIn').dataset.i18nPh = 'list.addPh';
   $('#tokSearch').dataset.i18nPh = 'modal.ph';
-  renderNet();
   renderSwapTokens();
   initArt();
   applyLang();

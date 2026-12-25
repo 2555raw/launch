@@ -306,7 +306,6 @@ html[lang="zh"] .page-h{letter-spacing:-.01em;line-height:1.18}
   .nav{order:3;width:100%;margin:0;gap:18px;overflow-x:auto}
   .top-actions{margin-left:auto}
   .brand-tag{display:none}
-  .net #netLabel{display:none}
   .hero-line2{white-space:normal}
   .steps-grid{grid-template-columns:1fr}
   .sec-head{flex-direction:column;align-items:flex-start}

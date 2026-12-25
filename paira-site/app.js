@@ -98,9 +98,9 @@ function toast(msg) {
 
 /* ---------- shared chrome ---------- */
 const X_URL = "https://x.com/Pearitybnb";
-/** The official $PEARITY token address. Empty until it is live: token.html then shows "Coming soon". */
+/** The official $PEARITY token address. Empty until it is live: no CA box is shown anywhere until then. */
 const PEARITY_TOKEN = "";
-/* One CA box used everywhere ($PEARITY page, bottom bar, home): "Coming soon" until PEARITY_TOKEN is set. */
+/* One CA box used everywhere ($PEARITY page, bottom bar, home); hidden until PEARITY_TOKEN is set. */
 const caBox = (k) => PEARITY_TOKEN
   ? `<div class="ca-box ca-${k}"><span class="mono">${PEARITY_TOKEN}</span><button type="button" data-copy-ca>Copy</button></div>`
   : `<div class="ca-box ca-${k} soon"><span>Coming soon · posted here and on @Pearitybnb only</span><button type="button" disabled>Copy</button></div>`;
@@ -138,8 +138,8 @@ function header(active) {
       <button class="pb-btn" type="button" data-install aria-label="Install the app" title="Install the app">${ic('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>')}</button>
       <a class="pb-btn" href="${X_URL}" ${ext} aria-label="Launch alerts on X" title="Launch alerts: follow @Pearitybnb on X">${ic('<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>')}</a>
       <a class="pb-btn" href="${X_URL}" ${ext} aria-label="Pearity on X" title="@Pearitybnb on X">${xIcon}</a>
-      <span class="pb-flap"><button class="pb-btn" type="button" data-flap aria-label="$PEARITY contract address" title="$PEARITY on Flap"><img src="assets/flap.svg" alt="" width="16" height="16"></button>
-        <div class="pb-pop" hidden><b>$PEARITY</b><small>Contract address</small>${caBox("pb")}<a class="pb-poplink" href="${PEARITY_TOKEN ? `https://flap.sh/bnb/${PEARITY_TOKEN}` : "https://flap.sh"}" ${ext}><img src="assets/flap.svg" alt="" width="14" height="14"> ${PEARITY_TOKEN ? "Trade on Flap" : "Flap"} ↗</a></div></span>
+      ${PEARITY_TOKEN ? `<span class="pb-flap"><button class="pb-btn" type="button" data-flap aria-label="$PEARITY contract address" title="$PEARITY on Flap"><img src="assets/flap.svg" alt="" width="16" height="16"></button>
+        <div class="pb-pop" hidden><b>$PEARITY</b><small>Contract address</small>${caBox("pb")}<a class="pb-poplink" href="https://flap.sh/bnb/${PEARITY_TOKEN}" ${ext}><img src="assets/flap.svg" alt="" width="14" height="14"> Trade on Flap ↗</a></div></span>` : `<a class="pb-btn" href="https://flap.sh" ${ext} aria-label="Flap" title="Flap"><img src="assets/flap.svg" alt="" width="16" height="16"></a>`}
       <span class="pb-sep"></span>
       <a href="${doc("privacy")}" ${ext} data-i18n>Privacy</a><a href="${doc("terms")}" ${ext} data-i18n>Terms</a><a href="${doc("index")}" ${ext} data-i18n>Docs</a>
       <span class="pb-sep"></span>
@@ -239,7 +239,8 @@ const INDEXES = [
 
 function renderLanding() {
   const hca = $("#heroCa");
-  if (hca) hca.innerHTML = `<div class="hca brk">
+  if (hca && !PEARITY_TOKEN) hca.remove();
+  else if (hca) hca.innerHTML = `<div class="hca brk">
       <div class="hca-top"><span><img src="assets/pear.svg" alt="" width="14" height="14"> $PEARITY</span><span>Contract address · BNB Chain</span></div>
       <div class="hca-row">${PEARITY_TOKEN ? `<span class="hca-addr">${PEARITY_TOKEN}</span><button class="brk" type="button" data-copy-ca>Copy</button>` : `<span class="hca-addr soon">Coming soon</span><button class="brk" type="button" disabled>Copy</button>`}</div>
       <div class="hca-foot">Only posted here and on <a href="${X_URL}" target="_blank" rel="noopener">@Pearitybnb</a>.</div>
@@ -406,8 +407,7 @@ function renderToken() {
   $("#tokLinks").innerHTML = btn("Trade on Flap", flap, flapIc) + btn("Chart", ca && `https://dexscreener.com/bsc/${ca}`) + btn("View on BscScan", ca && `https://bscscan.com/token/${ca}`) + btn("@Pearitybnb on X", X_URL);
   $("#tokPanelBtn").innerHTML = btn("Trade on Flap", flap, flapIc);
   if (!ca) {
-    $("#tokCa").classList.add("soon");
-    $("#tokAddr").textContent = "Coming soon · posted here and on @Pearitybnb only";
+    ["#tokCa", ".tok-ca-l", ".tok-chain"].forEach((q) => $(q)?.remove());
     return;
   }
   $("#tokLead").textContent = "The $PEARITY token, live on BNB Chain and launched via Flap. This is the only official contract address.";

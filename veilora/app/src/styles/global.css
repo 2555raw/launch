@@ -304,7 +304,7 @@ button {
 }
 .chip-blue {
   background: rgba(242, 140, 178, 0.16);
-  color: #6db8ff;
+  color: var(--radio);
 }
 .dot {
   width: 7px;
@@ -320,7 +320,7 @@ button {
   line-height: 1.45;
   background: rgba(255, 184, 208, 0.08);
   border: 1px solid rgba(255, 184, 208, 0.22);
-  color: #bfe6ff;
+  color: #ffd3e2;
 }
 .note-warn {
   background: rgba(255, 176, 32, 0.08);

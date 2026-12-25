@@ -87,6 +87,11 @@ btn.addEventListener("click", async () => {
     const wallet = getWallet();
     // 2. allowance for the initial buy
     if (p.initialBuy > 0n) {
+      const have = await pub.readContract({ address: p.quote, abi: erc20Abi, functionName: "balanceOf", args: [creator] });
+      if (have < p.initialBuy) {
+        const s = stock();
+        throw new Error(`Not enough ${s.onchain} for the initial buy: you have ${fmt(have)}, you need ${fmt(p.initialBuy)}. Buy ${s.onchain} on PancakeSwap first (link above), or set the initial buy to 0. Nothing was sent.`);
+      }
       const allowance = await pub.readContract({ address: p.quote, abi: erc20Abi, functionName: "allowance", args: [creator, LAUNCHPAD] });
       if (allowance < p.initialBuy) {
         btn.textContent = `Approve ${stock().onchain} in your wallet…`;
@@ -114,7 +119,10 @@ btn.addEventListener("click", async () => {
     show(lines);
     keys = null; // a fresh key for the next launch
   } catch (e) {
-    show([`<span class="bad">${(e.shortMessage || e.message || String(e)).replace(/</g, "&lt;")}</span>`]);
+    const raw = e.shortMessage || e.message || String(e);
+    const known = { "0x90b8ec18": "The stock token could not be taken from your wallet (not enough balance or approval) for the initial buy.", "0x34c45899": "The pool price did not match. Try again: a new salt is used each time.", "0x9a0833b6": "The launch fee changed. Reload the page and try again.", "0xd500448a": "This stock token is not allowed on the launchpad." };
+    const hit = Object.keys(known).find((k) => raw.includes(k));
+    show([`<span class="bad">${(hit ? known[hit] : raw).replace(/</g, "&lt;")}</span>`]);
   } finally {
     busy = false;
     refresh();

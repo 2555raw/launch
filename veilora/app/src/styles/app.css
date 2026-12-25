@@ -6,14 +6,14 @@
   min-height: 100vh;
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
-  background: radial-gradient(80% 60% at 100% 0%, #0b2e5c 0%, var(--navy) 55%) fixed, var(--navy);
+  background: radial-gradient(80% 60% at 100% 0%, #3a2030 0%, var(--navy) 55%) fixed, var(--navy);
   color: var(--white);
 }
 .app .muted {
   color: var(--muted-dark);
 }
 .app a {
-  color: #8fcfff;
+  color: #ffc2d6;
 }
 .app .lang-btn {
   color: var(--white);
@@ -29,7 +29,7 @@
   gap: 24px;
   padding: 20px 14px;
   border-right: 1px solid var(--line-dark);
-  background: rgba(6, 20, 38, 0.6);
+  background: rgba(26, 16, 20, 0.6);
 }
 .side-logo {
   color: var(--white) !important;
@@ -56,7 +56,7 @@
   color: var(--white) !important;
 }
 .side-link.active {
-  background: linear-gradient(90deg, rgba(8, 123, 255, 0.22), rgba(8, 123, 255, 0.04));
+  background: linear-gradient(90deg, rgba(242, 140, 178, 0.22), rgba(242, 140, 178, 0.04));
   color: var(--white) !important;
   box-shadow: inset 2px 0 0 var(--radio);
 }
@@ -81,7 +81,7 @@
   align-items: center;
   gap: 12px;
   padding: 14px clamp(16px, 3vw, 36px);
-  background: rgba(6, 20, 38, 0.78);
+  background: rgba(26, 16, 20, 0.78);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line-dark);
@@ -201,7 +201,7 @@
 /* ------------------------------------------------------------------ cards */
 .card {
   border-radius: var(--radius-lg);
-  background: linear-gradient(180deg, rgba(8, 29, 56, 0.92), rgba(6, 20, 38, 0.92));
+  background: linear-gradient(180deg, rgba(36, 24, 32, 0.92), rgba(26, 16, 20, 0.92));
   border: 1px solid var(--line-dark);
   padding: clamp(18px, 2.4vw, 26px);
   display: grid;
@@ -229,8 +229,8 @@
   justify-items: start;
 }
 .account-card {
-  border-color: rgba(0, 168, 255, 0.35);
-  box-shadow: 0 20px 60px -30px rgba(0, 168, 255, 0.6);
+  border-color: rgba(255, 184, 208, 0.35);
+  box-shadow: 0 20px 60px -30px rgba(255, 184, 208, 0.6);
 }
 
 /* ------------------------------------------------------------------ forms */
@@ -249,7 +249,7 @@
 }
 .amount:focus-within {
   border-color: var(--electric);
-  box-shadow: 0 0 0 3px rgba(8, 123, 255, 0.25);
+  box-shadow: 0 0 0 3px rgba(242, 140, 178, 0.25);
 }
 .amount .input {
   border: 0;
@@ -272,7 +272,7 @@
   min-width: 90px;
 }
 .btn.is-on {
-  background: rgba(8, 123, 255, 0.2);
+  background: rgba(242, 140, 178, 0.2);
   border-color: var(--electric);
   color: var(--white);
 }
@@ -326,7 +326,7 @@
 }
 .radio:has(input:checked) {
   border-color: var(--electric);
-  background: rgba(8, 123, 255, 0.1);
+  background: rgba(242, 140, 178, 0.1);
 }
 .radio.is-disabled {
   opacity: 0.55;

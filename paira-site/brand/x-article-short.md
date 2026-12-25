@@ -18,7 +18,6 @@ Most new tokens on BNB Chain are paired with the same asset, their liquidity can
 The launchpad is live on BNB Chain, with its source verified. It has been reviewed internally and tested on a mainnet fork, but it has not had an external audit. Launched tokens promise nothing: only use what you can afford to lose.
 
 Pick a stock. Pair a token. Wait for the pear to ripen.
-$PEARITY launching soon.
 
 pearity.xyz · @Pearitybnb
 
@@ -44,6 +43,5 @@ BNB Chain 上的大多数新代币都与同一种资产配对，流动性可能�
 发射平台已在 BNB Chain 上线，源代码已验证。合约经过内部审查并在主网分叉上测试，但尚未经过外部审计。发射的代币不承诺任何价值，请只用你能承受损失的资金。
 
 选一只股票。配一个代币。等梨成熟。
-$PEARITY 即将发射。
 
 pearity.xyz · @Pearitybnb

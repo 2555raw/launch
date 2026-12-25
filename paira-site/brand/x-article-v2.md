@@ -55,8 +55,6 @@ But these stock tokens sit apart from the rest of the chain's culture. Launches 
 
 Believe in a Chinese company? Launch a token paired with it.
 
-$PEARITY launching soon.
-
 Website: pearity.xyz
 X: @Pearitybnb
 
@@ -119,8 +117,6 @@ BNB Chain 上每周都有成千上万个代币发射。它们几乎都与同一�
 ## 一只股票，一个代币，一个签名
 
 看好一家中国公司？就发射一个与它配对的代币。
-
-$PEARITY 即将发射。
 
 官网：pearity.xyz
 X：@Pearitybnb

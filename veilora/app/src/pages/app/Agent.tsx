@@ -6,13 +6,13 @@ import { AmountField, Card, Gate, KV, PageHead } from '../../components/ui';
 import { fmt, locale, useI18n } from '../../i18n';
 import { env } from '../../config/env';
 import { addressUrl, txUrl } from '../../config/chains';
-import { TOKENS, erc20Tokens } from '../../config/tokens';
+import { CHAINLINK_FEEDS, TOKENS, erc20Tokens } from '../../config/tokens';
 import { AgentVaultAbi } from '../../abi/AgentVault';
 import { AgentVaultFactoryAbi } from '../../abi/AgentVaultFactory';
 import { fmtAmount, parseAmount, short, timeAgo } from '../../lib/format';
 import { errorText, isUserRejection, useTxs, type TxKind } from '../../state/txs';
 
-const CHAIN = 97 as const; // internal review only: testnet until an independent audit
+const CHAIN = 56 as const; // internal review only, no independent audit: the UI says so
 const TOKENS_T = erc20Tokens(CHAIN);
 
 function useAct() {
@@ -170,6 +170,7 @@ function Vault({ vault }: { vault: Address }) {
   });
   const configs = useReadContracts({ contracts: TOKENS_T.map((t) => ({ ...base, functionName: 'tokenConfig' as const, args: [t.address] as const })), query: { refetchInterval: 15_000 } });
   const remaining = useReadContracts({ contracts: TOKENS_T.map((t) => ({ ...base, functionName: 'remainingDaily' as const, args: [t.address] as const })), query: { refetchInterval: 15_000 } });
+  const feeds = useReadContracts({ contracts: TOKENS_T.map((t) => ({ ...base, functionName: 'priceFeed' as const, args: [t.address] as const })), query: { refetchInterval: 15_000 } });
   const balances = useReadContracts({ contracts: TOKENS_T.map((t) => ({ address: t.address, abi: erc20Abi, functionName: 'balanceOf' as const, args: [vault] as const, chainId: CHAIN })), query: { refetchInterval: 15_000 } });
   const r = configs.data;
   const sc = scalars.data;
@@ -181,6 +182,7 @@ function Vault({ vault }: { vault: Address }) {
   const cfg = (i: number) => r?.[i]?.result as readonly [boolean, bigint, bigint, bigint, bigint] | undefined;
   const left = (i: number) => remaining.data?.[i]?.result as bigint | undefined;
   const bal = (i: number) => balances.data?.[i]?.result as bigint | undefined;
+  const feedOf = (i: number) => (feeds.data?.[i]?.result as readonly [Address, number] | undefined)?.[0];
 
   const [agentIn, setAgentIn] = useState('');
   const [days, setDays] = useState('7');
@@ -200,7 +202,7 @@ function Vault({ vault }: { vault: Address }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [r]);
 
-  const refetch = () => Promise.all([scalars.refetch(), configs.refetch(), remaining.refetch(), balances.refetch()]);
+  const refetch = () => Promise.all([scalars.refetch(), configs.refetch(), remaining.refetch(), balances.refetch(), feeds.refetch()]);
   const hasAgent = agent && agent !== zeroAddress;
 
   return (
@@ -230,9 +232,10 @@ function Vault({ vault }: { vault: Address }) {
       </Card>
 
       <Card title={d.app.agent.limits}>
+        <p className="hint">{d.app.agent.feedHint}</p>
         <div className="table-wrap">
           <table className="table">
-            <thead><tr><th>{d.app.overview.token}</th><th>{d.app.agent.allowedCol}</th><th>{d.app.agent.maxTrade}</th><th>{d.app.agent.maxDaily}</th><th className="num">{d.app.agent.remaining}</th><th /></tr></thead>
+            <thead><tr><th>{d.app.overview.token}</th><th>{d.app.agent.allowedCol}</th><th>{d.app.agent.maxTrade}</th><th>{d.app.agent.maxDaily}</th><th className="num">{d.app.agent.remaining}</th><th>{d.app.agent.feed}</th><th /></tr></thead>
             <tbody>
               {TOKENS_T.map((t, i) => {
                 const v = limits[t.address] ?? { allowed: false, maxTrade: '0', maxDaily: '0' };
@@ -246,6 +249,21 @@ function Vault({ vault }: { vault: Address }) {
                     <td><input className="input input-sm mono" value={v.maxTrade} onChange={(e) => set({ maxTrade: e.target.value })} aria-label={`${d.app.agent.maxTrade} ${t.symbol}`} /></td>
                     <td><input className="input input-sm mono" value={v.maxDaily} onChange={(e) => set({ maxDaily: e.target.value })} aria-label={`${d.app.agent.maxDaily} ${t.symbol}`} /></td>
                     <td className="num mono">{left(i) === undefined ? '…' : fmtAmount(left(i)!, 18, l)}</td>
+                    <td>
+                      {(() => {
+                        const known = CHAINLINK_FEEDS[t.address.toLowerCase()];
+                        const cur = feedOf(i);
+                        const on = !!cur && cur !== zeroAddress;
+                        if (on) return <span className="chip chip-ok" title={cur}>{known && cur!.toLowerCase() === known.feed.toLowerCase() ? known.pair : d.app.agent.feedOn}</span>;
+                        if (!known) return <span className="chip chip-bad">{d.app.agent.noFeedKnown}</span>;
+                        return (
+                          <button type="button" className="btn btn-ghost btn-sm" disabled={!!busy} title={known.feed}
+                            onClick={() => run(`feed${i}`, 'agent', `${d.app.agent.useFeed} ${t.symbol}`, () => writeContractAsync({ ...base, functionName: 'setPriceFeed', args: [t.address, known.feed, known.maxAge] }), refetch)}>
+                            {d.app.agent.useFeed}
+                          </button>
+                        );
+                      })()}
+                    </td>
                     <td><button type="button" className="btn btn-ghost btn-sm" disabled={!!busy || mt === null || md === null} onClick={() => run(`cfg${i}`, 'agent', `${d.app.agent.limits} ${t.symbol}`, () => writeContractAsync({ ...base, functionName: 'configureToken', args: [t.address, v.allowed, mt!, md!] }), refetch)}>{d.app.agent.save}</button></td>
                   </tr>
                 );
@@ -288,7 +306,7 @@ function AgentInner() {
   const { address } = useConnection();
   const factory = env.agentFactory[CHAIN];
   const vaults = useReadContract({ address: factory || undefined, abi: AgentVaultFactoryAbi, functionName: 'vaultsOf', args: [address!], chainId: CHAIN, query: { enabled: !!factory && !!address } });
-  if (!factory) return <Card><p className="muted" data-testid="agent-not-deployed">{fmt(d.app.agent.notDeployed, { network: d.app.network.bscTestnet })}</p></Card>;
+  if (!factory) return <Card><p className="muted" data-testid="agent-not-deployed">{fmt(d.app.agent.notDeployed, { network: d.app.network.bsc })}</p></Card>;
   const list = (vaults.data as Address[] | undefined) ?? [];
   if (vaults.isLoading) return <Card><p className="muted">{d.app.common.loading}</p></Card>;
   if (!list.length) return <CreateVault factory={factory} onCreated={() => vaults.refetch()} />;

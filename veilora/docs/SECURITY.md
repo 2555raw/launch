@@ -2,8 +2,9 @@
 
 > **This is an internal review, not an independent audit.** It was written by the same team
 > (an AI coding assistant working for the project owner) that wrote the code. No external firm
-> has reviewed VEILORA. Until one does, the agent vault runs only on BSC Testnet, and no
-> VEILORA contract should hold real funds.
+> has reviewed VEILORA. At the owner's request the agent vault targets BNB Smart Chain mainnet
+> anyway: anyone using it does so with real funds and without an external audit, and should start
+> with amounts they can lose.
 >
 > RAILGUN's own contracts are outside this review: VEILORA uses them as deployed and relies on
 > RAILGUN's published audits ([docs.railgun.org](https://docs.railgun.org)).
@@ -20,11 +21,13 @@
 
 1. Manual line-by-line review of the contracts against their stated rules (agent can only swap,
    output always to the vault, owner always able to withdraw).
-2. Unit tests (Hardhat, 26 tests) for each rule, including a re-entrant token, expired and revoked
-   agents, path loops, slippage and daily limits. Coverage: 100 % lines and functions, 88 % branches.
-3. A fork test against the real PancakeSwap V2 router on BSC mainnet state: 0.5 WBNB → USDT
-   through `agentSwap`, then a failed withdrawal attempt by the agent.
-4. Static analysis: **Slither** (81 detectors, excluding informational): 5 results, all reviewed below.
+2. Unit tests (Hardhat, 30 tests) for each rule, including a re-entrant token, expired and revoked
+   agents, path loops, slippage, daily limits and price feeds. Coverage: 100 % lines and functions,
+   91 % branches (AgentVault), 88 % (factory).
+3. Fork tests against the real PancakeSwap V2 router and real Chainlink feeds on BSC mainnet state:
+   0.5 WBNB → USDT through `agentSwap`, a failed withdrawal attempt by the agent, and the V-01
+   attack reproduced on the real pool (see V-01).
+4. Static analysis: **Slither** (81 detectors, excluding informational): 7 results, all reviewed below.
 5. Browser tests (Playwright) of the private-account derivation and the production CSP.
 6. Server tests (node:test) of input validation, signature checks and headers.
 
@@ -39,7 +42,7 @@ impact or unlikely. **Info** — no direct risk.
 
 | ID | Severity | Title | Status |
 |---|---|---|---|
-| V-01 | High | Slippage floor uses the pool's spot price, which a malicious agent can move | Open — blocks mainnet |
+| V-01 | High | Slippage floor uses the pool's spot price, which a malicious agent can move | **Fixed** (Chainlink check) |
 | V-02 | Medium | One runner key is the agent for every vault that uses the hosted runner | Open — mitigated by limits |
 | V-03 | Medium | The derivation signature is a spend key; a phishing site could ask for it | Mitigated (warning), open |
 | V-04 | Medium | Submitting private swaps from your own wallet links you to them | Acknowledged, shown in UI |
@@ -51,8 +54,10 @@ impact or unlikely. **Info** — no direct risk.
 | V-10 | Info | Slither: timestamp comparisons | No issue |
 | V-11 | Info | Bundled `vm-browserify` contains `eval` | No issue under CSP |
 | V-12 | Info | Same-amount withdrawal warning is a local heuristic | Acknowledged |
+| V-13 | Low | Agent trades now depend on Chainlink feeds being correct and live | Acknowledged |
+| V-14 | Info | Slither: unused return values of `latestRoundData` | No issue |
 
-### V-01 — Slippage floor uses the pool's spot price (High, open)
+### V-01 — Slippage floor uses the pool's spot price (High, fixed)
 
 **Description.** `agentSwap` checks `minAmountOut ≥ quote × (1 − maxSlippageBps)`, where `quote` is
 `router.getAmountsOut` *in the same transaction*. If the price was moved just before the swap,
@@ -67,10 +72,22 @@ taken before sending) does protect it.
 **Impact.** For a malicious or compromised agent: up to the whole `maxTrade` per swap and
 `maxDaily` per token per day. Not the rest of the vault: withdrawals stay owner-only.
 
-**Fix (needed before mainnet).** Check the price against a source the agent cannot move in the
-same block — a Chainlink feed, or a PancakeSwap V3 TWAP — and keep the spot check as a second
-bound. Until then: only appoint an agent you control, keep `maxTrade` and `maxDaily` small, and
-stay on testnet.
+**Fix.** The owner sets a Chainlink TOKEN / USD feed per token (`setPriceFeed`, with a maximum
+age). `agentSwap` now also requires `minAmountOut ≥ oracleAmountOut × (1 − maxSlippageBps)`, where
+`oracleAmountOut` converts at the feeds' prices. The router refuses to pay out less than
+`minAmountOut`, so a pool pushed below the feed price makes the swap revert. Missing, stale
+(older than the owner's maximum age, at most one day), future-dated or non-positive prices stop
+the swap. The pool-quote check stays as a second bound.
+
+**Verification.**
+- Unit test: pool pushed to half price; a minimum that passes the pool check is refused with
+  `BelowOraclePrice`; a minimum at the feed floor is refused by the router.
+- Fork test on real BSC state: a 3,000 BNB sale moved the real WBNB/USDT pool's quote for 0.5 WBNB
+  from 231.59 to 155.11 USDT while Chainlink BNB/USD said 232.53. The agent's swap at the pushed
+  price was refused with `BelowOraclePrice`.
+
+**What remains.** A malicious agent can still trade at up to `maxSlippageBps` below the feed price,
+on every trade, up to the limits. Keep the slippage bound tight (the default vault is 1 %).
 
 ### V-02 — One runner key for many vaults (Medium, open)
 
@@ -81,7 +98,8 @@ value from each vault up to its limits.
 **Impact.** Bounded per vault by its limits and expiry; owners can `revokeAgent` or `pause` at once.
 
 **Fix.** Short agent expiries (the UI defaults to 7 days); keep the key in a KMS/HSM or a separate
-signer process; after V-01 is fixed, a stolen key can only trade within the slippage bound.
+signer process. With V-01 fixed, a stolen key can only trade within the slippage bound of the
+Chainlink price.
 
 ### V-03 — The derivation signature can spend the private balance (Medium, mitigated)
 
@@ -135,6 +153,19 @@ can unpause. A hostile agent can therefore halt trading, never move funds.
 - `timestamp` in `setAgent`, `agentActive`, `remainingDaily`, `_consumeDaily`: used for an expiry
   and a 24-hour window, where a validator's few seconds of drift do not matter.
 
+### V-13 — Dependence on Chainlink (Low, acknowledged)
+
+The agent can now trade only tokens with a feed, and only while it is fresh. A wrong feed would
+make the vault accept bad trades (bounded by the slippage setting) or refuse good ones; a stalled
+feed stops trading. The app offers only feeds read from Chainlink's directory and checked on-chain
+(`description()`, decimals, fresh answer); the owner can set others. Chainlink feeds move only past
+a deviation threshold (0.1–0.2 % for these pairs), so the slippage bound should stay above that.
+
+### V-14 — Slither: unused return values (Info)
+
+`_price` reads `answer` and `updatedAt` from `latestRoundData` and ignores the round ids, which
+Chainlink no longer recommends checking.
+
 ### V-11 — `eval` in a polyfill (Info)
 
 `vm-browserify`, pulled in by a polyfill, contains `eval`. The production CSP has no
@@ -148,7 +179,9 @@ deposits made elsewhere; users should not rely on it.
 ## Properties the tests check
 
 - The agent cannot call `withdraw`, `withdrawBNB`, `configureToken`, `setMaxSlippageBps`,
-  `setAgent`, `unpause`, or transfer ownership.
+  `setPriceFeed`, `setAgent`, `unpause`, or transfer ownership.
+- Swaps below the Chainlink price minus the slippage bound are refused, including on a real pool
+  pushed off its price on a mainnet fork; missing, stale or bad feeds stop swaps.
 - Swap output always reaches the vault (`MockRouter.lastRecipient`, fork test balance).
 - Owner withdrawals work while paused; `renounceOwnership` is disabled.
 - Expired and revoked agents are refused; per-trade and daily limits hold; paths with repeated or
@@ -160,9 +193,8 @@ deposits made elsewhere; users should not rely on it.
 - The browser derives the same 0zk address from the same signature after storage is cleared, and
   signs nothing but the derivation message.
 
-## Before any mainnet deployment of the agent vault
+## Still recommended before real money goes in at scale
 
-1. Fix V-01 and re-test.
-2. An independent audit by a firm that has reviewed DeFi vaults.
-3. Fuzz and invariant tests (Foundry/Echidna).
-4. A bug bounty and a staged cap on deposits.
+1. An independent audit by a firm that has reviewed DeFi vaults.
+2. Fuzz and invariant tests (Foundry/Echidna).
+3. A bug bounty and a staged cap on deposits.

@@ -8,6 +8,7 @@ export const vaultAbi = parseAbi([
   'function router() view returns (address)',
   'function tokenConfig(address) view returns (bool allowed, uint128 maxTrade, uint128 maxDaily, uint64 windowStart, uint128 spentInWindow)',
   'function remainingDaily(address) view returns (uint256)',
+  'function oracleAmountOut(address tokenIn, address tokenOut, uint256 amountIn) view returns (uint256)',
   'function agentSwap(address[] path, uint256 amountIn, uint256 minAmountOut, uint256 deadline) returns (uint256)',
 ]);
 export const routerAbi = parseAbi(['function getAmountsOut(uint256 amountIn, address[] path) view returns (uint256[] amounts)', 'function WETH() view returns (address)']);

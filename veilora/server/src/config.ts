@@ -14,6 +14,12 @@ export type Config = {
   agentChains: (56 | 97)[];
 };
 
+function parseChains(v: string): (56 | 97)[] {
+  const out = v.split(',').map((x) => Number(x.trim())).filter((x): x is 56 | 97 => x === 56 || x === 97);
+  if (!out.length) throw new Error('AGENT_CHAINS must list 56 and/or 97');
+  return out;
+}
+
 export function loadConfig(e: NodeJS.ProcessEnv = process.env): Config {
   const key = (e.VEILORA_AGENT_KEY ?? '').trim();
   if (key && !/^0x[0-9a-fA-F]{64}$/.test(key)) throw new Error('VEILORA_AGENT_KEY must be a 0x-prefixed 32-byte hex key');
@@ -31,7 +37,7 @@ export function loadConfig(e: NodeJS.ProcessEnv = process.env): Config {
       97: e.BSC_TESTNET_RPC ?? 'https://bsc-testnet-rpc.publicnode.com',
     },
     runnerIntervalMs: Number(e.RUNNER_INTERVAL_MS ?? 60_000),
-    // Mainnet only by explicit choice: the vault has had an internal review, not an independent audit.
-    agentChains: e.AGENT_ALLOW_MAINNET === 'yes' ? [97, 56] : [97],
+    // BNB Smart Chain by default. The vault has had an internal review, not an independent audit.
+    agentChains: parseChains(e.AGENT_CHAINS ?? '56'),
   };
 }

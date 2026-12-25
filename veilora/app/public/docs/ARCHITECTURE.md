@@ -13,7 +13,7 @@
    │
    ├─ Activity ─────────────── /api/history ─▶ Etherscan v2 (key) ───▶ (BscScan data)
    └─ Agent page ──────────── /api/agent/* ─▶ strategies + runner ───▶ AgentVault.agentSwap
-                                                                          (BSC Testnet)
+                                                                          (BNB Smart Chain)
 ```
 
 ## Privacy layer: RAILGUN, not a home-made mixer
@@ -56,14 +56,16 @@ RAILGUN broadcasters (relayers) would hide the submitting address. They are **of
 needs the official broadcaster fee-signer address, which was not found in an official source and
 is not invented here. Until then the user submits from their own wallet, and the app says so.
 
-## Agent vault (public, testnet)
+## Agent vault (public, BNB Smart Chain)
 
 `AgentVault` is a contract owned by one user. An agent address (the server's runner, or any
 address the owner chooses) may call **only** `agentSwap` and `pause`:
 
 - the router is immutable, the swap output goes to the vault, the recipient is not a parameter;
 - tokens must be allowed; each has a per-trade and a rolling 24-hour limit;
-- `minAmountOut` must be within the owner's slippage bound of the router's quote;
+- `minAmountOut` must be within the owner's slippage bound of the router's quote **and** of the value
+  at Chainlink TOKEN / USD prices the owner chose (`setPriceFeed`), so a pool pushed off its price
+  in the same block makes the swap revert;
 - the agent's permission has an expiry and can be revoked at any time;
 - withdrawals, limits and unpausing are owner-only, and work while paused.
 

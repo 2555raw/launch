@@ -34,3 +34,14 @@ export const TOKENS: Record<SupportedChainId, Token[]> = {
 export const erc20Tokens = (chainId: SupportedChainId) => TOKENS[chainId].filter((t) => !t.native);
 export const tokenByAddress = (chainId: SupportedChainId, a: string) =>
   TOKENS[chainId].find((t) => t.address.toLowerCase() === a.toLowerCase());
+
+/** Chainlink TOKEN / USD feed proxies on BNB Smart Chain, from Chainlink's data directory and checked
+ * on-chain (description(), 8 decimals, a fresh answer). Stablecoin feeds update less often. */
+export const CHAINLINK_FEEDS: Record<string, { feed: `0x${string}`; pair: string; maxAge: number }> = {
+  '0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c': { feed: '0x0567F2323251f0Aab15c8dFb1967E4e8A7D42aeE', pair: 'BNB / USD', maxAge: 3600 },
+  '0x55d398326f99059ff775485246999027b3197955': { feed: '0xB97Ad0E74fa7d920791E90258A6E2085088b4320', pair: 'USDT / USD', maxAge: 86400 },
+  '0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d': { feed: '0x51597f405303C4377E36123cBc172b13269EA163', pair: 'USDC / USD', maxAge: 86400 },
+  '0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82': { feed: '0xB6064eD41d4f67e353768aA239cA86f4F73665a1', pair: 'CAKE / USD', maxAge: 3600 },
+  '0x2170ed0880ac9a755fd29b2688956bd959f933f8': { feed: '0x9ef1B8c0E4F7dc8bF5719Ea496883DC6401d5b2e', pair: 'ETH / USD', maxAge: 3600 },
+  '0x7130d2a12b9bcbfae4f2634d864a1ee1ce3ead9c': { feed: '0x264990fbd0A4796A3E3d8E37C4d5F87a3aCa5Ebf', pair: 'BTC / USD', maxAge: 3600 },
+};

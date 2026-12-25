@@ -5,14 +5,19 @@ import {Ownable, Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
+import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {IPancakeRouter02, IWBNB} from "./interfaces/IPancakeRouter02.sol";
+import {AggregatorV3Interface} from "./interfaces/AggregatorV3Interface.sol";
 
 /// @title AgentVault
 /// @notice A vault owned by one person that an automated trading agent may trade inside, and only trade.
 ///
 /// What the agent can do: swap between tokens the owner allowed, on the one router fixed at deployment,
-/// within a per-trade size, a rolling 24 hour volume and a slippage bound the owner set. The output of
+/// within a per-trade size, a rolling 24 hour volume and a slippage bound the owner set. The slippage
+/// bound is checked against the pool's quote and against independent price feeds (Chainlink) the owner
+/// chose, so moving the pool's price inside the same block cannot widen it. The output of
 /// every swap is sent to this vault; the recipient is not a parameter, so the agent cannot route funds out.
 ///
 /// What the agent cannot do: withdraw, transfer, approve anything but the router for the exact trade size,
@@ -31,6 +36,13 @@ contract AgentVault is Ownable2Step, Pausable, ReentrancyGuard {
     uint256 public constant MAX_SLIPPAGE_BPS = 1_000;
     uint256 public constant WINDOW = 1 days;
     uint256 public constant MAX_PATH = 3;
+    /// @notice The longest a price may go without an update before swaps stop: one day.
+    uint256 public constant MAX_FEED_AGE = 1 days;
+
+    struct PriceFeed {
+        AggregatorV3Interface feed; // TOKEN / USD
+        uint32 maxAge; // seconds since the feed's last update after which its price is refused
+    }
 
     struct TokenConfig {
         bool allowed;
@@ -51,6 +63,7 @@ contract AgentVault is Ownable2Step, Pausable, ReentrancyGuard {
     uint256 public maxSlippageBps;
 
     mapping(address token => TokenConfig) public tokenConfig;
+    mapping(address token => PriceFeed) public priceFeed;
 
     event Deposited(address indexed from, address indexed token, uint256 amount);
     event Withdrawn(address indexed token, address indexed to, uint256 amount);
@@ -58,6 +71,7 @@ contract AgentVault is Ownable2Step, Pausable, ReentrancyGuard {
     event AgentRevoked(address indexed agent);
     event TokenConfigured(address indexed token, bool allowed, uint128 maxTrade, uint128 maxDaily);
     event MaxSlippageSet(uint256 bps);
+    event PriceFeedSet(address indexed token, address indexed feed, uint32 maxAge);
     event Swapped(
         address indexed agent,
         address indexed tokenIn,
@@ -77,6 +91,11 @@ contract AgentVault is Ownable2Step, Pausable, ReentrancyGuard {
     error DailyLimitExceeded(uint256 wouldSpend, uint256 maxDaily);
     error SlippageTooLoose(uint256 minAmountOut, uint256 floor);
     error InvalidSlippage();
+    error NoPriceFeed(address token);
+    error StalePrice(address token, uint256 updatedAt);
+    error BadPrice(address token);
+    error InvalidMaxAge();
+    error BelowOraclePrice(uint256 minAmountOut, uint256 floor);
     error InvalidFee();
     error ZeroAmount();
     error NativeTransferFailed();
@@ -169,6 +188,21 @@ contract AgentVault is Ownable2Step, Pausable, ReentrancyGuard {
         emit TokenConfigured(token, allowed, maxTrade, maxDaily);
     }
 
+    /// @notice Sets the TOKEN / USD feed swaps into or out of `token` are checked against. A zero `feed`
+    /// removes it, which stops the agent trading that token in or out.
+    function setPriceFeed(address token, AggregatorV3Interface feed, uint32 maxAge) external onlyOwner {
+        if (token == address(0)) revert InvalidAddress();
+        if (address(feed) == address(0)) {
+            delete priceFeed[token];
+            emit PriceFeedSet(token, address(0), 0);
+            return;
+        }
+        if (maxAge == 0 || maxAge > MAX_FEED_AGE) revert InvalidMaxAge();
+        priceFeed[token] = PriceFeed(feed, maxAge);
+        _price(token); // refuse a feed that does not answer with a fresh, positive price now
+        emit PriceFeedSet(token, address(feed), maxAge);
+    }
+
     function setMaxSlippageBps(uint256 bps) external onlyOwner {
         if (bps > MAX_SLIPPAGE_BPS) revert InvalidSlippage();
         maxSlippageBps = bps;
@@ -210,6 +244,7 @@ contract AgentVault is Ownable2Step, Pausable, ReentrancyGuard {
         _checkSlippage(path, amountIn, minAmountOut);
 
         address tokenOut = path[path.length - 1];
+        _checkOracle(path[0], tokenOut, amountIn, minAmountOut);
         uint256 received = _swap(path, amountIn, minAmountOut, deadline);
         uint256 fee = (received * feeBps) / BPS;
         if (fee > 0) IERC20(tokenOut).safeTransfer(feeRecipient, fee);
@@ -236,6 +271,24 @@ contract AgentVault is Ownable2Step, Pausable, ReentrancyGuard {
         if (minAmountOut < floor) revert SlippageTooLoose(minAmountOut, floor);
     }
 
+    /// @dev The agent's minimum must also sit within maxSlippageBps of what the price feeds say the trade
+    /// is worth. The router then refuses to pay out less than that minimum, so a pool pushed off its
+    /// price in the same block makes the swap revert instead of filling at the pushed price.
+    function _checkOracle(address tokenIn, address tokenOut, uint256 amountIn, uint256 minAmountOut) private view {
+        uint256 floor = (oracleAmountOut(tokenIn, tokenOut, amountIn) * (BPS - maxSlippageBps)) / BPS;
+        if (minAmountOut < floor) revert BelowOraclePrice(minAmountOut, floor);
+    }
+
+    /// @dev A feed's price and decimals, refused when missing, non-positive or older than its maxAge.
+    function _price(address token) private view returns (uint256 price, uint256 feedDecimals) {
+        PriceFeed memory f = priceFeed[token];
+        if (address(f.feed) == address(0)) revert NoPriceFeed(token);
+        (, int256 answer,, uint256 updatedAt,) = f.feed.latestRoundData();
+        if (answer <= 0) revert BadPrice(token);
+        if (updatedAt > block.timestamp || block.timestamp - updatedAt > f.maxAge) revert StalePrice(token, updatedAt);
+        return (uint256(answer), f.feed.decimals());
+    }
+
     /// @dev The recipient is this vault, always. The approval is exact and reset after the call.
     function _swap(address[] calldata path, uint256 amountIn, uint256 minAmountOut, uint256 deadline)
         private
@@ -253,6 +306,16 @@ contract AgentVault is Ownable2Step, Pausable, ReentrancyGuard {
     }
 
     // ------------------------------------------------------------------- views
+
+    /// @notice What `amountIn` of `tokenIn` is worth in `tokenOut` at the price feeds' prices.
+    function oracleAmountOut(address tokenIn, address tokenOut, uint256 amountIn) public view returns (uint256) {
+        (uint256 pIn, uint256 fIn) = _price(tokenIn);
+        (uint256 pOut, uint256 fOut) = _price(tokenOut);
+        uint256 dIn = IERC20Metadata(tokenIn).decimals();
+        uint256 dOut = IERC20Metadata(tokenOut).decimals();
+        // amountIn / 10^dIn * pIn / 10^fIn = USD value; out = value * 10^fOut / pOut * 10^dOut
+        return Math.mulDiv(amountIn, pIn * 10 ** (dOut + fOut), pOut * 10 ** (dIn + fIn));
+    }
 
     function agentActive() external view returns (bool) {
         return agent != address(0) && block.timestamp < agentExpiry && !paused();

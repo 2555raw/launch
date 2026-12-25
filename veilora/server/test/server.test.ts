@@ -28,20 +28,25 @@ test('0x proxy accepts the cookbook request and nothing else', () => {
 test('strategy requests are validated before any signature check', () => {
   const now = Date.now();
   const make = (p: object) => ({ payload: JSON.stringify(p), signature: '0x' + '1'.repeat(130), owner: A });
-  const base = { action: 'create', vault: A, chainId: 97, ts: now, sell: A, buy: B, amount: '10', intervalMin: 60 };
-  assert.equal(parseRequest(make(base), [97], now).p.action, 'create');
-  assert.throws(() => parseRequest(make({ ...base, chainId: 56 }), [97], now), /chain not enabled/);
-  assert.throws(() => parseRequest(make({ ...base, ts: now - 10 * 60_000 }), [97], now), /expired/);
-  assert.throws(() => parseRequest(make({ ...base, buy: A }), [97], now), /bad tokens/);
-  assert.throws(() => parseRequest(make({ ...base, amount: '0' }), [97], now), /bad amount/);
-  assert.throws(() => parseRequest(make({ ...base, intervalMin: 1 }), [97], now), /interval/);
-  assert.throws(() => parseRequest(make({ ...base, action: 'withdraw' }), [97], now), /unknown action/);
-  assert.throws(() => parseRequest({ payload: '{', signature: '0x', owner: A }, [97], now), /not JSON/);
+  const base = { action: 'create', vault: A, chainId: 56, ts: now, sell: A, buy: B, amount: '10', intervalMin: 60 };
+  assert.equal(parseRequest(make(base), [56], now).p.action, 'create');
+  assert.throws(() => parseRequest(make({ ...base, chainId: 97 }), [56], now), /chain not enabled/);
+  assert.throws(() => parseRequest(make({ ...base, ts: now - 10 * 60_000 }), [56], now), /expired/);
+  assert.throws(() => parseRequest(make({ ...base, buy: A }), [56], now), /bad tokens/);
+  assert.throws(() => parseRequest(make({ ...base, amount: '0' }), [56], now), /bad amount/);
+  assert.throws(() => parseRequest(make({ ...base, intervalMin: 1 }), [56], now), /interval/);
+  assert.throws(() => parseRequest(make({ ...base, action: 'withdraw' }), [56], now), /unknown action/);
+  assert.throws(() => parseRequest({ payload: '{', signature: '0x', owner: A }, [56], now), /not JSON/);
 });
 
-test('the runner asks for at most half of the vault slippage', () => {
+test('the runner asks for half the vault slippage, never below the Chainlink floor', () => {
   assert.equal(minOutFor(10_000n, 100n), 9_950n);
   assert.equal(minOutFor(10_000n, 0n), 10_000n);
+  // Pool and feed agree: the pool-based minimum is the higher one.
+  assert.equal(minOutFor(10_000n, 100n, 10_000n), 9_950n);
+  // Pool 0.8% below the feed: half-slippage off the pool (9,871) would fail the vault's 9,900 floor.
+  assert.equal(minOutFor(9_920n, 100n, 10_000n), 9_900n);
+  assert.equal(minOutFor(9_920n, 100n, 10_001n), 9_901n); // rounded up, never under the floor
 });
 
 test('history refuses bad input and hides the key', async () => {
@@ -74,7 +79,7 @@ test('HTTP: health, missing keys, 404s, static fallback and traversal', async (t
   const base = `http://127.0.0.1:${(app.server.address() as AddressInfo).port}`;
 
   const health = await (await fetch(`${base}/api/health`)).json();
-  assert.deepEqual(health, { ok: true, zeroX: false, history: false, agentRunner: false, agentChains: [97] });
+  assert.deepEqual(health, { ok: true, zeroX: false, history: false, agentRunner: false, agentChains: [56] });
   assert.equal((await fetch(`${base}/api/0x/railgun/api/swap/allowance-holder/quote?chainId=56&sellAmount=1`)).status, 503);
   assert.deepEqual(await (await fetch(`${base}/api/history?chainId=56&address=${A}`)).json(), { configured: false });
   assert.deepEqual(await (await fetch(`${base}/api/agent/status`)).json(), { configured: false });
@@ -106,7 +111,7 @@ test('HTTP: a signed strategy from the vault owner is stored; anyone else is ref
   const base = `http://127.0.0.1:${(app.server.address() as AddressInfo).port}`;
 
   const vault = '0x000000000000000000000000000000000000dEaD';
-  const payload = JSON.stringify({ action: 'create', vault, chainId: 97, ts: Date.now(), sell: A, buy: B, amount: '1000', intervalMin: 60 });
+  const payload = JSON.stringify({ action: 'create', vault, chainId: 56, ts: Date.now(), sell: A, buy: B, amount: '1000', intervalMin: 60 });
   const sig = await stranger.signMessage({ message: `VEILORA agent request\n${payload}` });
   // Signed by someone else than the claimed owner: refused before any chain read.
   const r1 = await fetch(`${base}/api/agent/strategies`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ payload, signature: sig, owner: owner.address }) });

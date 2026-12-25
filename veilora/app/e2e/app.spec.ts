@@ -83,9 +83,10 @@ test('wallet: connect, wrong-network gate, switch, and agent not deployed', asyn
   // Without a private account the gate offers to open one; nothing is signed until the user clicks.
   await expect(page.getByTestId('account-new')).toBeVisible();
   expect(w.signed).toEqual([]);
-  // The agent lives on testnet; with no factory configured the page says so instead of faking one.
-  // A reload re-installs the test wallet on its start chain (testnet), which is where the agent lives.
+  // With no factory configured the page says so instead of faking one.
+  // A reload re-installs the test wallet on testnet; the agent vault is on BNB Smart Chain, so it asks to switch.
   await page.goto('/app/agent');
+  await page.getByTestId('gate-switch').click();
   await expect(page.getByTestId('agent-not-deployed')).toBeVisible();
   // History without an API key: an honest "unavailable", not an empty list pretending to be real.
   await page.goto('/app/activity');

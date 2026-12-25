@@ -20,6 +20,12 @@ async function deploy() {
   await router.setRate(wbnb, cake, E(300));
   await router.setRate(wbnb, meme, E(1000));
 
+  // Chainlink-shaped USD feeds that agree with the pool: BNB $600, USDT $1, CAKE $2. CAKE's feed uses
+  // 18 decimals and the others 8, as on BNB Chain, to exercise the decimal arithmetic.
+  const bnbUsd = await ethers.deployContract("MockAggregator", [8, 600n * 10n ** 8n]);
+  const usdtUsd = await ethers.deployContract("MockAggregator", [8, 10n ** 8n]);
+  const cakeUsd = await ethers.deployContract("MockAggregator", [18, E(2)]);
+
   const factory = await ethers.deployContract("AgentVaultFactory", [owner.address, router, feeSink.address, 0]);
   const tx = await factory.connect(owner).createVault(100); // 1% slippage bound
   const receipt = await tx.wait();
@@ -29,11 +35,23 @@ async function deploy() {
   for (const t of [wbnb, usdt, cake]) await vault.configureToken(t, true, E(10), E(20));
   // Allow USDT sells up to 10k per trade, 20k per day.
   await vault.configureToken(usdt, true, E(10000), E(20000));
+  await setFeeds(vault, { wbnb, usdt, cake }, { bnbUsd, usdtUsd, cakeUsd });
   await owner.sendTransaction({ to: await vault.getAddress(), value: E(15) });
   const expiry = (await time.latest()) + 7 * 24 * 3600;
   await vault.setAgent(agent.address, expiry);
 
-  return { owner, agent, stranger, feeSink, newOwner, wbnb, usdt, cake, meme, router, factory, vault, expiry };
+  return { owner, agent, stranger, feeSink, newOwner, wbnb, usdt, cake, meme, router, factory, vault, expiry, bnbUsd, usdtUsd, cakeUsd };
+}
+
+const MAX_AGE = 3600;
+async function setFeeds(vault, t, f) {
+  await vault.setPriceFeed(t.wbnb, f.bnbUsd, MAX_AGE);
+  await vault.setPriceFeed(t.usdt, f.usdtUsd, MAX_AGE);
+  await vault.setPriceFeed(t.cake, f.cakeUsd, MAX_AGE);
+}
+
+async function refreshFeeds(...feeds) {
+  for (const f of feeds) await f.set(await f.answer());
 }
 
 async function deadline() {
@@ -128,7 +146,7 @@ describe("AgentVault", function () {
     });
 
     it("caps volume per 24 hours and resets after the window", async function () {
-      const { vault, agent, wbnb, usdt, owner } = await loadFixture(deploy);
+      const { vault, agent, wbnb, usdt, owner, bnbUsd, usdtUsd } = await loadFixture(deploy);
       await owner.sendTransaction({ to: await vault.getAddress(), value: E(10) });
       await vault.connect(agent).agentSwap([wbnb, usdt], E(10), E(5940), await deadline());
       await vault.connect(agent).agentSwap([wbnb, usdt], E(5), E(2970), await deadline());
@@ -137,6 +155,7 @@ describe("AgentVault", function () {
         .to.be.revertedWithCustomError(vault, "DailyLimitExceeded")
         .withArgs(E(21), E(20));
       await time.increase(24 * 3600);
+      await refreshFeeds(bnbUsd, usdtUsd);
       expect(await vault.remainingDaily(wbnb)).to.equal(E(20));
       await vault.connect(agent).agentSwap([wbnb, usdt], E(1), E(594), await deadline());
     });
@@ -169,6 +188,59 @@ describe("AgentVault", function () {
     });
   });
 
+  describe("price feeds (V-01: a pool moved in the same block cannot widen the slippage bound)", function () {
+    it("refuses a minimum that only the pushed pool price would allow", async function () {
+      const { vault, agent, wbnb, usdt, router } = await loadFixture(deploy);
+      // Someone pushes the pool to half price just before the swap. The pool's own quote now says
+      // 1 WBNB = 300 USDT, and a minimum of 297 passes the spot check, but not the feeds' $600.
+      await router.setRate(wbnb, usdt, E(300));
+      const floor = (E(600) * 99n) / 100n;
+      await expect(vault.connect(agent).agentSwap([wbnb, usdt], ONE, E(297), await deadline()))
+        .to.be.revertedWithCustomError(vault, "BelowOraclePrice")
+        .withArgs(E(297), floor);
+      // A minimum at the feeds' floor passes both checks, and the router refuses to fill it at 300.
+      await expect(vault.connect(agent).agentSwap([wbnb, usdt], ONE, floor, await deadline())).to.be.revertedWith(
+        "MockRouter: INSUFFICIENT_OUTPUT_AMOUNT"
+      );
+      expect(await usdt.balanceOf(vault)).to.equal(0);
+    });
+
+    it("prices across feeds with different decimals", async function () {
+      const { vault, wbnb, usdt, cake } = await loadFixture(deploy);
+      expect(await vault.oracleAmountOut(wbnb, usdt, ONE)).to.equal(E(600));
+      expect(await vault.oracleAmountOut(usdt, cake, E(10))).to.equal(E(5));
+      expect(await vault.oracleAmountOut(cake, wbnb, E(300))).to.equal(ONE);
+    });
+
+    it("stops when a feed is missing, stale, in the future or not positive", async function () {
+      const { vault, agent, wbnb, usdt, cake, bnbUsd, usdtUsd } = await loadFixture(deploy);
+      const swap = async () => vault.connect(agent).agentSwap([wbnb, usdt], ONE, E(600), await deadline());
+      await time.increase(MAX_AGE + 1);
+      await expect(swap()).to.be.revertedWithCustomError(vault, "StalePrice");
+      await refreshFeeds(bnbUsd, usdtUsd);
+      await bnbUsd.setUpdatedAt((await time.latest()) + 100);
+      await expect(swap()).to.be.revertedWithCustomError(vault, "StalePrice");
+      await bnbUsd.set(0);
+      await expect(swap()).to.be.revertedWithCustomError(vault, "BadPrice").withArgs(await wbnb.getAddress());
+      await bnbUsd.set(600n * 10n ** 8n);
+      await swap();
+      await expect(vault.setPriceFeed(cake, ethers.ZeroAddress, 0)).to.emit(vault, "PriceFeedSet").withArgs(await cake.getAddress(), ethers.ZeroAddress, 0);
+      await expect(vault.connect(agent).agentSwap([usdt, cake], E(10), E(5), await deadline()))
+        .to.be.revertedWithCustomError(vault, "NoPriceFeed")
+        .withArgs(await cake.getAddress());
+    });
+
+    it("validates the feed it is given", async function () {
+      const { vault, wbnb, bnbUsd } = await loadFixture(deploy);
+      await expect(vault.setPriceFeed(ethers.ZeroAddress, bnbUsd, 60)).to.be.revertedWithCustomError(vault, "InvalidAddress");
+      await expect(vault.setPriceFeed(wbnb, bnbUsd, 0)).to.be.revertedWithCustomError(vault, "InvalidMaxAge");
+      await expect(vault.setPriceFeed(wbnb, bnbUsd, 86401)).to.be.revertedWithCustomError(vault, "InvalidMaxAge");
+      const dead = await ethers.deployContract("MockAggregator", [8, 0]);
+      await expect(vault.setPriceFeed(wbnb, dead, 60)).to.be.revertedWithCustomError(vault, "BadPrice");
+      await expect(vault.setPriceFeed(wbnb, bnbUsd, 86400)).to.emit(vault, "PriceFeedSet").withArgs(await wbnb.getAddress(), await bnbUsd.getAddress(), 86400);
+    });
+  });
+
   describe("what the agent can never do", function () {
     it("cannot withdraw, change limits, change itself, unpause or take ownership", async function () {
       const { vault, agent, wbnb } = await loadFixture(deploy);
@@ -177,6 +249,7 @@ describe("AgentVault", function () {
       await expect(v.withdrawBNB(ONE, agent.address)).to.be.revertedWithCustomError(vault, "OwnableUnauthorizedAccount");
       await expect(v.configureToken(wbnb, true, E(1000), E(1000))).to.be.revertedWithCustomError(vault, "OwnableUnauthorizedAccount");
       await expect(v.setMaxSlippageBps(1000)).to.be.revertedWithCustomError(vault, "OwnableUnauthorizedAccount");
+      await expect(v.setPriceFeed(wbnb, agent.address, 60)).to.be.revertedWithCustomError(vault, "OwnableUnauthorizedAccount");
       await expect(v.setAgent(agent.address, 2n ** 63n)).to.be.revertedWithCustomError(vault, "OwnableUnauthorizedAccount");
       await expect(v.transferOwnership(agent.address)).to.be.revertedWithCustomError(vault, "OwnableUnauthorizedAccount");
       await v.pause();
@@ -184,10 +257,12 @@ describe("AgentVault", function () {
     });
 
     it("cannot re-enter the vault from inside a swap", async function () {
-      const { vault, agent, wbnb, router, owner } = await loadFixture(deploy);
+      const { vault, agent, wbnb, router } = await loadFixture(deploy);
       const re = await ethers.deployContract("ReentrantToken");
       await vault.configureToken(re, true, E(10), E(20));
       await router.setRate(re, wbnb, ONE);
+      const reUsd = await ethers.deployContract("MockAggregator", [8, 600n * 10n ** 8n]);
+      await vault.setPriceFeed(re, reUsd, MAX_AGE);
       await re.mint(await vault.getAddress(), E(5));
       // The token calls back into the vault while the router pulls it. Every privileged entry point
       // would refuse the token on authorisation alone, so the probe uses the one function anyone may
@@ -250,13 +325,14 @@ describe("AgentVault", function () {
 
   describe("fees", function () {
     it("takes the vault's fee from the output and sends it to the fee recipient", async function () {
-      const { factory, owner, agent, feeSink, wbnb, usdt } = await loadFixture(deploy);
+      const { factory, owner, agent, feeSink, wbnb, usdt, cake, bnbUsd, usdtUsd, cakeUsd } = await loadFixture(deploy);
       await factory.setFeeTerms(feeSink.address, 30); // 0.3%
       const receipt = await (await factory.createVault(100)).wait();
       const ev = receipt.logs.map((l) => factory.interface.parseLog(l)).find((l) => l && l.name === "VaultCreated");
       const v = await ethers.getContractAt("AgentVault", ev.args.vault);
       await v.configureToken(wbnb, true, E(10), E(20));
       await v.configureToken(usdt, true, E(10000), E(20000));
+      await setFeeds(v, { wbnb, usdt, cake }, { bnbUsd, usdtUsd, cakeUsd });
       await owner.sendTransaction({ to: await v.getAddress(), value: E(1) });
       await v.setAgent(agent.address, (await time.latest()) + 3600);
       await v.connect(agent).agentSwap([wbnb, usdt], ONE, E(594), await deadline());

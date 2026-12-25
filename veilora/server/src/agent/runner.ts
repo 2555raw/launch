@@ -17,11 +17,15 @@ export function makeClients(rpc: Record<56 | 97, string>, key: `0x${string}`) {
 }
 export type Clients = ReturnType<typeof makeClients>;
 
-/** The minimum the runner asks for: half the vault's slippage allowance, so it always clears the
- * vault's own floor when the price has not moved between the quote and the swap. */
-export function minOutFor(quote: bigint, maxSlippageBps: bigint) {
+/** The minimum the runner asks for. Half the vault's slippage allowance below the pool quote, and never
+ * below the vault's own floor from the Chainlink price (the vault refuses anything lower). If the pool
+ * sits further than the allowance below Chainlink, the router will refuse that minimum: no trade. */
+export function minOutFor(quote: bigint, maxSlippageBps: bigint, oracleOut?: bigint) {
   const allow = maxSlippageBps / 2n;
-  return (quote * (10_000n - allow)) / 10_000n;
+  const fromPool = (quote * (10_000n - allow)) / 10_000n;
+  if (oracleOut === undefined) return fromPool;
+  const oracleFloor = (oracleOut * (10_000n - maxSlippageBps) + 9_999n) / 10_000n; // round up
+  return fromPool > oracleFloor ? fromPool : oracleFloor;
 }
 
 export async function runOnce(s: Strategy, c: Clients): Promise<{ tx?: string; error?: string }> {
@@ -54,7 +58,10 @@ export async function runOnce(s: Strategy, c: Clients): Promise<{ tx?: string; e
   }
   if (!best || best.out === 0n) return { error: 'no PancakeSwap route' };
 
-  const minOut = minOutFor(best.out, slip);
+  // The vault checks both ends against their price feeds; a token without one cannot be traded.
+  const oracleOut = await pub.readContract({ address: vault, abi: vaultAbi, functionName: 'oracleAmountOut', args: [s.sell, s.buy, amount] });
+  if (best.out < (oracleOut * (10_000n - slip)) / 10_000n) return { error: 'pool price is too far below the Chainlink price' };
+  const minOut = minOutFor(best.out, slip, oracleOut);
   const deadline = BigInt(Math.floor(Date.now() / 1000) + 300);
   // Simulate first: a call that would revert costs nothing and says why.
   const { request } = await pub.simulateContract({ account: c.account, address: vault, abi: vaultAbi, functionName: 'agentSwap', args: [best.path, amount, minOut, deadline], chain: CHAINS[s.chainId] });

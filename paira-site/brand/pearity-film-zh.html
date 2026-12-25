@@ -19,7 +19,7 @@ body{width:1920px;height:1080px;overflow:hidden;background:#000;font-family:"Sou
 .pear{image-rendering:pixelated}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #cursor{position:absolute;left:0;top:0;width:34px;height:34px;z-index:40;opacity:0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
-#cursor .ring{position:absolute;left:-18px;top:-18px;width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.9);opacity:0}
+#cursor .ring{position:absolute;left:-12px;top:-14px;width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.9);opacity:0}
 
 /* dashboard */
 #dash .win{position:absolute;left:210px;top:150px;width:1500px;height:800px;overflow:hidden}
@@ -91,9 +91,11 @@ body{width:1920px;height:1080px;overflow:hidden;background:#000;font-family:"Sou
 .bars{position:absolute;right:70px;top:150px;width:470px;height:330px;display:flex;align-items:flex-end;gap:12px}
 .bars i{flex:1;border-radius:5px 5px 0 0;background:#8f9e22}
 .fpill{position:absolute;padding:10px 20px;font:600 20px "Source Sans 3";border-radius:30px;white-space:nowrap}
-#wal .win{position:absolute;left:710px;top:260px;width:500px;padding:30px}
+#wal .win{position:absolute;left:520px;top:210px;width:880px;padding:32px}
+.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wl{width:44px;height:44px;border-radius:11px;flex:none}
 #wal h4{font:600 26px "Source Sans 3";margin-bottom:18px}
-.wopt{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:14px;border:1px solid #ecebe2;margin-bottom:10px;font:600 20px "Source Sans 3"}
+.wopt{display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:14px;border:1px solid #ecebe2;font:600 21px "Source Sans 3","Noto Sans SC"}
 .wopt .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center}
 .wopt small{margin-left:auto;font:600 12px "JetBrains Mono";color:#6f7d12;background:#eef3c4;padding:4px 8px;border-radius:6px}
 #wm{position:absolute;left:0;right:0;top:470px;display:flex;justify-content:center;align-items:center;gap:26px;font:600 110px "Pixelify Sans"}
@@ -158,9 +160,7 @@ body{width:1920px;height:1080px;overflow:hidden;background:#000;font-family:"Sou
         <div style="margin-top:16px;display:flex;justify-content:space-between;font:500 14px 'JetBrains Mono';color:#8a8a80"><span>0x1592…E4cC</span><span style="background:#eef3c4;color:#4e5e08;padding:4px 10px;border-radius:6px;font-family:'Source Sans 3';font-weight:600">流动性已锁定</span></div></div>
       <div class="bars" id="bars"></div></div>
     <div id="fp"></div></div>
-  <div class="L" id="wal"><div class="win card"><h4>连接钱包</h4>
-    <div class="wopt" id="mm"><div class="ic" style="background:#fff1e6"><svg width="28" height="28" viewBox="0 0 24 24"><path fill="#f6851b" d="M21 3l-7.5 5.6 1.4-3.3zM3 3l7.4 5.7-1.3-3.4zM18.3 16.2l-2 3 4.3 1.2 1.2-4.1zM2.2 16.3l1.2 4.1 4.3-1.2-2-3z"/><path fill="#e2761b" d="M7.5 10.6 6.3 12.4l4.3.2-.2-4.6zM16.5 10.6l-3-2.6-.1 4.6 4.3-.2zM7.7 19.2l2.6-1.3-2.2-1.7zM13.7 17.9l2.6 1.3-.4-3z"/></svg></div>MetaMask<small>推荐</small></div>
-    <div class="wopt" style="opacity:.55"><div class="ic" style="background:#eef0ff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3b6cff" stroke-width="2.2"><path d="M5 9c4-4 10-4 14 0M7.5 12l2.5 2.5L12 12.5l2 2 2.5-2.5"/></svg></div>其他钱包</div></div></div>
+  <div class="L" id="wal"><div class="win card"><h4>连接钱包</h4><div class="wgrid"><div class="wopt" id="mm"><img class="wl" src="wallets/metaMaskWallet.svg" alt="">MetaMask<small>推荐</small></div><div class="wopt"><img class="wl" src="wallets/trustWallet.svg" alt="">Trust Wallet</div><div class="wopt"><img class="wl" src="wallets/binanceWallet.svg" alt="">Binance Wallet</div><div class="wopt"><img class="wl" src="wallets/okxWallet.svg" alt="">OKX Wallet</div><div class="wopt"><img class="wl" src="wallets/bitgetWallet.svg" alt="">Bitget Wallet</div><div class="wopt"><img class="wl" src="wallets/coinbaseWallet.svg" alt="">Coinbase Wallet</div><div class="wopt"><img class="wl" src="wallets/rabbyWallet.svg" alt="">Rabby</div><div class="wopt"><img class="wl" src="wallets/tokenPocketWallet.svg" alt="">TokenPocket</div><div class="wopt"><img class="wl" src="wallets/safepalWallet.svg" alt="">SafePal</div></div></div></div>
 
   <!-- 8 outro -->
   <div class="L" id="out"><div class="txt h" id="t9" style="top:500px">配瑞已上线。别再错过。</div><div id="wm"><div class="pear"></div><span style="font:900 120px 'Noto Sans SC'">配瑞</span><span>Pearity</span></div></div>
@@ -368,12 +368,12 @@ const renderAt = (t) => {
     $("aword").style.letterSpacing = `${-.02 + Math.abs(local) * .1}em`;
   }
   if (layer("modal", t, 25.7, 29.6, .7, .6, { sIn: .86, bIn: 16, sOut: .9 })) {
-    const [x, y] = cursorPath(t, [[1500, 900], [1120, 760], [860, 676], [806, 664]], 26.2, 27.1);
-    const dk = E(seg(t, 27.35, 28.3)), sx = lerp(806, 1047, dk * .5);
+    const [x, y] = cursorPath(t, [[1500, 900], [1100, 720], [760, 580], [690, 549]], 26.2, 27.1);
+    const dk = E(seg(t, 27.35, 28.3)), sx = lerp(690, 1218, dk * .5);
     const down = t > 27.15 && t < 28.45;
     let cx = x, cy = y;
-    if (t >= 27.1) { cx = sx; cy = 664; }
-    if (t >= 28.4) { const k = E(seg(t, 28.4, 28.95)); cx = lerp(sx, 960, k); cy = lerp(664, 800, k); }
+    if (t >= 27.1) { cx = sx; cy = 549; }
+    if (t >= 28.4) { const k = E(seg(t, 28.4, 28.95)); cx = lerp(sx, 954, k); cy = lerp(549, 631, k); }
     $("slf").style.width = dk * 50 + "%"; $("slk").style.left = dk * 50 + "%";
     $("slk").style.transform = `scale(${down ? 1.15 : 1})`;
     $("ib").firstChild.textContent = (dk * .5).toFixed(2);
@@ -407,7 +407,7 @@ const renderAt = (t) => {
     });
   }
   if (layer("wal", t, 40.4, 42.9, .6, .5, { sIn: .88 })) {
-    const [x, y] = cursorPath(t, [[1450, 900], [1150, 640], [930, 400], [880, 382]], 40.8, 41.8);
+    const [x, y] = cursorPath(t, [[1450, 960], [1180, 700], [820, 380], [760, 322]], 40.8, 41.8);
     const click = t > 41.8 ? seg(t, 41.8, 42.2) : -1;
     $("mm").style.background = t > 41.6 ? "#f6f8e4" : "#fff"; $("mm").style.borderColor = t > 41.6 ? "#8f9e22" : "#ecebe2";
     curOp = seg(t, 40.7, 40.9) * (1 - seg(t, 42.5, 42.7)); showCursor(x, y, curOp, click);

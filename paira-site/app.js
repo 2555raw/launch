@@ -241,9 +241,8 @@ function renderLanding() {
   const hca = $("#heroCa");
   if (hca && !PEARITY_TOKEN) hca.remove();
   else if (hca) hca.innerHTML = `<div class="hca brk">
-      <div class="hca-top"><span><img src="assets/pear.svg" alt="" width="14" height="14"> $PEARITY</span><span>Contract address · BNB Chain</span></div>
+      <div class="hca-top"><span><img src="assets/pear.svg" alt="" width="14" height="14"> $PEARITY</span><span>CA</span></div>
       <div class="hca-row">${PEARITY_TOKEN ? `<span class="hca-addr">${PEARITY_TOKEN}</span><button class="brk" type="button" data-copy-ca>Copy</button>` : `<span class="hca-addr soon">Coming soon</span><button class="brk" type="button" disabled>Copy</button>`}</div>
-      <div class="hca-foot">Only posted here and on <a href="${X_URL}" target="_blank" rel="noopener">@Pearitybnb</a>.</div>
     </div>`;
   const hc = $("#heroCards");
   if (!hc) return;

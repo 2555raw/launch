@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { installWallet } from './wallet';
 
-// A throwaway key, generated for tests: it holds nothing and signs nothing on-chain here.
+// Hardhat/Anvil public default account 1: known to everyone, so never fund it. These tests send no transactions.
 const TEST_KEY = '0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d';
 
 async function connect(page: Page) {

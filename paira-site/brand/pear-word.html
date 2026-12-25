@@ -1,7 +1,9 @@
 <!DOCTYPE html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+SC:wght@900&display=swap" rel="stylesheet">
 <style>*{margin:0;padding:0}body{width:2000px;height:667px;overflow:hidden}
-.b{width:2000px;height:667px;background:#8f9e22;display:flex;align-items:center;justify-content:center;color:#fff}
+.b{position:relative;width:2000px;height:667px;background:#8f9e22 url(../assets/bg/hero.jpg) 20% 50%/cover;display:flex;align-items:center;justify-content:center;color:#fff}
 .en{font-family:Anton,sans-serif;word-spacing:-.06em;font-size:525px;line-height:1;letter-spacing:-.005em;transform:translateY(-4px)}
 .zh{font-family:"Noto Sans SC",sans-serif;font-weight:900;font-size:520px;line-height:1;transform:translateY(-14px)}
+.b::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(29,31,18,0) 0%,rgba(29,31,18,.08) 45%,rgba(29,31,18,.30) 100%)}
+#t{position:relative;z-index:1;text-shadow:0 10px 40px rgba(30,30,10,.18)}
 </style></head><body><div class="b"><span id="t" class="en">PEAR IT</span></div></body></html>

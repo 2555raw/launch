@@ -944,6 +944,9 @@
   }
   addEventListener('scroll', () => { if (!slideTick) { slideTick = true; requestAnimationFrame(onScrollSlides); } }, { passive: true });
   addEventListener('resize', layoutSlides);
+  const topBar = $('.top');
+  const onTop = () => topBar.classList.toggle('scrolled', scrollY > 8);
+  addEventListener('scroll', onTop, { passive: true }); onTop();
   function initReveal() {
     const els = $$('[data-reveal]');
     if (reduceMotion || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }

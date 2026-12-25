@@ -9,7 +9,7 @@ import { ArrowRightIcon, ArrowUpRightIcon, BarsIcon, BuildingIcon, CheckIcon, Ch
 import { Chip, Container, CountUp, Pill, RoundButton, SectionHead, Tag } from '../components/ui'
 import { Wordmark } from '../components/Logo'
 import { WalletVault } from './WalletVault'
-import { useTokenLogo, ARC, ISSUER_INFO, ISSUER_LOGOS, ROBINHOOD, chainLogo, fmtCompact, toolLogo, useAssets, useBaskets, useChains, useTokens, useTools, type Token } from '../lib/api'
+import { useTokenLogo, ARC, ISSUER_INFO, ISSUER_LOGOS, ROBINHOOD, chainLogo, toolLogo, useAssets, useChains, useTokens, useTools, type Token } from '../lib/api'
 import { resolveImg } from '../lib/img'
 import { pub } from '../lib/base'
 import { DOC_SECTIONS } from '../data/docs'
@@ -346,7 +346,7 @@ function ServicesSection() {
 const STEPS = [
   { n: '01', title: 'Connect and pick', tag: 'Any wallet', body: 'Connect a wallet and pick any tokenized stock, ETF, commodity or token, on any chain.' },
   { n: '02', title: 'Compare and swap', tag: 'One signature', body: 'Every route is priced live across DEXs, bridges and solvers. The best return comes first.' },
-  { n: '03', title: 'Track and hold', tag: 'Non-custodial', body: 'Tracked until it lands. Then lend, borrow or add it to a basket, from your own address.' },
+  { n: '03', title: 'Track and hold', tag: 'Non-custodial', body: 'Tracked until it lands. Then lend or borrow against it, from your own address.' },
 ]
 
 function ProcessSection() {
@@ -378,59 +378,6 @@ function ProcessSection() {
   )
 }
 
-function pct(v?: number) {
-  if (v == null || !isFinite(v)) return '-'
-  return `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`
-}
-
-// Sentira "Case studies": sticky, stacking full-width cards, one per basket.
-function BasketsSection() {
-  const { data } = useBaskets()
-  const baskets = (data?.baskets ?? []).slice(0, 4)
-  const total = data?.baskets.length ?? 0
-  return (
-    <Container>
-      <SectionHead id="baskets" label="Tokenized Baskets" title="Invest in a theme. Not one stock at a time." action={<Button component={Link} to="/rwa-baskets" sx={Bt}>Explore Baskets</Button>} />
-      <Box sx={{ position: 'relative' }}>
-        {baskets.map((b, i) => (
-          <Box key={b.address} component={Link} to="/rwa-baskets" sx={{ position: 'sticky', top: { xs: 88, md: 100 }, display: 'block', mb: { xs: 2, md: 3 }, height: { xs: 560, md: 'min(720px, calc(100vh - 140px))' }, borderRadius: t.radius.card, overflow: 'hidden', textDecoration: 'none', color: 'inherit', boxShadow: '0 -10px 40px rgba(0,0,0,.5)' }}>
-            <Box component="img" src={pub('/design/gradient.webp')} alt="" loading="lazy" sx={{ ...cover, filter: `hue-rotate(${i * 55}deg) saturate(1.1)`, transform: 'scale(1.02)' }} />
-            <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'radial-gradient(60% 60% at 50% 40%, rgba(6,6,6,0) 0%, rgba(6,6,6,.55) 100%)' }} />
-            <Box sx={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', px: { xs: 2, md: 4 }, py: { xs: 3, md: 5 }, gap: { xs: 1.5, md: 2.5 } }}>
-              <Typography sx={{ ...t.type.h1, color: t.color.text }}>{String(i + 1).padStart(2, '0')}</Typography>
-              <Box sx={{ width: '100%', maxWidth: 800, flex: 1, minHeight: 0, maxHeight: 520, borderRadius: '6px', background: 'rgba(0,0,0,.5)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', p: { xs: 2.5, md: 4 }, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 3 }}>
-                <Box>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-                    <Avatar src={resolveImg(b.icon)} alt="" sx={{ width: 32, height: 32, background: z.surface2, fontSize: 12 }}>
-                      {b.symbol[0]}
-                    </Avatar>
-                    <Chip>{b.symbol}</Chip>
-                    <Chip>{b.chain}</Chip>
-                  </Box>
-                  <Typography component="h3" sx={{ ...t.type.h2, color: t.color.text }}>
-                    {b.name}
-                  </Typography>
-                  <Typography sx={{ ...t.type.body, color: t.color.textMuted, mt: 1.5, maxWidth: 560, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{b.mandate}</Typography>
-                </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 2, flexWrap: 'wrap' }}>
-                  <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                    <Chip>{fmtCompact(b.marketCap)} market cap</Chip>
-                    <Chip>{b.holders.toLocaleString('en-US')} holders</Chip>
-                  </Box>
-                  <Box sx={{ textAlign: 'right' }}>
-                    <Typography sx={{ ...t.type.h3, color: t.color.text }}>{pct(b.changeYtd)}</Typography>
-                    <Typography sx={{ ...t.type.body, color: t.color.textMuted }}>Year to date</Typography>
-                  </Box>
-                </Box>
-              </Box>
-              <Typography sx={{ ...t.type.h1, color: 'rgba(255,255,255,.6)' }}>{String(total).padStart(2, '0')}</Typography>
-            </Box>
-          </Box>
-        ))}
-      </Box>
-    </Container>
-  )
-}
 
 const WITH = [
   { icon: <SwapIcon size={18} />, text: 'Best price across every DEX and bridge' },
@@ -633,7 +580,7 @@ function FaqSection() {
               <Typography component="h3" sx={{ ...t.type.h4, fontSize: 26, color: t.color.text }}>
                 Still have a question?
               </Typography>
-              <Typography sx={{ ...t.type.small, color: t.color.textSoft, mt: 1, maxWidth: 300 }}>The docs cover routing, fees, baskets, pools and safety in detail.</Typography>
+              <Typography sx={{ ...t.type.small, color: t.color.textSoft, mt: 1, maxWidth: 300 }}>The docs cover routing, fees, pools, lending and safety in detail.</Typography>
               <Button component={Link} to="/docs" fullWidth sx={{ ...tn, mt: 4 }}>
                 Read the docs
               </Button>
@@ -736,7 +683,6 @@ export function Features() {
       <MarketsSection />
       <ServicesSection />
       <ProcessSection />
-      <BasketsSection />
       <SecuritySection />
       <WhySection />
       <IssuersSection />

@@ -123,7 +123,7 @@ const pick = (...labels: string[]) => labels.map((l) => {
 // The main menu: five entries, a few destinations each.
 export const NAV_GROUPS: NavGroup[] = [
   { label: 'Markets', match: ['/assets', '/issuers', '/watchlist'], items: pick('All assets', 'Stocks', 'ETFs and Index Funds', 'Commodities', 'Treasuries', 'Watchlist') },
-  { label: 'Trade', match: ['/', '/orders', '/auto-invest', '/index'], items: pick('Swap and Bridge', 'Index', 'Auto-Invest', 'Orders') },
+  { label: 'Trade', match: ['/', '/orders', '/auto-invest'], items: pick('Swap and Bridge', 'Auto-Invest', 'Orders') },
   { label: 'Earn', match: ['/lend', '/pools', '/yield', '/vaults'], items: pick('Lend and Borrow', 'Stock Pools', 'Asset Yield', 'Vaults') },
   { label: 'Portfolio', match: ['/portfolio', '/profile'], items: [], link: { label: 'Portfolio', icon: BriefcaseIcon, path: '/portfolio' } },
   { label: 'Docs', match: ['/docs', '/quantum'], items: [], link: { label: 'Docs', icon: BookIcon, path: '/docs' } },

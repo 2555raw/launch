@@ -21,16 +21,19 @@ canvas.mk{position:absolute;inset:0;width:1920px;height:1080px;image-rendering:p
 #A .info b{display:block;font:600 19px "Source Sans 3";color:#222}
 #A .lab{position:absolute;left:700px;top:535px}
 /* B / H / K market with gradient */
-.grad{position:absolute;inset:0;background:linear-gradient(rgba(24,17,10,.94),rgba(40,28,16,.55) 55%,rgba(244,238,222,.92))}
-.dark{position:absolute;inset:0;background:rgba(26,18,10,.84)}
+.gbg{position:absolute;inset:-60px;background:#8f9e22 url(../assets/bg/hero.jpg) center/cover}
+.fp{position:absolute;width:54px;height:54px;image-rendering:pixelated;opacity:.85}
+.fp svg{width:100%;height:100%;display:block}
+.grad{position:absolute;inset:0;background:linear-gradient(rgba(22,26,6,.55),rgba(22,26,6,.08) 55%,rgba(250,252,226,.45))}
+.dark{position:absolute;inset:0;background:rgba(20,24,6,.66)}
 .dots{position:absolute;inset:0;background-image:radial-gradient(rgba(253,248,230,.22) 1.6px,transparent 1.8px);background-size:60px 60px}
 #H .tiles{position:absolute;left:744px;top:481px;display:flex;gap:18px}
 #H .tiles div{width:118px;height:118px;border-radius:28px;background:#1d1a14;border:2px solid #3a3226;display:grid;place-items:center;box-shadow:0 20px 40px -20px #000}
 #H .tiles svg{width:56px;height:56px}
 #H .tiles .pear{position:static;width:82px;height:82px}
-#K .big{position:absolute;left:-40px;white-space:nowrap;font:700 430px "Pixelify Sans";color:rgba(176,124,74,.6);line-height:1}
+#K .big{position:absolute;left:-40px;white-space:nowrap;font:700 430px "Pixelify Sans";color:rgba(214,232,110,.55);line-height:1}
 #K .top{top:-150px}
-#K .bot{bottom:-185px;font-family:"Noto Sans SC";font-weight:900;color:rgba(176,124,74,.45)}
+#K .bot{bottom:-185px;font-family:"Noto Sans SC";font-weight:900;color:rgba(214,232,110,.4)}
 /* C search */
 #C .bar{position:absolute;left:870px;top:490px;width:1200px;height:100px;border-radius:50px 0 0 50px;background:#dadad3;display:flex;align-items:center;padding-left:36px;gap:22px;font:400 30px "Source Sans 3";color:#8a8a84}
 #C .bar .pear{position:static;width:64px;height:64px}
@@ -91,17 +94,17 @@ canvas.mk{position:absolute;inset:0;width:1920px;height:1080px;image-rendering:p
 </style></head><body>
 <div id="stage">
   <div class="cd light" id="A"><div class="lab tiny">launchpad</div><div class="tag">paired with Alibaba</div><div class="tile"><div class="pear"></div></div><div class="info tiny"><b>Pearity</b>BNB Chain · ML-DSA-44<br>1B supply · LP locked</div></div>
-  <div class="cd" id="B"><canvas class="mk" width="480" height="270"></canvas><div class="grad"></div><div class="pear cen"></div></div>
+  <div class="cd" id="B"><div class="gbg"></div><div class="grad"></div><div class="pear cen"></div></div>
   <div class="cd light" id="C"><div class="side tiny">· pick a stock<br>· pair a token<br>· launch</div><div class="bar"><div class="pear"></div><i></i>Ask Pearity…</div></div>
   <div class="cd" id="D" style="background:#f3f3ef"><div class="h"></div><div class="v"></div><div class="note tiny">Alibaba · Tencent · JD<br>PDD · Baidu · Bilibili<br>BABAB / $PEAR</div><div class="pear cen"></div></div>
   <div class="cd" id="E"><div class="phone"><div class="isl"></div><div class="tm">9:41</div><div class="hdr"></div><div class="pfp"><div class="pear"></div></div><div class="fl">Follow</div><div class="nm"><b>Pearity<i>✓</i></b><small>@Pearitybnb</small><p>Launch tokens paired with Chinese stocks on BNB Chain. Alibaba, Tencent, JD, PDD and more, from your own wallet.</p><div class="mt"><a>pearity.xyz</a>Joined December 2026</div></div></div></div>
   <div class="cd light" id="F"><div class="row"><span>STOCKS</span><span class="on">PAIR</span><span class="me"><div class="pear"></div>Pearity</span><span>LAUNCH</span></div></div>
   <div class="cd" id="G"></div>
-  <div class="cd" id="H"><canvas class="mk" width="480" height="270"></canvas><div class="grad"></div><div class="tiles"><div><svg viewBox="0 0 24 24" fill="none" stroke="#fdf8e6" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12.5h2"/><path d="M5 6l9-3 2 3"/></svg></div><div><svg viewBox="0 0 24 24" fill="none" stroke="#fdf8e6" stroke-width="1.8"><path d="M4 17l5-5 4 3 7-8"/></svg></div><div><div class="pear"></div></div></div></div>
+  <div class="cd" id="H"><div class="gbg"></div><div class="grad"></div><div class="tiles"><div><svg viewBox="0 0 24 24" fill="none" stroke="#fdf8e6" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12.5h2"/><path d="M5 6l9-3 2 3"/></svg></div><div><svg viewBox="0 0 24 24" fill="none" stroke="#fdf8e6" stroke-width="1.8"><path d="M4 17l5-5 4 3 7-8"/></svg></div><div><div class="pear"></div></div></div></div>
   <div class="cd" id="I"><svg class="bnb" viewBox="0 0 32 32"><path fill="#F0B90B" d="M12.1 14.2 16 10.3l3.9 3.9 2.3-2.3L16 5.7l-6.2 6.2 2.3 2.3zm-6.4 1.8 2.3-2.3 2.3 2.3-2.3 2.3-2.3-2.3zm6.4 1.8L16 21.7l3.9-3.9 2.3 2.3L16 26.3l-6.2-6.2 2.3-2.3zm9.7-1.8 2.3-2.3 2.3 2.3-2.3 2.3-2.3-2.3z"/></svg><div class="pear cen" style="width:96px;height:96px;left:912px;top:492px"></div></div>
   <div class="cd" id="J"><div class="corner">pearity</div><div class="lst"><div>Stocks</div><div>Pair</div><div>Launch</div><div class="f">Sign</div><div class="gap"></div><div class="f">Verify</div><div>Swap</div><div>Vaults</div><div>Onchain</div></div><div class="pear"></div></div>
   <div class="cd" id="D2" style="background:#f3f3ef"><div class="h"></div><div class="pear" style="left:560px;top:481px"></div><div class="pear" style="left:1242px;top:481px"></div></div>
-  <div class="cd" id="K"><canvas class="mk" width="480" height="270"></canvas><div class="dark"></div><div class="dots"></div><div class="big top">PEARITY PEARITY</div><div class="big bot">配瑞配瑞配瑞配瑞</div><div class="pear cen"></div></div>
+  <div class="cd" id="K"><div class="gbg"></div><div class="dark"></div><div class="dots"></div><div class="big top">PEARITY PEARITY</div><div class="big bot">配瑞配瑞配瑞配瑞</div><div class="pear cen"></div></div>
   <div class="cd light" id="L"><div class="ph"><div class="isl"></div><div class="tm">09:57</div><div class="pear"></div><b>Pearity</b><div class="tiny">Launch tokens paired with Chinese stocks.<br>pearity.xyz</div></div></div>
   <div class="cd" id="Z"><div class="pear" id="zp"></div><div class="wm" id="wm"></div></div>
 </div>
@@ -183,6 +186,9 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const seg = (t, a, b) => clamp((t - a) / (b - a));
 const eOut = (x) => 1 - Math.pow(1 - x, 3);
 
+// small floating pears over the green background
+const FP = [[180,170,.7],[420,820,1],[700,260,.55],[1240,190,.8],[1500,760,.65],[1720,330,1],[300,520,.5],[1620,560,.45]];
+document.querySelectorAll(".gbg").forEach((g) => FP.forEach(([x, y, s], i) => { const d = document.createElement("div"); d.className = "fp pear"; d.dataset.i = i; d.style.left = x + "px"; d.style.top = y + "px"; d.style.width = d.style.height = 78 * s + "px"; g.after(d); }));
 window.setPear = (svg) => document.querySelectorAll(".pear").forEach((e) => (e.innerHTML = svg));
 
 // word row for G
@@ -204,8 +210,8 @@ window.render = (t) => {
   if (id !== "Z") {
     const a = CUTS[i], b = CUTS[i + 1], k = seg(t, a, b);
     el.style.transform = `scale(${1.035 - .035 * eOut(k)})`;
-    const cv = el.querySelector("canvas.mk");
-    if (cv) market(cv, 90 * i + t * 120, { vignette: true });
+    el.querySelectorAll(".fp").forEach((f) => { const j = +f.dataset.i; f.style.transform = `translate(${Math.sin(t * 1.3 + j) * 14}px, ${Math.cos(t * 1.1 + j * 2) * 18 - t * 12}px) rotate(${Math.sin(t + j) * 8}deg)`; });
+    const gb = el.querySelector(".gbg"); if (gb) gb.style.transform = `translate(${(i % 3 - 1) * 30 - k * 20}px, 0)`;
     if (id === "J") el.querySelector(".lst").style.transform = `translateY(${-14 * k}px)`;
     if (id === "K") { el.querySelector(".top").style.transform = `translateX(${-120 * k}px)`; el.querySelector(".bot").style.transform = `translateX(${-200 + 120 * k}px)`; }
     return;

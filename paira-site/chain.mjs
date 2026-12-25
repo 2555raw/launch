@@ -4,8 +4,8 @@ import {
   createPublicClient, createWalletClient, custom, http, parseAbi, getAddress, formatUnits, bsc,
 } from "./vendor/chain-libs.js";
 
-/** Set this to the deployed PearityLaunchpad address (see contracts/README.md). Empty = not deployed. */
-export const LAUNCHPAD = "";
+/** The deployed PearityLaunchpad on BNB Chain (source verified on Sourcify, exact match). */
+export const LAUNCHPAD = "0x475c98c8842D10d78012F87D20Ef342BEFDE0a6c";
 
 export const RPC = "https://bsc-rpc.publicnode.com";
 export const pub = createPublicClient({ chain: bsc, transport: http(RPC) });

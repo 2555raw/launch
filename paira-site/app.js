@@ -390,7 +390,7 @@ function renderContracts() {
   const el = $("#contractList");
   if (!el) return;
   const lp = window.PEARITY_LAUNCHPAD;
-  if (lp && !CONTRACTS.some((c) => c.addr === lp)) CONTRACTS.unshift({ name: "Pearity Launchpad", addr: lp, role: "Creates every token, puts the full 1B supply in a PancakeSwap V3 pool paired with the stock token, locks the liquidity forever and records the ML-DSA-44 signature. Its owner can only change the treasury and the launch fee (max 0.05 BNB).", kind: "Launchpad", sourcify: true });
+  if (lp && !CONTRACTS.some((c) => c.addr === lp)) CONTRACTS.unshift({ name: "Pearity Launchpad", addr: lp, role: "Creates every token, puts the full 1B supply in a PancakeSwap V3 pool paired with the stock token, locks the liquidity forever and records the ML-DSA-44 signature. Its owner can only change which stock tokens future launches can pair with, the treasury and the launch fee (max 0.05 BNB).", kind: "Launchpad", sourcify: true });
   const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
   el.innerHTML = CONTRACTS.map((c) => `
     <div class="ct">

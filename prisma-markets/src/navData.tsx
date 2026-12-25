@@ -6,7 +6,9 @@ export type NavGroup = { label: string; match: string[]; items: NavItem[]; link?
 
 const doc = (label: string, id: string, icon: NavItem['icon']): NavItem => ({ label, icon, path: `/docs#${id}` })
 
-export const NAV_GROUPS: NavGroup[] = [
+// Every destination, grouped as before. The nav shows a short selection of it (NAV_GROUPS below);
+// the rest stays reachable by its URL, from the pages and from the footer.
+const CATALOG: NavGroup[] = [
   {
     label: 'Markets',
     match: ['/assets', '/issuers', '/private-markets'],
@@ -111,6 +113,21 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ]
 
+export const ALL_NAV_ITEMS = CATALOG.flatMap((g) => g.items)
+const pick = (...labels: string[]) => labels.map((l) => {
+  const item = ALL_NAV_ITEMS.find((i) => i.label === l)
+  if (!item) throw new Error(`nav item ${l} missing`)
+  return { ...item, divider: false }
+})
+
+// The main menu: five entries, a few destinations each.
+export const NAV_GROUPS: NavGroup[] = [
+  { label: 'Markets', match: ['/assets', '/issuers', '/watchlist'], items: pick('All assets', 'Stocks', 'ETFs and Index Funds', 'Commodities', 'Treasuries', 'Watchlist') },
+  { label: 'Trade', match: ['/', '/orders', '/auto-invest', '/index'], items: pick('Swap and Bridge', 'Index', 'Auto-Invest', 'Orders') },
+  { label: 'Earn', match: ['/lend', '/pools', '/yield', '/vaults'], items: pick('Lend and Borrow', 'Stock Pools', 'Asset Yield', 'Vaults') },
+  { label: 'Portfolio', match: ['/portfolio', '/profile'], items: [], link: { label: 'Portfolio', icon: BriefcaseIcon, path: '/portfolio' } },
+  { label: 'Docs', match: ['/docs', '/quantum'], items: [], link: { label: 'Docs', icon: BookIcon, path: '/docs' } },
+]
 
 export function groupMatches(group: NavGroup, pathname: string) {
   return group.match.some((m) => (m === '/' ? pathname === '/' : pathname.startsWith(m)))

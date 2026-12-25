@@ -1,7 +1,7 @@
 import { Box, Typography } from '@mui/material'
 import { BRAND, LEGAL, t } from '../theme/tokens'
 import { Zg } from '../theme/styles'
-import { NAV_GROUPS, type NavItem } from '../navData'
+import { ALL_NAV_ITEMS, type NavItem } from '../navData'
 import { useNavSelect } from './Nav'
 import { isStandalone, openInstallSheet } from '../lib/pwa'
 import { Wordmark } from './Logo'
@@ -10,7 +10,7 @@ import { XLink } from './XLink'
 import { PqBadge } from './PqBadge'
 
 // A curated footer: the main destinations only. The full map lives in the nav menus.
-const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items).filter((i) => !i.soon)
+const ALL_ITEMS = ALL_NAV_ITEMS.filter((i) => !i.soon)
 const pick = (...labels: string[]) => labels.map((l) => ALL_ITEMS.find((i) => i.label === l)).filter((i): i is NavItem => Boolean(i))
 
 const columns: { title: string; items: NavItem[] }[] = [

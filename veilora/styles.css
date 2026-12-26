@@ -775,3 +775,10 @@ body.app-mode .card{background:#1a1a1d;border-color:#2c2c31}
 .side-nav .si{fill:#a1a1aa}
 .field input,#tokSearch,.watch input,.swap-row{background:#111113;border-color:#2c2c31}
 .swap-card{--gh-bg:#111113;--gh-bg2:#1a1a1d;--gh-btn:#26262b;--gh-bd:#34343a}
+
+/* scroll performance: no live blurs behind moving content */
+.top.scrolled{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(12,12,14,.96)}
+.nav{backdrop-filter:none;background:rgba(14,14,16,.9)}
+.top::before{filter:none;background:radial-gradient(50% 60% at 50% 40%,rgba(255,80,80,.16),rgba(242,20,20,.07) 45%,transparent 80%)}
+.hexwall canvas{contain:strict}
+.hexwall::after{display:none}

@@ -984,3 +984,60 @@ label.side-search.top-search kbd{display:inline-block}
 .docs-more summary::before{content:"+";display:inline-block;width:18px;color:#6b6b73;font-family:var(--mono)}
 .docs-more[open] summary::before{content:"–"}
 .docs-more .docs-table{margin-bottom:16px}
+
+/* status bar (app only) */
+.statusbar{display:none}
+body.app-mode .statusbar{display:flex;align-items:center;gap:14px;position:fixed;left:232px;right:0;bottom:0;height:34px;padding:0 16px;background:var(--t-shell,#0f0f11);border-top:1px solid var(--t-line,#2c2c31);z-index:60;font-size:12px;color:#8b8b93}
+body.app-mode main{padding-bottom:34px}
+.statusbar a{color:#8b8b93;text-decoration:none}
+.statusbar a:hover{color:#fff}
+.sb-live{display:flex;align-items:center;gap:6px;color:#3fb950;font-weight:500}
+.sb-dot{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px rgba(63,185,80,.18)}
+.sb-live.down{color:#d29922}
+.sb-sep{width:1px;height:14px;background:var(--t-line,#2c2c31)}
+.sb-sp{flex:1}
+.sb-ic svg{width:13px;height:13px;fill:currentColor;display:block}
+.sb-lang{transform:scale(.86);transform-origin:right center}
+.sb-theme{display:flex;align-items:center;gap:6px;height:24px;padding:0 10px;border:1px solid var(--t-line,#2c2c31);border-radius:6px;background:var(--t-card,#1a1a1d);color:#e8e8ec;font:500 12px var(--sans);cursor:pointer}
+.sb-theme:hover,.sb-theme[aria-expanded="true"]{border-color:#55555b;color:#fff}
+.sb-theme svg{width:13px;height:13px;fill:currentColor}
+.th-panel{position:absolute;right:12px;bottom:42px;width:330px;padding:16px;background:var(--t-main,#151517);border:1px solid var(--t-line,#2c2c31);border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.6);color:#e8e8ec}
+.th-h{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px}
+.th-k{font:11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:#6b6b73;margin:14px 0 8px}
+.th-k:first-of-type{margin-top:0}
+.th-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.th-pre{display:grid;gap:6px;background:none;border:0;padding:0;color:#a1a1aa;font:500 11.5px var(--sans);cursor:pointer;text-align:center}
+.th-pre.on{color:#fff}
+.th-prev{display:block;height:46px;border-radius:7px;border:1px solid rgba(255,255,255,.1);padding:7px;position:relative}
+.th-pre.on .th-prev{outline:2px solid var(--coral);outline-offset:1px}
+.th-prev i{display:block;width:40%;height:4px;border-radius:2px;margin-bottom:6px}
+.th-prev b{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.18);margin-bottom:4px;width:80%}
+.th-prev b+b{width:55%}
+.th-graphite{background:#151517}.th-graphite i{background:#FF5050}
+.th-black{background:#050505}.th-black i{background:#FF5050}
+.th-midnight{background:#10141c}.th-midnight i{background:#5B8CFF}
+.th-nebula{background:#15111f}.th-nebula i{background:#A78BFA}
+.th-forest{background:#101612}.th-forest i{background:#3FB950}
+.th-amber{background:#18150f}.th-amber i{background:#F59E0B}
+.th-acc{display:flex;gap:8px;align-items:center}
+.th-acc input[type=color]{width:34px;height:30px;padding:0;border:1px solid var(--t-line,#2c2c31);border-radius:6px;background:none;cursor:pointer}
+#thHex{flex:1;height:30px;padding:0 10px;border:1px solid var(--t-line,#2c2c31);border-radius:6px;background:var(--t-deep,#111113);color:#fff;font:12.5px var(--mono);outline:0}
+#thHex:focus{border-color:var(--coral)}
+#thReset{height:30px;padding:0 10px;border:1px solid var(--t-line,#2c2c31);border-radius:6px;background:var(--t-card,#1a1a1d);color:#e8e8ec;font:500 12px var(--sans);cursor:pointer}
+.th-sw{display:flex;gap:6px;margin-top:10px}
+.th-sw button{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.12);cursor:pointer;padding:0}
+.th-sw button:hover{border-color:#fff}
+.th-note{margin:12px 0 0;font-size:11.5px;color:#6b6b73}
+@media (max-width:1000px){body.app-mode .statusbar{left:0}.statusbar>a:not(.sb-ic){display:none}}
+
+/* theme variables applied to the app surfaces */
+body.app-mode.themed,body.app-mode.themed .side,body.app-mode.themed .app-top{background:var(--t-shell)!important}
+body.app-mode.themed .app-top::before{background:radial-gradient(circle at 0 100%,transparent 13.5px,var(--t-shell) 14px)!important}
+body.app-mode.themed main{background:var(--t-main)!important;border-color:var(--t-line)!important}
+body.app-mode.themed .card,body.app-mode.themed .swap-card,body.app-mode.themed .swap-key .pk-panel,body.app-mode.themed .rail-box,body.app-mode.themed .side-key,body.app-mode.themed .docs-faq,body.app-mode.themed .docs-more{background:var(--t-card)!important;border-color:var(--t-line)!important}
+body.app-mode.themed .code-tabs,body.app-mode.themed .pk-addr,body.app-mode.themed .side-search{background:var(--t-deep)!important;border-color:var(--t-line)!important}
+body.app-mode.themed .swap-card,body.app-mode.themed .swap-key{--gh-bg:var(--t-deep);--gh-bg2:var(--t-card);--gh-bd:var(--t-line)}
+body.app-mode.themed .side-nav a.on{background:color-mix(in srgb,var(--t-card) 70%,#fff 6%)}
+.statusbar .top-x{border:0!important;background:none!important;width:auto!important;height:auto!important;padding:0!important}
+body.app-mode.themed .swap-row,body.app-mode.themed .swap-card input,body.app-mode.themed .pk-addr code{background-color:transparent}
+body.app-mode.themed .swap-row{background:var(--t-deep)!important;border-color:var(--t-line)!important}

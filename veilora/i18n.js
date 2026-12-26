@@ -2,6 +2,7 @@
    data-i18n (text), data-i18n-ph (placeholder), and from app.js via t(). */
 window.I18N = {
   en: {
+    "sb.live": "Live", "sb.down": "Reconnecting", "sb.theme": "Theme", "th.h": "Appearance", "th.presets": "Theme presets", "th.accent": "Accent color", "th.reset": "Reset", "th.note": "Saved in this browser.",
     "in.chk1": "Check:", "in.chk1b": "shows v18 or higher.", "in.chk2b": "lists the commands.", "in.allcmd": "All commands",
     "side.help": "Help", "side.g4": "Private key", "side.fund": "Fund the key", "side.wd": "Withdraw", "side.backup": "Back up key", "side.open": "Open",
     "pk.title": "Private key", "pk.badge": "This browser only", "pk.addrL": "Address",
@@ -195,6 +196,7 @@ window.I18N = {
     "net.switched": "Network: {net}", "tx.rejected": "Cancelled in the wallet.", "tx.failed": "Transaction failed."
   },
   zh: {
+    "sb.live": "在线", "sb.down": "重新连接中", "sb.theme": "主题", "th.h": "外观", "th.presets": "主题预设", "th.accent": "强调色", "th.reset": "重置", "th.note": "保存在此浏览器中。",
     "in.chk1": "检查：", "in.chk1b": "显示 v18 或更高。", "in.chk2b": "会列出所有命令。", "in.allcmd": "全部命令",
     "side.help": "帮助", "side.g4": "私钥", "side.fund": "给密钥充值", "side.wd": "提取", "side.backup": "备份密钥", "side.open": "打开",
     "pk.title": "私钥", "pk.badge": "仅存于此浏览器", "pk.addrL": "地址",

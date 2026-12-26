@@ -1426,6 +1426,47 @@
     setTimeout(() => document.querySelector(a.dataset.scroll)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
   }));
   sideKey();
+
+  /* status bar + appearance panel */
+  (() => {
+    const THEMES = {
+      graphite: { shell: '#0f0f11', main: '#151517', card: '#1a1a1d', line: '#2c2c31', deep: '#111113', acc: '#FF5050' },
+      black:    { shell: '#000000', main: '#050505', card: '#0d0d0d', line: '#1f1f1f', deep: '#080808', acc: '#FF5050' },
+      midnight: { shell: '#0b0e14', main: '#10141c', card: '#161b26', line: '#252d3d', deep: '#0d1118', acc: '#5B8CFF' },
+      nebula:   { shell: '#100d17', main: '#15111f', card: '#1c1729', line: '#2e2640', deep: '#120f1b', acc: '#A78BFA' },
+      forest:   { shell: '#0b100d', main: '#101612', card: '#151d18', line: '#24312a', deep: '#0d130f', acc: '#3FB950' },
+      amber:    { shell: '#12100c', main: '#18150f', card: '#1f1b14', line: '#352e22', deep: '#14120d', acc: '#F59E0B' },
+    };
+    const st = store.get('theme', { name: 'graphite', acc: null });
+    const okHex = v => /^#[0-9a-fA-F]{6}$/.test(v);
+    const apply = () => {
+      const th = THEMES[st.name] || THEMES.graphite, acc = okHex(st.acc || '') ? st.acc : th.acc, r = document.documentElement.style;
+      r.setProperty('--t-shell', th.shell); r.setProperty('--t-main', th.main); r.setProperty('--t-card', th.card);
+      r.setProperty('--t-line', th.line); r.setProperty('--t-deep', th.deep);
+      r.setProperty('--coral', acc); r.setProperty('--red', acc);
+      document.body.classList.toggle('themed', st.name !== 'graphite' || !!st.acc);
+      $$('.th-pre').forEach(b => b.classList.toggle('on', b.dataset.theme === st.name));
+      $('#thColor').value = acc.toLowerCase(); $('#thHex').value = acc.toUpperCase();
+      store.set('theme', st);
+    };
+    const panel = $('#thPanel'), btn = $('#sbTheme');
+    btn.addEventListener('click', e => { e.stopPropagation(); panel.hidden = !panel.hidden; btn.setAttribute('aria-expanded', String(!panel.hidden)); });
+    document.addEventListener('click', e => { if (!panel.hidden && !panel.contains(e.target) && e.target !== btn) { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
+    $$('.th-pre').forEach(b => b.addEventListener('click', () => { st.name = b.dataset.theme; st.acc = null; apply(); }));
+    $('#thColor').addEventListener('input', e => { st.acc = e.target.value.toUpperCase(); apply(); });
+    $('#thHex').addEventListener('input', e => { let v = e.target.value.trim(); if (!v.startsWith('#')) v = '#' + v; if (okHex(v)) { st.acc = v.toUpperCase(); apply(); } });
+    $$('.th-sw [data-acc]').forEach(b => b.addEventListener('click', () => { st.acc = b.dataset.acc; apply(); }));
+    $('#thReset').addEventListener('click', () => { st.acc = null; apply(); });
+    $$('#statusBar [data-scroll2]').forEach(a => a.addEventListener('click', () => setTimeout(() => document.querySelector(a.dataset.scroll2)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)));
+    apply();
+    const live = $('#sbLive');
+    const ping = async () => {
+      if (!document.body.classList.contains('app-mode') || document.hidden) return;
+      try { const n = await rpc().getBlockNumber(); live.classList.remove('down'); live.title = 'BNB Chain #' + n.toLocaleString('en-US'); setT(live.querySelector('[data-i18n]'), 'sb.live'); }
+      catch { live.classList.add('down'); setT(live.querySelector('[data-i18n]'), 'sb.down'); }
+    };
+    ping(); setInterval(ping, 15000);
+  })();
   initReveal();
   layoutSlides();
   setTimeout(layoutSlides, 600);

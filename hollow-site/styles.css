@@ -1191,3 +1191,21 @@ html.day .facts{background-color:#000!important}
 .split-h.dark{color:#f2f2f2!important}
 /* day mode: keep the red artwork and logo in their real colours */
 html.day .band-cube,html.day .split-cube,html.day .facts-disc,html.day .brand-mark,html.day .side .brand-mark,html.day .hex-orbit .chip .bar{filter:invert(1) hue-rotate(180deg)}
+/* day mode: push saturation after the inversion so reds read as red, not pink; pictures undo it exactly */
+html.day{filter:invert(1) hue-rotate(180deg) saturate(4)!important}
+html.day img,html.day canvas,html.day video,html.day #pkQr,html.day .tok-ico,html.day .th-prev,html.day .th-sw button,html.day .th-hexbox input[type=color],html.day .ct-bar button[data-pm]::before,html.day .band-cube,html.day .split-cube,html.day .facts-disc,html.day .brand-mark,html.day .side .brand-mark{filter:saturate(.25) hue-rotate(180deg) invert(1)!important}
+html.day{filter:invert(1) hue-rotate(180deg) saturate(2.6)!important}
+html.day img,html.day canvas,html.day video,html.day #pkQr,html.day .th-prev,html.day .th-sw button,html.day .th-hexbox input[type=color],html.day .ct-bar button[data-pm]::before,html.day .band-cube,html.day .split-cube,html.day .facts-disc,html.day .brand-mark,html.day .side .brand-mark{filter:saturate(.385) hue-rotate(180deg) invert(1)!important}
+html.day .tok-ico{filter:none!important}
+/* neutral greys in day mode so the boosted saturation does not tint them */
+html.day{--t-shell:#000;--t-main:#000;--t-card:#121212;--t-line:#2a2a2a;--t-deep:#0c0c0c}
+html.day body.app-mode .card,html.day .swap-card,html.day .swap-key .pk-panel,html.day .rail-box,html.day .side-key,html.day .docs-faq,html.day .docs-more,html.day body.app-mode .side{background-color:#0d0d0d!important;border-color:#262626!important}
+html.day .code-tabs,html.day .pk-addr,html.day .side-search,html.day .swap-card .swap-row,html.day .swap-card [class*="row"]{background-color:#050505!important;border-color:#262626!important}
+/* EN and Theme: two matching bordered buttons */
+.sb-lang2,.sb-theme{display:flex!important;align-items:center;gap:6px;height:26px!important;padding:0 10px!important;border:1px solid #2c2c31!important;border-radius:7px!important;background:#0f0f11!important;color:#e8e8ec!important;font:500 12px var(--sans)!important;cursor:pointer}
+.sb-lang2:hover,.sb-theme:hover,.sb-theme[aria-expanded="true"]{border-color:#4a4a50!important;color:#fff!important}
+.sb-lang2 svg,.sb-theme svg{width:13px!important;height:13px!important}
+#statusBar .sb-lang2{margin-right:-8px}
+html.day .swap-card,html.day .swap-key{--gh-bg:#050505;--gh-bg2:#0d0d0d;--gh-btn:#1a1a1a;--gh-bd:#262626}
+html.day .swap-card,html.day .swap-key .pk-panel,html.day .pk-top,html.day .swap-key .pk-panel>.pk-text.dim,html.day .pk-btn:not(.pk-pri),html.day .pk-ghost{background-color:#0d0d0d!important;border-color:#262626!important}
+html.day .swap-card input{background-color:#050505!important;border-color:#262626!important}

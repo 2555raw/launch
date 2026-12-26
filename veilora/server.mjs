@@ -37,6 +37,10 @@ const factory = new ethers.Contract(FACTORY, ['function getPair(address,address)
 const PAIR_ABI = ['function getReserves() view returns (uint112,uint112,uint32)', 'function token0() view returns (address)']
 const ERC20_ABI = ['function name() view returns (string)', 'function symbol() view returns (string)', 'function totalSupply() view returns (uint256)']
 const SWAP_TOPIC = ethers.id('Swap(address,uint256,uint256,uint256,uint256,address)')
+const TRANSFER_TOPIC = ethers.id('Transfer(address,address,uint256)')
+const DEAD = '0x000000000000000000000000000000000000dead'
+const ZERO = '0x0000000000000000000000000000000000000000'
+const BLOCK_MS = 750 // BNB Chain block time, only used to guess old block numbers
 const coder = ethers.AbiCoder.defaultAbiCoder()
 
 const RUNTIME = JSON.parse(readFileSync('./token-runtime.json', 'utf8'))
@@ -52,6 +56,9 @@ function load(name, d) { try { return JSON.parse(readFileSync(join(DATA, name), 
 function save(name, v) { const f = join(DATA, name); writeFileSync(f + '.tmp', JSON.stringify(v)); renameSync(f + '.tmp', f) }
 let launches = load('launches.json', [])
 let stats = load('stats.json', { lastBlock: 0, bnbUsd: 0, tokens: {} })
+// trades, minute candles and holder balances per token, kept apart from stats
+let detail = load('detail.json', {})
+const det = a => (detail[a] ??= { trades: [], mins: {}, bal: {} })
 
 /* ---------------- poller ---------------- */
 const hourNow = () => Math.floor(Date.now() / 3600000)
@@ -60,6 +67,66 @@ function bucket(addr) {
   const h = hourNow()
   t.hours[h] ??= { o: t.price, c: t.price, v: 0 }
   return t.hours[h]
+}
+// Reads Swap logs (pairs) and Transfer logs (tokens) for [from, to] and records
+// volume, trades, minute candles and balances. `only` limits it to some tokens.
+async function scan(from, to, only, countVolume) {
+  const list = only || launches
+  if (!list.length || from > to) return
+  const byPair = new Map(list.map(l => [l.pair.toLowerCase(), l]))
+  const byTok = new Map(list.map(l => [l.address.toLowerCase(), l]))
+  while (from <= to) {
+    const end = Math.min(from + 499, to)
+    const logs = await provider.getLogs({ address: [...byPair.keys(), ...byTok.keys()], topics: [[SWAP_TOPIC, TRANSFER_TOPIC]], fromBlock: from, toBlock: end })
+    let t0 = 0, t1 = 0
+    if (logs.length) {
+      const [b0, b1] = await Promise.all([provider.getBlock(from), provider.getBlock(end)])
+      t0 = b0.timestamp * 1000; t1 = b1.timestamp * 1000
+    }
+    const when = n => end === from ? t1 : Math.round(t0 + (t1 - t0) * (n - from) / (end - from))
+    for (const lg of logs) {
+      const a = lg.address.toLowerCase()
+      if (lg.topics[0] === TRANSFER_TOPIC) {
+        const l = byTok.get(a); if (!l) continue
+        const d = det(l.address), v = BigInt(lg.data)
+        const f = '0x' + lg.topics[1].slice(26), r = '0x' + lg.topics[2].slice(26)
+        if (f !== ZERO) d.bal[f] = (BigInt(d.bal[f] || 0) - v).toString()
+        d.bal[r] = (BigInt(d.bal[r] || 0) + v).toString()
+        if (d.bal[f] === '0') delete d.bal[f]
+        continue
+      }
+      const l = byPair.get(a); if (!l || l.wbnbIs0 == null) continue
+      const [a0i, a1i, a0o, a1o] = coder.decode(['uint256', 'uint256', 'uint256', 'uint256'], lg.data)
+      const [bi, ti, bo, to_] = l.wbnbIs0 ? [a0i, a1i, a0o, a1o] : [a1i, a0i, a1o, a0o]
+      const buy = bi > 0n
+      const bnb = Number(ethers.formatEther(buy ? bi : bo)), tok = Number(ethers.formatEther(buy ? to_ : ti))
+      if (countVolume) bucket(l.address).v += bnb
+      if (!bnb || !tok) continue
+      const ts = when(lg.blockNumber), price = bnb / tok, d = det(l.address)
+      d.trades.unshift({ ts, buy, bnb, tok, price, tx: lg.transactionHash, who: buy ? '0x' + lg.topics[2].slice(26) : null })
+      if (d.trades.length > 150) d.trades.length = 150
+      const m = Math.floor(ts / 60000), c = d.mins[m]
+      if (!c) d.mins[m] = [price, price, price, price, bnb]
+      else { c[1] = Math.max(c[1], price); c[2] = Math.min(c[2], price); c[3] = price; c[4] += bnb }
+    }
+    from = end + 1
+  }
+}
+// New listings: read their history from roughly the launch time up to where
+// the shared scan already is, so holders and trades start complete.
+async function backfill(latest) {
+  for (const l of launches.filter(x => !x.filled)) {
+    try {
+      const upto = stats.lastBlock || latest
+      let start = l.block ? l.block - 20 : upto - Math.ceil((Date.now() - l.createdAt) / BLOCK_MS) - 400
+      if (upto - start > 300000) start = upto - 300000
+      detail[l.address] = { trades: [], mins: {}, bal: {} }
+      await scan(start, upto, [l], false)
+      // the trades scan runs oldest first, so put newest first again
+      detail[l.address].trades.sort((a, b) => b.ts - a.ts)
+      l.filled = true
+    } catch (e) { console.error('backfill', l.address, e.shortMessage || e.message) }
+  }
 }
 let polling = false
 async function poll() {
@@ -86,30 +153,23 @@ async function poll() {
         b.c = price
       } catch {}
     }
-    // volume from Swap logs, in chunks, never more than ~3000 blocks per poll
+    // volume, trades, candles and holders from logs, never more than ~3000 blocks per poll
     if (launches.length) {
       const latest = await provider.getBlockNumber()
+      if (!stats.lastBlock) stats.lastBlock = latest - 50
+      await backfill(latest)
       let from = stats.lastBlock ? stats.lastBlock + 1 : latest - 50
       if (latest - from > 3000) from = latest - 3000
-      const byPair = new Map(launches.map(l => [l.pair.toLowerCase(), l]))
-      const pairs = [...byPair.keys()]
-      while (from <= latest) {
-        const to = Math.min(from + 499, latest)
-        const logs = await provider.getLogs({ address: pairs, topics: [SWAP_TOPIC], fromBlock: from, toBlock: to })
-        for (const lg of logs) {
-          const l = byPair.get(lg.address.toLowerCase()); if (!l || l.wbnbIs0 == null) continue
-          const [a0i, a1i, a0o, a1o] = coder.decode(['uint256', 'uint256', 'uint256', 'uint256'], lg.data)
-          const bnb = l.wbnbIs0 ? a0i + a0o : a1i + a1o
-          bucket(l.address).v += Number(ethers.formatEther(bnb))
-        }
-        stats.lastBlock = to
-        from = to + 1
-      }
+      await scan(from, latest, null, true)
+      stats.lastBlock = latest
     }
     // keep 26 hours
     const cut = hourNow() - 26
     for (const t of Object.values(stats.tokens)) for (const h of Object.keys(t.hours)) if (Number(h) < cut) delete t.hours[h]
+    const week = Math.floor(Date.now() / 60000) - 7 * 1440
+    for (const d of Object.values(detail)) for (const m of Object.keys(d.mins)) if (Number(m) < week) delete d.mins[m]
     save('stats.json', stats)
+    save('detail.json', detail)
     save('launches.json', launches)
   } catch (e) {
     console.error('poll', e.shortMessage || e.message)
@@ -118,6 +178,17 @@ async function poll() {
 setInterval(poll, 60000)
 setTimeout(poll, 2000)
 
+function holders(l) {
+  const d = detail[l.address]; if (!d) return { count: 0, top: [] }
+  const pair = l.pair.toLowerCase(), supply = Number(l.supply) || 1
+  const all = Object.entries(d.bal).filter(([a, v]) => v !== '0' && a !== ZERO && !v.startsWith('-'))
+  const top = all.map(([a, v]) => ({ a, amt: Number(ethers.formatEther(v)) })).sort((x, y) => y.amt - x.amt).slice(0, 25)
+    .map(h => ({ ...h, pct: h.amt / supply * 100, tag: h.a === pair ? 'pool' : h.a === DEAD ? 'burn' : null }))
+  return { count: all.filter(([a]) => a !== pair && a !== DEAD).length, top }
+}
+function pub(l) {
+  return { desc: l.desc || '', x: l.x || '', tg: l.tg || '', web: l.web || '' }
+}
 function view() {
   const h = hourNow(), bnbUsd = stats.bnbUsd || 0
   return {
@@ -134,7 +205,8 @@ function view() {
       }
       const supply = Number(l.supply)
       return {
-        address: l.address, name: l.name, symbol: l.symbol, supply: l.supply, pair: l.pair, createdAt: l.createdAt,
+        address: l.address, name: l.name, symbol: l.symbol, supply: l.supply, pair: l.pair, createdAt: l.createdAt, ...pub(l),
+        holders: holders(l).count, trades24: (detail[l.address]?.trades || []).filter(x => x.ts > Date.now() - 864e5).length,
         image: l.image ? `/api/img/${l.address}` : null,
         priceBnb: t.price, priceUsd: t.price * bnbUsd, mcapUsd: t.price * supply * bnbUsd,
         liqUsd: (t.liqBnb || 0) * bnbUsd * 2,
@@ -143,6 +215,25 @@ function view() {
       }
     })
   }
+}
+
+const lpCache = new Map()
+async function lpBurned(l) {
+  const c = lpCache.get(l.address)
+  if (c && Date.now() - c.t < 300000) return c.v
+  try {
+    const p = new ethers.Contract(l.pair, ['function totalSupply() view returns (uint256)', 'function balanceOf(address) view returns (uint256)'], provider)
+    const [tot, dead, zero] = await Promise.all([p.totalSupply(), p.balanceOf(DEAD), p.balanceOf(ZERO)])
+    const v = tot > 0n ? Number((dead + zero) * 10000n / tot) / 100 : 0
+    lpCache.set(l.address, { t: Date.now(), v }); return v
+  } catch { return c ? c.v : null }
+}
+async function token(addr) {
+  const v = view().launches.find(x => x.address.toLowerCase() === addr.toLowerCase())
+  if (!v) return null
+  const l = launches.find(x => x.address === v.address), d = detail[l.address] || { trades: [], mins: {} }
+  const mins = Object.entries(d.mins).map(([m, c]) => [Number(m), ...c]).sort((a, b) => a[0] - b[0])
+  return { ...v, bnbUsd: stats.bnbUsd || 0, lpBurned: await lpBurned(l), holderList: holders(l), trades: d.trades.slice(0, 100), mins, filled: !!l.filled }
 }
 
 /* ---------------- listing ---------------- */
@@ -168,7 +259,19 @@ async function list(body) {
     const buf = Buffer.from(m[2], 'base64')
     if (buf.length <= 300000) { writeFileSync(join(DATA, 'img', address.toLowerCase()), buf); writeFileSync(join(DATA, 'img', address.toLowerCase() + '.type'), 'image/' + m[1]); image = true }
   }
-  const l = { address, name: String(name).slice(0, 60), symbol: String(symbol).slice(0, 20), supply: ethers.formatEther(total).replace(/\.0$/, ''), pair, createdAt: Date.now(), image }
+  const url = (v, hosts) => {
+    try { const u = new URL(String(v || '').trim()); if (u.protocol !== 'https:' || (hosts && !hosts.includes(u.hostname.replace(/^www\./, '')))) return ''; return u.href.slice(0, 200) } catch { return '' }
+  }
+  const handle = (v, hosts) => {
+    const s = String(v || '').trim(); if (!s) return ''
+    const m = s.match(/^@?([A-Za-z0-9_]{1,32})$/); if (m) return `https://${hosts[0]}/${m[1]}`
+    return url(s, hosts)
+  }
+  let block = null
+  try { block = await provider.getBlockNumber() } catch {}
+  const l = { address, name: String(name).slice(0, 60), symbol: String(symbol).slice(0, 20), supply: ethers.formatEther(total).replace(/\.0$/, ''), pair, createdAt: Date.now(), image,
+    desc: String(body.desc || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 280),
+    x: handle(body.x, ['x.com', 'twitter.com']), tg: handle(body.tg, ['t.me', 'telegram.me']), web: url(body.web), block: block ? block - 2400 : null }
   launches.unshift(l)
   save('launches.json', launches)
   poll()
@@ -189,6 +292,8 @@ http.createServer((req, res) => {
   const path0 = decodeURIComponent(new URL(req.url, 'http://x').pathname)
   if (path0 === '/api/health') return json(res, 200, { ok: true })
   if (path0 === '/api/launches' && req.method === 'GET') return json(res, 200, view())
+  const tm = path0.match(/^\/api\/token\/(0x[0-9a-fA-F]{40})$/)
+  if (tm) { token(tm[1]).then(v => v ? json(res, 200, v) : json(res, 404, { error: 'Not listed' }), e => json(res, 500, { error: String(e.message) })); return }
   if (path0 === '/api/launches' && req.method === 'POST') {
     const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',')[0].trim()
     if (limited(ip)) return json(res, 429, { error: 'Too many requests' })

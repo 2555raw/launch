@@ -1144,3 +1144,50 @@ body.app-mode .side-sub a.on{background:none!important;color:#fff!important}
 body.app-mode .side-sub a.on::before,body.app-mode .side-sub a.on::after{display:none!important}
 
 .th-head{border-bottom:1px solid #26262b;padding-bottom:12px}
+
+/* day mode: invert the dark design, keep pictures, canvases and the QR as they are */
+html.day{filter:invert(1) hue-rotate(180deg);background:#fff}
+html.day img,html.day canvas,html.day video,html.day #pkQr,html.day .tok-ico,html.day .th-prev,html.day .th-sw button,html.day .th-hexbox input[type=color],html.day .ct-bar button[data-pm]::before{filter:invert(1) hue-rotate(180deg)}
+.mode-btn{cursor:pointer}
+.mode-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.mode-btn .mb-moon{display:none}
+html.day .mode-btn .mb-sun{display:none}
+html.day .mode-btn .mb-moon{display:block}
+.th-mode{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid #222226}
+
+.legal{max-width:720px}
+.legal .docs-h2{font-size:18px;margin:30px 0 8px}
+.legal .docs-p{color:var(--fg-2)}
+html.day{background:#000}
+
+/* the band is dark at night too */
+.band-pink{background-color:#0a0a0b!important;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.2px)!important;color:#f2f2f2!important}
+.band-pink .band-h{color:#f2f2f2}
+/* day mode is real white: these turn white once inverted */
+html.day body,html.day .hero,html.day .band-pink,html.day .slide,html.day .top,html.day body.app-mode,html.day body.app-mode main,html.day body.app-mode .app-top,html.day .foot{background-color:#000!important}
+html.day body.app-mode .side,html.day body.app-mode .statusbar{background-color:#000!important}
+html.day body.app-mode .app-top::before{background:radial-gradient(circle at 0 100%,transparent 13.5px,#000 14px)!important}
+/* bare pages: no app chrome */
+.bare-top{display:none}
+html.bare .side,html.bare .statusbar,html.bare .app-top,html.bare .top{display:none!important}
+html.bare body.app-mode main{margin-left:0!important;border:0!important;border-radius:0!important;min-height:100vh}
+html.bare .bare-top{display:flex;align-items:center;justify-content:space-between;max-width:1080px;margin:0 auto;padding:22px 24px 0}
+html.bare .bare-back{font-size:13px;color:#e8e8ec;border:1px solid #2c2c31;border-radius:6px;padding:7px 12px;text-decoration:none}
+html.bare .bare-back:hover{background:#1f1f23}
+html.bare .docs-rail{top:24px}
+
+/* no white blocks at night: split left and facts in dark greys */
+.split-l{background:#1d1d20!important;color:#f2f2f2!important}
+.split-l *{color:inherit}
+.facts{background:#0a0a0b!important;color:#f2f2f2!important}
+.facts-side{background-color:#141416!important;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px)!important}
+.facts-side .mono-label{color:rgba(236,236,240,.6)!important}
+.facts-table,.facts-word{background:#1d1d20!important;color:#f2f2f2!important}
+.facts-table .mono-label{color:rgba(236,236,240,.6)!important}
+.facts-table dl div{border-bottom-color:#2c2c31!important}
+.facts-table dt{color:#8b8b93!important}
+.facts-quote{color:#f2f2f2}
+html.day .facts{background-color:#000!important}
+.split-h.dark{color:#f2f2f2!important}
+/* day mode: keep the red artwork and logo in their real colours */
+html.day .band-cube,html.day .split-cube,html.day .facts-disc,html.day .brand-mark,html.day .side .brand-mark,html.day .hex-orbit .chip .bar{filter:invert(1) hue-rotate(180deg)}

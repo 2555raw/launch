@@ -1467,6 +1467,16 @@
     };
     ping(); setInterval(ping, 15000);
   })();
+
+  /* status bar language button: flips between EN and 中 */
+  (() => {
+    const b = $('#sbLang'); if (!b) return;
+    const cur = () => ($('.js-lang [data-lang="zh"]')?.classList.contains('on') ? 'zh' : 'en');
+    const paint = () => { $('#sbLangTxt').textContent = cur() === 'zh' ? '中' : 'EN'; };
+    b.addEventListener('click', () => { $(`.js-lang [data-lang="${cur() === 'zh' ? 'en' : 'zh'}"]`)?.click(); setTimeout(paint, 30); });
+    $$('.js-lang button').forEach(x => x.addEventListener('click', () => setTimeout(paint, 30)));
+    setTimeout(paint, 50);
+  })();
   initReveal();
   layoutSlides();
   setTimeout(layoutSlides, 600);

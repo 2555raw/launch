@@ -1243,14 +1243,13 @@
       const m = document.createElement('canvas'); m.width = Math.ceil(W); m.height = Math.ceil(H);
       const mc = m.getContext('2d');
       const l1 = t('hex.l1'), l2 = t('hex.l2');
-      let size = H * 0.4;
       const font = sz => `900 ${sz}px Geist, "Arial Black", "Noto Sans SC", sans-serif`;
-      mc.font = font(size);
-      const widest = Math.max(mc.measureText(l1).width, mc.measureText(l2).width);
-      if (widest > W * 0.9) size *= W * 0.9 / widest;
+      mc.font = font(100);
+      const unit = Math.max(mc.measureText(l1).width, mc.measureText(l2).width) / 100;
+      const size = Math.min(H * 0.44, W * 0.9 / unit);
       mc.font = font(size); mc.fillStyle = '#fff'; mc.textBaseline = 'alphabetic';
       const x0 = W * 0.05;
-      mc.fillText(l1, x0, H * 0.47); mc.fillText(l2, x0, H * 0.47 + size * 0.98);
+      const y1 = H / 2 - size * 0.06; mc.fillText(l1, x0, y1); mc.fillText(l2, x0, y1 + size * 0.9);
       const d = mc.getImageData(0, 0, m.width, m.height).data;
       mask = new Uint8Array(cols * rows);
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
@@ -1313,6 +1312,13 @@
     addEventListener('hashchange', () => setTimeout(sync, 80));
     document.addEventListener('click', () => setTimeout(sync, 120));
     sync();
+  })();
+
+  // live BNB Chain block number on the hash wall
+  (function hwBlock() {
+    const el = $('#hwBlock'); if (!el) return;
+    const tick = async () => { if (!$('[data-view="home"]').hidden) { try { el.textContent = '#' + (await rpc().getBlockNumber()).toLocaleString('en-US'); } catch {} } setTimeout(tick, 6000); };
+    tick();
   })();
   initReveal();
   layoutSlides();

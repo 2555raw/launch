@@ -2,7 +2,6 @@
    data-i18n (text), data-i18n-ph (placeholder), and from app.js via t(). */
 window.I18N = {
   en: {
-    "facts.label2": "SAYS NOTHING",
     "bf.1": "names written on-chain", "bf.2": "best PancakeSwap price, every swap", "bf.3": "of the LP can be burned at launch, so it can never be pulled",
     "bm": "No name · Only hash · One-time keys · LP burned · Private swaps · BNB Chain · ",
     "hw.block": "Block", "hw.note": "Every token here is deployed by a one-time key. On-chain there is an address and a hash. Never a name.",
@@ -123,7 +122,6 @@ window.I18N = {
     "net.switched": "Network: {net}", "tx.rejected": "Cancelled in the wallet.", "tx.failed": "Transaction failed."
   },
   zh: {
-    "facts.label2": "什么都不说",
     "bf.1": "个名字写上链", "bf.2": "每次兑换都取 PancakeSwap 最优价", "bf.3": "的 LP 可在发射时销毁，永远无法撤出",
     "bm": "不留名 · 只留哈希 · 一次性密钥 · LP 已销毁 · 私密兑换 · BNB Chain · ",
     "hw.block": "区块", "hw.note": "这里的每个代币都由一次性密钥部署。链上只有地址和哈希，没有名字。",

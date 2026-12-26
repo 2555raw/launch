@@ -1400,19 +1400,9 @@
       if (k) { $('#inKeyAddr').textContent = k.address.slice(0, 6) + '…' + k.address.slice(-4); $('#inKeyCmd').textContent = `hollow-key import hollow-key-${k.address.slice(2, 8)}.json`; }
     };
     $('#inKeyDl').addEventListener('click', () => $('[data-pk="dl"]').click());
-    const live = async () => {
-      if (view.hidden) return;
-      try {
-        const p = rpc(), [bn, fd] = await Promise.all([p.getBlockNumber(), p.getFeeData()]);
-        const gp = fd.gasPrice || 0n;
-        $('#inBlock').textContent = '#' + bn.toLocaleString('en-US');
-        $('#inGas').textContent = Number(ethers.formatUnits(gp, 'gwei')).toFixed(2) + ' gwei';
-        $('#inFee').textContent = '≈ ' + Number(ethers.formatEther(gp * 180000n)).toFixed(5) + ' BNB';
-      } catch {}
-    };
-    const onRoute = () => { if (!view.hidden) { keyBox(); live(); spy(); } };
+    const onRoute = () => { if (!view.hidden) { keyBox(); spy(); } };
     window.addEventListener('hashchange', () => setTimeout(onRoute, 0));
-    setInterval(live, 6000); setTimeout(onRoute, 0);
+    setTimeout(onRoute, 0);
   })();
 
   initReveal();

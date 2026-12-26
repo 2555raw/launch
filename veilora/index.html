@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1798248459">
+<link rel="stylesheet" href="styles.css?v=1798249514">
 </head>
 <body>
 
@@ -43,6 +43,7 @@
   <nav class="side-nav">
     <span class="side-h" data-i18n="side.g0">Get Started</span>
     <a href="#/" data-route="home"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 4l8.5 6.5V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z"/></svg><span data-i18n="side.home">Home</span></a>
+    <a href="#/install" data-route="install"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v9.6l3.3-3.3 1.4 1.4L12 16.4l-5.7-5.7 1.4-1.4 3.3 3.3z"/><path d="M4 15h2v4h12v-4h2v6H4z" opacity=".55"/></svg><span data-i18n="in.h">Installation</span></a>
     <a href="#/how" data-route="how"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm-1 8v6h2v-6zm0-3.5V9.5h2V7.5z" fill-rule="evenodd"/></svg><span data-i18n="nav.how">How it works</span></a>
     <span class="side-h" data-i18n="side.g1">Launchpad</span>
     <div class="side-grp" data-grp="pad">
@@ -360,6 +361,41 @@
   </div>
 </section>
 
+<!-- ============ INSTALL ============ -->
+<section class="view" data-view="install" hidden>
+  <div class="wrap page docs">
+    <aside class="docs-toc"><div class="toc-h"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg><span data-i18n="in.toc">On this page</span></div><a href="#in-steps" data-i18n="in.steps">Steps</a><a href="#in-ref" data-i18n="in.ref">Commands</a></aside>
+    <h1 class="page-h" data-i18n="in.h">Installation</h1>
+    <p class="docs-sub" data-i18n="in.sub">Install hollow-key: a private swap key that lives on your computer.</p>
+    <p class="docs-p" data-i18n="in.p1">hollow-key keeps one key on your machine, encrypted with a password. You fund it from an exchange, and it swaps on PancakeSwap for you, so your own wallet never shows up in the trade. Nothing goes through our server.</p>
+    <p class="docs-p"><span data-i18n="in.p2a">Already made a key on the site? Download it there and run</span> <code class="ic">hollow-key import hollow-key-xxxxxx.json</code>.</p>
+
+    <h2 class="docs-h2" id="in-steps" data-i18n="in.steps">Steps</h2>
+    <ol class="docs-steps">
+      <li><h3 data-i18n="in.s1">Install Node.js</h3><p data-i18n="in.s1p">hollow-key runs on Node.js 18 or newer.</p><p><span data-i18n="in.s1l">Get it from</span> <a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a>.</p></li>
+      <li><h3 data-i18n="in.s2">Install hollow-key</h3><p data-i18n="in.s2p">One command, once. It adds the hollow-key command to your terminal.</p><div class="mode-tabs"><button type="button" class="on" data-mode2="cli">CLI</button><button type="button" data-mode2="manual" data-i18n="in.manual">Manual</button></div><div data-panel="cli"><div class="code-tabs"><div class="ct-bar"><button type="button" class="on" data-pm="npm">npm</button><button type="button" class="" data-pm="yarn">yarn</button><button type="button" class="" data-pm="bun">bun</button><button type="button" class="" data-pm="pnpm">pnpm</button><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre data-pm="npm"><code>npm install -g hollow-key</code></pre><pre data-pm="yarn" hidden><code>yarn global add hollow-key</code></pre><pre data-pm="bun" hidden><code>bun add -g hollow-key</code></pre><pre data-pm="pnpm" hidden><code>pnpm add -g hollow-key</code></pre></div></div><div data-panel="manual" hidden><p data-i18n="in.manualp">Download the hollow-cli folder, open a terminal in it and run:</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>cd hollow-cli
+npm install
+npm link</code></pre></div></div></li>
+      <li><h3 data-i18n="in.s3">Make your key</h3><p data-i18n="in.s3p">Pick a password. The key is saved encrypted in a .hollow folder in your home directory and never leaves this computer.</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>hollow-key init</code></pre></div></li>
+      <li><h3 data-i18n="in.s4">Fund it from an exchange</h3><p data-i18n="in.s4p">Shows the address and a QR code. Withdraw BNB to it from your exchange on the BNB Smart Chain (BEP20) network. With --wait it tells you when it arrives.</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>hollow-key fund --wait</code></pre></div></li>
+      <li><h3 data-i18n="in.s5">Swap</h3><p data-i18n="in.s5p">Checks PancakeSwap V2 and V3 and takes the best price. Use a symbol or paste any token address.</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>hollow-key swap 0.1 BNB USDT</code></pre></div></li>
+    </ol>
+
+    <h2 class="docs-h2" id="in-ref" data-i18n="in.ref">Commands</h2>
+    <div class="docs-table">
+      <div><code>hollow-key init</code><span data-i18n="in.c1">Make a new key</span></div>
+      <div><code>hollow-key import [key|file]</code><span data-i18n="in.c2">Use a key you already have</span></div>
+      <div><code>hollow-key fund [--wait]</code><span data-i18n="in.c3">Address and QR to fund from an exchange</span></div>
+      <div><code>hollow-key balance [tokens…]</code><span data-i18n="in.c4">What the key holds</span></div>
+      <div><code>hollow-key quote 1 BNB CAKE</code><span data-i18n="in.c5">Best price, without trading</span></div>
+      <div><code>hollow-key swap 1 BNB CAKE [--to 0x…]</code><span data-i18n="in.c6">Swap from the key, optionally to a fresh address</span></div>
+      <div><code>hollow-key withdraw BNB 0x…</code><span data-i18n="in.c7">Send everything of one asset out</span></div>
+      <div><code>hollow-key export</code><span data-i18n="in.c8">Show the private key to back it up</span></div>
+    </div>
+    <p class="docs-note" data-i18n="in.note">Keep a backup of the key (hollow-key export) somewhere offline. If you lose the file and the password, whatever is in the key is gone.</p>
+  </div>
+</section>
+
 <!-- ============ HOW ============ -->
 <section class="view" data-view="how" hidden>
   <div class="wrap page narrow">
@@ -402,11 +438,11 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/ethers.umd.min.js?v=1798248459"></script>
-<script src="assets/token-artifact.js?v=1798248459"></script>
-<script src="assets/qrcode.js?v=1798248459"></script>
-<script src="i18n.js?v=1798248459"></script>
-<script src="art.js?v=1798248459"></script>
-<script src="app.js?v=1798248459"></script>
+<script src="assets/ethers.umd.min.js?v=1798249514"></script>
+<script src="assets/token-artifact.js?v=1798249514"></script>
+<script src="assets/qrcode.js?v=1798249514"></script>
+<script src="i18n.js?v=1798249514"></script>
+<script src="art.js?v=1798249514"></script>
+<script src="app.js?v=1798249514"></script>
 </body>
 </html>

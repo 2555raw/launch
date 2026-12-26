@@ -192,7 +192,7 @@
   }
 
   /* ---------------- router (hash) ---------------- */
-  const VIEWS = ['home', 'swap', 'launch', 'launches', 'mine', 'how'];
+  const VIEWS = ['home', 'swap', 'launch', 'launches', 'mine', 'how', 'install'];
   function route() {
     const h = location.hash.replace(/^#\/?/, '');
     const [path, qs] = h.split('?');
@@ -1358,6 +1358,29 @@
     addEventListener('resize', () => { clearTimeout(cv._r); cv._r = setTimeout(setup, 150); });
     (document.fonts?.ready || Promise.resolve()).then(() => { setup(); if (still) { ctx.fillStyle = '#FF5050'; ctx.fillRect(0, 0, w, h); } else requestAnimationFrame(frame); });
   })();
+
+  /* install page: package-manager tabs and copy buttons */
+  $$('.code-tabs').forEach(box => {
+    box.querySelectorAll('[data-pm]').forEach(b => b.tagName === 'BUTTON' && b.addEventListener('click', () => {
+      const pm = b.dataset.pm;
+      $$('.code-tabs').forEach(o => {
+        o.querySelectorAll('button[data-pm]').forEach(x => x.classList.toggle('on', x.dataset.pm === pm));
+        o.querySelectorAll('pre[data-pm]').forEach(x => { x.hidden = x.dataset.pm !== pm; });
+      });
+    }));
+    box.querySelector('.ct-copy').addEventListener('click', async () => {
+      const pre = [...box.querySelectorAll('pre')].find(x => !x.hidden);
+      try { await navigator.clipboard.writeText(pre.textContent); toast(t('fund.copied')); } catch { toast(pre.textContent); }
+    });
+  });
+
+  $$('.mode-tabs').forEach(mt => mt.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    mt.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    const li = mt.parentElement;
+    li.querySelectorAll('[data-panel]').forEach(pn => { pn.hidden = pn.dataset.panel !== b.dataset.mode2; });
+  })));
+
+  $$('.docs-toc a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
   initReveal();
   layoutSlides();
   setTimeout(layoutSlides, 600);

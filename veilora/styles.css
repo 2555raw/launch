@@ -829,3 +829,53 @@ body.app-mode .page{padding-top:60px}
 .swap-key{--gh-bg:#111113;--gh-bg2:#1a1a1d;--gh-btn:#26262b;--gh-bd:#34343a;--gh-fg:#e6edf3;--gh-mut:#9ba1a9;--gh-green:#238636;--gh-green2:#2ea043;--gh-sys:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
 .swap-key .pk-panel{background:#151517}
 .swap-key .pk-qr{width:150px;height:150px}
+
+/* install docs page, EvilCharts style */
+.docs{max-width:760px}
+.docs .page-h{margin:0 0 6px}
+.docs-sub{margin:0 0 26px;color:var(--fg-2);font-size:16px}
+.docs-p{color:#e4e4e7;font-size:15px;line-height:1.65;margin:0 0 14px}
+.ic,.docs-table code{font:12.5px var(--mono);background:#1f1f23;border:1px solid #2c2c31;border-radius:5px;padding:2px 6px;color:#fff}
+.docs-h2{font-size:22px;font-weight:600;letter-spacing:-.02em;color:#fff;margin:42px 0 20px}
+.docs-steps{list-style:none;margin:0;padding:0;counter-reset:st}
+.docs-steps li{position:relative;padding:0 0 34px 38px;counter-increment:st}
+.docs-steps li::before{content:counter(st);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:6px;background:#1f1f23;border:1px solid #2c2c31;color:#fff;font:600 12px var(--sans);display:grid;place-items:center}
+.docs-steps li::after{content:"";position:absolute;left:12px;top:30px;bottom:6px;width:1px;background:#2c2c31}
+.docs-steps li:last-child::after{display:none}
+.docs-steps h3{margin:1px 0 10px;font-size:16px;font-weight:600;color:#fff}
+.docs-steps p{margin:0 0 12px;color:var(--fg-2);font-size:14.5px;line-height:1.6}
+.docs-steps a{color:#fff;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#55555b}
+.code-tabs{border:1px solid #2c2c31;border-radius:10px;background:#111113;overflow:hidden;margin-top:4px}
+.ct-bar{display:flex;align-items:center;gap:2px;padding:6px 8px;border-bottom:1px solid #26262b}
+.ct-bar button[data-pm]{background:none;border:0;border-bottom:2px solid transparent;color:#a1a1aa;font:500 13px var(--sans);padding:5px 8px;cursor:pointer}
+.ct-bar button[data-pm].on{color:#fff;border-bottom-color:var(--coral)}
+.ct-bar button[data-pm]:first-child.on{color:var(--coral)}
+.ct-label{font:12px var(--mono);color:#71717a;padding:4px 6px}
+.ct-copy{margin-left:auto;background:none;border:0;width:28px;height:28px;border-radius:6px;display:grid;place-items:center;cursor:pointer}
+.ct-copy:hover{background:#1f1f23}
+.ct-copy svg{width:15px;height:15px;fill:none;stroke:#a1a1aa;stroke-width:1.8}
+.code-tabs pre{margin:0;padding:14px 16px;overflow-x:auto}
+.code-tabs code{font:13.5px var(--mono);color:#e4e4e7}
+.docs-table{border:1px solid #2c2c31;border-radius:10px;overflow:hidden}
+.docs-table>div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:center;padding:12px 16px;border-top:1px solid #26262b;font-size:14px;color:var(--fg-2)}
+.docs-table>div:first-child{border-top:0}
+.docs-table code{justify-self:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.docs-note{margin:22px 0 0;padding:14px 16px;border:1px solid rgba(210,153,34,.35);background:rgba(210,153,34,.08);border-radius:10px;color:#e3b341;font-size:14px;line-height:1.55}
+@media (max-width:700px){.docs-table>div{grid-template-columns:1fr;gap:6px}}
+
+.mode-tabs{display:flex;gap:4px;margin:4px 0 12px;border-bottom:1px solid #26262b}
+.mode-tabs button{background:none;border:0;border-bottom:2px solid transparent;color:#a1a1aa;font:600 13.5px var(--sans);padding:6px 10px;margin-bottom:-1px;cursor:pointer}
+.mode-tabs button.on{color:#fff;border-bottom-color:#fff}
+.ct-bar button[data-pm]::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.ct-bar button[data-pm="npm"]::before{background:#cb3837}
+.ct-bar button[data-pm="yarn"]::before{background:#2c8ebb;border-radius:50%}
+.ct-bar button[data-pm="bun"]::before{background:#fbf0df;border-radius:50%}
+.ct-bar button[data-pm="pnpm"]::before{background:#f69220}
+
+.docs{position:relative}
+.docs-toc{position:fixed;top:110px;right:max(24px,calc((100vw - 260px - 760px)/2 - 200px));width:170px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.docs-toc .toc-h{display:flex;align-items:center;gap:6px;color:#a1a1aa;margin-bottom:4px}
+.docs-toc .toc-h svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+.docs-toc a{color:#a1a1aa;padding-left:12px;border-left:1px solid #2c2c31}
+.docs-toc a:hover{color:#fff;border-left-color:#fff}
+@media (max-width:1320px){.docs-toc{display:none}}

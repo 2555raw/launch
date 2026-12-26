@@ -26,9 +26,11 @@
       <a href="#/how" data-route="how" data-i18n="nav.how">How it works</a>
     </nav>
     <div class="top-actions">
-      <button class="pill lang js-lang" type="button" aria-label="Language"><span data-lang="en">EN</span><span class="sep">/</span><span data-lang="zh">中文</span></button>
-      <a href="#/launch" class="btn btn-ghost btn-sm top-launch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="hero.cta1">Launch a token</span></a>
-      <button class="btn btn-red btn-sm js-connect" type="button" data-i18n="wallet.connect">Connect wallet</button>
+      <label class="top-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="topSearch" data-i18n-ph="side.search" placeholder="Search tokens" aria-label="Search tokens"><kbd id="kbdHint">⌘K</kbd></label>
+      <a class="top-x" id="xLink" href="https://x.com" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg><span id="xHandle"></span></a>
+      <div class="seg js-lang" role="group" aria-label="Language"><button type="button" data-lang="zh">中</button><button type="button" data-lang="en">EN</button></div>
+      <a href="#/launch" class="btn btn-sm btn-light top-launch" data-i18n="hero.cta1">Launch a token</a>
+      <button class="btn btn-sm btn-light js-connect" type="button" data-i18n="wallet.connect">Connect wallet</button>
     </div>
   </div>
 </header>

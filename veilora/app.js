@@ -99,7 +99,11 @@
     renderCards();
     if (pad.data) renderPad();
   }
-  $$('.js-lang').forEach(b => b.addEventListener('click', () => { lang = lang === 'en' ? 'zh' : 'en'; store.set('lang', lang); applyLang(); }));
+  $$('.js-lang').forEach(b => b.addEventListener('click', e => {
+    const want = e.target.closest('[data-lang]')?.dataset.lang;
+    lang = b.classList.contains('seg') && want ? want : (lang === 'en' ? 'zh' : 'en');
+    store.set('lang', lang); applyLang();
+  }));
 
   /* ---------------- helpers ---------------- */
   const short = a => a ? a.slice(0, 6) + '…' + a.slice(-4) : '';
@@ -163,8 +167,9 @@
   }
   function renderWallet() {
     $$('.js-connect').forEach(b => {
-      if (wallet.address) { delete b.dataset.i18n; b.textContent = short(wallet.address); b.classList.remove('btn-red'); b.classList.add('btn-ghost'); }
-      else { setT(b, 'wallet.connect'); b.classList.add('btn-red'); b.classList.remove('btn-ghost'); }
+      const light = b.classList.contains('btn-light');
+      if (wallet.address) { delete b.dataset.i18n; b.textContent = short(wallet.address); if (!light) b.classList.replace('btn-red', 'btn-ghost'); }
+      else { setT(b, 'wallet.connect'); if (!light) b.classList.replace('btn-ghost', 'btn-red'); }
     });
     updateSwapButton();
     refreshBalances();
@@ -915,6 +920,25 @@
     pad.q = e.target.value;
     if ($('[data-view="launches"]').hidden) location.hash = '#/launches';
     renderPad();
+  });
+
+  // X account shown in the header. Set the handle here (without @).
+  const X_HANDLE = '';
+  if (X_HANDLE) { $('#xLink').href = 'https://x.com/' + X_HANDLE; $('#xHandle').textContent = '@' + X_HANDLE; }
+  // Header search sends you to the launchpad filtered; Cmd+K / Ctrl+K focuses whichever search is on screen.
+  $('#kbdHint').textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
+  function searchTo(q) {
+    pad.q = q; $('#sideSearch').value = q;
+    if ($('[data-view="launches"]').hidden) location.hash = '#/launches'; else renderPad();
+    setTimeout(() => { const el = $('#sideSearch'); el.focus(); el.setSelectionRange(q.length, q.length); }, 60);
+  }
+  $('#topSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { searchTo(e.target.value); e.target.value = ''; } });
+  $('#topSearch').addEventListener('input', e => { if (e.target.value.length >= 2) { searchTo(e.target.value); e.target.value = ''; } });
+  addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      (document.body.classList.contains('app-mode') ? $('#sideSearch') : $('#topSearch')).focus();
+    }
   });
 
   /* ---------------- home: slides and reveals ---------------- */

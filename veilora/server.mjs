@@ -176,8 +176,8 @@ async function list(body) {
 }
 
 /* ---------------- http ---------------- */
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' }
-const ALLOWED = /^\/(index\.html|styles\.css|app\.js|art\.js|i18n\.js|assets\/[\w.-]+)$/
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.tgz': 'application/gzip' }
+const ALLOWED = /^\/(index\.html|styles\.css|app\.js|art\.js|i18n\.js|assets\/[\w.-]+|dl\/hollow-key\.tgz)$/
 const cache = new Map()
 function json(res, status, v) {
   const b = JSON.stringify(v)
@@ -216,7 +216,7 @@ http.createServer((req, res) => {
     const ext = extname(file)
     let entry = cache.get(file)
     if (!entry) { const raw = readFileSync(file); entry = { raw, gz: gzipSync(raw) }; cache.set(file, entry) }
-    const gzip = /\bgzip\b/.test(req.headers['accept-encoding'] ?? '')
+    const gzip = ext !== '.tgz' && /\bgzip\b/.test(req.headers['accept-encoding'] ?? '')
     const body = gzip ? entry.gz : entry.raw
     res.writeHead(200, {
       'content-type': TYPES[ext] ?? 'application/octet-stream',

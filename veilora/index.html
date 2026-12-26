@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1798249693">
+<link rel="stylesheet" href="styles.css?v=1798250044">
 </head>
 <body>
 
@@ -26,7 +26,7 @@
       <a href="#/how" data-route="how" data-i18n="nav.how">How it works</a>
     </nav>
     <div class="top-actions">
-      <label class="top-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="topSearch" data-i18n-ph="side.search" placeholder="Search tokens" aria-label="Search tokens"><kbd id="kbdHint">⌘K</kbd></label>
+      <label class="top-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="topSearch" data-i18n-ph="side.search" placeholder="Find a token" aria-label="Find a token"><kbd id="kbdHint" class="kbd-hint">⌘K</kbd></label>
       <a class="top-x" id="xLink" href="https://x.com" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg><span id="xHandle"></span></a>
       <div class="seg js-lang" role="group" aria-label="Language"><button type="button" data-lang="zh">中</button><button type="button" data-lang="en">EN</button></div>
       <a href="#/launch" class="btn btn-sm btn-light top-launch" data-i18n="hero.cta1">Launch a token</a>
@@ -39,7 +39,7 @@
     <span class="brand-mark" data-mark="red"></span>
     <span class="brand-word">hollow</span>
   </a>
-  <label class="side-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="sideSearch" data-i18n-ph="side.search" placeholder="Search tokens" aria-label="Search tokens"></label>
+  <label class="side-search top-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="sideSearch" data-i18n-ph="side.search" placeholder="Find a token" aria-label="Find a token"><kbd class="kbd-hint">⌘K</kbd></label>
   <nav class="side-nav">
     <span class="side-h" data-i18n="side.g0">Get Started</span>
     <a href="#/" data-route="home"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 4l8.5 6.5V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z"/></svg><span data-i18n="side.home">Home</span></a>
@@ -221,21 +221,26 @@
       </form>
       <aside class="swap-key">
         <div class="pk-panel" id="pkPanel" hidden>
-          <div class="pk-top"><span class="mono-label" data-i18n="pk.label">PRIVATE KEY · LIVES ON THIS PC</span><select id="pkSel" aria-label="Key"></select></div>
+          <div class="pk-top"><span class="pk-title"><span class="pk-dot"></span><span data-i18n="pk.title">Private key</span></span><span class="pk-badge" data-i18n="pk.badge">This browser only</span><select id="pkSel" aria-label="Key"></select></div>
           <div id="pkEmpty">
             <p class="pk-text" data-i18n="pk.empty">Make a key that lives only in this browser. Fund it and it swaps for you, so your wallet never touches the trade.</p>
             <div class="pk-actions"><button type="button" class="mini" data-pk="new" data-i18n="pk.new">New key</button><button type="button" class="mini" data-pk="import" data-i18n="pk.import">Import key</button></div>
           </div>
           <div id="pkBody" hidden>
-            <div class="pk-addr"><code id="pkAddr"></code><button type="button" class="mini" id="pkCopy" data-i18n="fund.copy">Copy</button></div>
-            <div class="pk-bal"><span data-i18n="pk.bal">Balance</span> <b id="pkBal">—</b> BNB</div>
-            <div class="pk-actions">
-              <button type="button" class="mini" data-pk="fund" data-i18n="pk.fund">Fund</button>
-              <button type="button" class="mini" data-pk="withdraw" data-i18n="pk.withdraw">Withdraw</button>
-              <button type="button" class="mini" data-pk="dl" data-i18n="pk.dl">Download</button>
-              <button type="button" class="mini" data-pk="new" data-i18n="pk.new">New key</button>
-              <button type="button" class="mini" data-pk="import" data-i18n="pk.import">Import key</button>
-              <button type="button" class="mini" data-pk="forget" data-i18n="pk.forget">Forget</button>
+            <div class="pk-hero">
+              <span class="pk-k" data-i18n="pk.bal">Balance</span>
+              <div class="pk-big"><b id="pkBal">—</b><span>BNB</span></div>
+            </div>
+            <div class="pk-field"><span class="pk-k" data-i18n="pk.addrL">Address</span><div class="pk-addr"><code id="pkAddr"></code><button type="button" class="pk-ghost" id="pkCopy" data-i18n="fund.copy">Copy</button></div></div>
+            <div class="pk-main">
+              <button type="button" class="pk-btn pk-pri" data-pk="fund"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="pk.fund">Fund</span></button>
+              <button type="button" class="pk-btn" data-pk="withdraw"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg><span data-i18n="pk.withdraw">Withdraw</span></button>
+            </div>
+            <div class="pk-links">
+              <button type="button" data-pk="dl" data-i18n="pk.dl">Download</button>
+              <button type="button" data-pk="new" data-i18n="pk.new">New key</button>
+              <button type="button" data-pk="import" data-i18n="pk.import">Import key</button>
+              <button type="button" class="pk-danger" data-pk="forget" data-i18n="pk.forget">Forget</button>
             </div>
             <div class="pk-box" id="pkFund" hidden>
                             <div id="pkFundEx" class="pk-ex"><div class="pk-qr" id="pkQr"></div><p class="pk-text" data-i18n="pk.exSteps">Withdraw BNB from your exchange to this address on the BNB Smart Chain (BEP20) network. It shows up here on its own.</p></div>
@@ -365,22 +370,34 @@
 <!-- ============ INSTALL ============ -->
 <section class="view" data-view="install" hidden>
   <div class="wrap page docs">
-    <aside class="docs-toc"><div class="toc-h"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg><span data-i18n="in.toc">On this page</span></div><a href="#in-steps" data-i18n="in.steps">Steps</a><a href="#in-ref" data-i18n="in.ref">Commands</a></aside>
+   <div class="docs-main">
     <h1 class="page-h" data-i18n="in.h">Installation</h1>
     <p class="docs-sub" data-i18n="in.sub">Install hollow-key: a private swap key that lives on your computer.</p>
     <p class="docs-p" data-i18n="in.p1">hollow-key keeps one key on your machine, encrypted with a password. You fund it from an exchange, and it swaps on PancakeSwap for you, so your own wallet never shows up in the trade. Nothing goes through our server.</p>
-    <p class="docs-p"><span data-i18n="in.p2a">Already made a key on the site? Download it there and run</span> <code class="ic">hollow-key import hollow-key-xxxxxx.json</code>.</p>
+    <p class="docs-p" data-i18n="in.time">About five minutes. You type each command in a terminal and press Enter.</p>
 
     <h2 class="docs-h2" id="in-steps" data-i18n="in.steps">Steps</h2>
     <ol class="docs-steps">
-      <li><h3 data-i18n="in.s1">Install Node.js</h3><p data-i18n="in.s1p">hollow-key runs on Node.js 18 or newer.</p><p><span data-i18n="in.s1l">Get it from</span> <a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a>.</p></li>
-      <li><h3 data-i18n="in.s2">Install hollow-key</h3><p data-i18n="in.s2p">One command, once. It adds the hollow-key command to your terminal.</p><div class="mode-tabs"><button type="button" class="on" data-mode2="cli">CLI</button><button type="button" data-mode2="manual" data-i18n="in.manual">Manual</button></div><div data-panel="cli"><div class="code-tabs"><div class="ct-bar"><button type="button" class="on" data-pm="npm">npm</button><button type="button" class="" data-pm="yarn">yarn</button><button type="button" class="" data-pm="bun">bun</button><button type="button" class="" data-pm="pnpm">pnpm</button><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre data-pm="npm"><code>npm install -g hollow-key</code></pre><pre data-pm="yarn" hidden><code>yarn global add hollow-key</code></pre><pre data-pm="bun" hidden><code>bun add -g hollow-key</code></pre><pre data-pm="pnpm" hidden><code>pnpm add -g hollow-key</code></pre></div></div><div data-panel="manual" hidden><p data-i18n="in.manualp">Download the hollow-cli folder, open a terminal in it and run:</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>cd hollow-cli
-npm install
-npm link</code></pre></div></div></li>
-      <li><h3 data-i18n="in.s3">Make your key</h3><p data-i18n="in.s3p">Pick a password. The key is saved encrypted in a .hollow folder in your home directory and never leaves this computer.</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>hollow-key init</code></pre></div></li>
-      <li><h3 data-i18n="in.s4">Fund it from an exchange</h3><p data-i18n="in.s4p">Shows the address and a QR code. Withdraw BNB to it from your exchange on the BNB Smart Chain (BEP20) network. With --wait it tells you when it arrives.</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>hollow-key fund --wait</code></pre></div></li>
-      <li><h3 data-i18n="in.s5">Swap</h3><p data-i18n="in.s5p">Checks PancakeSwap V2 and V3 and takes the best price. Use a symbol or paste any token address.</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>hollow-key swap 0.1 BNB USDT</code></pre></div></li>
+      <li id="st-node"><h3 data-i18n="in.s1">Install Node.js</h3><p data-i18n="in.s1p">hollow-key runs on Node.js 18 or newer. Skip this if you already have it.</p><div class="mode-tabs"><button type="button" class="on" data-mode2="win">Windows</button><button type="button" class="" data-mode2="mac">macOS</button><button type="button" class="" data-mode2="linux">Linux</button></div><div data-panel="win"><p data-i18n="in.s1w">Open PowerShell (Start menu → type PowerShell) and run:</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">PowerShell</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>winget install OpenJS.NodeJS.LTS</code></pre></div><p class="docs-small" data-i18n="in.s1w2">Then close PowerShell and open it again so it finds node.</p></div><div data-panel="mac" hidden><p data-i18n="in.s1m">Open Terminal (⌘ Space → type Terminal). With Homebrew:</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>brew install node</code></pre></div><p class="docs-small"><span data-i18n="in.s1m2">No Homebrew? Download the installer from</span> <a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a>.</p></div><div data-panel="linux" hidden><p data-i18n="in.s1l2">In a terminal (Ubuntu / Debian):</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>sudo apt install -y nodejs npm</code></pre></div></div>
+        <p data-i18n="in.s1c">Check it worked:</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>node -v</code></pre></div><div class="term-out"><span class="to-h" data-i18n="in.yousee">You should see</span><pre>v22.12.0   <span class='dim'>← any number 18 or higher is fine</span></pre></div></li>
+      <li id="st-inst"><h3 data-i18n="in.s2">Install hollow-key</h3><p data-i18n="in.s2p2">One command, once. It downloads hollow-key from this site and adds the hollow-key command to your terminal.</p><div class="mode-tabs"><button type="button" class="on" data-mode2="cli">CLI</button><button type="button" data-mode2="manual" data-i18n="in.manual">Manual</button></div><div data-panel="cli"><div class="code-tabs"><div class="ct-bar"><button type="button" class="on" data-pm="npm">npm</button><button type="button" class="" data-pm="yarn">yarn</button><button type="button" class="" data-pm="bun">bun</button><button type="button" class="" data-pm="pnpm">pnpm</button><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre data-pm="npm"><code>npm install -g <span class="origin">https://hollow.example</span>/dl/hollow-key.tgz</code></pre><pre data-pm="yarn" hidden><code>yarn global add <span class="origin">https://hollow.example</span>/dl/hollow-key.tgz</code></pre><pre data-pm="bun" hidden><code>bun add -g <span class="origin">https://hollow.example</span>/dl/hollow-key.tgz</code></pre><pre data-pm="pnpm" hidden><code>pnpm add -g <span class="origin">https://hollow.example</span>/dl/hollow-key.tgz</code></pre></div></div><div data-panel="manual" hidden><p data-i18n="in.manualp2">Download the package, then install it from the folder it landed in:</p><p><a class="dl-btn" href="/dl/hollow-key.tgz" download><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>hollow-key.tgz</a></p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>npm install -g ./hollow-key.tgz</code></pre></div></div>
+        <p data-i18n="in.s2c">Check it worked:</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>hollow-key help</code></pre></div><div class="term-out"><span class="to-h" data-i18n="in.yousee">You should see</span><pre>hollow-key — a private swap key that lives on this computer<br>  hollow-key init   make a new key …</pre></div></li>
+      <li id="st-key"><h3 data-i18n="in.s3">Make your key</h3><p data-i18n="in.s3p2">It asks for a password twice. Nothing shows while you type: that is normal. The key is saved encrypted in a .hollow folder in your home directory and never leaves this computer.</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>hollow-key init</code></pre></div><div class="term-out"><span class="to-h" data-i18n="in.yousee">You should see</span><pre>Choose a password for this key: <br>Repeat it: <br>✓ Key saved to ~/.hollow/key.json<br>  Address 0x3f9C…a71E</pre></div>
+        <p class="docs-small" data-i18n="in.s3b">Made a key on the site already? Use it instead: download it from the panel on the right and run hollow-key import with the file.</p></li>
+      <li id="st-fund"><h3 data-i18n="in.s4">Fund it from an exchange</h3><p data-i18n="in.s4p2">It shows the key's address and a QR code. On your exchange, withdraw BNB to that address and pick the BNB Smart Chain (BEP20) network. Leave the command running: it tells you when the BNB lands.</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>hollow-key fund --wait</code></pre></div><div class="term-out"><span class="to-h" data-i18n="in.yousee">You should see</span><pre>  ▄▄▄▄▄ █▀█ ▄▄▄▄▄<br>  0x3f9C…a71E<br>  Waiting for funds… <br>✓ Received 0.5 BNB. Balance 0.5 BNB</pre></div>
+        <p class="docs-small" data-i18n="in.s4b">Keep a little BNB in the key (about 0.002) to pay network fees.</p></li>
+      <li id="st-swap"><h3 data-i18n="in.s5">Swap</h3><p data-i18n="in.s5p2">Amount, what you pay, what you get. Use a symbol (USDT, CAKE…) or paste any token address. It shows the price first and asks before it trades.</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>hollow-key swap 0.1 BNB USDT</code></pre></div><div class="term-out"><span class="to-h" data-i18n="in.yousee">You should see</span><pre>  0.1 BNB → 46.77 USDT   V3 0.05%<br>  Password: <br>  Swap now? [y/N] y<br>✓ Swapped.</pre></div>
+        <p class="docs-small" data-i18n="in.s5b">Add --to 0xAddress to send what you get straight to another address.</p></li>
+      <li id="st-out"><h3 data-i18n="in.s6">Take it out</h3><p data-i18n="in.s6p">Sends everything of one asset from the key to an address you choose.</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>hollow-key withdraw USDT 0xYourAddress</code></pre></div></li>
     </ol>
+
+    <h2 class="docs-h2" id="in-trouble" data-i18n="in.tr">If something goes wrong</h2>
+    <div class="docs-faq">
+      <details><summary data-i18n="in.tr1">“hollow-key is not recognized” / “command not found”</summary><p data-i18n="in.tr1a">Close the terminal and open a new one, then try again. On Windows, make sure step 2 finished without red errors.</p></details>
+      <details><summary data-i18n="in.tr2">EACCES / permission denied (macOS, Linux)</summary><p data-i18n="in.tr2a">Run the install command again with sudo in front: sudo npm install -g …</p></details>
+      <details><summary data-i18n="in.tr3">“Wrong password.”</summary><p data-i18n="in.tr3a">The password is the one you chose in step 3. It cannot be reset. If you still have the private key from hollow-key export, run hollow-key import --force with it and pick a new password.</p></details>
+      <details><summary data-i18n="in.tr4">The BNB never arrives</summary><p data-i18n="in.tr4a">Check the exchange sent it on BNB Smart Chain (BEP20), not another network. Run hollow-key balance to see what the key holds.</p></details>
+    </div>
 
     <h2 class="docs-h2" id="in-ref" data-i18n="in.ref">Commands</h2>
     <div class="docs-table">
@@ -394,6 +411,45 @@ npm link</code></pre></div></div></li>
       <div><code>hollow-key export</code><span data-i18n="in.c8">Show the private key to back it up</span></div>
     </div>
     <p class="docs-note" data-i18n="in.note">Keep a backup of the key (hollow-key export) somewhere offline. If you lose the file and the password, whatever is in the key is gone.</p>
+   </div>
+
+   <aside class="docs-rail">
+    <div class="rail-box rail-toc">
+      <div class="toc-h"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg><span data-i18n="in.toc">On this page</span></div>
+      <a href="#st-node" data-i18n="in.s1">Install Node.js</a>
+      <a href="#st-inst" data-i18n="in.s2">Install hollow-key</a>
+      <a href="#st-key" data-i18n="in.s3">Make your key</a>
+      <a href="#st-fund" data-i18n="in.s4">Fund it from an exchange</a>
+      <a href="#st-swap" data-i18n="in.s5">Swap</a>
+      <a href="#st-out" data-i18n="in.s6">Take it out</a>
+      <a href="#in-trouble" data-i18n="in.tr">If something goes wrong</a>
+      <a href="#in-ref" data-i18n="in.ref">Commands</a>
+    </div>
+    <div class="rail-box">
+      <div class="rail-h" data-i18n="in.pkg">Package</div>
+      <div class="rail-row"><span>hollow-key</span><span>v0.1.0</span></div>
+      <div class="rail-row"><span data-i18n="in.size">Size</span><span>7.1 KB</span></div>
+      <div class="rail-row"><span>Node</span><span>18+</span></div>
+      <div class="rail-row rail-sha"><span>SHA-256</span><code title="f91fff77a4391ad60e1cfc019a7c3cc7d5edd77e122ade87c1ff599bb768e88a">f91fff77a4…68e88a</code></div>
+      <a class="dl-btn wide" href="/dl/hollow-key.tgz" download><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span data-i18n="in.dl">Download .tgz</span></a>
+    </div>
+    <div class="rail-box">
+      <div class="rail-h"><span class="live-dot"></span><span data-i18n="in.net">BNB Chain, live</span></div>
+      <div class="rail-row"><span data-i18n="in.block">Block</span><span id="inBlock">…</span></div>
+      <div class="rail-row"><span data-i18n="in.gas">Gas</span><span id="inGas">…</span></div>
+      <div class="rail-row"><span data-i18n="in.swapfee">Swap fee now</span><span id="inFee">…</span></div>
+    </div>
+    <div class="rail-box" id="inKeyBox">
+      <div class="rail-h" data-i18n="in.webkey">Key from this site</div>
+      <div id="inKeyHas" hidden>
+        <div class="rail-row"><span data-i18n="in.addr">Address</span><code id="inKeyAddr"></code></div>
+        <button type="button" class="dl-btn wide" id="inKeyDl"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span data-i18n="in.keydl">Download key file</span></button>
+        <p class="rail-p" data-i18n="in.keyimp">Then in the terminal:</p>
+        <code class="rail-cmd" id="inKeyCmd">hollow-key import hollow-key-xxxxxx.json</code>
+      </div>
+      <p class="rail-p" id="inKeyNone" data-i18n="in.nokey">No key on this site yet. hollow-key init makes one on your PC instead.</p>
+    </div>
+   </aside>
   </div>
 </section>
 
@@ -439,11 +495,11 @@ npm link</code></pre></div></div></li>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/ethers.umd.min.js?v=1798249693"></script>
-<script src="assets/token-artifact.js?v=1798249693"></script>
-<script src="assets/qrcode.js?v=1798249693"></script>
-<script src="i18n.js?v=1798249693"></script>
-<script src="art.js?v=1798249693"></script>
-<script src="app.js?v=1798249693"></script>
+<script src="assets/ethers.umd.min.js?v=1798250044"></script>
+<script src="assets/token-artifact.js?v=1798250044"></script>
+<script src="assets/qrcode.js?v=1798250044"></script>
+<script src="i18n.js?v=1798250044"></script>
+<script src="art.js?v=1798250044"></script>
+<script src="app.js?v=1798250044"></script>
 </body>
 </html>

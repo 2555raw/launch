@@ -7,7 +7,7 @@ import { Reveal } from '../components/motion'
 import { ArrowRightIcon } from '../components/icons'
 import { Marquee } from '../components/ui'
 import { ISSUER_LOGOS, useAssets } from '../lib/api'
-import { OrbitRing } from './OrbitRing'
+import { LaunchMachine } from './LaunchMachine'
 import { actions } from '../store'
 
 const PARTNERS = ['Reserve', 'xStocks', 'bStocks', 'Ondo', 'Robinhood', 'Coinbase', 'Backed', 'Tether', 'Paxos', 'Maple', 'USD.AI', 'Ethena', 'Theo', 'Kamino'].map((n) => ({ name: n, logo: ISSUER_LOGOS[n] }))
@@ -84,7 +84,7 @@ export function Hero() {
           </Reveal>
         </Box>
         <Reveal onMount delay={0.2} y={20}>
-          <OrbitRing />
+          <LaunchMachine />
         </Reveal>
       </Box>
       <Box sx={{ position: 'relative', zIndex: 1, mt: { xs: 6, md: 2 }, pb: { xs: 3, md: 2 }, maxWidth: t.layout.heroFrame.max, mx: 'auto', width: { xs: '100%', md: t.layout.heroFrame.md, xl: t.layout.heroFrame.xl } }}>

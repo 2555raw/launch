@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1798251066">
+<link rel="stylesheet" href="styles.css?v=1798251323">
 </head>
 <body>
 
@@ -500,7 +500,7 @@
   <button type="button" class="sb-theme" id="sbTheme" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.5 17 3 12 3zM7 13a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg><span data-i18n="sb.theme">Theme</span></button>
   <div class="th-panel" id="thPanel" hidden>
     <div class="th-head"><span class="th-h" data-i18n="th.h2">Appearance settings</span><button type="button" class="th-x" id="thClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="th-tabs"><button type="button" class="on" data-tab="presets" data-i18n="th.presets">Theme presets</button><button type="button" data-tab="layout" data-i18n="th.layout">Interface layout</button></div>
+    
     <div class="th-body" data-tabp="presets">
       <div class="th-k" data-i18n="th.profile">Preset profile</div>
       <div class="th-grid"><button type="button" class="th-pre" data-theme="graphite"><span class="th-prev th-graphite"><span class="tp-side"><i></i><i></i><i></i></span><span class="tp-main"><b class="tp-acc"></b><b></b><b></b><span class="tp-card"></span></span></span><span class="tp-name">Graphite</span></button><button type="button" class="th-pre" data-theme="black"><span class="th-prev th-black"><span class="tp-side"><i></i><i></i><i></i></span><span class="tp-main"><b class="tp-acc"></b><b></b><b></b><span class="tp-card"></span></span></span><span class="tp-name">Pure black</span></button><button type="button" class="th-pre" data-theme="midnight"><span class="th-prev th-midnight"><span class="tp-side"><i></i><i></i><i></i></span><span class="tp-main"><b class="tp-acc"></b><b></b><b></b><span class="tp-card"></span></span></span><span class="tp-name">Midnight</span></button><button type="button" class="th-pre" data-theme="nebula"><span class="th-prev th-nebula"><span class="tp-side"><i></i><i></i><i></i></span><span class="tp-main"><b class="tp-acc"></b><b></b><b></b><span class="tp-card"></span></span></span><span class="tp-name">Nebula</span></button><button type="button" class="th-pre" data-theme="forest"><span class="th-prev th-forest"><span class="tp-side"><i></i><i></i><i></i></span><span class="tp-main"><b class="tp-acc"></b><b></b><b></b><span class="tp-card"></span></span></span><span class="tp-name">Forest</span></button><button type="button" class="th-pre" data-theme="amber"><span class="th-prev th-amber"><span class="tp-side"><i></i><i></i><i></i></span><span class="tp-main"><b class="tp-acc"></b><b></b><b></b><span class="tp-card"></span></span></span><span class="tp-name">Amber</span></button></div>
@@ -511,11 +511,6 @@
         <label class="th-hexbox"><input type="color" id="thColor" value="#ff5050" aria-label="Accent color"><input id="thHex" value="#FF5050" maxlength="7" spellcheck="false" aria-label="Hex"><button type="button" id="thReset" title="Reset" aria-label="Reset"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button></label>
       </div>
       <div class="th-sw"><button type="button" data-acc="#FF5050" style="--c:#FF5050" aria-label="#FF5050"></button><button type="button" data-acc="#F59E0B" style="--c:#F59E0B" aria-label="#F59E0B"></button><button type="button" data-acc="#3FB950" style="--c:#3FB950" aria-label="#3FB950"></button><button type="button" data-acc="#22D3EE" style="--c:#22D3EE" aria-label="#22D3EE"></button><button type="button" data-acc="#5B8CFF" style="--c:#5B8CFF" aria-label="#5B8CFF"></button><button type="button" data-acc="#A78BFA" style="--c:#A78BFA" aria-label="#A78BFA"></button><button type="button" data-acc="#F472B6" style="--c:#F472B6" aria-label="#F472B6"></button><button type="button" data-acc="#FFFFFF" style="--c:#FFFFFF" aria-label="#FFFFFF"></button></div>
-    </div>
-    <div class="th-body" data-tabp="layout" hidden>
-      <div class="th-row"><div><div class="th-lbl" data-i18n="th.density">Sidebar density</div><div class="th-sub" data-i18n="th.densityS">Row height in the side menu</div></div><div class="th-seg" data-lay="density"><button type="button" data-v="compact" data-i18n="th.compact">Compact</button><button type="button" data-v="cozy" data-i18n="th.cozy">Comfortable</button></div></div>
-      <div class="th-row"><div><div class="th-lbl" data-i18n="th.corners">Corners</div><div class="th-sub" data-i18n="th.cornersS">Cards, inputs and buttons</div></div><div class="th-seg" data-lay="corners"><button type="button" data-v="round" data-i18n="th.round">Rounded</button><button type="button" data-v="square" data-i18n="th.square">Square</button></div></div>
-      <div class="th-row"><div><div class="th-lbl" data-i18n="th.motion">Motion</div><div class="th-sub" data-i18n="th.motionS">Animated hex and pixel effects</div></div><div class="th-seg" data-lay="motion"><button type="button" data-v="on" data-i18n="th.on">On</button><button type="button" data-v="off" data-i18n="th.off">Off</button></div></div>
     </div>
     <div class="th-foot"><span data-i18n="th.note">Saved in this browser.</span><button type="button" id="thAllReset" data-i18n="th.resetAll">Reset all</button></div>
   </div>
@@ -547,11 +542,11 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/ethers.umd.min.js?v=1798251066"></script>
-<script src="assets/token-artifact.js?v=1798251066"></script>
-<script src="assets/qrcode.js?v=1798251066"></script>
-<script src="i18n.js?v=1798251066"></script>
-<script src="art.js?v=1798251066"></script>
-<script src="app.js?v=1798251066"></script>
+<script src="assets/ethers.umd.min.js?v=1798251323"></script>
+<script src="assets/token-artifact.js?v=1798251323"></script>
+<script src="assets/qrcode.js?v=1798251323"></script>
+<script src="i18n.js?v=1798251323"></script>
+<script src="art.js?v=1798251323"></script>
+<script src="app.js?v=1798251323"></script>
 </body>
 </html>

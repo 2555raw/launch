@@ -814,3 +814,18 @@ body.app-mode .card{background:#1a1a1d;border-color:#2c2c31}
 .redact-word{color:#fff}
 .redact-px{position:absolute;left:-3px;top:.14em;pointer-events:none;image-rendering:pixelated}
 .redact.px-on .redact-word{color:transparent}
+
+/* swap: key panel in the right column so the whole trade fits on screen */
+.band-marquee,.band-feats{display:none!important}
+.swap-layout{align-items:start}
+.swap-key .pk-panel{margin:0}
+body.app-mode .page-head{margin-bottom:22px}
+body.app-mode .page{padding-top:60px}
+.swap-card .swap-row{padding:14px 16px}
+.swap-card .swap-meta{margin:12px 0;gap:6px}
+.swap-card .pk-to{margin:2px 0 12px}
+.swap-card .pk-to .pk-text.dim{display:none}
+@media (max-width:1000px){.swap-key{order:-1}}
+.swap-key{--gh-bg:#111113;--gh-bg2:#1a1a1d;--gh-btn:#26262b;--gh-bd:#34343a;--gh-fg:#e6edf3;--gh-mut:#9ba1a9;--gh-green:#238636;--gh-green2:#2ea043;--gh-sys:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.swap-key .pk-panel{background:#151517}
+.swap-key .pk-qr{width:150px;height:150px}

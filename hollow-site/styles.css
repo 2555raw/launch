@@ -782,3 +782,29 @@ body.app-mode .card{background:#1a1a1d;border-color:#2c2c31}
 .top::before{filter:none;background:radial-gradient(50% 60% at 50% 40%,rgba(255,80,80,.16),rgba(242,20,20,.07) 45%,transparent 80%)}
 .hexwall canvas{contain:strict}
 .hexwall::after{display:none}
+
+/* fuller hash wall and band */
+.hw-tag,.hw-block{position:absolute;z-index:2;font:11px var(--mono);letter-spacing:.14em;color:rgba(255,179,193,.7)}
+.hw-tag{left:5%;top:28px}
+.hw-block{right:5%;top:28px;display:flex;align-items:center;gap:8px}
+.hw-block b{color:#fff;font-weight:500;letter-spacing:.04em}
+.hw-block i{width:7px;height:7px;border-radius:50%;background:#2ea043;box-shadow:0 0 0 3px rgba(46,160,67,.2);animation:hwPulse 1.6s ease-in-out infinite}
+@keyframes hwPulse{50%{opacity:.35}}
+.hw-note{position:absolute;z-index:2;right:5%;bottom:28px;max-width:360px;margin:0;font-size:14px;line-height:1.55;color:rgba(236,236,240,.7);text-align:right}
+.band-pink{position:relative;background-color:var(--light);background-image:radial-gradient(rgba(10,10,11,.09) 1px,transparent 1.2px);background-size:22px 22px}
+.band-pink.slide{flex-direction:column;justify-content:center}
+.band-feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:40px;max-width:760px}
+.band-feats>div{background:#fff;border:1px solid rgba(10,10,11,.1);border-radius:10px;padding:16px 18px;display:grid;gap:4px}
+.band-feats b{font-size:26px;letter-spacing:-.03em;color:#0a0a0b;font-weight:600}
+.band-feats>div:first-child b{color:var(--red)}
+.band-feats span{font-size:13px;color:#55555b;line-height:1.4}
+.band-in>.band-h{grid-column:1}
+.band-in{grid-template-areas:"h c" "f c";grid-template-rows:auto auto}
+.band-in .band-h{grid-area:h}.band-in .band-feats{grid-area:f}.band-in .band-cube{grid-area:c}
+.band-marquee{position:absolute;left:0;right:0;bottom:0;overflow:hidden;border-top:1px solid rgba(10,10,11,.1);background:#0a0a0b;color:#fff;height:48px;display:flex;align-items:center}
+.bm-track{display:flex;white-space:nowrap;animation:bm 38s linear infinite;will-change:transform}
+.bm-track span{font:600 15px var(--mono);letter-spacing:.18em;text-transform:uppercase;padding-right:0}
+.bm-track span::first-letter{color:var(--coral)}
+@keyframes bm{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.bm-track{animation:none}}
+@media (max-width:900px){.band-in{grid-template-areas:"h" "f" "c"}.band-feats{grid-template-columns:1fr}.hw-note{display:none}}

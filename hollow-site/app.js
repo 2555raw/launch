@@ -1499,10 +1499,8 @@
     const cur = () => document.documentElement.classList.contains('day') ? 'day' : 'night';
     $$('.mode-btn').forEach(b => b.addEventListener('click', () => set(cur() === 'day' ? 'night' : 'day', true)));
     $$('#thMode button').forEach(b => b.addEventListener('click', () => set(b.dataset.m, true)));
-    const auto = () => { const h = new Date().getHours(); return h >= 7 && h < 20 ? 'day' : 'night'; };
-    const pick = () => { const m = store.get('mode', null); return m === 'day' || m === 'night' ? m : auto(); };
+    const pick = () => store.get('mode', null) === 'day' ? 'day' : 'night';
     set(pick());
-    setInterval(() => { if (!store.get('mode', null)) set(auto()); }, 60000);
   })();
   initReveal();
   layoutSlides();

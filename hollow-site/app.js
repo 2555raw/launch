@@ -1265,7 +1265,7 @@
       ctx.clearRect(0, 0, W, H);
       ctx.font = `${ch / 1.15}px "Geist Mono", ui-monospace, monospace`; ctx.textBaseline = 'top';
       for (let pass = 0; pass < 2; pass++) {
-        ctx.fillStyle = pass ? "#ffb3c1" : "rgba(255,80,80,.10)";
+        ctx.fillStyle = pass ? "#ff3b3b" : "rgba(255,60,60,.09)";
         for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
           const i = r * cols + c; if (mask[i] !== pass) continue;
           ctx.fillText(grid[i], c * cw, r * ch);
@@ -1276,7 +1276,7 @@
     function paint(i) {
       const c = i % cols, r = (i / cols) | 0;
       ctx.clearRect(c * cw, r * ch, cw + .5, ch + .5);
-      ctx.fillStyle = mask[i] ? "#ffb3c1" : "rgba(255,80,80,.10)";
+      ctx.fillStyle = mask[i] ? "#ff3b3b" : "rgba(255,60,60,.09)";
       ctx.fillText(grid[i], c * cw, r * ch);
     }
     function tick(ts) {

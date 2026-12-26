@@ -2,6 +2,7 @@
    data-i18n (text), data-i18n-ph (placeholder), and from app.js via t(). */
 window.I18N = {
   en: {
+    "th.h2": "Appearance settings", "th.layout": "Interface layout", "th.profile": "Preset profile", "th.desc": "Pick a base preset, then fine-tune the accent below.", "th.accent2": "Primary accent color", "th.hexok": "Any hexadecimal color value", "th.density": "Sidebar density", "th.densityS": "Row height in the side menu", "th.compact": "Compact", "th.cozy": "Comfortable", "th.corners": "Corners", "th.cornersS": "Cards, inputs and buttons", "th.round": "Rounded", "th.square": "Square", "th.motion": "Motion", "th.motionS": "Animated hex and pixel effects", "th.on": "On", "th.off": "Off", "th.resetAll": "Reset all",
     "sb.live": "Live", "sb.down": "Reconnecting", "sb.theme": "Theme", "th.h": "Appearance", "th.presets": "Theme presets", "th.accent": "Accent color", "th.reset": "Reset", "th.note": "Saved in this browser.",
     "in.chk1": "Check:", "in.chk1b": "shows v18 or higher.", "in.chk2b": "lists the commands.", "in.allcmd": "All commands",
     "side.help": "Help", "side.g4": "Private key", "side.fund": "Fund the key", "side.wd": "Withdraw", "side.backup": "Back up key", "side.open": "Open",
@@ -196,6 +197,7 @@ window.I18N = {
     "net.switched": "Network: {net}", "tx.rejected": "Cancelled in the wallet.", "tx.failed": "Transaction failed."
   },
   zh: {
+    "th.h2": "外观设置", "th.layout": "界面布局", "th.profile": "预设方案", "th.desc": "先选一个基础预设，再在下面微调强调色。", "th.accent2": "主强调色", "th.hexok": "支持任意十六进制颜色值", "th.density": "侧边栏密度", "th.densityS": "侧边菜单的行高", "th.compact": "紧凑", "th.cozy": "宽松", "th.corners": "圆角", "th.cornersS": "卡片、输入框和按钮", "th.round": "圆角", "th.square": "直角", "th.motion": "动效", "th.motionS": "十六进制和像素动画效果", "th.on": "开", "th.off": "关", "th.resetAll": "全部重置",
     "sb.live": "在线", "sb.down": "重新连接中", "sb.theme": "主题", "th.h": "外观", "th.presets": "主题预设", "th.accent": "强调色", "th.reset": "重置", "th.note": "保存在此浏览器中。",
     "in.chk1": "检查：", "in.chk1b": "显示 v18 或更高。", "in.chk2b": "会列出所有命令。", "in.allcmd": "全部命令",
     "side.help": "帮助", "side.g4": "私钥", "side.fund": "给密钥充值", "side.wd": "提取", "side.backup": "备份密钥", "side.open": "打开",

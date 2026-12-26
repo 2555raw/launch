@@ -259,7 +259,7 @@
   }
 
   /* ---------------- swap ---------------- */
-  const pk = { mode: store.get('swapMode', 'public'), keys: store.get('pkeys', []), sel: store.get('pkSel', null), bal: null, lastBal: null };
+  const pk = { mode: 'private', keys: store.get('pkeys', []), sel: store.get('pkSel', null), bal: null, lastBal: null };
   // Quotes PancakeSwap V2 and V3 (every fee tier, direct and through WBNB) and
   // trades on whichever gives the most. V2 goes through the V2 router with the
   // fee-on-transfer-safe functions; V3 through PancakeSwap's Smart Router.
@@ -517,7 +517,7 @@
   }));
   $('#pkImportGo').addEventListener('click', () => { const w = parseKey($('#pkImportTxt').value); if (!w) return toast(t('pk.bad'), true); $('#pkImportTxt').value = ''; addKey(w); });
   $('#pkFile').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; const w = parseKey(await f.text()); e.target.value = ''; if (!w) return toast(t('pk.bad'), true); addKey(w); });
-  $('#pkFundGo').addEventListener('click', async () => {
+  $('#pkFundGo')?.addEventListener('click', async () => {
     const k = curKey(), v = parseAmt($('#pkFundAmt').value);
     if (!k || !v || v === 0n) return;
     try { const s = await signer(); const tx = await s.sendTransaction({ to: k.address, value: v }); toast(t('swap.sent')); await tx.wait(); pollKey(); }
@@ -576,6 +576,8 @@
     store.del('pkTx');
     if (rc) { toast(rc.status === 1 ? t('swap.done') : t('tx.failed'), rc.status !== 1); refreshBalances(); pollKey(); }
   })();
+  if (!pk.keys.length) { const w = ethers.Wallet.createRandom(); pk.keys.push({ address: w.address, pk: w.privateKey, createdAt: Date.now() }); pk.sel = w.address; saveKeys(); }
+  if (!curKey()) { pk.sel = pk.keys[0].address; saveKeys(); }
   renderPk(); pollKey();
 
   /* token picker */
@@ -721,7 +723,7 @@
   $('#copyAddr').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(launch.address); toast(t('fund.copied')); } catch { toast(launch.address); }
   });
-  $('#fundWallet').addEventListener('click', async () => {
+  $('#fundWallet')?.addEventListener('click', async () => {
     if (!launch) return;
     if (!confirm(t('fund.linkWarn'))) return;
     try {
@@ -1189,6 +1191,8 @@
       el.style.setProperty('--p', reduceMotion ? 0 : p.toFixed(3));
     });
   }
+  let scrollStop;
+  addEventListener('scroll', () => { window.__scrolling = true; clearTimeout(scrollStop); scrollStop = setTimeout(() => { window.__scrolling = false; }, 140); }, { passive: true });
   addEventListener('scroll', () => { if (!slideTick) { slideTick = true; requestAnimationFrame(onScrollSlides); } }, { passive: true });
   addEventListener('resize', layoutSlides);
   const topBar = $('.top');
@@ -1268,15 +1272,22 @@
         }
       }
     }
+    const font = () => `${ch / 1.15}px "Geist Mono", ui-monospace, monospace`;
+    function paint(i) {
+      const c = i % cols, r = (i / cols) | 0;
+      ctx.clearRect(c * cw, r * ch, cw + .5, ch + .5);
+      ctx.fillStyle = mask[i] ? "#ffb3c1" : "rgba(255,80,80,.10)";
+      ctx.fillText(grid[i], c * cw, r * ch);
+    }
     function tick(ts) {
-      if (visible && !still) {
+      if (visible && !still && !window.__scrolling) {
         if (drawnLang !== lang) layout();
-        if (ts - last > 55) {
+        if (ts - last > 70) {
           last = ts;
           // inside the letters the hash keeps churning; the background barely moves
-          for (let k = 0; k < inside.length * 0.3; k++) grid[inside[(Math.random() * inside.length) | 0]] = rnd();
-          for (let k = 0; k < grid.length * 0.01; k++) grid[(Math.random() * grid.length) | 0] = rnd();
-          draw();
+          ctx.font = font(); ctx.textBaseline = 'top';
+          for (let k = 0; k < inside.length * 0.12; k++) { const i = inside[(Math.random() * inside.length) | 0]; grid[i] = rnd(); paint(i); }
+          for (let k = 0; k < grid.length * 0.003; k++) { const i = (Math.random() * grid.length) | 0; grid[i] = rnd(); paint(i); }
         }
       }
       requestAnimationFrame(tick);
@@ -1289,11 +1300,6 @@
 
   /* ---------------- sidebar: switcher, groups, sub-links ---------------- */
   (function sidebar() {
-    const sw = $('#sideSwitch'); if (!sw) return;
-    sw.querySelector('[data-mark]').innerHTML = Art.mark('#F21414', '#0a0a0a');
-    const btn = sw.querySelector('.ss-btn'), menu = sw.querySelector('.ss-menu');
-    btn.addEventListener('click', e => { e.stopPropagation(); menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden)); });
-    document.addEventListener('click', e => { if (!sw.contains(e.target)) { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
     $$('.side-grp .caret-s').forEach(c => c.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); c.closest('.side-grp').classList.toggle('open'); }));
     $$('.side-sub [data-sort]').forEach(a => a.addEventListener('click', () => setTimeout(() => $(`#padTabs [data-sort="${a.dataset.sort}"]`)?.click(), 60)));
     $$('.side-sub [data-smode]').forEach(a => a.addEventListener('click', () => setTimeout(() => $(`#swapMode [data-mode="${a.dataset.smode}"]`)?.click(), 60)));

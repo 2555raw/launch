@@ -213,11 +213,31 @@
   window.addEventListener('hashchange', route);
 
   /* ---------------- token registry ---------------- */
+  // Real BNB Chain tokens: PancakeSwap's public token list (about a thousand
+  // tokens, with logos), cached for a day. The built-in few are the fallback.
+  const LOGO = a => `https://tokens.pancakeswap.finance/images/${a}.png`;
+  BNB.logo = LOGO(NETS.main.wbnb);
+  NETS.main.tokens.forEach(tk => { tk.logo = LOGO(tk.address); });
+  const POPULAR = ['USDT', 'USDC', 'ETH', 'BTCB', 'CAKE', 'FDUSD', 'XRP', 'DOGE', 'SOL', 'ADA', 'LINK', 'DOT', 'TWT', 'LTC', 'UNI', 'DAI', 'AVAX', 'TRX'];
+  let listTokens = [];
+  async function loadTokenList() {
+    const cached = store.get('tokenlist', null);
+    if (cached && Date.now() - cached.ts < 864e5 && cached.tokens?.length) { listTokens = cached.tokens; return; }
+    try {
+      const r = await fetch('https://tokens.pancakeswap.finance/pancakeswap-extended.json');
+      const j = await r.json();
+      listTokens = j.tokens.filter(x => x.chainId === 56 && addrOk(x.address)).map(x => ({ address: addrOk(x.address), symbol: x.symbol, name: x.name, decimals: x.decimals, logo: x.logoURI }));
+      store.set('tokenlist', { ts: Date.now(), tokens: listTokens });
+    } catch { if (cached) listTokens = cached.tokens || []; }
+  }
   function knownTokens() {
-    const list = [BNB, ...net().tokens];
-    const extra = [...store.get('launches.' + netKey, []), ...store.get('watch.' + netKey, [])];
-    for (const x of extra) if (x.address && !list.find(l => l.address.toLowerCase() === x.address.toLowerCase())) list.push({ address: x.address, symbol: x.symbol, name: x.name, decimals: x.decimals ?? 18 });
-    return list;
+    const out = [BNB], seen = new Set(['bnb']);
+    const add = x => { const k = x.address.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(x); } };
+    net().tokens.forEach(add);
+    const rank = s => { const i = POPULAR.indexOf(s); return i < 0 ? 999 : i; };
+    listTokens.slice().sort((a, b) => rank(a.symbol) - rank(b.symbol)).forEach(add);
+    [...store.get('launches.' + netKey, []), ...store.get('watch.' + netKey, [])].forEach(x => x.address && add({ address: x.address, symbol: x.symbol, name: x.name, decimals: x.decimals ?? 18 }));
+    return out;
   }
   const tokenCache = {};
   async function resolveToken(addr) {
@@ -233,40 +253,69 @@
     } catch { return null; }
   }
   function tokIco(tk) {
-    const s = (tk?.symbol || '?').slice(0, 4);
-    const colors = { BNB: '#F0B90B', USDT: '#26A17B', USDC: '#2775CA', CAKE: '#1FC7D4', ETH: '#627EEA', BTCB: '#F7931A' };
-    return `<span class="tok-ico" style="background:${colors[tk?.symbol] || 'var(--red)'}">${s.slice(0, 3)}</span>`;
+    const s = esc((tk?.symbol || '?').slice(0, 3));
+    if (tk?.logo) return `<span class="tok-ico"><img src="${esc(tk.logo)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${s}'))"></span>`;
+    return `<span class="tok-ico">${s}</span>`;
   }
 
   /* ---------------- swap ---------------- */
-  const swap = { in: BNB, out: net().tokens[0] || null, amountIn: null, amountOut: null, path: null, slip: 1, quoting: false, balIn: null, balOut: null, allowance: null, err: null };
+  // Quotes PancakeSwap V2 and V3 (every fee tier, direct and through WBNB) and
+  // trades on whichever gives the most. V2 goes through the V2 router with the
+  // fee-on-transfer-safe functions; V3 through PancakeSwap's Smart Router.
+  const V3 = { router: '0x13f4EA83D0bd40E75C8222255bc855a974568Dd4', quoter: '0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997', fees: [100, 500, 2500, 10000] };
+  const QUOTER_ABI = [
+    'function quoteExactInputSingle((address tokenIn,address tokenOut,uint256 amountIn,uint24 fee,uint160 sqrtPriceLimitX96)) returns (uint256,uint160,uint32,uint256)',
+    'function quoteExactInput(bytes path,uint256 amountIn) returns (uint256,uint160[],uint32[],uint256)'
+  ];
+  const SR_ABI = [
+    'function multicall(uint256 deadline, bytes[] data) payable returns (bytes[])',
+    'function exactInputSingle((address tokenIn,address tokenOut,uint24 fee,address recipient,uint256 amountIn,uint256 amountOutMinimum,uint160 sqrtPriceLimitX96)) payable returns (uint256)',
+    'function exactInput((bytes path,address recipient,uint256 amountIn,uint256 amountOutMinimum)) payable returns (uint256)',
+    'function unwrapWETH9(uint256 amountMinimum,address recipient) payable'
+  ];
+  const srIface = new ethers.Interface(SR_ABI);
+  const ADDRESS_THIS = '0x0000000000000000000000000000000000000002';
+  const v3Path = (tokens, fees) => ethers.solidityPacked(tokens.flatMap((x, i) => i < fees.length ? ['address', 'uint24'] : ['address']), tokens.flatMap((x, i) => i < fees.length ? [x, fees[i]] : [x]));
+
+  const swap = { in: BNB, out: net().tokens[0] || null, amountIn: null, amountOut: null, route: null, slip: 1, quoting: false, balIn: null, balOut: null, allow: { v2: null, v3: null }, err: null };
   function renderSwapTokens() {
-    const set = (btn, tk) => { btn.innerHTML = tk ? `${tokIco(tk)}<span class="tok-sym">${tk.symbol}</span><span class="caret">▾</span>` : `<span class="tok-sym">—</span><span class="caret">▾</span>`; };
+    const set = (btn, tk) => { btn.innerHTML = tk ? `${tokIco(tk)}<span class="tok-sym">${esc(tk.symbol)}</span><span class="caret">▾</span>` : `<span class="tok-sym">—</span><span class="caret">▾</span>`; };
     set($('#tokInBtn'), swap.in); set($('#tokOutBtn'), swap.out);
   }
   function isBNB(tk) { return tk && tk.address === 'BNB'; }
   function pathAddr(tk) { return isBNB(tk) ? net().wbnb : tk.address; }
+  const spenderOf = r => r.kind === 'v2' ? net().router : V3.router;
 
   let qTimer, qSeq = 0;
   function quote() { clearTimeout(qTimer); qTimer = setTimeout(doQuote, 300); }
   async function doQuote() {
     const seq = ++qSeq;
     const amt = parseAmt($('#swapIn').value, swap.in?.decimals ?? 18);
-    swap.amountIn = amt; swap.amountOut = null; swap.path = null; swap.err = null;
+    swap.amountIn = amt; swap.amountOut = null; swap.route = null; swap.err = null;
     if (!swap.in || !swap.out || !amt || amt === 0n) { renderQuote(); updateSwapButton(); return; }
     if (pathAddr(swap.in).toLowerCase() === pathAddr(swap.out).toLowerCase()) { swap.err = 'swap.same'; renderQuote(); updateSwapButton(); return; }
     swap.quoting = true; updateSwapButton();
     const a = pathAddr(swap.in), b = pathAddr(swap.out), w = net().wbnb;
-    const paths = [[a, b]];
-    if (a.toLowerCase() !== w.toLowerCase() && b.toLowerCase() !== w.toLowerCase()) paths.push([a, w, b]);
-    const r = router();
-    const results = await Promise.all(paths.map(p => r.getAmountsOut(amt, p).then(o => ({ p, out: o[o.length - 1] })).catch(() => null)));
+    const viaW = a.toLowerCase() !== w.toLowerCase() && b.toLowerCase() !== w.toLowerCase();
+    const r = router(), q = new ethers.Contract(V3.quoter, QUOTER_ABI, rpc());
+    const jobs = [];
+    const v2 = p => jobs.push(r.getAmountsOut(amt, p).then(o => ({ kind: 'v2', tokens: p, out: o[o.length - 1] })).catch(() => null));
+    v2([a, b]); if (viaW) v2([a, w, b]);
+    for (const f of V3.fees) jobs.push(q.quoteExactInputSingle.staticCall({ tokenIn: a, tokenOut: b, amountIn: amt, fee: f, sqrtPriceLimitX96: 0 }).then(o => ({ kind: 'v3', tokens: [a, b], fees: [f], out: o[0] })).catch(() => null));
+    if (viaW) for (const f1 of [500, 2500]) for (const f2 of [500, 2500]) jobs.push(q.quoteExactInput.staticCall(v3Path([a, w, b], [f1, f2]), amt).then(o => ({ kind: 'v3', tokens: [a, w, b], fees: [f1, f2], out: o[0] })).catch(() => null));
+    const results = await Promise.all(jobs);
     if (seq !== qSeq) return;
     swap.quoting = false;
-    const best = results.filter(Boolean).sort((x, y) => (y.out > x.out ? 1 : y.out < x.out ? -1 : 0))[0];
-    if (!best || best.out === 0n) swap.err = 'swap.noPool';
-    else { swap.amountOut = best.out; swap.path = best.p; }
+    const best = results.filter(x => x && x.out > 0n).sort((x, y) => (y.out > x.out ? 1 : y.out < x.out ? -1 : 0))[0];
+    if (!best) swap.err = 'swap.noPool';
+    else { swap.amountOut = best.out; swap.route = best; }
     renderQuote(); updateSwapButton();
+  }
+  function symOf(addr) {
+    if (addr.toLowerCase() === net().wbnb.toLowerCase()) return 'BNB';
+    if (swap.in && !isBNB(swap.in) && swap.in.address.toLowerCase() === addr.toLowerCase()) return swap.in.symbol;
+    if (swap.out && !isBNB(swap.out) && swap.out.address.toLowerCase() === addr.toLowerCase()) return swap.out.symbol;
+    return knownTokens().find(k => k.address.toLowerCase() === addr.toLowerCase())?.symbol || short(addr);
   }
   function renderQuote() {
     const out = $('#swapOut');
@@ -276,23 +325,33 @@
       out.value = fmt(o, 8).replace(/,/g, '');
       $('#swapRate').textContent = `1 ${swap.in.symbol} = ${fmt(o / i, 8)} ${swap.out.symbol}`;
       $('#swapMin').textContent = `${fmt(o * (1 - swap.slip / 100), 8)} ${swap.out.symbol}`;
-      const syms = swap.path.map(p => p.toLowerCase() === net().wbnb.toLowerCase() ? 'BNB' : (knownTokens().find(k => k.address.toLowerCase() === p.toLowerCase())?.symbol || (p === swap.out.address ? swap.out.symbol : swap.in.symbol)));
-      $('#swapRoute').textContent = syms.join(' → ');
+      const rt = swap.route;
+      const tag = rt.kind === 'v2' ? 'V2' : 'V3 ' + rt.fees.map(f => (f / 10000) + '%').join(' / ');
+      $('#swapRoute').innerHTML = `<span class="route-tag">${tag}</span> ${rt.tokens.map(symOf).map(esc).join(' → ')}`;
     } else {
       out.value = '';
       $('#swapRate').textContent = '—'; $('#swapMin').textContent = '—'; $('#swapRoute').textContent = '—';
     }
   }
+  // Balances and allowances come from the wallet's own node once it is on BNB Chain.
+  const readProv = () => (wallet.provider && wallet.chainId === net().chainId) ? wallet.provider : rpc();
   async function refreshBalances() {
     const show = (el, tk, bal) => { el.textContent = bal != null && tk ? `${t('swap.bal')}: ${fmt(ethers.formatUnits(bal, tk.decimals))}` : ''; };
-    if (!wallet.address) { swap.balIn = swap.balOut = swap.allowance = null; show($('#balIn')); show($('#balOut')); updateSwapButton(); return; }
-    const get = tk => !tk ? Promise.resolve(null) : isBNB(tk) ? rpc().getBalance(wallet.address) : erc20(tk.address).balanceOf(wallet.address);
+    if (!wallet.address) { swap.balIn = swap.balOut = null; swap.allow = { v2: null, v3: null }; show($('#balIn')); show($('#balOut')); updateSwapButton(); return; }
+    const p = readProv();
+    const get = tk => !tk ? Promise.resolve(null) : isBNB(tk) ? p.getBalance(wallet.address) : erc20(tk.address, p).balanceOf(wallet.address);
+    const allow = sp => swap.in && !isBNB(swap.in) ? erc20(swap.in.address, p).allowance(wallet.address, sp) : Promise.resolve(null);
     try {
-      const [bi, bo, al] = await Promise.all([get(swap.in), get(swap.out), swap.in && !isBNB(swap.in) ? erc20(swap.in.address).allowance(wallet.address, net().router) : Promise.resolve(null)]);
-      swap.balIn = bi; swap.balOut = bo; swap.allowance = al;
+      const [bi, bo, a2, a3] = await Promise.all([get(swap.in), get(swap.out), allow(net().router), allow(V3.router)]);
+      swap.balIn = bi; swap.balOut = bo; swap.allow = { v2: a2, v3: a3 };
     } catch { /* RPC hiccup: keep the old numbers */ }
     show($('#balIn'), swap.in, swap.balIn); show($('#balOut'), swap.out, swap.balOut);
     updateSwapButton();
+  }
+  function needsApproval() {
+    if (!swap.route || isBNB(swap.in)) return false;
+    const a = swap.allow[swap.route.kind];
+    return a != null && a < swap.amountIn;
   }
   function updateSwapButton() {
     const b = $('#swapBtn');
@@ -304,7 +363,7 @@
     else if (swap.quoting) { key = 'swap.quoting'; dis = true; }
     else if (swap.balIn != null && swap.amountIn > swap.balIn) { key = 'swap.insufficient'; vars = { sym: swap.in.symbol }; dis = true; }
     else if (!swap.amountOut) { key = 'swap.noPool'; dis = true; }
-    else if (!isBNB(swap.in) && swap.allowance != null && swap.allowance < swap.amountIn) { key = 'swap.approve'; vars = { sym: swap.in.symbol }; }
+    else if (needsApproval()) { key = 'swap.approve'; vars = { sym: swap.in.symbol }; }
     setT(b, key, vars);
     b.disabled = dis;
   }
@@ -326,6 +385,22 @@
     $$('#slipBox button').forEach(x => x.classList.toggle('on', x === btn));
     renderQuote();
   }));
+  async function sendSwap(s) {
+    const rt = swap.route, me = wallet.address;
+    const min = swap.amountOut * BigInt(Math.round((100 - swap.slip) * 100)) / 10000n;
+    if (rt.kind === 'v2') {
+      const r = router(s);
+      if (isBNB(swap.in)) return r.swapExactETHForTokensSupportingFeeOnTransferTokens(min, rt.tokens, me, deadline(), { value: swap.amountIn });
+      if (isBNB(swap.out)) return r.swapExactTokensForETHSupportingFeeOnTransferTokens(swap.amountIn, min, rt.tokens, me, deadline());
+      return r.swapExactTokensForTokensSupportingFeeOnTransferTokens(swap.amountIn, min, rt.tokens, me, deadline());
+    }
+    const recipient = isBNB(swap.out) ? ADDRESS_THIS : me;
+    const calls = [rt.tokens.length === 2
+      ? srIface.encodeFunctionData('exactInputSingle', [{ tokenIn: rt.tokens[0], tokenOut: rt.tokens[1], fee: rt.fees[0], recipient, amountIn: swap.amountIn, amountOutMinimum: min, sqrtPriceLimitX96: 0 }])
+      : srIface.encodeFunctionData('exactInput', [{ path: v3Path(rt.tokens, rt.fees), recipient, amountIn: swap.amountIn, amountOutMinimum: min }])];
+    if (isBNB(swap.out)) calls.push(srIface.encodeFunctionData('unwrapWETH9', [min, me]));
+    return new ethers.Contract(V3.router, SR_ABI, s).multicall(deadline(), calls, { value: isBNB(swap.in) ? swap.amountIn : 0n });
+  }
   $('#swapForm').addEventListener('submit', async e => {
     e.preventDefault();
     const b = $('#swapBtn'), note = $('#swapNote');
@@ -333,23 +408,18 @@
     try {
       if (!wallet.address) { await connect(); return; }
       if (wallet.chainId !== net().chainId) { await switchChain(); return; }
-      if (!swap.amountOut || !swap.path) return;
+      if (!swap.amountOut || !swap.route) return;
       const s = await signer();
-      const r = router(s);
       b.disabled = true;
-      if (!isBNB(swap.in) && swap.allowance != null && swap.allowance < swap.amountIn) {
-        const tx = await erc20(swap.in.address, s).approve(net().router, ethers.MaxUint256);
+      if (needsApproval()) {
+        const tx = await erc20(swap.in.address, s).approve(spenderOf(swap.route), ethers.MaxUint256);
         note.textContent = t('swap.sent');
         await tx.wait();
         toast(t('swap.approved'));
         await refreshBalances();
         return;
       }
-      const min = swap.amountOut * BigInt(Math.round((100 - swap.slip) * 100)) / 10000n;
-      let tx;
-      if (isBNB(swap.in)) tx = await r.swapExactETHForTokensSupportingFeeOnTransferTokens(min, swap.path, wallet.address, deadline(), { value: swap.amountIn });
-      else if (isBNB(swap.out)) tx = await r.swapExactTokensForETHSupportingFeeOnTransferTokens(swap.amountIn, min, swap.path, wallet.address, deadline());
-      else tx = await r.swapExactTokensForTokensSupportingFeeOnTransferTokens(swap.amountIn, min, swap.path, wallet.address, deadline());
+      const tx = await sendSwap(s);
       note.innerHTML = `${t('swap.sent')} <a href="${net().explorer}/tx/${tx.hash}" target="_blank" rel="noopener">${short(tx.hash)}</a>`;
       const rc = await tx.wait();
       if (rc.status !== 1) throw new Error(t('tx.failed'));
@@ -359,7 +429,7 @@
     } catch (err) { toast(errMsg(err), true); note.textContent = errMsg(err); }
     finally { updateSwapButton(); }
   });
-  setInterval(() => { if (!$('[data-view="swap"]').hidden && swap.amountIn) doQuote(); }, 15000);
+  setInterval(() => { if (!$('[data-view="swap"]').hidden && swap.amountIn && !swap.quoting) doQuote(); }, 15000);
 
   /* token picker */
   let pickSide = 'in';
@@ -373,25 +443,30 @@
   async function renderPicker(q) {
     const ul = $('#tokList');
     const ql = q.trim().toLowerCase();
-    let list = knownTokens().filter(tk => !ql || tk.symbol.toLowerCase().includes(ql) || (tk.name || '').toLowerCase().includes(ql) || tk.address.toLowerCase() === ql);
-    const draw = l => {
-      ul.innerHTML = '';
-      l.forEach(tk => {
-        const li = document.createElement('li');
-        li.innerHTML = `<button type="button">${tokIco(tk)}<span><b></b><small></small></span></button>`;
-        li.querySelector('b').textContent = tk.symbol;
-        li.querySelector('small').textContent = isBNB(tk) ? 'BNB' : `${tk.name || ''} · ${short(tk.address)}`;
-        li.querySelector('button').addEventListener('click', () => pick(tk));
-        ul.appendChild(li);
-      });
-    };
-    draw(list);
+    const all = knownTokens();
+    let list = !ql ? all : all.filter(tk => tk.symbol.toLowerCase().startsWith(ql) || tk.address.toLowerCase() === ql)
+      .concat(all.filter(tk => !tk.symbol.toLowerCase().startsWith(ql) && ((tk.name || '').toLowerCase().includes(ql) || tk.symbol.toLowerCase().includes(ql))));
+    const total = list.length;
+    list = list.slice(0, 80);
+    const chips = !ql ? `<li class="tok-chips">${all.slice(0, 7).map((tk, i) => `<button type="button" data-i="${i}">${tokIco(tk)}${esc(tk.symbol)}</button>`).join('')}</li>` : '';
+    ul.innerHTML = chips;
+    ul.querySelectorAll('.tok-chips button').forEach(b => b.addEventListener('click', () => pick(all[Number(b.dataset.i)])));
+    list.forEach(tk => {
+      const li = document.createElement('li');
+      li.innerHTML = `<button type="button">${tokIco(tk)}<span><b></b><small></small></span></button>`;
+      li.querySelector('b').textContent = tk.symbol;
+      li.querySelector('small').textContent = isBNB(tk) ? 'BNB' : `${tk.name || ''} · ${short(tk.address)}`;
+      li.querySelector('button').addEventListener('click', () => pick(tk));
+      ul.appendChild(li);
+    });
+    if (total > 80) { const li = document.createElement('li'); li.className = 'note'; li.style.padding = '8px 10px'; li.textContent = `+${total - 80}`; ul.appendChild(li); }
     const a = addrOk(q);
     if (a && !list.length) {
       ul.innerHTML = `<li class="note" style="padding:10px">${t('modal.loading')}</li>`;
       const tk = await resolveToken(a);
       if ($('#tokSearch').value.trim() !== q.trim()) return;
-      if (tk) draw([tk]); else ul.innerHTML = `<li class="note err" style="padding:10px">${t('list.bad')}</li>`;
+      if (tk) { ul.innerHTML = ''; const li = document.createElement('li'); li.innerHTML = `<button type="button">${tokIco(tk)}<span><b></b><small></small></span></button>`; li.querySelector('b').textContent = tk.symbol; li.querySelector('small').textContent = `${tk.name} · ${short(tk.address)}`; li.querySelector('button').addEventListener('click', () => pick(tk)); ul.appendChild(li); }
+      else ul.innerHTML = `<li class="note err" style="padding:10px">${t('list.bad')}</li>`;
     }
   }
   function pick(tk) {
@@ -406,6 +481,7 @@
   $('#tokModal').addEventListener('click', e => { if (e.target.id === 'tokModal') $('#tokModal').hidden = true; });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#tokModal').hidden = true; });
   $('#tokSearch').addEventListener('input', e => renderPicker(e.target.value));
+  loadTokenList().then(() => { if (!$('#tokModal').hidden) renderPicker($('#tokSearch').value); });
 
   /* ---------------- launch ---------------- */
   // Gas units budgeted per launch: deploy, approve, addLiquidityETH (creates the pair), first buy, two sweeps.

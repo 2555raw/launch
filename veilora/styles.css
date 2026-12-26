@@ -613,3 +613,14 @@ body.app-mode .pad{padding-top:72px}
 }
 .tiles-card{background:var(--ink-2);border-top:1px solid var(--line-d);border-right:1px solid var(--line-d)}
 .tiles-card h2{color:#fff}
+
+/* swap: real token logos, popular chips, route tag */
+.tok-ico{overflow:hidden;background:var(--ink-3);color:#fff}
+.tok-ico img{width:100%;height:100%;object-fit:cover;display:block}
+.tok-chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 2px 12px;border-bottom:1px solid var(--line-d);margin-bottom:6px}
+.tok-chips button{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 5px;border:1px solid rgba(255,255,255,.12);border-radius:6px;background:transparent;color:#fff;font:500 13px var(--sans);cursor:pointer}
+.tok-chips button:hover{border-color:rgba(255,255,255,.3)}
+.tok-chips .tok-ico{width:22px;height:22px;font-size:8px}
+.route-tag{display:inline-block;font:500 10.5px var(--mono);padding:2px 6px;border:1px solid rgba(255,80,80,.45);color:var(--coral);border-radius:3px;margin-right:4px}
+.tok-list .tok-chips{display:flex}
+.tok-list .tok-chips button{width:auto;padding:0 10px 0 5px;gap:6px;border:1px solid rgba(255,255,255,.12);border-radius:6px;height:32px}

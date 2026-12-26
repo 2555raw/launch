@@ -118,7 +118,7 @@ export const BRAND = {
 } as const
 
 // The company's X (Twitter) profile; set VITE_X_URL to the account link.
-export const SOCIAL = { x: (import.meta.env.VITE_X_URL as string | undefined) || 'https://x.com' }
+export const SOCIAL = { x: (import.meta.env.VITE_X_URL as string | undefined) || 'https://x.com/TryAssetria' }
 
 // The company behind the site, as named in the Terms of Service and the Privacy Policy. Fill these in
 // before launch; while a value is empty the legal pages use neutral wording in its place.

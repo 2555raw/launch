@@ -1138,3 +1138,7 @@ body.app-mode .sk-txt small{font-size:10.5px}
 body.app-mode.lay-cozy .side-nav a{height:34px!important;font-size:13.5px!important}
 body.lay-square .card,body.lay-square .swap-card,body.lay-square .pk-panel,body.lay-square .rail-box,body.lay-square .code-tabs,body.lay-square .pk-btn,body.lay-square .pk-addr,body.lay-square .side,body.lay-square main,body.lay-square .side-nav a,body.lay-square .docs-faq,body.lay-square .docs-more,body.lay-square .side-key,body.lay-square .th-panel{border-radius:0!important}
 body.lay-still *{animation:none!important;transition:none!important}
+
+/* sub-links: no highlight block or marker, just brighter text */
+body.app-mode .side-sub a.on{background:none!important;color:#fff!important}
+body.app-mode .side-sub a.on::before,body.app-mode .side-sub a.on::after{display:none!important}

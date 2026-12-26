@@ -1225,7 +1225,7 @@
     const cv = $('#hexWall'); if (!cv) return;
     const ctx = cv.getContext('2d'), HEX = '0123456789abcdef';
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let W, H, cw, ch, cols, rows, grid, mask, visible = false, last = 0, drawnLang = null;
+    let W, H, cw, ch, cols, rows, grid, mask, inside = [], visible = false, last = 0, drawnLang = null;
     const rnd = () => HEX[(Math.random() * 16) | 0];
     function layout() {
       const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -1253,6 +1253,7 @@
         const x = Math.min(m.width - 1, Math.floor(c * cw + cw / 2)), y = Math.min(m.height - 1, Math.floor(r * ch + ch / 2));
         mask[r * cols + c] = d[(y * m.width + x) * 4 + 3] > 120 ? 1 : 0;
       }
+      inside = []; for (let i = 0; i < mask.length; i++) if (mask[i]) inside.push(i);
       drawnLang = lang; draw();
     }
     function draw() {
@@ -1270,7 +1271,13 @@
     function tick(ts) {
       if (visible && !still) {
         if (drawnLang !== lang) layout();
-        if (ts - last > 90) { last = ts; for (let k = 0; k < grid.length * 0.04; k++) grid[(Math.random() * grid.length) | 0] = rnd(); draw(); }
+        if (ts - last > 55) {
+          last = ts;
+          // inside the letters the hash keeps churning; the background barely moves
+          for (let k = 0; k < inside.length * 0.3; k++) grid[inside[(Math.random() * inside.length) | 0]] = rnd();
+          for (let k = 0; k < grid.length * 0.01; k++) grid[(Math.random() * grid.length) | 0] = rnd();
+          draw();
+        }
       }
       requestAnimationFrame(tick);
     }

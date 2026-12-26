@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1798250417">
+<link rel="stylesheet" href="styles.css?v=1798250518">
 </head>
 <body>
 
@@ -486,6 +486,33 @@
     </div>
   </div>
 </section>
+<div class="statusbar" id="statusBar">
+  <span class="sb-live" id="sbLive" title=""><span class="sb-dot"></span><span data-i18n="sb.live">Live</span></span>
+  <span class="sb-sep"></span>
+  <a class="top-x sb-ic" href="https://x.com" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24"><path d="M17.5 3h3l-6.6 7.6L21.7 21h-6.1l-4.8-6.3L5.3 21h-3l7.1-8.1L2 3h6.2l4.3 5.8zm-1.1 16.2h1.7L7.7 4.7H5.9z"/></svg></a>
+  <span class="sb-sp"></span>
+  <a href="#/how" data-i18n="nav.how">How it works</a>
+  <a href="#/install" data-i18n="in.h">Installation</a>
+  <a href="#/install" data-scroll2="#in-trouble" data-i18n="side.help">Help</a>
+  <span class="sb-sep"></span>
+  <div class="seg js-lang sb-lang" role="group" aria-label="Language"><button type="button" data-lang="zh">中</button><button type="button" data-lang="en">EN</button></div>
+  <button type="button" class="sb-theme" id="sbTheme" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.5 17 3 12 3zM7 13a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg><span data-i18n="sb.theme">Theme</span></button>
+  <div class="th-panel" id="thPanel" hidden>
+    <div class="th-h" data-i18n="th.h">Appearance</div>
+    <div class="th-k" data-i18n="th.presets">Theme presets</div>
+    <div class="th-grid"><button type="button" class="th-pre" data-theme="graphite"><span class="th-prev th-graphite"><i></i><b></b><b></b></span><span>Graphite</span></button><button type="button" class="th-pre" data-theme="black"><span class="th-prev th-black"><i></i><b></b><b></b></span><span>Pure black</span></button><button type="button" class="th-pre" data-theme="midnight"><span class="th-prev th-midnight"><i></i><b></b><b></b></span><span>Midnight</span></button><button type="button" class="th-pre" data-theme="nebula"><span class="th-prev th-nebula"><i></i><b></b><b></b></span><span>Nebula</span></button><button type="button" class="th-pre" data-theme="forest"><span class="th-prev th-forest"><i></i><b></b><b></b></span><span>Forest</span></button><button type="button" class="th-pre" data-theme="amber"><span class="th-prev th-amber"><i></i><b></b><b></b></span><span>Amber</span></button></div>
+    <div class="th-k" data-i18n="th.accent">Accent color</div>
+    <div class="th-acc">
+      <input type="color" id="thColor" value="#ff5050" aria-label="Accent color">
+      <input id="thHex" value="#FF5050" maxlength="7" spellcheck="false" aria-label="Hex">
+      <button type="button" id="thReset" data-i18n="th.reset">Reset</button>
+    </div>
+    <div class="th-sw">
+      <button type="button" data-acc="#FF5050" style="background:#FF5050"></button><button type="button" data-acc="#F59E0B" style="background:#F59E0B"></button><button type="button" data-acc="#3FB950" style="background:#3FB950"></button><button type="button" data-acc="#22D3EE" style="background:#22D3EE"></button><button type="button" data-acc="#5B8CFF" style="background:#5B8CFF"></button><button type="button" data-acc="#A78BFA" style="background:#A78BFA"></button><button type="button" data-acc="#F472B6" style="background:#F472B6"></button><button type="button" data-acc="#FFFFFF" style="background:#FFFFFF"></button>
+    </div>
+    <p class="th-note" data-i18n="th.note">Saved in this browser.</p>
+  </div>
+</div>
 </main>
 
 <footer class="foot">
@@ -512,11 +539,11 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/ethers.umd.min.js?v=1798250417"></script>
-<script src="assets/token-artifact.js?v=1798250417"></script>
-<script src="assets/qrcode.js?v=1798250417"></script>
-<script src="i18n.js?v=1798250417"></script>
-<script src="art.js?v=1798250417"></script>
-<script src="app.js?v=1798250417"></script>
+<script src="assets/ethers.umd.min.js?v=1798250518"></script>
+<script src="assets/token-artifact.js?v=1798250518"></script>
+<script src="assets/qrcode.js?v=1798250518"></script>
+<script src="i18n.js?v=1798250518"></script>
+<script src="art.js?v=1798250518"></script>
+<script src="app.js?v=1798250518"></script>
 </body>
 </html>

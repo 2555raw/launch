@@ -2,6 +2,7 @@
    data-i18n (text), data-i18n-ph (placeholder), and from app.js via t(). */
 window.I18N = {
   en: {
+    "ro.dep": "deployer", "ro.depv": "throwaway key", "ro.own": "owner", "ro.mint": "mint", "ro.mintv": "none", "ro.tax": "tax",
     "in.toc": "On this page",
     "in.manual": "Manual", "in.manualp": "Download the hollow-cli folder, open a terminal in it and run:",
     "in.h": "Installation",
@@ -150,6 +151,7 @@ window.I18N = {
     "net.switched": "Network: {net}", "tx.rejected": "Cancelled in the wallet.", "tx.failed": "Transaction failed."
   },
   zh: {
+    "ro.dep": "部署者", "ro.depv": "一次性密钥", "ro.own": "所有者", "ro.mint": "增发", "ro.mintv": "无", "ro.tax": "税",
     "in.toc": "本页内容",
     "in.manual": "手动", "in.manualp": "下载 hollow-cli 文件夹，在里面打开终端并运行：",
     "in.h": "安装",

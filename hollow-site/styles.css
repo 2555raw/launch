@@ -879,3 +879,9 @@ body.app-mode .page{padding-top:60px}
 .docs-toc a{color:#a1a1aa;padding-left:12px;border-left:1px solid #2c2c31}
 .docs-toc a:hover{color:#fff;border-left-color:#fff}
 @media (max-width:1320px){.docs-toc{display:none}}
+
+.readout{display:flex;flex-wrap:wrap;margin:30px 0 0;padding:0;border-top:1px solid rgba(255,255,255,.1);max-width:560px}
+.readout>div{padding:12px 22px 0 0;margin-right:22px;border-right:1px solid rgba(255,255,255,.08)}
+.readout>div:last-child{border-right:0;margin-right:0}
+.readout dt{font:11px var(--mono);color:#6b6b73;letter-spacing:.04em;margin-bottom:4px}
+.readout dd{margin:0;font:13px var(--mono);color:#e8e8ec}

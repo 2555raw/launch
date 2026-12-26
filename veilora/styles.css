@@ -1051,3 +1051,31 @@ body.app-mode .statusbar>*{pointer-events:auto}
 .sb-lang2{display:flex;align-items:center;gap:5px;background:none;border:0;color:#e8e8ec;font:500 12px var(--sans);cursor:pointer;padding:0}
 .sb-lang2 svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
 .sb-theme{border-radius:999px!important;height:26px!important;padding:0 12px!important;background:#0f0f11!important}
+
+/* slim floating sidebar, Cortex style */
+@media (min-width:1001px){
+body.app-mode .side{left:10px!important;top:10px!important;bottom:46px!important;width:196px!important;padding:14px 10px 10px!important;gap:10px!important;
+  background:var(--t-card,#141416)!important;border:1px solid var(--t-line,#2a2a2f)!important;border-radius:10px;overflow-y:auto;overflow-x:visible}
+body.app-mode main{margin-left:216px!important}
+body.app-mode .side .brand{padding:0 6px 6px;border-bottom:1px solid var(--t-line,#2a2a2f);margin:0 -10px;padding-left:16px;padding-bottom:12px}
+body.app-mode .side .brand-word{font-size:17px}
+body.app-mode .side .brand-mark,body.app-mode .side .brand-mark svg{width:20px;height:20px}
+body.app-mode .side-search,body.app-mode label.side-search.top-search{height:32px!important;padding:0 6px 0 9px!important;border-radius:6px!important}
+body.app-mode label.side-search.top-search input{font-size:12px}
+body.app-mode label.side-search.top-search kbd{font-size:9.5px;padding:1px 5px}
+body.app-mode .side-nav{gap:0}
+body.app-mode .side-h{font:500 10px var(--mono)!important;letter-spacing:.09em;text-transform:uppercase;color:#6b6b73!important;padding:14px 8px 5px!important}
+body.app-mode .side-nav a{position:relative;height:28px!important;font-size:12.5px!important;gap:9px!important;padding:0 8px!important;border-radius:5px;color:#b4b4b8}
+body.app-mode .side-nav a .si{width:14px!important;height:14px!important}
+body.app-mode .side-nav a:hover{background:rgba(255,255,255,.04);color:#fff}
+body.app-mode .side-nav a.on{background:color-mix(in srgb,var(--coral) 14%,transparent)!important;color:#fff;font-weight:500}
+body.app-mode .side-nav a.on .si{fill:var(--coral)}
+body.app-mode .side-nav a.on::after{content:"";position:absolute;left:-11px;top:6px;bottom:6px;width:3px;border-radius:0 3px 3px 0;background:var(--coral)}
+body.app-mode .side-sub{margin-left:15px!important;padding-left:10px!important}
+body.app-mode .side-sub a{height:25px!important;font-size:12px!important;color:#8b8b93}
+body.app-mode .side-sub a.on::after{display:none}
+body.app-mode .caret-s{width:12px;height:12px}
+body.app-mode .side-key{padding:8px 10px;gap:8px}
+body.app-mode .sk-txt b{font-size:12px}
+body.app-mode .sk-txt small{font-size:10.5px}
+}

@@ -1247,3 +1247,13 @@ html.day .swap-card input{background-color:#050505!important;border-color:#26262
   .docs-main code{word-break:break-all}
 }
 @media (max-width:1000px){.docs-rail{order:2}.docs-rail .rail-toc{display:none}}
+/* status bar: everything inside one single bar */
+@media (min-width:1001px){
+  body.app-mode .statusbar{left:auto!important;right:10px!important;bottom:8px!important;height:32px!important;padding:0 4px 0 14px!important;gap:14px!important;background:#0f0f11!important;border:1px solid #2a2a2f!important;border-radius:9px!important;pointer-events:auto!important}
+  body.app-mode .statusbar .sb-sp{display:none!important}
+}
+#statusBar .sb-lang2,#statusBar .sb-theme{background:transparent!important;border:0!important;border-radius:6px!important;height:24px!important;padding:0 8px!important;margin:0!important;color:#c9c9cf!important}
+#statusBar .sb-lang2:hover,#statusBar .sb-theme:hover,#statusBar .sb-theme[aria-expanded="true"]{background:#1c1c20!important;color:#fff!important}
+#statusBar .sb-sep{width:1px;height:14px;background:#2a2a2f!important;margin:0!important}
+#statusBar .sb-lang2{margin-right:-10px!important}
+html.day body.app-mode .statusbar{background:#0f0f11!important}

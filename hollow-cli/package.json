@@ -1,0 +1,15 @@
+{
+  "name": "hollow-key",
+  "version": "0.1.0",
+  "description": "A private swap key that lives on your computer. Swap on PancakeSwap (BNB Chain) without your wallet showing up.",
+  "type": "module",
+  "bin": { "hollow-key": "bin/hollow-key.mjs" },
+  "files": ["bin", "README.md"],
+  "engines": { "node": ">=18" },
+  "keywords": ["bnb", "bsc", "pancakeswap", "swap", "privacy", "cli"],
+  "license": "MIT",
+  "dependencies": {
+    "ethers": "^6.13.0",
+    "qrcode-generator": "^1.4.4"
+  }
+}

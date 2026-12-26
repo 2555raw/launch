@@ -105,7 +105,7 @@
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       function frame(now) {
         requestAnimationFrame(frame);
-        if (!visible || window.__scrolling || now - last < (opts.speed || 110)) return;
+        if (!visible || (window.__scrolling || window.__still) || now - last < (opts.speed || 110)) return;
         last = now; t++;
         const W = canvas.width, cs = W / grid;
         ctx.clearRect(0, 0, W, W);

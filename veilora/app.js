@@ -1280,7 +1280,7 @@
       ctx.fillText(grid[i], c * cw, r * ch);
     }
     function tick(ts) {
-      if (visible && !still && !window.__scrolling) {
+      if (visible && !still && !(window.__scrolling || window.__still)) {
         if (drawnLang !== lang) layout();
         if (ts - last > 70) {
           last = ts;
@@ -1341,7 +1341,7 @@
     const IN = 900, HOLD = 2600, OUT = 700, GAP = 1100, LOOP = IN + HOLD + OUT + GAP;
     function frame(ts) {
       requestAnimationFrame(frame);
-      if (!visible || window.__scrolling || !n) return;
+      if (!visible || (window.__scrolling || window.__still) || !n) return;
       if (!t0) t0 = ts;
       const k = (ts - t0) % LOOP;
       let shown = k < IN ? k / IN : k < IN + HOLD ? 1 : k < IN + HOLD + OUT ? 1 - (k - IN - HOLD) / OUT : 0;
@@ -1437,7 +1437,7 @@
       forest:   { shell: '#0b100d', main: '#101612', card: '#151d18', line: '#24312a', deep: '#0d130f', acc: '#3FB950' },
       amber:    { shell: '#12100c', main: '#18150f', card: '#1f1b14', line: '#352e22', deep: '#14120d', acc: '#F59E0B' },
     };
-    const st = store.get('theme', { name: 'graphite', acc: null });
+    const st = Object.assign({ name: 'graphite', acc: null, density: 'compact', corners: 'round', motion: 'on' }, store.get('theme', {}));
     const okHex = v => /^#[0-9a-fA-F]{6}$/.test(v);
     const apply = () => {
       const th = THEMES[st.name] || THEMES.graphite, acc = okHex(st.acc || '') ? st.acc : th.acc, r = document.documentElement.style;
@@ -1447,6 +1447,12 @@
       document.body.classList.toggle('themed', st.name !== 'graphite' || !!st.acc);
       $$('.th-pre').forEach(b => b.classList.toggle('on', b.dataset.theme === st.name));
       $('#thColor').value = acc.toLowerCase(); $('#thHex').value = acc.toUpperCase();
+      $$('.th-sw [data-acc]').forEach(b => b.classList.toggle('on', b.dataset.acc.toUpperCase() === acc.toUpperCase()));
+      $$('.th-seg').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === st[g.dataset.lay])));
+      document.body.classList.toggle('lay-cozy', st.density === 'cozy');
+      document.body.classList.toggle('lay-square', st.corners === 'square');
+      document.body.classList.toggle('lay-still', st.motion === 'off');
+      window.__still = st.motion === 'off';
       store.set('theme', st);
     };
     const panel = $('#thPanel'), btn = $('#sbTheme');
@@ -1456,7 +1462,11 @@
     $('#thColor').addEventListener('input', e => { st.acc = e.target.value.toUpperCase(); apply(); });
     $('#thHex').addEventListener('input', e => { let v = e.target.value.trim(); if (!v.startsWith('#')) v = '#' + v; if (okHex(v)) { st.acc = v.toUpperCase(); apply(); } });
     $$('.th-sw [data-acc]').forEach(b => b.addEventListener('click', () => { st.acc = b.dataset.acc; apply(); }));
-    $('#thReset').addEventListener('click', () => { st.acc = null; apply(); });
+    $('#thReset').addEventListener('click', e => { e.preventDefault(); st.acc = null; apply(); });
+    $$('.th-tabs button').forEach(b => b.addEventListener('click', () => { $$('.th-tabs button').forEach(x => x.classList.toggle('on', x === b)); $$('.th-body').forEach(pn => { pn.hidden = pn.dataset.tabp !== b.dataset.tab; }); }));
+    $$('.th-seg').forEach(g => g.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { st[g.dataset.lay] = b.dataset.v; apply(); })));
+    $('#thClose').addEventListener('click', () => { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); });
+    $('#thAllReset').addEventListener('click', () => { Object.assign(st, { name: 'graphite', acc: null, density: 'compact', corners: 'round', motion: 'on' }); apply(); });
     $$('#statusBar [data-scroll2]').forEach(a => a.addEventListener('click', () => setTimeout(() => document.querySelector(a.dataset.scroll2)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)));
     apply();
     const live = $('#sbLive');

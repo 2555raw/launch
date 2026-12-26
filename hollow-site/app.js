@@ -192,13 +192,16 @@
   }
 
   /* ---------------- router (hash) ---------------- */
-  const VIEWS = ['home', 'swap', 'launch', 'launches', 'mine', 'how', 'install', 'privacy', 'terms'];
+  const VIEWS = ['home', 'swap', 'launch', 'launches', 'mine', 'how', 'install', 'privacy', 'terms', 'token'];
   function route() {
     const h = location.hash.replace(/^#\/?/, '');
     const [path, qs] = h.split('?');
-    const v = VIEWS.includes(path) ? path : 'home';
+    const tokA = /^token\/0x[0-9a-fA-F]{40}$/.test(path) ? path.slice(6) : null;
+    const v = tokA ? 'token' : VIEWS.includes(path) && path !== 'token' ? path : 'home';
     $$('.view').forEach(s => { s.hidden = s.dataset.view !== v; });
-    $$('.nav a, .side-nav a').forEach(a => a.classList.toggle('on', a.dataset.route === v));
+    $$('.nav a, .side-nav a').forEach(a => a.classList.toggle('on', a.dataset.route === (v === 'token' ? 'launches' : v)));
+    if (tokA) loadToken(ethers.getAddress(tokA.toLowerCase()));
+    if (v === 'home') loadDisc();
     document.body.classList.toggle('app-mode', v !== 'home');
     const q = new URLSearchParams(qs || '');
     if (v === 'swap' && q.get('out')) {
@@ -669,7 +672,9 @@
     if (buy == null) throw new Error(t('err.buy'));
     let to = $('#lTo').value.trim();
     if (to) { to = addrOk(to); if (!to) throw new Error(t('err.to')); }
-    return { name, symbol, supply: supplyS, liq: liq.toString(), pool, buy: buy.toString(), to: to || null, burn: $('#lBurn').checked };
+    const desc = $('#lDesc').value.trim().slice(0, 280), x = $('#lX').value.trim(), tg = $('#lTg').value.trim(), web = $('#lWeb').value.trim();
+    if (web && !/^https:\/\/[^\s]+\.[^\s]+$/i.test(web)) throw new Error(t('err.web'));
+    return { name, symbol, supply: supplyS, liq: liq.toString(), pool, buy: buy.toString(), to: to || null, burn: $('#lBurn').checked, desc, x, tg, web };
   }
 
   $('#launchForm').addEventListener('submit', async e => {
@@ -860,7 +865,7 @@
   async function listOnPad() {
     if (!launch || !launch.token || launch.listed) return renderListed();
     try {
-      const r = await fetch('/api/launches', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ address: launch.token, image: launch.image || null }) });
+      const r = await fetch('/api/launches', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ address: launch.token, image: launch.image || null, desc: launch.params.desc || '', x: launch.params.x || '', tg: launch.params.tg || '', web: launch.params.web || '' }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || r.status);
       launch.listed = true; saveLaunch();
@@ -872,7 +877,7 @@
     let el = $('#listState');
     if (!el) { el = document.createElement('p'); el.id = 'listState'; el.className = 'note'; box.appendChild(el); }
     el.innerHTML = '';
-    if (launch.listed) { const a = document.createElement('a'); a.href = '#/launches'; setT(a, 'launch.listed'); el.append('✓ ', a); }
+    if (launch.listed) { const a = document.createElement('a'); a.href = '#/token/' + launch.token; setT(a, 'launch.listed'); el.append('✓ ', a); }
     else if (launch.listErr) {
       const sp = document.createElement('span'); setT(sp, 'launch.listFail'); el.append(sp, ' ');
       const b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; setT(b, 'launch.listRetry');
@@ -892,7 +897,8 @@
     box.hidden = false;
     box.innerHTML = `<h3 data-i18n="done.h">${t('done.h')}</h3><p data-i18n="done.p" data-i18n-vars='${JSON.stringify({ sym: launch.params.symbol }).replace(/'/g, '&#39;')}'></p>
       <div class="fund-actions">
-        <a class="btn btn-red btn-sm" href="#/swap?out=${launch.token}" data-i18n="done.trade">${t('done.trade')}</a>
+        <a class="btn btn-red btn-sm" href="#/token/${launch.token}" data-i18n="done.page">${t('done.page')}</a>
+        <a class="btn btn-ghost btn-sm" href="#/swap?out=${launch.token}" data-i18n="done.trade">${t('done.trade')}</a>
         <a class="btn btn-ghost btn-sm" href="${N.explorer}/token/${launch.token}" target="_blank" rel="noopener">BscScan</a>
         ${launch.net === 'main' ? `<a class="btn btn-ghost btn-sm" href="https://dexscreener.com/bsc/${launch.token}" target="_blank" rel="noopener" data-i18n="done.chart">${t('done.chart')}</a>` : ''}
         <button type="button" class="btn btn-ghost btn-sm" id="doneDl" data-i18n="fund.dl">${t('fund.dl')}</button>
@@ -1089,6 +1095,7 @@
     let list = pad.data.launches.slice();
     const all = list.slice();
     if (q) list = list.filter(l => l.name.toLowerCase().includes(q) || l.symbol.toLowerCase().includes(q) || l.address.toLowerCase() === q);
+    if (pad.soc) list = list.filter(hasSoc);
     const sorters = { mcap: (a, b) => b.mcapUsd - a.mcapUsd, vol: (a, b) => b.vol24Usd - a.vol24Usd, new: (a, b) => b.createdAt - a.createdAt, gain: (a, b) => b.change24 - a.change24 };
     list.sort(sorters[pad.sort]);
 
@@ -1096,7 +1103,7 @@
     const trend = all.slice().sort((a, b) => (b.vol24Usd - a.vol24Usd) || (b.mcapUsd - a.mcapUsd)).slice(0, 4);
     $('#trend').innerHTML = trend.map((l, i) => {
       const c = pct(l.change24);
-      return `<a class="trend-card" href="#/swap?out=${l.address}">${tokenImg(l, 'trend-img')}
+      return `<a class="trend-card" href="#/token/${l.address}">${tokenImg(l, 'trend-img')}
         <span class="trend-name"><span class="rank">${i + 1}</span> ${esc(l.name)}</span>
         <span class="trend-mc">${usd(l.mcapUsd)} <small class="${c.cls}">${c.txt}</small></span></a>`;
     }).join('');
@@ -1106,22 +1113,16 @@
     if (!all.length) { host.innerHTML = `<div class="pad-empty"><div class="empty-cube">${window.Art.cube()}</div><p>${t('pad.empty')}</p><a href="#/launch" class="btn btn-red">${t('hero.cta1')}</a></div>`; return; }
     if (!list.length) { host.innerHTML = `<p class="pad-empty">${t('pad.none')}</p>`; return; }
     if (pad.mode === 'grid') {
-      host.innerHTML = `<div class="pad-grid">${list.map(l => {
-        const c = pct(l.change24);
-        return `<a class="trend-card" href="#/swap?out=${l.address}">${tokenImg(l, 'trend-img')}
-          <span class="trend-name">${esc(l.name)} <small class="tick">${esc(l.symbol)}</small></span>
-          <span class="trend-mc">${usd(l.mcapUsd)} <small class="${c.cls}">${c.txt}</small></span>
-          <span class="trend-meta">${short(l.address)} · ${ago(l.createdAt)}</span></a>`;
-      }).join('')}</div>`;
+      host.innerHTML = `<div class="tk-grid">${list.map(tkCard).join('')}</div>`;
       return;
     }
     host.innerHTML = `<div class="ptable" role="table">
       <div class="prow phead" role="row"><span></span><span>${t('pad.token')}</span><span>${t('pad.pair')}</span><span>${t('pad.last24')}</span><span class="r">${pad.sort === 'vol' ? t('pad.vol24') : t('pad.mcap')}</span></div>
       ${list.map(l => {
         const c = pct(l.change24);
-        return `<a class="prow" role="row" href="#/swap?out=${l.address}">
+        return `<a class="prow" role="row" href="#/token/${l.address}">
           <span>${tokenImg(l, 'prow-img')}</span>
-          <span class="ptok"><b>${esc(l.name)}</b> <small class="tick">${esc(l.symbol)}</small><br><small class="mono">⊶ ${short(l.address)} &nbsp;${ago(l.createdAt)}</small></span>
+          <span class="ptok"><b>${esc(l.name)}</b> <small class="tick">${esc(l.symbol)}</small>${hasSoc(l) ? ` <i class="tk-soc">${t('tk.socials')}</i>` : ''}<br><small class="mono">⊶ ${short(l.address)} &nbsp;${ago(l.createdAt)}</small></span>
           <span class="ppair"><span class="bnb-dot"></span>BNB</span>
           <span>${spark(l.bars)}</span>
           <span class="r mono"><b>${usd(pad.sort === 'vol' ? l.vol24Usd : l.mcapUsd)}</b><br><small class="${c.cls}">${c.txt}</small></span>
@@ -1147,6 +1148,219 @@
     if ($('[data-view="launches"]').hidden) location.hash = '#/launches';
     renderPad();
   });
+
+  /* ---------------- token cards, home discover, token page ---------------- */
+  // Tiny prices read better with the zeros counted: 0.0₇81 instead of 0.000000081.
+  function fmtP(n) {
+    if (!n) return '0';
+    if (n >= 1) return fmt(n, 4);
+    const s = n.toFixed(20).replace(/0+$/, ''), m = s.match(/^0\.(0+)(\d{1,4})/);
+    if (!m || m[1].length < 4) return fmt(n, 8);
+    const sub = String(m[1].length).split('').map(d => '₀₁₂₃₄₅₆₇₈₉'[d]).join('');
+    return `0.0${sub}${m[2]}`;
+  }
+  function bnbAmt(n) { return n >= 1000 ? fmt(n, 0) : n >= 1 ? fmt(n, 2) : fmt(n, 4); }
+  function when(ms) {
+    const d = new Date(ms), p = x => String(x).padStart(2, '0');
+    return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+  function hasSoc(l) { return !!(l.x || l.tg || l.web); }
+  function tkCard(l) {
+    const c = pct(l.change24);
+    return `<a class="tk-card" href="#/token/${l.address}">
+      <span class="tk-top">${tokenImg(l, 'tk-img')}<span class="tk-nm"><b>${esc(l.name)}</b><small>$${esc(l.symbol)}</small></span><svg class="tk-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg></span>
+      <span class="tk-meta"><span>${when(l.createdAt)}</span><span>${hasSoc(l) ? `<i class="tk-soc">${t('tk.socials')}</i>` : ''}${l.holders ? `${l.holders} ${t('tk.holdersS')}` : ''}</span></span>
+      <span class="tk-stats">
+        <span><small>${t('tk.mcap')}</small><b>${usd(l.mcapUsd)}</b></span>
+        <span><small>${t('tk.vol')}</small><b>${usd(l.vol24Usd)}</b></span>
+        <span class="r"><small>${t('tk.ch')}</small><b class="${c.cls}">${c.txt}</b></span>
+      </span>
+      <span class="tk-liq"><small>${t('tk.liq')}</small><small>${usd(l.liqUsd)}</small></span>
+    </a>`;
+  }
+
+  // home: the newest tokens right under the hero
+  const disc = { f: 'all', q: '', timer: 0 };
+  async function loadDisc() {
+    clearTimeout(disc.timer);
+    try { const r = await fetch('/api/launches', { cache: 'no-store' }); if (r.ok) pad.data = await r.json(); } catch {}
+    renderDisc();
+    disc.timer = setTimeout(() => { if (!$('[data-view="home"]').hidden) loadDisc(); }, 30000);
+  }
+  function renderDisc() {
+    const all = (pad.data && pad.data.launches) || [];
+    const q = disc.q.trim().toLowerCase();
+    let list = all.filter(l => !q || l.name.toLowerCase().includes(q) || l.symbol.toLowerCase().includes(q) || l.address.toLowerCase() === q);
+    const by = { all: (a, b) => b.createdAt - a.createdAt, new: (a, b) => b.createdAt - a.createdAt, hot: (a, b) => (b.vol24Usd - a.vol24Usd) || (b.mcapUsd - a.mcapUsd), gain: (a, b) => b.change24 - a.change24 };
+    if (disc.f === 'new') list = list.filter(l => Date.now() - l.createdAt < 864e5);
+    list.sort(by[disc.f]);
+    $('#discN').textContent = all.length;
+    const host = $('#discGrid');
+    if (!all.length) { host.innerHTML = `<div class="tk-empty"><p>${t('pad.empty')}</p><a href="#/launch" class="btn btn-red">${t('hero.cta1')}</a></div>`; }
+    else if (!list.length) host.innerHTML = `<p class="tk-empty">${t('pad.none')}</p>`;
+    else host.innerHTML = list.slice(0, 8).map(tkCard).join('');
+    requestAnimationFrame(layoutSlides);
+  }
+  $$('#discTabs button').forEach(b => b.addEventListener('click', () => {
+    disc.f = b.dataset.f; $$('#discTabs button').forEach(x => x.classList.toggle('on', x === b)); renderDisc();
+  }));
+  $('#discQ').addEventListener('input', e => { disc.q = e.target.value; renderDisc(); });
+
+  $('#padSoc').addEventListener('change', e => { pad.soc = e.target.checked; renderPad(); });
+  $('#padRef').addEventListener('click', e => { e.currentTarget.classList.add('spin'); loadPad().finally(() => setTimeout(() => $('#padRef').classList.remove('spin'), 400)); });
+
+  // token page
+  const tk = { addr: null, data: null, iv: '5m', mode: 'price', tab: 'trades', timer: 0, hover: -1 };
+  const IVS = { '1m': 1, '5m': 5, '15m': 15, '1h': 60, '4h': 240, '1d': 1440 };
+  async function loadToken(addr, quiet) {
+    clearTimeout(tk.timer);
+    if (tk.addr !== addr) { tk.addr = addr; tk.data = null; tk.hover = -1; $('#tkBody').innerHTML = `<p class="pad-empty">${t('pad.loading')}</p>`; }
+    try {
+      const r = await fetch('/api/token/' + addr, { cache: 'no-store' });
+      if (r.status === 404) { $('#tkBody').innerHTML = `<div class="tk-empty"><p>${t('tk.notListed')}</p><a class="btn btn-ghost" href="#/swap?out=${addr}">${t('tk.trade')}</a></div>`; return; }
+      if (!r.ok) throw 0;
+      tk.data = await r.json();
+      renderToken(quiet);
+    } catch { if (!tk.data) $('#tkBody').innerHTML = `<p class="pad-empty">${t('tk.fail')}</p>`; }
+    tk.timer = setTimeout(() => { if (!$('[data-view="token"]').hidden && tk.addr === addr) loadToken(addr, true); }, 15000);
+  }
+  function candles() {
+    const d = tk.data, step = IVS[tk.iv], mul = tk.mode === 'mcap' ? Number(d.supply) || 1 : 1;
+    const out = [];
+    for (const [m, o, h, l, c, v] of d.mins) {
+      const k = Math.floor(m / step) * step, last = out[out.length - 1];
+      if (last && last.k === k) { last.h = Math.max(last.h, h * mul); last.l = Math.min(last.l, l * mul); last.c = c * mul; last.v += v; }
+      else out.push({ k, o: o * mul, h: h * mul, l: l * mul, c: c * mul, v });
+    }
+    // each candle opens where the last one closed, like an exchange chart
+    for (let i = 1; i < out.length; i++) { out[i].o = out[i - 1].c; out[i].h = Math.max(out[i].h, out[i].o); out[i].l = Math.min(out[i].l, out[i].o); }
+    return out.slice(-90);
+  }
+  function drawChart() {
+    const cv = $('#tkChart'); if (!cv || !tk.data) return;
+    const box = cv.parentElement, W = box.clientWidth, H = 300, dpr = devicePixelRatio || 1;
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px';
+    const g = cv.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, W, H);
+    const cs = candles(), info = $('#tkOhlc');
+    const css = getComputedStyle(document.body), mut = '#6f6f78', line = 'rgba(255,255,255,.07)', up = '#2bd47d', dn = '#ff4d4d';
+    if (!cs.length) { g.fillStyle = mut; g.font = '13px ' + css.fontFamily; g.textAlign = 'center'; g.fillText(t('tk.noTrades'), W / 2, H / 2); info.textContent = ''; return; }
+    const R = 74, B = 22, cw = W - R, ch = H - B - 8;
+    let hi = Math.max(...cs.map(c => c.h)), lo = Math.min(...cs.map(c => c.l));
+    if (hi === lo) { hi *= 1.05; lo *= 0.95; }
+    const pad_ = (hi - lo) * 0.08; hi += pad_; lo = Math.max(0, lo - pad_);
+    const y = v => 8 + (hi - v) / (hi - lo) * ch;
+    g.font = '11px ui-monospace,SFMono-Regular,Menlo,monospace'; g.textBaseline = 'middle'; g.textAlign = 'left';
+    for (let i = 0; i <= 4; i++) {
+      const v = lo + (hi - lo) * i / 4, yy = y(v);
+      g.strokeStyle = line; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(0, yy); g.lineTo(cw, yy); g.stroke(); g.setLineDash([]);
+      g.fillStyle = mut; g.fillText(fmtP(v), cw + 8, yy);
+    }
+    const slot = cw / Math.max(cs.length, 30), bw = Math.max(1, Math.min(14, slot * 0.66));
+    const x0 = cw - slot * cs.length;
+    cs.forEach((c, i) => {
+      const x = x0 + slot * i + slot / 2, col = c.c >= c.o ? up : dn;
+      g.strokeStyle = col; g.fillStyle = col;
+      g.beginPath(); g.moveTo(Math.round(x) + .5, y(c.h)); g.lineTo(Math.round(x) + .5, y(c.l)); g.stroke();
+      const top = y(Math.max(c.o, c.c)), hgt = Math.max(1, Math.abs(y(c.o) - y(c.c)));
+      g.fillRect(Math.round(x - bw / 2), top, Math.round(bw), hgt);
+    });
+    g.fillStyle = mut; g.textAlign = 'center';
+    const lab = Math.max(1, Math.ceil(cs.length / 5));
+    cs.forEach((c, i) => { if ((cs.length - 1 - i) % lab) return; const d = new Date(c.k * 60000), p = n => String(n).padStart(2, '0'); g.fillText(IVS[tk.iv] >= 1440 ? `${p(d.getMonth() + 1)}-${p(d.getDate())}` : `${p(d.getHours())}:${p(d.getMinutes())}`, x0 + slot * i + slot / 2, H - 10); });
+    const hv = tk.hover >= 0 && tk.hover < cs.length ? tk.hover : cs.length - 1, c = cs[hv];
+    if (tk.hover >= 0) { const x = x0 + slot * hv + slot / 2; g.strokeStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.moveTo(x + .5, 0); g.lineTo(x + .5, H - B); g.stroke(); }
+    info.innerHTML = `O <b>${fmtP(c.o)}</b> H <b>${fmtP(c.h)}</b> L <b>${fmtP(c.l)}</b> C <b class="${c.c >= c.o ? 'up' : 'down'}">${fmtP(c.c)}</b> · ${t('tk.volS')} <b>${bnbAmt(c.v)} BNB</b>`;
+    cv.onmousemove = e => { const r = cv.getBoundingClientRect(), i = Math.floor((e.clientX - r.left - x0) / slot); if (i !== tk.hover) { tk.hover = i; drawChart(); } };
+    cv.onmouseleave = () => { tk.hover = -1; drawChart(); };
+  }
+  function renderTabs() {
+    const d = tk.data, host = $('#tkTab'), N = NETS.main;
+    $$('#tkTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tk.tab));
+    if (tk.tab === 'trades') {
+      if (!d.trades.length) { host.innerHTML = `<p class="tk-none">${t('tk.noTrades')}</p>`; return; }
+      host.innerHTML = `<div class="tk-rows">${d.trades.map(x => `<a class="tk-row" href="${N.explorer}/tx/${x.tx}" target="_blank" rel="noopener">
+        <span class="mono dim">${when(x.ts)}</span><span class="${x.buy ? 'up' : 'down'}">${x.buy ? t('tk.buy') : t('tk.sell')}</span>
+        <span class="mono">${fmt(x.tok, 0)}</span><span class="mono">${bnbAmt(x.bnb)} BNB</span><span class="mono dim r">${short(x.tx)} ↗</span></a>`).join('')}</div>`;
+    } else {
+      const hl = d.holderList;
+      if (!hl.top.length) { host.innerHTML = `<p class="tk-none">${t(d.filled ? 'tk.noHolders' : 'tk.counting')}</p>`; return; }
+      host.innerHTML = `<div class="tk-rows">${hl.top.map((h, i) => `<a class="tk-row hold" href="${N.explorer}/address/${h.a}" target="_blank" rel="noopener">
+        <span class="mono dim">${i + 1}</span><span class="mono">${short(h.a)}${h.tag ? ` <i class="tk-tag">${t('tk.tag.' + h.tag)}</i>` : ''}</span>
+        <span class="tk-bar"><i style="width:${Math.min(100, h.pct).toFixed(2)}%"></i></span><span class="mono r">${h.pct.toFixed(2)}%</span></a>`).join('')}</div>`;
+    }
+  }
+  function renderToken(quiet) {
+    const d = tk.data, c = pct(d.change24), N = NETS.main;
+    if (quiet && $('#tkChart')) {
+      $('#tkPrice').innerHTML = `${fmtP(d.priceBnb)} <small>BNB</small>`; $('#tkUsd').textContent = d.priceUsd ? '$' + fmtP(d.priceUsd) : '';
+      $('#tkStats').innerHTML = statsHtml(d, c); drawChart(); renderTabs(); return;
+    }
+    const soc = [d.x && ['X', d.x], d.tg && ['Telegram', d.tg], d.web && [t('tk.web'), d.web]].filter(Boolean);
+    $('#tkBody').innerHTML = `
+      <div class="tk-hero">
+        ${tokenImg(d, 'tk-big')}
+        <div class="tk-id">
+          <h1>${esc(d.name)} <small>$${esc(d.symbol)}</small></h1>
+          <div class="tk-sub"><button type="button" class="tk-ca" id="tkCopy" title="${d.address}"><span class="mono">${short(d.address)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/></svg></button>
+          <span class="tk-pill">PancakeSwap V2</span><span class="tk-pill">${t('tk.tax0')}</span>
+          ${soc.map(([n, u]) => `<a class="tk-pill link" href="${esc(u)}" target="_blank" rel="noopener nofollow">${n} ↗</a>`).join('')}</div>
+        </div>
+        <button type="button" class="tk-share" id="tkShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.9 7.6-3.8M8.2 13.1l7.6 3.8"/></svg><span>${t('tk.share')}</span></button>
+      </div>
+      ${d.desc ? `<p class="tk-desc">${esc(d.desc)}</p>` : ''}
+      <div class="tk-layout">
+        <div class="tk-main card">
+          <div class="tk-price"><div><small>${t('tk.price')}</small><b id="tkPrice">${fmtP(d.priceBnb)} <small>BNB</small></b><span class="dim" id="tkUsd">${d.priceUsd ? '$' + fmtP(d.priceUsd) : ''}</span></div></div>
+          <div class="tk-stats" id="tkStats">${statsHtml(d, c)}</div>
+          <div class="tk-cbar">
+            <div class="tk-ivs" id="tkIvs">${Object.keys(IVS).map(k => `<button type="button" data-iv="${k}" class="${k === tk.iv ? 'on' : ''}">${k}</button>`).join('')}</div>
+            <div class="tk-ivs" id="tkMode"><button type="button" data-m="price" class="${tk.mode === 'price' ? 'on' : ''}">${t('tk.price')}</button><button type="button" data-m="mcap" class="${tk.mode === 'mcap' ? 'on' : ''}">${t('tk.mcapS')}</button></div>
+          </div>
+          <div class="tk-ohlc mono" id="tkOhlc"></div>
+          <div class="tk-chart"><canvas id="tkChart"></canvas></div>
+          <div class="tabs tk-tabs" id="tkTabs"><button type="button" data-t="trades">${t('tk.trades')}</button><button type="button" data-t="holders">${t('tk.holders')} · ${d.holders}</button></div>
+          <div id="tkTab"></div>
+        </div>
+        <aside class="tk-side">
+          <div class="card tk-trade">
+            <h3>${t('tk.tradeH')}</h3>
+            <p class="dim">${t('tk.tradeP')}</p>
+            <a class="btn btn-red btn-block" href="#/swap?out=${d.address}">${t('tk.trade')}</a>
+            <div class="tk-ext">
+              <a href="https://gmgn.ai/bsc/token/${d.address}" target="_blank" rel="noopener">GMGN ↗</a>
+              <a href="https://dexscreener.com/bsc/${d.address}" target="_blank" rel="noopener">DexScreener ↗</a>
+              <a href="${N.explorer}/token/${d.address}" target="_blank" rel="noopener">BscScan ↗</a>
+            </div>
+          </div>
+          <div class="card tk-facts">
+            <div><span>${t('tk.f.tax')}</span><b>0% / 0%</b></div>
+            <div><span>${t('tk.f.owner')}</span><b>${t('tk.f.none')}</b></div>
+            <div><span>${t('tk.f.mint')}</span><b>${t('tk.f.off')}</b></div>
+            <div><span>${t('tk.f.lp')}</span><b>${d.lpBurned == null ? '—' : d.lpBurned.toFixed(d.lpBurned % 1 ? 2 : 0) + '%'}</b></div>
+            <div><span>${t('tk.f.supply')}</span><b>${fmt(Number(d.supply), 0)}</b></div>
+            <div><span>${t('tk.f.pool')}</span><a class="mono" href="${N.explorer}/address/${d.pair}" target="_blank" rel="noopener">${short(d.pair)} ↗</a></div>
+            <div><span>${t('tk.f.made')}</span><b>${when(d.createdAt)}</b></div>
+            <div><span>${t('tk.f.dep')}</span><b>${t('tk.f.key')}</b></div>
+          </div>
+        </aside>
+      </div>`;
+    $('#tkCopy').addEventListener('click', () => { navigator.clipboard?.writeText(d.address); toast(t('tk.copied')); });
+    $('#tkShare').addEventListener('click', async () => {
+      const url = location.origin + '/#/token/' + d.address;
+      if (navigator.share) { try { await navigator.share({ title: `${d.name} ($${d.symbol})`, url }); return; } catch {} }
+      navigator.clipboard?.writeText(url); toast(t('tk.linkCopied'));
+    });
+    $$('#tkIvs button').forEach(b => b.addEventListener('click', () => { tk.iv = b.dataset.iv; tk.hover = -1; $$('#tkIvs button').forEach(x => x.classList.toggle('on', x === b)); drawChart(); }));
+    $$('#tkMode button').forEach(b => b.addEventListener('click', () => { tk.mode = b.dataset.m; $$('#tkMode button').forEach(x => x.classList.toggle('on', x === b)); drawChart(); }));
+    $$('#tkTabs button').forEach(b => b.addEventListener('click', () => { tk.tab = b.dataset.t; renderTabs(); }));
+    drawChart(); renderTabs();
+  }
+  function statsHtml(d, c) {
+    return `<span><small>${t('tk.mcap')}</small><b>${usd(d.mcapUsd)}</b></span><span><small>${t('tk.liq')}</small><b>${usd(d.liqUsd)}</b></span>
+      <span><small>${t('tk.vol')}</small><b>${usd(d.vol24Usd)}</b></span><span><small>${t('tk.ch')}</small><b class="${c.cls}">${c.txt}</b></span>
+      <span><small>${t('tk.holders')}</small><b>${d.holders}</b></span><span><small>${t('tk.trades24')}</small><b>${d.trades24}</b></span>`;
+  }
+  addEventListener('resize', () => { if (!$('[data-view="token"]').hidden) drawChart(); });
 
   // X account shown in the header. Set the handle here (without @).
   const X_HANDLE = '';
@@ -1212,7 +1426,6 @@
       if (e.isIntersecting) { hp.classList.add('in'); io2.disconnect(); }
     }), { threshold: 0.3 });
     io2.observe(hp);
-    $$('.facts-table dl > div').forEach((d, i) => { d.setAttribute('data-reveal', ''); d.style.setProperty('--d', (0.08 * i + 0.15) + 's'); io.observe(d); });
   }
 
   /* ---------------- boot ---------------- */

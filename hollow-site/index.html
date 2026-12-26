@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1798307144">
+<link rel="stylesheet" href="styles.css?v=1798307466">
 </head>
 <body>
 
@@ -118,6 +118,25 @@
     </div>
   </div>
 
+  <div class="disc slide" id="homeDisc">
+    <div class="disc-in">
+      <div class="disc-head">
+        <h2 class="disc-h"><span data-i18n="disc.h">Discover tokens</span> <span class="disc-n" id="discN">0</span></h2>
+        <label class="disc-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="discQ" data-i18n-ph="disc.ph" placeholder="Name, ticker or contract"></label>
+      </div>
+      <div class="disc-bar">
+        <div class="tabs" id="discTabs">
+          <button type="button" data-f="all" class="on" data-i18n="disc.all">All</button>
+          <button type="button" data-f="hot" data-i18n="disc.hot">Trending</button>
+          <button type="button" data-f="new" data-i18n="disc.new">New</button>
+          <button type="button" data-f="gain" data-i18n="disc.gain">Gainers</button>
+        </div>
+        <a href="#/launches" class="disc-all" data-i18n="disc.more">View all</a>
+      </div>
+      <div class="tk-grid" id="discGrid"></div>
+    </div>
+  </div>
+
   <div class="hexwall slide" aria-label="No name. Only a hash.">
     <canvas id="hexWall" aria-hidden="true"></canvas>
   </div>
@@ -169,6 +188,14 @@
       <h2 data-i18n="tiles.h">One contract. Every launch. No gaps.</h2>
       <a href="#/launch" class="btn btn-red" data-i18n="hero.cta1">Launch a token</a>
     </div>
+  </div>
+</section>
+
+<!-- ============ TOKEN ============ -->
+<section class="view" data-view="token" hidden>
+  <div class="tk-page">
+    <a href="#/launches" class="tk-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6m5-6-6 6 6 6"/></svg><span data-i18n="tk.back">Launches</span></a>
+    <div id="tkBody"><p class="pad-empty" data-i18n="pad.loading">Loading…</p></div>
   </div>
 </section>
 
@@ -283,6 +310,14 @@
         <div class="field"><span class="flabel" data-i18n="launch.img">Image (optional)</span>
           <label class="img-drop" id="imgDrop"><input type="file" id="lImg" accept="image/png,image/jpeg,image/webp,image/gif" hidden><span class="img-prev" id="imgPrev"></span><span data-i18n="launch.imgHint">PNG, JPG, WEBP or GIF. Shown on the launchpad.</span></label>
         </div>
+        <div class="field"><label for="lDesc" data-i18n="launch.desc">Description (optional)</label><textarea id="lDesc" maxlength="280" rows="2" data-i18n-ph="launch.descPh" placeholder="One line about the token"></textarea></div>
+        <div class="field"><span class="flabel" data-i18n="launch.soc">Social links (optional)</span>
+          <div class="soc-row">
+            <input id="lX" maxlength="120" placeholder="X  @handle">
+            <input id="lTg" maxlength="120" placeholder="Telegram  t.me/…">
+            <input id="lWeb" maxlength="200" placeholder="https://website">
+          </div>
+        </div>
         <label class="check"><input type="checkbox" id="lBurn" checked> <span data-i18n="launch.burn">Burn the LP tokens (liquidity can never be pulled)</span></label>
         <button type="submit" class="btn btn-red btn-block" id="launchBtn" data-i18n="launch.go">Make the one-time key</button>
         <p class="note" data-i18n="launch.note">The rest of the supply (if any) stays with the key. You can download the key and import it into any wallet.</p>
@@ -331,6 +366,8 @@
         <button type="button" data-sort="new" data-i18n="pad.new">New</button>
         <button type="button" data-sort="gain" data-i18n="pad.gain">Gainers</button>
       </div>
+      <label class="pad-chk"><input type="checkbox" id="padSoc"> <span data-i18n="pad.soc">Has socials</span></label>
+      <button type="button" class="pad-ref" id="padRef" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4v4.5h-4.5"/></svg></button>
       <div class="viewtog" id="viewTog">
         <button type="button" data-mode="list" class="on" aria-label="List"><svg viewBox="0 0 24 24"><path d="M6 7h12M6 12h12M6 17h12"/></svg></button>
         <button type="button" data-mode="grid" aria-label="Grid"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="5.5" height="5.5" rx="1"/><rect x="13.5" y="5" width="5.5" height="5.5" rx="1"/><rect x="5" y="13.5" width="5.5" height="5.5" rx="1"/><rect x="13.5" y="13.5" width="5.5" height="5.5" rx="1"/></svg></button>
@@ -531,11 +568,11 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/ethers.umd.min.js?v=1798307144"></script>
-<script src="assets/token-artifact.js?v=1798307144"></script>
-<script src="assets/qrcode.js?v=1798307144"></script>
-<script src="i18n.js?v=1798307144"></script>
-<script src="art.js?v=1798307144"></script>
-<script src="app.js?v=1798307144"></script>
+<script src="assets/ethers.umd.min.js?v=1798307466"></script>
+<script src="assets/token-artifact.js?v=1798307466"></script>
+<script src="assets/qrcode.js?v=1798307466"></script>
+<script src="i18n.js?v=1798307466"></script>
+<script src="art.js?v=1798307466"></script>
+<script src="app.js?v=1798307466"></script>
 </body>
 </html>

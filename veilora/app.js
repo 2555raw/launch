@@ -1320,6 +1320,44 @@
     const tick = async () => { if (!$('[data-view="home"]').hidden) { try { el.textContent = '#' + (await rpc().getBlockNumber()).toLocaleString('en-US'); } catch {} } setTimeout(tick, 6000); };
     tick();
   })();
+
+  /* hero: "name" gets redacted pixel by pixel, in the same dither as the cube, then dissolves */
+  (function redactPixels() {
+    const host = $('.redact'), cv = host && host.querySelector('.redact-px'); if (!cv) return;
+    const ctx = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const COLS = ['#FF5050', '#F21414', '#F21414', '#8E0808', '#FF5050', '#ffd9d9'];
+    let cells = [], order = [], n = 0, cs = 7, cols = 0, rows = 0, w = 0, h = 0, t0 = 0, visible = true;
+    function setup() {
+      const r = host.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      w = r.width + 6; h = r.height * 0.86; if (!w || !h) return;
+      cv.style.width = w + 'px'; cv.style.height = h + 'px';
+      cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cs = Math.max(5, Math.round(h / 11)); cols = Math.ceil(w / cs); rows = Math.ceil(h / cs); n = cols * rows;
+      cells = Array.from({ length: n }, () => COLS[(Math.random() * COLS.length) | 0]);
+      // fill from the left edge with noise, like a marker that stutters
+      order = Array.from({ length: n }, (_, i) => i).sort((a, b) => ((a % cols) + Math.random() * 6) - ((b % cols) + Math.random() * 6));
+    }
+    const IN = 900, HOLD = 2600, OUT = 700, GAP = 1100, LOOP = IN + HOLD + OUT + GAP;
+    function frame(ts) {
+      requestAnimationFrame(frame);
+      if (!visible || window.__scrolling || !n) return;
+      if (!t0) t0 = ts;
+      const k = (ts - t0) % LOOP;
+      let shown = k < IN ? k / IN : k < IN + HOLD ? 1 : k < IN + HOLD + OUT ? 1 - (k - IN - HOLD) / OUT : 0;
+      const m = Math.round(shown * n);
+      ctx.clearRect(0, 0, w, h);
+      for (let j = 0; j < m; j++) {
+        const i = order[j];
+        if (k >= IN && k < IN + HOLD && Math.random() < 0.015) cells[i] = COLS[(Math.random() * COLS.length) | 0];
+        ctx.fillStyle = cells[i];
+        ctx.fillRect((i % cols) * cs, ((i / cols) | 0) * cs, cs - 1, cs - 1);
+      }
+      host.classList.toggle('px-on', shown > 0.98);
+    }
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(host);
+    addEventListener('resize', () => { clearTimeout(cv._r); cv._r = setTimeout(setup, 150); });
+    (document.fonts?.ready || Promise.resolve()).then(() => { setup(); if (still) { ctx.fillStyle = '#FF5050'; ctx.fillRect(0, 0, w, h); } else requestAnimationFrame(frame); });
+  })();
   initReveal();
   layoutSlides();
   setTimeout(layoutSlides, 600);

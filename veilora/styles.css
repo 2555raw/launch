@@ -808,3 +808,9 @@ body.app-mode .card{background:#1a1a1d;border-color:#2c2c31}
 @keyframes bm{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.bm-track{animation:none}}
 @media (max-width:900px){.band-in{grid-template-areas:"h" "f" "c"}.band-feats{grid-template-columns:1fr}.hw-note{display:none}}
+
+/* hero redaction: pixel dither instead of the striped blind */
+.redact::after,.redact::before{display:none}
+.redact-word{color:#fff}
+.redact-px{position:absolute;left:-3px;top:.14em;pointer-events:none;image-rendering:pixelated}
+.redact.px-on .redact-word{color:transparent}

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>try{var m=JSON.parse(localStorage.getItem("hollow.mode")),h=new Date().getHours();if(m!=="day"&&m!=="night")m=(h>=7&&h<20)?"day":"night";if(m==="day")document.documentElement.classList.add("day");if(/[?&]bare\b/.test(location.search))document.documentElement.classList.add("bare")}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hollow — Swap privately. Launch privately.</title>
@@ -10,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1798251323">
+<link rel="stylesheet" href="styles.css?v=1798251553">
 </head>
 <body>
 
@@ -28,6 +29,7 @@
     <div class="top-actions">
       <label class="top-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="topSearch" data-i18n-ph="side.search" placeholder="Find a token" aria-label="Find a token"><kbd id="kbdHint" class="kbd-hint">⌘K</kbd></label>
       <a class="top-x" id="xLink" href="https://x.com" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg><span id="xHandle"></span></a>
+      <button type="button" class="top-x mode-btn" aria-label="Day / night"><svg class="mb-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg class="mb-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
       <div class="seg js-lang" role="group" aria-label="Language"><button type="button" data-lang="zh">中</button><button type="button" data-lang="en">EN</button></div>
       <a href="#/launch" class="btn btn-sm btn-light top-launch" data-i18n="hero.cta1">Launch a token</a>
     </div>
@@ -84,9 +86,11 @@
   </a>
 </aside>
 
+<div class="bare-top"><a href="/" class="brand" aria-label="Hollow home"><span class="brand-mark" data-mark="red"></span><span class="brand-word">hollow</span></a><a href="/#/swap" class="bare-back" data-i18n="lg.open">Open the app</a></div>
 <main id="app">
 <div class="app-top">
   <a class="top-x" href="https://x.com" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg><span class="x-handle"></span></a>
+  <button type="button" class="top-x mode-btn" aria-label="Day / night"><svg class="mb-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg class="mb-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
   <span class="app-top-sep"></span>
   <div class="seg js-lang" role="group" aria-label="Language"><button type="button" data-lang="zh">中</button><button type="button" data-lang="en">EN</button></div>
 </div>
@@ -471,6 +475,22 @@
 </section>
 
 <!-- ============ HOW ============ -->
+<section class="view" data-view="privacy" hidden>
+  <div class="wrap page legal">
+    <h1 class="page-h" data-i18n="lg.priv">Privacy policy</h1>
+    <p class="docs-sub" data-i18n="lg.upd">Last updated December 2026</p>
+    <h2 class="docs-h2" data-i18n="pv.1h">No accounts</h2><p class="docs-p" data-i18n="pv.1p">Hollow has no sign-up, no login and no email. There is nothing to identify you by.</p><h2 class="docs-h2" data-i18n="pv.2h">Your keys stay with you</h2><p class="docs-p" data-i18n="pv.2p">Keys made on the site are kept only in your browser (local storage). Keys made with hollow-key stay in a .hollow folder on your computer, encrypted with your password. Neither is ever sent to our server.</p><h2 class="docs-h2" data-i18n="pv.3h">What our server keeps</h2><p class="docs-p" data-i18n="pv.3p">When a token is launched, the server keeps its public record: contract address, name, symbol, supply, pool address, launch time and the token image if one was added. All of this is public on BNB Chain anyway.</p><h2 class="docs-h2" data-i18n="pv.4h">Rate limits</h2><p class="docs-p" data-i18n="pv.4p">To stop spam, the server counts launch requests per IP address in memory for one hour. It is not written to disk and not used for anything else.</p><h2 class="docs-h2" data-i18n="pv.5h">Third parties</h2><p class="docs-p" data-i18n="pv.5p">Your browser talks directly to public BNB Chain RPC nodes for balances, quotes and transactions, and loads the token list and logos from PancakeSwap. Those services see your IP address under their own policies.</p><h2 class="docs-h2" data-i18n="pv.6h">No tracking</h2><p class="docs-p" data-i18n="pv.6p">No analytics, no ads, no cookies. Settings like language and theme are saved in your browser only.</p>
+  </div>
+</section>
+
+<section class="view" data-view="terms" hidden>
+  <div class="wrap page legal">
+    <h1 class="page-h" data-i18n="lg.terms">Terms of service</h1>
+    <p class="docs-sub" data-i18n="lg.upd">Last updated December 2026</p>
+    <h2 class="docs-h2" data-i18n="tm.1h">What Hollow is</h2><p class="docs-p" data-i18n="tm.1p">Hollow is software that helps you create a key, launch a token and swap on PancakeSwap. Every action is a transaction on BNB Chain that you start yourself.</p><h2 class="docs-h2" data-i18n="tm.2h">Your keys, your funds</h2><p class="docs-p" data-i18n="tm.2p">You alone hold your keys. Nobody, including us, can recover a lost key or reverse a transaction. Download a backup and keep it safe.</p><h2 class="docs-h2" data-i18n="tm.3h">Risk</h2><p class="docs-p" data-i18n="tm.3p">Tokens can lose all their value. Prices move, swaps can fail and fees are paid even when they do. Nothing here is financial advice.</p><h2 class="docs-h2" data-i18n="tm.4h">Your responsibility</h2><p class="docs-p" data-i18n="tm.4p">You are responsible for what you launch and trade and for following the laws where you live. Do not use Hollow for fraud, scams or anything illegal.</p><h2 class="docs-h2" data-i18n="tm.5h">No warranty</h2><p class="docs-p" data-i18n="tm.5p">The software is provided as is, without warranty of any kind. We are not liable for losses from using it.</p>
+  </div>
+</section>
+
 <section class="view" data-view="how" hidden>
   <div class="wrap page narrow">
     <div class="page-head">
@@ -492,9 +512,9 @@
   <a class="top-x sb-ic" href="https://x.com" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24"><path d="M17.5 3h3l-6.6 7.6L21.7 21h-6.1l-4.8-6.3L5.3 21h-3l7.1-8.1L2 3h6.2l4.3 5.8zm-1.1 16.2h1.7L7.7 4.7H5.9z"/></svg></a>
   <a class="sb-ic sb-term" href="#/install" aria-label="Installation"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M7 9l3 3-3 3M12 15h5"/></svg></a>
   <span class="sb-sep"></span>
-  <a href="#/how" data-i18n="nav.how">How it works</a>
-  <a href="#/install" data-i18n="in.h">Installation</a>
-  <a href="#/install" data-scroll2="#in-trouble" data-i18n="side.help">Help</a>
+  <a href="/?bare#/privacy" target="_blank" rel="noopener" data-i18n="lg.priv">Privacy policy</a>
+  <a href="/?bare#/terms" target="_blank" rel="noopener" data-i18n="lg.terms">Terms of service</a>
+  <a href="/?bare#/install" target="_blank" rel="noopener" data-i18n="lg.docs">Technical docs</a>
   <span class="sb-sep"></span>
   <button type="button" class="sb-lang2" id="sbLang"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span id="sbLangTxt">EN</span></button>
   <button type="button" class="sb-theme" id="sbTheme" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.5 17 3 12 3zM7 13a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg><span data-i18n="sb.theme">Theme</span></button>
@@ -502,6 +522,8 @@
     <div class="th-head"><span class="th-h" data-i18n="th.h2">Appearance settings</span><button type="button" class="th-x" id="thClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     
     <div class="th-body" data-tabp="presets">
+      <div class="th-mode"><span class="th-lbl" data-i18n="th.mode">Mode</span><div class="th-seg" id="thMode"><button type="button" data-m="night" data-i18n="th.night">Night</button><button type="button" data-m="day" data-i18n="th.day">Day</button></div></div>
+    
       <div class="th-k" data-i18n="th.profile">Preset profile</div>
       <div class="th-grid"><button type="button" class="th-pre" data-theme="graphite"><span class="th-prev th-graphite"><span class="tp-side"><i></i><i></i><i></i></span><span class="tp-main"><b class="tp-acc"></b><b></b><b></b><span class="tp-card"></span></span></span><span class="tp-name">Graphite</span></button><button type="button" class="th-pre" data-theme="black"><span class="th-prev th-black"><span class="tp-side"><i></i><i></i><i></i></span><span class="tp-main"><b class="tp-acc"></b><b></b><b></b><span class="tp-card"></span></span></span><span class="tp-name">Pure black</span></button><button type="button" class="th-pre" data-theme="midnight"><span class="th-prev th-midnight"><span class="tp-side"><i></i><i></i><i></i></span><span class="tp-main"><b class="tp-acc"></b><b></b><b></b><span class="tp-card"></span></span></span><span class="tp-name">Midnight</span></button><button type="button" class="th-pre" data-theme="nebula"><span class="th-prev th-nebula"><span class="tp-side"><i></i><i></i><i></i></span><span class="tp-main"><b class="tp-acc"></b><b></b><b></b><span class="tp-card"></span></span></span><span class="tp-name">Nebula</span></button><button type="button" class="th-pre" data-theme="forest"><span class="th-prev th-forest"><span class="tp-side"><i></i><i></i><i></i></span><span class="tp-main"><b class="tp-acc"></b><b></b><b></b><span class="tp-card"></span></span></span><span class="tp-name">Forest</span></button><button type="button" class="th-pre" data-theme="amber"><span class="th-prev th-amber"><span class="tp-side"><i></i><i></i><i></i></span><span class="tp-main"><b class="tp-acc"></b><b></b><b></b><span class="tp-card"></span></span></span><span class="tp-name">Amber</span></button></div>
       <p class="th-desc" data-i18n="th.desc">Pick a base preset, then fine-tune the accent below.</p>
@@ -542,11 +564,11 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/ethers.umd.min.js?v=1798251323"></script>
-<script src="assets/token-artifact.js?v=1798251323"></script>
-<script src="assets/qrcode.js?v=1798251323"></script>
-<script src="i18n.js?v=1798251323"></script>
-<script src="art.js?v=1798251323"></script>
-<script src="app.js?v=1798251323"></script>
+<script src="assets/ethers.umd.min.js?v=1798251553"></script>
+<script src="assets/token-artifact.js?v=1798251553"></script>
+<script src="assets/qrcode.js?v=1798251553"></script>
+<script src="i18n.js?v=1798251553"></script>
+<script src="art.js?v=1798251553"></script>
+<script src="app.js?v=1798251553"></script>
 </body>
 </html>

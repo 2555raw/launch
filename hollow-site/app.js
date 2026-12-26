@@ -192,7 +192,7 @@
   }
 
   /* ---------------- router (hash) ---------------- */
-  const VIEWS = ['home', 'swap', 'launch', 'launches', 'mine', 'how', 'install'];
+  const VIEWS = ['home', 'swap', 'launch', 'launches', 'mine', 'how', 'install', 'privacy', 'terms'];
   function route() {
     const h = location.hash.replace(/^#\/?/, '');
     const [path, qs] = h.split('?');
@@ -1487,6 +1487,22 @@
     b.addEventListener('click', () => { $(`.js-lang [data-lang="${cur() === 'zh' ? 'en' : 'zh'}"]`)?.click(); setTimeout(paint, 30); });
     $$('.js-lang button').forEach(x => x.addEventListener('click', () => setTimeout(paint, 30)));
     setTimeout(paint, 50);
+  })();
+
+  /* day / night mode */
+  (() => {
+    const set = (m, manual) => {
+      document.documentElement.classList.toggle('day', m === 'day');
+      if (manual) store.set('mode', m);
+      $$('#thMode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+    };
+    const cur = () => document.documentElement.classList.contains('day') ? 'day' : 'night';
+    $$('.mode-btn').forEach(b => b.addEventListener('click', () => set(cur() === 'day' ? 'night' : 'day', true)));
+    $$('#thMode button').forEach(b => b.addEventListener('click', () => set(b.dataset.m, true)));
+    const auto = () => { const h = new Date().getHours(); return h >= 7 && h < 20 ? 'day' : 'night'; };
+    const pick = () => { const m = store.get('mode', null); return m === 'day' || m === 'night' ? m : auto(); };
+    set(pick());
+    setInterval(() => { if (!store.get('mode', null)) set(auto()); }, 60000);
   })();
   initReveal();
   layoutSlides();

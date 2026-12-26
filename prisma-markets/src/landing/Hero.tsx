@@ -7,7 +7,7 @@ import { Reveal } from '../components/motion'
 import { ArrowRightIcon } from '../components/icons'
 import { Marquee } from '../components/ui'
 import { ISSUER_LOGOS, useAssets } from '../lib/api'
-import { LaunchMachine } from './LaunchMachine'
+import { OrbitRing } from './OrbitRing'
 import { actions } from '../store'
 
 const PARTNERS = ['Reserve', 'xStocks', 'bStocks', 'Ondo', 'Robinhood', 'Coinbase', 'Backed', 'Tether', 'Paxos', 'Maple', 'USD.AI', 'Ethena', 'Theo', 'Kamino'].map((n) => ({ name: n, logo: ISSUER_LOGOS[n] }))
@@ -79,12 +79,12 @@ export function Hero() {
           <Reveal onMount delay={0.24} y={8}>
             <Typography sx={{ mt: 2.5, fontSize: 13, color: t.color.textMuted, display: 'flex', alignItems: 'center', justifyContent: { xs: 'center', md: 'flex-start' }, textAlign: { xs: 'center', md: 'left' }, gap: 1 }}>
               <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', background: pq.verified ? '#4ADE80' : t.color.textLabel, flexShrink: 0 }} />
-              {pq.verified ? `${counts} · ${pq.verified} data feeds verified post-quantum in your browser` : counts}
+              {pq.verified ? `${counts} · ${pq.verified} data feed${pq.verified === 1 ? "" : "s"} verified post-quantum in your browser` : counts}
             </Typography>
           </Reveal>
         </Box>
         <Reveal onMount delay={0.2} y={20}>
-          <LaunchMachine />
+          <OrbitRing />
         </Reveal>
       </Box>
       <Box sx={{ position: 'relative', zIndex: 1, mt: { xs: 6, md: 2 }, pb: { xs: 3, md: 2 }, maxWidth: t.layout.heroFrame.max, mx: 'auto', width: { xs: '100%', md: t.layout.heroFrame.md, xl: t.layout.heroFrame.xl } }}>

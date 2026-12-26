@@ -2,6 +2,8 @@
    data-i18n (text), data-i18n-ph (placeholder), and from app.js via t(). */
 window.I18N = {
   en: {
+    "in.chk1": "Check:", "in.chk1b": "shows v18 or higher.", "in.chk2b": "lists the commands.", "in.allcmd": "All commands",
+    "side.help": "Help", "side.g4": "Private key", "side.fund": "Fund the key", "side.wd": "Withdraw", "side.backup": "Back up key", "side.open": "Open",
     "pk.title": "Private key", "pk.badge": "This browser only", "pk.addrL": "Address",
     "in.time": "About five minutes. You type each command in a terminal and press Enter.",
     "in.yousee": "You should see",
@@ -193,6 +195,8 @@ window.I18N = {
     "net.switched": "Network: {net}", "tx.rejected": "Cancelled in the wallet.", "tx.failed": "Transaction failed."
   },
   zh: {
+    "in.chk1": "检查：", "in.chk1b": "显示 v18 或更高。", "in.chk2b": "会列出所有命令。", "in.allcmd": "全部命令",
+    "side.help": "帮助", "side.g4": "私钥", "side.fund": "给密钥充值", "side.wd": "提取", "side.backup": "备份密钥", "side.open": "打开",
     "pk.title": "私钥", "pk.badge": "仅存于此浏览器", "pk.addrL": "地址",
     "in.time": "大约五分钟。在终端里输入每条命令，然后按回车。",
     "in.yousee": "你会看到",

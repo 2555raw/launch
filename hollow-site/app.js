@@ -476,6 +476,7 @@
       $('#pkWdTok').hidden = !tk; if (tk) setT($('#pkWdTok'), 'pk.wdTok', { sym: tk.symbol });
     }
     updateSwapButton();
+    sideKey();
   }
   let pkTimer;
   async function pollKey() {
@@ -1405,6 +1406,26 @@
     setTimeout(onRoute, 0);
   })();
 
+
+  /* sidebar extras: key status card, key actions, section links */
+  function sideKey() {
+    const k = curKey(), el = $('#sideKey'); if (!el) return;
+    el.hidden = !k; if (!k) return;
+    $('#sideKeyAddr').textContent = k.address.slice(0, 6) + '…' + k.address.slice(-4);
+    $('#sideKeyBal').textContent = (pk.bal == null ? '—' : fmt(ethers.formatEther(pk.bal), 4)) + ' BNB';
+  }
+  $$('.side-nav [data-act]').forEach(a => a.addEventListener('click', () => {
+    const act = a.dataset.act;
+    setTimeout(() => {
+      const box = act === 'fund' ? $('#pkFund') : act === 'withdraw' ? $('#pkWd') : null;
+      if (box && !box.hidden) return;
+      $(`[data-pk="${act}"]`)?.click();
+    }, 80);
+  }));
+  $$('.side-nav [data-scroll]').forEach(a => a.addEventListener('click', () => {
+    setTimeout(() => document.querySelector(a.dataset.scroll)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+  }));
+  sideKey();
   initReveal();
   layoutSlides();
   setTimeout(layoutSlides, 600);

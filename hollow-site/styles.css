@@ -829,3 +829,16 @@ body.app-mode .page{padding-top:60px}
 .swap-key{--gh-bg:#111113;--gh-bg2:#1a1a1d;--gh-btn:#26262b;--gh-bd:#34343a;--gh-fg:#e6edf3;--gh-mut:#9ba1a9;--gh-green:#238636;--gh-green2:#2ea043;--gh-sys:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
 .swap-key .pk-panel{background:#151517}
 .swap-key .pk-qr{width:150px;height:150px}
+
+/* facts: a cat that keeps quiet, instead of the grid and disc */
+.facts-side{background:#060607!important;position:relative;overflow:hidden;padding:0!important;display:block!important}
+.facts-side .mono-label{position:absolute;left:24px;top:24px;z-index:2;color:rgba(236,236,240,.6)}
+.facts-side::before,.facts-side::after{display:none!important}
+.hush{display:block;width:100%;height:100%;min-height:380px}
+.hush-eye{transform-box:fill-box;transform-origin:center;animation:hushBlink 6s infinite}
+.hush-eye:last-of-type{animation-delay:.04s}
+@keyframes hushBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.hush-bar{animation:hushBar 4s steps(1) infinite}
+@keyframes hushBar{0%,100%{opacity:1}48%{opacity:1}50%{opacity:.85}52%{opacity:1}}
+.hush-txt{font:600 13px var(--mono);fill:rgba(236,236,240,.35);letter-spacing:.2em}
+@media (prefers-reduced-motion:reduce){.hush-eye,.hush-bar{animation:none}}

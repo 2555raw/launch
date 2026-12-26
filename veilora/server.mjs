@@ -220,7 +220,7 @@ http.createServer((req, res) => {
     const body = gzip ? entry.gz : entry.raw
     res.writeHead(200, {
       'content-type': TYPES[ext] ?? 'application/octet-stream',
-      'cache-control': ext === '.html' ? 'no-cache' : 'public, max-age=300',
+      'cache-control': path.startsWith('/assets/') ? 'public, max-age=3600' : 'no-cache', // html/css/js revalidate, so a deploy never mixes old and new files
       'x-content-type-options': 'nosniff',
       ...(gzip ? { 'content-encoding': 'gzip', vary: 'accept-encoding' } : {}),
       'content-length': body.length

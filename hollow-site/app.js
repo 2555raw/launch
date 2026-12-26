@@ -1712,7 +1712,7 @@
     const cur = () => document.documentElement.classList.contains('day') ? 'day' : 'night';
     $$('.mode-btn').forEach(b => b.addEventListener('click', () => set(cur() === 'day' ? 'night' : 'day', true)));
     $$('#thMode button').forEach(b => b.addEventListener('click', () => set(b.dataset.m, true)));
-    const pick = () => store.get('mode', null) === 'day' ? 'day' : 'night';
+    const pick = () => store.get('mode', null) === 'night' ? 'night' : 'day';
     set(pick());
   })();
   initReveal();

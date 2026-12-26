@@ -136,15 +136,15 @@
   // Card art: one of a few cube compositions picked by seed.
   function cardArt(seed) {
     const v = seed % 4, k = ++uid;
-    const bgs = [C.pink, C.red, '#D9D5D5', C.ink];
+    const bgs = ['#18181b', '#0f0f11', '#D9D7D5', '#232326'];
     const bg = bgs[v];
-    const coilCol = v === 1 ? C.pink : C.red;
+    const coilCol = v === 2 ? C.red : v === 1 ? '#3a3a40' : C.coral;
     let coil = '';
     for (let i = 0; i < 16; i++) {
       const cx = v % 2 ? 40 + i * 13 : 60 + i * 12;
       coil += `<ellipse cx="${cx}" cy="${95 + (v === 3 ? -i * 2 : i * 1.5)}" rx="${18 + i * 1.6}" ry="${62 + i * 2.2}" transform="rotate(${v % 2 ? 28 : -28} ${cx} 95)" fill="none" stroke="${coilCol}" stroke-width="${v === 2 ? 4 : 5}"/>`;
     }
-    const cubeCol = v === 1 ? { top: '#FFB3B3', left: C.pink, right: C.coral, inTop: C.red, inL: C.redD, inR: C.coral } : v === 2 ? { top: '#fff', left: '#eee', right: '#cfcaca', inTop: '#8f8a8a', inL: '#bdb7b7', inR: '#6f6a6a' } : {};
+    const cubeCol = v === 1 ? { top: '#2a2a2e', left: '#3a3a40', right: '#4a4a52', inTop: C.red, inL: '#1a1a1d', inR: C.coral } : v === 2 ? { top: '#fff', left: '#eee', right: '#cfcaca', inTop: '#8f8a8a', inL: '#bdb7b7', inR: '#6f6a6a' } : {};
     const cubeSvg = cube({ colors: cubeCol }).replace('<svg viewBox="-100 -100 200 200" xmlns="http://www.w3.org/2000/svg">', '').replace('</svg>', '');
     const cx = v % 2 ? 250 : 60, cy = v === 3 ? 170 : 70;
     return `<svg viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">

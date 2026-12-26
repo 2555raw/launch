@@ -2,6 +2,7 @@
    data-i18n (text), data-i18n-ph (placeholder), and from app.js via t(). */
 window.I18N = {
   en: {
+    "side.g1": "Launchpad", "side.g2": "Trade", "side.g3": "Documentation", "side.home": "Home",
     "nav.mine": "My launches", "side.search": "Search tokens",
     "pad.h": "Launches", "pad.trending": "Trending today", "pad.mcap": "Market cap", "pad.vol": "Volume", "pad.new": "New", "pad.gain": "Gainers",
     "pad.token": "Token", "pad.pair": "Pair", "pad.last24": "Last 24 hours", "pad.foot": "Every token pairs with BNB on PancakeSwap V2. The chart shows the last 24 hours; red means it fell.",
@@ -80,6 +81,7 @@ window.I18N = {
     "net.switched": "Network: {net}", "tx.rejected": "Cancelled in the wallet.", "tx.failed": "Transaction failed."
   },
   zh: {
+    "side.g1": "发射台", "side.g2": "交易", "side.g3": "文档", "side.home": "首页",
     "nav.mine": "我的发射", "side.search": "搜索代币",
     "pad.h": "发射台", "pad.trending": "今日热门", "pad.mcap": "市值", "pad.vol": "交易量", "pad.new": "最新", "pad.gain": "涨幅榜",
     "pad.token": "代币", "pad.pair": "交易对", "pad.last24": "过去 24 小时", "pad.foot": "每个代币都在 PancakeSwap V2 上与 BNB 配对。图表显示过去 24 小时；红色表示下跌。",

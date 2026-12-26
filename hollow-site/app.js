@@ -924,7 +924,7 @@
 
   // X account shown in the header. Set the handle here (without @).
   const X_HANDLE = '';
-  if (X_HANDLE) { $('#xLink').href = 'https://x.com/' + X_HANDLE; $('#xHandle').textContent = '@' + X_HANDLE; }
+  if (X_HANDLE) $$('.top-x').forEach(a => { a.href = 'https://x.com/' + X_HANDLE; const h = a.querySelector('span'); if (h) h.textContent = '@' + X_HANDLE; });
   // Header search sends you to the launchpad filtered; Cmd+K / Ctrl+K focuses whichever search is on screen.
   $('#kbdHint').textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
   function searchTo(q) {

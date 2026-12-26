@@ -259,6 +259,7 @@
   }
 
   /* ---------------- swap ---------------- */
+  const pk = { mode: store.get('swapMode', 'public'), keys: store.get('pkeys', []), sel: store.get('pkSel', null), bal: null, lastBal: null };
   // Quotes PancakeSwap V2 and V3 (every fee tier, direct and through WBNB) and
   // trades on whichever gives the most. V2 goes through the V2 router with the
   // fee-on-transfer-safe functions; V3 through PancakeSwap's Smart Router.
@@ -334,13 +335,14 @@
     }
   }
   // Balances and allowances come from the wallet's own node once it is on BNB Chain.
-  const readProv = () => (wallet.provider && wallet.chainId === net().chainId) ? wallet.provider : rpc();
+  const readProv = () => (!privateOn() && wallet.provider && wallet.chainId === net().chainId) ? wallet.provider : rpc();
   async function refreshBalances() {
     const show = (el, tk, bal) => { el.textContent = bal != null && tk ? `${t('swap.bal')}: ${fmt(ethers.formatUnits(bal, tk.decimals))}` : ''; };
-    if (!wallet.address) { swap.balIn = swap.balOut = null; swap.allow = { v2: null, v3: null }; show($('#balIn')); show($('#balOut')); updateSwapButton(); return; }
+    const me = actorAddr();
+    if (!me) { swap.balIn = swap.balOut = null; swap.allow = { v2: null, v3: null }; show($('#balIn')); show($('#balOut')); updateSwapButton(); return; }
     const p = readProv();
-    const get = tk => !tk ? Promise.resolve(null) : isBNB(tk) ? p.getBalance(wallet.address) : erc20(tk.address, p).balanceOf(wallet.address);
-    const allow = sp => swap.in && !isBNB(swap.in) ? erc20(swap.in.address, p).allowance(wallet.address, sp) : Promise.resolve(null);
+    const get = tk => !tk ? Promise.resolve(null) : isBNB(tk) ? p.getBalance(me) : erc20(tk.address, p).balanceOf(me);
+    const allow = sp => swap.in && !isBNB(swap.in) ? erc20(swap.in.address, p).allowance(me, sp) : Promise.resolve(null);
     try {
       const [bi, bo, a2, a3] = await Promise.all([get(swap.in), get(swap.out), allow(net().router), allow(V3.router)]);
       swap.balIn = bi; swap.balOut = bo; swap.allow = { v2: a2, v3: a3 };
@@ -356,14 +358,17 @@
   function updateSwapButton() {
     const b = $('#swapBtn');
     let key = 'swap.go', vars, dis = false;
-    if (!wallet.address) key = 'wallet.connect';
-    else if (wallet.chainId !== net().chainId) { key = 'wallet.wrong'; vars = { net: net().name }; }
+    const priv = privateOn();
+    if (priv && !curKey()) { key = 'pk.needKey'; dis = true; }
+    else if (!priv && !wallet.address) key = 'wallet.connect';
+    else if (!priv && wallet.chainId !== net().chainId) { key = 'wallet.wrong'; vars = { net: net().name }; }
+    else if (priv && pk.bal === 0n) { key = 'pk.needFund'; dis = true; }
     else if (swap.err) { key = swap.err; dis = true; }
     else if (!swap.amountIn || swap.amountIn === 0n) { key = 'swap.enter'; dis = true; }
     else if (swap.quoting) { key = 'swap.quoting'; dis = true; }
     else if (swap.balIn != null && swap.amountIn > swap.balIn) { key = 'swap.insufficient'; vars = { sym: swap.in.symbol }; dis = true; }
     else if (!swap.amountOut) { key = 'swap.noPool'; dis = true; }
-    else if (needsApproval()) { key = 'swap.approve'; vars = { sym: swap.in.symbol }; }
+    else if (needsApproval() && !priv) { key = 'swap.approve'; vars = { sym: swap.in.symbol }; }
     setT(b, key, vars);
     b.disabled = dis;
   }
@@ -385,27 +390,28 @@
     $$('#slipBox button').forEach(x => x.classList.toggle('on', x === btn));
     renderQuote();
   }));
-  async function sendSwap(s) {
-    const rt = swap.route, me = wallet.address;
+  async function sendSwap(s, me, ov = {}) {
+    const rt = swap.route;
     const min = swap.amountOut * BigInt(Math.round((100 - swap.slip) * 100)) / 10000n;
     if (rt.kind === 'v2') {
       const r = router(s);
-      if (isBNB(swap.in)) return r.swapExactETHForTokensSupportingFeeOnTransferTokens(min, rt.tokens, me, deadline(), { value: swap.amountIn });
-      if (isBNB(swap.out)) return r.swapExactTokensForETHSupportingFeeOnTransferTokens(swap.amountIn, min, rt.tokens, me, deadline());
-      return r.swapExactTokensForTokensSupportingFeeOnTransferTokens(swap.amountIn, min, rt.tokens, me, deadline());
+      if (isBNB(swap.in)) return r.swapExactETHForTokensSupportingFeeOnTransferTokens(min, rt.tokens, me, deadline(), { ...ov, value: swap.amountIn });
+      if (isBNB(swap.out)) return r.swapExactTokensForETHSupportingFeeOnTransferTokens(swap.amountIn, min, rt.tokens, me, deadline(), ov);
+      return r.swapExactTokensForTokensSupportingFeeOnTransferTokens(swap.amountIn, min, rt.tokens, me, deadline(), ov);
     }
     const recipient = isBNB(swap.out) ? ADDRESS_THIS : me;
     const calls = [rt.tokens.length === 2
       ? srIface.encodeFunctionData('exactInputSingle', [{ tokenIn: rt.tokens[0], tokenOut: rt.tokens[1], fee: rt.fees[0], recipient, amountIn: swap.amountIn, amountOutMinimum: min, sqrtPriceLimitX96: 0 }])
       : srIface.encodeFunctionData('exactInput', [{ path: v3Path(rt.tokens, rt.fees), recipient, amountIn: swap.amountIn, amountOutMinimum: min }])];
     if (isBNB(swap.out)) calls.push(srIface.encodeFunctionData('unwrapWETH9', [min, me]));
-    return new ethers.Contract(V3.router, SR_ABI, s).multicall(deadline(), calls, { value: isBNB(swap.in) ? swap.amountIn : 0n });
+    return new ethers.Contract(V3.router, SR_ABI, s).multicall(deadline(), calls, { ...ov, value: isBNB(swap.in) ? swap.amountIn : 0n });
   }
   $('#swapForm').addEventListener('submit', async e => {
     e.preventDefault();
     const b = $('#swapBtn'), note = $('#swapNote');
     note.textContent = '';
     try {
+      if (privateOn()) { await privateSwap(); return; }
       if (!wallet.address) { await connect(); return; }
       if (wallet.chainId !== net().chainId) { await switchChain(); return; }
       if (!swap.amountOut || !swap.route) return;
@@ -419,7 +425,7 @@
         await refreshBalances();
         return;
       }
-      const tx = await sendSwap(s);
+      const tx = await sendSwap(s, wallet.address);
       note.innerHTML = `${t('swap.sent')} <a href="${net().explorer}/tx/${tx.hash}" target="_blank" rel="noopener">${short(tx.hash)}</a>`;
       const rc = await tx.wait();
       if (rc.status !== 1) throw new Error(t('tx.failed'));
@@ -430,6 +436,147 @@
     finally { updateSwapButton(); }
   });
   setInterval(() => { if (!$('[data-view="swap"]').hidden && swap.amountIn && !swap.quoting) doQuote(); }, 15000);
+
+
+  /* ---------------- private mode: a key that lives on this PC ----------------
+     The key is made in the browser and kept in localStorage; nothing is sent
+     anywhere. It signs its own approvals and swaps, so the user's wallet never
+     appears in the trade. Fund it from an exchange to keep the link off-chain. */
+  function curKey() { return pk.keys.find(k => k.address === pk.sel) || null; }
+  function privateOn() { return pk.mode === 'private'; }
+  function actorAddr() { return privateOn() ? (curKey()?.address || null) : wallet.address; }
+  function keySigner() { const k = curKey(); return k ? new ethers.Wallet(k.pk, rpc()) : null; }
+  function saveKeys() { store.set('pkeys', pk.keys); store.set('pkSel', pk.sel); }
+  function addKey(w) {
+    if (!pk.keys.find(k => k.address === w.address)) pk.keys.push({ address: w.address, pk: w.privateKey, createdAt: Date.now() });
+    pk.sel = w.address; pk.bal = null; pk.lastBal = null; saveKeys();
+    $('#pkImport').hidden = true; renderPk(); refreshBalances(); pollKey();
+  }
+  function parseKey(txt) {
+    let v = String(txt || '').trim();
+    try { const j = JSON.parse(v); v = j.privateKey || j.pk || ''; } catch { /* plain key */ }
+    v = v.trim(); if (/^[0-9a-fA-F]{64}$/.test(v)) v = '0x' + v;
+    try { return new ethers.Wallet(v); } catch { return null; }
+  }
+  function renderPk() {
+    $$('#swapMode button').forEach(b => b.classList.toggle('on', b.dataset.mode === pk.mode));
+    const on = privateOn(), k = curKey();
+    $('#pkPanel').hidden = !on; $('#pkToWrap').hidden = !on || !k;
+    $('#swapForm').classList.toggle('priv', on);
+    $('#pkEmpty').hidden = !!k; $('#pkBody').hidden = !k;
+    const sel = $('#pkSel');
+    sel.hidden = pk.keys.length < 2;
+    sel.innerHTML = pk.keys.map(x => `<option value="${x.address}"${x.address === pk.sel ? ' selected' : ''}>${short(x.address)}</option>`).join('');
+    if (k) {
+      $('#pkAddr').textContent = k.address;
+      $('#pkBal').textContent = pk.bal == null ? '—' : fmt(ethers.formatEther(pk.bal), 6);
+      const q = qrcode(0, 'M'); q.addData(k.address); q.make();
+      $('#pkQr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 3, scalable: true });
+      const tk = swap.out && !isBNB(swap.out) ? swap.out : (swap.in && !isBNB(swap.in) ? swap.in : null);
+      $('#pkWdTok').hidden = !tk; if (tk) setT($('#pkWdTok'), 'pk.wdTok', { sym: tk.symbol });
+    }
+    updateSwapButton();
+  }
+  let pkTimer;
+  async function pollKey() {
+    clearTimeout(pkTimer);
+    const k = curKey();
+    if (!k || !privateOn()) return;
+    try {
+      const b = await rpc().getBalance(k.address);
+      if (pk.lastBal != null && b > pk.lastBal) { toast(t('pk.got', { amt: fmt(ethers.formatEther(b - pk.lastBal), 6) })); refreshBalances(); }
+      pk.lastBal = b; pk.bal = b; renderPk();
+    } catch { /* next tick */ }
+    pkTimer = setTimeout(pollKey, $('[data-view="swap"]').hidden ? 20000 : 5000);
+  }
+  $$('#swapMode button').forEach(b => b.addEventListener('click', () => {
+    pk.mode = b.dataset.mode; store.set('swapMode', pk.mode);
+    renderPk(); refreshBalances(); pollKey();
+  }));
+  $('#pkSel').addEventListener('change', e => { pk.sel = e.target.value; pk.bal = pk.lastBal = null; saveKeys(); renderPk(); refreshBalances(); pollKey(); });
+  $('#pkCopy').addEventListener('click', async () => { const a = curKey()?.address; try { await navigator.clipboard.writeText(a); toast(t('fund.copied')); } catch { toast(a); } });
+  $$('[data-pk]').forEach(b => b.addEventListener('click', () => {
+    const act = b.dataset.pk, k = curKey();
+    if (act === 'new') addKey(ethers.Wallet.createRandom());
+    else if (act === 'import') { $('#pkImport').hidden = !$('#pkImport').hidden; $('#pkImportTxt').focus(); }
+    else if (act === 'fund') { $('#pkFund').hidden = !$('#pkFund').hidden; $('#pkWd').hidden = true; }
+    else if (act === 'withdraw') { $('#pkWd').hidden = !$('#pkWd').hidden; $('#pkFund').hidden = true; }
+    else if (act === 'dl' && k) {
+      const blob = new Blob([JSON.stringify({ address: k.address, privateKey: k.pk, network: 'BNB Smart Chain', chainId: 56, note: 'Hollow private swap key. Import the private key into any EVM wallet, or load this file back into Hollow.' }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `hollow-key-${k.address.slice(2, 8)}.json`; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    } else if (act === 'forget' && k) {
+      if (!confirm(t('pk.forgetWarn'))) return;
+      pk.keys = pk.keys.filter(x => x.address !== k.address); pk.sel = pk.keys[0]?.address || null; pk.bal = pk.lastBal = null;
+      saveKeys(); renderPk(); refreshBalances(); pollKey();
+    }
+  }));
+  $$('#pkFundTabs button').forEach(b => b.addEventListener('click', () => {
+    $$('#pkFundTabs button').forEach(x => x.classList.toggle('on', x === b));
+    $('#pkFundEx').hidden = b.dataset.src !== 'ex'; $('#pkFundWallet').hidden = b.dataset.src !== 'wallet';
+  }));
+  $('#pkImportGo').addEventListener('click', () => { const w = parseKey($('#pkImportTxt').value); if (!w) return toast(t('pk.bad'), true); $('#pkImportTxt').value = ''; addKey(w); });
+  $('#pkFile').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; const w = parseKey(await f.text()); e.target.value = ''; if (!w) return toast(t('pk.bad'), true); addKey(w); });
+  $('#pkFundGo').addEventListener('click', async () => {
+    const k = curKey(), v = parseAmt($('#pkFundAmt').value);
+    if (!k || !v || v === 0n) return;
+    try { const s = await signer(); const tx = await s.sendTransaction({ to: k.address, value: v }); toast(t('swap.sent')); await tx.wait(); pollKey(); }
+    catch (err) { toast(errMsg(err), true); }
+  });
+  function wdTarget() { const a = addrOk($('#pkWdTo').value); if (!a) toast(t('pk.badTo'), true); return a; }
+  $('#pkWdBnb').addEventListener('click', async () => {
+    const to = wdTarget(), s = keySigner(); if (!to || !s) return;
+    try {
+      const p = rpc();
+      const [bal, fd] = await Promise.all([p.getBalance(s.address), p.getFeeData()]);
+      const gasPrice = fd.gasPrice || ethers.parseUnits('1', 'gwei'), fee = 21000n * gasPrice;
+      if (bal <= fee) return toast(t('pk.nothing'), true);
+      const tx = await s.sendTransaction({ to, value: bal - fee, gasLimit: 21000n, gasPrice, type: 0 });
+      toast(t('swap.sent')); await tx.wait(); toast(t('pk.sent')); pollKey(); refreshBalances();
+    } catch (err) { toast(errMsg(err), true); }
+  });
+  $('#pkWdTok').addEventListener('click', async () => {
+    const to = wdTarget(), s = keySigner(); if (!to || !s) return;
+    const tk = swap.out && !isBNB(swap.out) ? swap.out : (swap.in && !isBNB(swap.in) ? swap.in : null); if (!tk) return;
+    try {
+      const c = erc20(tk.address, s), bal = await c.balanceOf(s.address);
+      if (bal === 0n) return toast(t('pk.nothing'), true);
+      const tx = await c.transfer(to, bal); toast(t('swap.sent')); await tx.wait(); toast(t('pk.sent')); pollKey(); refreshBalances();
+    } catch (err) { toast(errMsg(err), true); }
+  });
+  async function privateSwap() {
+    const note = $('#swapNote'), s = keySigner();
+    if (!s || !swap.amountOut || !swap.route) return;
+    const toRaw = $('#pkTo').value.trim();
+    const to = toRaw ? addrOk(toRaw) : s.address;
+    if (!to) { toast(t('pk.badTo'), true); return; }
+    $('#swapBtn').disabled = true;
+    const ov = {};
+    if (needsApproval()) {
+      note.textContent = t('pk.approving', { sym: swap.in.symbol });
+      const atx = await erc20(swap.in.address, s).approve(spenderOf(swap.route), ethers.MaxUint256);
+      store.set('pkTx', atx.hash); await atx.wait(); store.del('pkTx');
+      swap.allow[swap.route.kind] = ethers.MaxUint256;
+      ov.nonce = atx.nonce + 1; // public nodes can lag a block behind; don't let them reuse the nonce
+    }
+    note.textContent = t('pk.swapping');
+    const tx = await sendSwap(s, to, ov);
+    store.set('pkTx', tx.hash);
+    note.innerHTML = `${t('swap.sent')} <a href="${net().explorer}/tx/${tx.hash}" target="_blank" rel="noopener">${short(tx.hash)}</a>`;
+    const rc = await tx.wait(); store.del('pkTx');
+    if (rc.status !== 1) throw new Error(t('tx.failed'));
+    note.innerHTML = `${t('swap.done')} <a href="${net().explorer}/tx/${tx.hash}" target="_blank" rel="noopener">${short(tx.hash)}</a>`;
+    toast(t('swap.done'));
+    $('#swapIn').value = ''; quote(); refreshBalances(); pollKey();
+  }
+  // A swap sent just before a reload: wait for it and say how it ended.
+  (async () => {
+    const h = store.get('pkTx', null); if (!h) return;
+    const rc = await rpc().waitForTransaction(h, 1, 300000).catch(() => null);
+    store.del('pkTx');
+    if (rc) { toast(rc.status === 1 ? t('swap.done') : t('tx.failed'), rc.status !== 1); refreshBalances(); pollKey(); }
+  })();
+  renderPk(); pollKey();
 
   /* token picker */
   let pickSide = 'in';
@@ -473,7 +620,7 @@
     if (pickSide === 'in') { if (swap.out && swap.out.address === tk.address) swap.out = swap.in; swap.in = tk; }
     else { if (swap.in && swap.in.address === tk.address) swap.in = swap.out; swap.out = tk; }
     $('#tokModal').hidden = true;
-    renderSwapTokens(); quote(); refreshBalances();
+    renderSwapTokens(); quote(); refreshBalances(); renderPk();
   }
   $('#tokInBtn').addEventListener('click', () => openPicker('in'));
   $('#tokOutBtn').addEventListener('click', () => openPicker('out'));
@@ -1072,6 +1219,88 @@
   applyLang();
   renderWallet();
   route();
+
+  /* ---------------- hex wall: big words drawn with hash characters ---------------- */
+  (function hexWall() {
+    const cv = $('#hexWall'); if (!cv) return;
+    const ctx = cv.getContext('2d'), HEX = '0123456789abcdef';
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let W, H, cw, ch, cols, rows, grid, mask, visible = false, last = 0, drawnLang = null;
+    const rnd = () => HEX[(Math.random() * 16) | 0];
+    function layout() {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      W = cv.clientWidth; H = cv.clientHeight;
+      if (!W || !H) { drawnLang = null; return; }
+      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const fs = W < 700 ? 6 : 7.5; cw = fs * 0.62; ch = fs * 1.15;
+      cols = Math.ceil(W / cw); rows = Math.ceil(H / ch);
+      grid = Array.from({ length: cols * rows }, rnd);
+      // the words, drawn at screen size, then sampled at each cell's centre
+      const m = document.createElement('canvas'); m.width = Math.ceil(W); m.height = Math.ceil(H);
+      const mc = m.getContext('2d');
+      const l1 = t('hex.l1'), l2 = t('hex.l2');
+      let size = H * 0.4;
+      const font = sz => `900 ${sz}px Geist, "Arial Black", "Noto Sans SC", sans-serif`;
+      mc.font = font(size);
+      const widest = Math.max(mc.measureText(l1).width, mc.measureText(l2).width);
+      if (widest > W * 0.9) size *= W * 0.9 / widest;
+      mc.font = font(size); mc.fillStyle = '#fff'; mc.textBaseline = 'alphabetic';
+      const x0 = W * 0.05;
+      mc.fillText(l1, x0, H * 0.47); mc.fillText(l2, x0, H * 0.47 + size * 0.98);
+      const d = mc.getImageData(0, 0, m.width, m.height).data;
+      mask = new Uint8Array(cols * rows);
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const x = Math.min(m.width - 1, Math.floor(c * cw + cw / 2)), y = Math.min(m.height - 1, Math.floor(r * ch + ch / 2));
+        mask[r * cols + c] = d[(y * m.width + x) * 4 + 3] > 120 ? 1 : 0;
+      }
+      drawnLang = lang; draw();
+    }
+    function draw() {
+      if (!mask) return;
+      ctx.clearRect(0, 0, W, H);
+      ctx.font = `${ch / 1.15}px "Geist Mono", ui-monospace, monospace`; ctx.textBaseline = 'top';
+      for (let pass = 0; pass < 2; pass++) {
+        ctx.fillStyle = pass ? "#ffb3c1" : "rgba(255,80,80,.10)";
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+          const i = r * cols + c; if (mask[i] !== pass) continue;
+          ctx.fillText(grid[i], c * cw, r * ch);
+        }
+      }
+    }
+    function tick(ts) {
+      if (visible && !still) {
+        if (drawnLang !== lang) layout();
+        if (ts - last > 90) { last = ts; for (let k = 0; k < grid.length * 0.04; k++) grid[(Math.random() * grid.length) | 0] = rnd(); draw(); }
+      }
+      requestAnimationFrame(tick);
+    }
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && drawnLang !== lang) layout(); }).observe(cv);
+    addEventListener('resize', () => { clearTimeout(cv._r); cv._r = setTimeout(layout, 150); });
+    (document.fonts?.ready || Promise.resolve()).then(layout);
+    requestAnimationFrame(tick);
+  })();
+
+  /* ---------------- sidebar: switcher, groups, sub-links ---------------- */
+  (function sidebar() {
+    const sw = $('#sideSwitch'); if (!sw) return;
+    sw.querySelector('[data-mark]').innerHTML = Art.mark('#F21414', '#0a0a0a');
+    const btn = sw.querySelector('.ss-btn'), menu = sw.querySelector('.ss-menu');
+    btn.addEventListener('click', e => { e.stopPropagation(); menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden)); });
+    document.addEventListener('click', e => { if (!sw.contains(e.target)) { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
+    $$('.side-grp .caret-s').forEach(c => c.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); c.closest('.side-grp').classList.toggle('open'); }));
+    $$('.side-sub [data-sort]').forEach(a => a.addEventListener('click', () => setTimeout(() => $(`#padTabs [data-sort="${a.dataset.sort}"]`)?.click(), 60)));
+    $$('.side-sub [data-smode]').forEach(a => a.addEventListener('click', () => setTimeout(() => $(`#swapMode [data-mode="${a.dataset.smode}"]`)?.click(), 60)));
+    const sync = () => {
+      const v = (location.hash.replace(/^#\/?/, '') || 'home').split('/')[0];
+      $$('.side-grp').forEach(g => { if (g.querySelector(`[data-route="${v}"]`)) g.classList.add('open'); });
+      const sort = $('#padTabs button.on')?.dataset.sort;
+      $$('.side-sub [data-sort]').forEach(a => a.classList.toggle('on', v === 'launches' && a.dataset.sort === sort));
+      $$('.side-sub [data-smode]').forEach(a => a.classList.toggle('on', v === 'swap' && a.dataset.smode === pk.mode));
+    };
+    addEventListener('hashchange', () => setTimeout(sync, 80));
+    document.addEventListener('click', () => setTimeout(sync, 120));
+    sync();
+  })();
   initReveal();
   layoutSlides();
   setTimeout(layoutSlides, 600);

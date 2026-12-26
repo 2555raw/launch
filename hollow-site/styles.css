@@ -760,3 +760,18 @@ body.app-mode .card{background:#0a0a0a;border-color:#232323}
 .side-nav .side-sub a.on{color:#fff;font-weight:500;background:none}
 .side-nav .side-sub a.on::before{content:"";position:absolute;left:-1px;top:8px;bottom:8px;width:1px;background:#fff}
 @media (max-width:1000px){.side-switch{display:none}.side-sub,.caret-s{display:none}}
+
+/* lift the app shell: charcoal instead of pure black */
+:root{--ink:#141416;--ink-2:#1a1a1d;--ink-3:#232327;--line-d:#2c2c31;--fg-2:#b4b4b8;--fg-3:#86868c}
+body.app-mode,body.app-mode .side,body.app-mode .app-top{background:#0f0f11}
+body.app-mode .app-top::before{background:radial-gradient(circle at 0 100%,transparent 13.5px,#0f0f11 14px)}
+body.app-mode main{background:#151517;border-color:#2a2a2f}
+body.app-mode .card{background:#1a1a1d;border-color:#2c2c31}
+.ss-btn,.ss-menu,.side-search{background:#18181b;border-color:#2c2c31}
+.ss-btn:hover{background:#1f1f23}
+.side-nav a{color:#e4e4e7}
+.side-nav a.on{background:#232327}
+.side-nav a:hover{background:#1c1c20}
+.side-nav .si{fill:#a1a1aa}
+.field input,#tokSearch,.watch input,.swap-row{background:#111113;border-color:#2c2c31}
+.swap-card{--gh-bg:#111113;--gh-bg2:#1a1a1d;--gh-btn:#26262b;--gh-bd:#34343a}

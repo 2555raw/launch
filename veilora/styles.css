@@ -1142,3 +1142,5 @@ body.lay-still *{animation:none!important;transition:none!important}
 /* sub-links: no highlight block or marker, just brighter text */
 body.app-mode .side-sub a.on{background:none!important;color:#fff!important}
 body.app-mode .side-sub a.on::before,body.app-mode .side-sub a.on::after{display:none!important}
+
+.th-head{border-bottom:1px solid #26262b;padding-bottom:12px}

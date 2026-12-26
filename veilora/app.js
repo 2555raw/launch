@@ -1438,6 +1438,7 @@
       amber:    { shell: '#12100c', main: '#18150f', card: '#1f1b14', line: '#352e22', deep: '#14120d', acc: '#F59E0B' },
     };
     const st = Object.assign({ name: 'graphite', acc: null, density: 'compact', corners: 'round', motion: 'on' }, store.get('theme', {}));
+    Object.assign(st, { density: 'compact', corners: 'round', motion: 'on' });
     const okHex = v => /^#[0-9a-fA-F]{6}$/.test(v);
     const apply = () => {
       const th = THEMES[st.name] || THEMES.graphite, acc = okHex(st.acc || '') ? st.acc : th.acc, r = document.documentElement.style;

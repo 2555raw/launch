@@ -1151,7 +1151,7 @@
   const X_HANDLE = '';
   if (X_HANDLE) $$('.top-x').forEach(a => { a.href = 'https://x.com/' + X_HANDLE; const h = a.querySelector('span'); if (h) h.textContent = '@' + X_HANDLE; });
   // Header search sends you to the launchpad filtered; Cmd+K / Ctrl+K focuses whichever search is on screen.
-  $('#kbdHint').textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
+  $$('.kbd-hint').forEach(k => { k.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K'; });
   function searchTo(q) {
     pad.q = q; $('#sideSearch').value = q;
     if ($('[data-view="launches"]').hidden) location.hash = '#/launches'; else renderPad();
@@ -1381,6 +1381,40 @@
   })));
 
   $$('.docs-toc a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+
+  /* install page: real origin in commands, scroll spy, live chain box, site key box */
+  $$('[data-view="install"] .origin').forEach(e => { e.textContent = location.origin; });
+  (() => {
+    const view = $('[data-view="install"]'); if (!view) return;
+    const links = $$('.rail-toc a'), targets = links.map(a => document.querySelector(a.getAttribute('href')));
+    const spy = () => {
+      if (view.hidden) return;
+      let cur = 0; targets.forEach((el, i) => { if (el && el.getBoundingClientRect().top < 140) cur = i; });
+      links.forEach((a, i) => a.classList.toggle('on', i === cur));
+    };
+    window.addEventListener('scroll', spy, { passive: true });
+    links.forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+    const keyBox = () => {
+      const k = curKey();
+      $('#inKeyHas').hidden = !k; $('#inKeyNone').hidden = !!k;
+      if (k) { $('#inKeyAddr').textContent = k.address.slice(0, 6) + '…' + k.address.slice(-4); $('#inKeyCmd').textContent = `hollow-key import hollow-key-${k.address.slice(2, 8)}.json`; }
+    };
+    $('#inKeyDl').addEventListener('click', () => $('[data-pk="dl"]').click());
+    const live = async () => {
+      if (view.hidden) return;
+      try {
+        const p = rpc(), [bn, fd] = await Promise.all([p.getBlockNumber(), p.getFeeData()]);
+        const gp = fd.gasPrice || 0n;
+        $('#inBlock').textContent = '#' + bn.toLocaleString('en-US');
+        $('#inGas').textContent = Number(ethers.formatUnits(gp, 'gwei')).toFixed(2) + ' gwei';
+        $('#inFee').textContent = '≈ ' + Number(ethers.formatEther(gp * 180000n)).toFixed(5) + ' BNB';
+      } catch {}
+    };
+    const onRoute = () => { if (!view.hidden) { keyBox(); live(); spy(); } };
+    window.addEventListener('hashchange', () => setTimeout(onRoute, 0));
+    setInterval(live, 6000); setTimeout(onRoute, 0);
+  })();
+
   initReveal();
   layoutSlides();
   setTimeout(layoutSlides, 600);

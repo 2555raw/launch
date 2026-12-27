@@ -65,7 +65,6 @@ const DocsPage = lazy(() => import('./pages/DocsPage'))
 const LegalPage = lazy(() => import('./pages/LegalPage'))
 const QuantumPage = lazy(() => import('./pages/QuantumPage'))
 const ChangelogPage = lazy(() => import('./pages/ChangelogPage'))
-const ArticlePage = lazy(() => import('./pages/ArticlePage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
 function BgLayer() {
@@ -220,7 +219,6 @@ export default function App() {
             <Route path="/docs" element={<DocsPage />} />
             <Route path="/quantum" element={<QuantumPage />} />
             <Route path="/changelog" element={<ChangelogPage />} />
-            <Route path="/article" element={<ArticlePage />} />
             <Route path="/terms" element={<LegalPage kind="terms" />} />
             <Route path="/privacy" element={<LegalPage kind="privacy" />} />
             <Route path="*" element={<NotFoundPage />} />

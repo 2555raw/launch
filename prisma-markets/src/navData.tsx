@@ -88,7 +88,6 @@ const CATALOG: NavGroup[] = [
     items: [
       { label: 'Quantum security', icon: ShieldIcon, path: '/quantum' },
       { label: 'What’s new', icon: SparkIcon, path: '/changelog' },
-      { label: 'Article', icon: BookIcon, path: '/article' },
       doc('Overview', 'overview', BookIcon),
       doc('Tokenized Baskets', 'tokenized-baskets', LayersIcon),
       doc('Tokenized Pools', 'tokenized-pools', DropIcon),

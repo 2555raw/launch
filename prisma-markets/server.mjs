@@ -137,7 +137,6 @@ const server = http.createServer((req, res) => {
 // link shared to X, Telegram or iMessage shows what it points to.
 const PAGES = [
   ['/quantum', 'Quantum security', 'Every price and chart signed with ML-DSA-65, NIST’s post-quantum standard, and verified in your browser. Check your wallet’s quantum exposure.'],
-  ['/article', 'Wall Street, meet your wallet', 'Why we built Assetria, what it does today, and what it does not do yet.'],
   ['/changelog', 'What’s new', 'Everything Assetria ships that you can see, newest first.'],
   ['/assets', 'All tokenized assets', 'Tokenized stocks, ETFs, commodities and treasuries from every issuer, side by side, with the best price across every chain.'],
   ['/rwa-baskets', 'Baskets', 'Build, buy and automate baskets of tokenized assets in one transaction.'],

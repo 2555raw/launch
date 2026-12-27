@@ -16,7 +16,7 @@ const pick = (...labels: string[]) => labels.map((l) => ALL_ITEMS.find((i) => i.
 const columns: { title: string; items: NavItem[] }[] = [
   { title: 'Markets', items: pick('All assets', 'Watchlist', 'Issuers') },
   { title: 'Earn', items: pick('Asset Yield', 'Tokenized Pools') },
-  { title: 'Trade', items: pick('Swap and Bridge', 'Portfolio') },
+  { title: 'Trade', items: pick('Swap and Bridge', 'Limit orders', 'Portfolio') },
   { title: 'Resources', items: pick('Quantum security', 'What’s new', 'Overview', 'Fees', 'Contracts and audits', 'FAQ') },
 ]
 

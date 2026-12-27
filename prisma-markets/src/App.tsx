@@ -25,6 +25,8 @@ const DocsPage = lazy(() => import('./pages/DocsPage'))
 const LegalPage = lazy(() => import('./pages/LegalPage'))
 const QuantumPage = lazy(() => import('./pages/QuantumPage'))
 const ChangelogPage = lazy(() => import('./pages/ChangelogPage'))
+const OrdersPage = lazy(() => import('./pages/OrdersPage'))
+const DeployOrdersPage = lazy(() => import('./pages/DeployOrdersPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
 function BgLayer() {
@@ -89,7 +91,7 @@ const TITLES: [string, string][] = [
   ['/copy', 'Copy a wallet'],
   ['/vaults', 'Vaults'],
   ['/strategies', 'Strategies'],
-  ['/orders', 'Orders'],
+  ['/orders', 'Limit orders'],
   ['/agent', 'Agent'],
   ['/docs', 'Docs'],
   ['/quantum', 'Quantum security'],
@@ -162,7 +164,7 @@ export default function App() {
             <Route path="/deploy/index/:chainKey" element={<Navigate to="/assets" replace />} />
             <Route path="/solana" element={<Navigate to="/assets" replace />} />
             <Route path="/orders/without-you" element={<Navigate to="/assets" replace />} />
-            <Route path="/deploy/orders" element={<Navigate to="/assets" replace />} />
+            <Route path="/deploy/orders" element={<DeployOrdersPage />} />
             <Route path="/vaults/without-you" element={<Navigate to="/assets" replace />} />
             <Route path="/deploy/vaults" element={<Navigate to="/assets" replace />} />
             <Route path="/agent/without-you" element={<Navigate to="/assets" replace />} />
@@ -174,7 +176,7 @@ export default function App() {
             <Route path="/deploy/leverage" element={<Navigate to="/assets" replace />} />
             <Route path="/vaults" element={<Navigate to="/assets" replace />} />
             <Route path="/strategies" element={<Navigate to="/assets" replace />} />
-            <Route path="/orders" element={<Navigate to="/assets" replace />} />
+            <Route path="/orders" element={<OrdersPage />} />
             <Route path="/agent" element={<Navigate to="/assets" replace />} />
             <Route path="/docs" element={<DocsPage />} />
             <Route path="/quantum" element={<QuantumPage />} />

@@ -13,7 +13,7 @@ import { scrollToId } from '../navData'
 // the page but not in the sidebar. Sections no group names fall into "More", so none is lost.
 const GROUPS: { title: string; ids: string[] }[] = [
   { title: 'Get started', ids: ['overview', 'fees', 'safety', 'faq'] },
-  { title: 'Trade', ids: ['swap-and-bridge', 'private-swaps', 'tracking-a-transfer', 'supported-chains'] },
+  { title: 'Trade', ids: ['swap-and-bridge', 'limit-orders', 'private-swaps', 'tracking-a-transfer', 'supported-chains'] },
   { title: 'Earn', ids: ['tokenized-pools', 'asset-yield'] },
   { title: 'Developers', ids: ['api', 'audit'] },
 ]

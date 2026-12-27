@@ -107,6 +107,13 @@ const TERMS: Doc = {
       ],
     },
     {
+      h: 'Limit orders',
+      c: [
+        'Limit orders run on a smart contract published for the Interface (AssetriaOrders). The contract has no administrator and cannot be upgraded or paused, and it has not been audited by a third party. An order you place authorises any person to fill it, within the limit, amount, tip and expiry you set, by drawing on the allowance you granted.',
+        'We do not guarantee that an order will be filled at a particular time or at all, even when the market reaches your limit. You can cancel an open order at any time, and revoke the allowance from your Wallet to stop every order at once.',
+      ],
+    },
+    {
       h: 'No advice and no fiduciary duty',
       c: [
         'All prices, returns, rankings, backtests, analyses, indices and other content on the Interface are provided for general information only. They may be delayed, incomplete or inaccurate, and they do not constitute investment, financial, legal, tax or other advice, a recommendation, or an offer or solicitation to buy or sell any asset.',

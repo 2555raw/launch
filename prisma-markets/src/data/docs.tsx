@@ -18,7 +18,7 @@ export const DOC_SECTIONS: DocSection[] = [
     title: 'Overview',
     blocks: [
       { kind: 'p', text: `${N} is the unified marketplace for real-world assets. Stock tokens from Ondo, xStocks, Robinhood, Coinbase and bStocks trade in one place. Every swap and bridge is priced across bridges, exchanges and intent solvers, and you sign from your own address.` },
-      { kind: 'p', text: `${N} never holds your funds. Transfers go from your own address through the routing contracts of LI.FI and the exchanges and bridges on each route, to the destination address you choose. Assetria deploys and runs no contracts of its own.` },
+      { kind: 'p', text: `${N} never holds your funds. Transfers go from your own address through the routing contracts of LI.FI and the exchanges and bridges on each route, to the destination address you choose. Limit orders use Assetria’s own contract, AssetriaOrders.` },
       { kind: 'p', text: 'Tokenized Pools lists the liquidity pools of tokenized stocks across chains, and Asset Yield puts idle stocks and USDG on Robinhood Chain to work through Uniswap v3 and Spark Savings, from your own wallet.' },
     ],
   },
@@ -51,6 +51,20 @@ export const DOC_SECTIONS: DocSection[] = [
       { kind: 'p', text: `Every asset on ${N} is a token from a third-party issuer: stocks and ETFs, gold, private credit and treasuries. How each token is backed is set out by its issuer.` },
       { kind: 'issuers' },
       { kind: 'p', text: 'Issuers decide who may hold their tokens. Tokenized stocks are generally not available to residents of the United States and of sanctioned countries. Each asset page links to the issuer’s own description and terms.' },
+    ],
+  },
+  {
+    id: 'limit-orders',
+    title: 'Limit orders',
+    blocks: [
+      { kind: 'p', text: `Limit orders buy a stock with USDG at or below your price, or sell it at or above your price, on Robinhood Chain. They run on ${N}’s own contract, AssetriaOrders, and fill in the stock’s Uniswap v3 pool.` },
+      { kind: 'defs', items: [
+        { term: 'Nothing is deposited', text: 'Placing an order records it in the contract and approves exactly what your open orders need. Your tokens stay in your wallet until a fill.' },
+        { term: 'The limit is checked onchain', text: 'At fill time the contract takes the amount from your allowance, swaps it, sends the result to your wallet and checks you received at least your limit. If not, the fill reverts and nothing moves.' },
+        { term: 'Who fills it', text: `Anyone can fill an open order, and earns the 0.2% tip set on it. ${N} runs a filler that checks open orders every few minutes, so an order can fill a few minutes after the price reaches it.` },
+        { term: 'Cancel or expire', text: 'Cancel any open order from the Orders page, or let it expire. Revoking the allowance stops every order at once.' },
+        { term: 'Not audited', text: 'The contract has no admin, no upgrade and no pause, and its source is public. It has not had a third-party audit. Start small.' },
+      ] },
     ],
   },
   {
@@ -145,7 +159,7 @@ export const DOC_SECTIONS: DocSection[] = [
         { term: 'Minimum received', text: 'Enforced onchain. If the price moves past your slippage setting, the transaction reverts.' },
         { term: 'Same-chain swaps', text: 'Atomic. A failed swap reverts completely.' },
         { term: 'Cross-chain transfers', text: 'If the bridge succeeds but the destination swap fails, you receive the bridged asset on the destination chain.' },
-        { term: 'Contracts', text: `The routing contracts belong to LI.FI and to the exchanges and bridges on each route, and are audited by their own teams. ${N} deploys no contracts of its own and has had no third-party audit.` },
+        { term: 'Contracts', text: `The routing contracts belong to LI.FI and to the exchanges and bridges on each route, and are audited by their own teams. Limit orders use ${N}’s own contract, AssetriaOrders, which has had no third-party audit.` },
         { term: 'Approvals', text: `Before a swap from an ERC-20 token, your wallet approves the aggregator's router to spend it. ${N} asks for an unlimited allowance once per token and chain so that later trades need one confirmation each; you can revoke it at any time from your wallet or a tool such as revoke.cash, and the next trade will ask again.` },
       ] },
     ],
@@ -154,12 +168,13 @@ export const DOC_SECTIONS: DocSection[] = [
     id: 'audit',
     title: 'Contracts and audits',
     blocks: [
-      { kind: 'p', text: `${N} deploys and runs no smart contracts of its own. Every transaction you sign goes to a contract run by someone else, named in your wallet before you sign.` },
+      { kind: 'p', text: `${N} has one contract of its own, AssetriaOrders, for limit orders. Everything else goes to contracts run by others. Your wallet names the contract before you sign.` },
       { kind: 'defs', items: [
+        { term: 'Limit orders', text: 'AssetriaOrders, written for Assetria: no admin, no upgrade, no pause. Not audited by a third party.' },
         { term: 'Swap and Bridge', text: 'LI.FI’s routing contracts, and the exchanges, bridges and solvers on the route it picks. Each is audited by its own team.' },
         { term: 'Asset Yield', text: 'The Uniswap v3 position manager on Robinhood Chain for stock bands, and Spark Savings USDG for cash. Both are audited by their own teams.' },
         { term: 'Tokenized assets', text: 'Each token is issued and controlled by its issuer, under the issuer’s own terms.' },
-        { term: `${N} itself`, text: `The site has had no third-party audit. Check every transaction in your wallet before you sign it.` },
+        { term: `${N} itself`, text: `Neither the site nor AssetriaOrders has had a third-party audit. Check every transaction in your wallet before you sign it.` },
       ] },
     ],
   },

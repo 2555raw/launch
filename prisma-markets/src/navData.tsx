@@ -36,6 +36,7 @@ const CATALOG: NavGroup[] = [
     items: [
       { label: 'Swap and Bridge', icon: SwapIcon, path: '/', action: 'swap' },
       { label: 'Swap to another wallet', icon: LockIcon, path: '/', action: 'private' },
+      { label: 'Limit orders', icon: TargetIcon, path: '/orders' },
       { label: 'Portfolio', icon: BriefcaseIcon, path: '/portfolio' },
       { label: 'The Assetria app', icon: SparkIcon, path: '/app', divider: true },
     ],
@@ -47,6 +48,7 @@ const CATALOG: NavGroup[] = [
       { label: 'Quantum security', icon: ShieldIcon, path: '/quantum' },
       { label: 'What’s new', icon: SparkIcon, path: '/changelog' },
       doc('Overview', 'overview', BookIcon),
+      doc('Limit orders', 'limit-orders', TargetIcon),
       doc('Tokenized Pools', 'tokenized-pools', DropIcon),
       doc('Asset Yield', 'asset-yield', PercentIcon),
       doc('API', 'api', DocIcon),
@@ -68,7 +70,7 @@ const pick = (...labels: string[]) => labels.map((l) => {
 // The main menu: five entries, a few destinations each.
 export const NAV_GROUPS: NavGroup[] = [
   { label: 'Markets', match: ['/assets', '/issuers', '/watchlist'], items: pick('All assets', 'Stocks', 'ETFs and Index Funds', 'Commodities', 'Treasuries', 'Watchlist') },
-  { label: 'Trade', match: ['/'], items: [], link: pick('Swap and Bridge')[0] },
+  { label: 'Trade', match: ['/', '/orders'], items: pick('Swap and Bridge', 'Limit orders') },
   { label: 'Earn', match: ['/yield', '/rwa-pools'], items: pick('Asset Yield', 'Tokenized Pools') },
   { label: 'Portfolio', match: ['/portfolio', '/profile'], items: [], link: { label: 'Portfolio', icon: BriefcaseIcon, path: '/portfolio' } },
   { label: 'Docs', match: ['/docs', '/quantum'], items: [], link: { label: 'Docs', icon: BookIcon, path: '/docs' } },

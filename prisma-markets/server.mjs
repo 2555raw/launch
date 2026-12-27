@@ -10,6 +10,7 @@ import { pqKey, pqOpen, pqSign } from './scripts/pq-lib.mjs'
 import { createHash } from 'node:crypto'
 import { signedQuote } from './scripts/quote-proxy.mjs'
 import { proxyImage } from './scripts/img-proxy.mjs'
+import { startOrdersKeeper } from './scripts/orders-keeper.mjs'
 
 const ROOT = resolve('dist')
 const PORT = Number(process.env.PORT ?? 8080)
@@ -125,6 +126,7 @@ const PAGES = [
   ['/quantum', 'Quantum security', 'Every price and chart signed with ML-DSA-65, NIST’s post-quantum standard, and verified in your browser. Check your wallet’s quantum exposure.'],
   ['/changelog', 'What’s new', 'Everything Assetria ships that you can see, newest first.'],
   ['/assets', 'All tokenized assets', 'Tokenized stocks, ETFs, commodities and treasuries from every issuer, side by side, with the best price across every chain.'],
+  ['/orders', 'Limit orders', 'Buy a tokenized stock at your price or lower, or sell it at your price or higher, from your own wallet.'],
   ['/issuers', 'Issuers', 'Every issuer of tokenized assets, side by side.'],
   ['/portfolio', 'Portfolio', 'Everything you hold, across every chain.'],
   ['/docs', 'Docs', 'How Assetria works.'],
@@ -180,4 +182,4 @@ async function warmCandles() {
   setTimeout(warmCandles, 25 * 60_000)
 }
 
-
+startOrdersKeeper()

@@ -48,7 +48,7 @@ export function Footer() {
         <Box sx={{ display: 'grid', gap: { xs: 5, md: 4 }, gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(3, minmax(0, 1fr))', lg: 'minmax(0, 2.2fr) repeat(5, minmax(0, 1fr))' } }}>
           <Box sx={{ gridColumn: { xs: '1 / -1', lg: 'auto' }, pr: { lg: 6 } }}>
             <Wordmark size={24} />
-            <Typography sx={{ ...t.type.body, color: t.color.textMuted, mt: 2.5, maxWidth: 340 }}>The unified marketplace for tokenized stocks, ETFs, commodities and every other on-chain asset, across 50+ chains.</Typography>
+            <Typography sx={{ ...t.type.body, color: t.color.textMuted, mt: 2.5, maxWidth: 340 }}>The unified marketplace for tokenized stocks, ETFs, commodities and every other on-chain asset, reachable from 50+ chains.</Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 3 }}>
               <Box sx={{ ml: '-9px' }}>
                 <XLink size={16} />

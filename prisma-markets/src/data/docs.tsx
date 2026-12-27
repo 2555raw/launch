@@ -170,7 +170,7 @@ export const DOC_SECTIONS: DocSection[] = [
     blocks: [
       { kind: 'p', text: `${N} has one contract of its own, AssetriaOrders, for limit orders. Everything else goes to contracts run by others. Your wallet names the contract before you sign.` },
       { kind: 'defs', items: [
-        { term: 'Limit orders', text: 'AssetriaOrders, written for Assetria: no admin, no upgrade, no pause. Not audited by a third party.' },
+        { term: 'Limit orders', text: 'AssetriaOrders at 0x4694dd917a80faab64b0c2f818068f76d8e7de18 on Robinhood Chain, written for Assetria: no admin, no upgrade, no pause. Source in contracts/AssetriaOrders.sol. Not audited by a third party.' },
         { term: 'Swap and Bridge', text: 'LI.FI’s routing contracts, and the exchanges, bridges and solvers on the route it picks. Each is audited by its own team.' },
         { term: 'Asset Yield', text: 'The Uniswap v3 position manager on Robinhood Chain for stock bands, and Spark Savings USDG for cash. Both are audited by their own teams.' },
         { term: 'Tokenized assets', text: 'Each token is issued and controlled by its issuer, under the issuer’s own terms.' },

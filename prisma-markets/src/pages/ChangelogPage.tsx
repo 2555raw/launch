@@ -7,6 +7,8 @@ import { Page, PageHero } from './common'
 type Entry = { date: string; tag: 'New' | 'Improved' | 'Security'; title: string; body: string; to?: string }
 
 const ENTRIES: Entry[] = [
+  { date: '27 December 2026', tag: 'New', title: 'Limit orders', body: 'Buy a tokenized stock on Robinhood Chain at your price or lower, or sell it at your price or higher. Your tokens stay in your wallet until the order fills, the contract checks your price itself, and you can cancel any time. It runs on AssetriaOrders, our own contract, which has not had a third-party audit yet.', to: '/orders' },
+  { date: '27 December 2026', tag: 'Improved', title: 'A simpler Assetria', body: 'Features that depended on contracts we did not write or control are gone. What is left is swapping, bridging, earning, limit orders and your portfolio.' },
   { date: '14 December 2026', tag: 'Security', title: 'Signed transaction previews', body: 'Every swap route now arrives with a post-quantum signed preview of the exact transaction. Your browser checks it before your wallet opens, and refuses anything that was changed on the way.', to: '/quantum' },
   { date: '14 December 2026', tag: 'Security', title: 'Hardened security headers', body: 'The site can no longer be framed by other pages, never sniffs content types, sends a strict referrer and blocks camera, microphone and location access. HTTPS is enforced with HSTS.' },
   { date: '12 December 2026', tag: 'Security', title: 'Post-quantum private channel', body: 'Followed wallets and alert settings are now sealed in your browser with ML-KEM-768 (NIST FIPS 203) and X25519 before they reach our server, and replies come back sealed. Test it live on the Quantum page.', to: '/quantum' },

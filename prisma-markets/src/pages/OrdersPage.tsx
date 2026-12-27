@@ -1,15 +1,17 @@
 // Limit orders on Robinhood Chain, through Assetria's own contract (contracts/AssetriaOrders.sol). Place an
 // order to buy a stock with USDG at or below a price, or to sell one at or above a price. Tokens stay in
 // the wallet until a fill; any open order can be cancelled.
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Avatar, Box, Button, InputBase, Typography } from '@mui/material'
 import { useQueryClient } from '@tanstack/react-query'
-import type { Address } from 'viem'
+import { erc20Abi, type Address } from 'viem'
+import { useQuery } from '@tanstack/react-query'
 import { t, z } from '../theme/tokens'
 import { Bt, Lt, In } from '../theme/styles'
 import { ROBINHOOD, useAssets, useChains } from '../lib/api'
 import { describeError, explorerTx, type ChainX } from '../lib/lifi'
-import { PHASE_LABEL, USDG, fmtPrice, fmtQty, fromRaw, poolFor, stockTokens, toRaw, usePools, type Phase, type Pool } from '../lib/pools'
+import { PHASE_LABEL, USDG, client, fmtPrice, fmtQty, fromRaw, poolFor, stockTokens, toRaw, usePools, type Phase, type Pool } from '../lib/pools'
 import { ORDERS_ADDRESS, cancelOrder, ordersLive, pendingNeed, placeOrder, useLimitOrders, type LimitOrder } from '../lib/limitOrders'
 import { resolveImg } from '../lib/img'
 import { useWallet } from '../components/wallet/WalletProvider'
@@ -49,7 +51,8 @@ export default function OrdersPage() {
       .sort((a, b) => b.pool.liquidityUsd - a.pool.liquidityUsd)
   }, [assets.data, pools.data])
 
-  const [ticker, setTicker] = useState('')
+  const [params] = useSearchParams()
+  const [ticker, setTicker] = useState(params.get('t') ?? '')
   const m = markets.find((x) => x.stock.ticker === ticker) ?? markets[0]
   const [side, setSide] = useState<'buy' | 'sell'>('buy')
   const [amount, setAmount] = useState('')
@@ -59,6 +62,14 @@ export default function OrdersPage() {
   const [error, setError] = useState<string | null>(null)
   const [tx, setTx] = useState<string | null>(null)
 
+  const payToken = (side === 'buy' ? USDG.address : m?.stock.address) as Address | undefined
+  const balance = useQuery({
+    queryKey: ['order-balance', account?.address, payToken],
+    queryFn: () => client().readContract({ address: payToken!, abi: erc20Abi, functionName: 'balanceOf', args: [account!.address] }),
+    enabled: !!account && !!payToken,
+    refetchInterval: 30_000,
+  })
+  useEffect(() => { setAmount('') }, [side, ticker])
   const price = m?.pool.priceUsd ?? 0
   const lim = Number(limit) || price
   const qty = Number(amount) || 0
@@ -66,6 +77,9 @@ export default function OrdersPage() {
   const getDec = side === 'buy' ? m?.stock.decimals ?? 18 : USDG.decimals
   const amountIn = toRaw(qty, payDec)
   const tip = (amountIn * TIP_BPS) / 10_000n
+  const bal = balance.data
+  const short = bal !== undefined && amountIn + tip > bal
+  const maxHuman = bal !== undefined ? fromRaw((bal * 10_000n) / (10_000n + TIP_BPS), payDec) : 0
   const receive = side === 'buy' ? (lim > 0 ? qty / lim : 0) : qty * lim
   const minOut = toRaw(receive, getDec)
   const ticks = side === 'buy' ? 'USDG' : m?.stock.ticker ?? ''
@@ -73,7 +87,7 @@ export default function OrdersPage() {
   const fillsNow = side === 'buy' ? lim >= price : lim <= price
 
   const ctx = () => ({ walletClient: walletClient!, account: account!, chain, switchChain, onPhase: setPhase })
-  const refresh = () => qc.invalidateQueries({ queryKey: ['limit-orders'] })
+  const refresh = () => { qc.invalidateQueries({ queryKey: ['limit-orders'] }); qc.invalidateQueries({ queryKey: ['order-balance'] }) }
 
   const submit = async () => {
     if (!account || !walletClient) return openWalletMenu()
@@ -140,7 +154,14 @@ export default function OrdersPage() {
               {markets.map((x) => <option key={x.stock.ticker} value={x.stock.ticker} style={{ background: '#0b0b0e' }}>{x.stock.ticker} · {x.stock.name}</option>)}
             </Box>
 
-            <Typography sx={{ ...label, mt: 2.5 }}>{side === 'buy' ? 'Spend' : 'Sell'}</Typography>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 2.5 }}>
+              <Typography sx={label}>{side === 'buy' ? 'Spend' : 'Sell'}</Typography>
+              {bal !== undefined && (
+                <Box component="button" type="button" onClick={() => setAmount(String(Math.floor(maxHuman * 1e6) / 1e6))} sx={{ all: 'unset', cursor: 'pointer', ...label, '&:hover': { color: t.color.text } }}>
+                  Balance {fmtQty(fromRaw(bal, payDec))} · Max
+                </Box>
+              )}
+            </Box>
             <Box sx={field}>
               <InputBase value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ''))} placeholder="0.00" inputProps={{ inputMode: 'decimal', 'aria-label': 'Amount' }} sx={{ flex: 1, color: t.color.text, fontSize: 18 }} />
               <Typography sx={{ color: t.color.textMuted, fontSize: 14 }}>{ticks}</Typography>
@@ -165,8 +186,8 @@ export default function OrdersPage() {
               <Line k="Approval" v={`Exactly what your open orders need`} />
             </Box>
 
-            <Button fullWidth onClick={submit} disabled={!!account && (!(amountIn > 0n) || !(minOut > 0n) || busy(phase))} sx={{ ...Bt, height: 48, mt: 3 }}>
-              {!account ? 'Connect wallet' : busy(phase) ? PHASE_LABEL[phase] : `Place ${side} order`}
+            <Button fullWidth onClick={submit} disabled={!!account && (!(amountIn > 0n) || !(minOut > 0n) || short || busy(phase))} sx={{ ...Bt, height: 48, mt: 3 }}>
+              {!account ? 'Connect wallet' : busy(phase) ? PHASE_LABEL[phase] : short ? `Not enough ${ticks}` : `Place ${side} order`}
             </Button>
             {error && <Typography sx={{ fontSize: 13, color: t.color.red, mt: 1.5 }}>{error}</Typography>}
             {tx && (
@@ -212,11 +233,17 @@ export default function OrdersPage() {
         {[
           ['Your tokens stay put', 'Nothing is deposited. At fill time the contract takes the amount from your allowance, swaps it in the Uniswap v3 pool and sends the result straight to your wallet.'],
           ['The limit is enforced onchain', 'The contract checks what you received against your limit in the same transaction. If the pool pays less, the fill reverts and nothing moves.'],
-          ['Not audited yet', `The contract has no admin and no upgrade, and its source is public, but it has not had a third-party audit. Start small.${ORDERS_ADDRESS ? ` Contract: ${ORDERS_ADDRESS.slice(0, 6)}…${ORDERS_ADDRESS.slice(-4)}.` : ''}`],
-        ].map(([h, p]) => (
+          ['Not audited yet', 'The contract has no admin and no upgrade, and its source is public, but it has not had a third-party audit. Start small.'],
+        ].map(([h, p], i) => (
           <Panel key={h} sx={{ p: 3 }}>
             <Typography sx={{ fontSize: 16, fontWeight: 500, color: t.color.text }}>{h}</Typography>
             <Typography sx={{ ...t.type.small, color: t.color.textMuted, mt: 1 }}>{p}</Typography>
+            {i === 2 && ORDERS_ADDRESS && (
+              <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mt: 1.5 }}>
+                <Box component="a" href={`https://robin.etherscan.io/address/${ORDERS_ADDRESS}`} target="_blank" rel="noopener noreferrer" sx={{ ...t.type.small, color: t.color.text, display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>Contract <ExternalIcon size={12} /></Box>
+                <Box component="a" href="https://github.com/2555raw/launch/blob/claude/modest-lamport-0e2nfg/prisma-markets/contracts/AssetriaOrders.sol" target="_blank" rel="noopener noreferrer" sx={{ ...t.type.small, color: t.color.text, display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>Source code <ExternalIcon size={12} /></Box>
+              </Box>
+            )}
           </Panel>
         ))}
       </Box>

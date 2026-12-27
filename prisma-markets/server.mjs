@@ -84,6 +84,11 @@ const server = http.createServer((req, res) => {
     return
   }
   if (req.method === 'GET' && req.url === '/api/pq/key') { res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-cache' }); return res.end(JSON.stringify(pqKey())) }
+  if (req.method === 'GET' && req.url === '/sitemap.xml') {
+    const urls = ['/', '/assets', ...PAGES.map(([p]) => p).filter((p) => p !== '/assets')]
+    res.writeHead(200, { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' })
+    return res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>https://assetria.xyz${u}</loc></url>`).join('\n')}\n</urlset>\n`)
+  }
   if (req.method === 'GET' && req.url === '/api/push/key') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ key: pushKey() })) }
   if (req.method === 'GET' && req.url.startsWith('/api/quote?')) {
     const ip = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? '').split(',')[0].trim()
@@ -127,6 +132,9 @@ const PAGES = [
   ['/changelog', 'What’s new', 'Everything Assetria ships that you can see, newest first.'],
   ['/assets', 'All tokenized assets', 'Tokenized stocks, ETFs, commodities and treasuries from every issuer, side by side, with the best price across every chain.'],
   ['/orders', 'Limit orders', 'Buy a tokenized stock at your price or lower, or sell it at your price or higher, from your own wallet.'],
+  ['/yield', 'Asset Yield', 'Put tokenized stocks to work in their Uniswap pools, or park USDG in savings, from your own wallet.'],
+  ['/rwa-pools', 'Tokenized Pools', 'Every pool for tokenized stocks on Robinhood Chain, with its liquidity, volume and fees.'],
+  ['/watchlist', 'Watchlist', 'The tokenized assets you follow, in one list.'],
   ['/issuers', 'Issuers', 'Every issuer of tokenized assets, side by side.'],
   ['/portfolio', 'Portfolio', 'Everything you hold, across every chain.'],
   ['/docs', 'Docs', 'How Assetria works.'],

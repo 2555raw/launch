@@ -384,9 +384,10 @@ const WITH = [
   { icon: <BuildingIcon size={18} />, text: 'Every issuer side by side' },
   { icon: <LayersIcon size={18} />, text: '50+ chains in one place' },
   { icon: <CheckIcon size={18} />, text: 'Tracked until it lands' },
+  { icon: <ArrowRightIcon size={18} />, text: 'Limit orders that wait in your wallet' },
   { icon: <LockIcon size={18} />, text: 'Non-custodial: your keys, your assets' },
 ]
-const WITHOUT = ['One DEX, one price', 'One issuer at a time', 'A new bridge for every chain', 'Transfers you have to babysit', 'Custody risk on every trade']
+const WITHOUT = ['One DEX, one price', 'One issuer at a time', 'A new bridge for every chain', 'Transfers you have to babysit', 'Watching the chart to buy the dip', 'Custody risk on every trade']
 
 const SAFE: { h: string; p: string; to?: string }[] = [
   { h: 'Post-quantum signed data', p: 'Every price, pool and chart we serve is signed with ML-DSA-65, NIST’s post-quantum signature standard, and checked in your browser before you see it.', to: '/quantum' },

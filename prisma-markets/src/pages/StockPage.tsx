@@ -81,6 +81,7 @@ export default function StockPage() {
           <Typography sx={{ fontSize: 16, fontWeight: 500 }}>Act on it</Typography>
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 2 }}>
             {stock && <Button component={Link} to={`/?buy=${stock.address}&chain=${ic.id}&sym=${encodeURIComponent(stock.symbol)}&dec=${stock.decimals}#swap`} sx={{ ...Bt, height: 40, px: 2.25 }}>Buy {asset?.ticker}</Button>}
+            {stock && pool && ic.id === ROBINHOOD_INDEX.id && <Button component={Link} to={`/orders?t=${encodeURIComponent(asset?.ticker ?? '')}`} sx={{ ...Lt, height: 40, px: 2 }}>Set a limit order</Button>}
             {asset && <Button onClick={() => watch.toggle(asset.ticker)} aria-pressed={starred} sx={{ ...Lt, height: 40, px: 2 }}>{starred ? '★ On your watchlist' : '☆ Watch'}</Button>}
           </Box>
         </Panel>

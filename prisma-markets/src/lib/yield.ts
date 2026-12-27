@@ -2,7 +2,7 @@
 // only. A stock goes into a one-sided Uniswap v3 band just above its price: it earns the pool fee on
 // every trade that reaches the band and is sold only if the price climbs through it. Cash (USDG) goes
 // into Spark Savings USDG, an ERC-4626 vault that accrues the Spark rate every second. Every call is
-// built here and signed in the wallet; Verdex holds nothing and adds no contract.
+// built here and signed in the wallet; Assetria holds nothing and adds no contract.
 import { useQuery } from '@tanstack/react-query'
 import { encodeFunctionData, erc20Abi, formatUnits, parseAbi, type Address } from 'viem'
 import type { Asset } from './api'

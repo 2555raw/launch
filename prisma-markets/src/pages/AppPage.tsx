@@ -1,18 +1,17 @@
-// The Verdex app: install it on a phone or a computer, and what it does once installed.
+// The Assetria app: install it on a phone or a computer, and what it does once installed.
 import { useEffect, useState } from 'react'
 import { Box, Button, Typography } from '@mui/material'
 import { Link as RouterLink } from 'react-router-dom'
 import { BRAND, t } from '../theme/tokens'
 import { Bt, Lt, Vg } from '../theme/styles'
 import { canPromptInstall, isIOS, isStandalone, onInstallPromptChange, promptInstall } from '../lib/pwa'
-import { pushSupported } from '../lib/push'
 import { EarlyGate } from '../components/EarlyGate'
 import { Page, PageHero, Panel } from './common'
 
 const FEATURES = [
   ['On your home screen', `Opens full screen, like any app, straight into ${BRAND.name}. The shell is cached, so it opens fast even on a bad connection.`],
-  ['Notifications', 'A push when an order fills, a plan runs, a vault rebalances, your agent trades, or a loan or option of yours moves.'],
-  ['Shortcuts', 'Long-press the icon for Portfolio, Notifications, Term loans and Options.'],
+  ['Price alerts', 'Watch a stock and get told when it crosses the level you set, while the app is open.'],
+  ['Shortcuts', 'Long-press the icon for Markets and Portfolio.'],
   ['Same wallet, same keys', 'Connect the wallet app you already use. Assetria never holds your keys or your funds.'],
 ]
 
@@ -28,18 +27,18 @@ export default function AppPage() {
       <Page>
         <PageHero label="The Assetria app" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>New</Box>}
           title={<>Assetria,<br />in your pocket.</>}
-          lead="Install Assetria on your phone in two taps: no app store, no account, nothing to download but the app itself. It opens full screen from your home screen and tells you when your orders fill, your plans run and your agent trades." />
+          lead="Install Assetria on your phone in two taps: no app store, no account, nothing to download but the app itself. It opens full screen from your home screen, with your markets, watchlist and portfolio one tap away." />
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) minmax(0,1fr)' }, gap: 2.5, mt: 4, alignItems: 'start' }}>
           <Panel sx={{ p: { xs: 2.5, md: 3 } }}>
             <Typography sx={{ fontSize: 16, fontWeight: 500 }}>{installed ? 'You are in the app' : 'Install it'}</Typography>
             {installed ? (
-              <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 1 }}>Assetria is running from your home screen. Turn on notifications next.</Typography>
+              <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 1 }}>Assetria is running from your home screen.</Typography>
             ) : ios ? (
               <Box component="ol" sx={{ fontSize: 14, color: t.color.textMuted, pl: 2.5, mt: 1.5, display: 'grid', gap: 1 }}>
                 <li>Open {location.host} in Safari.</li>
                 <li>Tap the Share button at the bottom.</li>
                 <li>Tap Add to Home Screen, then Add.</li>
-                <li>Open Assetria from the home screen and turn on notifications.</li>
+                <li>Open Assetria from the home screen.</li>
               </Box>
             ) : (
               <>
@@ -49,7 +48,7 @@ export default function AppPage() {
             )}
             {msg && <Typography sx={{ fontSize: 12, color: t.color.mark, mt: 1.5 }}>{msg}</Typography>}
             <Box sx={{ display: 'flex', gap: 1, mt: 2.5, flexWrap: 'wrap' }}>
-              <Button component={RouterLink} to="/notifications" sx={{ ...(installed || !ios ? Bt : Lt), backdropFilter: 'none', height: 40, px: 2 }}>{pushSupported() ? 'Turn on notifications' : 'Notifications'}</Button>
+              <Button component={RouterLink} to="/watchlist" sx={{ ...(installed || !ios ? Bt : Lt), backdropFilter: 'none', height: 40, px: 2 }}>Open your watchlist</Button>
               <Button component={RouterLink} to="/portfolio" sx={{ ...Lt, backdropFilter: 'none', height: 40, px: 2 }}>Portfolio</Button>
             </Box>
           </Panel>

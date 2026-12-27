@@ -6,8 +6,7 @@ import { useQueries } from '@tanstack/react-query'
 import { t, z } from '../theme/tokens'
 import { Bt, Lt, Vg } from '../theme/styles'
 import { useAssets } from '../lib/api'
-import { stockTokens, usePools } from '../lib/pools'
-import { poolFor } from '../lib/autopilot'
+import { stockTokens, usePools, poolFor } from '../lib/pools'
 import { moveOver, readCandles } from '../lib/candles'
 import { askNotify, useWatch, watch } from '../lib/watch'
 import { resolveImg } from '../lib/img'
@@ -52,7 +51,6 @@ export default function WatchlistPage() {
                     <Box sx={{ display: { xs: 'none', md: 'block' } }}><Spark candles={cs.slice(-30)} w={100} h={28} /></Box>
                     <Box sx={{ display: 'flex', gap: 0.75, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
                       <Button onClick={() => setForm({ tk: r.tk, dir: 'above', level: r.pool ? (r.pool.priceUsd * 1.05).toFixed(2) : '' })} sx={{ ...Lt, backdropFilter: 'none', height: 30, px: 1.25, fontSize: 12 }}>Alert</Button>
-                      <Button component={Link} to="/orders/without-you" sx={{ ...Lt, backdropFilter: 'none', height: 30, px: 1.25, fontSize: 12 }}>Order</Button>
                       <Button onClick={() => watch.toggle(r.tk)} sx={{ ...Lt, backdropFilter: 'none', height: 30, px: 1.25, fontSize: 12, color: t.color.textMuted }}>Remove</Button>
                     </Box>
                   </Box>

@@ -3,7 +3,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import { Avatar, Box, Button, Collapse, Typography } from '@mui/material'
 import { Link, useNavigate } from 'react-router-dom'
 import { BRAND, ease, fonts, nt, t, z } from '../theme/tokens'
-import { Bt, In, Lt, Vg, fH, tn } from '../theme/styles'
+import { Bt, In, Lt, fH, tn } from '../theme/styles'
 import { Reveal, Stagger, StaggerItem } from '../components/motion'
 import { ArrowRightIcon, ArrowUpRightIcon, BarsIcon, BuildingIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, LayersIcon, LockIcon, MinusIcon, PlusIcon, SwapIcon, UsersIcon } from '../components/icons'
 import { Chip, Container, CountUp, Pill, RoundButton, SectionHead, Tag } from '../components/ui'
@@ -346,7 +346,7 @@ function ServicesSection() {
 const STEPS = [
   { n: '01', title: 'Connect and pick', tag: 'Any wallet', body: 'Connect a wallet and pick any tokenized stock, ETF, commodity or token, on any chain.' },
   { n: '02', title: 'Compare and swap', tag: 'One signature', body: 'Every route is priced live across DEXs, bridges and solvers. The best return comes first.' },
-  { n: '03', title: 'Track and hold', tag: 'Non-custodial', body: 'Tracked until it lands. Then lend or borrow against it, from your own address.' },
+  { n: '03', title: 'Track and hold', tag: 'Non-custodial', body: 'Tracked until it lands in your own address. Nothing is ever held by us.' },
 ]
 
 function ProcessSection() {
@@ -390,7 +390,7 @@ const WITHOUT = ['One DEX, one price', 'One issuer at a time', 'A new bridge for
 
 const SAFE: { h: string; p: string; to?: string }[] = [
   { h: 'Post-quantum signed data', p: 'Every price, pool and chart we serve is signed with ML-DSA-65, NIST’s post-quantum signature standard, and checked in your browser before you see it.', to: '/quantum' },
-  { h: 'A private channel to our server', p: 'Anything personal, like the wallets you follow or a gift claim, is sealed in your browser with ML-KEM-768 and X25519 before it leaves, so a recording of it today cannot be read later.' },
+  { h: 'A private channel to our server', p: 'Anything personal, like the wallets you follow for price alerts, is sealed in your browser with ML-KEM-768 and X25519 before it leaves, so a recording of it today cannot be read later.' },
   { h: 'Encrypted on your device', p: 'Private settings are stored with AES-256-GCM under a key your browser creates and can never export.' },
   { h: 'Non-custodial, you sign everything', p: `${BRAND.name} never holds your funds or keys. Each trade is shown in full before your own wallet asks you to approve it.` },
 ]
@@ -592,60 +592,6 @@ function FaqSection() {
   )
 }
 
-function NextSection() {
-  const navigate = useNavigate()
-  const go = (path: string) => { navigate(path); window.scrollTo({ top: 0 }) }
-  return (
-    <Container sx={{ pt: t.layout.sectionTop }}>
-      <Reveal y={16}>
-        <Box sx={{ ...In, position: 'relative', overflow: 'hidden', p: { xs: 3, md: 6 }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.2fr 1fr' }, gap: { xs: 4, md: 6 }, alignItems: 'center' }}>
-          <Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <Pill>Agent</Pill>
-              <Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>New</Box>
-            </Box>
-            <Typography component="h2" sx={{ ...t.type.h2, color: t.color.text, mt: 3 }}>
-              Say it. Approve it.
-            </Typography>
-            <Typography sx={{ ...t.type.lead, color: t.color.textMuted, mt: 2, maxWidth: 520 }}>
-              Ask for a limit order, a weekly buy or a whole vault in plain words. The agent reads the market and your wallet and drafts the action as a card. Nothing happens until you approve it and your wallet confirms. Bring your own Anthropic or OpenAI key; it stays in your browser.
-            </Typography>
-            <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', mt: 4 }}>
-              <Button onClick={() => go('/agent')} sx={{ ...Bt }}>
-                Open the agent
-              </Button>
-              <Button onClick={() => go('/vaults')} sx={{ ...Lt, backdropFilter: 'none' }}>
-                Vaults
-              </Button>
-            </Box>
-          </Box>
-          <Box sx={{ display: 'grid', gap: 1.25 }}>
-            <Box sx={{ justifySelf: 'end', maxWidth: '85%', px: 2, py: 1.25, borderRadius: '16px 16px 4px 16px', background: t.color.accent, color: t.color.onAccent, fontSize: 14, fontWeight: 500 }}>Buy $250 of NVDA if it drops 5%</Box>
-            {['Pricing NVDA', 'Drafting buy order on NVDA'].map((l) => (
-              <Typography key={l} sx={{ fontSize: 12, color: t.color.textLabel, display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', background: t.color.mark }} /> {l}
-              </Typography>
-            ))}
-            <Box sx={{ p: 2, borderRadius: t.radius.card, background: t.color.tile, border: '1px solid rgba(90,138,245,.35)' }}>
-              <Typography sx={{ fontSize: 11, color: t.color.textLabel, letterSpacing: '.04em', textTransform: 'uppercase' }}>Order · needs your approval</Typography>
-              <Typography sx={{ fontSize: 16, fontWeight: 500, mt: 0.5 }}>Limit buy: $250 below $217</Typography>
-              <Typography sx={{ fontSize: 12, color: t.color.textMuted, mt: 0.5 }}>NVDA on Robinhood Chain · paid in USDG · until cancelled · now $228.92</Typography>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 1.5 }}>
-                <Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>Approved</Box>
-                <Typography sx={{ fontSize: 12, color: t.color.textMuted }}>Saved to Orders. The fill is confirmed in your wallet.</Typography>
-              </Box>
-            </Box>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', px: 0.5, pt: 0.5, fontSize: 13, color: t.color.textMuted }}>
-              <span>Proposes. Never places.</span>
-              <Box component="span" sx={{ color: t.color.mark, fontWeight: 500 }}>You sign every trade</Box>
-            </Box>
-          </Box>
-        </Box>
-      </Reveal>
-    </Container>
-  )
-}
-
 function CtaSection() {
   const navigate = useNavigate()
   return (
@@ -687,7 +633,6 @@ export function Features() {
       <WhySection />
       <IssuersSection />
       <FaqSection />
-      <NextSection />
       <CtaSection />
     </Box>
   )

@@ -159,7 +159,6 @@ const issuerLogoFiles: Record<string, string> = {
   Theo: '/logos/issuers/theo.png',
   Backed: '/logos/issuers/backed.png',
   Kamino: '/img/cdn_kamino_finance__kamino.svg',
-  Verdex: '/favicon-verdex.svg',
 }
 export const ISSUER_LOGOS: Record<string, string> = Object.fromEntries(Object.entries(issuerLogoFiles).map(([k, v]) => [k, pub(v)]))
 

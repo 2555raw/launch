@@ -168,8 +168,8 @@ function Checker() {
 const TODAY = [
   { h: 'Post-quantum signed data', p: `Every price, pool, index and chart that ${BRAND.name} serves is signed with ML-DSA-65, the lattice-based signature standardised by NIST in FIPS 204. Your browser verifies each signature before the data is shown, and rejects anything that does not match.` },
   { h: 'Nothing to harvest', p: `${BRAND.name} is non-custodial: it never holds private keys, seed phrases or funds, so there is no key store that could be collected today and broken later.` },
-  { h: 'Private by construction', p: 'Anything personal that reaches our server, the wallets you follow for alerts and gift claims, is sealed in your browser with a hybrid of ML-KEM-768 (FIPS 203) and X25519 before it leaves. A recording of that traffic stays unreadable unless both the lattice and the curve are broken.' },
-  { h: 'Encrypted on your device', p: 'The AI model key you give the agent and the wallets you follow are stored with AES-256-GCM under a key your browser generates and can never export. Nothing private sits in plain text in local storage.' },
+  { h: 'Private by construction', p: 'Anything personal that reaches our server, the wallets you follow for alerts, is sealed in your browser with a hybrid of ML-KEM-768 (FIPS 203) and X25519 before it leaves. A recording of that traffic stays unreadable unless both the lattice and the curve are broken.' },
+  { h: 'Encrypted on your device', p: 'The wallets you follow and your alert settings are stored with AES-256-GCM under a key your browser generates and can never export. Nothing private sits in plain text in local storage.' },
   { h: 'Signed transaction previews', p: 'Swap routes come from our server with a preview of the exact transaction, signed with ML-DSA-65: chain, contract, value, a hash of the calldata, the token spender and an expiry. Before your wallet is asked to sign, the browser checks the signature and that the transaction matches the preview, and stops if it does not.' },
   { h: 'Open verification', p: 'The public key is published at /api/pq/key and every API response carries its signature in the x-pq-sig header, so anyone can verify our data independently.' },
 ]
@@ -185,7 +185,7 @@ const ROADMAP = [
 const SNIPPET = `import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js'
 
 const key = await (await fetch('/api/pq/key')).json()
-const res = await fetch('/api/indexes')
+const res = await fetch('/api/assets')
 const body = new Uint8Array(await res.arrayBuffer())
 const sig = Uint8Array.from(atob(res.headers.get('x-pq-sig')), c => c.charCodeAt(0))
 const pk = Uint8Array.from(atob(key.publicKey), c => c.charCodeAt(0))
@@ -239,7 +239,7 @@ export default function QuantumPage() {
             ))}
           </Box>
         </Box>
-        <Box>
+        <Box sx={{ minWidth: 0 }}>
           <Typography component="h2" sx={h2}>Verify it yourself</Typography>
           <Box component="pre" sx={{ mt: 3, p: 2.5, borderRadius: '12px', border: `1px solid ${t.color.border}`, background: '#050507', color: t.color.textSoft, fontSize: 12.5, lineHeight: 1.6, overflowX: 'auto', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }} className="notranslate" translate="no">
             {SNIPPET}

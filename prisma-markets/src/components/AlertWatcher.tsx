@@ -1,8 +1,7 @@
 // Checks every active price alert against the pools each minute while the site is open.
 import { useEffect } from 'react'
 import { useAssets } from '../lib/api'
-import { stockTokens, usePools } from '../lib/pools'
-import { poolFor } from '../lib/autopilot'
+import { stockTokens, usePools, poolFor } from '../lib/pools'
 import { notify, useWatch, watch } from '../lib/watch'
 
 function Checker() {

@@ -1,4 +1,4 @@
-// Verdex Pools: liquidity for tokenized stocks on Robinhood Chain, through the Uniswap v3 contracts
+// Stock pools: liquidity for tokenized stocks on Robinhood Chain, through the Uniswap v3 contracts
 // already deployed there. The pool list is discovered from the factory for every stock token the
 // site knows, market figures come from DexScreener, the price and tick from the pool itself, and
 // positions from the position manager. Every transaction is built here and signed in the wallet.
@@ -6,8 +6,7 @@ import { useQuery } from '@tanstack/react-query'
 import { encodeFunctionData, erc20Abi, formatUnits, maxUint256, parseAbi, type Address, type WalletClient } from 'viem'
 import { ROBINHOOD, type Asset } from './api'
 import { chainMeta, publicClientFor, waitForTx, type ChainX } from './lifi'
-import { readEthUsd } from './token'
-import type { IndexChain } from './indexChains'
+import { BASE_INDEX, type IndexChain } from './indexChains'
 
 export const FACTORY = '0x1f7d7550B1b028f7571E69A784071F0205FD2EfA' as Address
 export const POSITION_MANAGER = '0x73991a25C818Bf1f1128dEAaB1492D45638DE0D3' as Address
@@ -332,7 +331,7 @@ export const fmtPrice = (n: number) => (n >= 1000 ? n.toLocaleString('en-US', { 
 export const fmtQty = (n: number, d = 4) => (n === 0 ? '0' : n < 0.000001 ? '<0.000001' : n >= 1000 ? n.toLocaleString('en-US', { maximumFractionDigits: 0 }) : n >= 1 ? n.toFixed(Math.min(d, 4)) : n.toFixed(6))
 export { formatUnits }
 
-// ----- Other chains (Verdex Index on Base) -----
+// ----- Other chains (Base) -----
 // The same discovery for one quote token on a chain from src/lib/indexChains.ts. Slipstream pools are
 // keyed by tick spacing and carry their fee as a separate read.
 const clPoolAbi = parseAbi(['function liquidity() view returns (uint128)', 'function slot0() view returns (uint160 sqrtPriceX96,int24 tick,uint16,uint16,uint16,bool)', 'function fee() view returns (uint24)'])
@@ -403,4 +402,17 @@ export async function ensureChainOn(ctx: TxCtx, ic: IndexChain) {
     ctx.onPhase('switching')
     await ctx.switchChain(ic.id, chainMeta(ctx.chain && ctx.chain.id === ic.id ? ctx.chain : ({ id: ic.id, key: ic.key, name: ic.name, chainType: 'EVM', logoURI: '', mainnet: true, metamask: { chainName: ic.name, rpcUrls: ic.rpcUrls, blockExplorerUrls: [ic.explorer], nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 } } } as ChainX)))
   }
+}
+
+// ETH in USD, from the same aggregator feed the swap uses.
+export async function readEthUsd() {
+  const r = await fetch('https://li.quest/v1/token?chain=1&token=0x0000000000000000000000000000000000000000')
+  const j = (await r.json()) as { priceUSD?: string }
+  return Number(j.priceUSD ?? 0)
+}
+
+// The deepest pool that prices a stock against the chain's quote token.
+export function poolFor(stock: StockToken, pools: Pool[]): Pool | undefined {
+  const mine = pools.filter((p) => (p.quote.address.toLowerCase() === USDG.address.toLowerCase() || p.quote.address.toLowerCase() === BASE_INDEX.quote.address.toLowerCase()) && (p.token0.address.toLowerCase() === stock.address.toLowerCase() || p.token1.address.toLowerCase() === stock.address.toLowerCase()))
+  return mine.sort((a, b) => b.liquidityUsd - a.liquidityUsd)[0]
 }

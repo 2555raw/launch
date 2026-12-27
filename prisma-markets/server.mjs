@@ -1,23 +1,15 @@
-// Serves the built site and runs the Auto-Invest, Orders, Vaults and Agent executors every ten minutes from the same process.
-// Static files come from dist/ with long cache headers for hashed assets, gzip for text, and the SPA
-// fallback to index.html. The executor only runs when an executor key and a contract address exist.
+// Serves the built site and the read-only /api. Static files come from dist/ with long cache headers for
+// hashed assets, gzip for text, and the SPA fallback to index.html.
 import http from 'node:http'
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { extname, join, normalize, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
-import { runOnce, runOrdersOnce, runVaultsOnce, runAgentOnce, runIndexPlansOnce, executorBalance, refuelIfNeeded } from './scripts/executor-lib.mjs'
-import { AUTOINVEST_ADDRESS as BUILT_IN, BASE_AUTOINVEST_ADDRESS as BASE_AUTOINVEST_BUILT_IN } from './scripts/autoinvest-address.mjs'
-import { ORDERS_ADDRESS as ORDERS_BUILT_IN, BASE_ORDERS_ADDRESS as BASE_ORDERS_BUILT_IN } from './scripts/orders-address.mjs'
-import { VAULTS_ADDRESS as VAULTS_BUILT_IN, BASE_VAULTS_ADDRESS as BASE_VAULTS_BUILT_IN } from './scripts/vaults-address.mjs'
-import { AGENT_ADDRESS as AGENT_BUILT_IN } from './scripts/agent-address.mjs'
 import { apiRead, isApiPath } from './scripts/api-lib.mjs'
-import { relayClaim } from './scripts/gift-relay.mjs'
 import { pushKey, pushPass, subscribe as pushSubscribe, unsubscribe as pushUnsubscribe, test as pushTest } from './scripts/push-lib.mjs'
 import { pqKey, pqOpen, pqSign } from './scripts/pq-lib.mjs'
 import { createHash } from 'node:crypto'
 import { signedQuote } from './scripts/quote-proxy.mjs'
 import { proxyImage } from './scripts/img-proxy.mjs'
-import { INDEX_PLANS_ADDRESS as INDEX_PLANS_BUILT_IN } from './scripts/index-plans-address.mjs'
 
 const ROOT = resolve('dist')
 const PORT = Number(process.env.PORT ?? 8080)
@@ -69,12 +61,6 @@ const server = http.createServer((req, res) => {
   res.setHeader('content-security-policy', "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'")
   if (String(req.headers['x-forwarded-proto'] ?? '').startsWith('https')) res.setHeader('strict-transport-security', 'max-age=31536000; includeSubDomains')
   if (req.method === 'OPTIONS') { res.writeHead(204, { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' }); return res.end() }
-  if (req.method === 'POST' && req.url === '/api/gift/claim') {
-    let raw = ''
-    req.on('data', (d) => { raw += d; if (raw.length > 32768) req.destroy() })
-    req.on('end', () => { const { body, seal } = readBody(raw); const ip = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? '').split(',')[0].trim(); relayClaim(key, ip, body).then((r) => { res.writeHead(r.status, { 'content-type': 'application/json', 'access-control-allow-origin': '*' }); res.end(JSON.stringify(seal(r.body))) }) })
-    return
-  }
   const PUSH = { '/api/push/subscribe': pushSubscribe, '/api/push/unsubscribe': pushUnsubscribe, '/api/push/test': pushTest }
   // Channel check for the Quantum page: opens a sealed envelope and answers, sealed, with a digest of what arrived.
   if (req.method === 'POST' && req.url === '/api/pq/echo') {
@@ -139,9 +125,7 @@ const PAGES = [
   ['/quantum', 'Quantum security', 'Every price and chart signed with ML-DSA-65, NIST’s post-quantum standard, and verified in your browser. Check your wallet’s quantum exposure.'],
   ['/changelog', 'What’s new', 'Everything Assetria ships that you can see, newest first.'],
   ['/assets', 'All tokenized assets', 'Tokenized stocks, ETFs, commodities and treasuries from every issuer, side by side, with the best price across every chain.'],
-  ['/rwa-baskets', 'Baskets', 'Build, buy and automate baskets of tokenized assets in one transaction.'],
   ['/issuers', 'Issuers', 'Every issuer of tokenized assets, side by side.'],
-  ['/lend', 'Lend and Borrow', 'Lend and borrow against tokenized assets, from your own wallet.'],
   ['/portfolio', 'Portfolio', 'Everything you hold, across every chain.'],
   ['/docs', 'Docs', 'How Assetria works.'],
   ['/terms', 'Terms of Service', 'The terms on which you may use Assetria.'],
@@ -196,63 +180,4 @@ async function warmCandles() {
   setTimeout(warmCandles, 25 * 60_000)
 }
 
-// ---- executor ----
-const key = process.env.EXECUTOR_KEY ?? (existsSync('executor.key') ? readFileSync('executor.key', 'utf8').trim() : '')
-const address = process.env.AUTOINVEST_ADDRESS || BUILT_IN
-const ordersAddress = process.env.ORDERS_ADDRESS || ORDERS_BUILT_IN
-const vaultsAddress = process.env.VAULTS_ADDRESS || VAULTS_BUILT_IN
-const agentAddress = process.env.AGENT_ADDRESS || AGENT_BUILT_IN
-const baseOrdersAddress = process.env.BASE_ORDERS_ADDRESS || BASE_ORDERS_BUILT_IN
-const baseAutoInvestAddress = process.env.BASE_AUTOINVEST_ADDRESS || BASE_AUTOINVEST_BUILT_IN
-const baseVaultsAddress = process.env.BASE_VAULTS_ADDRESS || BASE_VAULTS_BUILT_IN
-const indexPlansAddress = process.env.INDEX_PLANS_ADDRESS || INDEX_PLANS_BUILT_IN
-const BASE_RPC = process.env.BASE_RPC || 'https://mainnet.base.org'
-const EVERY = Number(process.env.EXECUTOR_EVERY_MS ?? 10 * 60 * 1000)
-if (key && address) {
-  let running = false
-  const tick = async () => {
-    if (running) return
-    running = true
-    try {
-      const r = await runOnce({ rpc: process.env.RPC, address, key, log: (m) => console.log(`[executor] ${m}`) })
-      if (r.due) console.log(`[executor] plans ${r.count} · due ${r.due} · sent ${r.sent} · skipped ${r.skipped}`)
-      if (ordersAddress) {
-        const o = await runOrdersOnce({ rpc: process.env.RPC, address: ordersAddress, key, log: (m) => console.log(`[executor] ${m}`) }).catch((e) => { console.log(`[executor] orders pass failed: ${(e.shortMessage ?? e.message ?? String(e)).slice(0, 160)}`); return null })
-        if (o?.due) console.log(`[executor] orders ${o.count} · due ${o.due} · sent ${o.sent} · skipped ${o.skipped}`)
-      }
-      if (vaultsAddress) {
-        const v = await runVaultsOnce({ rpc: process.env.RPC, address: vaultsAddress, key, log: (m) => console.log(`[executor] ${m}`) }).catch((e) => { console.log(`[executor] vaults pass failed: ${(e.shortMessage ?? e.message ?? String(e)).slice(0, 160)}`); return null })
-        if (v?.due) console.log(`[executor] vaults ${v.count} · due ${v.due} · sent ${v.sent} · skipped ${v.skipped}`)
-      }
-      if (baseOrdersAddress) {
-        const ob = await runOrdersOnce({ rpc: BASE_RPC, chainId: 8453, address: baseOrdersAddress, key, log: (m) => console.log(`[executor] ${m}`) }).catch((e) => { console.log(`[executor] base orders pass failed: ${(e.shortMessage ?? e.message ?? String(e)).slice(0, 160)}`); return null })
-        if (ob?.due) console.log(`[executor] base orders ${ob.count} · due ${ob.due} · sent ${ob.sent} · skipped ${ob.skipped}`)
-      }
-      if (baseAutoInvestAddress) {
-        const ab = await runOnce({ rpc: BASE_RPC, chainId: 8453, address: baseAutoInvestAddress, key, log: (m) => console.log(`[executor] ${m}`) }).catch((e) => { console.log(`[executor] base plans pass failed: ${(e.shortMessage ?? e.message ?? String(e)).slice(0, 160)}`); return null })
-        if (ab?.due) console.log(`[executor] base plans ${ab.count} · due ${ab.due} · sent ${ab.sent} · skipped ${ab.skipped}`)
-      }
-      if (baseVaultsAddress) {
-        const vb = await runVaultsOnce({ rpc: BASE_RPC, chainId: 8453, address: baseVaultsAddress, key, log: (m) => console.log(`[executor] ${m}`) }).catch((e) => { console.log(`[executor] base vaults pass failed: ${(e.shortMessage ?? e.message ?? String(e)).slice(0, 160)}`); return null })
-        if (vb?.due) console.log(`[executor] base vaults ${vb.count} · due ${vb.due} · sent ${vb.sent} · skipped ${vb.skipped}`)
-      }
-      if (indexPlansAddress) {
-        const ip = await runIndexPlansOnce({ rpc: process.env.RPC, address: indexPlansAddress, key, log: (m) => console.log(`[executor] ${m}`) }).catch((e) => { console.log(`[executor] index plans pass failed: ${(e.shortMessage ?? e.message ?? String(e)).slice(0, 160)}`); return null })
-        if (ip?.due) console.log(`[executor] index plans ${ip.count} · due ${ip.due} · sent ${ip.sent} · skipped ${ip.skipped}`)
-      }
-      if (agentAddress) {
-        const a = await runAgentOnce({ rpc: process.env.RPC, address: agentAddress, key, log: (m) => console.log(`[executor] ${m}`) }).catch((e) => { console.log(`[executor] agent pass failed: ${(e.shortMessage ?? e.message ?? String(e)).slice(0, 160)}`); return null })
-        if (a?.candidates) console.log(`[executor] mandates ${a.count} · open ${a.open} · candidates ${a.candidates} · sent ${a.sent} · skipped ${a.skipped}`)
-      }
-      await refuelIfNeeded({ rpc: process.env.RPC, key, log: (m) => console.log(`[executor] ${m}`) }).catch((e) => console.log(`[executor] refuel failed: ${(e.shortMessage ?? e.message ?? String(e)).slice(0, 160)}`))
-    } catch (e) {
-      console.log(`[executor] pass failed: ${(e.shortMessage ?? e.message ?? String(e)).slice(0, 160)}`)
-    } finally { running = false }
-  }
-  executorBalance({ rpc: process.env.RPC, key }).then((b) => console.log(`[executor] ${b.address} · ${b.eth.toFixed(6)} ETH · contract ${address} · every ${EVERY / 60000} min`)).catch(() => {})
-  setTimeout(tick, 15_000)
-  setInterval(tick, EVERY)
-} else {
-  console.log('[executor] off: no key or contract address')
-}
 

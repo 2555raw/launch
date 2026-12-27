@@ -13,7 +13,7 @@ export type Quote = {
   estimate: { fromAmount: string; toAmount: string; toAmountMin: string; approvalAddress: string; executionDuration: number; fromAmountUSD?: string; toAmountUSD?: string; gasCosts?: { amountUSD: string }[]; feeCosts?: { name: string; amountUSD: string }[] }
   transactionRequest?: { to: Address; data: `0x${string}`; value?: string; gasLimit?: string; gasPrice?: string; chainId: number; from?: Address }
   includedSteps?: { tool: string; toolDetails: { name: string; logoURI: string }; type: string }[]
-  // Set by fetchQuoteWithFee when LI.FI accepted the Verdex fee parameter, so the UI can name it.
+  // Set by fetchQuoteWithFee when LI.FI accepted the platform fee parameter, so the UI can name it.
   verdexFee?: number
   // The post-quantum signed preview of the transaction, when the quote came through our server.
   preview?: Preview
@@ -108,7 +108,7 @@ export async function fetchQuote(p: { fromChain: number; toChain: number; fromTo
   return (await r.json()) as Quote
 }
 
-// A quote that carries the Verdex fee for wallets that owe it. When LI.FI rejects the fee parameter
+// A quote that carries the platform fee for wallets that owe it. When LI.FI rejects the fee parameter
 // (the integrator has no fee wallet configured yet) the same quote is fetched without it, so a fee
 // problem never blocks a trade, and the parameter is left off for a while to avoid paying two
 // requests per quote.
@@ -125,11 +125,11 @@ export async function fetchQuoteWithFee(p: Parameters<typeof fetchQuote>[0], fee
   }
 }
 
-// True when LI.FI accepted the Verdex fee on this quote. LI.FI adds its own fixed fee step to quotes
+// True when LI.FI accepted the platform fee on this quote. LI.FI adds its own fixed fee step to quotes
 // as well, so the step list cannot tell the two apart; the flag set at fetch time can.
 export const quoteHasFee = (q: Quote) => !!q.verdexFee
 
-// Fees the route itself charges, in USD, from the quote's own fee list, without the Verdex fee.
+// Fees the route itself charges, in USD, from the quote's own fee list, without the platform fee.
 export function routeFeesUsd(q: Quote) {
   const all = q.estimate.feeCosts?.reduce((s, f) => s + Number(f.amountUSD || 0), 0) ?? 0
   const verdex = q.verdexFee && q.estimate.fromAmountUSD ? Number(q.estimate.fromAmountUSD) * q.verdexFee : 0

@@ -1,6 +1,6 @@
 import { Box, Typography } from '@mui/material'
 import { BRAND, LEGAL, t } from '../theme/tokens'
-import { PLATFORM_FEE } from '../lib/autoInvest'
+import { PLATFORM_FEE } from '../lib/fees'
 import { pub } from '../lib/base'
 
 // The Terms of Service and the Privacy Policy. Each document is a list of numbered sections made of
@@ -15,7 +15,7 @@ const COURTS = LEGAL.jurisdiction ? `the courts of ${LEGAL.jurisdiction}` : `the
 const FEE =
   PLATFORM_FEE > 0
     ? `${N} charges a service fee of ${(PLATFORM_FEE * 100).toFixed(2)}% of the value of each trade routed through the Interface. The fee is displayed in every quote before you sign the transaction.`
-    : `${N} does not currently charge a fee of its own on swaps, bridges, recurring buys, order fills, vault rebalances or agent trades. Should this change, any fee will be displayed in every quote before you sign, and these Terms will be updated in advance.`
+    : `${N} does not currently charge a fee of its own on swaps or bridges. Should this change, any fee will be displayed in every quote before you sign, and these Terms will be updated in advance.`
 
 type Clause = string | { t: string; items: string[] }
 type Section = { h: string; c: Clause[] }
@@ -104,13 +104,6 @@ const TERMS: Doc = {
       c: [
         'The Interface relies on, integrates with and links to Third-Party Services, including, where you choose to use them, AI model providers and translation services. We do not control Third-Party Services and are not responsible for their availability, accuracy, security, legality or conduct.',
         'Your use of any Third-Party Service is at your own risk and is governed by that party’s own terms and policies. A link to or integration with a Third-Party Service is not an endorsement of it.',
-      ],
-    },
-    {
-      h: 'Automated features',
-      c: [
-        'Certain features, such as recurring buys, limit and stop orders, vaults and the agent, operate through smart contracts that you authorise from your Wallet and that may be executed by automated software. Execution depends on network conditions, liquidity, available balances and allowances, and on the continued operation of that software and of Third-Party Services.',
-        'We do not guarantee that any automated instruction will be executed at a particular time or price, or at all. You may revoke an authorisation at any time from your Wallet, and you remain responsible for monitoring the instructions you have created.',
       ],
     },
     {
@@ -245,7 +238,6 @@ const PRIVACY: Doc = {
       c: [
         'Server logs. Like any website, our servers receive technical data with each request, such as your IP address, browser type and the page requested. We use it only to operate, secure and troubleshoot the service, and we do not combine it with other data to identify you.',
         'Notifications (optional). If you enable notifications, our server stores your browser’s push subscription and the Wallet addresses you have chosen to follow, so that it can send you the alerts you requested. Turning notifications off deletes this information.',
-        'Gift claims (optional). If you claim a gift link, our server relays the claim transaction and uses your IP address to prevent abuse.',
         'Public blockchain data. Wallet addresses and transactions are public by nature. When you connect a Wallet, the Interface reads public data associated with that address in order to display it to you.',
       ],
     },
@@ -255,7 +247,7 @@ const PRIVACY: Doc = {
         {
           t: 'Where data protection law requires a legal basis, we rely on:',
           items: [
-            'our legitimate interests in operating, securing and improving the Interface and preventing abuse, for server logs and gift-claim rate limiting;',
+            'our legitimate interests in operating, securing and improving the Interface and preventing abuse, for server logs;',
             'your consent, for notifications and optional translation, which you may withdraw at any time; and',
             'compliance with legal obligations, where we are required by law to retain or disclose information.',
           ],
@@ -265,8 +257,7 @@ const PRIVACY: Doc = {
     {
       h: 'Information stored on your device',
       c: [
-        'Preferences, drafts, recurring-buy plans, orders, vaults, your watchlist and your language choice are stored in your browser’s local storage and linked to the Wallet that created them. They do not leave your device unless you choose to export or share them.',
-        'If you use the agent with your own AI model key, that key is stored in local storage on your device only and can be removed at any time with “Forget key”.',
+        'Preferences, your watchlist, price alerts and your language choice are stored in your browser’s local storage and linked to the Wallet that created them. They do not leave your device unless you choose to export or share them.',
         'The installable app caches the Interface’s code and artwork so that it can open offline. It does not cache prices, quotes or Wallet activity.',
       ],
     },
@@ -279,7 +270,6 @@ const PRIVACY: Doc = {
             'Routing and quotes: the token pair, amount, your Wallet address and, where relevant, the receiving address are sent to the LI.FI routing service to price and build swaps, bridges and purchases.',
             'Blockchain access: balances, allowances and transaction status are read from public RPC endpoints of the relevant networks, which receive your IP address and the addresses queried.',
             'Wallet providers: your Wallet software processes the transactions you review and sign, under its own terms.',
-            'AI agent (optional): only if you add your own key, your messages and the data the agent retrieves for you are sent from your browser to the provider you selected (Anthropic or OpenAI). We are not a party to that exchange and do not see it.',
             'Translation (optional): only if you select 中文, page text is sent to Google’s translation service, which sets a “googtrans” cookie to remember the language. Switching back to English removes it.',
           ],
         },

@@ -14,10 +14,10 @@ const ALL_ITEMS = ALL_NAV_ITEMS.filter((i) => !i.soon)
 const pick = (...labels: string[]) => labels.map((l) => ALL_ITEMS.find((i) => i.label === l)).filter((i): i is NavItem => Boolean(i))
 
 const columns: { title: string; items: NavItem[] }[] = [
-  { title: 'Markets', items: pick('All assets', 'Watchlist', 'Private Markets', 'Issuers') },
-  { title: 'Earn', items: pick('Lend and Borrow', 'Stock Pools', 'Asset Yield', 'Vaults') },
-  { title: 'Trade', items: pick('Swap and Bridge', 'Auto-Invest', 'Orders') },
-  { title: 'Resources', items: pick('Quantum security', 'What’s new', 'Overview', 'Fees', 'Safety', 'FAQ') },
+  { title: 'Markets', items: pick('All assets', 'Watchlist', 'Issuers') },
+  { title: 'Earn', items: pick('Asset Yield', 'Tokenized Pools') },
+  { title: 'Trade', items: pick('Swap and Bridge', 'Portfolio') },
+  { title: 'Resources', items: pick('Quantum security', 'What’s new', 'Overview', 'Fees', 'Contracts and audits', 'FAQ') },
 ]
 
 function Column({ title, children }: { title: string; children: React.ReactNode }) {

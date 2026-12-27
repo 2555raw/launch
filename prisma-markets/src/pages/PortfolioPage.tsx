@@ -41,7 +41,7 @@ export default function PortfolioPage() {
   }, [account, chains])
   return (
     <Page>
-      <PageHero label="Portfolio" title={`Everything You Hold on ${BRAND.name}`} lead="Connect to see your baskets, lending positions and every swap, bridge and deposit in one place." />
+      <PageHero label="Portfolio" title={`Everything You Hold on ${BRAND.name}`} lead="Connect to see what you hold and every swap, bridge and deposit in one place." />
       {!account ? (
         <Button onClick={openWalletMenu} sx={{ ...Bt, mt: -2 }}>
           Connect

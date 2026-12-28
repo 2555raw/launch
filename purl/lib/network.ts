@@ -1,6 +1,7 @@
 'use client'
 import { numberToHex } from 'viem'
 import { CHAIN_ID, EXPLORER, RPC_URL } from './chain'
+import { activeProvider } from './wallet'
 
 export const ADD_CHAIN_PARAMS = {
   chainId: numberToHex(CHAIN_ID),
@@ -12,7 +13,7 @@ export const ADD_CHAIN_PARAMS = {
 
 /** Adds Robinhood Chain to the browser wallet (or switches to it if it is already there). */
 export async function addRobinhoodChain(): Promise<'added' | 'no-wallet' | 'declined'> {
-  const eth = window.ethereum
+  const eth = activeProvider()
   if (!eth) return 'no-wallet'
   try {
     await eth.request({ method: 'wallet_addEthereumChain', params: [ADD_CHAIN_PARAMS] })

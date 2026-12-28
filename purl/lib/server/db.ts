@@ -1,0 +1,53 @@
+import 'server-only'
+import { Pool } from 'pg'
+
+let pool: Pool | null = null
+let ready: Promise<void> | null = null
+
+export const hasDb = () => !!process.env.DATABASE_URL
+
+function db(): Pool {
+  if (!process.env.DATABASE_URL) throw new Error('Community storage is not configured')
+  if (!pool) {
+    const url = process.env.DATABASE_URL
+    pool = new Pool({ connectionString: url, max: 5, ssl: /railway\.internal|localhost|127\.0\.0\.1/.test(url) ? undefined : { rejectUnauthorized: false } })
+  }
+  return pool
+}
+
+export async function q<T = any>(text: string, params: unknown[] = []): Promise<T[]> {
+  if (!ready) ready = migrate().catch((e) => ((ready = null), Promise.reject(e)))
+  await ready
+  return (await db().query(text, params)).rows as T[]
+}
+
+async function migrate() {
+  await db().query(`
+    create table if not exists profiles (
+      address text primary key,
+      name text not null default '',
+      handle text unique,
+      bio text not null default '',
+      avatar text,
+      header text,
+      updated_at timestamptz not null default now()
+    );
+    create table if not exists posts (
+      id bigserial primary key,
+      address text not null,
+      kind text not null check (kind in ('post','trade')),
+      body text not null default '',
+      coin text,
+      side text,
+      amount double precision,
+      paid double precision,
+      pay_sym text,
+      price double precision,
+      tx text unique,
+      created_at timestamptz not null default now()
+    );
+    create index if not exists posts_created on posts (id desc);
+    create index if not exists posts_coin on posts (coin, id desc);
+    create index if not exists posts_addr on posts (address, id desc);
+  `)
+}

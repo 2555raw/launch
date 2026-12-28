@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useMarket } from '@/lib/hooks'
 import { useLang } from '@/lib/i18n'
 import { useWallet } from '@/lib/wallet'
+import { useQueryClient } from '@tanstack/react-query'
+import { api, useFeed, useMe } from '@/lib/community'
 import { explorerToken, explorerTx, geckoPool, sameAddr } from '@/lib/chain'
 import { fmtAmount, fmtPct, fmtPrice, fmtUsd } from '@/lib/format'
 import type { PoolRow } from '@/lib/types'
@@ -11,12 +13,13 @@ import { TokenIcon } from '../TokenIcon'
 import { PriceChart } from './PriceChart'
 import { SwapPanel, type Trade } from './SwapPanel'
 
-const tradesKey = (wallet: string, coin: string) => `purl.trades.${wallet.toLowerCase()}.${coin.toLowerCase()}`
 
 export function CoinView({ id }: { id: string }) {
   const { L } = useLang()
   const m = useMarket()
   const w = useWallet()
+  const me = useMe()
+  const qc = useQueryClient()
   const coin = m.data?.coins.find((c) => c.id.toLowerCase() === id.toLowerCase())
   const poolMap = useMemo(() => new Map((m.data?.pools ?? []).map((p) => [p.address, p])), [m.data])
   const pools = useMemo(() => (coin ? (coin.pools.map((a) => poolMap.get(a)).filter(Boolean) as PoolRow[]).sort((a, b) => b.liquidityUsd - a.liquidityUsd) : []), [coin, poolMap])
@@ -25,27 +28,23 @@ export function CoinView({ id }: { id: string }) {
   const coinAddr = coin?.id === 'eth' ? null : coin?.id
   const token: 'base' | 'quote' = !pool ? 'base' : coin?.id === 'eth' ? (pool.baseSymbol.toUpperCase().includes('ETH') ? 'base' : 'quote') : sameAddr(pool.base, coinAddr ?? '') ? 'base' : 'quote'
 
-  const [trades, setTrades] = useState<Trade[]>([])
   const [toast, setToast] = useState<Trade | null>(null)
-  useEffect(() => {
-    if (!w.address || !coin) return setTrades([])
-    try {
-      setTrades(JSON.parse(localStorage.getItem(tradesKey(w.address, coin.id)) || '[]'))
-    } catch {
-      setTrades([])
-    }
-  }, [w.address, coin?.id])
+  const [pending, setPending] = useState<Trade[]>([])
+  const feed = useFeed({ kind: 'trade', coin: coin?.id.toLowerCase(), limit: 200 }, 10000)
+  const trades = useMemo<Trade[]>(() => {
+    const saved = (feed.data?.posts ?? []).map((p) => ({ t: p.at, side: (p.side ?? 'buy') as Trade['side'], price: p.price ?? 0, amount: p.amount ?? 0, paid: p.paid ?? 0, paySym: p.paySym ?? '', hash: p.tx ?? '', address: p.address, avatar: p.avatar, name: p.name || (p.handle ? '@' + p.handle : null) }))
+    const have = new Set(saved.map((t) => t.hash.toLowerCase()))
+    return [...saved, ...pending.filter((t) => !have.has(t.hash.toLowerCase()))]
+  }, [feed.data, pending])
   const onTrade = useCallback(
     (t: Trade) => {
-      if (!w.address || !coin) return
-      setTrades((prev) => {
-        const next = [...prev, t].slice(-200)
-        localStorage.setItem(tradesKey(w.address!, coin.id), JSON.stringify(next))
-        return next
-      })
-      setToast(t)
+      const mine = { ...t, address: w.address ?? undefined, avatar: me.data?.profile?.avatar ?? null, name: me.data?.profile?.name || null }
+      setPending((p) => [...p, mine])
+      setToast(mine)
+      // The server reads the swap back from the chain before it goes in the global feed.
+      api.send('/api/trades', 'POST', { hash: t.hash }).then(() => qc.invalidateQueries({ queryKey: ['feed'] })).catch(() => {})
     },
-    [w.address, coin],
+    [w.address, me.data, qc],
   )
   useEffect(() => {
     if (!toast) return

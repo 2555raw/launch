@@ -24,7 +24,7 @@ function useDecimals(addr: Address | null) {
   })
 }
 
-export type Trade = { t: number; side: 'buy' | 'sell'; price: number; amount: number; paid: number; paySym: string; hash: string }
+export type Trade = { t: number; side: 'buy' | 'sell'; price: number; amount: number; paid: number; paySym: string; hash: string; address?: string; avatar?: string | null; name?: string | null }
 
 export function SwapPanel({ coin, pools, onTrade }: { coin: Coin; pools: PoolRow[]; onTrade?: (t: Trade) => void }) {
   const { L } = useLang()

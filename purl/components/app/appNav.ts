@@ -27,6 +27,7 @@ export const APP_NAV: NavGroup[] = [
     en: 'Ecosystem',
     zh: '生态',
     items: [
+      { href: '/community', en: 'Community', zh: '社区', icon: 'community' },
       { href: '/circles', en: 'Circles', zh: '圈子', icon: 'circles' },
       { href: '/launch', en: 'Launch', zh: '发行', icon: 'launch' },
       { href: '/overview', en: 'How it works', zh: '运作方式', icon: 'how' },

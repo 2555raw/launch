@@ -5,6 +5,7 @@ import { CandlestickSeries, ColorType, CrosshairMode, HistogramSeries, createCha
 import { useLang } from '@/lib/i18n'
 import { fmtAmount, fmtPrice } from '@/lib/format'
 import type { Trade } from './SwapPanel'
+import { Avatar } from '../community/Avatar'
 
 type Candle = { t: number; o: number; h: number; l: number; c: number; v: number }
 const TFS = ['1m', '5m', '15m', '1h', '4h', '1d'] as const
@@ -143,6 +144,7 @@ function TradeMarks({ trades, data, tf, chart, series, symbol, image }: { trades
     const bucket = Math.floor(t.t / step) * step
     if (bucket < data[0].t) continue
     const k = `${bucket}:${t.side}`
+    if (bucket > data[data.length - 1].t + step) continue
     groups.set(k, [...(groups.get(k) ?? []), t])
   }
   return (
@@ -158,19 +160,21 @@ function TradeMarks({ trades, data, tf, chart, series, symbol, image }: { trades
         const amt = g.reduce((s, t) => s + t.amount, 0), paid = g.reduce((s, t) => s + t.paid, 0)
         return (
           <div key={k} className="group pointer-events-auto absolute" style={{ left: x - 13, top: buy ? y + 8 : y - 34 }}>
-            <div className={`relative grid h-[26px] w-[26px] place-items-center rounded-full border-2 bg-ink shadow-[0_0_12px_rgba(0,0,0,0.6)] ${buy ? 'border-[#22c55e]' : 'border-[#ef4444]'}`}>
-              {image ? (
+            <div className={`relative h-[28px] w-[28px] rounded-full border-2 bg-ink shadow-[0_0_12px_rgba(0,0,0,0.6)] ${buy ? 'border-[#22c55e]' : 'border-[#ef4444]'}`}>
+              {g[0].address ? (
+                <Avatar src={g[0].avatar} seed={g[0].address} size={24} className="rounded-full" />
+              ) : image ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={image} alt="" className="h-full w-full rounded-full object-cover" />
-              ) : (
-                <span className={`text-[10px] font-bold ${buy ? 'text-[#4ade80]' : 'text-[#f87171]'}`}>{buy ? 'B' : 'S'}</span>
-              )}
-              <span className={`absolute -bottom-1 -right-1 grid h-[13px] min-w-[13px] place-items-center rounded-full px-[3px] text-[8.5px] font-bold text-black ${buy ? 'bg-[#4ade80]' : 'bg-[#f87171]'}`}>
+              ) : null}
+              <span className={`absolute -bottom-1.5 -right-1.5 grid h-[14px] min-w-[14px] place-items-center rounded-full px-[3px] text-[8.5px] font-bold text-black ${buy ? 'bg-[#4ade80]' : 'bg-[#f87171]'}`}>
                 {g.length > 1 ? g.length : buy ? 'B' : 'S'}
               </span>
             </div>
             <div className="invisible absolute left-1/2 top-full z-10 mt-1.5 w-max -translate-x-1/2 rounded-lg border border-line bg-ink-2 px-2.5 py-1.5 text-[11px] text-cream shadow-xl group-hover:visible">
-              <span className={buy ? 'text-[#4ade80]' : 'text-[#f87171]'}>{buy ? L('You bought', '你买入') : L('You sold', '你卖出')}</span> {fmtAmount(amt, 4)} {symbol}
+              {g.length === 1 && g[0].name && <span className="font-semibold">{g[0].name} </span>}
+              <span className={buy ? 'text-[#4ade80]' : 'text-[#f87171]'}>{buy ? L('bought', '买入') : L('sold', '卖出')}</span> {fmtAmount(amt, 4)} {symbol}
+              {g.length > 1 && <span className="text-mute"> · {g.length} {L('trades', '笔')}</span>}
               <span className="text-mute"> · {fmtAmount(paid, 4)} {g[0].paySym}</span>
             </div>
           </div>

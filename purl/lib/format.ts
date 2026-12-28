@@ -46,6 +46,7 @@ export function fmtAmount(n: number | null | undefined, max = 4): string {
 
 export function timeAgo(ts: number, lang: Lang): string {
   const s = Math.max(0, Math.round((Date.now() - ts) / 1000))
-  if (lang === 'zh') return s < 60 ? `${s} 秒前` : `${Math.round(s / 60)} 分钟前`
-  return s < 60 ? `${s}s ago` : `${Math.round(s / 60)}m ago`
+  const m = Math.floor(s / 60), h = Math.floor(s / 3600), d = Math.floor(s / 86400)
+  if (lang === 'zh') return s < 60 ? `${s} 秒前` : m < 60 ? `${m} 分钟前` : h < 24 ? `${h} 小时前` : `${d} 天前`
+  return s < 60 ? `${s}s ago` : m < 60 ? `${m}m ago` : h < 24 ? `${h}h ago` : `${d}d ago`
 }

@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
   if (!isAddress(pool) || !TF[tf]) return NextResponse.json({ error: 'bad request' }, { status: 400 })
   const key = `${pool.toLowerCase()}:${tf}:${token}`
   const hit = cache.get(key)
-  if (hit && Date.now() - hit.at < 30_000) return NextResponse.json(hit.body)
+  if (hit && Date.now() - hit.at < (tf === '1m' ? 20_000 : 60_000)) return NextResponse.json(hit.body)
   const [unit, agg] = TF[tf]
   try {
     const r = await fetch(`https://api.geckoterminal.com/api/v2/networks/${GECKO_NETWORK}/pools/${pool}/ohlcv/${unit}?aggregate=${agg}&limit=500&currency=usd&token=${token}`, {

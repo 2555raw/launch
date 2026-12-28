@@ -37,7 +37,7 @@ export async function readOrders(owner: Address): Promise<LimitOrder[]> {
   const c = client()
   const ids = (await c.readContract({ address: ORDERS_ADDRESS, abi: ORDERS_ABI, functionName: 'ordersOf', args: [owner] })) as bigint[]
   if (!ids.length) return []
-  const res = await c.multicall({ allowFailure: false, contracts: ids.map((id) => ({ address: ORDERS_ADDRESS as Address, abi: ORDERS_ABI, functionName: 'orders', args: [id] })) })
+  const res = await Promise.all(ids.map((id) => c.readContract({ address: ORDERS_ADDRESS as Address, abi: ORDERS_ABI, functionName: 'orders', args: [id] })))
   const now = Date.now() / 1000
   return (res as unknown as Raw[])
     .map((r, i) => {

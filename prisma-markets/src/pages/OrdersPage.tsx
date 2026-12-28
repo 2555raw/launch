@@ -11,7 +11,7 @@ import { t, z } from '../theme/tokens'
 import { Bt, Lt, In } from '../theme/styles'
 import { ROBINHOOD, useAssets, useChains } from '../lib/api'
 import { describeError, explorerTx, type ChainX } from '../lib/lifi'
-import { PHASE_LABEL, USDG, client, fmtPrice, fmtQty, fromRaw, poolFor, stockTokens, toRaw, usePools, type Phase, type Pool } from '../lib/pools'
+import { PHASE_LABEL, USDG, client, fmtPrice, referencePrice, fmtQty, fromRaw, poolFor, stockTokens, toRaw, usePools, type Phase, type Pool } from '../lib/pools'
 import { ORDERS_ADDRESS, cancelOrder, ordersLive, pendingNeed, placeOrder, useLimitOrders, type LimitOrder } from '../lib/limitOrders'
 import { resolveImg } from '../lib/img'
 import { useWallet } from '../components/wallet/WalletProvider'
@@ -71,6 +71,9 @@ export default function OrdersPage() {
   })
   useEffect(() => { setAmount('') }, [side, ticker])
   const price = m?.pool.priceUsd ?? 0
+  const asset = m ? assets.data?.assets.find((a) => a.ticker === m.stock.ticker) : undefined
+  const ref = asset ? referencePrice(asset, ROBINHOOD) : undefined
+  const gap = ref && price ? (price - ref) / ref : 0
   const lim = Number(limit) || price
   const qty = Number(amount) || 0
   const payDec = side === 'buy' ? USDG.decimals : m?.stock.decimals ?? 18
@@ -158,7 +161,7 @@ export default function OrdersPage() {
               <Typography sx={label}>{side === 'buy' ? 'Spend' : 'Sell'}</Typography>
               {bal !== undefined && (
                 <Box component="button" type="button" onClick={() => setAmount(String(Math.floor(maxHuman * 1e6) / 1e6))} sx={{ all: 'unset', cursor: 'pointer', ...label, '&:hover': { color: t.color.text } }}>
-                  Balance {fmtQty(fromRaw(bal, payDec))} · Max
+                  Balance {fmtQty(fromRaw(bal, payDec), side === "buy" ? 2 : 4)} · Max
                 </Box>
               )}
             </Box>
@@ -173,6 +176,7 @@ export default function OrdersPage() {
               <InputBase value={limit} onChange={(e) => setLimit(e.target.value.replace(/[^0-9.]/g, ''))} placeholder={price ? fmtPrice(price) : '0.00'} inputProps={{ inputMode: 'decimal', 'aria-label': 'Limit price' }} sx={{ flex: 1, color: t.color.text, fontSize: 18 }} />
               <Typography sx={{ color: t.color.textMuted, fontSize: 13 }}>{price ? `now $${fmtPrice(price)}` : ''}</Typography>
             </Box>
+            {Math.abs(gap) >= 0.05 && ref && <Typography sx={{ fontSize: 12, color: '#F5B14C', mt: 0.75 }}>This pool is {Math.abs(gap * 100).toFixed(0)}% {gap < 0 ? 'below' : 'above'} the ${fmtPrice(ref)} other issuers trade at. Orders fill at the pool’s price.</Typography>}
             {price > 0 && limit && <Typography sx={{ fontSize: 12, color: fillsNow ? '#F5B14C' : t.color.textLabel, mt: 0.75 }}>{fillsNow ? 'At or past today’s price: it can fill at the next check if the pool still pays your limit after its fee.' : `${Math.abs(away).toFixed(1)}% ${away < 0 ? 'below' : 'above'} today’s price.`}</Typography>}
 
             <Typography sx={{ ...label, mt: 2.5 }}>Expires</Typography>
@@ -201,13 +205,19 @@ export default function OrdersPage() {
             <Typography sx={{ ...t.type.cardTitle, color: t.color.text, p: 3, pb: 2 }}>Your orders</Typography>
             <TableHead cols={[{ label: 'Order', grow: true }, { label: 'Limit', align: 'right' }, { label: 'Status', align: 'right', hide: 'xs' }, { label: '', align: 'right', w: 90 }]} />
             {!account && <Typography sx={{ ...label, p: 3 }}>Connect a wallet to see your orders.</Typography>}
-            {account && orders.data?.length === 0 && <Typography sx={{ ...label, p: 3 }}>No orders yet.</Typography>}
+            {account && orders.isLoading && <Typography sx={{ ...label, p: 3 }}>Reading your orders…</Typography>}
+            {account && orders.isError && <Typography sx={{ ...label, p: 3 }}>Could not read your orders from Robinhood Chain right now. They are safe in the contract; try again in a moment.</Typography>}
+            {account && orders.data?.length === 0 && <Typography sx={{ ...label, p: 3 }}>No orders yet. Place one on the left and it shows up here.</Typography>}
             {(orders.data ?? []).map((o) => {
               const a = tokenInfo(o.tokenIn), b = tokenInfo(o.tokenOut)
               const buy = a.symbol === 'USDG'
               const inH = fromRaw(o.amountIn, a.decimals), outH = fromRaw(o.minOut, b.decimals)
               const px = buy ? inH / outH : outH / inH
               const stock = buy ? b : a
+              const gotH = fromRaw(o.received, b.decimals)
+              const paid = buy ? (gotH ? inH / gotH : 0) : (inH ? gotH / inH : 0)
+              const until = o.expiresAt ? new Date(o.expiresAt * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''
+              const detail = o.status === 'filled' ? `Got ${fmtQty(gotH)} ${b.symbol} at $${fmtPrice(paid)}` : o.status === 'open' ? (until ? `Open until ${until}` : 'Open, no expiry') : o.status === 'expired' ? `Expired ${until}` : 'Cancelled'
               return (
                 <Row key={String(o.id)} hoverable={false}>
                   <Cell grow>
@@ -216,6 +226,7 @@ export default function OrdersPage() {
                       <Box>
                         <Typography sx={{ fontSize: 14, fontWeight: 500 }}>{buy ? 'Buy' : 'Sell'} {stock.symbol}</Typography>
                         <Typography sx={{ fontSize: 12, color: t.color.textMuted }}>{fmtQty(inH)} {a.symbol} · #{String(o.id)}</Typography>
+                        <Typography sx={{ fontSize: 12, color: o.status === 'filled' ? '#4ADE80' : t.color.textLabel }}>{detail}</Typography>
                       </Box>
                     </Box>
                   </Cell>

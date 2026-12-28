@@ -416,3 +416,12 @@ export function poolFor(stock: StockToken, pools: Pool[]): Pool | undefined {
   const mine = pools.filter((p) => (p.quote.address.toLowerCase() === USDG.address.toLowerCase() || p.quote.address.toLowerCase() === BASE_INDEX.quote.address.toLowerCase()) && (p.token0.address.toLowerCase() === stock.address.toLowerCase() || p.token1.address.toLowerCase() === stock.address.toLowerCase()))
   return mine.sort((a, b) => b.liquidityUsd - a.liquidityUsd)[0]
 }
+
+// The price a stock trades at from its other issuers and chains: the median of every token's price outside
+// one chain, so one pool can be compared with the rest of the market.
+export function referencePrice(asset: Asset, excludeChainId: number): number | undefined {
+  const ps = asset.tokens.filter((tk) => tk.chainId !== excludeChainId && Number(tk.price) > 0).map((tk) => Number(tk.price)).sort((a, b) => a - b)
+  if (ps.length < 2) return undefined
+  const m = Math.floor(ps.length / 2)
+  return ps.length % 2 ? ps[m] : (ps[m - 1] + ps[m]) / 2
+}

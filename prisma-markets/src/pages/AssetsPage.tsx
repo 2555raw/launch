@@ -74,7 +74,7 @@ export default function AssetsPage() {
           <Pill>Assets</Pill>
         </Box>
         <Typography component="h1" sx={{ ...t.type.h2, color: t.color.text, m: 0 }}>
-          Explore <Box component="span" sx={{ color: t.color.mark }}>Tokenized Real-World Assets</Box>
+          Explore <Box component="span" sx={{ color: t.color.markText }}>Tokenized Real-World Assets</Box>
         </Typography>
         <Typography sx={{ ...t.type.lead, color: t.color.textMuted, mt: 3, maxWidth: 680, mx: 'auto' }}>
           <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{assets.length} assets</Box> from <Box component="span" sx={{ color: t.color.text, fontWeight: 500 }}>{issuers.length} issuers</Box>. Stocks, ETFs, commodities, private credit and treasuries. One place.
@@ -134,7 +134,7 @@ export default function AssetsPage() {
         </Box>
         <Chips options={['All', ...ASSET_CATEGORIES]} value={category} onChange={(v) => { setParams(v === 'All' ? {} : { category: v }); setPage(0) }} counts={counts} />
         <Panel sx={{ mt: 2.5, overflow: 'hidden' }}>
-          <TableHead cols={[{ label: 'Token', grow: true }, { label: 'Price', align: 'right' }, { label: 'Onchain Market Cap', align: 'right', hide: 'xs' }, { label: '24h Volume', align: 'right' }, { label: 'Issuers', hide: 'sm' }, { label: 'Chains', hide: 'sm' }]} />
+          <TableHead cols={[{ label: 'Token', grow: true }, { label: 'Price', align: 'right' }, { label: 'Onchain Market Cap', align: 'right', hide: 'xs' }, { label: '24h Volume', align: 'right', hide: 'xs' }, { label: 'Issuers', hide: 'sm' }, { label: 'Chains', hide: 'sm' }]} />
           <Box sx={{ display: 'none' }}>{sortBtn('price', 'Price')}{sortBtn('marketCap', 'Onchain Market Cap')}{sortBtn('volume24h', '24h Volume')}</Box>
           {pageRows.map((a) => (
             <Row key={a.ticker}>
@@ -145,7 +145,7 @@ export default function AssetsPage() {
               </Cell>
               <Cell align="right" sx={{ fontWeight: 500 }}>{fmtUsd(a.price)}</Cell>
               <Cell align="right" hide="xs">{fmtCompact(a.marketCap)}</Cell>
-              <Cell align="right">{fmtCompact(a.volume24h)}</Cell>
+              <Cell align="right" hide="xs">{fmtCompact(a.volume24h)}</Cell>
               <Cell hide="sm">
                 <AvatarStack srcs={a.issuers.map((i) => ISSUER_LOGOS[i])} size={18} max={4} />
               </Cell>

@@ -3,7 +3,8 @@
 import http from 'node:http'
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { extname, join, normalize, resolve } from 'node:path'
-import { gzipSync } from 'node:zlib'
+import { brotliCompress, brotliCompressSync, constants as zc, gzipSync } from 'node:zlib'
+import { readdirSync } from 'node:fs'
 import { apiRead, isApiPath } from './scripts/api-lib.mjs'
 import { pushKey, pushPass, subscribe as pushSubscribe, unsubscribe as pushUnsubscribe, test as pushTest } from './scripts/push-lib.mjs'
 import { pqKey, pqOpen, pqSign } from './scripts/pq-lib.mjs'
@@ -26,10 +27,19 @@ function send(req, res, file, status = 200) {
   const headers = { 'content-type': type, 'cache-control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache', 'x-content-type-options': 'nosniff' }
   // The site's own data files are signed like the API, so the browser can check them before use.
   if (ext === '.json' && file.startsWith(API_DIR)) Object.assign(headers, pqSign(readFileSync(file)))
-  if (COMPRESS.has(ext) && /\bgzip\b/.test(req.headers['accept-encoding'] ?? '')) {
-    let buf = gz.get(file)
-    if (!buf) { buf = gzipSync(readFileSync(file)); if (gz.size > 500) gz.clear(); gz.set(file, buf) }
-    res.writeHead(status, { ...headers, 'content-encoding': 'gzip', 'content-length': buf.length, vary: 'accept-encoding' })
+  const accept = req.headers['accept-encoding'] ?? ''
+  const enc = !COMPRESS.has(ext) ? null : /\bbr\b/.test(accept) ? 'br' : /\bgzip\b/.test(accept) ? 'gzip' : null
+  if (enc) {
+    // Brotli where the browser takes it (smaller than gzip), compressed once per file and kept in memory.
+    const k = enc + ':' + file
+    let buf = gz.get(k)
+    if (!buf) {
+      const raw = readFileSync(file)
+      buf = enc === 'br' ? brotliCompressSync(raw, { params: { [zc.BROTLI_PARAM_QUALITY]: 11, [zc.BROTLI_PARAM_SIZE_HINT]: raw.length } }) : gzipSync(raw, { level: 9 })
+      if (gz.size > 1000) gz.clear()
+      gz.set(k, buf)
+    }
+    res.writeHead(status, { ...headers, 'content-encoding': enc, 'content-length': buf.length, vary: 'accept-encoding' })
     return req.method === 'HEAD' ? res.end() : res.end(buf)
   }
   res.writeHead(status, { ...headers, 'content-length': statSync(file).size })
@@ -191,3 +201,11 @@ async function warmCandles() {
 }
 
 startOrdersKeeper()
+
+// Compress the built JS, CSS and HTML once at boot, off the main thread, so no visitor waits for it.
+for (const f of ['index.html', ...readdirSync(join(ROOT, 'assets')).map((n) => 'assets/' + n)]) {
+  const file = join(ROOT, f)
+  if (!COMPRESS.has(extname(file))) continue
+  const raw = readFileSync(file)
+  brotliCompress(raw, { params: { [zc.BROTLI_PARAM_QUALITY]: 11, [zc.BROTLI_PARAM_SIZE_HINT]: raw.length } }, (e, buf) => { if (!e) gz.set('br:' + file, buf) })
+}

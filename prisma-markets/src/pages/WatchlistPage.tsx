@@ -31,7 +31,7 @@ export default function WatchlistPage() {
   return (
     <EarlyGate path="/watchlist">
       <Page>
-        <PageHero label="Watchlist" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>New</Box>} title={<>Star it.<br />Set a level.</>}
+        <PageHero label="Watchlist" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.markText }}>New</Box>} title={<>Star it.<br />Set a level.</>}
           lead="The stocks you care about in one place, priced from their own pools, and alerts that notify you when a pool crosses your level. Your list and your levels stay in this browser. Keep a Assetria tab open or install Assetria as an app: the page checks the pools every minute." />
         {perm !== 'granted' && <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 2 }}>{perm === 'denied' ? 'Notifications are blocked for this site in your browser settings; alerts will still show here.' : perm === 'unsupported' ? 'This browser cannot show notifications; alerts will show here.' : 'Notifications are asked for when you set your first alert.'}</Typography>}
         <Panel sx={{ mt: 3, p: { xs: 2.5, md: 3 } }}>
@@ -54,7 +54,7 @@ export default function WatchlistPage() {
                       <Button onClick={() => watch.toggle(r.tk)} sx={{ ...Lt, backdropFilter: 'none', height: 30, px: 1.25, fontSize: 12, color: t.color.textMuted }}>Remove</Button>
                     </Box>
                   </Box>
-                  {alerts.map((a) => <Box key={a.id} sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, mt: 1, fontSize: 12, color: a.firedAt ? t.color.mark : t.color.textMuted }}><span>{a.firedAt ? '✓ crossed' : 'When'} {a.dir} ${a.level}{a.firedAt ? ` · ${new Date(a.firedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` : ''}</span><Box component="button" type="button" onClick={() => watch.removeAlert(a.id)} sx={{ all: 'unset', cursor: 'pointer', color: t.color.text }}>Delete</Box></Box>)}
+                  {alerts.map((a) => <Box key={a.id} sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, mt: 1, fontSize: 12, color: a.firedAt ? t.color.markText : t.color.textMuted }}><span>{a.firedAt ? '✓ crossed' : 'When'} {a.dir} ${a.level}{a.firedAt ? ` · ${new Date(a.firedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` : ''}</span><Box component="button" type="button" onClick={() => watch.removeAlert(a.id)} sx={{ all: 'unset', cursor: 'pointer', color: t.color.text }}>Delete</Box></Box>)}
                   {form?.tk === r.tk && (
                     <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', mt: 1.25, flexWrap: 'wrap' }}>
                       {(['above', 'below'] as const).map((d) => <Box key={d} component="button" type="button" onClick={() => setForm({ ...form, dir: d })} aria-pressed={form.dir === d} sx={{ all: 'unset', cursor: 'pointer', ...Vg, ml: 0, ...(form.dir === d && { background: t.color.accent, color: t.color.onAccent }) }}>{d}</Box>)}

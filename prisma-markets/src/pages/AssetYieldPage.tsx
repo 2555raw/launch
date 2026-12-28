@@ -32,7 +32,7 @@ function Step({ n, icon, title, text }: { n: number; icon: React.ReactNode; titl
   return (
     <Panel sx={{ p: 3 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.mark }}>{icon}</Box>
+        <Box sx={{ width: 44, height: 44, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', color: t.color.markText }}>{icon}</Box>
         <Typography sx={{ ...t.type.caption, color: t.color.textFaint }}>0{n}</Typography>
       </Box>
       <Typography sx={{ ...t.type.cardTitle, color: t.color.text, mt: 2.5 }}>{title}</Typography>
@@ -42,7 +42,7 @@ function Step({ n, icon, title, text }: { n: number; icon: React.ReactNode; titl
 }
 function Mark({ logo, letter, size = 44, cash }: { logo?: string; letter: string; size?: number; cash?: boolean }) {
   return (
-    <Box sx={{ position: 'relative', width: size, height: size, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', flexShrink: 0, color: t.color.mark }}>
+    <Box sx={{ position: 'relative', width: size, height: size, borderRadius: '12px', background: t.color.hover, display: 'grid', placeItems: 'center', flexShrink: 0, color: t.color.markText }}>
       {cash ? <CoinIcon size={size * 0.5} /> : <Avatar src={resolveImg(logo)} sx={{ width: size * 0.64, height: size * 0.64, background: z.surface2, fontSize: 10 }}>{letter}</Avatar>}
       <Avatar src={CHAIN_NAME_LOGOS['Robinhood Chain']} sx={{ width: 14, height: 14, position: 'absolute', right: 6, bottom: 6, border: `1.5px solid ${t.color.page}` }} />
     </Box>
@@ -183,7 +183,7 @@ function StockPanel({ idle, wallet, chain, onDone, onClose }: { idle: Idle; wall
         <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 1.5, lineHeight: 1.5 }}>
           From {fmtPrice(edges[0])} to {fmtPrice(edges[1])} {q} per {idle.stock.ticker}. Below the band your shares wait and stay yours. Inside it they earn {fmtFee(pool.fee)} of every trade. If the price climbs through the top, they have been sold at about {fmtPrice(avg)} {q} each.
         </Typography>
-        {thinPool(pool) && <Typography sx={{ fontSize: 13, color: t.color.mark, mt: 1 }}>This is a thin pool ({fmtUsd(pool.liquidityUsd, 0)} of liquidity), so its price can sit away from the market's. Check the band against the price you see elsewhere.</Typography>}
+        {thinPool(pool) && <Typography sx={{ fontSize: 13, color: t.color.markText, mt: 1 }}>This is a thin pool ({fmtUsd(pool.liquidityUsd, 0)} of liquidity), so its price can sit away from the market's. Check the band against the price you see elsewhere.</Typography>}
       </Box>
       <Box sx={{ mt: 3, display: 'grid', gap: 1.25 }}>
         <Label>Amount</Label>
@@ -335,7 +335,7 @@ function WorkCard({ p, wallet, chain, onChanged }: { p: Position; wallet: Ctx; c
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 2, pt: 2, borderTop: `1px solid ${t.color.border}`, flexWrap: 'wrap' }}>
         <Typography sx={{ fontSize: 13, color: t.color.textMuted, flex: 1, minWidth: 180 }}>
-          Fees earned, uncollected: <Box component="span" sx={{ color: t.color.mark, fontWeight: 500 }}>{fmtUsd(p.feesUsd, p.feesUsd < 1 ? 4 : 2)}</Box>
+          Fees earned, uncollected: <Box component="span" sx={{ color: t.color.markText, fontWeight: 500 }}>{fmtUsd(p.feesUsd, p.feesUsd < 1 ? 4 : 2)}</Box>
         </Typography>
         <Button onClick={() => run('collect')} disabled={busy || p.feesUsd <= 0} sx={{ ...Lt, backdropFilter: 'none', height: 36, px: 2 }}>
           {busy && what === 'collect' ? PHASE_LABEL[phase] : 'Collect fees'}
@@ -381,7 +381,7 @@ export default function AssetYieldPage() {
     <Page>
       <PageHero
         label="Asset Yield"
-        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>Live</Box>}
+        badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.markText }}>Live</Box>}
         title={
           <>
             Idle stocks earn
@@ -544,7 +544,7 @@ export default function AssetYieldPage() {
             [<CheckIcon size={18} />, 'What you see is what you sign', 'Band edges, minimums, the deadline and the amounts are set here and shown in your wallet before you confirm. Fee APR is today at today\'s volume; the savings rate is the one the vault reports.'],
           ].map(([icon, title, text]) => (
             <Box key={title as string} sx={{ display: 'flex', gap: 1.5, p: 2, borderRadius: t.radius.panel, background: t.color.raised }}>
-              <Box sx={{ color: t.color.mark, mt: 0.25, flexShrink: 0 }}>{icon}</Box>
+              <Box sx={{ color: t.color.markText, mt: 0.25, flexShrink: 0 }}>{icon}</Box>
               <Box>
                 <Typography sx={{ fontSize: 14, fontWeight: 500 }}>{title}</Typography>
                 <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 0.25 }}>{text}</Typography>

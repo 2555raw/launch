@@ -12,7 +12,7 @@ import { actions } from '../store'
 
 const PARTNERS = ['Reserve', 'xStocks', 'bStocks', 'Ondo', 'Robinhood', 'Coinbase', 'Backed', 'Tether', 'Paxos', 'Maple', 'USD.AI', 'Ethena', 'Theo', 'Kamino'].map((n) => ({ name: n, logo: ISSUER_LOGOS[n] }))
 
-export function Partners({ label = 'Integration partners:' }: { label?: string }) {
+export function Partners({ label = 'Tokenized assets from issuers like' }: { label?: string }) {
   return (
     <Box>
       <Typography sx={{ ...t.type.body, color: t.color.textSoft, textAlign: 'center' }}>{label}</Typography>
@@ -77,8 +77,8 @@ export function Hero() {
             </Box>
           </Reveal>
           <Reveal onMount delay={0.24} y={8}>
-            <Typography sx={{ mt: 2.5, fontSize: 13, color: t.color.textMuted, display: 'flex', alignItems: 'center', justifyContent: { xs: 'center', md: 'flex-start' }, textAlign: { xs: 'center', md: 'left' }, gap: 1 }}>
-              <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', background: pq.verified ? '#4ADE80' : t.color.textLabel, flexShrink: 0 }} />
+            <Typography sx={{ mt: 2.5, fontSize: 13, color: t.color.textMuted, textAlign: { xs: 'center', md: 'left' } }}>
+              <Box component="span" sx={{ display: 'inline-block', verticalAlign: 'middle', width: 6, height: 6, borderRadius: '50%', mr: 1, mb: '2px', background: pq.verified ? '#4ADE80' : t.color.textLabel }} />
               {pq.verified ? `${counts} · ${pq.verified} data feed${pq.verified === 1 ? "" : "s"} verified post-quantum in your browser` : counts}
             </Typography>
           </Reveal>

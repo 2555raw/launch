@@ -406,7 +406,7 @@ function SecuritySection() {
             {SAFE.map((s) => (
               <StaggerItem key={s.h} y={12}>
                 <Box sx={{ display: 'flex', gap: 2 }}>
-                  <Box sx={{ width: 36, height: 36, flexShrink: 0, borderRadius: '10px', display: 'grid', placeItems: 'center', border: `1px solid ${t.color.border}`, color: t.color.mark }}>
+                  <Box sx={{ width: 36, height: 36, flexShrink: 0, borderRadius: '10px', display: 'grid', placeItems: 'center', border: `1px solid ${t.color.border}`, color: t.color.markText }}>
                     <LockIcon size={16} />
                   </Box>
                   <Box>

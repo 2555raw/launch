@@ -21,7 +21,7 @@ export const t = {
     textSoft: 'rgba(255,255,255,.7)',
     textMuted: 'rgba(255,255,255,.6)',
     textLabel: 'rgba(255,255,255,.5)',
-    textFaint: 'rgba(255,255,255,.3)',
+    textFaint: 'rgba(255,255,255,.46)',
     // Primary actions: the deep project blue with white text; hover lifts it a step.
     accent: '#1346E7',
     accentHover: '#2A5BF0',
@@ -32,6 +32,8 @@ export const t = {
     green: '#5A8AF5',
     // The project blue, used for accents, active states and highlights on the dark surfaces.
     mark: '#1346E7',
+    // The light project blue, for blue text and icons on the dark surfaces (readable at any size).
+    markText: '#5A8AF5',
     markBg: '#0A1A3F',
     green200: '#4A73D1',
     green300: '#2F4F99',

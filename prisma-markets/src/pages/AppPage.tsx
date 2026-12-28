@@ -25,7 +25,7 @@ export default function AppPage() {
   return (
     <EarlyGate path="/app">
       <Page>
-        <PageHero label="The Assetria app" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.mark }}>New</Box>}
+        <PageHero label="The Assetria app" badges={<Box sx={{ ...Vg, ml: 0, background: 'rgba(90,138,245,.16)', color: t.color.markText }}>New</Box>}
           title={<>Assetria,<br />in your pocket.</>}
           lead="Install Assetria on your phone in two taps: no app store, no account, nothing to download but the app itself. It opens full screen from your home screen, with your markets, watchlist and portfolio one tap away." />
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) minmax(0,1fr)' }, gap: 2.5, mt: 4, alignItems: 'start' }}>
@@ -46,7 +46,7 @@ export default function AppPage() {
                 {canPromptInstall() && <Button onClick={() => void install()} sx={{ ...Bt, height: 44, px: 2.5, mt: 2 }}>Install Assetria</Button>}
               </>
             )}
-            {msg && <Typography sx={{ fontSize: 12, color: t.color.mark, mt: 1.5 }}>{msg}</Typography>}
+            {msg && <Typography sx={{ fontSize: 12, color: t.color.markText, mt: 1.5 }}>{msg}</Typography>}
             <Box sx={{ display: 'flex', gap: 1, mt: 2.5, flexWrap: 'wrap' }}>
               <Button component={RouterLink} to="/watchlist" sx={{ ...(installed || !ios ? Bt : Lt), backdropFilter: 'none', height: 40, px: 2 }}>Open your watchlist</Button>
               <Button component={RouterLink} to="/portfolio" sx={{ ...Lt, backdropFilter: 'none', height: 40, px: 2 }}>Portfolio</Button>

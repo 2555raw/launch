@@ -24,6 +24,8 @@ export const theme = createTheme({
     button: { textTransform: 'none', fontWeight: 500, letterSpacing: '-0.04em' },
   },
   components: {
+    // Logos next to a name or ticker are decorative: an empty alt keeps screen readers on the text.
+    MuiAvatar: { defaultProps: { alt: '' } },
     MuiButtonBase: { defaultProps: { disableRipple: true } },
     MuiButton: {
       defaultProps: { disableRipple: true, disableElevation: true },

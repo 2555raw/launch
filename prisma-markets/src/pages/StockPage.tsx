@@ -6,7 +6,7 @@ import { Link, useParams } from 'react-router-dom'
 import { t, z } from '../theme/tokens'
 import { Bt, Lt, Vg } from '../theme/styles'
 import { fmtCompact, useAssets } from '../lib/api'
-import { stockTokensOn, usePoolsOn, poolFor } from '../lib/pools'
+import { referencePrice, stockTokensOn, usePoolsOn, poolFor } from '../lib/pools'
 import { BASE_INDEX, ROBINHOOD_INDEX, type IndexChain } from '../lib/indexChains'
 import { moveOver, useCandles, type ChainKey } from '../lib/candles'
 import { resolveImg } from '../lib/img'
@@ -38,6 +38,8 @@ export default function StockPage() {
   const [win, setWin] = useState<30 | 90>(90)
   const cs = useMemo(() => (candles.data ?? []).slice(-win), [candles.data, win])
   const price = pool?.priceUsd ?? asset?.price
+  const ref = asset ? referencePrice(asset, ic.id) : undefined
+  const gap = pool && ref ? (pool.priceUsd - ref) / ref : 0
   // Settled with no pool to read: the asset is not on these chains, or none of its pools is deep enough.
   const noPool = !!asset && (onChains.length === 0 || (!!pools.data && !pool))
   const w = useWatch()
@@ -56,6 +58,16 @@ export default function StockPage() {
           <Typography sx={{ fontSize: 12, color: t.color.textLabel }}>{pool ? `in its ${ic.quote.symbol} pool on ${ic.name}` : noPool ? 'reference price across issuers' : 'reading the pool…'}</Typography>
         </Box>
       </Box>
+      {Math.abs(gap) >= 0.05 && ref && (
+        <Box role="note" sx={{ mt: 3, p: 2, borderRadius: t.radius.input, border: '1px solid rgba(245,177,76,.35)', background: 'rgba(245,177,76,.07)' }}>
+          <Typography sx={{ fontSize: 14, color: t.color.text }}>
+            This pool trades {Math.abs(gap * 100).toFixed(0)}% {gap < 0 ? 'below' : 'above'} the {usd(ref)} the same stock trades at from other issuers.
+          </Typography>
+          <Typography sx={{ fontSize: 13, color: t.color.textMuted, mt: 0.5 }}>
+            A trade here gets the pool’s price, not the reference one. Check the quote in the swap before you sign.
+          </Typography>
+        </Box>
+      )}
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 3 }}>
         {onChains.map((c) => <Box key={c.key} component="button" type="button" onClick={() => setPick(c.key)} aria-pressed={c.key === ic.key} sx={{ all: 'unset', cursor: 'pointer', ...Vg, ml: 0, ...(c.key === ic.key && { background: t.color.accent, color: t.color.onAccent }) }}>{c.name}</Box>)}
       </Box>

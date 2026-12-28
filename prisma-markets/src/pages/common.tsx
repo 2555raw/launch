@@ -63,7 +63,7 @@ export function Chips<T extends string>({ options, value, onChange, counts, logo
             {logos?.[o] && <Avatar src={logos[o]} sx={{ width: 16, height: 16, background: 'transparent' }} />}
             {o}
             {counts?.[o] != null && (
-              <Box component="span" sx={{ color: on ? 'rgba(0,0,0,.5)' : t.color.textLabel, fontWeight: 500 }}>
+              <Box component="span" sx={{ color: on ? 'rgba(255,255,255,.78)' : t.color.textLabel, fontWeight: 500 }}>
                 {counts[o]}
               </Box>
             )}
@@ -96,7 +96,7 @@ export function Row({ children, onClick, hoverable = true }: { children: ReactNo
 
 export function Cell({ children, align = 'left', grow, hide, w, sx }: { children: ReactNode; align?: 'left' | 'right'; grow?: boolean; hide?: 'xs' | 'sm'; w?: number; sx?: Record<string, unknown> }) {
   return (
-    <Box sx={{ flex: grow ? '1 1 0' : '0 0 auto', width: grow ? 'auto' : (w ?? 120), minWidth: 0, textAlign: align, ...t.type.small, display: hide ? { xs: 'none', [hide === 'xs' ? 'sm' : 'md']: 'block' } : 'block', ...sx }}>{children}</Box>
+    <Box sx={{ flex: grow ? '1 1 0' : '0 0 auto', width: grow ? 'auto' : (w ?? { xs: 96, sm: 120 }), minWidth: 0, overflow: grow ? 'hidden' : undefined, textAlign: align, ...t.type.small, display: hide ? { xs: 'none', [hide === 'xs' ? 'sm' : 'md']: 'block' } : 'block', ...sx }}>{children}</Box>
   )
 }
 

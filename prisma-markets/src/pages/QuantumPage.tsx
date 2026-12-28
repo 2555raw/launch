@@ -217,7 +217,7 @@ export default function QuantumPage() {
         <Box sx={{ mt: 4, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' }, gap: 2.5 }}>
           {TODAY.map((x) => (
             <Box key={x.h} sx={{ ...In, p: 3 }}>
-              <Box sx={{ color: t.color.mark, display: 'flex' }}>
+              <Box sx={{ color: t.color.markText, display: 'flex' }}>
                 <ShieldIcon size={20} />
               </Box>
               <Typography sx={{ ...t.type.lead, color: t.color.text, mt: 2, mb: 0 }}>{x.h}</Typography>
@@ -241,7 +241,7 @@ export default function QuantumPage() {
         </Box>
         <Box sx={{ minWidth: 0 }}>
           <Typography component="h2" sx={h2}>Verify it yourself</Typography>
-          <Box component="pre" sx={{ mt: 3, p: 2.5, borderRadius: '12px', border: `1px solid ${t.color.border}`, background: '#050507', color: t.color.textSoft, fontSize: 12.5, lineHeight: 1.6, overflowX: 'auto', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }} className="notranslate" translate="no">
+          <Box component="pre" tabIndex={0} aria-label="Code example" sx={{ mt: 3, p: 2.5, borderRadius: '12px', border: `1px solid ${t.color.border}`, background: '#050507', color: t.color.textSoft, fontSize: 12.5, lineHeight: 1.6, overflowX: 'auto', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }} className="notranslate" translate="no">
             {SNIPPET}
           </Box>
         </Box>

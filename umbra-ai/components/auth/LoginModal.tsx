@@ -5,6 +5,7 @@ import { ArrowLeft, Check, ChevronDown, Copy, KeyRound, Loader2, Wallet, X } fro
 import { useApp } from "../AppState";
 import { Aurora } from "../Aurora";
 import { LoginPreview } from "./LoginPreview";
+import { BrandIcon } from "../BrandIcon";
 import { discoverEvmWallets, findSolana, post, signInEvm, signInSolana, type WalletOption } from "./wallets";
 
 type Methods = { google: boolean; email: boolean; passphrase: boolean; wallet: boolean; registration: boolean };
@@ -175,6 +176,7 @@ export function LoginModal() {
                         }}
                       >
                         Conectar wallet
+                        <span className="ml-auto flex items-center gap-1.5 text-neutral-400"><BrandIcon brand="ethereum" className="h-3.5 w-3.5" /><BrandIcon brand="solana" className="h-3.5 w-3.5" color /></span>
                       </MoreBtn>
                     )}
                   </div>
@@ -241,11 +243,11 @@ export function LoginModal() {
                 {wallets === null && <div className="flex items-center gap-2 text-[13px] text-neutral-500"><Loader2 className="h-4 w-4 animate-spin" /> Buscando wallets…</div>}
                 {wallets?.map((w) => (
                   <MoreBtn key={w.id} icon={w.icon ? <img src={w.icon} alt="" className="h-4 w-4 rounded" /> : <Wallet className="h-4 w-4" />} onClick={() => run(`evm:${w.id}`, async () => { await signInEvm(w.provider); done(); })}>
-                    {busy === `evm:${w.id}` ? "Esperando la firma…" : `${w.name}`} <span className="ml-auto text-[11px] text-neutral-500">Ethereum / EVM</span>
+                    {busy === `evm:${w.id}` ? "Esperando la firma…" : `${w.name}`} <span className="ml-auto inline-flex items-center gap-1 text-[11px] text-neutral-500"><BrandIcon brand="ethereum" className="h-3 w-3" /> Ethereum / EVM</span>
                   </MoreBtn>
                 ))}
                 {hasSolana && (
-                  <MoreBtn icon={<Wallet className="h-4 w-4" />} onClick={() => run("sol", async () => { await signInSolana(findSolana()!); done(); })}>
+                  <MoreBtn icon={<BrandIcon brand="solana" className="h-4 w-4" color />} onClick={() => run("sol", async () => { await signInSolana(findSolana()!); done(); })}>
                     {busy === "sol" ? "Esperando la firma…" : "Wallet de Solana"} <span className="ml-auto text-[11px] text-neutral-500">Phantom, Solflare…</span>
                   </MoreBtn>
                 )}

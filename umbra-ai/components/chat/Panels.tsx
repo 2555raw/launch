@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, FileText, Image as ImageIcon, Loader2, RefreshCw, Search, Trash2, X } from "lucide-react";
-import { BrandIcon, brandForModel } from "../BrandIcon";
+import { BrandIcon, brandForModel, brandForProvider } from "../BrandIcon";
 import type { Attachment, Conversation, ModelInfo, Settings } from "./types";
 
 export function PanelShell({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
@@ -196,7 +196,7 @@ export function PrivacyPanel({ onClose, onWipe, wiping, wipeResult, browserCheck
             {s.providers.map((p) => (
               <div key={p.id} className="rounded-xl border border-line p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-[14px] font-medium">{p.label}</span>
+                  <span className="inline-flex items-center gap-2 text-[14px] font-medium"><BrandIcon brand={brandForProvider(p.id, p.label)} className="h-4 w-4" color />{p.label}</span>
                   <span className={`rounded-md px-2 py-0.5 text-[11.5px] ${!p.configured ? "bg-raised text-faint" : p.local ? "bg-emerald-400/10 text-emerald-400" : "bg-amber-400/10 text-amber-400"}`}>
                     {!p.configured ? "no configurado" : p.local ? "local" : "externo"}
                   </span>

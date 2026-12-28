@@ -8,6 +8,7 @@ export function ModelPickerArt() {
     ["local", "Motor integrado · qwen2.5-0.5b", "local", true],
     ["ollama", "Ollama · llama3.2", "local", true],
     ["claude", "Claude Opus 5.6", "externo", false],
+    ["openai", "GPT · OpenAI", "externo", false],
     ["mistral", "Mistral Large · OpenRouter", "externo", false],
   ] as const;
   return (

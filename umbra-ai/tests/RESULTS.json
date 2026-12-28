@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-28T18:10:34.708Z",
+  "date": "2026-12-28T18:13:38.906Z",
   "base": "http://localhost:3000",
   "results": [
     {
@@ -20,7 +20,7 @@
     {
       "name": "Se genera una frase de 12 palabras",
       "pass": true,
-      "extra": "glad miracle …"
+      "extra": "eager upper …"
     },
     {
       "name": "La pregunta de la portada llega al chat",
@@ -30,7 +30,7 @@
     {
       "name": "El modelo local responde de verdad",
       "pass": true,
-      "extra": "Paris es la capital de Francia."
+      "extra": "Paris"
     },
     {
       "name": "Código con resaltado de sintaxis",
@@ -40,7 +40,7 @@
     {
       "name": "Detener corta la generación",
       "pass": true,
-      "extra": "37 caracteres"
+      "extra": "2 caracteres"
     },
     {
       "name": "Reintentar regenera la última respuesta",

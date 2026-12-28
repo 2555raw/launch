@@ -30,7 +30,7 @@ npm run build && npm start`,
   },
   api: {
     label: "API externa",
-    brand: "claude" as const,
+    brand: "anthropic" as const,
     code: `# Opcional. Desactiva «Privado» en el chat para usarlos.
 # Las claves viven solo en el servidor.
 ANTHROPIC_API_KEY=...          # Claude

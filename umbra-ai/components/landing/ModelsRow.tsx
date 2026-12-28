@@ -6,16 +6,22 @@ import { BrandIcon, brandForModel, type Brand } from "../BrandIcon";
 type M = { id: string; provider: string; model: string; label: string; local: boolean };
 
 const SUPPORTED: [Brand, string][] = [
+  ["anthropic", "Anthropic"],
+  ["openai", "OpenAI"],
   ["ollama", "Ollama"],
-  ["meta", "Llama"],
+  ["meta", "Meta Llama"],
   ["qwen", "Qwen"],
-  ["mistral", "Mistral"],
+  ["mistral", "Mistral AI"],
   ["deepseek", "DeepSeek"],
   ["gemma", "Gemma"],
-  ["claude", "Claude"],
   ["openrouter", "OpenRouter"],
+  ["groq", "Groq"],
+  ["together", "Together AI"],
   ["lmstudio", "LM Studio"],
+  ["vllm", "vLLM"],
   ["huggingface", "Hugging Face"],
+  ["microsoft", "Phi"],
+  ["nvidia", "Nemotron"],
 ];
 
 /** The models this server really has right now, plus the families it can run. */
@@ -44,7 +50,7 @@ export function ModelsRow() {
         <div className="flex w-max animate-scroll gap-10 hover:[animation-play-state:paused]">
           {[...SUPPORTED, ...SUPPORTED].map(([b, l], i) => (
             <span key={i} className="inline-flex items-center gap-2 text-[14px] font-medium text-neutral-300" aria-hidden={i >= SUPPORTED.length}>
-              <BrandIcon brand={b} className="h-[18px] w-[18px]" /> {l}
+              <BrandIcon brand={b} className="h-[18px] w-[18px]" color /> {l}
             </span>
           ))}
         </div>

@@ -52,7 +52,7 @@ export function SidebarBody({ minimal, onNavigate }: { minimal: boolean; onNavig
                       title={minimal ? L(it.en, it.zh) : undefined}
                       className={`${item} ${pad} ${on ? 'bg-white/[0.1] font-semibold text-cream' : 'text-cream/85 hover:bg-white/[0.04] hover:text-cream'}`}
                     >
-                      {on && <span className={`absolute top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-cream ${minimal ? '-left-[17px]' : '-left-[17px]'}`} aria-hidden />}
+                      {on && <span className={`absolute top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-[#4ade80] shadow-[0_0_10px_rgba(74,222,128,0.6)] ${minimal ? '-left-[17px]' : '-left-[17px]'}`} aria-hidden />}
                       <Icon name={it.icon} />
                       {!minimal && <span className="truncate">{L(it.en, it.zh)}</span>}
                     </Link>

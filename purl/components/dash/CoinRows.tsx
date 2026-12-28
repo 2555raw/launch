@@ -29,7 +29,7 @@ export function CoinRows({ coins, tf, empty }: { coins: Coin[]; tf: Timeframe; e
               <Sparkline points={sparkFor(c, tf)} up={up} width={52} height={20} className="hidden shrink-0 sm:block" />
               <div className="w-[86px] shrink-0 text-right">
                 <div className="num text-[11.5px] text-cream">${fmtPrice(c.priceUsd)}</div>
-                <div className={`num text-[10.5px] ${up ? 'text-violet-soft' : 'text-ember-soft'}`}>
+                <div className={`num text-[10.5px] ${up ? 'text-[#4ade80]' : 'text-ember-soft'}`}>
                   {up ? '▲' : '▼'} {fmtPct(Math.abs(chg ?? 0)).replace('+', '')}
                 </div>
               </div>

@@ -135,7 +135,7 @@ export function Markets() {
                         </button>
                       </td>
                       <td className="num px-3 text-right">${fmtPrice(c.priceUsd)}</td>
-                      <td className={`num px-3 text-right ${chg == null ? 'text-dim' : chg >= 0 ? 'text-violet-soft' : 'text-ember-soft'}`}>{fmtPct(chg)}</td>
+                      <td className={`num px-3 text-right ${chg == null ? 'text-dim' : chg >= 0 ? 'text-[#4ade80]' : 'text-ember-soft'}`}>{fmtPct(chg)}</td>
                       <td className="num px-3 text-right">{fmtUsd(c.volume[tf])}</td>
                       <td className="num px-3 text-right text-mute">{fmtInt(c.swaps[tf])}</td>
                       <td className="num px-3 text-right">{fmtUsd(c.liquidityUsd)}</td>

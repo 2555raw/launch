@@ -118,25 +118,46 @@ export function ThemePanel() {
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-3">
         {tab === 'presets' && (
           <>
-            <div className="label mb-2 uppercase tracking-[0.08em]">{L('Preset profile', '预设方案')}</div>
-            <div className="grid grid-cols-4 gap-2">
-              {PRESETS.map((p) => (
-                <button key={p.id} onClick={() => usePreset(p.id)} aria-pressed={t.preset === p.id} className="group flex flex-col items-center gap-1.5">
-                  <span
-                    className={`relative block h-[46px] w-full overflow-hidden rounded-lg border transition-colors ${t.preset === p.id ? 'border-cream' : 'border-line group-hover:border-white/30'}`}
-                    style={{ background: p.base }}
-                  >
-                    <span className="absolute inset-x-1.5 bottom-1.5 top-2.5 rounded-[4px] border" style={{ background: p.base, borderColor: p.light ? '#0002' : '#fff1' }}>
-                      <span className="absolute left-1.5 top-1.5 h-[3px] w-3 rounded-full" style={{ background: p.accent }} />
-                      <span className="absolute left-1.5 top-[11px] h-[2px] w-6 rounded-full" style={{ background: p.light ? '#0003' : '#fff3' }} />
-                      <span className="absolute left-1.5 top-[16px] h-[2px] w-4 rounded-full" style={{ background: p.light ? '#0002' : '#fff2' }} />
-                    </span>
-                  </span>
-                  <span className={`text-center text-[10.5px] leading-tight ${t.preset === p.id ? 'text-cream' : 'text-mute'}`}>{L(p.en, p.zh)}</span>
-                </button>
-              ))}
-            </div>
-            <p className="mt-3 text-[11px] text-mute">{L('Choose a base preset first, then fine-tune its colours below.', '先选择一个基础预设，再在下方微调颜色。')}</p>
+            {(['basic', 'aurora'] as const).map((kind) => (
+              <div key={kind} className={kind === 'aurora' ? 'mt-4' : ''}>
+                <div className="label mb-2 flex items-center justify-between uppercase tracking-[0.08em]">
+                  <span>{kind === 'basic' ? L('Essentials', '基础') : L('Auroras', '极光')}</span>
+                  {kind === 'aurora' && <span className="normal-case tracking-normal text-dim">{L('Named after real auroras', '以真实极光命名')}</span>}
+                </div>
+                <div className="grid grid-cols-4 gap-2">
+                  {PRESETS.filter((p) => p.kind === kind).map((p) => {
+                    const on = t.preset === p.id
+                    return (
+                      <button key={p.id} onClick={() => usePreset(p.id)} aria-pressed={on} title={L(p.note.en, p.note.zh)} className="group flex flex-col items-center gap-1.5">
+                        <span
+                          className={`relative block h-[46px] w-full overflow-hidden rounded-lg border transition-colors ${on ? 'border-cream' : 'border-line group-hover:border-white/30'}`}
+                          style={{ background: p.base }}
+                        >
+                          {p.kind === 'aurora' && (
+                            <>
+                              <span className="absolute -left-2 top-1 h-6 w-[130%] -rotate-12 rounded-full opacity-80 blur-[7px]" style={{ background: `linear-gradient(90deg, transparent, ${p.accent} 35%, ${p.accent2} 75%, transparent)` }} />
+                              <span className="absolute -left-1 top-5 h-3 w-[120%] -rotate-12 rounded-full opacity-50 blur-[5px]" style={{ background: `linear-gradient(90deg, transparent, ${p.accent2}, ${p.accent} 70%, transparent)` }} />
+                            </>
+                          )}
+                          {p.kind === 'basic' && (
+                            <span className="absolute inset-x-1.5 bottom-1.5 top-2.5 rounded-[4px] border" style={{ borderColor: p.light ? '#0001' : '#fff1' }}>
+                              <span className="absolute left-1.5 top-1.5 h-[3px] w-3 rounded-full" style={{ background: p.accent }} />
+                              <span className="absolute left-1.5 top-[11px] h-[2px] w-6 rounded-full" style={{ background: p.light ? '#0003' : '#fff3' }} />
+                              <span className="absolute left-1.5 top-[16px] h-[2px] w-4 rounded-full" style={{ background: p.light ? '#0002' : '#fff2' }} />
+                            </span>
+                          )}
+                        </span>
+                        <span className={`text-center text-[10.5px] leading-tight ${on ? 'font-medium text-cream' : 'text-mute'}`}>{L(p.en, p.zh)}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
+            {(() => {
+              const p = PRESETS.find((x) => x.id === t.preset)
+              return p ? <p className="mt-3 text-[11px] leading-relaxed text-mute">{L(p.note.en, p.note.zh)}</p> : null
+            })()}
 
             <div className="label mb-1 mt-5 uppercase tracking-[0.08em]">{L('Primary accent colour', '主强调色')}</div>
             <Row label={L('Accent colour', '强调色')}>

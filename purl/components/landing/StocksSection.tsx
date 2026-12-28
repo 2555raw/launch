@@ -60,7 +60,7 @@ export function StocksSection() {
                   </div>
                   <div className="flex items-baseline justify-between font-mono">
                     <span className="num text-[17px] text-cream">${fmtPrice(s.coin.priceUsd)}</span>
-                    <span className={`text-[11.5px] ${(s.coin.change['24h'] ?? 0) >= 0 ? 'text-violet-soft' : 'text-ember'}`}>{fmtPct(s.coin.change['24h'])}</span>
+                    <span className={`text-[11.5px] ${(s.coin.change['24h'] ?? 0) >= 0 ? 'text-[#4ade80]' : 'text-ember'}`}>{fmtPct(s.coin.change['24h'])}</span>
                   </div>
                   <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-3 text-[11px]">
                     <span className="min-w-0 truncate text-mute">

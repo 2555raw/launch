@@ -8,7 +8,8 @@ const hexRgb = (h: string) => [0, 2, 4].map((i) => parseInt(h.replace('#', '').s
 export function AppBackground() {
   const { theme } = useTheme()
   const ref = useRef<HTMLCanvasElement>(null)
-  const { accent, light, motion } = theme
+  const { accent, accent2, light, motion, preset } = theme
+  const aurora = accent2 !== accent
   // The only background: the aurora band, in silver.
   const bg = 'aurora' as string
   const bgColor = 'mono' as string
@@ -20,8 +21,9 @@ export function AppBackground() {
     const still = motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches
     const a = hexRgb(accent)
     const mono = light ? [26, 18, 20] : [235, 232, 228]
-    const c1 = bgColor === 'mono' ? mono : a
-    const c2 = bgColor === 'mono' ? mono : [200, 202, 208]
+    const c1 = aurora ? a : mono
+    const c2 = aurora ? hexRgb(accent2) : mono
+    const thread = aurora ? c2 : [74, 222, 128]
     const col = (c: number[], al: number) => `rgba(${c[0]},${c[1]},${c[2]},${al})`
     let w = 0, h = 0, raf = 0, last = 0
     const scale = bg === 'aurora' ? 0.5 : 1
@@ -111,17 +113,18 @@ export function AppBackground() {
           { x0: 0.15, y0: 1.15, x1: 0.48, y1: 0.75, x2: 0.7, y2: 0.45, x3: 1.15, y3: 0.05, wd: 0.07, al: 0.14 },
           { x0: -0.2, y0: 0.55, x1: 0.15, y1: 0.42, x2: 0.3, y2: 0.2, x3: 0.55, y3: -0.1, wd: 0.05, al: 0.1 },
           { x0: 0.55, y0: 1.2, x1: 0.75, y1: 0.95, x2: 0.9, y2: 0.7, x3: 1.2, y3: 0.55, wd: 0.06, al: 0.11 },
+          { x0: 0.05, y0: 1.1, x1: 0.4, y1: 0.7, x2: 0.66, y2: 0.3, x3: 1.05, y3: 0.0, wd: 0.05, al: 0.07, green: true },
         ]
         bands.forEach((b, i) => {
           const dx = Math.sin(s * 0.05 + i * 1.7) * 0.03, dy = Math.cos(s * 0.04 + i) * 0.03
-          ctx.strokeStyle = col(c1, b.al)
+          ctx.strokeStyle = 'green' in b ? col(thread, b.al) : col(i % 2 ? c2 : c1, aurora ? b.al * 0.75 : b.al)
           ctx.lineWidth = Math.max(w, h) * b.wd
           ctx.beginPath()
           ctx.moveTo((b.x0 + dx) * w, (b.y0 + dy) * h)
           ctx.bezierCurveTo((b.x1 - dx) * w, (b.y1 + dy) * h, (b.x2 + dx) * w, (b.y2 - dy) * h, (b.x3 - dx) * w, (b.y3 + dy) * h)
           ctx.stroke()
           ctx.lineWidth *= 0.35
-          ctx.strokeStyle = col(c1, b.al * 0.9)
+          ctx.strokeStyle = 'green' in b ? col(thread, b.al * 0.8) : col(i % 2 ? c2 : c1, (aurora ? 0.75 : 0.9) * b.al)
           ctx.stroke()
         })
         ctx.filter = 'none'
@@ -161,7 +164,7 @@ export function AppBackground() {
       cancelAnimationFrame(raf)
       ro.disconnect()
     }
-  }, [bg, bgColor, accent, light, motion])
+  }, [bg, bgColor, accent, accent2, aurora, light, motion, preset])
 
   if (bg === 'none') return null
   return <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 -z-0 h-full w-full"  />

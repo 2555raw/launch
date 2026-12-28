@@ -45,7 +45,7 @@ export function Dashboard() {
     <div className="wrap">
       <h1 className="sr-only">{L('Dashboard', '仪表盘')}</h1>
       <section className="card relative overflow-hidden" aria-label={L('Overview', '概览')}>
-        <div className="pointer-events-none absolute -right-20 -top-24 h-[360px] w-[620px] rotate-[-18deg] rounded-full bg-[radial-gradient(closest-side,rgb(var(--hl)/0.07),transparent)] blur-2xl" aria-hidden />
+        <div className="pointer-events-none absolute -right-20 -top-24 h-[360px] w-[620px] rotate-[-18deg] rounded-full bg-[radial-gradient(closest-side,rgba(74,222,128,0.09),transparent)] blur-2xl" aria-hidden />
         <div className="grid lg:grid-cols-[1fr_300px]">
           <div className="relative p-6 sm:p-8">
             <h2 className="max-w-[560px] text-[30px] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[36px]">
@@ -85,7 +85,7 @@ export function Dashboard() {
             ))}
           </dl>
         </div>
-        <div className="grid grid-cols-2 border-t border-line bg-black/60 lg:grid-cols-4">
+        <div className="grid grid-cols-2 border-t border-line bg-ink/60 lg:grid-cols-4">
           {[
             [L('ETH in USDG', 'ETH 价格 (USDG)'), d ? fmtPrice(d.ethUsd) : '—', d?.ethChange['24h'] != null ? fmtPct(d.ethChange['24h']) : ''],
             [L('Robinhood Chain block height', 'Robinhood Chain 区块高度'), c.data ? fmtInt(c.data.block) : '—', ''],
@@ -275,7 +275,7 @@ function MarketPerformance() {
                     </Link>
                   </td>
                   <td className="num px-4 py-3 text-right text-[13px] font-semibold">${fmtPrice(c.priceUsd)}</td>
-                  <td className={`num px-4 py-3 text-right text-[13px] font-semibold ${ch != null && ch < 0 ? 'text-ember-soft' : 'text-cream'}`}>{fmtPct(ch)}</td>
+                  <td className={`num px-4 py-3 text-right text-[13px] font-semibold ${ch == null ? 'text-dim' : ch < 0 ? 'text-ember-soft' : 'text-[#4ade80]'}`}>{fmtPct(ch)}</td>
                   <td className="num px-4 py-3 text-right text-[13px] font-bold text-[#f2c66d]">{fmtUsd(c.liquidityUsd)}</td>
                   <td className="num px-4 py-3 text-right text-[13px] text-cream/80">{fmtUsd(c.volume['24h'])}</td>
                 </tr>

@@ -8,6 +8,7 @@ export type Theme = {
   preset: string
   base: string
   accent: string
+  accent2: string
   light: boolean
   bg: Bg
   bgColor: 'mono' | 'color'
@@ -22,26 +23,26 @@ export type Theme = {
   motion: 'on' | 'reduced'
 }
 
-export type Preset = { id: string; en: string; zh: string; base: string; accent: string; light?: boolean; bg: Bg }
+export type Preset = { id: string; en: string; zh: string; base: string; accent: string; accent2: string; light?: boolean; bg: Bg; kind: 'basic' | 'aurora'; note: { en: string; zh: string } }
 export const PRESETS: Preset[] = [
-  { id: 'silver', en: 'Silver', zh: '银色', base: '#0a0a0b', accent: '#c9ccd2', bg: 'dust' },
-  { id: 'space', en: 'Deep space dark', zh: '深空暗色', base: '#0a0a0b', accent: '#ffffff', bg: 'aurora' },
-  { id: 'daylight', en: 'Warm daylight', zh: '暖日光', base: '#f3f3f4', accent: '#3a3b3f', light: true, bg: 'none' },
-  { id: 'twilight', en: 'Twilight purple', zh: '暮光紫', base: '#110d1d', accent: '#8b7cf6', bg: 'horizon' },
-  { id: 'nebula', en: 'Deep space nebula', zh: '深空星云', base: '#0d0916', accent: '#b388f6', bg: 'dust' },
-  { id: 'matrix', en: 'Matrix green', zh: '矩阵绿', base: '#060d08', accent: '#3ddc84', bg: 'grid' },
-  { id: 'crimson', en: 'Crimson', zh: '绯红', base: '#130708', accent: '#ef4444', bg: 'waves' },
-  { id: 'stealth', en: 'Stealth blue', zh: '隐蔽蓝', base: '#070e16', accent: '#22d3ee', bg: 'grid' },
-  { id: 'amber', en: 'Amber orange', zh: '琥珀橙', base: '#110b05', accent: '#e8862e', bg: 'horizon' },
-  { id: 'nordic', en: 'Nordic gray', zh: '北欧灰', base: '#0f1216', accent: '#9fb3c8', bg: 'waves' },
-  { id: 'aurora', en: 'Aurora green', zh: '极光绿', base: '#07100e', accent: '#34d399', bg: 'aurora' },
-  { id: 'black', en: 'Pure black', zh: '纯黑', base: '#000000', accent: '#ffffff', bg: 'none' },
+  { id: 'black', kind: 'basic', en: 'Black', zh: '纯黑', base: '#000000', accent: '#ffffff', accent2: '#ffffff', bg: 'aurora', note: { en: 'True black with silver smoke.', zh: '纯黑，银色烟雾。' } },
+  { id: 'white', kind: 'basic', en: 'White', zh: '纯白', base: '#ffffff', accent: '#0a0a0b', accent2: '#0a0a0b', light: true, bg: 'aurora', note: { en: 'Clean white for daylight.', zh: '白天使用的纯白。' } },
+  { id: 'graphite', kind: 'basic', en: 'Graphite', zh: '石墨灰', base: '#2e2f33', accent: '#ffffff', accent2: '#ffffff', bg: 'aurora', note: { en: 'A neutral mid grey.', zh: '中性的中灰色。' } },
+  { id: 'borealis', kind: 'aurora', en: 'Borealis', zh: '北极光', base: '#030b07', accent: '#4ade80', accent2: '#a7f3d0', bg: 'aurora', note: { en: 'Northern lights: green from oxygen at 100 to 240 km.', zh: '北极光：100 至 240 公里高空氧原子发出的绿光。' } },
+  { id: 'australis', kind: 'aurora', en: 'Australis', zh: '南极光', base: '#030812', accent: '#2dd4bf', accent2: '#818cf8', bg: 'aurora', note: { en: 'Southern lights: teal curtains with an indigo crown.', zh: '南极光：青色光幕，顶部泛靛蓝。' } },
+  { id: 'carrington', kind: 'aurora', en: 'Carrington', zh: '卡灵顿', base: '#0d0306', accent: '#f43f5e', accent2: '#a855f7', bg: 'aurora', note: { en: 'The great storm of 1859: blood red skies fading into purple.', zh: '1859 年大磁暴：血红色天空渐变为紫色。' } },
+  { id: 'steve', kind: 'aurora', en: 'STEVE', zh: 'STEVE 光带', base: '#09060e', accent: '#d8b4fe', accent2: '#86efac', bg: 'aurora', note: { en: 'A mauve ribbon over a green picket fence.', zh: '淡紫色光带，下方是绿色“栅栏”。' } },
+  { id: 'sunlit', kind: 'aurora', en: 'Sunlit aurora', zh: '日照极光', base: '#04061a', accent: '#60a5fa', accent2: '#a78bfa', bg: 'aurora', note: { en: 'High tops lit by the sun glow blue and violet from nitrogen.', zh: '被阳光照到的高空部分，氮发出蓝紫色光。' } },
+  { id: 'fringe', kind: 'aurora', en: 'Nitrogen fringe', zh: '氮气粉边', base: '#0a050c', accent: '#f472b6', accent2: '#4ade80', bg: 'aurora', note: { en: 'The pink hem under a bright green curtain.', zh: '明亮绿色光幕下沿的粉色边缘。' } },
+  { id: 'sar', kind: 'aurora', en: 'SAR arc', zh: '亚极光红弧', base: '#0d0604', accent: '#ef4444', accent2: '#f59e0b', bg: 'aurora', note: { en: 'A stable auroral red arc, deep red edging into amber.', zh: '稳定的亚极光红弧，深红过渡到琥珀色。' } },
+  { id: 'dunes', kind: 'aurora', en: 'Dunes', zh: '极光沙丘', base: '#02100e', accent: '#10b981', accent2: '#22d3ee', bg: 'aurora', note: { en: 'Wave-like stripes of emerald and cyan.', zh: '翠绿与青色的波浪状条纹。' } },
 ]
 
 export const DEFAULT_THEME: Theme = {
-  preset: 'space',
-  base: '#0a0a0b',
+  preset: 'black',
+  base: '#000000',
   accent: '#ffffff',
+  accent2: '#ffffff',
   light: false,
   bg: 'none',
   bgColor: 'mono',
@@ -56,8 +57,8 @@ export const DEFAULT_THEME: Theme = {
   motion: 'on',
 }
 
-const KEY = 'purl.theme.v3'
-const CSS_KEY = 'purl.theme.v3.css'
+const KEY = 'purl.theme.v4'
+const CSS_KEY = 'purl.theme.v4.css'
 
 export const isHex = (s: string) => /^#?[0-9a-fA-F]{6}$/.test(s)
 const rgb = (hex: string) => {
@@ -145,7 +146,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const usePreset = useCallback(
     (id: string) => {
       const p = PRESETS.find((x) => x.id === id)
-      if (p) set({ preset: p.id, base: p.base, accent: p.accent, light: !!p.light, bg: p.bg })
+      if (p) set({ preset: p.id, base: p.base, accent: p.accent, accent2: p.accent2, light: !!p.light, bg: p.bg })
     },
     [set],
   )

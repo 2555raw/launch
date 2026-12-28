@@ -6,9 +6,8 @@ import { useApp } from "../AppState";
 import { Aurora } from "../Aurora";
 import { Logo } from "../Logo";
 import { LoginPreview } from "./LoginPreview";
-import { BrandIcon } from "../BrandIcon";
-import { ROBINHOOD_CHAIN } from "@/lib/chain";
-import { discoverEvmWallets, findSolana, post, signInEvm, signInSolana, type WalletOption } from "./wallets";
+import { discoverEvmWallets, post, signInEvm, type WalletOption } from "./wallets";
+import { WALLET_LOGOS } from "./walletLogos.generated";
 
 type Methods = { google: boolean; email: boolean; passphrase: boolean; wallet: boolean; solana: boolean; registration: boolean; gate: { symbol: string; min: string } | null };
 type View = "main" | "phrase-new" | "phrase-login" | "wallet" | "email-sent";
@@ -29,7 +28,6 @@ export function LoginModal() {
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
   const [wallets, setWallets] = useState<WalletOption[] | null>(null);
-  const [hasSolana, setHasSolana] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
 
   // Open from ?login=... (redirects from protected pages or Google errors), then clean the URL.
@@ -92,7 +90,6 @@ export function LoginModal() {
     setView("wallet");
     setError(null);
     setWallets(null);
-    setHasSolana(Boolean(findSolana()));
     discoverEvmWallets().then(setWallets);
   }
 
@@ -151,7 +148,7 @@ export function LoginModal() {
                   </button>
                 </form>
 
-                {(m?.passphrase || m?.solana || m?.wallet) && <button onClick={() => setMore((v) => !v)} aria-expanded={more} className="mx-auto flex items-center gap-1 pt-1 text-[13px] text-neutral-400 hover:text-white">
+                {(m?.passphrase || m?.wallet) && <button onClick={() => setMore((v) => !v)} aria-expanded={more} className="mx-auto flex items-center gap-1 pt-1 text-[13px] text-neutral-400 hover:text-white">
                   {t("More ways to sign in")} <ChevronDown className={`h-3.5 w-3.5 transition ${more ? "rotate-180" : ""}`} />
                 </button>}
 
@@ -179,11 +176,6 @@ export function LoginModal() {
                           </MoreBtn>
                         )}
                       </>
-                    )}
-                    {m?.solana && (
-                      <MoreBtn icon={<BrandIcon brand="solana" className="h-4 w-4" color />} onClick={openWallets}>
-                        {t("Solana wallet")}
-                      </MoreBtn>
                     )}
                   </div>
                 )}
@@ -247,21 +239,33 @@ export function LoginModal() {
               <p className="mt-1 text-[13.5px] leading-relaxed text-neutral-400">{t("Your wallet switches to Robinhood Chain and you sign a text message to prove the address is yours. It is not a transaction: it moves no funds and costs no gas.")}</p>
               <div className="mt-5 space-y-2">
                 {wallets === null && <div className="flex items-center gap-2 text-[13px] text-neutral-500"><Loader2 className="h-4 w-4 animate-spin" /> {t("Looking for wallets…")}</div>}
-                {wallets?.map((w) => (
-                  <MoreBtn key={w.id} icon={w.icon ? <img src={w.icon} alt="" className="h-4 w-4 rounded" /> : <Wallet className="h-4 w-4" />} onClick={() => run(`evm:${w.id}`, async () => { await signInEvm(w.provider); done(); })}>
-                    {busy === `evm:${w.id}` ? t("Waiting for the signature…") : `${w.name}`} <span className="ml-auto inline-flex items-center gap-1 text-[11px] text-neutral-500"><img src={ROBINHOOD_CHAIN.logo} alt="" className="h-3 w-3 rounded-sm" /> Robinhood Chain</span>
-                  </MoreBtn>
-                ))}
-                {hasSolana && m?.solana && (
-                  <MoreBtn icon={<BrandIcon brand="solana" className="h-4 w-4" color />} onClick={() => run("sol", async () => { await signInSolana(findSolana()!); done(); })}>
-                    {busy === "sol" ? t("Waiting for the signature…") : t("Solana wallet")} <span className="ml-auto text-[11px] text-neutral-500">Phantom, Solflare…</span>
-                  </MoreBtn>
-                )}
-                {wallets !== null && !wallets.length && !(hasSolana && m?.solana) && (
-                  <p className="rounded-xl border border-white/[0.08] p-3.5 text-[13px] leading-relaxed text-neutral-400">
-                    {t("No wallet detected in this browser. Install an extension such as MetaMask, Rabby or Coinbase Wallet, then open this window again.")}
-                  </p>
-                )}
+                {wallets !== null && (() => {
+                  const known = new Set<string>(KNOWN_WALLETS.flatMap((k) => [...k.rdns]));
+                  const others = wallets.filter((w) => !known.has(w.id));
+                  return (
+                    <>
+                      {KNOWN_WALLETS.map((k) => {
+                        const w = wallets.find((x) => (k.rdns as readonly string[]).includes(x.id));
+                        const logo = <span className="block h-6 w-6 overflow-hidden rounded-[7px]" dangerouslySetInnerHTML={{ __html: WALLET_LOGOS[k.logo] }} />;
+                        return w ? (
+                          <WalletRow key={k.logo} logo={logo} name={k.name} onClick={() => run(`evm:${w.id}`, async () => { await signInEvm(w.provider); done(); })}>
+                            {busy === `evm:${w.id}` ? <span className="inline-flex items-center gap-1.5"><Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("Waiting for the signature…")}</span> : <span className="text-emerald-400">{t("Detected")}</span>}
+                          </WalletRow>
+                        ) : (
+                          <WalletRow key={k.logo} logo={logo} name={k.name} href={k.install}>
+                            {t("Install")} ↗
+                          </WalletRow>
+                        );
+                      })}
+                      {others.map((w) => (
+                        <WalletRow key={w.id} logo={w.icon ? <img src={w.icon} alt="" className="h-6 w-6 rounded-[7px]" /> : <Wallet className="h-5 w-5" />} name={w.name} onClick={() => run(`evm:${w.id}`, async () => { await signInEvm(w.provider); done(); })}>
+                          {busy === `evm:${w.id}` ? t("Waiting for the signature…") : <span className="text-emerald-400">{t("Detected")}</span>}
+                        </WalletRow>
+                      ))}
+                      <p className="pt-1 text-[11.5px] leading-relaxed text-neutral-500">{t("No wallet yet? Install one, then open this window again.")}</p>
+                    </>
+                  );
+                })()}
               </div>
             </div>
           )}
@@ -282,6 +286,25 @@ export function LoginModal() {
       </div>
     </div>
   );
+}
+
+const KNOWN_WALLETS = [
+  { logo: "metamask", name: "MetaMask", rdns: ["io.metamask", "io.metamask.flask"], install: "https://metamask.io/download" },
+  { logo: "phantom", name: "Phantom", rdns: ["app.phantom"], install: "https://phantom.com/download" },
+  { logo: "coinbase", name: "Coinbase Wallet", rdns: ["com.coinbase.wallet"], install: "https://www.coinbase.com/wallet/downloads" },
+  { logo: "rabby", name: "Rabby", rdns: ["io.rabby"], install: "https://rabby.io" },
+] as const;
+
+function WalletRow({ logo, name, children, onClick, href }: { logo: React.ReactNode; name: string; children: React.ReactNode; onClick?: () => void; href?: string }) {
+  const cls = "flex h-12 w-full items-center gap-3 rounded-[10px] bg-[#262626] px-3.5 text-left text-[14px] font-semibold text-white transition hover:bg-[#303030]";
+  const body = (
+    <>
+      {logo}
+      <span className="flex-1">{name}</span>
+      <span className="text-[11.5px] font-normal text-neutral-400">{children}</span>
+    </>
+  );
+  return href ? <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>{body}</a> : <button onClick={onClick} className={cls}>{body}</button>;
 }
 
 function MoreBtn({ icon, children, onClick }: { icon: React.ReactNode; children: React.ReactNode; onClick: () => void }) {

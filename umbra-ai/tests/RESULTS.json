@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-28T21:00:01.903Z",
+  "date": "2026-12-28T21:10:05.857Z",
   "base": "http://localhost:3000",
   "gated": "http://localhost:3001",
   "results": [
@@ -21,7 +21,7 @@
     {
       "name": "Chain status API reads Robinhood Chain (4663)",
       "pass": true,
-      "extra": "block 148613100, 0.0201 gwei"
+      "extra": "block 148618493, 0.0200 gwei"
     },
     {
       "name": "Language switch shows Chinese",
@@ -51,7 +51,7 @@
     {
       "name": "A 12-word phrase is generated",
       "pass": true,
-      "extra": "review enrich …"
+      "extra": "repeat drink …"
     },
     {
       "name": "The landing question reaches the chat",
@@ -61,7 +61,7 @@
     {
       "name": "The local model really answers",
       "pass": true,
-      "extra": "Paris is the capital of France."
+      "extra": "Paris, the capital of France."
     },
     {
       "name": "Code with syntax highlighting",
@@ -71,7 +71,7 @@
     {
       "name": "Stop cuts the generation",
       "pass": true,
-      "extra": "56 chars"
+      "extra": "52 chars"
     },
     {
       "name": "Retry regenerates the last answer",
@@ -130,6 +130,11 @@
     },
     {
       "name": "After deleting the account the phrase no longer works",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Wallet list shows MetaMask, Phantom, Coinbase Wallet and Rabby, no Solana",
       "pass": true,
       "extra": ""
     },

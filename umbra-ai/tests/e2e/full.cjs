@@ -237,6 +237,9 @@ function mockWallet(page, account, name) {
   await page.getByRole("button", { name: /More ways to sign in/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: /^(Use a wallet|Connect wallet)/ }).click();
   await page.waitForSelector("text=Test Wallet");
+  const dw = page.getByRole("dialog");
+  const listed = await Promise.all(["MetaMask", "Phantom", "Coinbase Wallet", "Rabby"].map((n) => dw.getByText(n, { exact: true }).isVisible()));
+  ok("Wallet list shows MetaMask, Phantom, Coinbase Wallet and Rabby, no Solana", listed.every(Boolean) && !(await dw.getByText(/Solana/).count()) && (await dw.getByRole("link", { name: /MetaMask/ }).getAttribute("href")) === "https://metamask.io/download");
   await page.screenshot({ path: `${SHOTS}/13-wallet.png` });
   await page.getByRole("button", { name: /Test Wallet/ }).click();
   await page.waitForURL("**/chat", { timeout: 15000 });

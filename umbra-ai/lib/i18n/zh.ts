@@ -231,6 +231,8 @@ export const zh: Record<string, string> = {
   "Copy feed URL": "复制订阅地址",
   "View": "视图",
   "List": "列表",
+  "Detected": "已检测到",
+  "No wallet yet? Install one, then open this window again.": "还没有钱包？安装一个，然后重新打开此窗口。",
   "{n} free messages left": "还剩 {n} 条免费消息",
   "{n} free message left": "还剩 {n} 条免费消息",
   "Type your question": "输入你的问题",

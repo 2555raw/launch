@@ -24,8 +24,8 @@ export async function sendLoginLink(email: string) {
   await transport.sendMail({
     from: config.email.from,
     to: email,
-    subject: `Tu enlace para entrar en ${config.appName}`,
-    text: `Abre este enlace para entrar (caduca en 15 minutos y solo sirve una vez):\n\n${link}\n\nSi no lo has pedido, ignora este correo.`,
+    subject: `Your sign-in link for ${config.appName} / 您的 ${config.appName} 登录链接`,
+    text: `Open this link to sign in (it expires in 15 minutes and works once):\n\n${link}\n\nIf you did not ask for it, ignore this email.\n\n---\n\n打开此链接登录（15 分钟内有效，仅可使用一次）：\n\n${link}\n\n如果这不是您本人的请求，请忽略此邮件。`,
   });
 }
 

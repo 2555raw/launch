@@ -34,11 +34,11 @@ export const anthropicProvider: Provider = {
   },
   policy() {
     return {
-      processor: "Anthropic (API de Claude)",
-      location: "Servidores de Anthropic",
-      sent: "La conversación activa, el mensaje de sistema y las imágenes adjuntas, en cada mensaje.",
+      processor: "Anthropic (Claude API)",
+      location: "Anthropic servers",
+      sent: "The active conversation, the system message and attached images, on every message.",
       retention:
-        "Según los términos comerciales de Anthropic, los datos de la API no se usan para entrenar por defecto y se conservan un periodo limitado (30 días de forma estándar; más si se marcan por infringir la política de uso). Claude Opus 5.6 exige la retención de 30 días: no está disponible con retención cero (ZDR) sin autorización expresa.",
+        "Under Anthropic's commercial terms, API data is not used for training by default and is kept for a limited period (30 days as standard; longer if flagged for usage-policy violations). Claude Opus 5.6 requires 30-day retention: it is not available under zero data retention (ZDR) without express authorization.",
       policyUrl: "https://privacy.anthropic.com",
     };
   },
@@ -89,14 +89,14 @@ export const anthropicProvider: Provider = {
       for await (const event of stream) {
         if (event.type === "content_block_delta" && event.delta.type === "text_delta") yield event.delta.text;
         if (event.type === "message_delta" && (event.delta as { stop_reason?: string }).stop_reason === "refusal")
-          yield "\n\n_El modelo ha declinado responder a esta petición._";
+          yield "\n\n_The model declined to answer this request._";
       }
     } catch (e) {
       if (opts.signal.aborted) return;
-      if (e instanceof Anthropic.AuthenticationError) throw new ProviderError("La clave de Anthropic no es válida", 502);
-      if (e instanceof Anthropic.RateLimitError) throw new ProviderError("Anthropic: límite de peticiones alcanzado", 429);
+      if (e instanceof Anthropic.AuthenticationError) throw new ProviderError("The Anthropic key is not valid", 502);
+      if (e instanceof Anthropic.RateLimitError) throw new ProviderError("Anthropic: rate limit reached", 429);
       if (e instanceof Anthropic.APIError) throw new ProviderError(`Anthropic ${e.status ?? ""}: ${e.message}`.trim());
-      throw new ProviderError("No se pudo conectar con Anthropic", 503);
+      throw new ProviderError("Could not connect to Anthropic", 503);
     }
   },
 };

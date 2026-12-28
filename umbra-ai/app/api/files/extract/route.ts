@@ -12,13 +12,13 @@ const MAX = 15 * 1024 * 1024;
  */
 export const POST = route("/api/files/extract", async (req) => {
   const user = await getSessionUser();
-  if (!user) return json({ error: "No autorizado" }, 401);
-  if (!rateLimit(`pdf:${user.id}`, 30, 3600_000).ok) return json({ error: "Demasiados archivos. Espera un poco." }, 429);
+  if (!user) return json({ error: "Unauthorized" }, 401);
+  if (!rateLimit(`pdf:${user.id}`, 30, 3600_000).ok) return json({ error: "Too many files. Wait a moment." }, 429);
   const len = Number(req.headers.get("content-length") || 0);
-  if (len > MAX) return json({ error: "El PDF supera 15 MB." }, 413);
+  if (len > MAX) return json({ error: "The PDF is over 15 MB." }, 413);
   const buf = new Uint8Array(await req.arrayBuffer());
-  if (buf.length > MAX) return json({ error: "El PDF supera 15 MB." }, 413);
-  if (!(buf[0] === 0x25 && buf[1] === 0x50 && buf[2] === 0x44 && buf[3] === 0x46)) return json({ error: "No es un PDF válido." }, 400);
+  if (buf.length > MAX) return json({ error: "The PDF is over 15 MB." }, 413);
+  if (!(buf[0] === 0x25 && buf[1] === 0x50 && buf[2] === 0x44 && buf[3] === 0x46)) return json({ error: "Not a valid PDF." }, 400);
   try {
     const { extractText, getDocumentProxy } = await import("unpdf");
     const pdf = await getDocumentProxy(buf);
@@ -27,6 +27,6 @@ export const POST = route("/api/files/extract", async (req) => {
     buf.fill(0);
     return json({ pages: totalPages, text: String(text).slice(0, 400_000) });
   } catch {
-    return json({ error: "No se pudo leer el PDF." }, 422);
+    return json({ error: "Could not read the PDF." }, 422);
   }
 });

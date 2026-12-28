@@ -9,15 +9,15 @@ export const dynamic = "force-dynamic";
 const Body = z.object({
   chain: z.enum(["evm", "solana"]),
   address: z.string().min(20).max(64),
-  chainId: z.number().int().positive().max(10 ** 12).optional(),
 });
 
 export const POST = route("/api/auth/wallet/challenge", async (req) => {
-  if (!config.wallet.enabled) return json({ error: "Método desactivado" }, 403);
-  if (!rateLimit(`wch:${clientKey(req)}`, 20, 15 * 60 * 1000).ok) return json({ error: "Demasiados intentos" }, 429);
+  if (!config.wallet.enabled) return json({ error: "Sign-in method disabled" }, 403);
+  if (!rateLimit(`wch:${clientKey(req)}`, 20, 15 * 60 * 1000).ok) return json({ error: "Too many attempts" }, 429);
   const p = Body.safeParse(await req.json().catch(() => null));
-  if (!p.success) return json({ error: "Petición no válida" }, 400);
+  if (!p.success) return json({ error: "Invalid request" }, 400);
   const address = normalizeAddress(p.data.chain, p.data.address);
-  if (!address) return json({ error: "Dirección no válida" }, 400);
-  return json(createChallenge(p.data.chain, address, p.data.chainId));
+  if (!address) return json({ error: "Invalid address" }, 400);
+  if (p.data.chain === "solana" && config.wallet.evmOnly) return json({ error: "Only Robinhood Chain wallets can sign in on this server" }, 403);
+  return json(createChallenge(p.data.chain, address));
 });

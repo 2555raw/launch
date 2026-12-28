@@ -6,13 +6,14 @@ import { useApp } from "../AppState";
 import { Aurora } from "../Aurora";
 import { LoginPreview } from "./LoginPreview";
 import { BrandIcon } from "../BrandIcon";
+import { ROBINHOOD_CHAIN } from "@/lib/chain";
 import { discoverEvmWallets, findSolana, post, signInEvm, signInSolana, type WalletOption } from "./wallets";
 
-type Methods = { google: boolean; email: boolean; passphrase: boolean; wallet: boolean; registration: boolean };
+type Methods = { google: boolean; email: boolean; passphrase: boolean; wallet: boolean; solana: boolean; registration: boolean; gate: { symbol: string; min: string } | null };
 type View = "main" | "phrase-new" | "phrase-login" | "wallet" | "email-sent";
 
 export function LoginModal() {
-  const { loginOpen, openLogin, closeLogin } = useApp();
+  const { loginOpen, openLogin, closeLogin, t } = useApp();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -35,8 +36,8 @@ export function LoginModal() {
     const l = params.get("login");
     if (!l) return;
     openLogin();
-    if (l === "error") setError(params.get("msg") || "No se pudo iniciar sesión.");
-    if (l === "google-off") setError("El acceso con Google no está configurado en este servidor.");
+    if (l === "error") setError(t(params.get("msg") || "Could not sign in."));
+    if (l === "google-off") setError(t("Google sign-in is not configured on this server."));
     router.replace(pathname, { scroll: false });
   }, [params, openLogin, router, pathname]);
 
@@ -80,10 +81,18 @@ export function LoginModal() {
       await fn();
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
-      setError(/reject|denied|cancel/i.test(msg) ? "Has cancelado la firma en la wallet." : msg);
+      setError(/reject|denied|cancel/i.test(msg) ? t("You cancelled the request in your wallet.") : t(msg));
     } finally {
       setBusy(null);
     }
+  }
+
+  function openWallets() {
+    setView("wallet");
+    setError(null);
+    setWallets(null);
+    setHasSolana(Boolean(findSolana()));
+    discoverEvmWallets().then(setWallets);
   }
 
   if (!loginOpen) return null;
@@ -93,35 +102,45 @@ export function LoginModal() {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm animate-fadeUp" onMouseDown={(e) => e.target === e.currentTarget && !newPhrase && close()}>
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="login-title" className="relative grid w-full max-w-[960px] overflow-hidden rounded-[22px] border border-white/[0.07] bg-[#050505] shadow-2xl md:grid-cols-[400px_1fr]">
         <div className="relative flex min-h-[520px] flex-col px-8 pb-7 pt-9 sm:px-10">
-          <button onClick={close} aria-label="Cerrar" className="absolute right-4 top-4 rounded-full p-1.5 text-neutral-500 transition hover:bg-white/5 hover:text-white">
+          <button onClick={close} aria-label={t("Close")} className="absolute right-4 top-4 rounded-full p-1.5 text-neutral-500 transition hover:bg-white/5 hover:text-white">
             <X className="h-4 w-4" />
           </button>
 
           {view !== "main" && view !== "email-sent" && !newPhrase && (
             <button onClick={() => { setView("main"); setError(null); }} className="mb-5 inline-flex w-fit items-center gap-1.5 text-[13px] text-neutral-400 hover:text-white">
-              <ArrowLeft className="h-3.5 w-3.5" /> Volver
+              <ArrowLeft className="h-3.5 w-3.5" /> {t("Back")}
             </button>
           )}
 
           {view === "main" && (
             <>
-              <h2 id="login-title" className="text-[22px] font-semibold tracking-[-0.02em] text-white">IA privada y sin memoria</h2>
-              <p className="mt-1 text-[14px] text-neutral-400">Inicia sesión o crea una cuenta</p>
+              <h2 id="login-title" className="text-[22px] font-semibold tracking-[-0.02em] text-white">{t("Private AI with no memory")}</h2>
+              <p className="mt-1 text-[14px] text-neutral-400">{t("Sign in or create an account")}</p>
 
               <div className="mt-7 space-y-3">
-                <a
+                {m?.wallet && (
+                  <>
+                    <button
+                      onClick={openWallets}
+                      className="flex h-11 w-full items-center justify-center gap-2.5 rounded-[10px] bg-[#ccff00] text-[14px] font-semibold text-[#1c180d] transition hover:brightness-95"
+                    >
+                      <img src={ROBINHOOD_CHAIN.logo} alt="" className="h-5 w-5 rounded" /> {t("Connect wallet · Robinhood Chain")}
+                    </button>
+                    {m.gate && <p className="text-center text-[11.5px] text-[#e4ff80]/80">{t("Access needs at least {min} {symbol} on Robinhood Chain.", { min: m.gate.min, symbol: m.gate.symbol })}</p>}
+                  </>
+                )}
+                {(m?.google || m?.email || m?.passphrase) && <div className="flex items-center gap-3 py-1 text-[12px] text-neutral-500"><span className="h-px flex-1 bg-white/[0.06]" />{t("or")}<span className="h-px flex-1 bg-white/[0.06]" /></div>}
+                {m && !m.wallet && !m.google && !m.email && !m.passphrase && <p className="text-center text-[12.5px] text-neutral-400">{t("No sign-in method is enabled on this server.")}</p>}
+                {(m?.google || !m?.wallet) && <a
                   href={m?.google ? "/api/auth/google/start" : undefined}
                   aria-disabled={!m?.google}
                   onClick={(e) => { if (!m?.google) e.preventDefault(); else setBusy("google"); }}
                   className={`flex h-11 w-full items-center justify-center gap-2.5 rounded-[10px] bg-white text-[14px] font-medium text-black transition ${m?.google ? "hover:bg-neutral-200" : "cursor-not-allowed opacity-40"}`}
                 >
-                  {busy === "google" ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleG />} Continuar con Google
-                </a>
-                {m && !m.google && <p className="text-center text-[11.5px] text-neutral-500">Google no está configurado en este servidor (faltan GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET).</p>}
+                  {busy === "google" ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleG />} {t("Continue with Google")}
+                </a>}
 
-                <div className="flex items-center gap-3 py-1 text-[12px] text-neutral-500"><span className="h-px flex-1 bg-white/[0.06]" />o<span className="h-px flex-1 bg-white/[0.06]" /></div>
-
-                <form
+                {m?.email && <form
                   onSubmit={(e) => {
                     e.preventDefault();
                     run("email", async () => {
@@ -132,24 +151,23 @@ export function LoginModal() {
                   className="space-y-3"
                 >
                   <input
-                    type="email" required autoComplete="email" placeholder="Correo electrónico" value={email} onChange={(e) => setEmail(e.target.value)} disabled={!m?.email}
+                    type="email" required autoComplete="email" placeholder={t("Email address")} value={email} onChange={(e) => setEmail(e.target.value)} disabled={!m?.email}
                     className="h-11 w-full rounded-[10px] border border-white/[0.09] bg-transparent px-3.5 text-[14px] text-white placeholder:text-neutral-500 focus:border-white/25 focus:outline-none disabled:opacity-40"
                   />
                   <button type="submit" disabled={!m?.email || busy === "email"} className="flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-[#1f1f1f] text-[14px] font-medium text-white transition hover:bg-[#2a2a2a] disabled:cursor-not-allowed disabled:opacity-40">
-                    {busy === "email" && <Loader2 className="h-4 w-4 animate-spin" />} Continuar con email
+                    {busy === "email" && <Loader2 className="h-4 w-4 animate-spin" />} {t("Continue with email")}
                   </button>
-                  {m && !m.email && <p className="text-center text-[11.5px] text-neutral-500">El email no está configurado aquí (faltan SMTP_URL y SMTP_FROM).</p>}
-                </form>
+                </form>}
 
-                <button onClick={() => setMore((v) => !v)} aria-expanded={more} className="mx-auto flex items-center gap-1 pt-1 text-[13px] text-neutral-400 hover:text-white">
-                  Más formas de entrar <ChevronDown className={`h-3.5 w-3.5 transition ${more ? "rotate-180" : ""}`} />
-                </button>
+                {(m?.passphrase || m?.solana) && <button onClick={() => setMore((v) => !v)} aria-expanded={more} className="mx-auto flex items-center gap-1 pt-1 text-[13px] text-neutral-400 hover:text-white">
+                  {t("More ways to sign in")} <ChevronDown className={`h-3.5 w-3.5 transition ${more ? "rotate-180" : ""}`} />
+                </button>}
 
                 {more && (
                   <div className="space-y-2 animate-fadeUp">
                     {m?.passphrase && (
                       <>
-                        <MoreBtn icon={<KeyRound className="h-4 w-4" />} onClick={() => { setView("phrase-login"); setError(null); }}>Entrar con mi frase secreta</MoreBtn>
+                        <MoreBtn icon={<KeyRound className="h-4 w-4" />} onClick={() => { setView("phrase-login"); setError(null); }}>{t("Sign in with my secret phrase")}</MoreBtn>
                         {m.registration && (
                           <MoreBtn
                             icon={busy === "phrase-new" ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
@@ -159,24 +177,14 @@ export function LoginModal() {
                               setView("phrase-new");
                             })}
                           >
-                            Crear cuenta anónima con frase
+                            {t("Create an anonymous account with a phrase")}
                           </MoreBtn>
                         )}
                       </>
                     )}
-                    {m?.wallet && (
-                      <MoreBtn
-                        icon={<Wallet className="h-4 w-4" />}
-                        onClick={() => {
-                          setView("wallet");
-                          setError(null);
-                          setWallets(null);
-                          setHasSolana(Boolean(findSolana()));
-                          discoverEvmWallets().then(setWallets);
-                        }}
-                      >
-                        Conectar wallet
-                        <span className="ml-auto flex items-center gap-1.5 text-neutral-400"><BrandIcon brand="ethereum" className="h-3.5 w-3.5" /><BrandIcon brand="solana" className="h-3.5 w-3.5" color /></span>
+                    {m?.solana && (
+                      <MoreBtn icon={<BrandIcon brand="solana" className="h-4 w-4" color />} onClick={openWallets}>
+                        {t("Solana wallet")}
                       </MoreBtn>
                     )}
                   </div>
@@ -187,31 +195,31 @@ export function LoginModal() {
 
           {view === "email-sent" && (
             <div>
-              <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-white">Revisa tu correo</h2>
-              <p className="mt-2 text-[14px] leading-relaxed text-neutral-400">Si la dirección es correcta, te hemos enviado un enlace para entrar. Caduca en 15 minutos y solo sirve una vez. No guardamos tu email.</p>
-              <button onClick={() => setView("main")} className="mt-6 text-[13px] text-neutral-400 underline underline-offset-2 hover:text-white">Usar otro método</button>
+              <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-white">{t("Check your email")}</h2>
+              <p className="mt-2 text-[14px] leading-relaxed text-neutral-400">{t("If the address is right, we sent you a sign-in link. It expires in 15 minutes and works once. We do not store your email.")}</p>
+              <button onClick={() => setView("main")} className="mt-6 text-[13px] text-neutral-400 underline underline-offset-2 hover:text-white">{t("Use another method")}</button>
             </div>
           )}
 
           {view === "phrase-login" && (
             <form onSubmit={(e) => { e.preventDefault(); run("phrase-login", async () => { await post("/api/auth/passphrase/login", { phrase }); done(); }); }}>
-              <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-white">Entrar con tu frase</h2>
-              <p className="mt-1 text-[14px] text-neutral-400">Escribe las 12 palabras separadas por espacios.</p>
+              <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-white">{t("Sign in with your phrase")}</h2>
+              <p className="mt-1 text-[14px] text-neutral-400">{t("Type the 12 words separated by spaces.")}</p>
               <textarea
                 value={phrase} onChange={(e) => setPhrase(e.target.value)} rows={4} autoFocus spellCheck={false} autoComplete="off" autoCapitalize="none"
-                placeholder="palabra palabra palabra …"
+                placeholder={t("word word word …")}
                 className="mt-5 w-full resize-none rounded-[10px] border border-white/[0.09] bg-transparent p-3.5 font-mono text-[13.5px] text-white placeholder:text-neutral-600 focus:border-white/25 focus:outline-none"
               />
               <button type="submit" disabled={busy === "phrase-login" || phrase.trim().split(/\s+/).length < 12} className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-white text-[14px] font-medium text-black transition hover:bg-neutral-200 disabled:opacity-40">
-                {busy === "phrase-login" && <Loader2 className="h-4 w-4 animate-spin" />} Entrar
+                {busy === "phrase-login" && <Loader2 className="h-4 w-4 animate-spin" />} {t("Sign in")}
               </button>
             </form>
           )}
 
           {view === "phrase-new" && newPhrase && (
             <div>
-              <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-white">Tu frase secreta</h2>
-              <p className="mt-1 text-[13.5px] leading-relaxed text-neutral-400">Es tu única llave: no hay email ni contraseña. Guárdala ahora; no la podremos mostrar otra vez ni recuperarla.</p>
+              <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-white">{t("Your secret phrase")}</h2>
+              <p className="mt-1 text-[13.5px] leading-relaxed text-neutral-400">{t("It is your only key: there is no email or password. Save it now; we cannot show it again or recover it.")}</p>
               <ol className="mt-5 grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3">
                 {newPhrase.split(" ").map((w, i) => (
                   <li key={i} className="flex items-baseline gap-1.5 rounded-md px-1.5 py-1 font-mono text-[13px] text-white">
@@ -223,37 +231,37 @@ export function LoginModal() {
                 onClick={async () => { await navigator.clipboard.writeText(newPhrase); setCopied(true); setTimeout(() => setCopied(false), 1500); }}
                 className="mt-2.5 inline-flex items-center gap-1.5 text-[12.5px] text-neutral-400 hover:text-white"
               >
-                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />} {copied ? "Copiada" : "Copiar frase"}
+                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />} {copied ? t("Copied") : t("Copy phrase")}
               </button>
-              <p className="mt-3 text-[11.5px] leading-relaxed text-neutral-500">Usa palabras de la lista BIP-39 solo por legibilidad. No es la semilla de una wallet: no la uses para guardar criptomonedas.</p>
+              <p className="mt-3 text-[11.5px] leading-relaxed text-neutral-500">{t("It uses words from the BIP-39 list only for readability. It is not a wallet seed: do not use it to hold crypto.")}</p>
               <label className="mt-4 flex cursor-pointer items-center gap-2.5 text-[13px] text-neutral-300">
-                <input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} className="h-4 w-4 accent-white" /> La he guardado en un lugar seguro
+                <input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} className="h-4 w-4 accent-white" /> {t("I have saved it somewhere safe")}
               </label>
               <button onClick={done} disabled={!saved} className="mt-4 flex h-11 w-full items-center justify-center rounded-[10px] bg-white text-[14px] font-medium text-black transition hover:bg-neutral-200 disabled:opacity-40">
-                Ir al chat
+                {t("Go to chat")}
               </button>
             </div>
           )}
 
           {view === "wallet" && (
             <div>
-              <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-white">Conectar wallet</h2>
-              <p className="mt-1 text-[13.5px] leading-relaxed text-neutral-400">Firmarás un mensaje de texto para demostrar que la dirección es tuya. No es una transacción: no mueve fondos ni cuesta gas.</p>
+              <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-white">{t("Connect wallet")}</h2>
+              <p className="mt-1 text-[13.5px] leading-relaxed text-neutral-400">{t("Your wallet switches to Robinhood Chain and you sign a text message to prove the address is yours. It is not a transaction: it moves no funds and costs no gas.")}</p>
               <div className="mt-5 space-y-2">
-                {wallets === null && <div className="flex items-center gap-2 text-[13px] text-neutral-500"><Loader2 className="h-4 w-4 animate-spin" /> Buscando wallets…</div>}
+                {wallets === null && <div className="flex items-center gap-2 text-[13px] text-neutral-500"><Loader2 className="h-4 w-4 animate-spin" /> {t("Looking for wallets…")}</div>}
                 {wallets?.map((w) => (
                   <MoreBtn key={w.id} icon={w.icon ? <img src={w.icon} alt="" className="h-4 w-4 rounded" /> : <Wallet className="h-4 w-4" />} onClick={() => run(`evm:${w.id}`, async () => { await signInEvm(w.provider); done(); })}>
-                    {busy === `evm:${w.id}` ? "Esperando la firma…" : `${w.name}`} <span className="ml-auto inline-flex items-center gap-1 text-[11px] text-neutral-500"><BrandIcon brand="ethereum" className="h-3 w-3" /> Ethereum / EVM</span>
+                    {busy === `evm:${w.id}` ? t("Waiting for the signature…") : `${w.name}`} <span className="ml-auto inline-flex items-center gap-1 text-[11px] text-neutral-500"><img src={ROBINHOOD_CHAIN.logo} alt="" className="h-3 w-3 rounded-sm" /> Robinhood Chain</span>
                   </MoreBtn>
                 ))}
-                {hasSolana && (
+                {hasSolana && m?.solana && (
                   <MoreBtn icon={<BrandIcon brand="solana" className="h-4 w-4" color />} onClick={() => run("sol", async () => { await signInSolana(findSolana()!); done(); })}>
-                    {busy === "sol" ? "Esperando la firma…" : "Wallet de Solana"} <span className="ml-auto text-[11px] text-neutral-500">Phantom, Solflare…</span>
+                    {busy === "sol" ? t("Waiting for the signature…") : t("Solana wallet")} <span className="ml-auto text-[11px] text-neutral-500">Phantom, Solflare…</span>
                   </MoreBtn>
                 )}
-                {wallets !== null && !wallets.length && !hasSolana && (
+                {wallets !== null && !wallets.length && !(hasSolana && m?.solana) && (
                   <p className="rounded-xl border border-white/[0.08] p-3.5 text-[13px] leading-relaxed text-neutral-400">
-                    No se detecta ninguna wallet en este navegador. Instala una extensión como MetaMask, Rabby, Coinbase Wallet o Phantom y vuelve a abrir esta ventana.
+                    {t("No wallet detected in this browser. Install an extension such as MetaMask, Rabby or Coinbase Wallet, then open this window again.")}
                   </p>
                 )}
               </div>
@@ -263,7 +271,7 @@ export function LoginModal() {
           {error && <p role="alert" className="mt-4 rounded-lg border border-red-500/20 bg-red-500/[0.06] px-3 py-2 text-[12.5px] text-red-300">{error}</p>}
 
           <p className="mt-auto pt-8 text-center text-[11.5px] text-neutral-500">
-            Al continuar aceptas los <a href="/terms" className="text-neutral-300 hover:text-white">Términos</a> y la <a href="/privacy" className="text-neutral-300 hover:text-white">Política de privacidad</a>.
+            {t("By continuing you accept the")} <a href="/terms" className="text-neutral-300 hover:text-white">{t("Terms")}</a> {t("and the")} <a href="/privacy" className="text-neutral-300 hover:text-white">{t("Privacy Policy")}</a>.
           </p>
         </div>
 

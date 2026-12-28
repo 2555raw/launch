@@ -79,7 +79,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 
 export function methodLabel(m: string) {
   return (
-    { google: "Google", email: "Email", passphrase: "Frase", evm: "Wallet EVM", solana: "Wallet Solana" } as Record<
+    { google: "Google", email: "Email", passphrase: "Phrase", evm: "Wallet", solana: "Solana wallet" } as Record<
       string,
       string
     >

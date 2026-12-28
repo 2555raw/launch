@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BrandIcon, brandForModel, type Brand } from "../BrandIcon";
+import { useT } from "../AppState";
 
 type M = { id: string; provider: string; model: string; label: string; local: boolean };
 
@@ -26,14 +27,15 @@ const SUPPORTED: [Brand, string][] = [
 
 /** The models this server really has right now, plus the families it can run. */
 export function ModelsRow() {
+  const t = useT();
   const [models, setModels] = useState<M[] | null>(null);
   useEffect(() => {
     fetch("/api/models").then((r) => r.json()).then((j) => setModels(j.models || [])).catch(() => setModels([]));
   }, []);
   return (
-    <div id="modelos" className="mx-auto max-w-[1100px] scroll-mt-24 px-5 text-center">
+    <div id="models" className="mx-auto max-w-[1100px] scroll-mt-24 px-5 text-center">
       <p className="text-[13px] text-neutral-400">
-        {models === null ? "Comprobando modelos…" : models.length ? `${models.length} ${models.length === 1 ? "modelo disponible" : "modelos disponibles"} en este servidor` : "Ningún modelo configurado todavía"}
+        {models === null ? t("Checking models…") : models.length ? t(models.length === 1 ? "{n} model available on this server" : "{n} models available on this server", { n: models.length }) : t("No model configured yet")}
       </p>
       {models && models.length > 0 && (
         <div className="mt-4 flex flex-wrap justify-center gap-2">
@@ -41,7 +43,7 @@ export function ModelsRow() {
             <span key={m.id} className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-[13px] text-neutral-200">
               <BrandIcon brand={brandForModel(m.provider, m.model)} className="h-3.5 w-3.5" color />
               {m.label}
-              <span className={`text-[11px] ${m.local ? "text-emerald-300/80" : "text-amber-300/80"}`}>{m.local ? "local" : "externo"}</span>
+              <span className={`text-[11px] ${m.local ? "text-emerald-300/80" : "text-amber-300/80"}`}>{m.local ? t("local") : t("external")}</span>
             </span>
           ))}
         </div>
@@ -55,7 +57,7 @@ export function ModelsRow() {
           ))}
         </div>
       </div>
-      <Link href="/docs#modelos" className="mt-7 inline-block text-[13px] text-neutral-300 hover:text-white">Cómo añadir modelos →</Link>
+      <Link href="/docs#models" className="mt-7 inline-block text-[13px] text-neutral-300 hover:text-white">{t("How to add models")} →</Link>
     </div>
   );
 }

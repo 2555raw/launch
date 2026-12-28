@@ -31,17 +31,17 @@ export async function resolveModel(requested: string, opts: { privateOnly: boole
   const allowed = models.filter((m) => (!opts.privateOnly || m.local) && (!opts.needsVision || m.vision));
   if (requested && requested !== "auto") {
     const m = models.find((x) => x.id === requested);
-    if (!m) return { error: "Ese modelo no está disponible en este servidor." } as const;
+    if (!m) return { error: "That model is not available on this server." } as const;
     if (opts.privateOnly && !m.local)
-      return { error: "El modo Privado solo permite modelos locales. Desactívalo para usar un proveedor externo." } as const;
-    if (opts.needsVision && !m.vision) return { error: "Este modelo no admite imágenes." } as const;
+      return { error: "Private mode only allows local models. Turn it off to use an external provider." } as const;
+    if (opts.needsVision && !m.vision) return { error: "This model does not support images." } as const;
     return { model: m } as const;
   }
   const pick = allowed.sort((a, b) => Number(b.local) - Number(a.local))[0];
   if (!pick) {
-    if (!models.length) return { error: "No hay ningún modelo configurado. Revisa la sección Modelos de la documentación." } as const;
-    if (opts.needsVision) return { error: "Ningún modelo disponible admite imágenes con estos ajustes." } as const;
-    return { error: "No hay modelos locales. Desactiva el modo Privado para usar uno externo." } as const;
+    if (!models.length) return { error: "No model is configured. See the Models section of the documentation." } as const;
+    if (opts.needsVision) return { error: "No available model supports images with these settings." } as const;
+    return { error: "There are no local models. Turn off Private mode to use an external one." } as const;
   }
   return { model: pick } as const;
 }

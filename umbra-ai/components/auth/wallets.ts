@@ -1,5 +1,6 @@
 "use client";
 import bs58 from "bs58";
+import { ROBINHOOD_ADD_PARAMS, ROBINHOOD_CHAIN } from "@/lib/chain";
 
 /** Browser-side wallet helpers. Signing a text message only: never a transaction. */
 
@@ -19,7 +20,7 @@ export function discoverEvmWallets(timeoutMs = 400): Promise<WalletOption[]> {
     setTimeout(() => {
       window.removeEventListener("eip6963:announceProvider", onAnnounce);
       const legacy = (window as unknown as { ethereum?: Eip1193 }).ethereum;
-      if (!found.size && legacy) found.set("injected", { id: "injected", name: "Wallet del navegador", provider: legacy });
+      if (!found.size && legacy) found.set("injected", { id: "injected", name: "Browser wallet", provider: legacy });
       resolve([...found.values()]);
     }, timeoutMs);
   });
@@ -36,15 +37,30 @@ function toHex(s: string) {
   return "0x" + Array.from(new TextEncoder().encode(s), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** Switches the wallet to Robinhood Chain, adding the network first if the wallet does not know it (EIP-3085). */
+export async function switchToRobinhood(provider: Eip1193) {
+  const current = (await provider.request({ method: "eth_chainId" }).catch(() => null)) as string | null;
+  if (current && Number.parseInt(current, 16) === ROBINHOOD_CHAIN.id) return;
+  try {
+    await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: ROBINHOOD_CHAIN.hex }] });
+  } catch (e) {
+    const code = (e as { code?: number; data?: { originalError?: { code?: number } } })?.code ?? (e as { data?: { originalError?: { code?: number } } })?.data?.originalError?.code;
+    if (code === 4001) throw e;
+    await provider.request({ method: "wallet_addEthereumChain", params: [ROBINHOOD_ADD_PARAMS] });
+  }
+}
+
 export async function signInEvm(provider: Eip1193) {
   const accounts = (await provider.request({ method: "eth_requestAccounts" })) as string[];
   const address = accounts?.[0];
-  if (!address) throw new Error("La wallet no ha compartido ninguna cuenta.");
-  const chainHex = (await provider.request({ method: "eth_chainId" }).catch(() => "0x1")) as string;
+  if (!address) throw new Error("The wallet did not share an account.");
+  // Best effort: put the wallet on Robinhood Chain. The signature itself is chain-independent.
+  await switchToRobinhood(provider).catch((e) => {
+    if ((e as { code?: number })?.code === 4001) throw e;
+  });
   const { nonce, message } = await post<{ nonce: string; message: string }>("/api/auth/wallet/challenge", {
     chain: "evm",
     address,
-    chainId: Number.parseInt(chainHex, 16) || 1,
   });
   const signature = (await provider.request({ method: "personal_sign", params: [toHex(message), address] })) as string;
   await post("/api/auth/wallet/verify", { nonce, signature });
@@ -64,7 +80,7 @@ export function findSolana(): SolanaProvider | null {
 export async function signInSolana(p: SolanaProvider) {
   const res = await p.connect();
   const address = (res?.publicKey || p.publicKey)?.toString();
-  if (!address) throw new Error("La wallet no ha compartido su clave pública.");
+  if (!address) throw new Error("The wallet did not share its public key.");
   const { nonce, message } = await post<{ nonce: string; message: string }>("/api/auth/wallet/challenge", { chain: "solana", address });
   const signed = await p.signMessage(new TextEncoder().encode(message), "utf8");
   const sig = signed instanceof Uint8Array ? signed : signed.signature;

@@ -18,7 +18,7 @@ export function route(name: string, handler: Handler, opts: { csrf?: boolean } =
         res = await handler(req, { rid });
       } catch (e) {
         console.error(`[${name}] rid=${rid}`, e instanceof Error ? e.name : "error");
-        res = NextResponse.json({ error: "Error interno" }, { status: 500 });
+        res = NextResponse.json({ error: "Internal error" }, { status: 500 });
       }
     }
     res.headers.set("X-Request-Id", rid);

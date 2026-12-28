@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import { DocPage } from "@/components/doc/DocPage";
+import { getT } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Términos — Umbra" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: `${t("Terms")} — Umbra` };
+}
 
 export default function Page() {
-  return <DocPage file="TERMINOS.md" />;
+  return <DocPage name="TERMS" />;
 }

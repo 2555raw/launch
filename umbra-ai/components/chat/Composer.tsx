@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, FileText, Loader2, Lock, MessageSquare, Mic, Plus, Square, X } from "lucide-react";
 import { ModelMenu } from "./ModelMenu";
+import { useApp } from "../AppState";
 import { uid, type Attachment, type ModelInfo, type Settings } from "./types";
 
 const TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|jsonl|xml|yaml|yml|toml|ini|log|html|css|scss|js|jsx|ts|tsx|mjs|cjs|py|rb|go|rs|java|kt|swift|c|h|cpp|hpp|cs|php|sh|bash|zsh|sql|r|lua|dart|vue|svelte|env\.example)$/i;
@@ -24,6 +25,7 @@ type Props = {
 };
 
 export function Composer(p: Props) {
+  const { t, lang } = useApp();
   const [text, setText] = useState(p.initialText || "");
   const [atts, setAtts] = useState<Attachment[]>([]);
   const [reading, setReading] = useState(false);
@@ -52,19 +54,19 @@ export function Composer(p: Props) {
     for (const f of Array.from(files).slice(0, 6)) {
       try {
         if (f.type.startsWith("image/")) {
-          if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(f.type)) throw new Error(`${f.name}: formato de imagen no admitido`);
-          if (f.size > MAX_IMG) throw new Error(`${f.name}: la imagen supera 5 MB`);
+          if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(f.type)) throw new Error(t("{name}: image format not supported", { name: f.name }));
+          if (f.size > MAX_IMG) throw new Error(t("{name}: the image is over 5 MB", { name: f.name }));
           const data = await toBase64(f);
           out.push({ id: uid(), name: f.name, kind: "image", size: f.size, image: { mime: f.type, data } });
         } else if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) {
           const r = await fetch("/api/files/extract", { method: "POST", body: f, headers: { "content-type": "application/pdf" } });
           const j = await r.json();
-          if (!r.ok) throw new Error(`${f.name}: ${j.error || "no se pudo leer"}`);
+          if (!r.ok) throw new Error(`${f.name}: ${t(j.error || "could not be read")}`);
           out.push({ id: uid(), name: f.name, kind: "pdf", size: f.size, text: j.text, pages: j.pages });
         } else if (f.type.startsWith("text/") || TEXT_EXT.test(f.name) || f.type === "application/json") {
-          if (f.size > MAX_TEXT) throw new Error(`${f.name}: el archivo de texto supera 512 KB`);
+          if (f.size > MAX_TEXT) throw new Error(t("{name}: the text file is over 512 KB", { name: f.name }));
           out.push({ id: uid(), name: f.name, kind: "text", size: f.size, text: await f.text() });
-        } else throw new Error(`${f.name}: tipo de archivo no admitido (usa texto, código, PDF o imágenes)`);
+        } else throw new Error(t("{name}: file type not supported (use text, code, PDF or images)", { name: f.name }));
       } catch (e) {
         setNote(e instanceof Error ? e.message : String(e));
       }
@@ -87,10 +89,10 @@ export function Composer(p: Props) {
   function startMic() {
     const SR = (window as unknown as { SpeechRecognition?: new () => any; webkitSpeechRecognition?: new () => any }).SpeechRecognition ||
       (window as unknown as { webkitSpeechRecognition?: new () => any }).webkitSpeechRecognition;
-    if (!SR) return setNote("Este navegador no permite dictado por voz.");
+    if (!SR) return setNote(t("This browser does not support voice dictation."));
     if (!micOk.current) return setMicAsk(true);
     const rec = new SR();
-    rec.lang = navigator.language || "es-ES";
+    rec.lang = lang === "zh" ? "zh-CN" : "en-US";
     rec.interimResults = false;
     rec.onresult = (e: any) => setText((t) => (t ? t + " " : "") + Array.from(e.results as ArrayLike<any>).map((r: any) => r[0].transcript).join(" "));
     rec.onend = () => setListening(false);
@@ -112,8 +114,8 @@ export function Composer(p: Props) {
       }}
     >
       <div className="flex items-center justify-between px-5 pb-2 pt-3 text-[13px] text-muted">
-        <span>{p.remaining == null ? "Sin historial: este chat desaparece al cerrar la pestaña" : `${p.remaining} de ${p.limit} mensajes disponibles esta hora`}</span>
-        {hasImages && <span className="hidden text-[12px] text-faint sm:inline">Las imágenes necesitan un modelo con visión</span>}
+        <span>{p.remaining == null ? t("No history: this chat disappears when you close the tab") : t("{n} of {limit} messages left this hour", { n: p.remaining, limit: p.limit })}</span>
+        {hasImages && <span className="hidden text-[12px] text-faint sm:inline">{t("Images need a model with vision")}</span>}
       </div>
       {(atts.length > 0 || reading || note) && (
         <div className="flex flex-wrap items-center gap-2 px-3 pb-2">
@@ -130,33 +132,33 @@ export function Composer(p: Props) {
       )}
       {micAsk && (
         <div className="mx-3 mb-2 rounded-xl border border-line bg-raised/50 p-3 text-[12.5px] text-muted">
-          El dictado usa el reconocimiento de voz de tu navegador. En Chrome y Edge el audio se envía a los servidores de Google o Microsoft para transcribirlo. ¿Continuar?
+          {t("Dictation uses your browser\u2019s speech recognition. In Chrome and Edge the audio is sent to Google or Microsoft servers to be transcribed. Continue?")}
           <div className="mt-2 flex gap-2">
-            <button onClick={() => { micOk.current = true; setMicAsk(false); startMic(); }} className="rounded-md bg-fg px-2.5 py-1 text-[12px] font-medium text-[rgb(var(--panel))]">Sí, dictar</button>
-            <button onClick={() => setMicAsk(false)} className="rounded-md px-2.5 py-1 text-[12px] hover:bg-raised">Cancelar</button>
+            <button onClick={() => { micOk.current = true; setMicAsk(false); startMic(); }} className="rounded-md bg-fg px-2.5 py-1 text-[12px] font-medium text-[rgb(var(--panel))]">{t("Yes, dictate")}</button>
+            <button onClick={() => setMicAsk(false)} className="rounded-md px-2.5 py-1 text-[12px] hover:bg-raised">{t("Cancel")}</button>
           </div>
         </div>
       )}
       <div className="flex items-end gap-1.5 px-2.5 pb-2.5">
         <input ref={fileRef} type="file" multiple hidden onChange={(e) => { if (e.target.files) readFiles(e.target.files); e.target.value = ""; }} accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,text/*,.md,.csv,.json,.py,.js,.ts,.tsx,.jsx,.go,.rs,.java,.c,.cpp,.h,.cs,.php,.rb,.sh,.sql,.yaml,.yml,.toml,.xml,.html,.css" />
-        <button onClick={() => fileRef.current?.click()} aria-label="Adjuntar archivos" title="Adjuntar archivos (texto, código, PDF, imágenes)" className="mb-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-raised hover:text-fg"><Plus className="h-[18px] w-[18px]" /></button>
+        <button onClick={() => fileRef.current?.click()} aria-label={t("Attach files")} title={t("Attach files (text, code, PDF, images)")} className="mb-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-raised hover:text-fg"><Plus className="h-[18px] w-[18px]" /></button>
         <button
           onClick={() => p.setSettings({ privateOnly: !p.settings.privateOnly })}
           aria-pressed={p.settings.privateOnly}
-          title={p.settings.privateOnly ? "Privado: solo modelos locales. Pulsa para permitir externos." : "Se permiten modelos externos. Pulsa para limitar a locales."}
+          title={p.settings.privateOnly ? t("Private: local models only. Click to allow external ones.") : t("External models allowed. Click to limit to local ones.")}
           className={`mb-0.5 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[14px] font-medium transition ${p.settings.privateOnly ? "bg-priv text-privfg" : "border border-line text-muted hover:text-fg"}`}
         >
-          <Lock className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Privado</span>
+          <Lock className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{t("Private")}</span>
         </button>
         <button
           onClick={() => p.setSettings({ direct: !p.settings.direct })}
           aria-pressed={p.settings.direct}
-          title="Directo: respuestas francas, sin sermones ni rodeos"
+          title={t("Direct: frank answers, no lectures, no hedging")}
           className={`mb-0.5 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[14px] transition ${p.settings.direct ? "bg-ember/15 text-ember" : "border border-line text-fg/85 hover:text-fg"}`}
         >
-          <MessageSquare className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Directo</span>
+          <MessageSquare className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{t("Direct")}</span>
         </button>
-        <label htmlFor="composer" className="sr-only">Mensaje</label>
+        <label htmlFor="composer" className="sr-only">{t("Message")}</label>
         <textarea
           id="composer"
           ref={ta}
@@ -178,13 +180,13 @@ export function Composer(p: Props) {
         />
         <div className="mb-0.5 flex shrink-0 items-center gap-0.5">
           <ModelMenu models={p.models} value={p.settings.model} privateOnly={p.settings.privateOnly} onChange={(model) => p.setSettings({ model })} />
-          <button onClick={() => (listening ? recRef.current?.stop() : startMic())} aria-label={listening ? "Detener dictado" : "Dictar por voz"} className={`grid h-9 w-9 place-items-center rounded-lg hover:bg-raised ${listening ? "text-ember" : "text-muted hover:text-fg"}`}>
+          <button onClick={() => (listening ? recRef.current?.stop() : startMic())} aria-label={listening ? t("Stop dictation") : t("Dictate by voice")} className={`grid h-9 w-9 place-items-center rounded-lg hover:bg-raised ${listening ? "text-ember" : "text-muted hover:text-fg"}`}>
             <Mic className={`h-[18px] w-[18px] ${listening ? "animate-pulseDot" : ""}`} />
           </button>
           {p.busy ? (
-            <button onClick={p.onStop} aria-label="Detener la respuesta" className="grid h-10 w-10 place-items-center rounded-full bg-fg text-[rgb(var(--panel))] transition hover:opacity-85"><Square className="h-3.5 w-3.5 fill-current" /></button>
+            <button onClick={p.onStop} aria-label={t("Stop the answer")} className="grid h-10 w-10 place-items-center rounded-full bg-fg text-[rgb(var(--panel))] transition hover:opacity-85"><Square className="h-3.5 w-3.5 fill-current" /></button>
           ) : (
-            <button onClick={send} disabled={!text.trim() && !atts.length} aria-label="Enviar" className="grid h-10 w-10 place-items-center rounded-full bg-fg text-[rgb(var(--panel))] transition hover:opacity-85 disabled:opacity-30"><ArrowUp className="h-[18px] w-[18px]" /></button>
+            <button onClick={send} disabled={!text.trim() && !atts.length} aria-label={t("Send")} className="grid h-10 w-10 place-items-center rounded-full bg-fg text-[rgb(var(--panel))] transition hover:opacity-85 disabled:opacity-30"><ArrowUp className="h-[18px] w-[18px]" /></button>
           )}
         </div>
       </div>
@@ -196,7 +198,7 @@ function toBase64(f: File): Promise<string> {
   return new Promise((res, rej) => {
     const r = new FileReader();
     r.onload = () => res(String(r.result).split(",")[1] || "");
-    r.onerror = () => rej(new Error("No se pudo leer la imagen"));
+    r.onerror = () => rej(new Error("Could not read the image"));
     r.readAsDataURL(f);
   });
 }

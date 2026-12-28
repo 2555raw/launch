@@ -1,134 +1,200 @@
 {
-  "date": "2026-12-28T18:13:38.906Z",
+  "date": "2026-12-28T19:26:35.870Z",
   "base": "http://localhost:3000",
+  "gated": "http://localhost:3001",
   "results": [
     {
-      "name": "Landing carga con titular",
+      "name": "Landing loads in English by default",
       "pass": true,
       "extra": ""
     },
     {
-      "name": "Fila de modelos muestra el modelo real",
+      "name": "Models row shows the real model",
       "pass": true,
       "extra": ""
     },
     {
-      "name": "Enviar sin sesión abre el acceso",
+      "name": "Robinhood Chain card shows a live block number",
       "pass": true,
       "extra": ""
     },
     {
-      "name": "Se genera una frase de 12 palabras",
+      "name": "Chain status API reads Robinhood Chain (4663)",
       "pass": true,
-      "extra": "eager upper …"
+      "extra": "block 148564324, 0.0200 gwei"
     },
     {
-      "name": "La pregunta de la portada llega al chat",
-      "pass": true,
-      "extra": ""
-    },
-    {
-      "name": "El modelo local responde de verdad",
-      "pass": true,
-      "extra": "Paris"
-    },
-    {
-      "name": "Código con resaltado de sintaxis",
+      "name": "Language switch shows Chinese",
       "pass": true,
       "extra": ""
     },
     {
-      "name": "Detener corta la generación",
-      "pass": true,
-      "extra": "2 caracteres"
-    },
-    {
-      "name": "Reintentar regenera la última respuesta",
+      "name": "Chinese is kept after reload (server-rendered)",
       "pass": true,
       "extra": ""
     },
     {
-      "name": "Lee un archivo adjunto",
+      "name": "Language cookie is HttpOnly and holds only en/zh",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Sending without a session opens sign-in",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Robinhood Chain wallet is the primary sign-in",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "A 12-word phrase is generated",
+      "pass": true,
+      "extra": "palm paddle …"
+    },
+    {
+      "name": "The landing question reaches the chat",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "The local model really answers",
+      "pass": true,
+      "extra": "Paris is the capital of France."
+    },
+    {
+      "name": "Code with syntax highlighting",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Stop cuts the generation",
+      "pass": true,
+      "extra": "9 chars"
+    },
+    {
+      "name": "Retry regenerates the last answer",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Reads an attached file",
       "pass": true,
       "extra": "4821"
     },
     {
-      "name": "Sin localStorage/sessionStorage/IndexedDB ni cookies legibles",
+      "name": "No localStorage/sessionStorage/IndexedDB or readable cookies",
       "pass": true,
       "extra": "{\"local\":0,\"session\":0,\"cookie\":\"\",\"idb\":0}"
     },
     {
-      "name": "Cookie de sesión HttpOnly y SameSite=Lax",
+      "name": "Session cookie is HttpOnly and SameSite=Lax",
       "pass": true,
       "extra": ""
     },
     {
-      "name": "Panel de privacidad: 0 tablas con mensajes",
+      "name": "Privacy panel: 0 tables with messages",
       "pass": true,
       "extra": ""
     },
     {
-      "name": "Buscar encuentra el chat en memoria",
+      "name": "Search finds the in-memory chat",
       "pass": true,
       "extra": ""
     },
     {
-      "name": "Los logs técnicos no contienen el texto del chat",
+      "name": "Technical logs do not contain the chat text",
       "pass": true,
       "extra": ""
     },
     {
-      "name": "Al recargar no queda ningún chat",
+      "name": "After a reload no chat is left",
       "pass": true,
       "extra": ""
     },
     {
-      "name": "Borrar sesión cierra la sesión en el servidor",
+      "name": "Wipe ends the session on the server",
       "pass": true,
       "extra": ""
     },
     {
-      "name": "/chat sin sesión redirige al acceso",
+      "name": "/chat without a session redirects to sign-in",
       "pass": true,
       "extra": ""
     },
     {
-      "name": "Entrar de nuevo con la frase",
+      "name": "Sign in again with the phrase",
       "pass": true,
       "extra": ""
     },
     {
-      "name": "Tras eliminar la cuenta la frase ya no sirve",
+      "name": "After deleting the account the phrase no longer works",
       "pass": true,
       "extra": ""
     },
     {
-      "name": "Entrar con wallet (firma EIP-4361 verificada en el servidor)",
+      "name": "Wallet is added and switched to Robinhood Chain (0x1237)",
+      "pass": true,
+      "extra": "eth_requestAccounts,eth_chainId,wallet_switchEthereumChain,wallet_addEthereumChain,personal_sign"
+    },
+    {
+      "name": "Signed SIWE message names Chain ID 4663",
       "pass": true,
       "extra": ""
     },
     {
-      "name": "POST desde otro origen se rechaza (CSRF)",
+      "name": "Wallet sign-in verified on the server",
       "pass": true,
       "extra": ""
     },
     {
-      "name": "Chat sin sesión devuelve 401",
+      "name": "Wallet panel reads ETH and USDG balances from Robinhood Chain",
       "pass": true,
       "extra": ""
     },
     {
-      "name": "Cabecera CSP con nonce",
+      "name": "Chat interface switches to Chinese",
       "pass": true,
       "extra": ""
     },
     {
-      "name": "Móvil: sin desplazamiento horizontal",
+      "name": "POST from another origin is refused (CSRF)",
       "pass": true,
       "extra": ""
     },
     {
-      "name": "Sin errores de consola",
+      "name": "Chat without a session returns 401",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Balances API needs a session",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "CSP header with nonce",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Gated server: only wallet sign-in is offered",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Gated server refuses a wallet without the token",
+      "pass": true,
+      "extra": "To sign in you need at least 1 USDG on Robinhood Chain. This wallet holds 0."
+    },
+    {
+      "name": "Mobile: no horizontal scroll",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "No console errors",
       "pass": true,
       "extra": ""
     }

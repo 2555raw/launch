@@ -34,6 +34,6 @@ export function json(data: unknown, init: number | ResponseInit = 200) {
   return res;
 }
 
-export function forbidden(msg = "Origen no permitido") {
+export function forbidden(msg = "Origin not allowed") {
   return json({ error: msg }, 403);
 }

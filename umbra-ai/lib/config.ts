@@ -81,21 +81,27 @@ export const config = {
     clientId: env.GOOGLE_CLIENT_ID || "",
     clientSecret: env.GOOGLE_CLIENT_SECRET || "",
     get enabled() {
-      return Boolean(this.clientId && this.clientSecret);
+      return Boolean(this.clientId && this.clientSecret) && !config.wallet.evmOnly;
     },
   },
   email: {
     smtpUrl: env.SMTP_URL || "",
     from: env.SMTP_FROM || "",
     get enabled() {
-      return Boolean(this.smtpUrl && this.from);
+      return Boolean(this.smtpUrl && this.from) && !config.wallet.evmOnly;
     },
   },
   wallet: {
     enabled: bool(env.WALLET_LOGIN, true),
+    /** With a token gate (ROBINHOOD_GATE_TOKEN), only Robinhood Chain wallets can sign in. */
+    get evmOnly() {
+      return Boolean((env.ROBINHOOD_GATE_TOKEN || "").trim()) || bool(env.ROBINHOOD_ONLY, false);
+    },
   },
   passphrase: {
-    enabled: bool(env.PASSPHRASE_LOGIN, true),
+    get enabled() {
+      return bool(env.PASSPHRASE_LOGIN, true) && !config.wallet.evmOnly;
+    },
   },
 
   ai: {

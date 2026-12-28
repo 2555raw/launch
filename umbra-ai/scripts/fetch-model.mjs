@@ -17,7 +17,7 @@ fs.mkdirSync(path.dirname(file), { recursive: true });
 console.log(`[model] descargando ${url}`);
 const res = await fetch(url, { redirect: "follow" });
 if (!res.ok || !res.body) {
-  console.error(`[model] error ${res.status}; la app arrancará sin motor integrado`);
+  console.error(`[model] error ${res.status}; the app will start without the built-in engine`);
   process.exit(0);
 }
 const tmp = file + ".part";

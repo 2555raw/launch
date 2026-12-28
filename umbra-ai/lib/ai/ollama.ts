@@ -40,11 +40,11 @@ export const ollamaProvider: Provider = {
   policy() {
     const local = isPrivateHost(base());
     return {
-      processor: `Ollama en ${new URL(base()).host}`,
-      location: local ? "Tu máquina o tu red privada" : "Un servidor Ollama remoto (fuera de tu red)",
-      sent: "La conversación activa (y las imágenes adjuntas) en cada petición.",
+      processor: `Ollama at ${new URL(base()).host}`,
+      location: local ? "Your machine or your private network" : "A remote Ollama server (outside your network)",
+      sent: "The active conversation (and attached images) on every request.",
       retention:
-        "Ollama no guarda las conversaciones de /api/chat en disco; mantiene el modelo cargado en memoria. Sus propios logs pueden registrar metadatos de la petición.",
+        "Ollama does not write /api/chat conversations to disk; it keeps the model loaded in memory. Its own logs may record request metadata.",
       policyUrl: "https://github.com/ollama/ollama/blob/main/docs/faq.md",
     };
   },
@@ -91,7 +91,7 @@ export const ollamaProvider: Provider = {
       if (opts.signal.aborted) return;
       throw new ProviderError(`Ollama no responde en ${base()}`, 503);
     }
-    if (!r.ok || !r.body) throw new ProviderError(`Ollama respondió ${r.status}: ${(await r.text()).slice(0, 200)}`);
+    if (!r.ok || !r.body) throw new ProviderError(`Ollama answered ${r.status}: ${(await r.text()).slice(0, 200)}`);
     for await (const line of lines(r.body)) {
       if (!line.trim()) continue;
       const j = JSON.parse(line) as { message?: { content?: string }; error?: string; done?: boolean };

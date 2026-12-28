@@ -6,15 +6,18 @@ import { Section } from "@/components/landing/Sections";
 import { PrivacyInspector } from "@/components/landing/PrivacyInspector";
 import { FilesArt, ModelPickerArt, WipeArt } from "@/components/landing/Illustrations";
 import { RunLocally } from "@/components/landing/RunLocally";
+import { ChainCard } from "@/components/landing/ChainCard";
 import { FinalCta } from "@/components/landing/FinalCta";
 import { Footer } from "@/components/landing/Footer";
 import { getSessionUser } from "@/lib/session";
+import { getT } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const user = await getSessionUser();
   const signedIn = Boolean(user);
+  const t = await getT();
   return (
     <main className="relative overflow-x-hidden bg-[#090807]">
       <div className="relative min-h-[100svh]">
@@ -23,11 +26,11 @@ export default async function Home() {
         <Nav signedIn={signedIn} />
         <div className="relative z-10 mx-auto flex max-w-[1280px] flex-col items-center px-5 pb-28 pt-[9vh] text-center sm:pt-[13vh]">
           <h1 className="text-[46px] font-semibold leading-[1.02] tracking-tightest text-white sm:text-[68px] lg:text-[76px]">
-            Chats privados,
+            {t("Private chats,")}
             <br />
-            modelos líderes.
+            {t("leading models.")}
           </h1>
-          <p className="mt-6 text-[16px] text-white/90 sm:text-[17px]">IA sin memoria y sin historial. Local por defecto, externa solo si tú la activas.</p>
+          <p className="mt-6 text-[16px] text-white/90 sm:text-[17px]">{t("AI with no memory and no history. Local by default, external only if you turn it on.")}</p>
           <div className="mt-8 w-full">
             <HeroComposer signedIn={signedIn} />
           </div>
@@ -38,52 +41,65 @@ export default async function Home() {
         <ModelsRow />
       </div>
 
-      <div id="producto" className="space-y-28 pb-28">
+      <div id="product" className="space-y-28 pb-28">
         <Section
-          id="comprueba"
-          title="Comprueba la privacidad tú mismo."
-          sub="La mayoría de herramientas te piden que confíes."
+          id="verify"
+          title={t("Check the privacy yourself.")}
+          sub={t("Most tools ask you to trust them.")}
           captions={[
-            ["Privado.", "La base de datos solo tiene tablas de acceso. Ninguna puede guardar un mensaje."],
-            ["Sin memoria.", "Cada chat empieza de cero y desaparece al cerrar la pestaña."],
-            ["Verificable.", "Esta tarjeta lee el esquema y los logs reales del servidor."],
+            [t("Private."), t("The database only has sign-in tables. None of them can hold a message.")],
+            [t("No memory."), t("Every chat starts from zero and disappears when you close the tab.")],
+            [t("Verifiable."), t("This card reads the server's real schema and logs.")],
           ]}
         >
           <PrivacyInspector />
         </Section>
 
         <Section
-          title="Elige dónde se ejecuta."
-          sub="Local por defecto, externo solo si tú lo activas."
+          id="chain"
+          title={t("Built for Robinhood Chain.")}
+          sub={t("Your wallet is your account.")}
           captions={[
-            ["Privado.", "Con «Privado» activado, el servidor rechaza cualquier modelo que no corra en tu máquina o tu red."],
-            ["Directo.", "Respuestas francas, sin sermones ni rodeos."],
-            ["Intercambiable.", "Motor integrado, Ollama, cualquier API compatible con OpenAI o Claude."],
+            [t("Sign in."), t("Sign a message with any EVM wallet. The server checks the signature itself: no transaction, no gas, no contract.")],
+            [t("Token gate."), t("Optionally, only wallets holding a token on Robinhood Chain can get in. The balance is read live from the chain.")],
+            [t("Private."), t("Only a keyed hash of your address is stored. Balances are read on demand and never saved.")],
+          ]}
+        >
+          <ChainCard />
+        </Section>
+
+        <Section
+          title={t("Choose where it runs.")}
+          sub={t("Local by default, external only if you turn it on.")}
+          captions={[
+            [t("Private."), t("With “Private” on, the server refuses any model that does not run on your machine or your network.")],
+            [t("Direct."), t("Frank answers, no lectures, no hedging.")],
+            [t("Swappable."), t("Built-in engine, Ollama, any OpenAI-compatible API, or Claude.")],
           ]}
         >
           <ModelPickerArt />
         </Section>
 
         <Section
-          title="Lee tus archivos."
-          sub="Y los olvida al terminar."
+          title={t("Reads your files.")}
+          sub={t("And forgets them when it is done.")}
           captions={[
-            ["Texto y código.", "Se leen en tu navegador y viajan dentro del mensaje."],
-            ["PDF.", "Se extrae el texto en la memoria del servidor; nunca se escribe en disco."],
-            ["Imágenes.", "Con modelos que admiten visión."],
+            [t("Text and code."), t("Read in your browser and sent inside the message.")],
+            [t("PDF."), t("Text is extracted in the server's memory; never written to disk.")],
+            [t("Images."), t("With models that support vision.")],
           ]}
         >
           <FilesArt />
         </Section>
 
         <Section
-          id="borrar"
-          title="Bórralo todo."
-          sub="Un botón, y no queda nada."
+          id="wipe"
+          title={t("Wipe it all.")}
+          sub={t("One button, and nothing is left.")}
           captions={[
-            ["Sesión.", "Detiene las respuestas en curso, borra la sesión y la cookie."],
-            ["Navegador.", "Pide al navegador que limpie caché y almacenamiento del sitio."],
-            ["Cuenta.", "También puedes eliminar tu cuenta por completo."],
+            [t("Session."), t("Stops running answers, deletes the session and the cookie.")],
+            [t("Browser."), t("Asks the browser to clear the site's cache and storage.")],
+            [t("Account."), t("You can also delete your account entirely.")],
           ]}
         >
           <WipeArt />
@@ -93,16 +109,16 @@ export default async function Home() {
           <RunLocally />
           <div>
             <h2 className="text-[30px] font-semibold leading-[1.12] tracking-[-0.035em] text-white sm:text-[40px]">
-              Ejecútalo en tu máquina.
+              {t("Run it on your machine.")}
               <br />
-              <span className="text-neutral-400">Un modelo, un comando.</span>
+              <span className="text-neutral-400">{t("One model, one command.")}</span>
             </h2>
             <p className="mt-4 text-[14px] leading-relaxed text-neutral-400">
-              <strong className="text-white">Código abierto.</strong> Instálalo en tu ordenador o en tu servidor. Con un modelo local, ni una palabra sale de tu equipo.
+              <strong className="text-white">{t("Open source.")}</strong> {t("Install it on your computer or your server. With a local model, not a single word leaves your machine.")}
             </p>
             <div className="mt-5 flex flex-wrap gap-4 text-[13.5px]">
-              <a href="/docs#instalacion" className="font-semibold text-white hover:underline">Instalación →</a>
-              <a href="/docs#despliegue" className="font-semibold text-white hover:underline">Despliegue →</a>
+              <a href="/docs#install" className="font-semibold text-white hover:underline">{t("Install")} →</a>
+              <a href="/docs#deploy" className="font-semibold text-white hover:underline">{t("Deploy")} →</a>
             </div>
           </div>
         </section>

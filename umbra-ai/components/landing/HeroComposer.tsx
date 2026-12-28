@@ -5,10 +5,10 @@ import { ArrowUp, Lock, MessageSquare, Plus } from "lucide-react";
 import { useApp } from "../AppState";
 
 const EXAMPLES = [
-  "¿Puede un hospital cobrarme tarifas fuera de red por una urgencia?",
-  "Explícame mi contrato de alquiler cláusula por cláusula",
-  "Escribe un script en Python que renombre mis fotos por fecha",
-  "¿Qué preguntas debería hacer antes de firmar una hipoteca?",
+  "Can a hospital charge me out-of-network rates for an emergency?",
+  "Walk me through my rental contract clause by clause",
+  "Write a Python script that renames my photos by date",
+  "What should I ask before signing a mortgage?",
 ];
 
 /**
@@ -17,7 +17,7 @@ const EXAMPLES = [
  * The bottom strip shows the newest line of the server's real technical log.
  */
 export function HeroComposer({ signedIn }: { signedIn: boolean }) {
-  const { openLogin, setPendingPrompt } = useApp();
+  const { openLogin, setPendingPrompt, t } = useApp();
   const router = useRouter();
   const [text, setText] = useState("");
   const [ex, setEx] = useState(0);
@@ -30,7 +30,7 @@ export function HeroComposer({ signedIn }: { signedIn: boolean }) {
   }, []);
 
   function submit() {
-    const q = text.trim() || EXAMPLES[ex];
+    const q = text.trim() || t(EXAMPLES[ex]);
     setPendingPrompt(q);
     if (signedIn) router.push("/chat");
     else openLogin();
@@ -41,9 +41,9 @@ export function HeroComposer({ signedIn }: { signedIn: boolean }) {
 
   return (
     <div className="mx-auto w-full max-w-[720px] text-left rounded-[26px] border border-white/[0.08] bg-[#121212]/85 p-1.5 shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)] backdrop-blur-xl">
-      <div className="px-4 pb-2 pt-2.5 text-[13px] text-neutral-300">Sin historial · Sin memoria · Sin rastreo</div>
+      <div className="px-4 pb-2 pt-2.5 text-[13px] text-neutral-300">{t("No history · No memory · No tracking")}</div>
       <div className="rounded-[20px] border border-white/[0.07] bg-[#181818]">
-        <label htmlFor="hero-q" className="sr-only">Escribe tu pregunta</label>
+        <label htmlFor="hero-q" className="sr-only">{t("Type your question")}</label>
         <textarea
           id="hero-q"
           rows={2}
@@ -55,24 +55,24 @@ export function HeroComposer({ signedIn }: { signedIn: boolean }) {
               submit();
             }
           }}
-          placeholder={EXAMPLES[ex]}
+          placeholder={t(EXAMPLES[ex])}
           className="block w-full resize-none bg-transparent px-4 pt-3.5 text-[16px] text-white placeholder:text-neutral-400 focus:outline-none"
         />
         <div className="flex items-center gap-2 px-3 pb-3 pt-1">
-          <button onClick={submit} aria-label="Adjuntar en el chat" className="rounded-lg p-1.5 text-neutral-400 hover:bg-white/5 hover:text-white"><Plus className="h-[18px] w-[18px]" /></button>
-          <span className="inline-flex items-center gap-1.5 rounded-lg bg-priv px-2.5 py-1.5 text-[13.5px] font-medium text-privfg"><Lock className="h-3.5 w-3.5" /> Privado</span>
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.09] px-2.5 py-1.5 text-[13.5px] text-neutral-200"><MessageSquare className="h-3.5 w-3.5" /> Directo</span>
-          <span className="ml-auto pr-2 text-[13.5px] text-neutral-300">Auto</span>
-          <button onClick={submit} aria-label="Enviar" className="grid h-10 w-10 place-items-center rounded-full bg-white text-black transition hover:bg-neutral-200">
+          <button onClick={submit} aria-label={t("Attach in chat")} className="rounded-lg p-1.5 text-neutral-400 hover:bg-white/5 hover:text-white"><Plus className="h-[18px] w-[18px]" /></button>
+          <span className="inline-flex items-center gap-1.5 rounded-lg bg-priv px-2.5 py-1.5 text-[13.5px] font-medium text-privfg"><Lock className="h-3.5 w-3.5" /> {t("Private")}</span>
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.09] px-2.5 py-1.5 text-[13.5px] text-neutral-200"><MessageSquare className="h-3.5 w-3.5" /> {t("Direct")}</span>
+          <span className="ml-auto pr-2 text-[13.5px] text-neutral-300">{t("Auto")}</span>
+          <button onClick={submit} aria-label={t("Send")} className="grid h-10 w-10 place-items-center rounded-full bg-white text-black transition hover:bg-neutral-200">
             <ArrowUp className="h-[18px] w-[18px]" />
           </button>
         </div>
       </div>
       <a href="/privacy#logs" className="flex items-center gap-2 overflow-hidden px-4 pb-2 pt-2.5 text-[13px]">
         <Lock className="h-3.5 w-3.5 shrink-0 text-neutral-300" />
-        <span className="shrink-0 font-medium text-white">Cómo lo registra el servidor</span>
+        <span className="shrink-0 font-medium text-white">{t("How the server logs it")}</span>
         <span className="truncate font-mono text-[12px] text-neutral-400 [mask-image:linear-gradient(90deg,#000_70%,transparent)]">
-          {log ? `${head} rid=${rid.match(/.{1,8}/g)?.join(" ")}` : "sin texto, sin IP, sin usuario: solo ruta, estado, tiempo y tamaño"}
+          {log ? `${head} rid=${rid.match(/.{1,8}/g)?.join(" ")}` : t("no text, no IP, no user: only route, status, time and size")}
         </span>
       </a>
     </div>

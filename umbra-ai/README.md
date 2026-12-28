@@ -1,13 +1,17 @@
-# Umbra · IA privada
+# Umbra · Private AI
 
-Chat de IA privado, sin memoria y sin historial. Local por defecto (llama.cpp integrado u Ollama), con proveedores externos opcionales (cualquier API compatible con OpenAI, Anthropic). Acceso con Google, email, frase secreta o wallet (EVM / Solana).
+Private AI chat with no memory and no history.
+
+- **Models:** local by default (built-in llama.cpp or Ollama), with optional external providers (any OpenAI-compatible API, or Anthropic).
+- **Sign-in:** a wallet on **Robinhood Chain** (SIWE, chain 4663, optional token gate), a secret phrase, Google or email.
+- **Languages:** English (default) and Simplified Chinese.
 
 ```bash
 npm ci
-cp .env.example .env          # configura APP_URL y un modelo
+cp .env.example .env          # set APP_URL and a model
 npm run build && npm start
 ```
 
-- Documentación completa: [docs/DOCS.md](docs/DOCS.md) (también en `/docs` dentro de la app)
-- Privacidad: [docs/PRIVACIDAD.md](docs/PRIVACIDAD.md)
-- Pruebas: `npm test` con el servidor arrancado
+- Full documentation: [docs/DOCS.md](docs/DOCS.md) (also at `/docs` in the app) · 中文: [docs/DOCS.zh.md](docs/DOCS.zh.md)
+- Privacy: [docs/PRIVACY.md](docs/PRIVACY.md)
+- Tests: `npm test` with the server running

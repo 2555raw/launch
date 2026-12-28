@@ -40,9 +40,9 @@ export async function buildAuthUrl() {
 }
 
 export async function finishAuth(code: string, state: string, cookie: string | undefined) {
-  if (!cookie) throw new Error("Falta el estado de la sesión de Google. Vuelve a intentarlo.");
+  if (!cookie) throw new Error("The Google session state is missing. Try again.");
   const { payload } = await jwtVerify(cookie, key());
-  if (payload.state !== state) throw new Error("El estado de Google no coincide.");
+  if (payload.state !== state) throw new Error("The Google state does not match.");
   const r = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -56,14 +56,14 @@ export async function finishAuth(code: string, state: string, cookie: string | u
     }),
     cache: "no-store",
   });
-  if (!r.ok) throw new Error(`Google rechazó el código (${r.status}).`);
+  if (!r.ok) throw new Error(`Google rejected the code (${r.status}).`);
   const tok = (await r.json()) as { id_token?: string };
-  if (!tok.id_token) throw new Error("Google no devolvió un id_token.");
+  if (!tok.id_token) throw new Error("Google did not return an id_token.");
   const { payload: id } = await jwtVerify(tok.id_token, JWKS, {
     issuer: ["https://accounts.google.com", "accounts.google.com"],
     audience: config.google.clientId,
   });
-  if (id.nonce !== payload.nonce) throw new Error("El nonce de Google no coincide.");
-  if (!id.sub) throw new Error("Google no devolvió un identificador.");
+  if (id.nonce !== payload.nonce) throw new Error("The Google nonce does not match.");
+  if (!id.sub) throw new Error("Google did not return an identifier.");
   return String(id.sub);
 }

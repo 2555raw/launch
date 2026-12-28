@@ -9,7 +9,7 @@ export function Section({ id, title, sub, children, captions }: { id?: string; t
         <span className="text-neutral-400">{sub}</span>
       </h2>
       <div className="relative mt-8 flex min-h-[340px] items-center justify-center overflow-hidden rounded-[22px] border border-white/[0.06] bg-[#120d0b] px-4 py-12 sm:min-h-[400px] sm:px-10">
-        <Aurora variant={id === "comprueba" || id === "borrar" ? "cardBlue" : "card"} />
+        <Aurora variant={id === "verify" || id === "wipe" || id === "chain" ? "cardBlue" : "card"} />
         <div className="relative z-10 flex w-full justify-center">{children}</div>
       </div>
       {captions && (

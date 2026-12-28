@@ -1,10 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
-import { AlertTriangle, CheckCircle2, FileText, Image as ImageIcon, Loader2, RefreshCw, Search, Trash2, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ExternalLink, FileText, Image as ImageIcon, Loader2, RefreshCw, Search, Trash2, Wallet, X } from "lucide-react";
+import { useT } from "../AppState";
+import { ROBINHOOD_CHAIN } from "@/lib/chain";
+import { discoverEvmWallets, switchToRobinhood, post, type WalletOption } from "../auth/wallets";
 import { BrandIcon, brandForModel, brandForProvider } from "../BrandIcon";
 import type { Attachment, Conversation, ModelInfo, Settings } from "./types";
 
 export function PanelShell({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+  const t = useT();
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", k);
@@ -15,7 +19,7 @@ export function PanelShell({ title, onClose, children }: { title: string; onClos
       <div className="w-full max-w-[720px] px-5 py-8 sm:px-8">
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-[22px] font-semibold tracking-[-0.02em]">{title}</h2>
-          <button onClick={onClose} aria-label="Cerrar" className="rounded-lg p-2 text-muted hover:bg-raised hover:text-fg"><X className="h-4 w-4" /></button>
+          <button onClick={onClose} aria-label={t("Close")} className="rounded-lg p-2 text-muted hover:bg-raised hover:text-fg"><X className="h-4 w-4" /></button>
         </div>
         {children}
       </div>
@@ -24,6 +28,7 @@ export function PanelShell({ title, onClose, children }: { title: string; onClos
 }
 
 export function SearchPanel({ conversations, onOpen, onClose }: { conversations: Conversation[]; onOpen: (id: string) => void; onClose: () => void }) {
+  const t = useT();
   const [q, setQ] = useState("");
   const ql = q.trim().toLowerCase();
   const hits = conversations
@@ -38,12 +43,12 @@ export function SearchPanel({ conversations, onOpen, onClose }: { conversations:
     })
     .filter(Boolean) as { c: Conversation; snippet: string }[];
   return (
-    <PanelShell title="Buscar" onClose={onClose}>
+    <PanelShell title={t("Search")} onClose={onClose}>
       <div className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3">
         <Search className="h-4 w-4 text-muted" />
-        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar en los chats de esta pestaña" className="h-11 flex-1 bg-transparent text-[15px] focus:outline-none" />
+        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Search the chats in this tab")} className="h-11 flex-1 bg-transparent text-[15px] focus:outline-none" />
       </div>
-      <p className="mt-2 text-[12.5px] text-faint">La búsqueda se hace en tu navegador, solo sobre los chats abiertos en esta pestaña.</p>
+      <p className="mt-2 text-[12.5px] text-faint">{t("Search runs in your browser, only over the chats open in this tab.")}</p>
       <ul className="mt-5 space-y-1">
         {hits.map(({ c, snippet }) => (
           <li key={c.id}>
@@ -53,28 +58,29 @@ export function SearchPanel({ conversations, onOpen, onClose }: { conversations:
             </button>
           </li>
         ))}
-        {!hits.length && <li className="px-3 py-6 text-center text-[13.5px] text-muted">{conversations.length ? "Sin resultados." : "Todavía no hay chats en esta pestaña."}</li>}
+        {!hits.length && <li className="px-3 py-6 text-center text-[13.5px] text-muted">{conversations.length ? t("No results.") : t("No chats in this tab yet.")}</li>}
       </ul>
     </PanelShell>
   );
 }
 
 export function LibraryPanel({ files, onRemove, onClose }: { files: Attachment[]; onRemove: (id: string) => void; onClose: () => void }) {
+  const t = useT();
   return (
-    <PanelShell title="Biblioteca" onClose={onClose}>
-      <p className="text-[13.5px] text-muted">Archivos que has adjuntado en esta pestaña. Solo están en la memoria del navegador; el servidor no conserva ninguno.</p>
+    <PanelShell title={t("Library")} onClose={onClose}>
+      <p className="text-[13.5px] text-muted">{t("Files you attached in this tab. They live only in the browser's memory; the server keeps none.")}</p>
       <ul className="mt-5 divide-y divide-line rounded-xl border border-line">
         {files.map((f) => (
           <li key={f.id} className="flex items-center gap-3 px-4 py-3">
             {f.kind === "image" ? <ImageIcon className="h-4 w-4 text-sky" /> : <FileText className="h-4 w-4 text-ember" />}
             <div className="min-w-0 flex-1">
               <div className="truncate text-[14px]">{f.name}</div>
-              <div className="text-[12px] text-faint">{fmtSize(f.size)}{f.pages ? ` · ${f.pages} páginas` : ""} · {f.kind === "pdf" ? "texto extraído" : f.kind}</div>
+              <div className="text-[12px] text-faint">{fmtSize(f.size)}{f.pages ? ` · ${t("{n} pages", { n: f.pages })}` : ""} · {f.kind === "pdf" ? t("extracted text") : t(f.kind)}</div>
             </div>
-            <button onClick={() => onRemove(f.id)} aria-label={`Eliminar ${f.name}`} className="rounded-lg p-2 text-muted hover:bg-raised hover:text-red-400"><Trash2 className="h-4 w-4" /></button>
+            <button onClick={() => onRemove(f.id)} aria-label={t("Remove {name}", { name: f.name })} className="rounded-lg p-2 text-muted hover:bg-raised hover:text-red-400"><Trash2 className="h-4 w-4" /></button>
           </li>
         ))}
-        {!files.length && <li className="px-4 py-8 text-center text-[13.5px] text-muted">No hay archivos. Usa «+» en el compositor o arrastra archivos al chat.</li>}
+        {!files.length && <li className="px-4 py-8 text-center text-[13.5px] text-muted">{t("No files. Use “+” in the composer or drag files into the chat.")}</li>}
       </ul>
     </PanelShell>
   );
@@ -84,16 +90,17 @@ export function ModelsPanel({ models, settings, setSettings, defaults, onRefresh
   models: ModelInfo[]; settings: Settings; setSettings: (s: Partial<Settings>) => void; defaults: { maxMaxTokens: number; temperature: number; maxTokens: number };
   onRefresh: () => void; refreshing: boolean; onClose: () => void;
 }) {
+  const t = useT();
   return (
-    <PanelShell title="Modelos" onClose={onClose}>
+    <PanelShell title={t("Models")} onClose={onClose}>
       <div className="flex items-center justify-between">
-        <p className="text-[13.5px] text-muted">Modelos que este servidor tiene disponibles ahora.</p>
+        <p className="text-[13.5px] text-muted">{t("Models this server has available right now.")}</p>
         <button onClick={onRefresh} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] text-muted hover:bg-raised hover:text-fg">
-          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} /> Actualizar
+          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} /> {t("Refresh")}
         </button>
       </div>
       <ul className="mt-4 space-y-1.5">
-        <ModelRow selected={settings.model === "auto"} onClick={() => setSettings({ model: "auto" })} title="Auto" desc="Elige el mejor disponible, local primero" />
+        <ModelRow selected={settings.model === "auto"} onClick={() => setSettings({ model: "auto" })} title={t("Auto")} desc={t("Picks the best available, local first")} />
         {models.map((m) => (
           <ModelRow
             key={m.id}
@@ -102,42 +109,43 @@ export function ModelsPanel({ models, settings, setSettings, defaults, onRefresh
             onClick={() => setSettings({ model: m.id })}
             icon={<BrandIcon brand={brandForModel(m.provider, m.model)} className="h-4 w-4" color />}
             title={m.label}
-            desc={`${m.provider} · ${m.local ? "local: no sale de tu infraestructura" : "externo: se envía a un tercero"}${m.vision ? " · admite imágenes" : ""}`}
+            desc={`${m.provider} · ${m.local ? t("local: never leaves your infrastructure") : t("external: sent to a third party")}${m.vision ? ` · ${t("supports images")}` : ""}`}
           />
         ))}
       </ul>
       {!models.length && (
         <div className="mt-3 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] p-4 text-[13px] text-amber-200/90">
-          No hay ningún modelo configurado. Define <code>EMBEDDED_MODEL_PATH</code>, arranca Ollama, o configura una API en el archivo <code>.env</code> (ver /docs).
+          {t("No model is configured. Set EMBEDDED_MODEL_PATH, start Ollama, or configure an API in the .env file (see /docs).")}
         </div>
       )}
 
-      <h3 className="mt-8 text-[15px] font-semibold">Parámetros</h3>
+      <h3 className="mt-8 text-[15px] font-semibold">{t("Parameters")}</h3>
       <div className="mt-3 space-y-5 rounded-xl border border-line p-4">
         <label className="block">
-          <div className="flex justify-between text-[13.5px]"><span>Temperatura</span><span className="font-mono text-muted">{settings.temperature.toFixed(2)}</span></div>
+          <div className="flex justify-between text-[13.5px]"><span>{t("Temperature")}</span><span className="font-mono text-muted">{settings.temperature.toFixed(2)}</span></div>
           <input type="range" min={0} max={2} step={0.05} value={settings.temperature} onChange={(e) => setSettings({ temperature: Number(e.target.value) })} className="mt-2 w-full accent-[#f0876a]" />
-          <p className="mt-1 text-[12px] text-faint">Más baja = más precisa y repetible. Más alta = más creativa. (Los modelos Claude actuales ignoran este ajuste.)</p>
+          <p className="mt-1 text-[12px] text-faint">{t("Lower = more precise and repeatable. Higher = more creative. (Current Claude models ignore this setting.)")}</p>
         </label>
         <label className="block">
-          <div className="flex justify-between text-[13.5px]"><span>Tokens máximos de respuesta</span><span className="font-mono text-muted">{settings.maxTokens}</span></div>
+          <div className="flex justify-between text-[13.5px]"><span>{t("Max answer tokens")}</span><span className="font-mono text-muted">{settings.maxTokens}</span></div>
           <input type="range" min={64} max={defaults.maxMaxTokens} step={64} value={settings.maxTokens} onChange={(e) => setSettings({ maxTokens: Number(e.target.value) })} className="mt-2 w-full accent-[#f0876a]" />
         </label>
-        <button onClick={() => setSettings({ temperature: defaults.temperature, maxTokens: defaults.maxTokens })} className="text-[12.5px] text-muted underline underline-offset-2 hover:text-fg">Restablecer valores del servidor</button>
+        <button onClick={() => setSettings({ temperature: defaults.temperature, maxTokens: defaults.maxTokens })} className="text-[12.5px] text-muted underline underline-offset-2 hover:text-fg">{t("Reset to server defaults")}</button>
       </div>
-      <p className="mt-3 text-[12px] text-faint">Estos ajustes solo viven en esta pestaña y se envían con cada mensaje.</p>
+      <p className="mt-3 text-[12px] text-faint">{t("These settings live only in this tab and are sent with each message.")}</p>
     </PanelShell>
   );
 }
 
 function ModelRow({ selected, disabled, onClick, icon, title, desc }: { selected: boolean; disabled?: boolean; onClick: () => void; icon?: React.ReactNode; title: string; desc: string }) {
+  const t = useT();
   return (
     <li>
       <button disabled={disabled} onClick={onClick} className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition disabled:cursor-not-allowed disabled:opacity-45 ${selected ? "border-fg/40 bg-raised" : "border-line hover:bg-raised"}`}>
         <span className="grid h-5 w-5 place-items-center text-muted">{icon}</span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[14px]">{title}</span>
-          <span className="block truncate text-[12px] text-faint">{desc}{disabled ? " · desactiva Privado" : ""}</span>
+          <span className="block truncate text-[12px] text-faint">{desc}{disabled ? ` · ${t("turn off Private")}` : ""}</span>
         </span>
         {selected && <CheckCircle2 className="h-4 w-4" />}
       </button>
@@ -156,6 +164,7 @@ type PrivacyStatus = {
 export function PrivacyPanel({ onClose, onWipe, wiping, wipeResult, browserCheck }: {
   onClose: () => void; onWipe: () => void; wiping: boolean; wipeResult: string | null; browserCheck: { local: number; session: number; cookiesVisible: number };
 }) {
+  const t = useT();
   const [s, setS] = useState<PrivacyStatus | null>(null);
   const [logs, setLogs] = useState<string[]>([]);
   useEffect(() => {
@@ -164,22 +173,22 @@ export function PrivacyPanel({ onClose, onWipe, wiping, wipeResult, browserCheck
   }, []);
   const rows: [string, string, boolean][] = s
     ? [
-        ["Memoria permanente", "desactivada", !s.memory],
-        ["Historial persistente", "desactivado", !s.persistentHistory],
-        ["Guardado automático", "desactivado", !s.autosave],
-        ["Analítica de conversaciones", "desactivada", !s.analytics],
-        ["Archivos temporales", "solo en memoria durante su uso", s.tempFiles === "in-memory-only"],
-        ["Tablas con mensajes en la base de datos", String(s.database.conversationTables), s.database.conversationTables === 0],
-        ["Almacenamiento del navegador (local/session)", `${browserCheck.local + browserCheck.session} claves`, browserCheck.local + browserCheck.session === 0],
-        ["Cookies legibles por JavaScript", String(browserCheck.cookiesVisible), browserCheck.cookiesVisible === 0],
+        [t("Permanent memory"), t("off"), !s.memory],
+        [t("Persistent history"), t("off"), !s.persistentHistory],
+        [t("Autosave"), t("off"), !s.autosave],
+        [t("Conversation analytics"), t("off"), !s.analytics],
+        [t("Temporary files"), t("in memory only while in use"), s.tempFiles === "in-memory-only"],
+        [t("Database tables holding messages"), String(s.database.conversationTables), s.database.conversationTables === 0],
+        [t("Browser storage (local/session)"), t("{n} keys", { n: browserCheck.local + browserCheck.session }), browserCheck.local + browserCheck.session === 0],
+        [t("Cookies readable by JavaScript"), String(browserCheck.cookiesVisible), browserCheck.cookiesVisible === 0],
       ]
     : [];
   return (
-    <PanelShell title="Privacidad" onClose={onClose}>
-      {!s && <div className="flex items-center gap-2 text-muted"><Loader2 className="h-4 w-4 animate-spin" /> Comprobando el servidor…</div>}
+    <PanelShell title={t("Privacy")} onClose={onClose}>
+      {!s && <div className="flex items-center gap-2 text-muted"><Loader2 className="h-4 w-4 animate-spin" /> {t("Checking the server…")}</div>}
       {s && (
         <>
-          <p className="text-[13.5px] text-muted">Estado real, leído ahora mismo de este servidor y de tu navegador.</p>
+          <p className="text-[13.5px] text-muted">{t("Real status, read right now from this server and your browser.")}</p>
           <ul className="mt-4 divide-y divide-line rounded-xl border border-line">
             {rows.map(([k, v, ok]) => (
               <li key={k} className="flex items-center justify-between gap-3 px-4 py-3 text-[14px]">
@@ -191,54 +200,54 @@ export function PrivacyPanel({ onClose, onWipe, wiping, wipeResult, browserCheck
             ))}
           </ul>
 
-          <h3 className="mt-8 text-[15px] font-semibold">Proveedores de IA</h3>
+          <h3 className="mt-8 text-[15px] font-semibold">{t("AI providers")}</h3>
           <div className="mt-3 space-y-2">
             {s.providers.map((p) => (
               <div key={p.id} className="rounded-xl border border-line p-4">
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-2 text-[14px] font-medium"><BrandIcon brand={brandForProvider(p.id, p.label)} className="h-4 w-4" color />{p.label}</span>
+                  <span className="inline-flex items-center gap-2 text-[14px] font-medium"><BrandIcon brand={brandForProvider(p.id, p.label)} className="h-4 w-4" color />{t(p.label)}</span>
                   <span className={`rounded-md px-2 py-0.5 text-[11.5px] ${!p.configured ? "bg-raised text-faint" : p.local ? "bg-emerald-400/10 text-emerald-400" : "bg-amber-400/10 text-amber-400"}`}>
-                    {!p.configured ? "no configurado" : p.local ? "local" : "externo"}
+                    {!p.configured ? t("not configured") : p.local ? t("local") : t("external")}
                   </span>
                 </div>
                 {p.policy && (
                   <dl className="mt-2 grid gap-1 text-[12.5px] text-muted sm:grid-cols-[110px_1fr]">
-                    <dt className="text-faint">Procesa</dt><dd>{p.policy.processor}</dd>
-                    <dt className="text-faint">Dónde</dt><dd>{p.policy.location}</dd>
-                    <dt className="text-faint">Qué recibe</dt><dd>{p.policy.sent}</dd>
-                    <dt className="text-faint">Retención</dt><dd>{p.policy.retention}{p.policy.policyUrl && <> <a className="underline" href={p.policy.policyUrl} target="_blank" rel="noopener noreferrer">Política</a></>}</dd>
+                    <dt className="text-faint">{t("Processor")}</dt><dd>{t(p.policy.processor)}</dd>
+                    <dt className="text-faint">{t("Where")}</dt><dd>{t(p.policy.location)}</dd>
+                    <dt className="text-faint">{t("What it receives")}</dt><dd>{t(p.policy.sent)}</dd>
+                    <dt className="text-faint">{t("Retention")}</dt><dd>{t(p.policy.retention)}{p.policy.policyUrl && <> <a className="underline" href={p.policy.policyUrl} target="_blank" rel="noopener noreferrer">{t("Policy")}</a></>}</dd>
                   </dl>
                 )}
               </div>
             ))}
           </div>
 
-          <h3 className="mt-8 text-[15px] font-semibold">Qué guarda la base de datos</h3>
+          <h3 className="mt-8 text-[15px] font-semibold">{t("What the database stores")}</h3>
           <div className="mt-3 rounded-xl border border-line p-4 font-mono text-[12px] text-muted">
-            {s.database.tables.map((t) => (
-              <div key={t.table}><span className="text-ember">{t.table}</span>({t.columns.join(", ")}) <span className="text-faint">· {t.rows} filas</span></div>
+            {s.database.tables.map((tb) => (
+              <div key={tb.table}><span className="text-ember">{tb.table}</span>({tb.columns.join(", ")}) <span className="text-faint">· {t("{n} rows", { n: tb.rows })}</span></div>
             ))}
           </div>
 
-          <h3 className="mt-8 text-[15px] font-semibold">Últimas líneas del log técnico</h3>
+          <h3 className="mt-8 text-[15px] font-semibold">{t("Latest technical log lines")}</h3>
           <div className="mt-3 max-h-48 overflow-auto rounded-xl border border-line p-4 font-mono text-[11.5px] leading-relaxed text-muted">
-            {logs.length ? logs.map((l, i) => <div key={i} className="whitespace-nowrap">{l}</div>) : "Sin entradas."}
+            {logs.length ? logs.map((l, i) => <div key={i} className="whitespace-nowrap">{l}</div>) : t("No entries.")}
           </div>
-          <p className="mt-2 text-[12px] text-faint">Campos posibles: {s.logs.fields.join(", ")}. Nunca texto, nombres de archivo, IP ni usuario. El hosting puede guardar los logs de stdout y sus propios registros de acceso.</p>
+          <p className="mt-2 text-[12px] text-faint">{t("Possible fields: {f}. Never text, file names, IP or user. The hosting provider may keep stdout logs and its own access logs.", { f: s.logs.fields.join(", ") })}</p>
 
           {s.session && (
             <p className="mt-6 text-[13px] text-muted">
-              Sesión actual: {s.session.method} · caduca el {new Date(s.session.expiresAt).toLocaleString()} · respuestas en curso: {s.session.runningGenerations}
+              {t("Current session: {m} · expires {d} · answers running: {n}", { m: s.session.method, d: new Date(s.session.expiresAt).toLocaleString(), n: s.session.runningGenerations })}
             </p>
           )}
         </>
       )}
 
       <div className="mt-8 rounded-2xl border border-red-500/25 bg-red-500/[0.05] p-5">
-        <div className="text-[14px] font-semibold">Borrar toda la sesión</div>
-        <p className="mt-1 text-[13px] text-muted">Detiene las respuestas en curso, borra todos los chats y archivos de esta pestaña, elimina tu sesión del servidor, borra la cookie y pide al navegador que limpie caché y almacenamiento de este sitio.</p>
+        <div className="text-[14px] font-semibold">{t("Wipe the whole session")}</div>
+        <p className="mt-1 text-[13px] text-muted">{t("Stops running answers, deletes every chat and file in this tab, deletes your session on the server, deletes the cookie and asks the browser to clear this site\u2019s cache and storage.")}</p>
         <button onClick={onWipe} disabled={wiping} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#e5484d] py-3 text-[14px] font-semibold tracking-wide text-white transition hover:bg-[#d13d42] disabled:opacity-60">
-          {wiping ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />} BORRAR TODA LA SESIÓN
+          {wiping ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />} {t("WIPE THE WHOLE SESSION")}
         </button>
         {wipeResult && <p role="status" className="mt-3 text-[13px] text-emerald-400">{wipeResult}</p>}
       </div>
@@ -248,4 +257,93 @@ export function PrivacyPanel({ onClose, onWipe, wiping, wipeResult, browserCheck
 
 function fmtSize(n: number) {
   return n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`;
+}
+
+type Balances = { eth: string; tokens: { symbol: string; address: string; balance: string | null }[] };
+
+/**
+ * The wallet on Robinhood Chain. Reads the address from the browser wallet
+ * (not from the server, which only holds a hash of it) and asks this server
+ * to read balances from the chain. Nothing is stored.
+ */
+export function WalletPanel({ userMethod, onClose }: { userMethod: string; onClose: () => void }) {
+  const t = useT();
+  const [wallets, setWallets] = useState<WalletOption[] | null>(null);
+  const [address, setAddress] = useState<string | null>(null);
+  const [bal, setBal] = useState<Balances | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [onChain, setOnChain] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    discoverEvmWallets().then(setWallets);
+  }, []);
+
+  async function connect(w: WalletOption) {
+    setBusy(true);
+    setErr(null);
+    try {
+      const accts = (await w.provider.request({ method: "eth_requestAccounts" })) as string[];
+      if (!accts?.[0]) throw new Error("The wallet did not share an account.");
+      setAddress(accts[0]);
+      await switchToRobinhood(w.provider).then(() => setOnChain(true)).catch(() => setOnChain(false));
+      setBal(await post<Balances>("/api/chain/balances", { address: accts[0] }));
+    } catch (e) {
+      const m = e instanceof Error ? e.message : String(e);
+      setErr(/reject|denied|cancel/i.test(m) ? t("You cancelled the request in your wallet.") : t(m));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const fmt = (v: string | null) => (v == null ? "—" : Number(v).toLocaleString("en-US", { maximumFractionDigits: 6 }));
+
+  return (
+    <PanelShell title={t("Wallet")} onClose={onClose}>
+      <div className="flex items-center gap-3 rounded-xl border border-line p-4">
+        <img src={ROBINHOOD_CHAIN.logo} alt="" className="h-9 w-9 rounded-lg" />
+        <div className="min-w-0 flex-1">
+          <div className="text-[14.5px] font-semibold">Robinhood Chain</div>
+          <div className="text-[12.5px] text-muted">{t("Chain ID")} {ROBINHOOD_CHAIN.id} · {t("Gas token")} ETH</div>
+        </div>
+        <a href={ROBINHOOD_CHAIN.explorer} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-[12.5px] text-muted hover:text-fg">{t("Explorer")} <ExternalLink className="h-3 w-3" /></a>
+      </div>
+
+      {userMethod !== "evm" && (
+        <p className="mt-3 text-[12.5px] text-faint">{t("You signed in without a wallet. You can still view a wallet's balances here.")}</p>
+      )}
+
+      {!address && (
+        <div className="mt-5 space-y-2">
+          {wallets === null && <div className="flex items-center gap-2 text-[13px] text-muted"><Loader2 className="h-4 w-4 animate-spin" /> {t("Looking for wallets…")}</div>}
+          {wallets?.map((w) => (
+            <button key={w.id} onClick={() => connect(w)} disabled={busy} className="flex h-11 w-full items-center gap-2.5 rounded-xl border border-line px-3.5 text-left text-[14px] hover:bg-raised disabled:opacity-50">
+              {w.icon ? <img src={w.icon} alt="" className="h-4 w-4 rounded" /> : <Wallet className="h-4 w-4" />} {w.name}
+              {busy && <Loader2 className="ml-auto h-4 w-4 animate-spin" />}
+            </button>
+          ))}
+          {wallets && !wallets.length && <p className="rounded-xl border border-line p-3.5 text-[13px] text-muted">{t("No wallet detected in this browser. Install an extension such as MetaMask, Rabby or Coinbase Wallet, then open this window again.")}</p>}
+        </div>
+      )}
+
+      {address && (
+        <div className="mt-5">
+          <div className="flex items-center justify-between text-[13px]">
+            <span className="font-mono text-muted">{address.slice(0, 6)}…{address.slice(-4)}</span>
+            <a href={`${ROBINHOOD_CHAIN.explorer}/address/${address}`} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-muted hover:text-fg">{t("View on explorer")} <ExternalLink className="h-3 w-3" /></a>
+          </div>
+          {onChain === false && <p className="mt-2 text-[12.5px] text-amber-400">{t("Your wallet is not on Robinhood Chain. Balances below are still read from Robinhood Chain.")}</p>}
+          <ul className="mt-3 divide-y divide-line rounded-xl border border-line">
+            <li className="flex items-center justify-between px-4 py-3 text-[14px]"><span>ETH</span><span className="font-mono">{bal ? fmt(bal.eth) : <Loader2 className="h-4 w-4 animate-spin" />}</span></li>
+            {bal?.tokens.map((tk) => (
+              <li key={tk.address} className="flex items-center justify-between px-4 py-3 text-[14px]"><span>{tk.symbol}</span><span className="font-mono">{fmt(tk.balance)}</span></li>
+            ))}
+          </ul>
+          <button onClick={() => wallets?.[0] && connect(wallets[0])} disabled={busy} className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] text-muted hover:text-fg"><RefreshCw className={`h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`} /> {t("Refresh")}</button>
+        </div>
+      )}
+      {err && <p role="alert" className="mt-3 rounded-lg border border-red-500/20 bg-red-500/[0.06] px-3 py-2 text-[12.5px] text-red-300">{err}</p>}
+      <p className="mt-6 text-[12px] text-faint">{t("The address comes from your wallet in this tab. The server reads the balances from Robinhood Chain's public RPC for this request only and does not store or log the address. The RPC operator sees the server's IP and the address queried.")}</p>
+    </PanelShell>
+  );
 }

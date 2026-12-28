@@ -7,10 +7,15 @@ import rehypeHighlight from "rehype-highlight";
 import { Nav } from "../landing/Nav";
 import { Footer } from "../landing/Footer";
 import { getSessionUser } from "@/lib/session";
+import { getLang } from "@/lib/i18n/server";
 
-/** Renders a Markdown file from /docs as a page, with the site's nav and footer. */
-export async function DocPage({ file }: { file: string }) {
-  const md = fs.readFileSync(path.join(process.cwd(), "docs", file), "utf8");
+/** Renders a Markdown file from /docs as a page (NAME.zh.md for Chinese, if present), with the site's nav and footer. */
+export async function DocPage({ name }: { name: "DOCS" | "PRIVACY" | "TERMS" }) {
+  const lang = await getLang();
+  const dir = path.join(process.cwd(), "docs");
+  const zh = path.join(dir, `${name}.zh.md`);
+  const file = lang === "zh" && fs.existsSync(zh) ? zh : path.join(dir, `${name}.md`);
+  const md = fs.readFileSync(file, "utf8");
   const user = await getSessionUser();
   return (
     <main className="min-h-dvh bg-[#090807] text-white">

@@ -4,6 +4,7 @@ import { ed25519 } from "@noble/curves/ed25519.js";
 import bs58 from "bs58";
 import { randomToken } from "../crypto";
 import { config } from "../config";
+import { ROBINHOOD_CHAIN } from "../chain";
 
 /**
  * Sign-in with a wallet. The server issues a one-time message (EIP-4361 /
@@ -28,7 +29,7 @@ export function normalizeAddress(chain: "evm" | "solana", address: string) {
   }
 }
 
-export function createChallenge(chain: "evm" | "solana", address: string, chainId?: number) {
+export function createChallenge(chain: "evm" | "solana", address: string) {
   const nonce = randomToken(12).replace(/[^a-zA-Z0-9]/g, "").slice(0, 16).padEnd(8, "0");
   const url = new URL(config.appUrl);
   const issued = new Date();
@@ -38,18 +39,18 @@ export function createChallenge(chain: "evm" | "solana", address: string, chainI
       ? `${url.host} wants you to sign in with your Ethereum account:
 ${address}
 
-Iniciar sesión en ${config.appName}. Esta firma no envía ninguna transacción ni cuesta gas.
+Sign in to ${config.appName} on ${ROBINHOOD_CHAIN.name}. This signature sends no transaction and costs no gas.
 
 URI: ${url.origin}
 Version: 1
-Chain ID: ${chainId || 1}
+Chain ID: ${ROBINHOOD_CHAIN.id}
 Nonce: ${nonce}
 Issued At: ${issued.toISOString()}
 Expiration Time: ${exp.toISOString()}`
       : `${url.host} wants you to sign in with your Solana account:
 ${address}
 
-Iniciar sesión en ${config.appName}. Esta firma no envía ninguna transacción ni cuesta comisiones.
+Sign in to ${config.appName}. This signature sends no transaction and costs no fees.
 
 URI: ${url.origin}
 Nonce: ${nonce}

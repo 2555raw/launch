@@ -12,18 +12,18 @@ export const dynamic = "force-dynamic";
 const Body = z.object({ phrase: z.string().min(10).max(400) });
 
 export const POST = route("/api/auth/passphrase/login", async (req) => {
-  if (!config.passphrase.enabled) return json({ error: "Método desactivado" }, 403);
+  if (!config.passphrase.enabled) return json({ error: "Sign-in method disabled" }, 403);
   if (!rateLimit(`login:${clientKey(req)}`, 10, 15 * 60 * 1000).ok)
-    return json({ error: "Demasiados intentos. Espera 15 minutos." }, 429);
+    return json({ error: "Too many attempts. Wait 15 minutes." }, 429);
   const parsed = Body.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return json({ error: "Frase no válida" }, 400);
+  if (!parsed.success) return json({ error: "Invalid phrase" }, 400);
   const phrase = normalizePassphrase(parsed.data.phrase);
-  if (!isValidPassphrase(phrase)) return json({ error: "La frase no es válida: revisa las 12 palabras." }, 400);
+  if (!isValidPassphrase(phrase)) return json({ error: "The phrase is not valid: check the 12 words." }, 400);
   const row = getDb()
     .prepare("SELECT id, verifier FROM users WHERE subject_hash = ? AND method = 'passphrase'")
     .get(subjectHash("passphrase", phrase)) as { id: string; verifier: string | null } | undefined;
   if (!row || !row.verifier || !(await scryptVerify(phrase, row.verifier)))
-    return json({ error: "No existe ninguna cuenta con esa frase." }, 401);
+    return json({ error: "No account exists with that phrase." }, 401);
   getDb().prepare("UPDATE users SET last_login_at = ? WHERE id = ?").run(Date.now(), row.id);
   await createSession(row.id);
   return json({ ok: true });

@@ -16,18 +16,18 @@ function knownPolicy(host: string): Pick<ProviderPolicy, "retention" | "policyUr
   if (host.endsWith("openai.com"))
     return {
       retention:
-        "OpenAI no usa los datos de la API para entrenar por defecto y conserva entradas y salidas hasta 30 días para detectar abusos, salvo acuerdo de retención cero (ZDR).",
+        "OpenAI does not train on API data by default and keeps inputs and outputs for up to 30 days for abuse monitoring, unless you have a zero data retention (ZDR) agreement.",
       policyUrl: "https://platform.openai.com/docs/guides/your-data",
     };
   if (host.endsWith("openrouter.ai"))
     return {
       retention:
-        "OpenRouter no guarda el texto de los prompts salvo que actives el registro en tu cuenta, pero reenvía la petición a un proveedor final con su propia política de retención.",
+        "OpenRouter does not store prompt text unless you turn on logging in your account, but it forwards the request to an upstream provider with its own retention policy.",
       policyUrl: "https://openrouter.ai/privacy",
     };
   if (host.endsWith("groq.com"))
-    return { retention: "Consulta la política de datos de Groq.", policyUrl: "https://groq.com/privacy-policy/" };
-  return { retention: "Depende de quién opere ese servidor: revisa su política antes de activarlo." };
+    return { retention: "See Groq's data policy.", policyUrl: "https://groq.com/privacy-policy/" };
+  return { retention: "It depends on who runs that server: check its policy before turning it on." };
 }
 
 export const openaiCompatProvider: Provider = {
@@ -46,9 +46,9 @@ export const openaiCompatProvider: Provider = {
     const local = isPrivateHost(c().baseUrl);
     return {
       processor: `${c().label || host} (${host})`,
-      location: local ? "Tu red privada" : "Servidores de un tercero",
-      sent: "La conversación activa, los ajustes del modelo y las imágenes adjuntas, en cada mensaje.",
-      ...(local ? { retention: "Lo decide el servidor que tú ejecutas." } : knownPolicy(host)),
+      location: local ? "Your private network" : "Third-party servers",
+      sent: "The active conversation, model settings and attached images, on every message.",
+      ...(local ? { retention: "Decided by the server you run." } : knownPolicy(host)),
     };
   },
   async listModels(): Promise<ModelInfo[]> {
@@ -103,11 +103,11 @@ export const openaiCompatProvider: Provider = {
       });
     } catch {
       if (opts.signal.aborted) return;
-      throw new ProviderError(`No se pudo conectar con ${new URL(c().baseUrl).host}`, 503);
+      throw new ProviderError(`Could not connect to ${new URL(c().baseUrl).host}`, 503);
     }
     if (!r.ok || !r.body) {
       const detail = (await r.text()).slice(0, 200);
-      throw new ProviderError(`El proveedor respondió ${r.status}${detail ? `: ${detail}` : ""}`, r.status === 429 ? 429 : 502);
+      throw new ProviderError(`The provider answered ${r.status}${detail ? `: ${detail}` : ""}`, r.status === 429 ? 429 : 502);
     }
     for await (const line of lines(r.body)) {
       if (!line.startsWith("data:")) continue;
@@ -115,7 +115,7 @@ export const openaiCompatProvider: Provider = {
       if (data === "[DONE]") return;
       try {
         const j = JSON.parse(data) as { choices?: { delta?: { content?: string } }[]; error?: { message?: string } };
-        if (j.error) throw new ProviderError(j.error.message || "Error del proveedor");
+        if (j.error) throw new ProviderError(j.error.message || "Provider error");
         const t = j.choices?.[0]?.delta?.content;
         if (t) yield t;
       } catch (e) {

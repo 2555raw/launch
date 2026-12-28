@@ -4,17 +4,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   BookOpen, Check, Copy, Cpu, FileText, Library, Loader2, Lock, LogOut, Menu, MessageSquarePlus, PanelLeft, RotateCcw, Search,
-  Shield, Sun, Moon, Trash2, Globe, UserX, Users,
+  Shield, Sun, Moon, Trash2, Globe, UserX, Users, Wallet,
 } from "lucide-react";
-import { useApp } from "../AppState";
+import { LangSwitch } from "../LangSwitch";
+import { useApp, useT } from "../AppState";
 import { Logo } from "../Logo";
 import { Markdown } from "./Markdown";
 import { Composer } from "./Composer";
-import { LibraryPanel, ModelsPanel, PrivacyPanel, SearchPanel } from "./Panels";
+import { LibraryPanel, ModelsPanel, PrivacyPanel, SearchPanel, WalletPanel } from "./Panels";
 import { uid, type Attachment, type Conversation, type ModelInfo, type Msg, type Settings } from "./types";
 
 type User = { id: string; method: string; label: string; sessionExpiresAt: number };
-type Panel = null | "search" | "library" | "models" | "privacy";
+type Panel = null | "search" | "library" | "models" | "privacy" | "wallet";
 
 /**
  * The chat. Every conversation lives in this component's state and nowhere
@@ -23,7 +24,7 @@ type Panel = null | "search" | "library" | "models" | "privacy";
  */
 export function ChatApp({ user, limit, remaining: initialRemaining }: { user: User; limit: number; remaining: number }) {
   const router = useRouter();
-  const { theme, toggleTheme, pendingPrompt, setPendingPrompt } = useApp();
+  const { theme, toggleTheme, pendingPrompt, setPendingPrompt, t, lang } = useApp();
   const [convs, setConvs] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [models, setModels] = useState<ModelInfo[]>([]);
@@ -112,7 +113,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
       }
       if (!r.ok || !r.body) {
         const j = await r.json().catch(() => ({}));
-        patch((m) => ({ ...m, streaming: false, error: j.error || `Error ${r.status}` }));
+        patch((m) => ({ ...m, streaming: false, error: t(j.error || `Error ${r.status}`) }));
         return;
       }
       const reader = r.body.getReader();
@@ -148,15 +149,15 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
               requestAnimationFrame(flush);
             }
           } else if (ev.t === "error") {
-            patch((m) => ({ ...m, error: ev.message || "Error" }));
+            patch((m) => ({ ...m, error: t(ev.message || "Error") }));
           }
         }
       }
       flush();
       patch((m) => ({ ...m, content: acc, streaming: false }));
     } catch (e) {
-      if (ctrl.signal.aborted) patch((m) => ({ ...m, streaming: false, error: m.content ? undefined : "Generación detenida." }));
-      else patch((m) => ({ ...m, streaming: false, error: "Se perdió la conexión con el servidor." }));
+      if (ctrl.signal.aborted) patch((m) => ({ ...m, streaming: false, error: m.content ? undefined : t("Generation stopped.") }));
+      else patch((m) => ({ ...m, streaming: false, error: t("Lost the connection to the server.") }));
     } finally {
       patch((m) => ({ ...m, streaming: false }));
       setBusyId(null);
@@ -168,7 +169,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
     const userMsg: Msg = { id: uid(), role: "user", content: text, attachments: attachments.length ? attachments : undefined };
     let conv = active;
     if (!conv) {
-      conv = { id: uid(), title: titleFrom(text || attachments[0]?.name || "Chat nuevo"), messages: [], createdAt: Date.now() };
+      conv = { id: uid(), title: titleFrom(text || attachments[0]?.name || t("New chat")), messages: [], createdAt: Date.now() };
       setConvs((cs) => [conv!, ...cs]);
       setActiveId(conv.id);
     }
@@ -211,9 +212,9 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
     try {
       const r = await fetch("/api/session", { method: "DELETE" });
       const j = await r.json().catch(() => ({}));
-      setWipeResult(`Hecho: chats y archivos borrados de esta pestaña, sesión ${j.sessionDeleted ? "eliminada del servidor" : "ya cerrada"}, ${j.stoppedGenerations ?? 0} respuestas detenidas. Reiniciando…`);
+      setWipeResult(t(j.sessionDeleted ? "Done: chats and files wiped from this tab, session deleted on the server, {n} answers stopped. Restarting…" : "Done: chats and files wiped from this tab, session already closed, {n} answers stopped. Restarting…", { n: j.stoppedGenerations ?? 0 }));
     } catch {
-      setWipeResult("Chats borrados de esta pestaña. No se pudo contactar con el servidor: la sesión caducará sola.");
+      setWipeResult(t("Chats wiped from this tab. Could not reach the server: the session will expire on its own."));
     }
     // A full reload drops every byte of JavaScript memory.
     setTimeout(() => window.location.replace("/"), 1400);
@@ -229,7 +230,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
     window.location.replace("/");
   }
   async function deleteAccount() {
-    if (!confirm("¿Eliminar tu cuenta? Se borra su registro de la base de datos y todas sus sesiones. No se puede deshacer.")) return;
+    if (!confirm(t("Delete your account? Its database record and all its sessions are deleted. This cannot be undone."))) return;
     await fetch("/api/account", { method: "DELETE" }).catch(() => {});
     window.location.replace("/");
   }
@@ -242,18 +243,19 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
 
   const busy = busyId != null && busyId === activeId;
   const nav: [React.ElementType, string, () => void, boolean][] = [
-    [MessageSquarePlus, "Nuevo chat", newChat, false],
-    [Search, "Buscar", () => setPanel("search"), panel === "search"],
-    [Library, "Biblioteca", () => setPanel("library"), panel === "library"],
-    [Cpu, "Modelos", () => setPanel("models"), panel === "models"],
-    [Shield, "Privacidad", () => setPanel("privacy"), panel === "privacy"],
+    [MessageSquarePlus, t("New chat"), newChat, false],
+    [Search, t("Search"), () => setPanel("search"), panel === "search"],
+    [Library, t("Library"), () => setPanel("library"), panel === "library"],
+    [Cpu, t("Models"), () => setPanel("models"), panel === "models"],
+    [Wallet, t("Wallet"), () => setPanel("wallet"), panel === "wallet"],
+    [Shield, t("Privacy"), () => setPanel("privacy"), panel === "privacy"],
   ];
 
   const sidebar = (
     <aside className="flex h-full w-[285px] flex-col bg-side px-2.5 pb-3 pt-3">
       <div className="flex items-center justify-between px-2 pb-4">
         <Link href="/" className="text-[18px] text-fg"><Logo /></Link>
-        <button onClick={() => { setSideOpen(false); setMobileSide(false); }} aria-label="Ocultar barra lateral" className="rounded-lg p-1.5 text-muted hover:bg-raised hover:text-fg"><PanelLeft className="h-[18px] w-[18px]" /></button>
+        <button onClick={() => { setSideOpen(false); setMobileSide(false); }} aria-label={t("Hide sidebar")} className="rounded-lg p-1.5 text-muted hover:bg-raised hover:text-fg"><PanelLeft className="h-[18px] w-[18px]" /></button>
       </div>
       <nav className="space-y-0.5" aria-label="Chat">
         {nav.map(([Icon, label, fn, on]) => (
@@ -261,10 +263,10 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
             <Icon className="h-[17px] w-[17px]" /> {label}
           </button>
         ))}
-        <Link href="/docs" className="flex w-full items-center gap-3 rounded-lg px-2.5 py-[7px] text-[14.5px] font-medium text-fg/90 hover:bg-raised"><BookOpen className="h-[17px] w-[17px]" /> Docs</Link>
+        <Link href="/docs" className="flex w-full items-center gap-3 rounded-lg px-2.5 py-[7px] text-[14.5px] font-medium text-fg/90 hover:bg-raised"><BookOpen className="h-[17px] w-[17px]" /> {t("Docs")}</Link>
       </nav>
       <div className="mt-6 min-h-0 flex-1 overflow-y-auto">
-        {convs.length > 0 && <div className="px-2.5 pb-1.5 text-[12.5px] text-faint">Hoy · solo en esta pestaña</div>}
+        {convs.length > 0 && <div className="px-2.5 pb-1.5 text-[12.5px] text-faint">{t("Today · only in this tab")}</div>}
         <ul className="space-y-0.5">
           {convs.map((c) => (
             <li key={c.id} className="group relative">
@@ -274,30 +276,31 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
               <span className="pointer-events-none absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1.5 text-faint">
                 {busyId === c.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Lock className="h-3 w-3 group-hover:hidden" />}
               </span>
-              <button onClick={() => deleteConv(c.id)} aria-label={`Borrar ${c.title}`} className="absolute right-1.5 top-1/2 hidden -translate-y-1/2 rounded p-1 text-faint hover:text-red-400 group-hover:block"><Trash2 className="h-3.5 w-3.5" /></button>
+              <button onClick={() => deleteConv(c.id)} aria-label={t("Delete {title}", { title: c.title })} className="absolute right-1.5 top-1/2 hidden -translate-y-1/2 rounded p-1 text-faint hover:text-red-400 group-hover:block"><Trash2 className="h-3.5 w-3.5" /></button>
             </li>
           ))}
         </ul>
       </div>
       <div className="relative flex items-center gap-1.5 pt-2">
         <button onClick={() => setAccountOpen((v) => !v)} aria-expanded={accountOpen} className="flex h-9 min-w-0 flex-1 items-center justify-center rounded-lg bg-raised px-3 text-[14px] font-medium text-fg hover:opacity-90">
-          <span className="truncate">{user.label}</span>
+          <span className="truncate">{t(user.label)}</span>
         </button>
-        <button onClick={() => setPanel("privacy")} aria-label="Privacidad" className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-raised hover:text-fg"><Lock className="h-4 w-4" /></button>
-        <button onClick={toggleTheme} aria-label={theme === "dark" ? "Tema claro" : "Tema oscuro"} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-raised hover:text-fg">{theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button>
+        <button onClick={() => setPanel("privacy")} aria-label={t("Privacy")} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-raised hover:text-fg"><Lock className="h-4 w-4" /></button>
+        <button onClick={toggleTheme} aria-label={theme === "dark" ? t("Light theme") : t("Dark theme")} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-raised hover:text-fg">{theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button>
         {accountOpen && (
           <div className="absolute bottom-12 left-0 z-30 w-[260px] rounded-xl border border-line bg-surface p-1.5 shadow-2xl animate-fadeUp">
-            <div className="px-3 py-2 text-[12px] text-faint">Cuenta {user.label}. La sesión caduca el {new Date(user.sessionExpiresAt).toLocaleString()}.</div>
-            <MenuBtn icon={LogOut} onClick={logout}>Cerrar sesión</MenuBtn>
-            <MenuBtn icon={Users} onClick={logoutAll}>Cerrar todas mis sesiones</MenuBtn>
-            <MenuBtn icon={UserX} onClick={deleteAccount} danger>Eliminar cuenta</MenuBtn>
+            <div className="px-3 py-2 text-[12px] text-faint">{t("Account {label}. The session expires on {date}.", { label: t(user.label), date: new Date(user.sessionExpiresAt).toLocaleString(lang === "zh" ? "zh-CN" : "en-US") })}</div>
+            <div className="px-1.5 pb-1"><LangSwitch className="w-full text-fg/90 hover:bg-raised" /></div>
+            <MenuBtn icon={LogOut} onClick={logout}>{t("Sign out")}</MenuBtn>
+            <MenuBtn icon={Users} onClick={logoutAll}>{t("Sign out of all my sessions")}</MenuBtn>
+            <MenuBtn icon={UserX} onClick={deleteAccount} danger>{t("Delete account")}</MenuBtn>
           </div>
         )}
       </div>
     </aside>
   );
 
-  const providerLabel = lastModel && !lastModel.local ? `Externo · ${lastModel.label}` : null;
+  const providerLabel = lastModel && !lastModel.local ? t("External · {label}", { label: lastModel.label }) : null;
 
   return (
     <div className="flex h-dvh overflow-hidden bg-side text-fg">
@@ -312,19 +315,19 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
       <main className="relative m-0 flex min-w-0 flex-1 flex-col overflow-hidden bg-panel md:my-2.5 md:mr-2.5 md:rounded-[14px] md:border md:border-line/70">
         <header className="relative flex h-[56px] shrink-0 items-center justify-center px-14">
           <div className="absolute left-3 flex items-center gap-1">
-            <button onClick={() => setMobileSide(true)} aria-label="Abrir menú" className="rounded-lg p-2 text-muted hover:bg-raised hover:text-fg md:hidden"><Menu className="h-[18px] w-[18px]" /></button>
-            {!sideOpen && <button onClick={() => setSideOpen(true)} aria-label="Mostrar barra lateral" className="hidden rounded-lg p-2 text-muted hover:bg-raised hover:text-fg md:block"><PanelLeft className="h-[18px] w-[18px]" /></button>}
+            <button onClick={() => setMobileSide(true)} aria-label={t("Open menu")} className="rounded-lg p-2 text-muted hover:bg-raised hover:text-fg md:hidden"><Menu className="h-[18px] w-[18px]" /></button>
+            {!sideOpen && <button onClick={() => setSideOpen(true)} aria-label={t("Show sidebar")} className="hidden rounded-lg p-2 text-muted hover:bg-raised hover:text-fg md:block"><PanelLeft className="h-[18px] w-[18px]" /></button>}
           </div>
           {active && (
             <div className="flex min-w-0 items-center gap-4 text-[14.5px]">
               <span className="truncate font-semibold">{active.title}</span>
               <span className="inline-flex shrink-0 items-center gap-1.5 text-muted">
-                {settings.privateOnly ? <><Lock className="h-3.5 w-3.5" /> Privado</> : <><Globe className="h-3.5 w-3.5" /> {providerLabel || "Externos permitidos"}</>}
+                {settings.privateOnly ? <><Lock className="h-3.5 w-3.5" /> {t("Private")}</> : <><Globe className="h-3.5 w-3.5" /> {providerLabel || t("External allowed")}</>}
               </span>
             </div>
           )}
           {active && (
-            <button onClick={() => deleteConv(active.id)} aria-label="Borrar esta conversación" title="Borrar esta conversación ahora" className="absolute right-3 rounded-lg p-2 text-muted hover:bg-raised hover:text-red-400"><Trash2 className="h-4 w-4" /></button>
+            <button onClick={() => deleteConv(active.id)} aria-label={t("Delete this conversation")} title={t("Delete this conversation now")} className="absolute right-3 rounded-lg p-2 text-muted hover:bg-raised hover:text-red-400"><Trash2 className="h-4 w-4" /></button>
           )}
         </header>
 
@@ -345,7 +348,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
           ) : (
             <div className="flex h-full flex-col items-center justify-center px-4 pb-10">
               <div className="w-full max-w-[768px]">
-                <h1 className="mb-7 text-[44px] font-semibold tracking-[-0.035em] text-fg/85">Hola.</h1>
+                <h1 className="mb-7 text-[44px] font-semibold tracking-[-0.035em] text-fg/85">{t("Hello.")}</h1>
                 <Composer
                   key={`empty-${initialText}`}
                   initialText={initialText}
@@ -353,12 +356,12 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
                   settings={settings} setSettings={setSettings} models={models} busy={false}
                   remaining={remaining} limit={limit} onSend={send} onStop={stop}
                   onFilesRead={(a) => setFiles((f) => [...f, ...a])}
-                  placeholder="Pregunta lo que quieras"
+                  placeholder={t("Ask anything")}
                 />
                 {models.length === 0 && !refreshing && (
-                  <p className="mt-4 text-center text-[13px] text-amber-400/90">Este servidor no tiene ningún modelo configurado todavía. Abre <button onClick={() => setPanel("models")} className="underline">Modelos</button> para ver cómo añadir uno.</p>
+                  <p className="mt-4 text-center text-[13px] text-amber-400/90">{t("This server has no model configured yet.")} <button onClick={() => setPanel("models")} className="underline">{t("Open Models")}</button> {t("to see how to add one.")}</p>
                 )}
-                <p className="mt-4 text-center text-[12.5px] text-faint">Sin memoria entre chats. Nada de lo que escribas se guarda.</p>
+                <p className="mt-4 text-center text-[12.5px] text-faint">{t("No memory between chats. Nothing you type is saved.")}</p>
               </div>
             </div>
           )}
@@ -372,7 +375,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
                 settings={settings} setSettings={setSettings} models={models} busy={busy}
                 remaining={remaining} limit={limit} onSend={send} onStop={stop}
                 onFilesRead={(a) => setFiles((f) => [...f, ...a])}
-                placeholder="Haz una pregunta de seguimiento"
+                placeholder={t("Ask a follow-up")}
                 autoFocus
               />
             </div>
@@ -382,6 +385,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
         {panel === "search" && <SearchPanel conversations={convs} onOpen={(id) => { setActiveId(id); setPanel(null); }} onClose={() => setPanel(null)} />}
         {panel === "library" && <LibraryPanel files={files} onRemove={(id) => setFiles((f) => f.filter((x) => x.id !== id))} onClose={() => setPanel(null)} />}
         {panel === "models" && <ModelsPanel models={models} settings={settings} setSettings={setSettings} defaults={defaults} onRefresh={() => loadModels(true)} refreshing={refreshing} onClose={() => setPanel(null)} />}
+        {panel === "wallet" && <WalletPanel userMethod={user.method} onClose={() => setPanel(null)} />}
         {panel === "privacy" && <PrivacyPanel onClose={() => setPanel(null)} onWipe={wipeAll} wiping={wiping} wipeResult={wipeResult} browserCheck={browserCheck} />}
       </main>
     </div>
@@ -397,6 +401,7 @@ function MenuBtn({ icon: Icon, children, onClick, danger }: { icon: React.Elemen
 }
 
 function Message({ m, onRetry, canRetry }: { m: Msg; onRetry: () => void; canRetry: boolean }) {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     await navigator.clipboard.writeText(m.content);
@@ -418,7 +423,7 @@ function Message({ m, onRetry, canRetry }: { m: Msg; onRetry: () => void; canRet
           </div>
         )}
         {m.content && <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-[18px] bg-raised px-4 py-2.5 text-[15.5px] leading-relaxed">{m.content}</div>}
-        <button onClick={copy} aria-label="Copiar mensaje" className="mt-1.5 rounded-md p-1.5 text-faint opacity-70 transition hover:bg-raised hover:text-fg group-hover:opacity-100">
+        <button onClick={copy} aria-label={t("Copy message")} className="mt-1.5 rounded-md p-1.5 text-faint opacity-70 transition hover:bg-raised hover:text-fg group-hover:opacity-100">
           {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
         </button>
       </div>
@@ -429,7 +434,7 @@ function Message({ m, onRetry, canRetry }: { m: Msg; onRetry: () => void; canRet
     <div className="group mb-8 animate-fadeUp">
       {thinking ? (
         <div className="flex items-center gap-2.5 py-1 text-[14px] text-muted" role="status">
-          <span className="h-2 w-2 animate-pulseDot rounded-full bg-fg" /> Pensando
+          <span className="h-2 w-2 animate-pulseDot rounded-full bg-fg" /> {t("Thinking")}
         </div>
       ) : (
         m.content && <Markdown text={m.content} />
@@ -441,9 +446,9 @@ function Message({ m, onRetry, canRetry }: { m: Msg; onRetry: () => void; canRet
       {!m.streaming && (
         <div className="mt-2 flex items-center gap-0.5 text-faint">
           {m.content && (
-            <button onClick={copy} aria-label="Copiar respuesta" className="rounded-md p-1.5 hover:bg-raised hover:text-fg">{copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}</button>
+            <button onClick={copy} aria-label={t("Copy answer")} className="rounded-md p-1.5 hover:bg-raised hover:text-fg">{copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}</button>
           )}
-          <button onClick={onRetry} disabled={!canRetry} aria-label="Reintentar" className="rounded-md p-1.5 hover:bg-raised hover:text-fg disabled:opacity-40"><RotateCcw className="h-3.5 w-3.5" /></button>
+          <button onClick={onRetry} disabled={!canRetry} aria-label={t("Retry")} className="rounded-md p-1.5 hover:bg-raised hover:text-fg disabled:opacity-40"><RotateCcw className="h-3.5 w-3.5" /></button>
           {m.model && <span className="ml-2 text-[12px]">{m.model}</span>}
         </div>
       )}
@@ -453,12 +458,12 @@ function Message({ m, onRetry, canRetry }: { m: Msg; onRetry: () => void; canRet
 
 function titleFrom(t: string) {
   const s = t.replace(/\s+/g, " ").trim();
-  return s.length > 48 ? s.slice(0, 48).trimEnd() + "…" : s || "Chat nuevo";
+  return s.length > 48 ? s.slice(0, 48).trimEnd() + "…" : s || "New chat";
 }
 
 function withAttachments(m: Msg) {
   const docs = (m.attachments || []).filter((a) => a.kind !== "image" && a.text);
   if (!docs.length) return m.content;
-  const blocks = docs.map((a) => `--- Archivo adjunto: ${a.name}${a.pages ? ` (${a.pages} páginas)` : ""} ---\n${a.text}\n--- Fin de ${a.name} ---`);
-  return `${blocks.join("\n\n")}\n\n${m.content || "Analiza el archivo adjunto."}`;
+  const blocks = docs.map((a) => `--- Attached file: ${a.name}${a.pages ? ` (${a.pages} pages)` : ""} ---\n${a.text}\n--- End of ${a.name} ---`);
+  return `${blocks.join("\n\n")}\n\n${m.content || "Analyze the attached file."}`;
 }

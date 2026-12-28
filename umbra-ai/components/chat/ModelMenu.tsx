@@ -3,8 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Lock } from "lucide-react";
 import { BrandIcon, brandForModel } from "../BrandIcon";
 import type { ModelInfo } from "./types";
+import { useT } from "../AppState";
 
 export function ModelMenu({ models, value, privateOnly, onChange }: { models: ModelInfo[]; value: string; privateOnly: boolean; onChange: (v: string) => void }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -19,7 +21,7 @@ export function ModelMenu({ models, value, privateOnly, onChange }: { models: Mo
     };
   }, [open]);
   const current = models.find((m) => m.id === value);
-  const label = value === "auto" ? "Auto" : current?.label || "Auto";
+  const label = value === "auto" ? t("Auto") : current?.label || t("Auto");
   return (
     <div ref={ref} className="relative">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-haspopup="listbox" aria-expanded={open} className="inline-flex max-w-[160px] items-center gap-1.5 rounded-lg px-2 py-1.5 text-[14px] text-fg/90 hover:bg-raised">
@@ -27,8 +29,8 @@ export function ModelMenu({ models, value, privateOnly, onChange }: { models: Mo
       </button>
       {open && (
         <div role="listbox" className="absolute bottom-full right-0 z-30 mb-2 w-[300px] max-w-[85vw] rounded-2xl border border-line bg-surface p-1.5 shadow-2xl animate-fadeUp">
-          <Item selected={value === "auto"} onClick={() => { onChange("auto"); setOpen(false); }} title="Auto" desc={privateOnly ? "El mejor modelo local disponible" : "Local primero; si no hay, externo"} />
-          {models.length === 0 && <p className="px-3 py-2 text-[12.5px] text-muted">No hay modelos configurados en el servidor.</p>}
+          <Item selected={value === "auto"} onClick={() => { onChange("auto"); setOpen(false); }} title={t("Auto")} desc={privateOnly ? t("The best local model available") : t("Local first; external if there is none")} />
+          {models.length === 0 && <p className="px-3 py-2 text-[12.5px] text-muted">{t("No models are configured on the server.")}</p>}
           {models.map((m) => {
             const blocked = privateOnly && !m.local;
             return (
@@ -39,7 +41,7 @@ export function ModelMenu({ models, value, privateOnly, onChange }: { models: Mo
                 onClick={() => { onChange(m.id); setOpen(false); }}
                 icon={<BrandIcon brand={brandForModel(m.provider, m.model)} className="h-4 w-4" color={!blocked} />}
                 title={m.label}
-                desc={`${m.local ? "Local" : "Externo"}${m.vision ? " · imágenes" : ""}${blocked ? " · desactiva Privado para usarlo" : ""}`}
+                desc={`${m.local ? t("Local") : t("External")}${m.vision ? ` · ${t("images")}` : ""}${blocked ? ` · ${t("turn off Private to use it")}` : ""}`}
               />
             );
           })}

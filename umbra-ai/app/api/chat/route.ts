@@ -46,20 +46,20 @@ const Body = z.object({
 export const POST = route("/api/chat", async (req, { rid }) => {
   const t0 = Date.now();
   const user = await getSessionUser();
-  if (!user) return json({ error: "Inicia sesión para chatear." }, 401);
+  if (!user) return json({ error: "Sign in to chat." }, 401);
 
   const raw = await req.text();
-  if (raw.length > config.maxInputChars * 2 + 30_000_000) return json({ error: "Mensaje demasiado grande" }, 413);
+  if (raw.length > config.maxInputChars * 2 + 30_000_000) return json({ error: "Message too large" }, 413);
   let data: unknown = null;
   try {
     data = JSON.parse(raw);
   } catch {}
   const parsed = Body.safeParse(data);
-  if (!parsed.success) return json({ error: "Petición no válida" }, 400);
+  if (!parsed.success) return json({ error: "Invalid request" }, 400);
   const body = parsed.data;
   const total = body.messages.reduce((n, m) => n + m.content.length, 0);
-  if (total > config.maxInputChars) return json({ error: "La conversación es demasiado larga. Empieza un chat nuevo." }, 413);
-  if (body.messages[body.messages.length - 1].role !== "user") return json({ error: "El último mensaje debe ser tuyo." }, 400);
+  if (total > config.maxInputChars) return json({ error: "The conversation is too long. Start a new chat." }, 413);
+  if (body.messages[body.messages.length - 1].role !== "user") return json({ error: "The last message must be yours." }, 400);
 
   const needsVision = body.messages.some((m) => m.images?.length);
   const resolved = await resolveModel(body.model, { privateOnly: body.privateOnly, needsVision });
@@ -69,7 +69,7 @@ export const POST = route("/api/chat", async (req, { rid }) => {
 
   const rl = rateLimit(`msg:${user.id}`, config.messagesPerHour, 3600_000);
   if (!rl.ok)
-    return json({ error: `Has llegado al límite de ${config.messagesPerHour} mensajes por hora. Vuelve en ${Math.ceil(rl.resetMs / 60000)} min.` }, 429);
+    return json({ error: `You reached the limit of ${config.messagesPerHour} messages per hour. Come back in ${Math.ceil(rl.resetMs / 60000)} min.` }, 429);
 
   const messages: ChatMessage[] = [{ role: "system", content: buildSystemPrompt({ direct: body.direct }) }, ...body.messages];
   const ctrl = new AbortController();
@@ -104,7 +104,7 @@ export const POST = route("/api/chat", async (req, { rid }) => {
       } catch (e) {
         status = e instanceof ProviderError ? e.status : 500;
         note = "provider_error";
-        send({ t: "error", message: e instanceof ProviderError ? e.message : "Error al generar la respuesta" });
+        send({ t: "error", message: e instanceof ProviderError ? e.message : "Error while generating the answer" });
       } finally {
         untrack();
         try {

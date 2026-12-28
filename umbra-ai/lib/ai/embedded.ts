@@ -46,18 +46,18 @@ async function load(): Promise<Loaded> {
 
 export const embeddedProvider: Provider = {
   id: "local",
-  label: "Motor integrado",
+  label: "Built-in engine",
   local: true,
   configured() {
     return Boolean(cfg().modelPath) && fs.existsSync(path.resolve(cfg().modelPath));
   },
   policy() {
     return {
-      processor: "Este servidor (llama.cpp dentro del proceso de la app)",
-      location: "La misma máquina que sirve la web",
-      sent: "Nada sale del servidor.",
+      processor: "This server (llama.cpp inside the app process)",
+      location: "The same machine that serves the website",
+      sent: "Nothing leaves the server.",
       retention:
-        "El texto vive en la RAM mientras se genera la respuesta; el contexto del modelo se destruye al terminar cada respuesta.",
+        "The text lives in RAM while the answer is generated; the model context is destroyed after every answer.",
     };
   },
   async listModels(): Promise<ModelInfo[]> {
@@ -67,7 +67,7 @@ export const embeddedProvider: Provider = {
   },
   async *stream(_model: string, messages: ChatMessage[], opts: GenerateOptions) {
     const { model, mod } = await load().catch((e) => {
-      throw new ProviderError(`No se pudo cargar el modelo local: ${e instanceof Error ? e.message : e}`, 503);
+      throw new ProviderError(`Could not load the local model: ${e instanceof Error ? e.message : e}`, 503);
     });
     const q = pushQueue<string>();
 

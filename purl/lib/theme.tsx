@@ -97,7 +97,7 @@ export function themeVars(t: Theme): { vars: Record<string, string>; classes: st
         ? '"JetBrains Mono", ui-monospace, monospace'
         : t.font === 'grotesk'
           ? 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif'
-          : '"Inter Tight Variable", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif',
+          : '"Inter Variable", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif',
   }
   const classes = [t.light ? 'theme-light' : 'theme-dark', t.motion === 'reduced' ? 'reduce-motion' : '', t.panels === 'clear' ? 'panels-clear' : ''].filter(Boolean)
   return { vars, classes }

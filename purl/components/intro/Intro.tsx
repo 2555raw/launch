@@ -35,7 +35,7 @@ export function Intro() {
     return () => window.removeEventListener('keydown', k)
   }, [enter])
 
-  const chip = 'inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-black/30 px-2.5 py-1.5 text-[11.5px] font-semibold text-white/90 backdrop-blur-sm transition-colors hover:bg-black/50'
+  const chip = 'inline-flex h-[30px] items-center gap-2 rounded-[8px] border border-white/[0.1] bg-[#0c0c10]/70 px-3.5 text-[13px] font-semibold text-white/95 transition-colors hover:border-white/20 hover:bg-[#15151a]/80'
 
   return (
     <div className={`scope-night fixed inset-0 overflow-hidden bg-[#010102] text-[#f6f1ea] transition-all duration-500 ease-out ${leaving ? 'scale-[1.04] opacity-0' : 'scale-100 opacity-100'}`}>
@@ -106,9 +106,9 @@ export function Intro() {
       </section>
 
       {/* bottom bar */}
-      <footer className="absolute inset-x-0 bottom-0 z-10 border-t border-white/10 bg-gradient-to-t from-black/50 to-transparent">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-8">
-          <span className="text-[11.5px] text-white/60">{L('© 2026 PURL. All rights reserved.', '© 2026 PURL。保留所有权利。')}</span>
+      <footer className="absolute inset-x-0 bottom-0 z-10 border-t border-white/[0.06] bg-gradient-to-t from-[#07070a]/90 to-[#07070a]/40">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-12">
+          <span className="text-[13px] text-white/60">{L('© 2026 PURL. All rights reserved.', '© 2026 PURL。保留所有权利。')}</span>
           <div className="flex flex-wrap items-center gap-2">
             <a href={`mailto:${SOCIAL.email}`} className={chip}>
               <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
@@ -129,8 +129,8 @@ export function Intro() {
               </svg>
               GitHub
             </a>
-            <span className="mx-1 h-4 w-px bg-white/15" aria-hidden />
-            <div className="flex items-center gap-1 text-[11.5px] font-semibold" role="group" aria-label={L('Language', '语言')}>
+            <span className="mx-3 h-4 w-px bg-white/10" aria-hidden />
+            <div className="flex items-center gap-1.5 text-[12px] font-semibold" role="group" aria-label={L('Language', '语言')}>
               <button onClick={() => setLang('en')} aria-pressed={lang === 'en'} className={lang === 'en' ? 'text-white' : 'text-white/45 hover:text-white/80'}>
                 EN
               </button>

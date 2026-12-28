@@ -103,23 +103,27 @@ export function AppBackground() {
           ctx.stroke()
         }
       } else if (bg === 'aurora') {
-        ctx.filter = 'blur(40px)'
-        for (let k = 0; k < 3; k++) {
-          const c = k === 1 ? c2 : c1
-          ctx.fillStyle = col(c, k === 1 ? 0.12 : 0.18)
+        // broad diagonal ribbons of grey smoke, drifting slowly
+        ctx.filter = 'blur(48px)'
+        ctx.lineCap = 'round'
+        const bands = [
+          { x0: -0.1, y0: 1.05, x1: 0.35, y1: 0.55, x2: 0.62, y2: 0.1, x3: 0.95, y3: -0.15, wd: 0.11, al: 0.2 },
+          { x0: 0.15, y0: 1.15, x1: 0.48, y1: 0.75, x2: 0.7, y2: 0.45, x3: 1.15, y3: 0.05, wd: 0.07, al: 0.14 },
+          { x0: -0.2, y0: 0.55, x1: 0.15, y1: 0.42, x2: 0.3, y2: 0.2, x3: 0.55, y3: -0.1, wd: 0.05, al: 0.1 },
+          { x0: 0.55, y0: 1.2, x1: 0.75, y1: 0.95, x2: 0.9, y2: 0.7, x3: 1.2, y3: 0.55, wd: 0.06, al: 0.11 },
+        ]
+        bands.forEach((b, i) => {
+          const dx = Math.sin(s * 0.05 + i * 1.7) * 0.03, dy = Math.cos(s * 0.04 + i) * 0.03
+          ctx.strokeStyle = col(c1, b.al)
+          ctx.lineWidth = Math.max(w, h) * b.wd
           ctx.beginPath()
-          ctx.moveTo(0, h)
-          for (let x = 0; x <= w; x += 20) {
-            const y = h * (0.25 + k * 0.12) + Math.sin(x * 0.004 + s * 0.25 + k * 2) * h * 0.1 + Math.sin(x * 0.0013 - s * 0.12) * h * 0.12
-            ctx.lineTo(x, y)
-          }
-          for (let x = w; x >= 0; x -= 20) {
-            const y = h * (0.38 + k * 0.12) + Math.sin(x * 0.003 + s * 0.2 + k) * h * 0.08
-            ctx.lineTo(x, y)
-          }
-          ctx.closePath()
-          ctx.fill()
-        }
+          ctx.moveTo((b.x0 + dx) * w, (b.y0 + dy) * h)
+          ctx.bezierCurveTo((b.x1 - dx) * w, (b.y1 + dy) * h, (b.x2 + dx) * w, (b.y2 - dy) * h, (b.x3 - dx) * w, (b.y3 + dy) * h)
+          ctx.stroke()
+          ctx.lineWidth *= 0.35
+          ctx.strokeStyle = col(c1, b.al * 0.9)
+          ctx.stroke()
+        })
         ctx.filter = 'none'
       } else if (bg === 'dust') {
         for (const p of parts) {
@@ -160,5 +164,5 @@ export function AppBackground() {
   }, [bg, bgColor, accent, light, motion])
 
   if (bg === 'none') return null
-  return <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 -z-0 h-full w-full" style={{ opacity: 'var(--bg-strength)' }} />
+  return <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 -z-0 h-full w-full"  />
 }

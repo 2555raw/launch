@@ -43,7 +43,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <AppBackground />
 
-      <aside className={`fixed left-2 top-1/2 z-40 hidden max-h-[calc(100svh-120px)] -translate-y-1/2 flex-col rounded-xl border border-line bg-ink-2/95 backdrop-blur-md lg:flex ${minimal ? 'w-[64px]' : 'w-[236px]'}`}>
+      <aside className={`fixed left-2 top-1/2 z-40 hidden max-h-[calc(100svh-120px)] -translate-y-1/2 flex-col rounded-xl border border-line bg-ink-2/60 backdrop-blur-[2px] lg:flex ${minimal ? 'w-[64px]' : 'w-[236px]'}`}>
         <Suspense>
           <SidebarBody minimal={minimal} />
         </Suspense>
@@ -79,7 +79,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </div>
 
-      <main id="main" className={`relative z-10 min-h-screen pb-16 pt-[68px] ${minimal ? 'lg:pl-[80px]' : 'lg:pl-[244px]'}`}>
+      <main id="main" className={`relative z-10 min-h-screen pb-16 pt-[56px] ${minimal ? 'lg:pl-[80px]' : 'lg:pl-[244px]'}`}>
         <div className="app-zoom">{children}</div>
       </main>
 

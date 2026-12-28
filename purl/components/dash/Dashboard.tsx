@@ -44,7 +44,7 @@ export function Dashboard() {
   return (
     <div className="wrap">
       <h1 className="sr-only">{L('Dashboard', '仪表盘')}</h1>
-      <section className="card relative mt-2 overflow-hidden" aria-label={L('Overview', '概览')}>
+      <section className="card relative overflow-hidden" aria-label={L('Overview', '概览')}>
         <div className="pointer-events-none absolute -right-20 -top-24 h-[360px] w-[620px] rotate-[-18deg] rounded-full bg-[radial-gradient(closest-side,rgb(var(--hl)/0.07),transparent)] blur-2xl" aria-hidden />
         <div className="grid lg:grid-cols-[1fr_300px]">
           <div className="relative p-6 sm:p-8">
@@ -79,13 +79,13 @@ export function Dashboard() {
               [L('Pools listed', '已收录池子'), d ? `${d.totals.pools}` : '—'],
             ].map(([k, v]) => (
               <div key={k} className="min-w-0 border-b border-line py-3.5 max-lg:[&:nth-last-child(-n+2)]:border-0 lg:last:border-0">
-                <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-mute">{k}</dt>
+                <dt className="text-[10px] font-medium uppercase tracking-[0.1em] text-cream/70">{k}</dt>
                 <dd className="mt-1.5 truncate text-[19px] font-semibold tracking-[-0.02em] sm:text-[22px]">{v}</dd>
               </div>
             ))}
           </dl>
         </div>
-        <div className="grid grid-cols-2 border-t border-line bg-ink/40 lg:grid-cols-4">
+        <div className="grid grid-cols-2 border-t border-line bg-black/60 lg:grid-cols-4">
           {[
             [L('ETH in USDG', 'ETH 价格 (USDG)'), d ? fmtPrice(d.ethUsd) : '—', d?.ethChange['24h'] != null ? fmtPct(d.ethChange['24h']) : ''],
             [L('Robinhood Chain block height', 'Robinhood Chain 区块高度'), c.data ? fmtInt(c.data.block) : '—', ''],
@@ -93,8 +93,8 @@ export function Dashboard() {
             [L('Coins up / down, 24h', '24 小时涨 / 跌'), d ? `${d.totals['24h'].up} / ${d.totals['24h'].down}` : '—', ''],
           ].map(([k, v, x], i) => (
             <div key={k} className={`min-w-0 px-5 py-4 ${i % 2 ? '' : 'border-r'} border-line lg:border-r lg:last:border-r-0`}>
-              <div className="truncate font-mono text-[10px] uppercase tracking-[0.12em] text-mute">{k}</div>
-              <div className="num mt-2 truncate text-[13.5px] font-semibold">
+              <div className="truncate text-[10px] font-medium uppercase tracking-[0.1em] text-cream/70">{k}</div>
+              <div className={`num mt-2 truncate text-[13.5px] font-bold ${i === 0 ? 'text-[#f2c66d]' : ''}`}>
                 {v} {x && <span className={`ml-1 text-[11px] ${x.startsWith('-') ? 'text-ember-soft' : 'text-cream/70'}`}>{x}</span>}
               </div>
             </div>
@@ -252,7 +252,7 @@ function MarketPerformance() {
       <div className="overflow-x-auto">
         <table className="w-full min-w-[620px] text-left">
           <thead>
-            <tr className="border-b border-line font-mono text-[10px] uppercase tracking-[0.1em] text-dim">
+            <tr className="border-b border-line text-[10px] font-medium uppercase tracking-[0.1em] text-dim">
               <th className="px-4 py-3 font-normal">{L('Coin', '代币')}</th>
               <th className="px-4 py-3 text-right font-normal">{L('Current price', '当前价格')}</th>
               <th className="px-4 py-3 text-right font-normal">{L('24h change', '24 小时涨跌')}</th>
@@ -276,8 +276,8 @@ function MarketPerformance() {
                   </td>
                   <td className="num px-4 py-3 text-right text-[13px] font-semibold">${fmtPrice(c.priceUsd)}</td>
                   <td className={`num px-4 py-3 text-right text-[13px] font-semibold ${ch != null && ch < 0 ? 'text-ember-soft' : 'text-cream'}`}>{fmtPct(ch)}</td>
-                  <td className="num px-4 py-3 text-right text-[12.5px] text-yarn-orange">{fmtUsd(c.liquidityUsd)}</td>
-                  <td className="num px-4 py-3 text-right text-[12.5px] text-mute">{fmtUsd(c.volume['24h'])}</td>
+                  <td className="num px-4 py-3 text-right text-[13px] font-bold text-[#f2c66d]">{fmtUsd(c.liquidityUsd)}</td>
+                  <td className="num px-4 py-3 text-right text-[13px] text-cream/80">{fmtUsd(c.volume['24h'])}</td>
                 </tr>
               )
             })}

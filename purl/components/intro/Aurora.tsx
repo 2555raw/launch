@@ -19,8 +19,8 @@ export function Aurora({ className = '' }: { className?: string }) {
     window.addEventListener('resize', size)
     // the curtain's base line, from the upper left down towards the right
     const curve = (u: number, w: number, h: number, t: number) => {
-      const x = (-0.1 + u * 1.05) * w
-      const y = h * (0.08 + 0.5 * u ** 1.6 + 0.05 * Math.sin(u * 5 + t * 0.25) + 0.03 * Math.sin(u * 13 - t * 0.4))
+      const x = (-0.15 + u * 1.3) * w
+      const y = h * (0.1 + 0.62 * u ** 1.5 + 0.06 * Math.sin(u * 5 + t * 0.22) + 0.025 * Math.sin(u * 13 - t * 0.37))
       return [x, y] as const
     }
     const draw = (now: number) => {
@@ -28,24 +28,27 @@ export function Aurora({ className = '' }: { className?: string }) {
       const { width: w, height: h } = cv
       ctx.clearRect(0, 0, w, h)
       ctx.globalCompositeOperation = 'lighter'
-      const n = 260
+      const n = 420
       for (let i = 0; i < n; i++) {
         const u = i / n
         const [x, y] = curve(u, w, h, t)
         const fade = Math.sin(Math.PI * Math.min(1, u * 1.15)) ** 0.8
         const flick = 0.55 + 0.45 * Math.sin(u * 47 + t * 1.3) * Math.sin(u * 19 - t * 0.7)
-        const len = h * (0.18 + 0.32 * fade) * (0.7 + 0.3 * Math.sin(u * 9 + t * 0.5))
-        const a = 0.26 * fade * flick
-        const g = ctx.createLinearGradient(x, y, x - len * 0.25, y - len)
-        g.addColorStop(0, `rgba(255,120,200,${a * 0.5})`)
-        g.addColorStop(0.06, `rgba(170,255,190,${a * 1.6})`)
-        g.addColorStop(0.3, `rgba(60,240,120,${a})`)
-        g.addColorStop(1, 'rgba(20,200,90,0)')
+        const len = h * (0.3 + 0.5 * fade) * (0.72 + 0.28 * Math.sin(u * 9 + t * 0.5))
+        const a = 0.2 * fade * flick
+        const g = ctx.createLinearGradient(x, y, x - len * 0.18, y - len)
+        // real aurora: a faint pink hem, a bright green-white base, green body, a lilac crown that fades out
+        g.addColorStop(0, `rgba(255,140,210,${a * 0.45})`)
+        g.addColorStop(0.04, `rgba(190,255,205,${a * 1.5})`)
+        g.addColorStop(0.22, `rgba(70,240,130,${a * 1.05})`)
+        g.addColorStop(0.55, `rgba(40,200,120,${a * 0.45})`)
+        g.addColorStop(0.78, `rgba(150,110,230,${a * 0.22})`)
+        g.addColorStop(1, 'rgba(120,90,220,0)')
         ctx.strokeStyle = g
-        ctx.lineWidth = (w / n) * 3.2
+        ctx.lineWidth = (w / n) * 3.6
         ctx.beginPath()
         ctx.moveTo(x, y)
-        ctx.lineTo(x - len * 0.25, y - len)
+        ctx.lineTo(x - len * 0.18, y - len)
         ctx.stroke()
       }
       ctx.globalCompositeOperation = 'source-over'

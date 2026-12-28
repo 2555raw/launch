@@ -13,7 +13,7 @@ the first visit, switch in the header).
 | `/terminal` | Build a weave and sign it in one `multicall` to the Uniswap v3 position manager |
 | `/markets` | Every coin and stock token, sortable, with its pools |
 | `/positions` | Your position NFTs: value, range, uncollected fees, collect and remove |
-| `/circles` | Founding circles (contract not deployed yet, so everything reads zero) |
+| `/circles` | Circles board: deploy the PURL Circles contract, join, leave, live members and weight |
 | `/map` | Depth of any Uniswap v3 pool on the chain |
 | `/launch` | Create and price a new Uniswap v3 pool |
 | `/stats` | Blocks, gas, volume by exchange, pools paying the most fees |
@@ -38,7 +38,17 @@ npm run dev     # http://localhost:3000
 npm run build && npm start
 ```
 
-Optional: `NEXT_PUBLIC_SITE_URL` (canonical URL for metadata and the sitemap).
+Variables (optional):
+
+- `NEXT_PUBLIC_SITE_URL`: canonical URL for metadata and the sitemap.
+- `NEXT_PUBLIC_CIRCLES_ADDRESS`: the deployed PURL Circles contract. Deploy it from `/circles`
+  with a wallet on Robinhood Chain (about 0.00001 ETH of gas), then set this and redeploy.
+
+## Contracts
+
+`contracts/PurlCircles.sol` is a membership registry: 5 circles, 32 members each, one circle per
+wallet, first member is captain. It holds no funds. `lib/circlesArtifact.ts` holds its ABI and
+bytecode (solc 0.8.28, optimizer 200, evm shanghai). It has not been audited.
 
 ## Railway
 

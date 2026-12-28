@@ -68,6 +68,7 @@ export function Terminal() {
   const depUsd = dep ? usdPrice(dep.token.address, market.data) : 0
   const maxAmt = shown.reduce((m, s) => (s.amount > m ? s.amount : m), 0n)
 
+  const stockIds = useMemo(() => new Set((market.data?.coins ?? []).filter((c) => c.isStock).map((c) => c.id.toLowerCase())), [market.data])
   const uniPools = useMemo(() => (market.data?.pools ?? []).filter((x) => x.isUniV3).slice(0, 40), [market.data])
   useEffect(() => setStatus({ kind: 'idle' }), [poolAddr, side])
 
@@ -133,11 +134,20 @@ export function Terminal() {
             </label>
             <select id="pool" value={poolAddr} onChange={(e) => setPoolAddr(e.target.value)} className="input appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2210%22 height=%226%22><path d=%22M1 1l4 4 4-4%22 stroke=%22%23a99b98%22 fill=%22none%22/></svg>')] bg-[right_12px_center] bg-no-repeat pr-8">
               {!uniPools.some((x) => sameAddr(x.address, poolAddr)) && <option value={poolAddr}>{p ? `${showSym(p.token0.symbol)} / ${showSym(p.token1.symbol)} ${p.fee / 10000}%` : poolAddr}</option>}
-              {uniPools.map((x) => (
-                <option key={x.address} value={x.address}>
-                  {x.name.replace('WETH', 'ETH')} · {fmtUsd(x.liquidityUsd)}
-                </option>
-              ))}
+              {[
+                { label: L('Robinhood stock tokens', 'Robinhood 股票代币'), rows: uniPools.filter((x) => stockIds.has(x.base.toLowerCase()) || stockIds.has(x.quote.toLowerCase())) },
+                { label: L('Coins', '代币'), rows: uniPools.filter((x) => !stockIds.has(x.base.toLowerCase()) && !stockIds.has(x.quote.toLowerCase())) },
+              ].map((g) =>
+                g.rows.length ? (
+                  <optgroup key={g.label} label={g.label}>
+                    {g.rows.map((x) => (
+                      <option key={x.address} value={x.address}>
+                        {x.name.replace('WETH', 'ETH')} · {fmtUsd(x.liquidityUsd)}
+                      </option>
+                    ))}
+                  </optgroup>
+                ) : null,
+              )}
             </select>
             <p className="mt-1.5 text-[10.5px] text-dim">{L('Uniswap v3 pools on Robinhood Chain, deepest first by trades.', 'Robinhood Chain 上的 Uniswap v3 池子。')}</p>
           </div>

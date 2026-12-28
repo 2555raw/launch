@@ -2,6 +2,9 @@
 // "On this page" list; links point at real pages of the site or at the chain explorer.
 import type { ReactNode } from 'react'
 import Link from 'next/link'
+import { AddNetwork } from '@/components/AddNetwork'
+
+const CIRCLES_ENV = /^0x[0-9a-fA-F]{40}$/.test(process.env.NEXT_PUBLIC_CIRCLES_ADDRESS ?? '') ? (process.env.NEXT_PUBLIC_CIRCLES_ADDRESS as `0x${string}`) : null
 import { ETH_USDG_POOL, EXPLORER, FACTORY, MULTICALL3, POSITION_MANAGER, USDG, WETH, CHAIN_ID, RPC_URL } from './chain'
 
 type T = { en: string; zh: string }
@@ -106,13 +109,14 @@ export const DOCS: Doc[] = [
       {
         id: 'notyet',
         title: { en: 'Not live yet', zh: '尚未上线' },
-        en: <ul><li><Link href="/docs/circles">Circles</Link>: they need a contract that has not been deployed. Until then every circle shows zero.</li><li>A PURL token: none exists. Any token claiming to be PURL’s is not.</li></ul>,
-        zh: <ul><li><Link href="/docs/circles">圈子</Link>：需要一个尚未部署的合约。在此之前每个圈子都显示为零。</li><li>PURL 代币：目前不存在。任何自称是 PURL 的代币都不是。</li></ul>,
+        en: <ul><li><Link href="/docs/circles">Circles</Link>: they open once the PURL Circles contract is deployed from the circle board. Until then every circle shows zero.</li><li>A PURL token: none exists. Any token claiming to be PURL’s is not.</li></ul>,
+        zh: <ul><li><Link href="/docs/circles">圈子</Link>：在圈子看板部署 PURL Circles 合约后开放。在此之前每个圈子都显示为零。</li><li>PURL 代币：目前不存在。任何自称是 PURL 的代币都不是。</li></ul>,
       },
       {
         id: 'network',
         title: { en: 'Network', zh: '网络' },
         en: (
+          <>
           <table>
             <tbody>
               <tr><td>Name</td><td>Robinhood Chain</td></tr>
@@ -122,8 +126,11 @@ export const DOCS: Doc[] = [
               <tr><td>Gas token</td><td>ETH</td></tr>
             </tbody>
           </table>
+          <p><AddNetwork /></p>
+          </>
         ),
         zh: (
+          <>
           <table>
             <tbody>
               <tr><td>名称</td><td>Robinhood Chain</td></tr>
@@ -133,6 +140,8 @@ export const DOCS: Doc[] = [
               <tr><td>Gas 代币</td><td>ETH</td></tr>
             </tbody>
           </table>
+          <p><AddNetwork /></p>
+          </>
         ),
       },
     ],
@@ -218,14 +227,14 @@ export const DOCS: Doc[] = [
       {
         id: 'design',
         title: { en: 'The design', zh: '设计' },
-        en: <p>A circle is a group of up to 32 wallets. Members pledge position NFTs they already own; pledging records the token id in the circle contract and moves nothing. A circle’s rank is the ETH and USDG inside its pledged positions, read from the chain. A position that is removed or sold simply stops counting.</p>,
-        zh: <p>圈子是最多 32 个钱包组成的团体。成员质押他们已持有的仓位 NFT；质押只是在圈子合约中记录代币 ID，不会转移任何资产。圈子的排名是其质押仓位中的 ETH 和 USDG，从链上读取。被移除或卖出的仓位将不再计入。</p>,
+        en: <p>A circle is a group of up to 32 wallets on Robinhood Chain. Joining calls <code>join(circle)</code> on the PURL Circles contract, which only records your address: it holds no tokens and no NFTs. A wallet is in one circle at a time, the first to join is captain, and if the captain leaves the role passes to the next member. A circle’s weight is the value inside its members’ own Uniswap v3 positions, read live from the chain.</p>,
+        zh: <p>圈子是 Robinhood Chain 上最多 32 个钱包组成的团体。加入即调用 PURL Circles 合约的 <code>join(circle)</code>，它只记录你的地址：不托管任何代币或 NFT。一个钱包同一时间只能在一个圈子里，第一个加入的是队长，队长离开后由下一位成员接任。圈子的权重是其成员自有 Uniswap v3 仓位中的价值，从链上实时读取。</p>,
       },
       {
         id: 'when',
-        title: { en: 'When', zh: '何时上线' },
-        en: <p>Circles open when their contract is deployed and has been reviewed by an outside auditor. The <Link href="/circles">circle board</Link> shows the founding circles with zero members until then, because zero is what the chain holds.</p>,
-        zh: <p>圈子将在其合约部署并经外部审计后开放。在此之前，<Link href="/circles">圈子看板</Link>显示创始圈子的成员数为零，因为链上的数据就是零。</p>,
+        title: { en: 'Deploying', zh: '部署' },
+        en: <p>The contract source is in <code>contracts/PurlCircles.sol</code> in the PURL repository. Anyone can deploy it from the <Link href="/circles">circle board</Link> with a wallet on Robinhood Chain; it costs only gas. Its address is then set as <code>NEXT_PUBLIC_CIRCLES_ADDRESS</code> so every visitor reads the same circles. It has not had an outside audit.</p>,
+        zh: <p>合约源码位于 PURL 仓库的 <code>contracts/PurlCircles.sol</code>。任何人都可以在<Link href="/circles">圈子看板</Link>用 Robinhood Chain 上的钱包部署它，只需支付 gas。部署后把地址设置为 <code>NEXT_PUBLIC_CIRCLES_ADDRESS</code>，所有访客就会读取同一组圈子。该合约尚未经过外部审计。</p>,
       },
     ],
   },
@@ -268,6 +277,7 @@ export const DOCS: Doc[] = [
               <tr><td>USDG</td><td><A a={USDG.address} /></td></tr>
               <tr><td>ETH / USDG 0.01% pool</td><td><A a={ETH_USDG_POOL} /></td></tr>
               <tr><td>Multicall3</td><td><A a={MULTICALL3} /></td></tr>
+              {CIRCLES_ENV && <tr><td>PURL Circles</td><td><A a={CIRCLES_ENV} /></td></tr>}
             </tbody>
           </table>
         ),
@@ -281,6 +291,7 @@ export const DOCS: Doc[] = [
               <tr><td>USDG</td><td><A a={USDG.address} /></td></tr>
               <tr><td>ETH / USDG 0.01% 池子</td><td><A a={ETH_USDG_POOL} /></td></tr>
               <tr><td>Multicall3</td><td><A a={MULTICALL3} /></td></tr>
+              {CIRCLES_ENV && <tr><td>PURL Circles</td><td><A a={CIRCLES_ENV} /></td></tr>}
             </tbody>
           </table>
         ),
@@ -288,8 +299,8 @@ export const DOCS: Doc[] = [
       {
         id: 'calls',
         title: { en: 'Calls PURL builds', zh: 'PURL 构建的调用' },
-        en: <ul><li><code>approve(positionManager, amount)</code> on the token you deposit, for the exact amount.</li><li><code>multicall([mint…, refundETH])</code> for a weave.</li><li><code>multicall([decreaseLiquidity, collect])</code> to remove, <code>collect</code> alone to take fees.</li><li><code>createAndInitializePoolIfNecessary</code> to launch.</li></ul>,
-        zh: <ul><li>对你存入的代币调用 <code>approve(positionManager, amount)</code>，额度恰好等于存入金额。</li><li>编织使用 <code>multicall([mint…, refundETH])</code>。</li><li>移除使用 <code>multicall([decreaseLiquidity, collect])</code>，仅领取手续费使用 <code>collect</code>。</li><li>发行使用 <code>createAndInitializePoolIfNecessary</code>。</li></ul>,
+        en: <ul><li><code>join(circle)</code> and <code>leave()</code> on PURL Circles.</li><li><code>approve(positionManager, amount)</code> on the token you deposit, for the exact amount.</li><li><code>multicall([mint…, refundETH])</code> for a weave.</li><li><code>multicall([decreaseLiquidity, collect])</code> to remove, <code>collect</code> alone to take fees.</li><li><code>createAndInitializePoolIfNecessary</code> to launch.</li></ul>,
+        zh: <ul><li>PURL Circles 上的 <code>join(circle)</code> 和 <code>leave()</code>。</li><li>对你存入的代币调用 <code>approve(positionManager, amount)</code>，额度恰好等于存入金额。</li><li>编织使用 <code>multicall([mint…, refundETH])</code>。</li><li>移除使用 <code>multicall([decreaseLiquidity, collect])</code>，仅领取手续费使用 <code>collect</code>。</li><li>发行使用 <code>createAndInitializePoolIfNecessary</code>。</li></ul>,
       },
     ],
   },

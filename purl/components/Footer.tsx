@@ -5,6 +5,7 @@ import { EXPLORER, TOKEN_ADDRESS } from '@/lib/chain'
 import { NAV } from './nav'
 import { Wordmark } from './Logo'
 import { ContractBox } from './ContractBox'
+import { AddNetwork } from './AddNetwork'
 
 export const STRIPE = ['#c7a6ff', '#9b5cf0', '#e8862e', '#5b3423', '#b9d84a']
 
@@ -31,6 +32,7 @@ export function Footer() {
             <a className="chip" href="https://www.geckoterminal.com/robinhood/pools" target="_blank" rel="noopener noreferrer">
               GeckoTerminal ↗
             </a>
+            <AddNetwork />
             <Link className="chip" href="/docs/contracts">
               {L('Contracts', '合约')}
             </Link>

@@ -1,0 +1,203 @@
+// Generated from contracts/PurlCircles.sol with solc 0.8.28, optimizer 200 runs, evm shanghai.
+export const circlesAbi = [
+  {
+    "inputs": [],
+    "name": "AlreadyInCircle",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "CircleFull",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "NotInCircle",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "UnknownCircle",
+    "type": "error"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint8",
+        "name": "circle",
+        "type": "uint8"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "captain",
+        "type": "address"
+      }
+    ],
+    "name": "CaptainChanged",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint8",
+        "name": "circle",
+        "type": "uint8"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "member",
+        "type": "address"
+      }
+    ],
+    "name": "Joined",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint8",
+        "name": "circle",
+        "type": "uint8"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "member",
+        "type": "address"
+      }
+    ],
+    "name": "Left",
+    "type": "event"
+  },
+  {
+    "inputs": [],
+    "name": "CIRCLE_COUNT",
+    "outputs": [
+      {
+        "internalType": "uint8",
+        "name": "",
+        "type": "uint8"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "MAX_MEMBERS",
+    "outputs": [
+      {
+        "internalType": "uint8",
+        "name": "",
+        "type": "uint8"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint8",
+        "name": "",
+        "type": "uint8"
+      }
+    ],
+    "name": "captain",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "account",
+        "type": "address"
+      }
+    ],
+    "name": "circleOf",
+    "outputs": [
+      {
+        "internalType": "bool",
+        "name": "inCircle",
+        "type": "bool"
+      },
+      {
+        "internalType": "uint8",
+        "name": "circle",
+        "type": "uint8"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint8",
+        "name": "circle",
+        "type": "uint8"
+      }
+    ],
+    "name": "join",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "leave",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "memberCounts",
+    "outputs": [
+      {
+        "internalType": "uint8[5]",
+        "name": "counts",
+        "type": "uint8[5]"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint8",
+        "name": "circle",
+        "type": "uint8"
+      }
+    ],
+    "name": "members",
+    "outputs": [
+      {
+        "internalType": "address[]",
+        "name": "",
+        "type": "address[]"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  }
+] as const
+
+export const circlesBytecode = '0x6080604052348015600e575f5ffd5b506107be8061001c5f395ff3fe608060405234801561000f575f5ffd5b5060043610610085575f3560e01c8063cb3e9b8411610058578063cb3e9b841461011d578063d66d9e1914610132578063ea0e35b11461013a578063ee49e77e14610142575f5ffd5b8063654a72cb146100895780638e1e8947146100ce5780639148c788146100e3578063b99029dd146100fd575b5f5ffd5b6100b1610097366004610636565b60036020525f90815260409020546001600160a01b031681565b6040516001600160a01b0390911681526020015b60405180910390f35b6100d661016e565b6040516100c5919061065d565b6100eb600581565b60405160ff90911681526020016100c5565b61011061010b366004610636565b6101c2565b6040516100c59190610690565b61013061012b366004610636565b61022f565b005b6101306103b1565b6100eb602081565b6101556101503660046106db565b6105d7565b60408051921515835260ff9091166020830152016100c5565b610176610618565b5f5b600560ff821610156101be5760ff81165f81815260016020526040902054908390600581106101a9576101a9610701565b60ff9092166020929092020152600101610178565b5090565b60ff81165f9081526001602090815260409182902080548351818402810184019094528084526060939283018282801561022357602002820191905f5260205f20905b81546001600160a01b03168152600190910190602001808311610205575b50505050509050919050565b600560ff82161061025357604051630ce3d9ad60e11b815260040160405180910390fd5b335f9081526020819052604090205460ff1615610283576040516301df7acb60e61b815260040160405180910390fd5b60ff81165f90815260016020908152604090912080549091116102b95760405163f277526560e01b815260040160405180910390fd5b8054335f818152600260209081526040822084905560018085018655858352912090920180546001600160a01b03191690911790556102f9908390610729565b335f81815260208190526040808220805460ff191660ff9586161790555191928516917f84763ac1415131f6e10651f9405882f963549a19a8447ea08974a77564cecdc09190a360ff82165f908152600360205260409020546001600160a01b03166103ad5760ff82165f8181526003602052604080822080546001600160a01b0319163390811790915590519092917f4d6ab1a1b0ef6e26b964c5404a7f652ae6970cfa1870fe3c5a5ec297d37adbc391a35b5050565b335f9081526020819052604081205460ff16908190036103e457604051630a1b4d4560e11b815260040160405180910390fd5b5f6103f0600183610748565b60ff81165f90815260016020818152604080842033855260029092528320548154949550909390929184916104259190610761565b8154811061043557610435610701565b905f5260205f20015f9054906101000a90046001600160a01b031690508083838154811061046557610465610701565b5f91825260208083209190910180546001600160a01b0319166001600160a01b03948516179055918316815260029091526040902082905582548390806104ae576104ae610774565b5f828152602080822083015f1990810180546001600160a01b03191690559092019092553380835260028252604080842084905591839052818320805460ff191690559051909160ff8716917fb33675c222254380523a99f1e1132ec104047eba9f8c9217f6f9d923a73084469190a360ff84165f90815260036020526040902054336001600160a01b03909116036105d05782545f9061054f575f610576565b835f8154811061056157610561610701565b5f918252602090912001546001600160a01b03165b60ff86165f8181526003602052604080822080546001600160a01b0319166001600160a01b0386169081179091559051939450927f4d6ab1a1b0ef6e26b964c5404a7f652ae6970cfa1870fe3c5a5ec297d37adbc39190a3505b5050505050565b6001600160a01b0381165f90815260208190526040812054819060ff16801561060b5760016106068183610748565b61060e565b5f5f5b9250925050915091565b6040518060a001604052806005906020820280368337509192915050565b5f60208284031215610646575f5ffd5b813560ff81168114610656575f5ffd5b9392505050565b60a0810181835f5b600581101561068757815160ff16835260209283019290910190600101610665565b50505092915050565b602080825282518282018190525f918401906040840190835b818110156106d05783516001600160a01b03168352602093840193909201916001016106a9565b509095945050505050565b5f602082840312156106eb575f5ffd5b81356001600160a01b0381168114610656575f5ffd5b634e487b7160e01b5f52603260045260245ffd5b634e487b7160e01b5f52601160045260245ffd5b60ff818116838216019081111561074257610742610715565b92915050565b60ff828116828216039081111561074257610742610715565b8181038181111561074257610742610715565b634e487b7160e01b5f52603160045260245ffdfea264697066735822122084b26d2fb8d9fbfc1a1ad627844dbeca4c0de35ffe43568a3c13f1a73425750e64736f6c634300081c0033' as const

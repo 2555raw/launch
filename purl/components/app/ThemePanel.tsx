@@ -134,8 +134,10 @@ export function ThemePanel() {
                           style={{ background: p.base }}
                         >
                           {p.kind === 'aurora' && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={`/themes/${p.id}.webp`} alt="" width={180} height={92} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                            <>
+                              <span className="absolute -left-2 top-1 h-6 w-[130%] -rotate-12 rounded-full opacity-80 blur-[7px]" style={{ background: `linear-gradient(90deg, transparent, ${p.accent} 35%, ${p.accent2} 75%, transparent)` }} />
+                              <span className="absolute -left-1 top-5 h-3 w-[120%] -rotate-12 rounded-full opacity-50 blur-[5px]" style={{ background: `linear-gradient(90deg, transparent, ${p.accent2}, ${p.accent} 70%, transparent)` }} />
+                            </>
                           )}
                           {p.kind === 'basic' && (
                             <span className="absolute inset-x-1.5 bottom-1.5 top-2.5 rounded-[4px] border" style={{ borderColor: p.light ? '#0001' : '#fff1' }}>

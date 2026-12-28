@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contacto | Raíz</title>
+<meta name="description" content="Contacta con Raíz para dudas sobre productos, tallas, pedidos o colaboraciones.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Raíz">
+<meta property="og:title" content="Contacto | Raíz">
+<meta property="og:description" content="Contacta con Raíz para dudas sobre productos, tallas, pedidos o colaboraciones.">
+<meta property="og:image" content="assets/img/hero-1600.webp">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/styles.css">
+<script src="assets/js/data.js" defer></script>
+<script src="assets/js/garments.js" defer></script>
+<script src="assets/js/app.js" defer></script>
+<script src="assets/js/pages.js" defer></script>
+<!-- Scripts opcionales: solo se activan con consentimiento. Ejemplo:
+<script type="text/plain" data-consent="analytics" data-src="https://…/analytics.js"></script> -->
+</head>
+<body data-page="contacto">
+<a class="skip-link" href="#main">Saltar al contenido</a>
+<div id="site-header"></div>
+<noscript><div class="tbd-block" style="margin:1rem">Esta tienda necesita JavaScript activado para el carrito, los filtros y la ficha de producto.</div></noscript>
+<main id="main">
+
+<section class="container content-hero">
+  <nav aria-label="Migas de pan"><ol class="breadcrumbs"><li><a href="index.html">Inicio</a></li><li aria-current="page">Contacto</li></ol></nav>
+  <span class="eyebrow">Contacto</span>
+  <h1 class="display">Hablemos.</h1>
+  <p class="lead">¿Dudas sobre tallas, materiales o tu pedido? Escríbenos.</p>
+</section>
+<section class="container" style="padding-bottom:var(--section)">
+  <div class="split" style="align-items:start;grid-template-columns:1.2fr 1fr">
+    <form id="contact-form" class="form-grid" novalidate style="align-content:start">
+      <div class="field"><label for="c-nombre">Nombre</label><input id="c-nombre" name="nombre" autocomplete="name" required><span class="field__error">Introduce tu nombre</span></div>
+      <div class="field"><label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" required><span class="field__error">Introduce un email válido</span></div>
+      <div class="field full"><label for="c-asunto">Asunto</label><select id="c-asunto" name="asunto"><option>Información sobre productos</option><option>Tallas</option><option>Pedidos y envíos</option><option>Devoluciones</option><option>Colaboraciones</option><option>Otro</option></select></div>
+      <div class="field full"><label for="c-mensaje">Mensaje</label><textarea id="c-mensaje" name="mensaje" required></textarea><span class="field__error">Escribe un mensaje (mínimo 10 caracteres)</span></div>
+      <label class="checkbox-line full"><input type="checkbox" name="privacidad" required> <span>He leído la <a href="privacidad.html">Política de privacidad</a> y acepto el tratamiento de mis datos para responder a mi consulta.</span></label>
+      <div class="full"><button class="btn" type="submit">Enviar mensaje <svg class="arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <p class="form-status full" id="contact-status" role="status"></p>
+    </form>
+    <div class="contact-cards" id="pendientes">
+      <div class="contact-card"><strong>Email</strong><span><mark class="pending">Pendiente: email de atención al cliente</mark></span></div>
+      <div class="contact-card"><strong>Teléfono / WhatsApp</strong><span><mark class="pending">Pendiente</mark></span></div>
+      <div class="contact-card"><strong>Sede</strong><span>Valencia, España · <mark class="pending">Dirección completa pendiente</mark></span></div>
+      <div class="contact-card"><strong>Horario de atención</strong><span><mark class="pending">Pendiente</mark></span></div>
+      <div class="contact-card"><strong>Redes sociales</strong><span>Instagram y TikTok · <mark class="pending">Pendiente: usuarios y enlaces</mark></span></div>
+      <p class="muted small">El formulario está preparado pero aún no envía mensajes: falta conectar un email o un servicio de formularios.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+<div id="site-footer"></div>
+</body>
+</html>

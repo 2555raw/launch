@@ -1,0 +1,12 @@
+{
+  "name": "raiz-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Raíz — tienda online de ropa deportiva de fibras naturales. Web estática sin dependencias.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

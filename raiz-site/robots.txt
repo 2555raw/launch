@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /checkout.html
+Disallow: /carrito.html
+# Sitemap: pendiente de dominio definitivo (https://<dominio>/sitemap.xml)

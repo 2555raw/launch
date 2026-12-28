@@ -34,11 +34,8 @@ export function ModelsRow() {
   }, []);
   return (
     <div id="models" className="mx-auto max-w-[1100px] scroll-mt-24 px-5 text-center">
-      <p className="text-[13px] text-neutral-400">
-        {models === null ? t("Checking models…") : models.length ? t(models.length === 1 ? "{n} model available on this server" : "{n} models available on this server", { n: models.length }) : t("No model configured yet")}
-      </p>
       {models && models.length > 0 && (
-        <div className="mt-4 flex flex-wrap justify-center gap-2">
+        <div className="flex flex-wrap justify-center gap-2">
           {models.map((m) => (
             <span key={m.id} className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-[13px] text-neutral-200">
               <BrandIcon brand={brandForModel(m.provider, m.model)} className="h-3.5 w-3.5" color />

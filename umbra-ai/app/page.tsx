@@ -1,4 +1,5 @@
 import { Aurora } from "@/components/Aurora";
+import { AuroraSky } from "@/components/AuroraSky";
 import { Nav } from "@/components/landing/Nav";
 import { HeroComposer } from "@/components/landing/HeroComposer";
 import { ModelsRow } from "@/components/landing/ModelsRow";
@@ -19,10 +20,10 @@ export default async function Home() {
   const signedIn = Boolean(user);
   const t = await getT();
   return (
-    <main className="relative overflow-x-hidden bg-[#090807]">
+    <main className="relative overflow-x-hidden">
+      <AuroraSky />
       <div className="relative min-h-[100svh]">
-        <Aurora variant="hero" />
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[#090807]" />
+        <Aurora variant="hero" className="opacity-80 [mask-image:linear-gradient(180deg,#000_65%,transparent)]" />
         <Nav signedIn={signedIn} />
         <div className="relative z-10 mx-auto flex max-w-[1280px] flex-col items-center px-5 pb-28 pt-[9vh] text-center sm:pt-[13vh]">
           <h1 className="text-[46px] font-semibold leading-[1.02] tracking-tightest text-white sm:text-[68px] lg:text-[76px]">
@@ -41,7 +42,7 @@ export default async function Home() {
         <ModelsRow />
       </div>
 
-      <div id="product" className="space-y-28 pb-28">
+      <div id="product" className="relative space-y-28 pb-28">
         <Section
           id="verify"
           title={t("Check the privacy yourself.")}
@@ -125,7 +126,7 @@ export default async function Home() {
 
         <FinalCta signedIn={signedIn} />
       </div>
-      <Footer />
+      <div className="relative"><Footer /></div>
     </main>
   );
 }

@@ -72,7 +72,8 @@ function mockWallet(page, account, name) {
   await page.screenshot({ path: `${SHOTS}/01-landing.png` });
   await page.screenshot({ path: `${SHOTS}/02-landing-full.png`, fullPage: true });
   ok("Landing loads in English by default", (await page.getByRole("heading", { name: /Private chats/ }).isVisible()) && (await page.evaluate(() => document.documentElement.lang)) === "en");
-  ok("Models row shows the real model", await page.getByText(/models? available on this server/).isVisible());
+  await page.locator("#models span.rounded-full").first().waitFor({ timeout: 10000 }).catch(() => {});
+  ok("Models row shows the real model", (await page.locator("#models span.rounded-full").count()) > 0 && !(await page.getByText("No model configured yet").count()));
 
   // Robinhood Chain card with live data
   await page.locator("#chain").scrollIntoViewIfNeeded();

@@ -76,6 +76,7 @@ export const sameAddr = (a?: string, b?: string) => !!a && !!b && a.toLowerCase(
 export const isMajor = (a: string) => sameAddr(a, WETH.address) || sameAddr(a, USDG.address)
 export const shortAddr = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`
 export const explorerAddr = (a: string) => `${EXPLORER}/address/${a}`
+export const explorerBlock = (n: number) => `${EXPLORER}/block/${n}`
 export const explorerTx = (h: string) => `${EXPLORER}/tx/${h}`
 export const explorerToken = (a: string) => `${EXPLORER}/token/${a}`
 export const geckoPool = (a: string) => `https://www.geckoterminal.com/${GECKO_NETWORK}/pools/${a}`

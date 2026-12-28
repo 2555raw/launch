@@ -20,6 +20,12 @@ export function Markets() {
   const m = useMarket()
   const [q, setQ] = useState(params.get('q') ?? '')
   const [kind, setKind] = useState<'all' | 'stocks' | 'coins'>((params.get('kind') as any) || 'all')
+  useEffect(() => {
+    const k = params.get('kind')
+    setKind(k === 'stocks' || k === 'coins' ? k : 'all')
+    const qq = params.get('q')
+    if (qq != null) setQ(qq)
+  }, [params])
   const [tf, setTf] = useState<Timeframe>('24h')
   const [sort, setSort] = useState<{ k: SortKey; dir: 1 | -1 }>({ k: 'volume', dir: -1 })
   const [open, setOpen] = useState<string | null>(null)

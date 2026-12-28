@@ -1,0 +1,141 @@
+'use client'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useCallback, useEffect, useState } from 'react'
+import { useLang } from '@/lib/i18n'
+import { EXPLORER } from '@/lib/chain'
+import { KeyCap } from '../KeyCap'
+import { ConnectButton } from '../ConnectButton'
+import { IntroSky } from './IntroSky'
+import { LogoStrip } from './LogoStrip'
+
+export function Intro() {
+  const { L, lang, setLang } = useLang()
+  const router = useRouter()
+  const [leaving, setLeaving] = useState(false)
+
+  useEffect(() => {
+    router.prefetch('/dashboard')
+  }, [router])
+
+  const enter = useCallback(() => {
+    if (leaving) return
+    setLeaving(true)
+    setTimeout(() => router.push('/dashboard'), 420)
+  }, [leaving, router])
+
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement
+      if (e.key !== 'Enter' || ['A', 'BUTTON', 'INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return
+      e.preventDefault()
+      enter()
+    }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [enter])
+
+  const chip = 'inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-black/30 px-2.5 py-1.5 text-[11.5px] font-semibold text-white/90 backdrop-blur-sm transition-colors hover:bg-black/50'
+
+  return (
+    <div className={`scope-night fixed inset-0 overflow-hidden bg-[#010102] text-[#f6f1ea] transition-all duration-500 ease-out ${leaving ? 'scale-[1.04] opacity-0' : 'scale-100 opacity-100'}`}>
+      <IntroSky className="absolute inset-0 h-full w-full" planet={false} />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,0.6)_100%)]" aria-hidden />
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+        <div className="film-grain" />
+      </div>
+
+      {/* nav */}
+      <header className="absolute inset-x-0 top-0 z-10">
+        <div className="mx-auto flex max-w-[1180px] items-center justify-between px-5 py-5 sm:px-8">
+          <nav className="flex items-center gap-6" aria-label="PURL">
+            <Link href="/" aria-label="PURL" className="flex items-center gap-2">
+              <KeyCap size={32} />
+            </Link>
+            <Link href="/markets" className="hidden text-[13px] font-semibold text-white/85 hover:text-white sm:inline">
+              {L('Markets', '市场')}
+            </Link>
+            <Link href="/terminal" className="hidden text-[13px] font-semibold text-white/85 hover:text-white sm:inline">
+              {L('Terminal', '终端')}
+            </Link>
+            <Link href="/docs" className="hidden text-[13px] font-semibold text-white/85 hover:text-white sm:inline">
+              {L('Docs', '文档')}
+            </Link>
+          </nav>
+          <ConnectButton />
+        </div>
+      </header>
+
+      {/* centre */}
+      <section className="relative z-10 flex h-full flex-col items-center justify-center px-5 pb-16 pt-16 text-center">
+        <div className="intro-in relative mb-5">
+                    <KeyCap size={72} className="relative" title="PURL" />
+        </div>
+        <h1 className="intro-in text-[42px] [animation-delay:150ms] font-semibold leading-[0.98] tracking-[-0.045em] [text-shadow:0_4px_40px_rgba(0,0,0,0.6)] sm:text-[68px]">
+          {lang === 'zh' ? (
+            <>
+              <span className="text-silver">把市场织起来。</span>
+              <br />
+              <span className="text-white/40">一针一线。</span>
+            </>
+          ) : (
+            <>
+              <span className="text-silver">Knit the market.</span>
+              <br />
+              <span className="text-white/40">Stitch by stitch.</span>
+            </>
+          )}
+        </h1>
+        <p className="intro-in mt-6 max-w-[440px] [animation-delay:300ms] text-[15px] leading-snug text-white/85 [text-shadow:0_2px_20px_rgba(0,0,0,0.7)] sm:text-[17px]">
+          {L(
+            'Weave liquidity across stock tokens and coins on Robinhood Chain: NVIDIA, Apple, Tesla, ETH and more, in one signature.',
+            '在 Robinhood Chain 上为股票代币和加密代币编织流动性：NVIDIA、Apple、Tesla、ETH 等，只需一次签名。',
+          )}
+        </p>
+        <div className="intro-in mt-8 flex flex-wrap items-center justify-center gap-3 [animation-delay:450ms]">
+          <button onClick={enter} className="shimmer inline-flex items-center gap-2.5 rounded-full bg-white px-6 py-3 text-[14px] font-semibold text-[#0e090a] shadow-[0_10px_40px_-10px_rgba(255,255,255,0.6)] transition-transform hover:-translate-y-0.5">
+            {L('Enter', '进入')}
+            <kbd className="rounded-md border border-black/15 bg-black/5 px-1.5 py-0.5 font-mono text-[11px] text-black/60" aria-hidden>
+              ↵
+            </kbd>
+          </button>
+          <Link href="/overview" className="rounded-full border border-white/10 bg-white/10 px-6 py-3 text-[14px] font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/15">
+            {L('How it works', '运作方式')}
+          </Link>
+        </div>
+        <p className="intro-in mt-3 hidden text-[11px] text-white/40 [animation-delay:600ms] sm:block">{L('Press Enter to open the app', '按 Enter 进入应用')}</p>
+        <div className="intro-in w-full [animation-delay:750ms]">
+          <LogoStrip />
+        </div>
+      </section>
+
+      {/* bottom bar */}
+      <footer className="absolute inset-x-0 bottom-0 z-10 border-t border-white/10 bg-gradient-to-t from-black/50 to-transparent">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-8">
+          <span className="text-[11.5px] text-white/60">© 2026 PURL · {L('Independent interface on Robinhood Chain', 'Robinhood Chain 上的独立界面')}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <a href={EXPLORER} target="_blank" rel="noopener noreferrer" className={chip}>
+              <span className="h-1.5 w-1.5 rounded-full bg-[#b9d84a]" /> Robinhood Explorer
+            </a>
+            <a href="https://www.geckoterminal.com/robinhood/pools" target="_blank" rel="noopener noreferrer" className={`${chip} hidden sm:inline-flex`}>
+              GeckoTerminal ↗
+            </a>
+            <Link href="/docs" className={chip}>
+              {L('Docs', '文档')}
+            </Link>
+            <span className="mx-1 h-4 w-px bg-white/15" aria-hidden />
+            <div className="flex items-center gap-1 text-[11.5px] font-semibold" role="group" aria-label={L('Language', '语言')}>
+              <button onClick={() => setLang('en')} aria-pressed={lang === 'en'} className={lang === 'en' ? 'text-white' : 'text-white/45 hover:text-white/80'}>
+                EN
+              </button>
+              <span className="text-white/30">/</span>
+              <button onClick={() => setLang('zh')} aria-pressed={lang === 'zh'} className={lang === 'zh' ? 'text-white' : 'text-white/45 hover:text-white/80'}>
+                中文
+              </button>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  )
+}

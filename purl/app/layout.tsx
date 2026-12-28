@@ -4,10 +4,8 @@ import '@fontsource/jetbrains-mono/400.css'
 import '@fontsource/jetbrains-mono/500.css'
 import './globals.css'
 import { Providers } from './providers'
-import { Header } from '@/components/Header'
-import { Footer } from '@/components/Footer'
-import { LangModal } from '@/components/LangModal'
-import { WalletNotice } from '@/components/WalletNotice'
+import { Chrome } from '@/components/app/Chrome'
+import { THEME_BOOT } from '@/lib/theme'
 import { SITE_DESC, SITE_NAME, SITE_URL } from '@/lib/site'
 
 export const metadata: Metadata = {
@@ -23,18 +21,17 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
 }
 
-export const viewport: Viewport = { themeColor: '#0e090a', width: 'device-width', initialScale: 1 }
+export const viewport: Viewport = { themeColor: '#0a0a0b', width: 'device-width', initialScale: 1 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+      </head>
       <body>
         <Providers>
-          <Header />
-          <main id="main">{children}</main>
-          <Footer />
-          <LangModal />
-          <WalletNotice />
+          <Chrome>{children}</Chrome>
         </Providers>
       </body>
     </html>

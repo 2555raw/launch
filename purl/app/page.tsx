@@ -1,8 +1,4 @@
-import { Hero } from '@/components/landing/Hero'
-import { DepthSection } from '@/components/landing/DepthSection'
-import { CirclesSection } from '@/components/landing/CirclesSection'
-import { StocksSection } from '@/components/landing/StocksSection'
-import { CanCannot } from '@/components/landing/CanCannot'
+import { Intro } from '@/components/intro/Intro'
 import { SITE_DESC, SITE_URL } from '@/lib/site'
 
 const jsonLd = {
@@ -21,11 +17,7 @@ export default function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <Hero />
-      <DepthSection />
-      <StocksSection />
-      <CirclesSection />
-      <CanCannot />
+      <Intro />
     </>
   )
 }

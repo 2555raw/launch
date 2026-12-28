@@ -7,7 +7,7 @@ import { useWallet } from '@/lib/wallet'
 import { usePositions, positionUsd } from '@/lib/positions'
 import type { Timeframe } from '@/lib/types'
 import { fmtInt, fmtPct, fmtPrice, fmtUsd } from '@/lib/format'
-import { PageHead } from '../PageHead'
+import { TokenIcon } from '../TokenIcon'
 import { Segmented } from '../Segmented'
 import { Treemap } from './Treemap'
 import { CoinRows } from './CoinRows'
@@ -43,45 +43,91 @@ export function Dashboard() {
 
   return (
     <div className="wrap">
-      <PageHead
-        title={L('Dashboard', '仪表盘')}
-        sub={L('Robinhood Chain right now, and what your wallet has working in it.', 'Robinhood Chain 的实时状况，以及你的钱包在其中的资金运作。')}
-        right={<Segmented label={L('Timeframe', '时间范围')} value={tf} onChange={setTf} options={[{ value: '1h', label: '1h' }, { value: '6h', label: '6h' }, { value: '24h', label: '24h' }]} />}
-      />
-
-      <section className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3 lg:grid-cols-6" aria-label={L('Chain figures', '链上数据')}>
-        <StatCell
-          label={L('ETH in USDG', 'ETH 价格 (USDG)')}
-          value={d ? fmtPrice(d.ethUsd) : '—'}
-          sub={ethChg != null ? <span className={ethChg >= 0 ? 'text-violet-soft' : 'text-ember-soft'}>{ethChg >= 0 ? '▲' : '▼'} {fmtPct(Math.abs(ethChg)).replace('+', '')} {L('in', '于')} {tfLabel}</span> : '—'}
-        />
-        <StatCell label={`${L('Volume', '交易量')}, ${tfLabel}`} value={tot ? fmtUsd(tot.volume) : '—'} sub={tot ? `${fmtInt(tot.swaps)} ${L('swaps', '笔兑换')}` : '—'} />
-        <StatCell label={L('Liquidity', '流动性')} value={d ? fmtUsd(d.totals.liquidity) : '—'} sub={d ? `${d.totals.pools} ${L('pools', '个池子')}, ${d.totals.coins} ${L('coins', '个代币')}` : '—'} />
-        <StatCell label={`${L('Fees paid', '已付手续费')}, ${tfLabel}`} value={tot ? fmtUsd(tot.fees) : '—'} sub={L('By traders, in listed pools', '由交易者支付，已收录池子')} />
-        <StatCell label={`${L('Up or down', '涨或跌')}, ${tfLabel}`} value={tot ? `${tot.up} / ${tot.down}` : '—'}>
-          {tot && (
-            <div className="mt-3 flex h-[3px] gap-1">
-              <span className="rounded-full bg-violet" style={{ flex: tot.up || 0.001 }} />
-              <span className="rounded-full bg-ember" style={{ flex: tot.down || 0.001 }} />
+      <h1 className="sr-only">{L('Dashboard', '仪表盘')}</h1>
+      <section className="card relative mt-2 overflow-hidden" aria-label={L('Overview', '概览')}>
+        <div className="pointer-events-none absolute -right-20 -top-24 h-[360px] w-[620px] rotate-[-18deg] rounded-full bg-[radial-gradient(closest-side,rgb(var(--hl)/0.07),transparent)] blur-2xl" aria-hidden />
+        <div className="grid lg:grid-cols-[1fr_300px]">
+          <div className="relative p-6 sm:p-8">
+            <h2 className="max-w-[560px] text-[30px] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[36px]">
+              {L('Knit liquidity,', '编织流动性，')}
+              <br />
+              {L('settled on Robinhood Chain.', '在 Robinhood Chain 上结算。')}
+            </h2>
+            <p className="mt-4 max-w-[470px] text-[13px] leading-[1.7] text-mute">
+              {L(
+                'One deposit spread across many Uniswap v3 price steps, signed once. Weave stock tokens like NVIDIA and Tesla or coins like ETH, collect the fees your steps earn, and watch it all fill live from the chain.',
+                '一笔存款分布到多个 Uniswap v3 价格档位，只需签名一次。编织 NVIDIA、Tesla 等股票代币或 ETH 等加密代币，领取各档位赚取的手续费，并从链上实时查看成交。',
+              )}
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <Link href="/markets" className="rounded-lg bg-cream px-4 py-2.5 text-[12.5px] font-semibold text-ink transition-opacity hover:opacity-90">
+                {L('Browse markets', '浏览市场')}
+              </Link>
+              <Link href="/terminal" className="rounded-lg border border-line bg-white/[0.03] px-4 py-2.5 text-[12.5px] font-semibold text-cream transition-colors hover:bg-white/[0.07]">
+                {L('Open the terminal', '打开终端')}
+              </Link>
+              <Link href="/docs" className="rounded-lg border border-line bg-white/[0.03] px-4 py-2.5 text-[12.5px] font-semibold text-cream transition-colors hover:bg-white/[0.07]">
+                {L('Read technical docs', '阅读技术文档')}
+              </Link>
             </div>
-          )}
-        </StatCell>
-        <StatCell label={L('Gas used, last 100 blocks', '最近 100 个区块的 gas 使用')} value={c.data ? `${c.data.gasGwei.toFixed(3)}` : '—'} sub={c.data ? 'gwei' : undefined}>
-          {c.data && (
-            <div className="mt-2 flex h-5 items-end gap-px" aria-hidden>
-              {c.data.gasUsed.map((g, i) => (
-                <span key={i} className="flex-1 rounded-[1px] bg-violet/70" style={{ height: `${Math.max(6, g * 100)}%`, opacity: 0.35 + g * 0.65 }} />
-              ))}
+          </div>
+          <dl className="relative grid grid-cols-2 gap-x-6 border-t border-line px-6 py-4 lg:flex lg:flex-col lg:justify-center lg:border-l lg:border-t-0">
+            {[
+              [L('Total liquidity', '总流动性'), d ? fmtUsd(d.totals.liquidity) : '—'],
+              [L('Volume, 24 hours', '24 小时交易量'), d ? fmtUsd(d.totals['24h'].volume) : '—'],
+              [L('Fees paid, 24 hours', '24 小时手续费'), d ? fmtUsd(d.totals['24h'].fees) : '—'],
+              [L('Pools listed', '已收录池子'), d ? `${d.totals.pools}` : '—'],
+            ].map(([k, v]) => (
+              <div key={k} className="min-w-0 border-b border-line py-3.5 max-lg:[&:nth-last-child(-n+2)]:border-0 lg:last:border-0">
+                <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-mute">{k}</dt>
+                <dd className="mt-1.5 truncate text-[19px] font-semibold tracking-[-0.02em] sm:text-[22px]">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="grid grid-cols-2 border-t border-line bg-ink/40 lg:grid-cols-4">
+          {[
+            [L('ETH in USDG', 'ETH 价格 (USDG)'), d ? fmtPrice(d.ethUsd) : '—', d?.ethChange['24h'] != null ? fmtPct(d.ethChange['24h']) : ''],
+            [L('Robinhood Chain block height', 'Robinhood Chain 区块高度'), c.data ? fmtInt(c.data.block) : '—', ''],
+            [L('Base fee', '基础费用'), c.data ? `${c.data.gasGwei.toFixed(4)} gwei` : '—', ''],
+            [L('Coins up / down, 24h', '24 小时涨 / 跌'), d ? `${d.totals['24h'].up} / ${d.totals['24h'].down}` : '—', ''],
+          ].map(([k, v, x], i) => (
+            <div key={k} className={`min-w-0 px-5 py-4 ${i % 2 ? '' : 'border-r'} border-line lg:border-r lg:last:border-r-0`}>
+              <div className="truncate font-mono text-[10px] uppercase tracking-[0.12em] text-mute">{k}</div>
+              <div className="num mt-2 truncate text-[13.5px] font-semibold">
+                {v} {x && <span className={`ml-1 text-[11px] ${x.startsWith('-') ? 'text-ember-soft' : 'text-cream/70'}`}>{x}</span>}
+              </div>
             </div>
-          )}
-        </StatCell>
+          ))}
+        </div>
       </section>
 
-      <section className="card mt-4 p-4" aria-labelledby="tm-title">
+      <div className="mt-4 grid gap-4 xl:grid-cols-[1fr_380px]">
+        <MarketPerformance />
+        <div className="flex flex-col gap-4">
+          <section className="card" aria-labelledby="stk-title">
+            <div className="flex items-center justify-between border-b border-line px-4 py-3.5">
+              <h2 id="stk-title" className="text-[12px] font-bold uppercase tracking-[0.04em]">{L('On-chain US stocks', '链上美股')}</h2>
+              <Link href="/markets?kind=stocks" className="text-[11.5px] text-mute hover:text-cream">
+                {L('View all', '查看全部')}
+              </Link>
+            </div>
+            <div className="px-4 pb-2">{d ? <CoinRows coins={stocks.slice(0, 5)} tf="24h" /> : <Skeleton />}</div>
+          </section>
+          <RuntimeSnapshot />
+        </div>
+      </div>
+
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="text-[18px] font-semibold tracking-[-0.02em]">{L('Every listed coin', '所有已收录代币')}</h2>
+        <Segmented label={L('Timeframe', '时间范围')} value={tf} onChange={setTf} options={[{ value: '1h', label: '1h' }, { value: '6h', label: '6h' }, { value: '24h', label: '24h' }]} />
+      </div>
+
+      <section className="card mt-3 p-4" aria-labelledby="tm-title">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 id="tm-title" className="card-title">
-            {L('Every listed coin', '所有已收录代币')}
-          </h2>
+          <h3 id="tm-title" className="card-title">
+            {L('Coin map', '代币地图')}
+          </h3>
           <Segmented size="sm" label={L('Tile size', '方块大小')} value={by} onChange={setBy} options={[{ value: 'volume', label: L('By volume', '按交易量') }, { value: 'liquidity', label: L('By liquidity', '按流动性') }]} />
         </div>
         {d ? <Treemap coins={coins} tf={tf} by={by} /> : <div className="h-[400px] animate-pulse rounded-lg bg-ink-3" />}
@@ -189,6 +235,98 @@ function YourLiquidity() {
           </div>
         </div>
       )}
+    </section>
+  )
+}
+
+function MarketPerformance() {
+  const { L } = useLang()
+  const m = useMarket()
+  const rows = (m.data?.coins ?? []).slice().sort((a, b) => b.volume['24h'] - a.volume['24h']).slice(0, 9)
+  return (
+    <section className="card overflow-hidden" aria-labelledby="mp-title">
+      <div className="flex items-center justify-between border-b border-line px-4 py-3.5">
+        <h2 id="mp-title" className="text-[12px] font-bold uppercase tracking-[0.04em]">{L('Market performance', '市场表现')}</h2>
+        <span className="font-mono text-[10.5px] text-dim">{m.data ? L(`${m.data.totals.coins} listed`, `已收录 ${m.data.totals.coins} 个`) : ''}</span>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[620px] text-left">
+          <thead>
+            <tr className="border-b border-line font-mono text-[10px] uppercase tracking-[0.1em] text-dim">
+              <th className="px-4 py-3 font-normal">{L('Coin', '代币')}</th>
+              <th className="px-4 py-3 text-right font-normal">{L('Current price', '当前价格')}</th>
+              <th className="px-4 py-3 text-right font-normal">{L('24h change', '24 小时涨跌')}</th>
+              <th className="px-4 py-3 text-right font-normal">{L('Liquidity', '流动性')}</th>
+              <th className="px-4 py-3 text-right font-normal">{L('Volume', '交易量')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((c) => {
+              const ch = c.change['24h']
+              return (
+                <tr key={c.id} className="border-b border-line last:border-0 hover:bg-white/[0.02]">
+                  <td className="px-4 py-3">
+                    <Link href={`/markets?q=${encodeURIComponent(c.symbol)}`} className="flex items-center gap-3">
+                      <TokenIcon src={c.image} symbol={c.symbol} size={28} />
+                      <span className="min-w-0">
+                        <span className="block text-[13px] font-semibold">{c.symbol}</span>
+                        <span className="block max-w-[200px] truncate text-[11px] text-mute">{c.name}</span>
+                      </span>
+                    </Link>
+                  </td>
+                  <td className="num px-4 py-3 text-right text-[13px] font-semibold">${fmtPrice(c.priceUsd)}</td>
+                  <td className={`num px-4 py-3 text-right text-[13px] font-semibold ${ch != null && ch < 0 ? 'text-ember-soft' : 'text-cream'}`}>{fmtPct(ch)}</td>
+                  <td className="num px-4 py-3 text-right text-[12.5px] text-yarn-orange">{fmtUsd(c.liquidityUsd)}</td>
+                  <td className="num px-4 py-3 text-right text-[12.5px] text-mute">{fmtUsd(c.volume['24h'])}</td>
+                </tr>
+              )
+            })}
+            {!rows.length && (
+              <tr>
+                <td colSpan={5} className="p-4">
+                  <Skeleton />
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}
+
+function RuntimeSnapshot() {
+  const { L } = useLang()
+  const m = useMarket()
+  const c = useChain()
+  const d = m.data
+  const ch = (d?.coins ?? []).map((x) => x.change['24h']).filter((x): x is number => x != null)
+  const avg = ch.length ? ch.reduce((a, b) => a + b, 0) / ch.length : null
+  const top = d?.coins.slice().sort((a, b) => b.volume['24h'] - a.volume['24h'])[0]
+  const stockVol = (d?.coins ?? []).filter((x) => x.isStock).reduce((a, x) => a + x.volume['24h'], 0)
+  const share = d && d.totals['24h'].volume ? (stockVol / d.totals['24h'].volume) * 100 : null
+  const rows: [string, string][] = [
+    [L('24h average change', '24 小时平均涨跌'), avg != null ? fmtPct(avg) : '—'],
+    [L('Top-volume coin', '交易量最高'), top?.symbol ?? '—'],
+    [L('Stock tokens’ share of volume', '股票代币交易量占比'), share != null ? `${share.toFixed(1)}%` : '—'],
+    [L('Swaps, 24 hours', '24 小时兑换笔数'), d ? fmtInt(d.totals['24h'].swaps) : '—'],
+    [L('Block time, last 1,000', '最近 1000 个区块出块时间'), c.data?.blockTime ? `${c.data.blockTime.toFixed(3)}s` : '—'],
+    [L('Transactions in latest block', '最新区块交易数'), c.data?.txCount != null ? `${c.data.txCount}` : '—'],
+  ]
+  return (
+    <section className="card" aria-labelledby="rs-title">
+      <div className="flex items-center justify-between border-b border-line px-4 py-3.5">
+        <h2 id="rs-title" className="text-[12px] font-bold uppercase tracking-[0.04em]">{L('Chain runtime snapshot', '链上运行快照')}</h2>
+        <span className="font-mono text-[10.5px] text-dim">{L('On-chain realtime', '链上实时')}</span>
+      </div>
+      <dl className="px-4">
+        {rows.map(([k, v]) => (
+          <div key={k} className="flex items-center justify-between gap-3 border-b border-line py-3 last:border-0">
+            <dt className="text-[12.5px] text-mute">{k}</dt>
+            <dd className="num text-[12.5px] font-semibold">{v}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   )
 }

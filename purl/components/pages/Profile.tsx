@@ -46,7 +46,7 @@ export function Profile({ address }: { address: Address }) {
   }
 
   return (
-    <div className="wrap pt-[88px] sm:pt-[96px]">
+    <div className="wrap pt-6 sm:pt-8">
       <div className="card overflow-hidden">
         <KnitBanner seed={address} className="h-[150px] w-full sm:h-[190px]" />
         <div className="relative px-5 pb-5">

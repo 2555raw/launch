@@ -6,7 +6,7 @@ import { EXPLORER } from '@/lib/chain'
 import { useLang } from '@/lib/i18n'
 import { useChain } from '@/lib/hooks'
 import { fmtInt } from '@/lib/format'
-import { KeyCap } from '../KeyCap'
+import { Icon, type IconName } from '../app/icons'
 
 const href = (slug: string) => `/docs${slug ? `/${slug}` : ''}`
 
@@ -70,15 +70,16 @@ export function DocsView({ slug }: { slug: string }) {
       <nav aria-label={L('Docs', '文档')} className="scroll-thin mt-3 flex-1 overflow-y-auto px-3 pb-6">
         {groups.map((g) => (
           <div key={g.g} className="mt-4">
-            <div className="px-2.5 pb-1.5 text-[12px] font-semibold text-cream">{g.g}</div>
+            <div className="px-2.5 pb-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-dim">{g.g}</div>
             <ul>
               {g.items.map((d) => (
                 <li key={d.slug}>
                   <Link
                     href={href(d.slug)}
                     aria-current={d.slug === slug ? 'page' : undefined}
-                    className={`block rounded-md px-2.5 py-[6px] text-[12.5px] transition-colors ${d.slug === slug ? 'bg-white/[0.06] font-medium text-cream' : 'text-mute hover:text-cream'}`}
+                    className={`relative block rounded-md border px-2.5 py-[7px] text-[13px] transition-colors ${d.slug === slug ? 'border-line bg-white/[0.06] font-medium text-cream' : 'border-transparent text-cream/75 hover:text-cream'}`}
                   >
+                    {d.slug === slug && <span className="absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-full bg-cream" aria-hidden />}
                     {d.title[lang]}
                   </Link>
                 </li>
@@ -97,9 +98,9 @@ export function DocsView({ slug }: { slug: string }) {
   )
 
   return (
-    <div className="mx-auto max-w-[1280px] pt-[76px]">
+    <div className="mx-auto max-w-[1280px] pt-16">
       <div className="flex">
-        <aside className="sticky top-[76px] hidden h-[calc(100svh-76px)] w-[256px] shrink-0 border-r border-line lg:block">{sidebar}</aside>
+        <aside className="sticky top-16 hidden h-[calc(100svh-64px)] w-[256px] shrink-0 border-r border-line lg:block">{sidebar}</aside>
 
         <div className="min-w-0 flex-1 px-5 sm:px-10">
           <div className="flex items-center gap-2 border-b border-line py-3 lg:hidden">
@@ -110,11 +111,19 @@ export function DocsView({ slug }: { slug: string }) {
           </div>
           <div className="mx-auto flex max-w-[960px] gap-12">
             <article className="prose-docs min-w-0 max-w-[690px] flex-1 pb-16 pt-10">
-              <div className="flex items-center gap-2 text-[12px] text-mute">
-                <KeyCap size={16} /> PURL <span className="text-dim">·</span> {L('Technical docs', '技术文档')}
+              <nav aria-label={L('Breadcrumb', '路径')} className="flex items-center gap-2 text-[12px] text-mute">
+                <Link href="/docs" className="!text-mute !no-underline hover:!text-cream">
+                  {L('Documentation', '文档')}
+                </Link>
+                <span className="text-dim">/</span>
+                <span>{doc.group[lang]}</span>
+              </nav>
+              <h1 className="mt-4 text-[36px] font-medium leading-tight tracking-[-0.04em] text-cream sm:text-[44px]">{doc.title[lang]}</h1>
+              <p className="!mt-3 max-w-[560px] !text-[16px] !leading-relaxed !text-mute">{doc.desc[lang]}</p>
+              <div className="not-prose mt-6 flex flex-wrap gap-2 border-b border-line pb-8">
+                <CopyBtn icon="link" label={L('Copy link', '复制链接')} done={L('Link copied', '已复制链接')} get={() => location.href.split('#')[0]} />
+                <CopyBtn icon="copy" label={L('Copy Markdown', '复制 Markdown')} done={L('Markdown copied', '已复制 Markdown')} get={() => toMarkdown(document.querySelector('article.prose-docs'))} />
               </div>
-              <h1 className="mt-3 text-[34px] font-semibold leading-tight tracking-[-0.04em] text-cream sm:text-[40px]">{doc.title[lang]}</h1>
-              <p className="!mt-3 !text-[16px] !text-mute">{doc.desc[lang]}</p>
               {doc.sections.map((s) => (
                 <section key={s.id}>
                   <h2 id={s.id}>{s.title[lang]}</h2>
@@ -146,8 +155,8 @@ export function DocsView({ slug }: { slug: string }) {
                 </button>
               </div>
             </article>
-            <aside className="sticky top-[76px] hidden h-fit w-[190px] shrink-0 pt-12 xl:block" aria-label={L('On this page', '本页内容')}>
-              <div className="text-[12px] font-semibold text-cream">{L('On this page', '本页内容')}</div>
+            <aside className="sticky top-16 hidden h-fit w-[190px] shrink-0 pt-12 xl:block" aria-label={L('On this page', '本页内容')}>
+              <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-dim">{L('On this page', '本页内容')}</div>
               <ul className="mt-3 border-l border-line">
                 {doc.sections.map((s) => (
                   <li key={s.id}>
@@ -170,4 +179,64 @@ export function DocsView({ slug }: { slug: string }) {
       )}
     </div>
   )
+}
+
+function CopyBtn({ icon, label, done, get }: { icon: IconName; label: string; done: string; get: () => string }) {
+  const [ok, setOk] = useState(false)
+  return (
+    <button
+      onClick={() =>
+        navigator.clipboard?.writeText(get()).then(() => {
+          setOk(true)
+          setTimeout(() => setOk(false), 1600)
+        })
+      }
+      className="inline-flex items-center gap-2 rounded-md border border-line bg-white/[0.02] px-3 py-2 text-[12.5px] text-cream/90 transition-colors hover:bg-white/[0.06]"
+    >
+      <Icon name={icon} size={13} />
+      <span aria-live="polite">{ok ? done : label}</span>
+    </button>
+  )
+}
+
+/** The article as Markdown: headings, paragraphs, lists, tables and links. */
+function toMarkdown(root: Element | null): string {
+  if (!root) return ''
+  const inline = (n: Node): string => {
+    if (n.nodeType === 3) return (n.textContent ?? '').replace(/\s+/g, ' ')
+    if (!(n instanceof HTMLElement)) return ''
+    const inner = Array.from(n.childNodes).map(inline).join('')
+    switch (n.tagName) {
+      case 'STRONG': case 'B': return `**${inner}**`
+      case 'EM': case 'I': return `*${inner}*`
+      case 'CODE': return '`' + inner + '`'
+      case 'A': {
+        const h = n.getAttribute('href') ?? ''
+        return `[${inner}](${h.startsWith('/') ? location.origin + h : h})`
+      }
+      default: return inner
+    }
+  }
+  const out: string[] = []
+  const walk = (el: Element) => {
+    for (const c of Array.from(el.children)) {
+      if (c.classList.contains('not-prose')) continue
+      const t = c.tagName
+      if (t === 'H1') out.push(`# ${inline(c).trim()}`)
+      else if (t === 'H2') out.push(`## ${inline(c).trim()}`)
+      else if (t === 'H3') out.push(`### ${inline(c).trim()}`)
+      else if (t === 'P') out.push(inline(c).trim())
+      else if (t === 'UL' || t === 'OL') out.push(Array.from(c.children).map((li, i) => `${t === 'OL' ? `${i + 1}.` : '-'} ${inline(li).trim()}`).join('\n'))
+      else if (t === 'TABLE') {
+        const rows = Array.from(c.querySelectorAll('tr')).map((r) => Array.from(r.children).map((td) => inline(td).trim().replace(/\|/g, '\\|')))
+        if (rows.length) {
+          const head = c.querySelector('thead') ? rows.shift()! : rows[0].map(() => '')
+          out.push([`| ${head.join(' | ')} |`, `| ${head.map(() => '---').join(' | ')} |`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n'))
+        }
+      } else if (t === 'NAV') continue
+      else walk(c)
+    }
+  }
+  walk(root)
+  return out.filter(Boolean).join('\n\n') + '\n'
 }

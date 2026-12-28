@@ -31,11 +31,11 @@ export function Hero() {
 
   return (
     <section className="relative isolate overflow-hidden" aria-labelledby="hero-title">
-      <div className="relative flex min-h-[max(720px,min(100svh,900px))] w-full flex-col">
+      <div className="relative flex min-h-[max(600px,min(calc(100svh-120px),820px))] w-full flex-col">
         <HeroBeams depth={d} active={active} onHover={onHover} />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-ink" />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[70%] bg-gradient-to-b from-ink/70 via-ink/30 to-transparent sm:hidden" />
-        <div className="wrap-narrow pointer-events-none relative flex flex-1 flex-col justify-start pb-10 pt-[112px] sm:pt-[118px]">
+        <div className="wrap-narrow pointer-events-none relative flex flex-1 flex-col justify-start pb-10 pt-16 sm:pt-20">
           <h1
             id="hero-title"
             className={`animate-rise font-medium text-cream ${lang === 'zh' ? 'text-[60px] leading-[1.05] tracking-[-0.04em] sm:text-[96px]' : 'text-[64px] leading-[0.9] tracking-tightest sm:text-[118px]'}`}

@@ -3,7 +3,7 @@ import { DOCS } from '@/lib/docs'
 import { SITE_URL } from '@/lib/site'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ['', '/dashboard', '/terminal', '/markets', '/positions', '/circles', '/map', '/launch', '/stats']
+  const pages = ['', '/overview', '/dashboard', '/terminal', '/markets', '/positions', '/circles', '/map', '/launch', '/stats']
   const now = new Date()
   return [
     ...pages.map((p) => ({ url: `${SITE_URL}${p}`, lastModified: now, changeFrequency: (p === '' || p === '/dashboard' || p === '/markets' ? 'hourly' : 'weekly') as 'hourly' | 'weekly', priority: p === '' ? 1 : 0.7 })),

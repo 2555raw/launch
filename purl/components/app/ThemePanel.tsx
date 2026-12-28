@@ -134,10 +134,8 @@ export function ThemePanel() {
                           style={{ background: p.base }}
                         >
                           {p.kind === 'aurora' && (
-                            <>
-                              <span className="absolute -left-2 top-1 h-6 w-[130%] -rotate-12 rounded-full opacity-80 blur-[7px]" style={{ background: `linear-gradient(90deg, transparent, ${p.accent} 35%, ${p.accent2} 75%, transparent)` }} />
-                              <span className="absolute -left-1 top-5 h-3 w-[120%] -rotate-12 rounded-full opacity-50 blur-[5px]" style={{ background: `linear-gradient(90deg, transparent, ${p.accent2}, ${p.accent} 70%, transparent)` }} />
-                            </>
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={`/themes/${p.id}.webp`} alt="" width={180} height={92} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
                           )}
                           {p.kind === 'basic' && (
                             <span className="absolute inset-x-1.5 bottom-1.5 top-2.5 rounded-[4px] border" style={{ borderColor: p.light ? '#0001' : '#fff1' }}>
@@ -158,11 +156,6 @@ export function ThemePanel() {
               const p = PRESETS.find((x) => x.id === t.preset)
               return p ? <p className="mt-3 text-[11px] leading-relaxed text-mute">{L(p.note.en, p.note.zh)}</p> : null
             })()}
-
-            <div className="label mb-1 mt-5 uppercase tracking-[0.08em]">{L('Primary accent colour', '主强调色')}</div>
-            <Row label={L('Accent colour', '强调色')}>
-              <HexInput label={L('Accent colour', '强调色')} value={t.accent} onChange={(v) => set({ accent: v })} fallback={PRESETS.find((p) => p.id === t.preset)?.accent ?? DEFAULT_THEME.accent} />
-            </Row>
 
           </>
         )}

@@ -92,7 +92,7 @@ export function Treemap({ coins, tf, by }: { coins: Coin[]; tf: Timeframe; by: '
         return (
           <Link
             key={r.c.id}
-            href={`/markets?q=${encodeURIComponent(r.c.symbol)}`}
+            href={`/coin/${r.c.id}`}
             title={`${r.c.name} · ${fmtPct(chg)}`}
             className="group absolute flex flex-col items-center justify-center overflow-hidden border border-ink text-center transition-[filter] duration-200 hover:z-10 hover:brightness-125"
             style={{ left: r.x, top: r.y, width: r.w, height: r.h, background: tileColor(chg) }}

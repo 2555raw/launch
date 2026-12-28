@@ -121,9 +121,9 @@ export function Markets() {
                 const isOpen = open === c.id
                 return (
                   <Fragment key={c.id}>
-                    <tr className={`cursor-pointer border-b border-line transition-colors hover:bg-white/[0.02] ${isOpen ? 'bg-white/[0.025]' : ''}`} onClick={() => setOpen(isOpen ? null : c.id)}>
+                    <tr className={`cursor-pointer border-b border-line transition-colors hover:bg-white/[0.02] ${isOpen ? 'bg-white/[0.025]' : ''}`} onClick={() => router.push(`/coin/${c.id}`)}>
                       <td className="px-3 py-2.5">
-                        <button className="flex items-center gap-2.5 text-left" aria-expanded={isOpen} onClick={(e) => (e.stopPropagation(), setOpen(isOpen ? null : c.id))}>
+                        <Link href={`/coin/${c.id}`} onClick={(e) => e.stopPropagation()} className="flex items-center gap-2.5 text-left">
                           <TokenIcon src={c.image} symbol={c.symbol} size={26} />
                           <span className="min-w-0">
                             <span className="flex items-center gap-1.5 font-semibold text-cream">
@@ -132,7 +132,7 @@ export function Markets() {
                             </span>
                             <span className="block max-w-[230px] truncate text-[11px] text-mute">{c.name}</span>
                           </span>
-                        </button>
+                        </Link>
                       </td>
                       <td className="num px-3 text-right">${fmtPrice(c.priceUsd)}</td>
                       <td className={`num px-3 text-right ${chg == null ? 'text-dim' : chg >= 0 ? 'text-[#4ade80]' : 'text-ember-soft'}`}>{fmtPct(chg)}</td>

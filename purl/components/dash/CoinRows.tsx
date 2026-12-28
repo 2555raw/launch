@@ -18,7 +18,7 @@ export function CoinRows({ coins, tf, empty }: { coins: Coin[]; tf: Timeframe; e
         const up = (chg ?? 0) >= 0
         return (
           <li key={c.id}>
-            <Link href={`/markets?q=${encodeURIComponent(c.symbol)}`} className="group flex items-center gap-3 py-[9px]">
+            <Link href={`/coin/${c.id}`} className="group flex items-center gap-3 py-[9px]">
               <TokenIcon src={c.image} symbol={c.symbol} size={24} />
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[12px] font-semibold text-cream group-hover:text-violet-soft">{c.symbol}</div>

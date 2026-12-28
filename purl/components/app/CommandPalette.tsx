@@ -39,7 +39,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
         key: 'coin-' + c.id,
         label: `${c.symbol} · ${c.name}`,
         sub: `$${fmtPrice(c.priceUsd)} ${fmtPct(c.change['24h'])}`,
-        href: uni ? `/terminal?pool=${uni.address}` : `/markets?q=${encodeURIComponent(c.symbol)}`,
+        href: `/coin/${c.id}`,
         icon: <TokenIcon src={c.image} symbol={c.symbol} size={18} />,
       }
     })

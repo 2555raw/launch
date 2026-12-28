@@ -266,7 +266,7 @@ function MarketPerformance() {
               return (
                 <tr key={c.id} className="border-b border-line last:border-0 hover:bg-white/[0.02]">
                   <td className="px-4 py-3">
-                    <Link href={`/markets?q=${encodeURIComponent(c.symbol)}`} className="flex items-center gap-3">
+                    <Link href={`/coin/${c.id}`} className="flex items-center gap-3">
                       <TokenIcon src={c.image} symbol={c.symbol} size={28} />
                       <span className="min-w-0">
                         <span className="block text-[13px] font-semibold">{c.symbol}</span>

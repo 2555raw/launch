@@ -43,11 +43,11 @@ export const DEFAULT_THEME: Theme = {
   base: '#0a0a0b',
   accent: '#ffffff',
   light: false,
-  bg: 'aurora',
+  bg: 'none',
   bgColor: 'mono',
   corners: 'round',
   borders: 'normal',
-  panels: 'clear',
+  panels: 'solid',
   font: 'default',
   size: 'normal',
   strength: 70,
@@ -56,8 +56,8 @@ export const DEFAULT_THEME: Theme = {
   motion: 'on',
 }
 
-const KEY = 'purl.theme.v2'
-const CSS_KEY = 'purl.theme.v2.css'
+const KEY = 'purl.theme.v3'
+const CSS_KEY = 'purl.theme.v3.css'
 
 export const isHex = (s: string) => /^#?[0-9a-fA-F]{6}$/.test(s)
 const rgb = (hex: string) => {

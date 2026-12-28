@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { useLang } from '@/lib/i18n'
-import { DEFAULT_THEME, PRESETS, isHex, useTheme, type Bg, type Theme } from '@/lib/theme'
+import { DEFAULT_THEME, PRESETS, isHex, useTheme, type Theme } from '@/lib/theme'
 
 type Tab = 'presets' | 'style' | 'layout'
 
@@ -60,28 +60,6 @@ function HexInput({ value, onChange, fallback, label }: { value: string; onChang
   )
 }
 
-const BG_LIST: { v: Bg; en: string; zh: string }[] = [
-  { v: 'grid', en: 'Grid survey', zh: '网格测绘' },
-  { v: 'horizon', en: 'Horizon', zh: '地平线' },
-  { v: 'waves', en: 'Sound waves', zh: '声波' },
-  { v: 'aurora', en: 'Aurora band', zh: '极光带' },
-  { v: 'dust', en: 'Nebula dust', zh: '星云尘埃' },
-  { v: 'none', en: 'None', zh: '无' },
-]
-
-function BgThumb({ v, accent }: { v: Bg; accent: string }) {
-  const s = { stroke: accent, fill: 'none', strokeWidth: 1 }
-  return (
-    <svg viewBox="0 0 28 18" className="h-[18px] w-[28px] shrink-0 rounded-[3px] bg-ink" aria-hidden>
-      {v === 'grid' && [10, 13, 16].map((y) => <line key={y} x1="0" x2="28" y1={y} y2={y} {...s} opacity={0.6} />)}
-      {v === 'grid' && [-6, 0, 6].map((d) => <line key={d} x1={14 + d / 3} y1="9" x2={14 + d * 2} y2="18" {...s} opacity={0.5} />)}
-      {v === 'horizon' && <path d="M-2 18 Q14 6 30 18" {...s} />}
-      {v === 'waves' && <path d="M0 9 Q4 3 8 9 T16 9 T24 9 T32 9" {...s} />}
-      {v === 'aurora' && <path d="M0 12 C8 2 18 14 28 4" stroke={accent} strokeWidth="4" opacity=".5" fill="none" />}
-      {v === 'dust' && [3, 9, 15, 21, 25].map((x, i) => <rect key={x} x={x} y={(i * 7) % 15 + 1} width="1.4" height="1.4" fill={accent} />)}
-    </svg>
-  )
-}
 
 export function ThemePanel() {
   const { L, lang, setLang } = useLang()
@@ -146,7 +124,7 @@ export function ThemePanel() {
                 <button key={p.id} onClick={() => usePreset(p.id)} aria-pressed={t.preset === p.id} className="group flex flex-col items-center gap-1.5">
                   <span
                     className={`relative block h-[46px] w-full overflow-hidden rounded-lg border transition-colors ${t.preset === p.id ? 'border-cream' : 'border-line group-hover:border-white/30'}`}
-                    style={{ background: p.light ? p.base : `linear-gradient(160deg, ${p.accent}55, ${p.base} 55%)` }}
+                    style={{ background: p.base }}
                   >
                     <span className="absolute inset-x-1.5 bottom-1.5 top-2.5 rounded-[4px] border" style={{ background: p.base, borderColor: p.light ? '#0002' : '#fff1' }}>
                       <span className="absolute left-1.5 top-1.5 h-[3px] w-3 rounded-full" style={{ background: p.accent }} />
@@ -158,30 +136,13 @@ export function ThemePanel() {
                 </button>
               ))}
             </div>
-            <p className="mt-3 text-[11px] text-mute">{L('Choose a base preset first, then fine-tune colours and background below.', '先选择一个基础预设，再在下方微调颜色和背景。')}</p>
+            <p className="mt-3 text-[11px] text-mute">{L('Choose a base preset first, then fine-tune its colours below.', '先选择一个基础预设，再在下方微调颜色。')}</p>
 
             <div className="label mb-1 mt-5 uppercase tracking-[0.08em]">{L('Primary accent colour', '主强调色')}</div>
             <Row label={L('Accent colour', '强调色')}>
               <HexInput label={L('Accent colour', '强调色')} value={t.accent} onChange={(v) => set({ accent: v })} fallback={PRESETS.find((p) => p.id === t.preset)?.accent ?? DEFAULT_THEME.accent} />
             </Row>
 
-            <div className="mb-2 mt-4 flex items-center justify-between">
-              <span className="label uppercase tracking-[0.08em]">{L('Animated background', '动态背景')}</span>
-              <Seg label={L('Background colour', '背景颜色')} value={t.bgColor} onChange={one('bgColor')} options={[{ v: 'mono', l: L('Monochrome', '单色') }, { v: 'color', l: L('Colour', '彩色') }]} />
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              {BG_LIST.map((b) => (
-                <button
-                  key={b.v}
-                  onClick={() => set({ bg: b.v })}
-                  aria-pressed={t.bg === b.v}
-                  className={`flex items-center gap-2 rounded-lg border px-2 py-1.5 text-left text-[11px] transition-colors ${t.bg === b.v ? 'border-cream text-cream' : 'border-line text-mute hover:text-cream'}`}
-                >
-                  <BgThumb v={b.v} accent={t.bgColor === 'mono' ? '#bbb' : t.accent} />
-                  <span className="leading-tight">{L(b.en, b.zh)}</span>
-                </button>
-              ))}
-            </div>
           </>
         )}
 
@@ -196,17 +157,11 @@ export function ThemePanel() {
             <Row label={L('Borders', '边框')}>
               <Seg label={L('Borders', '边框')} value={t.borders} onChange={one('borders')} options={[{ v: 'faint', l: L('Faint', '淡') }, { v: 'normal', l: L('Normal', '标准') }, { v: 'strong', l: L('Strong', '强') }]} />
             </Row>
-            <Row label={L('Panels', '面板')}>
-              <Seg label={L('Panels', '面板')} value={t.panels} onChange={one('panels')} options={[{ v: 'clear', l: L('Clear', '通透') }, { v: 'solid', l: L('Solid', '实色') }]} />
-            </Row>
             <Row label={L('Font', '字体')}>
               <Seg label={L('Font', '字体')} value={t.font} onChange={one('font')} options={[{ v: 'default', l: L('Default', '默认') }, { v: 'grotesk', l: 'System' }, { v: 'mono', l: 'Mono' }]} />
             </Row>
             <Row label={L('Content size', '内容大小')}>
               <Seg label={L('Content size', '内容大小')} value={t.size} onChange={one('size')} options={[{ v: 'small', l: L('Small', '小') }, { v: 'normal', l: L('Normal', '标准') }, { v: 'large', l: L('Large', '大') }]} />
-            </Row>
-            <Row label={L('Background strength', '背景强度')}>
-              <input type="range" min={0} max={100} value={t.strength} onChange={(e) => set({ strength: Number(e.target.value) })} aria-label={L('Background strength', '背景强度')} className="w-[150px] accent-[rgb(var(--cream))]" />
             </Row>
             <p className="pt-3 text-[11px] text-mute">{L('Every change saves in this browser right away.', '所有更改都会立即保存在此浏览器中。')}</p>
           </div>

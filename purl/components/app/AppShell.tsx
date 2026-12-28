@@ -5,10 +5,10 @@ import { useLang } from '@/lib/i18n'
 import { useTheme } from '@/lib/theme'
 import { ConnectButton } from '../ConnectButton'
 import { KeyCap } from '../KeyCap'
-import { AppBackground } from './AppBackground'
 import { CommandPalette } from './CommandPalette'
 import { Notifications } from './Notifications'
 import { SidebarBody } from './Sidebar'
+import { AppBackground } from './AppBackground'
 import { StatusBar } from './StatusBar'
 import { ThemePanel } from './ThemePanel'
 import { Icon } from './icons'
@@ -40,6 +40,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-ink-2 focus:px-3 focus:py-2">
         {L('Skip to content', '跳到正文')}
       </a>
+
       <AppBackground />
 
       <aside className={`fixed left-2 top-1/2 z-40 hidden max-h-[calc(100svh-120px)] -translate-y-1/2 flex-col rounded-xl border border-line bg-ink-2/95 backdrop-blur-md lg:flex ${minimal ? 'w-[64px]' : 'w-[236px]'}`}>

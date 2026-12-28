@@ -8,7 +8,10 @@ const hexRgb = (h: string) => [0, 2, 4].map((i) => parseInt(h.replace('#', '').s
 export function AppBackground() {
   const { theme } = useTheme()
   const ref = useRef<HTMLCanvasElement>(null)
-  const { bg, bgColor, accent, light, motion } = theme
+  const { accent, light, motion } = theme
+  // The only background: the aurora band, in silver.
+  const bg = 'aurora' as string
+  const bgColor = 'mono' as string
 
   useEffect(() => {
     if (bg === 'none') return

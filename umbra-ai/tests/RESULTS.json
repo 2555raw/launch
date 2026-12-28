@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-28T18:10:34.708Z",
+  "base": "http://localhost:3000",
+  "results": [
+    {
+      "name": "Landing carga con titular",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Fila de modelos muestra el modelo real",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Enviar sin sesión abre el acceso",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Se genera una frase de 12 palabras",
+      "pass": true,
+      "extra": "glad miracle …"
+    },
+    {
+      "name": "La pregunta de la portada llega al chat",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "El modelo local responde de verdad",
+      "pass": true,
+      "extra": "Paris es la capital de Francia."
+    },
+    {
+      "name": "Código con resaltado de sintaxis",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Detener corta la generación",
+      "pass": true,
+      "extra": "37 caracteres"
+    },
+    {
+      "name": "Reintentar regenera la última respuesta",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Lee un archivo adjunto",
+      "pass": true,
+      "extra": "4821"
+    },
+    {
+      "name": "Sin localStorage/sessionStorage/IndexedDB ni cookies legibles",
+      "pass": true,
+      "extra": "{\"local\":0,\"session\":0,\"cookie\":\"\",\"idb\":0}"
+    },
+    {
+      "name": "Cookie de sesión HttpOnly y SameSite=Lax",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Panel de privacidad: 0 tablas con mensajes",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Buscar encuentra el chat en memoria",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Los logs técnicos no contienen el texto del chat",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Al recargar no queda ningún chat",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Borrar sesión cierra la sesión en el servidor",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "/chat sin sesión redirige al acceso",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Entrar de nuevo con la frase",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Tras eliminar la cuenta la frase ya no sirve",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Entrar con wallet (firma EIP-4361 verificada en el servidor)",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "POST desde otro origen se rechaza (CSRF)",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Chat sin sesión devuelve 401",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Cabecera CSP con nonce",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Móvil: sin desplazamiento horizontal",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Sin errores de consola",
+      "pass": true,
+      "extra": ""
+    }
+  ]
+}

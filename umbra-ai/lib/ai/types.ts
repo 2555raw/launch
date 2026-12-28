@@ -1,0 +1,56 @@
+export type ChatRole = "system" | "user" | "assistant";
+
+export type ChatImage = { mime: string; data: string /* base64, no prefix */ };
+
+export type ChatMessage = {
+  role: ChatRole;
+  content: string;
+  images?: ChatImage[];
+};
+
+export type ModelInfo = {
+  /** Stable id used by the UI: "<provider>:<model>" */
+  id: string;
+  provider: string;
+  model: string;
+  label: string;
+  /** true = the data never leaves machines you control (this server or a private-network host). */
+  local: boolean;
+  vision: boolean;
+};
+
+export type GenerateOptions = {
+  temperature: number;
+  maxTokens: number;
+  signal: AbortSignal;
+};
+
+export type ProviderPolicy = {
+  /** Who processes the text. */
+  processor: string;
+  /** Where it runs. */
+  location: string;
+  /** What is sent. */
+  sent: string;
+  /** Retention as published by the processor, or what this code does. */
+  retention: string;
+  /** Link to the processor's own policy, when there is one. */
+  policyUrl?: string;
+};
+
+export interface Provider {
+  id: string;
+  label: string;
+  local: boolean;
+  configured(): boolean;
+  policy(): ProviderPolicy;
+  listModels(): Promise<ModelInfo[]>;
+  /** Yields text chunks. Must stop promptly when opts.signal aborts. */
+  stream(model: string, messages: ChatMessage[], opts: GenerateOptions): AsyncIterable<string>;
+}
+
+export class ProviderError extends Error {
+  constructor(message: string, public status = 502) {
+    super(message);
+  }
+}

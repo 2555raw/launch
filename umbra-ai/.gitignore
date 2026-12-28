@@ -1,0 +1,12 @@
+node_modules
+.next
+.env
+.env.local
+data/
+models/
+*.gguf
+test-results/
+tests/screenshots/*.png
+!tests/screenshots/.gitkeep
+next-env.d.ts
+tsconfig.tsbuildinfo

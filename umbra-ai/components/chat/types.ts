@@ -1,0 +1,38 @@
+export type Attachment = {
+  id: string;
+  name: string;
+  kind: "text" | "image" | "pdf";
+  size: number;
+  text?: string;
+  image?: { mime: string; data: string };
+  pages?: number;
+};
+
+export type Msg = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  attachments?: Attachment[];
+  error?: string;
+  model?: string;
+  streaming?: boolean;
+};
+
+export type Conversation = {
+  id: string;
+  title: string;
+  messages: Msg[];
+  createdAt: number;
+};
+
+export type ModelInfo = { id: string; provider: string; model: string; label: string; local: boolean; vision: boolean };
+
+export type Settings = {
+  model: string; // "auto" or model id
+  privateOnly: boolean;
+  direct: boolean;
+  temperature: number;
+  maxTokens: number;
+};
+
+export const uid = () => crypto.randomUUID();

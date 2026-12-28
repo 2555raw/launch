@@ -7,6 +7,7 @@ import { SOCIAL, X_URL, GITHUB_URL } from '@/lib/social'
 import { KeyCap } from '../KeyCap'
 import { ConnectButton } from '../ConnectButton'
 import { IntroSky } from './IntroSky'
+import { Aurora } from './Aurora'
 
 export function Intro() {
   const { L, lang, setLang } = useLang()
@@ -39,6 +40,8 @@ export function Intro() {
   return (
     <div className={`scope-night fixed inset-0 overflow-hidden bg-[#010102] text-[#f6f1ea] transition-all duration-500 ease-out ${leaving ? 'scale-[1.04] opacity-0' : 'scale-100 opacity-100'}`}>
       <IntroSky className="absolute inset-0 h-full w-full" planet={false} />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_110%,rgba(10,30,60,0.55),transparent_60%)]" aria-hidden />
+      <Aurora className="absolute inset-0 h-full w-full opacity-90 mix-blend-screen" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,0.6)_100%)]" aria-hidden />
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
         <div className="film-grain" />
@@ -92,14 +95,11 @@ export function Intro() {
           )}
         </p>
         <div className="intro-in mt-8 flex flex-wrap items-center justify-center gap-3 [animation-delay:450ms]">
-          <button onClick={enter} className="shimmer inline-flex items-center gap-2.5 rounded-full bg-white px-6 py-3 text-[14px] font-semibold text-[#0a0a0b] shadow-[0_10px_40px_-10px_rgba(255,255,255,0.6)] transition-transform hover:-translate-y-0.5">
-            {L('Enter', '进入')}
-            <kbd className="rounded-md border border-black/15 bg-black/5 px-1.5 py-0.5 font-mono text-[11px] text-black/60" aria-hidden>
-              ↵
-            </kbd>
+          <button onClick={enter} className="inline-flex h-[46px] items-center rounded-[20px] bg-white px-7 text-[15px] font-medium text-[#0a0a0b] transition-colors hover:bg-white/90">
+            {L('Explore the markets', '探索市场')}
           </button>
-          <Link href="/overview" className="rounded-full border border-white/10 bg-white/10 px-6 py-3 text-[14px] font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/15">
-            {L('How it works', '运作方式')}
+          <Link href="/launch" className="inline-flex h-[46px] items-center rounded-[20px] bg-[rgba(78,88,115,0.55)] px-7 text-[15px] font-semibold text-white backdrop-blur-md transition-colors hover:bg-[rgba(92,103,133,0.65)]">
+            {L('Launch a pool', '创建池子')}
           </Link>
         </div>
         <p className="intro-in mt-3 hidden text-[11px] text-white/40 [animation-delay:600ms] sm:block">{L('Press Enter to open the app', '按 Enter 进入应用')}</p>

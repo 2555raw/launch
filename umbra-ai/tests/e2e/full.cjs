@@ -139,8 +139,8 @@ function mockWallet(page, account, name) {
   await page.fill("#composer", "Write a very long story of at least 800 words about a lighthouse.");
   await page.keyboard.press("Enter");
   await page.waitForSelector(STOP);
-  await page.waitForTimeout(1500);
-  await page.click(STOP);
+  await page.waitForFunction(() => (document.querySelectorAll(".md")[document.querySelectorAll(".md").length - 1]?.textContent || "").length > 5, null, { timeout: 30000 }).catch(() => {});
+  await page.click(STOP, { timeout: 5000 });
   await page.waitForSelector('[aria-label="Send"]', { timeout: 10000 });
   const stoppedLen = (await page.locator(".md").last().innerText()).length;
   await page.waitForTimeout(1500);

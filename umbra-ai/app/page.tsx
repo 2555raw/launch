@@ -1,5 +1,6 @@
 import { config } from "@/lib/config";
 import { Aurora } from "@/components/Aurora";
+import { AuroraCurtains } from "@/components/AuroraCurtains";
 import { Nav } from "@/components/landing/Nav";
 import { HeroComposer } from "@/components/landing/HeroComposer";
 import { ModelsRow } from "@/components/landing/ModelsRow";
@@ -22,7 +23,8 @@ export default async function Home() {
   return (
     <main className="relative overflow-x-hidden bg-black">
       <div className="relative min-h-[100svh]">
-        <Aurora variant="hero" className="[mask-image:linear-gradient(180deg,#000_55%,transparent_92%)]" />
+        <Aurora variant="hero" className="opacity-60 [mask-image:linear-gradient(180deg,#000_55%,transparent_92%)]" />
+        <AuroraCurtains className="[filter:blur(14px)_saturate(1.15)] [mask-image:linear-gradient(180deg,transparent_0%,#000_25%,#000_70%,transparent_96%)]" />
         <Nav signedIn={signedIn} social={config.social} />
         <div className="relative z-10 mx-auto flex max-w-[1280px] flex-col items-center px-5 pb-28 pt-[9vh] text-center sm:pt-[13vh]">
           <h1 className="text-[40px] font-semibold leading-[1.02] tracking-tightest text-white sm:text-[56px] lg:text-[64px]">

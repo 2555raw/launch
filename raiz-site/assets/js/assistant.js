@@ -77,7 +77,7 @@
     }
 
     function setChips(list) {
-      chips.innerHTML = (list || []).map(function (c) { return '<button type="button" class="rz-ai__chip">' + esc(c) + "</button>"; }).join("");
+      chips.innerHTML = (list || []).map(function (c) { return '<button type="button" class="rz-ai__chip" data-q="' + esc(c) + '">' + esc(c) + "</button>"; }).join("");
     }
     var DEFAULT_CHIPS = ["Recomiéndame algo", "¿Qué talla soy?", "Envíos y devoluciones", "Composición de los materiales"];
 
@@ -373,6 +373,7 @@
       if (pid && R.product(pid)) parts.push("Producto que está viendo: " + R.product(pid).name);
       var tt = R.Cart.totals();
       parts.push("Cesta: " + tt.count + " prendas, subtotal " + tt.subtotal.toFixed(2) + " €");
+      if (window.RAIZ_LANG === "en") parts.push("Idioma de la web: inglés. Responde en inglés");
       return parts.join(". ");
     }
 
@@ -403,10 +404,39 @@
     }
 
     /* ------------------------------------------------------------ flow */
-    function handle(text) {
+    /* En inglés: traduce palabras clave para que el motor local las entienda. */
+    var EN_KW = [
+      [/\b(hi|hello|hey)\b/g, "hola"], [/\b(thanks|thank you|great|perfect|cool)\b/g, "gracias"],
+      [/\b(what size|which size|my size|size guide|fit me|sizing)\b/g, "que talla"], [/\bsizes?\b/g, "talla"],
+      [/\b(bust|chest)\b/g, "pecho"], [/\bwaist\b/g, "cintura"], [/\bhips?\b/g, "cadera"], [/\bi wear( a)?\b/g, "uso la"],
+      [/\b(made of|materials?|fabrics?|composition|cotton|fibres?|fibers?)\b/g, "composicion material"],
+      [/\b(wash|washing|care)\b/g, "lavar"], [/\b(shipping|delivery|deliver|ship)\b/g, "envio"],
+      [/\b(returns?|refunds?|exchanges?)\b/g, "devolucion"], [/\b(payment|pay|card|paypal)\b/g, "pago"],
+      [/\b(contact|email|phone|whatsapp)\b/g, "contacto"], [/\b(discount|coupon|promo|code)\b/g, "descuento"],
+      [/\b(cart|basket|bag)\b/g, "carrito"], [/\b(in stock|stock|available|availability)\b/g, "stock"],
+      [/\b(who are you|about you|the brand|about raiz)\b/g, "quienes sois"], [/\b(store|shop) (near|physical)\b/g, "tienda fisica"],
+      [/\b(recommend|suggest|something for)\b/g, "recomiendame algo para"], [/\b(best ?sellers?|popular)\b/g, "mas vendido"],
+      [/\b(new|new in|latest)\b/g, "novedades"], [/\b(under|less than|below|cheaper than)\b/g, "menos de"],
+      [/\badd\b/g, "añadir"], [/\b(t-?shirts?|tees?)\b/g, "camiseta"], [/\blong sleeve\b/g, "manga larga"],
+      [/\bbras?\b/g, "top"], [/\bcross ?back\b/g, "espalda cruzada"], [/\b(pants|trousers)\b/g, "pantalon"],
+      [/\bshort jumpsuit\b/g, "mono corto"], [/\b(jumpsuits?|unitards?|onesies?)\b/g, "mono"],
+      [/\bpink\b/g, "rosa"], [/\blavender|lilac|purple\b/g, "lavanda"], [/\bmint\b/g, "menta"], [/\b(sky )?blue\b/g, "celeste"],
+      [/\bpeach\b/g, "melocoton"], [/\bvanilla|yellow\b/g, "vainilla"], [/\bgreen\b/g, "verde"], [/\b(ecru|white|cream|natural)\b/g, "crudo"],
+      [/\bstrength\b/g, "fuerza"]
+    ];
+    function toEs(t) {
+      if (window.RAIZ_LANG !== "en") return t;
+      var x = " " + t.toLowerCase() + " ";
+      EN_KW.forEach(function (r) { x = x.replace(r[0], r[1]); });
+      return x.trim();
+    }
+
+    function handle(text, shown) {
       text = String(text || "").trim();
       if (!text || busy) return;
-      var um = { role: "user", text: text };
+      shown = String(shown || text).trim();
+      var q = shown === text ? toEs(text) : text;
+      var um = { role: "user", text: shown };
       state.msgs.push(um); save();
       bubble(um, true); scrollEnd();
       setChips([]);
@@ -423,17 +453,17 @@
       };
 
       if (aiEnabled) {
-        askAI(text).then(function (reply) {
+        askAI(shown).then(function (reply) {
           var found = detectProducts(reply);
           if (found.length) state.lastProduct = found[0].id;
           done(mdLite(reply) + (found.length ? cards(found) : ""), null, reply);
         }).catch(function () {
-          var a = answerLocal(text);
+          var a = answerLocal(q);
           done(a.html, a.chips);
         });
       } else {
         setTimeout(function () {
-          var a = answerLocal(text);
+          var a = answerLocal(q);
           var tmp = document.createElement("div"); tmp.innerHTML = a.html;
           done(a.html, a.chips, tmp.textContent.slice(0, 600));
         }, delay);
@@ -466,7 +496,7 @@
     $("[data-ai-close]", root).addEventListener("click", close);
     $("[data-ai-reset]", root).addEventListener("click", function () { state = { msgs: [], lastProduct: null }; save(); log.innerHTML = ""; greet(); input.focus(); });
     form.addEventListener("submit", function (e) { e.preventDefault(); var v = input.value; input.value = ""; handle(v); });
-    chips.addEventListener("click", function (e) { var b = e.target.closest(".rz-ai__chip"); if (b) handle(b.textContent); });
+    chips.addEventListener("click", function (e) { var b = e.target.closest(".rz-ai__chip"); if (b) handle(b.getAttribute("data-q") || b.textContent, b.textContent); });
     root.addEventListener("keydown", function (e) { if (e.key === "Escape" && root.classList.contains("is-open")) { e.stopPropagation(); close(); } });
 
     // Botones externos: <button data-open-assistant>

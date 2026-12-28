@@ -14,6 +14,7 @@
     var can = document.querySelector('link[rel="canonical"]');
     if (can && canonicalPath) {
       var base = can.href.replace(/^(https?:\/\/[^/]+).*$/, "$1");
+      if (window.RAIZ_LANG === "en") canonicalPath += (canonicalPath.indexOf("?") > -1 ? "&" : "?") + "lang=en";
       can.href = base + canonicalPath; set('meta[property="og:url"]', base + canonicalPath);
     }
   }
@@ -327,7 +328,8 @@
       horizon: "Momento de calma frente al horizonte", hero: "Práctica sentada sobre esterilla", summit: "Postura del árbol en la montaña"
     };
 
-    setMeta(p.name + " · " + r.money(p.price) + " | Raíz", p.tagline + " " + p.description.slice(0, 140), "/producto?id=" + encodeURIComponent(p.id));
+    var T = window.RAIZ_I18N ? window.RAIZ_I18N.t : function (x) { return x; };
+    setMeta(p.name + " · " + r.money(p.price) + " | Raíz", (T(p.tagline) + " " + T(p.description)).slice(0, 160), "/producto?id=" + encodeURIComponent(p.id));
     $("#bc-cat").innerHTML = '<a href="tienda.html?categoria=' + cat.id + '">' + r.esc(cat.name) + "</a>";
     $("#bc-current").textContent = p.name;
 

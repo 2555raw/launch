@@ -47,6 +47,13 @@ Todas son opcionales: sin ellas la web funciona y avisa de lo que falta.
 - `sitemap.xml` y `robots.txt` se generan con el dominio de Railway. Si cambias de dominio, actualízalos.
 - Google Analytics 4, Google Ads y Meta Pixel se activan pegando los IDs en `assets/js/data.js` → `CONFIG.tracking`. Solo se cargan si la persona acepta las cookies (Google Consent Mode v2). Eventos enviados: `view_item`, `view_item_list`, `search`, `add_to_cart`, `add_to_wishlist`, `begin_checkout` y `generate_lead`.
 
+## Versión en inglés
+
+- El selector ES / EN del menú guarda el idioma en el navegador. `?lang=en` en cualquier URL abre la web en inglés. Cada página declara su alternativa con `hreflang`.
+- Las traducciones están en `assets/js/i18n-en.js` (diccionario español → inglés). Si cambias un texto en español, añade su traducción ahí; lo que no esté en el diccionario se queda en español.
+- Los textos legales (términos, privacidad, cookies) se muestran en español con un aviso: la traducción inglesa está pendiente de revisión legal.
+- El asistente entiende preguntas en inglés y, con la IA activada, responde en inglés.
+
 ## Datos pendientes (marcados en la web en amarillo)
 
 - Razón social, NIF, domicilio, Registro Mercantil, email, teléfono, horario

@@ -189,6 +189,7 @@
             '<div class="nav-item">' + navLink("faq.html", "Ayuda", "faq") + "</div>" +
           "</nav>" +
           '<div class="header-actions">' +
+            langSwitch("lang-switch") +
             '<button class="icon-btn" type="button" aria-label="Buscar" data-open-search>' + I.search + "</button>" +
             '<a class="icon-btn hide-tablet" href="cuenta.html" aria-label="Mi cuenta">' + I.user + "</a>" +
             '<a class="icon-btn hide-tablet" href="favoritos.html" aria-label="Favoritos">' + I.heart + '<span class="badge-count" data-fav-count></span></a>' +
@@ -199,6 +200,17 @@
       renderMobileMenu(cats, pr) + renderSearch() + renderDrawer() +
       '<div class="scrim" data-scrim></div><div class="toast-region" aria-live="polite" aria-atomic="false"></div>';
   }
+
+  /* Selector de idioma: muestra el idioma activo y cambia al otro. */
+  function langSwitch(cls) {
+    var en = window.RAIZ_LANG === "en";
+    return '<button class="' + cls + '" type="button" data-lang-switch data-i18n-skip lang="' + (en ? "es" : "en") + '" aria-label="' + (en ? "Ver la web en español" : "View the site in English") + '">' +
+      '<span' + (en ? "" : ' class="is-on"') + '>ES</span><span aria-hidden="true">/</span><span' + (en ? ' class="is-on"' : "") + ">EN</span></button>";
+  }
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest("[data-lang-switch]") || !window.RAIZ_I18N) return;
+    window.RAIZ_I18N.set(window.RAIZ_LANG === "en" ? "es" : "en");
+  });
 
   function renderMobileMenu(cats, pr) {
     return '<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menú">' +
@@ -212,6 +224,7 @@
         '<li><a href="contacto.html">Contacto ' + I.chevR.replace("<svg", '<svg width="18" height="18"') + "</a></li>" +
       "</ul></div>" +
       '<div class="mobile-menu__foot">' +
+        langSwitch("lang-switch lang-switch--menu") +
         '<a href="cuenta.html">' + I.user + " Mi cuenta</a>" +
         '<a href="favoritos.html">' + I.heart + " Favoritos</a>" +
         '<a href="carrito.html">' + I.bag + " Carrito</a>" +

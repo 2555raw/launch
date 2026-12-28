@@ -102,7 +102,6 @@ export function Intro() {
             {L('Launch a pool', '创建池子')}
           </Link>
         </div>
-        <p className="intro-in mt-3 hidden text-[11px] text-white/40 [animation-delay:600ms] sm:block">{L('Press Enter to open the app', '按 Enter 进入应用')}</p>
       </section>
 
       {/* bottom bar */}

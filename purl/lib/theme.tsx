@@ -57,8 +57,8 @@ export const DEFAULT_THEME: Theme = {
   motion: 'on',
 }
 
-const KEY = 'purl.theme.v4'
-const CSS_KEY = 'purl.theme.v4.css'
+const KEY = 'purl.theme.v5'
+const CSS_KEY = 'purl.theme.v5.css'
 
 export const isHex = (s: string) => /^#?[0-9a-fA-F]{6}$/.test(s)
 const rgb = (hex: string) => {

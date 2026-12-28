@@ -1,6 +1,7 @@
 import "server-only";
 import path from "node:path";
 import fs from "node:fs";
+import os from "node:os";
 import { config } from "../config";
 import type { ChatMessage, GenerateOptions, ModelInfo, Provider } from "./types";
 import { ProviderError } from "./types";
@@ -25,6 +26,23 @@ function cfg() {
   return config.ai.embedded;
 }
 
+/**
+ * Threads for llama.cpp. Containers often report the host's core count while
+ * the CPU quota (cgroup) is much smaller; using every reported core makes
+ * the threads fight for a few real ones and generation crawls. Use the quota,
+ * leave one core for the web server, and cap it: a small model gains nothing
+ * past ~8 threads.
+ */
+export function pickThreads() {
+  if (cfg().threads) return cfg().threads;
+  let cores = os.availableParallelism?.() ?? os.cpus().length;
+  try {
+    const [quota, period] = fs.readFileSync("/sys/fs/cgroup/cpu.max", "utf8").trim().split(/\s+/);
+    if (quota !== "max") cores = Math.min(cores, Math.max(1, Math.floor(Number(quota) / Number(period))));
+  } catch {}
+  return Math.max(1, Math.min(8, cores > 2 ? cores - 1 : cores));
+}
+
 function modelName() {
   return cfg().modelName || path.basename(cfg().modelPath).replace(/\.gguf$/i, "");
 }
@@ -33,7 +51,7 @@ async function load(): Promise<Loaded> {
   if (!loading) {
     loading = (async () => {
       const mod = await import("node-llama-cpp");
-      const llama = await mod.getLlama({ gpu: "auto" });
+      const llama = await mod.getLlama({ gpu: process.env.EMBEDDED_GPU === "auto" ? "auto" : false });
       const model = await llama.loadModel({ modelPath: path.resolve(cfg().modelPath) });
       return { model, mod };
     })().catch((e) => {
@@ -42,6 +60,15 @@ async function load(): Promise<Loaded> {
     });
   }
   return loading;
+}
+
+/** Loads the model in the background so the first question does not wait for it. */
+export function warmUp() {
+  if (!embeddedProvider.configured()) return;
+  load().then(
+    () => console.log(JSON.stringify({ msg: "local model ready", threads: pickThreads() })),
+    (e) => console.error(JSON.stringify({ msg: "local model failed to load", error: e instanceof Error ? e.message : String(e) })),
+  );
 }
 
 export const embeddedProvider: Provider = {
@@ -76,7 +103,7 @@ export const embeddedProvider: Provider = {
       if (opts.signal.aborted) return q.end();
       const context = await model.createContext({
         contextSize: { max: cfg().contextSize },
-        threads: cfg().threads || undefined,
+        threads: pickThreads(),
       });
       try {
         const chat = new mod.LlamaChat({ contextSequence: context.getSequence() });

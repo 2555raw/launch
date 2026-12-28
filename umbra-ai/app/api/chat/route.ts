@@ -4,6 +4,7 @@ import { json } from "@/lib/http";
 import { route } from "@/lib/route";
 import { getSessionUser } from "@/lib/session";
 import { rateLimit } from "@/lib/ratelimit";
+import { refundMessage, takeMessage } from "@/lib/db";
 import { track } from "@/lib/generations";
 import { techLog } from "@/lib/log";
 import { providerById, resolveModel } from "@/lib/ai/registry";
@@ -67,9 +68,10 @@ export const POST = route("/api/chat", async (req, { rid }) => {
   const model = resolved.model;
   const provider = providerById(model.provider)!;
 
-  const rl = rateLimit(`msg:${user.id}`, config.messagesPerHour, 3600_000);
-  if (!rl.ok)
-    return json({ error: `You reached the limit of ${config.messagesPerHour} messages per hour. Come back in ${Math.ceil(rl.resetMs / 60000)} min.` }, 429);
+  const burst = rateLimit(`msg:${user.id}`, config.messagesPerMinute, 60_000);
+  if (!burst.ok) return json({ error: `Too many messages at once. Wait ${Math.ceil(burst.resetMs / 1000)} s.` }, 429);
+  const quota = takeMessage(user.id, config.freeMessages);
+  if (!quota.ok) return json({ error: `You have used your ${config.freeMessages} free messages.`, remaining: 0, limit: config.freeMessages }, 402);
 
   const messages: ChatMessage[] = [{ role: "system", content: buildSystemPrompt({ direct: body.direct }) }, ...body.messages];
   const ctrl = new AbortController();
@@ -89,7 +91,8 @@ export const POST = route("/api/chat", async (req, { rid }) => {
           controller.enqueue(b);
         } catch {}
       };
-      send({ t: "meta", model, remaining: rl.remaining, limit: config.messagesPerHour });
+      send({ t: "meta", model, remaining: quota.remaining, limit: config.freeMessages });
+      let produced = false;
       try {
         for await (const chunk of provider.stream(model.model, messages, {
           temperature: body.temperature ?? config.ai.defaultTemperature,
@@ -97,6 +100,7 @@ export const POST = route("/api/chat", async (req, { rid }) => {
           signal: ctrl.signal,
         })) {
           if (ctrl.signal.aborted) break;
+          if (chunk) produced = true;
           send({ t: "d", v: chunk });
         }
         if (ctrl.signal.aborted) note = "aborted";
@@ -104,6 +108,7 @@ export const POST = route("/api/chat", async (req, { rid }) => {
       } catch (e) {
         status = e instanceof ProviderError ? e.status : 500;
         note = "provider_error";
+        if (!produced) refundMessage(user.id);
         send({ t: "error", message: e instanceof ProviderError ? e.message : "Error while generating the answer" });
       } finally {
         untrack();

@@ -17,7 +17,7 @@ Umbra is built so that it **cannot** store your conversations, not just so that 
 
 The database (SQLite, at `DATA_DIR/auth.db`) has three tables, all for sign-in:
 
-- **users**: a random ID, the sign-in method, an *HMAC* of the identifier, a *scrypt* verifier for phrase accounts, and the sign-up and last-seen dates. The identifier itself is never stored in clear: not the email, the wallet address, the Google ID or the phrase. A user row is kept until you delete the account.
+- **users**: a random ID, the sign-in method, an *HMAC* of the identifier, a *scrypt* verifier for phrase accounts, the sign-up and last-seen dates, and how many free messages the account has used (a number, never what was asked). The identifier itself is never stored in clear: not the email, the wallet address, the Google ID or the phrase. A user row is kept until you delete the account.
 - **sessions**: the *SHA-256* of the session token, the user ID and the expiry. A session is deleted when you sign out, when you press "Wipe the whole session", or when it expires (24 h by default, purged every 10 minutes).
 - **email_tokens**: the *SHA-256* of the sign-in link and an *HMAC* of the email. It expires after 15 minutes and is deleted once used.
 

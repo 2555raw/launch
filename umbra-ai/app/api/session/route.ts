@@ -2,18 +2,18 @@ import { json } from "@/lib/http";
 import { route } from "@/lib/route";
 import { destroyCurrentSession, getSessionUser } from "@/lib/session";
 import { runningCount } from "@/lib/generations";
-import { peekRate } from "@/lib/ratelimit";
+import { messagesUsed } from "@/lib/db";
 import { config } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 
 export const GET = route("/api/session", async () => {
   const user = await getSessionUser();
-  if (!user) return json({ user: null, limit: config.messagesPerHour });
+  if (!user) return json({ user: null, limit: config.freeMessages });
   return json({
     user,
-    remaining: peekRate(`msg:${user.id}`, config.messagesPerHour, 3600_000).remaining,
-    limit: config.messagesPerHour,
+    remaining: Math.max(0, config.freeMessages - messagesUsed(user.id)),
+    limit: config.freeMessages,
   });
 });
 

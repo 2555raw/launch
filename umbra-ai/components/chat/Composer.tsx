@@ -77,7 +77,7 @@ export function Composer(p: Props) {
   }
 
   function send() {
-    if (p.busy) return;
+    if (p.busy || p.remaining === 0) return;
     const t = text.trim();
     if (!t && !atts.length) return;
     p.onSend(t, atts);
@@ -114,7 +114,7 @@ export function Composer(p: Props) {
       }}
     >
       <div className="flex items-center justify-between px-5 pb-2 pt-3 text-[13px] text-muted">
-        <span>{p.remaining == null ? t("No history: this chat disappears when you close the tab") : t(p.remaining === 1 ? "{n} free message left" : "{n} free messages left", { n: p.remaining })}</span>
+        <span className={p.remaining === 0 ? "text-red-300" : undefined}>{p.remaining === 0 ? t("No free messages left") : p.remaining == null ? t("No history: this chat disappears when you close the tab") : t(p.remaining === 1 ? "{n} free message left" : "{n} free messages left", { n: p.remaining })}</span>
         {hasImages && <span className="hidden text-[12px] text-faint sm:inline">{t("Images need a model with vision")}</span>}
       </div>
       {(atts.length > 0 || reading || note) && (
@@ -186,7 +186,7 @@ export function Composer(p: Props) {
           {p.busy ? (
             <button onClick={p.onStop} aria-label={t("Stop the answer")} className="grid h-10 w-10 place-items-center rounded-full bg-fg text-[rgb(var(--panel))] transition hover:opacity-85"><Square className="h-3.5 w-3.5 fill-current" /></button>
           ) : (
-            <button onClick={send} disabled={!text.trim() && !atts.length} aria-label={t("Send")} className="grid h-10 w-10 place-items-center rounded-full bg-fg text-[rgb(var(--panel))] transition hover:opacity-85 disabled:opacity-30"><ArrowUp className="h-[18px] w-[18px]" /></button>
+            <button onClick={send} disabled={(!text.trim() && !atts.length) || p.remaining === 0} aria-label={t("Send")} className="grid h-10 w-10 place-items-center rounded-full bg-fg text-[rgb(var(--panel))] transition hover:opacity-85 disabled:opacity-30"><ArrowUp className="h-[18px] w-[18px]" /></button>
           )}
         </div>
       </div>

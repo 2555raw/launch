@@ -78,7 +78,10 @@ export const config = {
   authPepper: secrets.pepper,
   sessionTtlHours: int(env.SESSION_TTL_HOURS, 24, 1, 24 * 30),
   allowRegistration: bool(env.ALLOW_REGISTRATION, true),
-  messagesPerHour: int(env.RATE_LIMIT_MESSAGES_PER_HOUR, 20, 1, 100000),
+  /** Free messages per account, in total (not per hour). Stored as a counter. */
+  freeMessages: int(env.FREE_MESSAGES, 10, 1, 1000000),
+  /** Burst guard, in memory: messages per minute per account. */
+  messagesPerMinute: int(env.RATE_LIMIT_MESSAGES_PER_MINUTE, 6, 1, 1000),
   maxInputChars: int(env.MAX_INPUT_CHARS, 200_000, 1000, 2_000_000),
 
   google: {

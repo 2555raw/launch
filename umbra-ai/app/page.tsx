@@ -49,7 +49,7 @@ export default async function Home() {
           title={t("Check the privacy yourself.")}
           sub={t("Most tools ask you to trust them.")}
           captions={[
-            [t("Private."), t("The database only has sign-in tables. None of them can hold a message.")],
+            [t("Private."), t("The database only has sign-in tables and a message counter. None of them can hold a message.")],
             [t("No memory."), t("Every chat starts from zero and disappears when you close the tab.")],
             [t("Verifiable."), t("This card reads the server's real schema and logs.")],
           ]}

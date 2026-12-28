@@ -113,6 +113,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
       }
       if (!r.ok || !r.body) {
         const j = await r.json().catch(() => ({}));
+        if (typeof j.remaining === "number") setRemaining(j.remaining);
         patch((m) => ({ ...m, streaming: false, error: t(j.error || `Error ${r.status}`) }));
         return;
       }

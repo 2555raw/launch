@@ -51,6 +51,8 @@ export function getDb() {
       expires_at INTEGER NOT NULL
     );
   `);
+  const cols = db.prepare("PRAGMA table_info(users)").all() as { name: string }[];
+  if (!cols.some((c) => c.name === "messages_used")) db.exec("ALTER TABLE users ADD COLUMN messages_used INTEGER NOT NULL DEFAULT 0");
   try {
     fs.chmodSync(file, 0o600);
   } catch {}
@@ -58,6 +60,26 @@ export function getDb() {
   const t = setInterval(purgeExpired, 10 * 60 * 1000);
   t.unref?.();
   return db;
+}
+
+/**
+ * Free-message quota. Only a counter per account is stored, never what was
+ * asked. The update is atomic, so parallel requests cannot go over the limit.
+ */
+export function takeMessage(userId: string, limit: number) {
+  const d = getDb();
+  const r = d.prepare("UPDATE users SET messages_used = messages_used + 1 WHERE id = ? AND messages_used < ?").run(userId, limit);
+  return { ok: Number(r.changes) === 1, remaining: Math.max(0, limit - messagesUsed(userId)) };
+}
+
+/** Gives a message back when the answer failed before any text was produced. */
+export function refundMessage(userId: string) {
+  getDb().prepare("UPDATE users SET messages_used = messages_used - 1 WHERE id = ? AND messages_used > 0").run(userId);
+}
+
+export function messagesUsed(userId: string) {
+  const row = getDb().prepare("SELECT messages_used AS n FROM users WHERE id = ?").get(userId) as { n: number } | undefined;
+  return row?.n ?? 0;
 }
 
 export function purgeExpired() {

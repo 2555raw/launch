@@ -18,7 +18,7 @@ export function AppBackground() {
     const a = hexRgb(accent)
     const mono = light ? [26, 18, 20] : [235, 232, 228]
     const c1 = bgColor === 'mono' ? mono : a
-    const c2 = bgColor === 'mono' ? mono : [232, 134, 46]
+    const c2 = bgColor === 'mono' ? mono : [200, 202, 208]
     const col = (c: number[], al: number) => `rgba(${c[0]},${c[1]},${c[2]},${al})`
     let w = 0, h = 0, raf = 0, last = 0
     const scale = bg === 'aurora' ? 0.5 : 1

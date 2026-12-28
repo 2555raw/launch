@@ -81,13 +81,13 @@ export function DepthGrid({ depth, height = 300, className = '' }: { depth?: Dep
               const t = r / Math.max(1, rows)
               const flick = reduce ? 1 : 0.85 + 0.15 * Math.sin(now / 340 + i * 2.1 + r * 0.7 + c)
               ctx.globalAlpha = (hot ? 1 : 0.9) * flick * (1 - t * 0.35)
-              ctx.fillStyle = below ? (hot ? '#ffd2b8' : t < 0.15 ? '#ff8a5c' : '#e5532b') : hot ? '#efe4ff' : t < 0.15 ? '#c7a6ff' : '#9b5cf0'
+              ctx.fillStyle = below ? (hot ? '#c9ccd1' : t < 0.15 ? '#8b8e95' : '#6b6e75') : hot ? '#ffffff' : t < 0.15 ? '#f4f5f7' : '#d9dbe0'
             } else {
               // sparse dim stitches above each column, like loose yarn
               const over = r - filled
               if (nz > 0.11 - Math.min(0.1, over * 0.004) || over > rows * 0.6) continue
               ctx.globalAlpha = 0.28 * (1 - over / rows)
-              ctx.fillStyle = below ? '#e5532b' : '#9b5cf0'
+              ctx.fillStyle = below ? '#6b6e75' : '#d9dbe0'
             }
             ctx.fillRect(x0 + c * pitch, y, cell, cell)
           }

@@ -12,8 +12,8 @@ export default {
         dim: 'rgb(var(--dim) / <alpha-value>)',
         white: 'rgb(var(--hl) / <alpha-value>)',
         violet: { DEFAULT: 'rgb(var(--acc) / <alpha-value>)', soft: 'rgb(var(--acc-soft) / <alpha-value>)', deep: 'rgb(var(--acc-deep) / <alpha-value>)' },
-        ember: { DEFAULT: '#e5532b', soft: '#ff8a5c', deep: '#8f2a17' },
-        yarn: { orange: '#e8862e', brown: '#5b3423', lime: '#b9d84a' },
+        ember: { DEFAULT: '#ef4444', soft: '#f87171', deep: '#7f1d1d' },
+        yarn: { orange: '#c9ccd2', brown: '#3a3b3f', lime: '#22c55e' },
       },
       fontFamily: {
         sans: ['var(--font-sans)'],

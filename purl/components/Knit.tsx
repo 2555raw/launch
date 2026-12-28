@@ -1,7 +1,7 @@
 import type React from 'react'
 // Knit identicons and banners: deterministic patterns in the yarn colours of the brand photo,
 // built from a string (a wallet address, a circle name). No images are fetched.
-const YARN = ['#9b5cf0', '#c7a6ff', '#e8862e', '#5b3423', '#b9d84a', '#e5532b', '#f6f1ea']
+const YARN = ['#d9dbe0', '#f4f5f7', '#9ea2a9', '#3a3b3f', '#c0c3c9', '#6b6e75', '#f6f1ea']
 
 function hash(s: string) {
   let h = 2166136261
@@ -66,8 +66,8 @@ export function KnitBanner({ seed, className = '' }: { seed: string; className?:
       <rect width={cols} height={rows} fill="url(#kbshade)" />
       <defs>
         <linearGradient id="kbshade" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#0e090a" stopOpacity="0.1" />
-          <stop offset="1" stopColor="#0e090a" stopOpacity="0.75" />
+          <stop offset="0" stopColor="#0a0a0b" stopOpacity="0.1" />
+          <stop offset="1" stopColor="#0a0a0b" stopOpacity="0.75" />
         </linearGradient>
       </defs>
     </svg>

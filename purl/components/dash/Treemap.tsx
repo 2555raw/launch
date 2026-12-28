@@ -54,11 +54,11 @@ function squarify(items: { v: number; c: Coin }[], x: number, y: number, w: numb
 }
 
 export function tileColor(chg: number | null) {
-  if (chg == null) return 'rgb(37,23,25)'
+  if (chg == null) return 'rgb(26,26,28)'
   const t = Math.min(1, Math.abs(chg) / 12)
-  if (Math.abs(chg) < 0.05) return 'rgb(37,23,25)'
-  const base = [37, 23, 25]
-  const to = chg > 0 ? [134, 52, 196] : [178, 44, 30]
+  if (Math.abs(chg) < 0.05) return 'rgb(26,26,28)'
+  const base = [26, 26, 28]
+  const to = chg > 0 ? [21, 128, 61] : [185, 28, 28]
   const k = 0.25 + 0.75 * t
   return `rgb(${base.map((b, i) => Math.round(b + (to[i] - b) * k)).join(',')})`
 }

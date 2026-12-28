@@ -42,7 +42,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
       <AppBackground />
 
-      <aside className={`fixed bottom-12 left-3 top-3 z-40 hidden rounded-2xl border border-line bg-ink-2 lg:block ${minimal ? 'w-[64px]' : 'w-[228px]'}`}>
+      <aside className={`fixed left-2 top-1/2 z-40 hidden max-h-[calc(100svh-120px)] -translate-y-1/2 flex-col rounded-xl border border-line bg-ink-2/95 backdrop-blur-md lg:flex ${minimal ? 'w-[64px]' : 'w-[236px]'}`}>
         <Suspense>
           <SidebarBody minimal={minimal} />
         </Suspense>

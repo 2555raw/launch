@@ -8,17 +8,17 @@
   --ink2: 18 18 19;
   --ink3: 27 27 28;
   --ink4: 37 37 38;
-  --cream: 246 241 234;
-  --mute: 152 149 145;
-  --dim: 103 101 99;
+  --cream: 240 241 243;
+  --mute: 150 152 157;
+  --dim: 100 102 107;
   --hl: 255 255 255;
   --acc: 255 255 255;
   --acc-soft: 255 255 255;
   --acc-deep: 140 140 140;
-  --line: 246 241 234;
+  --line: 240 241 243;
   --line-a: 0.08;
   --r: 16px;
-  --panel-a: 0.72;
+  --panel-a: 0.42;
   --zoom: 1;
   --bg-strength: 0.7;
   --font-sans: 'Inter Tight Variable', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
@@ -69,11 +69,12 @@
   }
   .card {
     @apply rounded-2xl border border-line;
-    background: rgb(var(--ink2) / var(--panel-a));
+    background: linear-gradient(180deg, rgb(var(--ink3) / var(--panel-a)), rgb(var(--ink2) / var(--panel-a)) 40%);
+    box-shadow: inset 0 1px 0 rgb(var(--hl) / 0.06), 0 20px 50px -30px rgb(0 0 0 / 0.7);
   }
   .panels-clear .card {
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(18px) saturate(120%);
+    backdrop-filter: blur(18px) saturate(120%);
   }
   .card-title {
     @apply text-[14px] font-semibold tracking-[-0.02em] text-cream;
@@ -182,13 +183,13 @@
   --ink2: 22 17 18;
   --ink3: 31 26 27;
   --ink4: 40 35 36;
-  --cream: 246 241 234;
+  --cream: 240 241 243;
   --mute: 153 148 144;
   --dim: 104 98 98;
   --hl: 255 255 255;
   --acc: 155 92 240;
   --acc-soft: 194 155 248;
-  --line: 246 241 234;
+  --line: 240 241 243;
   --line-a: 0.08;
   color-scheme: dark;
 }
@@ -227,7 +228,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(105deg, transparent 30%, rgba(155, 92, 240, 0.28) 48%, rgba(232, 134, 46, 0.22) 52%, transparent 70%);
+  background: linear-gradient(105deg, transparent 30%, rgba(220, 222, 228, 0.28) 48%, rgba(200, 202, 208, 0.22) 52%, transparent 70%);
   transform: translateX(-120%);
   animation: shimmer 3.6s ease-in-out 1.6s infinite;
 }

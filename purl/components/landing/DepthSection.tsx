@@ -62,7 +62,7 @@ export function DepthSection() {
       </div>
 
       <div className="relative mx-auto mt-10 max-w-[1240px] px-2 sm:px-6">
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-[radial-gradient(60%_80%_at_50%_100%,rgba(155,92,240,.18),transparent)]" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-[radial-gradient(60%_80%_at_50%_100%,rgba(220,222,228,.18),transparent)]" />
         <DepthGrid depth={d} height={300} className="[mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]" />
       </div>
 

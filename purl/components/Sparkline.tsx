@@ -7,7 +7,7 @@ export function Sparkline({ points, up, width = 48, height = 18, className = '' 
   const xs = v.map((_, i) => (i / (v.length - 1)) * width)
   const ys = v.map((p) => height - 2 - ((p - min) / span) * (height - 4))
   const d = xs.map((x, i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${ys[i].toFixed(1)}`).join('')
-  const color = up ? '#9b5cf0' : '#e5532b'
+  const color = up ? '#22c55e' : '#ef4444'
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className={className} aria-hidden>
       <path d={`${d}L${width} ${height}L0 ${height}Z`} fill={color} opacity={0.18} />

@@ -3,13 +3,13 @@
 import { useEffect, useRef } from 'react'
 
 const BANDS = [
-  ['#2b1452', '#5d2fa8'],
-  ['#3a1d12', '#a8401a'],
-  ['#1c2410', '#6f8a2a'],
-  ['#2b1452', '#8650e0'],
-  ['#3a1d12', '#d3621f'],
-  ['#1d1430', '#c7a6ff'],
-  ['#2a1108', '#e8862e'],
+  ['#1a1a1d', '#5a5d63'],
+  ['#1c1c1e', '#6c6f76'],
+  ['#18181a', '#55585e'],
+  ['#1a1a1d', '#7d8087'],
+  ['#1c1c1e', '#8d9097'],
+  ['#19191b', '#f4f5f7'],
+  ['#161617', '#9ea2a9'],
 ]
 // Fair Isle motifs, 8 stitches wide, one row per entry; 1 = contrast yarn.
 const MOTIFS = [
@@ -55,7 +55,7 @@ export function IntroSky({ className = '', planet: showPlanet = true }: { classN
         const y = ay + (by - ay) * t + (r() - 0.5) * h * 0.1
         const rad = (0.06 + r() * 0.14) * Math.max(w, h)
         const rg = s.createRadialGradient(x, y, 0, x, y, rad)
-        const c = r() < 0.65 ? '155,92,240' : r() < 0.6 ? '232,134,46' : '199,166,255'
+        const c = r() < 0.65 ? '220,222,228' : r() < 0.6 ? '200,202,208' : '245,246,248'
         rg.addColorStop(0, `rgba(${c},${0.004 + r() * 0.007})`)
         rg.addColorStop(1, `rgba(${c},0)`)
         s.fillStyle = rg
@@ -103,9 +103,9 @@ export function IntroSky({ className = '', planet: showPlanet = true }: { classN
       const rot = t * 0.00002
       // atmosphere glow
       const glow = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.16)
-      glow.addColorStop(0, 'rgba(155,92,240,0.22)')
-      glow.addColorStop(0.35, 'rgba(155,92,240,0.07)')
-      glow.addColorStop(1, 'rgba(155,92,240,0)')
+      glow.addColorStop(0, 'rgba(220,222,228,0.22)')
+      glow.addColorStop(0.35, 'rgba(220,222,228,0.07)')
+      glow.addColorStop(1, 'rgba(220,222,228,0)')
       ctx.fillStyle = glow
       ctx.beginPath()
       ctx.arc(cx, cy, R * 1.16, 0, Math.PI * 2)

@@ -15,7 +15,7 @@ function mix(c1: number[], c2: number[], t: number) {
 }
 const EMBER = [229, 83, 43]
 const ORANGE = [255, 150, 70]
-const VIOLET = [155, 92, 240]
+const VIOLET = [220, 222, 228]
 const LAV = [214, 190, 255]
 
 export function HeroBeams({ depth, active, onHover }: Props) {
@@ -70,10 +70,10 @@ export function HeroBeams({ depth, active, onHover }: Props) {
 
       // atmosphere
       const atm = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 1.2)
-      atm.addColorStop(0, 'rgba(155,92,240,0)')
-      atm.addColorStop(0.42, 'rgba(155,92,240,0.32)')
-      atm.addColorStop(0.5, 'rgba(229,83,43,0.12)')
-      atm.addColorStop(1, 'rgba(229,83,43,0)')
+      atm.addColorStop(0, 'rgba(220,222,228,0)')
+      atm.addColorStop(0.42, 'rgba(220,222,228,0.32)')
+      atm.addColorStop(0.5, 'rgba(150,152,158,0.12)')
+      atm.addColorStop(1, 'rgba(150,152,158,0)')
       ctx.fillStyle = atm
       ctx.beginPath()
       ctx.arc(cx, cy, R * 1.2, 0, Math.PI * 2)
@@ -136,11 +136,11 @@ export function HeroBeams({ depth, active, onHover }: Props) {
       // rim
       ctx.lineWidth = mobile ? 3 : 5
       const rim = ctx.createLinearGradient(cx - R, topY, cx + R * 0.4, topY)
-      rim.addColorStop(0, 'rgba(229,83,43,0.9)')
-      rim.addColorStop(0.45, 'rgba(199,166,255,1)')
-      rim.addColorStop(1, 'rgba(155,92,240,0.9)')
+      rim.addColorStop(0, 'rgba(150,152,158,0.9)')
+      rim.addColorStop(0.45, 'rgba(245,246,248,1)')
+      rim.addColorStop(1, 'rgba(220,222,228,0.9)')
       ctx.strokeStyle = rim
-      ctx.shadowColor = 'rgba(155,92,240,0.9)'
+      ctx.shadowColor = 'rgba(220,222,228,0.9)'
       ctx.shadowBlur = 28
       ctx.beginPath()
       ctx.arc(cx, cy, R, Math.PI * 1.02, Math.PI * 1.98)
@@ -159,7 +159,7 @@ export function HeroBeams({ depth, active, onHover }: Props) {
       const glow = ctx.createRadialGradient(cx, topY, 0, cx, topY, mobile ? 70 : 120)
       glow.addColorStop(0, `rgba(255,250,245,${0.95 * pulse})`)
       glow.addColorStop(0.15, 'rgba(240,210,255,0.55)')
-      glow.addColorStop(1, 'rgba(155,92,240,0)')
+      glow.addColorStop(1, 'rgba(220,222,228,0)')
       ctx.fillStyle = glow
       ctx.beginPath()
       ctx.ellipse(cx, topY, mobile ? 110 : 190, mobile ? 30 : 46, 0, 0, Math.PI * 2)

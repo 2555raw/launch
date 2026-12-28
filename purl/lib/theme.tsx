@@ -24,9 +24,9 @@ export type Theme = {
 
 export type Preset = { id: string; en: string; zh: string; base: string; accent: string; light?: boolean; bg: Bg }
 export const PRESETS: Preset[] = [
-  { id: 'knit', en: 'Knit night', zh: '针织之夜', base: '#0e090a', accent: '#9b5cf0', bg: 'dust' },
+  { id: 'silver', en: 'Silver', zh: '银色', base: '#0a0a0b', accent: '#c9ccd2', bg: 'dust' },
   { id: 'space', en: 'Deep space dark', zh: '深空暗色', base: '#0a0a0b', accent: '#ffffff', bg: 'aurora' },
-  { id: 'daylight', en: 'Warm daylight', zh: '暖日光', base: '#f3eee6', accent: '#d3621f', light: true, bg: 'none' },
+  { id: 'daylight', en: 'Warm daylight', zh: '暖日光', base: '#f3f3f4', accent: '#3a3b3f', light: true, bg: 'none' },
   { id: 'twilight', en: 'Twilight purple', zh: '暮光紫', base: '#110d1d', accent: '#8b7cf6', bg: 'horizon' },
   { id: 'nebula', en: 'Deep space nebula', zh: '深空星云', base: '#0d0916', accent: '#b388f6', bg: 'dust' },
   { id: 'matrix', en: 'Matrix green', zh: '矩阵绿', base: '#060d08', accent: '#3ddc84', bg: 'grid' },
@@ -56,8 +56,8 @@ export const DEFAULT_THEME: Theme = {
   motion: 'on',
 }
 
-const KEY = 'purl.theme'
-const CSS_KEY = 'purl.theme.css'
+const KEY = 'purl.theme.v2'
+const CSS_KEY = 'purl.theme.v2.css'
 
 export const isHex = (s: string) => /^#?[0-9a-fA-F]{6}$/.test(s)
 const rgb = (hex: string) => {
@@ -73,7 +73,7 @@ export function themeVars(t: Theme): { vars: Record<string, string>; classes: st
   const acc = rgb(t.accent)
   const white = [255, 255, 255]
   const black = [0, 0, 0]
-  const fg = t.light ? [26, 18, 20] : [246, 241, 234]
+  const fg = t.light ? [20, 20, 22] : [240, 241, 243]
   const vars: Record<string, string> = {
     '--ink': ch(base),
     '--ink2': ch(t.light ? mix(base, white, 0.55) : mix(base, white, 0.035)),
@@ -82,14 +82,14 @@ export function themeVars(t: Theme): { vars: Record<string, string>; classes: st
     '--cream': ch(fg),
     '--mute': ch(mix(fg, base, 0.4)),
     '--dim': ch(mix(fg, base, 0.6)),
-    '--hl': ch(t.light ? [26, 18, 20] : white),
+    '--hl': ch(t.light ? [20, 20, 22] : white),
     '--acc': ch(acc),
     '--acc-soft': ch(t.light ? mix(acc, black, 0.15) : mix(acc, white, 0.38)),
     '--acc-deep': ch(mix(acc, black, 0.45)),
     '--line': ch(fg),
     '--line-a': String({ faint: 0.045, normal: 0.08, strong: 0.16 }[t.borders] * (t.light ? 1.6 : 1)),
     '--r': { square: '4px', soft: '10px', round: '16px' }[t.corners],
-    '--panel-a': t.panels === 'solid' ? '1' : '0.72',
+    '--panel-a': t.panels === 'solid' ? '1' : '0.42',
     '--zoom': String({ small: 0.92, normal: 1, large: 1.08 }[t.size] * (t.density === 'compact' ? 0.94 : 1)),
     '--bg-strength': String(Math.max(0, Math.min(100, t.strength)) / 100),
     '--font-sans':

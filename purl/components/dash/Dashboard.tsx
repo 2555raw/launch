@@ -133,7 +133,7 @@ export function Dashboard() {
         {d ? <Treemap coins={coins} tf={tf} by={by} /> : <div className="h-[400px] animate-pulse rounded-lg bg-ink-3" />}
         <div className="mt-3 flex flex-wrap items-center gap-3 text-[10.5px] text-mute">
           <span className="num">-12%</span>
-          <span className="h-1.5 w-24 rounded-full bg-gradient-to-r from-[#b22c1e] via-[#251719] to-[#8634c4]" />
+          <span className="h-1.5 w-24 rounded-full bg-gradient-to-r from-[#7f1d1d] via-[#1b1b1d] to-[#15803d]" />
           <span className="num">+12%</span>
           <span>{L('Tile area follows the square root of volume, so small coins stay visible.', '方块面积按交易量的平方根计算，让小币种也能看见。')}</span>
         </div>

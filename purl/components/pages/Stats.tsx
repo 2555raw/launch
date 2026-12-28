@@ -9,7 +9,7 @@ import { PageHead } from '../PageHead'
 import { Segmented } from '../Segmented'
 import { StatCell } from '../dash/Dashboard'
 
-const BAR = ['#9b5cf0', '#e8862e', '#c7a6ff', '#b9d84a', '#e5532b', '#5b3423', '#6f6264']
+const BAR = ['#d9dbe0', '#9ea2a9', '#f4f5f7', '#c0c3c9', '#6b6e75', '#3a3b3f', '#6f6264']
 
 export function Stats() {
   const { L } = useLang()
@@ -68,7 +68,7 @@ export function Stats() {
           {fees.length > 1 && (
             <polyline
               fill="none"
-              stroke="#e8862e"
+              stroke="#9ea2a9"
               strokeWidth="0.6"
               vectorEffect="non-scaling-stroke"
               points={fees.map((f, i) => `${(i / (fees.length - 1)) * 100},${28 - ((f - fMin) / (fMax - fMin || 1)) * 26}`).join(' ')}

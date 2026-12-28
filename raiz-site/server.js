@@ -5,6 +5,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const vm = require('vm');
 
 const ROOT = __dirname;
 const PORT = process.env.PORT || 8080;
@@ -14,7 +15,7 @@ const TYPES = {
   '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2', '.xml': 'application/xml'
 };
 const COMPRESS = new Set(['.html', '.css', '.js', '.json', '.svg', '.txt', '.xml']);
-const PRIVATE = /^\/(server\.js|package\.json|README\.md|PENDIENTES\.md|node_modules)/;
+const PRIVATE = /^\/(server\.js|package\.json|package-lock\.json|README\.md|PENDIENTES\.md|node_modules|\.gitignore)/;
 
 function send(req, res, file, status) {
   fs.readFile(file, (err, body) => {
@@ -40,13 +41,118 @@ function send(req, res, file, status) {
   });
 }
 
+/* ---------------------------------------------------------------- Asistente
+ * Si existe ANTHROPIC_API_KEY, /api/assistant responde con Claude usando el
+ * catálogo de assets/js/data.js como contexto. Sin clave, devuelve
+ * {enabled:false} y el chat usa sus respuestas locales.
+ * Modelo configurable con ANTHROPIC_MODEL (por defecto claude-opus-5-6). */
+const AI_MODEL = process.env.ANTHROPIC_MODEL || 'claude-opus-5-6';
+let anthropic = null;
+if (process.env.ANTHROPIC_API_KEY) {
+  try { const Anthropic = require('@anthropic-ai/sdk'); anthropic = new Anthropic(); }
+  catch (e) { console.warn('Asistente IA desactivado: falta @anthropic-ai/sdk (npm install).'); }
+}
+
+function loadCatalog() {
+  const sandbox = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/js/data.js'), 'utf8'), sandbox);
+  return sandbox.window.RAIZ_DATA;
+}
+
+function systemPrompt() {
+  const D = loadCatalog(), C = D.CONFIG, sh = C.shipping;
+  const products = D.PRODUCTS.map(p => [
+    `- ${p.name} (url: /producto?id=${p.id}) · ${p.price} € · categoría ${p.category}`,
+    `  Composición: ${p.composition.map(c => `${c.fiber} ${c.pct == null ? '(porcentaje pendiente)' : c.pct + ' %'}${c.note ? ' [' + c.note + ']' : ''}`).join(', ')}`,
+    `  Material: ${p.material} Diseño: ${p.design || ''}`,
+    `  Colores: ${p.colors.map(c => D.COLORS[c].name).join(', ')} · Tallas ${p.sizes.join('/')} · Stock: ${Object.entries(p.stock).map(([k, v]) => k + '=' + (v <= 0 ? 'agotada' : v <= 3 ? 'pocas' : 'sí')).join(' ')}`,
+    `  Para: ${p.practices.join(', ')}${p.isNew ? ' · novedad' : ''}${p.bestseller ? ' · más vendido' : ''}`,
+    `  ${p.description}`
+  ].join('\n')).join('\n');
+  const sizes = D.SIZE_CHART.rows.map(r => `${r[0]}: pecho ${r[1]}, cintura ${r[2]}, cadera ${r[3]}, EU ${r[4]}`).join('; ');
+  return `Eres el asistente de atención al cliente de Raíz, una tienda online española de ropa deportiva hecha con fibras naturales (pilates, yoga, barre, fuerza). Responde en español, con tono cercano y breve (2 a 5 frases, o una lista corta). Usa **negrita** con moderación y enlaces markdown solo a rutas de esta web (/tienda, /guia-tallas, /envios, /contacto, /faq, /nosotros, /carrito o la url de cada producto).
+
+Reglas:
+- Usa SOLO los datos de abajo. Si algo no está o está marcado como pendiente, dilo claramente; no inventes plazos, políticas, datos de empresa, descuentos ni porcentajes.
+- Cuando recomiendes un producto, escribe su nombre exacto (por ejemplo "Leggings deportivos RAÍZ") para que la web muestre su tarjeta.
+- La pasarela de pago no está conectada: todavía no se pueden completar compras.
+- No des consejos médicos. Si preguntan por algo ajeno a la tienda, redirige con amabilidad.
+
+Empresa: ${C.company.name}, ${C.company.legalForm}, ${C.company.founders}, sede inicial en ${C.company.city}. Email, teléfono, NIF y dirección: pendientes.
+Envíos (provisionales): estándar ${sh.standard} €, gratis desde ${sh.freeFrom} €, exprés ${sh.express} €, zona ${sh.zone}. Plazos de entrega: pendientes. Política de devoluciones: pendiente (por ley, 14 días de desistimiento).
+Guía de tallas (provisional, cm): ${sizes}.
+Packaging: ${D.PACKAGING_NOTE} Bolsa de bioplástico vegetal y papel reciclado.
+
+Catálogo:
+${products}`;
+}
+
+function readJson(req, limit) {
+  return new Promise((resolve, reject) => {
+    let size = 0, chunks = [];
+    req.on('data', c => { size += c.length; if (size > limit) { reject(new Error('too large')); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => { try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch (e) { reject(e); } });
+    req.on('error', reject);
+  });
+}
+
+const hits = new Map();
+function rateLimited(ip) {
+  const now = Date.now(), list = (hits.get(ip) || []).filter(t => now - t < 60000);
+  list.push(now); hits.set(ip, list);
+  if (hits.size > 5000) hits.clear();
+  return list.length > 20;
+}
+
+function json(res, status, obj) {
+  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+  res.end(JSON.stringify(obj));
+}
+
+async function assistant(req, res) {
+  if (req.method === 'GET') return json(res, 200, { enabled: !!anthropic });
+  if (req.method !== 'POST') return json(res, 405, { error: 'method' });
+  if (!anthropic) return json(res, 503, { error: 'disabled' });
+  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  if (rateLimited(ip)) return json(res, 429, { error: 'rate' });
+  let body;
+  try { body = await readJson(req, 32 * 1024); } catch (e) { return json(res, 400, { error: 'body' }); }
+  const messages = (Array.isArray(body.messages) ? body.messages : [])
+    .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
+    .slice(-12).map(m => ({ role: m.role, content: m.content.slice(0, 1500) }));
+  while (messages.length && messages[0].role !== 'user') messages.shift();
+  if (!messages.length || messages[messages.length - 1].role !== 'user') return json(res, 400, { error: 'messages' });
+  if (typeof body.context === 'string' && body.context) {
+    messages[messages.length - 1] = { role: 'user', content: `${messages[messages.length - 1].content}\n\n(Contexto de la web: ${body.context.slice(0, 300)})` };
+  }
+  try {
+    const response = await anthropic.beta.messages.create({
+      model: AI_MODEL,
+      max_tokens: 2000,
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      output_config: { effort: 'low' },
+      system: [{ type: 'text', text: systemPrompt(), cache_control: { type: 'ephemeral' } }],
+      messages
+    });
+    if (response.stop_reason === 'refusal') return json(res, 200, { reply: 'Eso no puedo responderlo. ¿Te ayudo con tallas, materiales o envíos?' });
+    const reply = response.content.filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
+    if (!reply) return json(res, 502, { error: 'empty' });
+    return json(res, 200, { reply });
+  } catch (e) {
+    console.error('Asistente IA:', e.status || '', e.message);
+    return json(res, 502, { error: 'upstream' });
+  }
+}
+
 http.createServer((req, res) => {
   let rel;
   try { rel = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch (e) { res.writeHead(400); return res.end(); }
+  if (rel === '/api/assistant') return assistant(req, res);
   if (PRIVATE.test(rel)) return send(req, res, path.join(ROOT, '404.html'), 404);
   if (rel.endsWith('/')) rel += 'index.html';
   else if (!path.extname(rel)) rel += '.html';
   const file = path.join(ROOT, path.normalize(rel));
   if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403); return res.end('Forbidden'); }
   send(req, res, file);
-}).listen(PORT, () => console.log(`Raíz en :${PORT}`));
+}).listen(PORT, () => console.log(`Raíz en :${PORT} · asistente IA ${anthropic ? 'activo (' + AI_MODEL + ')' : 'local (sin ANTHROPIC_API_KEY)'}`));

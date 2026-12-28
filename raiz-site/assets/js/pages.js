@@ -286,9 +286,9 @@
     }
 
     function renderGallery() {
-      var s = slides();
+      var s = slides(), th = slides(); // cada copia con sus propios ids internos
       $("#gallery").innerHTML =
-        '<div class="gallery__thumbs" role="tablist" aria-label="Imágenes del producto">' + s.map(function (x, i) {
+        '<div class="gallery__thumbs" role="tablist" aria-label="Imágenes del producto">' + th.map(function (x, i) {
           return '<button type="button" role="tab" aria-label="' + x.label + '" aria-current="' + (i === 0) + '" data-thumb="' + i + '">' + x.html + "</button>";
         }).join("") + "</div>" +
         '<div class="gallery__main"><div class="gallery__slides" id="slides" tabindex="0" aria-label="Galería, desliza para ver más">' + s.map(function (x, i) {

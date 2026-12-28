@@ -8,6 +8,7 @@ import { ArrowRightIcon } from '../components/icons'
 import { Marquee } from '../components/ui'
 import { ISSUER_LOGOS, useAssets } from '../lib/api'
 import { LaunchMachine } from './LaunchMachine'
+import { TokenCa } from './TokenCa'
 import { actions } from '../store'
 
 const PARTNERS = ['Reserve', 'xStocks', 'bStocks', 'Ondo', 'Robinhood', 'Coinbase', 'Backed', 'Tether', 'Paxos', 'Maple', 'USD.AI', 'Ethena', 'Theo', 'Kamino'].map((n) => ({ name: n, logo: ISSUER_LOGOS[n] }))
@@ -81,6 +82,9 @@ export function Hero() {
               <Box component="span" sx={{ display: 'inline-block', verticalAlign: 'middle', width: 6, height: 6, borderRadius: '50%', mr: 1, mb: '2px', background: pq.verified ? '#4ADE80' : t.color.textLabel }} />
               {pq.verified ? `${counts} · ${pq.verified} data feed${pq.verified === 1 ? "" : "s"} verified post-quantum in your browser` : counts}
             </Typography>
+          </Reveal>
+          <Reveal onMount delay={0.3} y={8}>
+            <TokenCa />
           </Reveal>
         </Box>
         <Reveal onMount delay={0.2} y={20}>

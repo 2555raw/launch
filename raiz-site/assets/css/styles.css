@@ -1389,3 +1389,16 @@ table.sizes tbody tr:hover { background: var(--leaf-mist); }
 }
 .pdp > *, .shop-layout > * { min-width: 0; }
 .pdp-info__head { grid-template-columns: minmax(0, 1fr); } .pdp-info__head .tbd { white-space: normal; }
+.feat-rail { padding-inline: max(var(--gutter), calc((100vw - var(--maxw)) / 2 + var(--gutter))); scroll-padding-inline: max(var(--gutter), calc((100vw - var(--maxw)) / 2 + var(--gutter))); }
+
+/* Ventana de newsletter */
+.nl-pop { display: grid; grid-template-columns: 0.9fr 1.1fr; min-height: 360px; margin: calc(-1 * clamp(1.5rem, 1rem + 2vw, 2.75rem)); }
+.nl-pop__art { position: relative; background: #dbe7df; }
+.nl-pop__art .garment { position: absolute; inset: 10%; width: 80%; height: 80%; }
+.nl-pop__body { padding: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); display: grid; gap: .9rem; align-content: center; }
+.nl-pop__body h2 { font-size: clamp(1.8rem, 1.4rem + 1.4vw, 2.4rem); line-height: 1.05; }
+.nl-pop__body p { color: var(--ink-2); font-size: var(--fs-sm); }
+.nl-pop .nl-form { display: grid; gap: .7rem; }
+.nl-pop .checkbox-line { font-size: var(--fs-xs); }
+.form-status--success { color: var(--forest-deep); background: var(--leaf-mist); }
+@media (max-width: 720px) { .nl-pop { grid-template-columns: 1fr; } .nl-pop__art { height: 160px; } }

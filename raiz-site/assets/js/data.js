@@ -23,6 +23,14 @@
       zone: "España peninsular" // [Provisional]
     },
     paymentGatewayConnected: false, // Cambiar a true SOLO cuando exista pasarela real
+    /* SEM y analítica: pega aquí tus IDs para activarlos. Solo se cargan si la
+       persona acepta las cookies correspondientes (Google Consent Mode v2). */
+    tracking: {
+      ga4: null,            // [Pendiente] Google Analytics 4, p. ej. "G-XXXXXXXXXX" (cookies analíticas)
+      googleAds: null,      // [Pendiente] Google Ads, p. ej. "AW-123456789" (cookies de marketing)
+      adsPurchaseLabel: null, // [Pendiente] etiqueta de conversión de compra de Google Ads
+      metaPixel: null       // [Pendiente] Meta (Facebook/Instagram) Pixel, p. ej. "1234567890" (cookies de marketing)
+    },
     consentVersion: "2026-12-01",
     company: {
       name: "Raíz",

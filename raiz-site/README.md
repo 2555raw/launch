@@ -31,6 +31,22 @@ photos: {
 
 La web usará esas fotos en lugar de las ilustraciones para ese color.
 
+## Variables de entorno (Railway → Variables)
+
+Todas son opcionales: sin ellas la web funciona y avisa de lo que falta.
+
+| Variable | Para qué |
+|---|---|
+| `ANTHROPIC_API_KEY` | Activa el asistente con IA (Claude). Sin ella, el asistente responde con los datos del catálogo. |
+| `ANTHROPIC_MODEL` | Modelo del asistente. Por defecto `claude-opus-5-6` (requiere retención de datos de 30 días en la cuenta de Anthropic). |
+| `BREVO_API_KEY` y `BREVO_LIST_ID` | Guardan las suscripciones a la newsletter en una lista de Brevo. Sin ellas, el formulario avisa de que no se ha guardado el email. |
+
+## SEO y SEM
+
+- Cada página lleva título, descripción, URL canónica, etiquetas Open Graph y Twitter. Las fichas de producto añaden datos estructurados de producto y migas de pan.
+- `sitemap.xml` y `robots.txt` se generan con el dominio de Railway. Si cambias de dominio, actualízalos.
+- Google Analytics 4, Google Ads y Meta Pixel se activan pegando los IDs en `assets/js/data.js` → `CONFIG.tracking`. Solo se cargan si la persona acepta las cookies (Google Consent Mode v2). Eventos enviados: `view_item`, `view_item_list`, `search`, `add_to_cart`, `add_to_wishlist`, `begin_checkout` y `generate_lead`.
+
 ## Datos pendientes (marcados en la web en amarillo)
 
 - Razón social, NIF, domicilio, Registro Mercantil, email, teléfono, horario

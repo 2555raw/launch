@@ -102,6 +102,7 @@
       if (ex) ex.qty = Math.min(max, ex.qty + (qty || 1));
       else list.push({ key: k, id: id, color: c, size: s, qty: Math.min(max, qty || 1), added: Date.now() });
       Cart.save(list);
+      if (typeof Track !== "undefined") Track.event("add_to_cart", { currency: "EUR", value: p.price * (qty || 1), items: [Track.item(p, { item_variant: c + " / " + s, quantity: qty || 1 })] });
       return true;
     },
     setQty: function (k, qty) {
@@ -471,6 +472,7 @@
 
   function toggleFav(p, btn) {
     var on = Favs.toggle(p.id);
+    if (on) Track.event("add_to_wishlist", { currency: "EUR", value: p.price, items: [Track.item(p)] });
     $$('[data-fav="' + p.id + '"]').forEach(function (b) {
       b.setAttribute("aria-pressed", String(on));
       if (b.classList.contains("card__fav")) b.setAttribute("aria-label", (on ? "Quitar de favoritos" : "Añadir a favoritos") + ": " + p.name);
@@ -629,6 +631,62 @@
 
   /* ------------------------------------------------ consentimiento + bienvenida */
   var CONSENT_KEY = "raiz_consent";
+
+  /* ----------------------------------------------------------- SEM / analítica
+     Google Analytics 4, Google Ads y Meta Pixel. Nada se carga sin IDs en
+     CONFIG.tracking ni sin el consentimiento de la categoría correspondiente. */
+  var Track = {
+    cfg: CFG.tracking || {},
+    ready: { g: false, fb: false },
+    enabled: function () { var t = Track.cfg; return !!(t.ga4 || t.googleAds || t.metaPixel); },
+    boot: function () {
+      if (!Track.enabled()) return;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+      window.gtag("consent", "default", { analytics_storage: "denied", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", wait_for_update: 500 });
+      Track.apply(Consent.get());
+    },
+    apply: function (c) {
+      if (!c || !Track.enabled()) return;
+      var t = Track.cfg, g = window.gtag;
+      g("consent", "update", { analytics_storage: c.analytics ? "granted" : "denied", ad_storage: c.marketing ? "granted" : "denied", ad_user_data: c.marketing ? "granted" : "denied", ad_personalization: c.marketing ? "granted" : "denied" });
+      var wantG = (t.ga4 && c.analytics) || (t.googleAds && c.marketing);
+      if (wantG && !Track.ready.g) {
+        Track.ready.g = true;
+        var s = document.createElement("script"); s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(t.ga4 && c.analytics ? t.ga4 : t.googleAds);
+        document.head.appendChild(s);
+        g("js", new Date());
+      }
+      if (t.ga4 && c.analytics && !Track.ready.ga4) { Track.ready.ga4 = true; g("config", t.ga4, { anonymize_ip: true }); }
+      if (t.googleAds && c.marketing && !Track.ready.ads) { Track.ready.ads = true; g("config", t.googleAds); }
+      if (t.metaPixel && c.marketing && !Track.ready.fb) {
+        Track.ready.fb = true;
+        /* eslint-disable */
+        !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
+        /* eslint-enable */
+        window.fbq("init", t.metaPixel); window.fbq("track", "PageView");
+      }
+    },
+    item: function (p, extra) {
+      var it = { item_id: p.id, item_name: p.name, item_brand: "Raíz", item_category: (category(p.category) || {}).name, price: p.price, quantity: 1 };
+      for (var k in extra) it[k] = extra[k];
+      return it;
+    },
+    event: function (name, params) {
+      if (!Track.enabled()) return;
+      var c = Consent.get(); if (!c) return;
+      params = params || {};
+      if (window.gtag && (Track.ready.ga4 || Track.ready.ads)) window.gtag("event", name, params);
+      if (name === "purchase" && Track.cfg.googleAds && Track.cfg.adsPurchaseLabel && Track.ready.ads)
+        window.gtag("event", "conversion", { send_to: Track.cfg.googleAds + "/" + Track.cfg.adsPurchaseLabel, value: params.value, currency: "EUR" });
+      if (window.fbq && Track.ready.fb) {
+        var map = { view_item: "ViewContent", add_to_cart: "AddToCart", begin_checkout: "InitiateCheckout", search: "Search", generate_lead: "Lead", purchase: "Purchase", add_to_wishlist: "AddToWishlist" };
+        if (map[name]) window.fbq("track", map[name], { value: params.value, currency: "EUR", content_ids: (params.items || []).map(function (i) { return i.item_id; }), content_type: "product" });
+      }
+    }
+  };
+
   var Consent = {
     get: function () {
       var c = store(CONSENT_KEY);
@@ -645,7 +703,7 @@
         Consent.purge();
         toast("Preferencias guardadas. Recargando para aplicar los cambios…");
         setTimeout(function () { location.reload(); }, 900);
-      } else Consent.apply();
+      } else { Consent.apply(); Track.apply(c); }
       return c;
     },
     /* Activa únicamente los scripts autorizados:
@@ -674,8 +732,8 @@
     categoriesHtml: function (c) {
       c = c || { analytics: false, marketing: false };
       return '<div class="consent-cat"><label class="switch"><span>Esenciales</span><input type="checkbox" checked disabled aria-describedby="cc-nec"></label><p id="cc-nec">Necesarias para que la tienda funcione: carrito, favoritos y guardar tus preferencias de privacidad. Se almacenan en tu navegador y no requieren consentimiento.</p></div>' +
-        '<div class="consent-cat"><label class="switch"><span>Analíticas</span><input type="checkbox" name="analytics"' + (c.analytics ? " checked" : "") + ' aria-describedby="cc-an"></label><p id="cc-an">Nos ayudarían a entender cómo se usa la web para mejorarla. <strong>Actualmente no hay ninguna herramienta analítica instalada.</strong></p></div>' +
-        '<div class="consent-cat"><label class="switch"><span>Marketing</span><input type="checkbox" name="marketing"' + (c.marketing ? " checked" : "") + ' aria-describedby="cc-mk"></label><p id="cc-mk">Permitirían mostrar publicidad relevante en redes como Instagram o TikTok. <strong>Actualmente no hay ninguna tecnología de marketing instalada.</strong></p></div>';
+        '<div class="consent-cat"><label class="switch"><span>Analíticas</span><input type="checkbox" name="analytics"' + (c.analytics ? " checked" : "") + ' aria-describedby="cc-an"></label><p id="cc-an">Nos ayudarían a entender cómo se usa la web para mejorarla. <strong>' + (CFG.tracking && CFG.tracking.ga4 ? "Herramienta: Google Analytics 4." : "Actualmente no hay ninguna herramienta analítica instalada.") + '</strong></p></div>' +
+        '<div class="consent-cat"><label class="switch"><span>Marketing</span><input type="checkbox" name="marketing"' + (c.marketing ? " checked" : "") + ' aria-describedby="cc-mk"></label><p id="cc-mk">Permitirían medir campañas y mostrar publicidad relevante en Google, Instagram o TikTok. <strong>' + (CFG.tracking && (CFG.tracking.googleAds || CFG.tracking.metaPixel) ? "Herramientas: " + [CFG.tracking.googleAds ? "Google Ads" : "", CFG.tracking.metaPixel ? "Meta Pixel" : ""].filter(Boolean).join(" y ") + "." : "Actualmente no hay ninguna tecnología de marketing instalada.") + '</strong></p></div>';
     },
     openSettings: function () {
       var c = Consent.get() || { analytics: false, marketing: false };
@@ -767,21 +825,69 @@
   };
 
   /* ------------------------------------------------------------ newsletter */
-  function bindNewsletter() {
-    $$("[data-newsletter]").forEach(function (f) {
+  var NL_KEY = "raiz_nl_v1";
+  function bindNewsletter(root) {
+    $$("[data-newsletter]", root || document).forEach(function (f) {
+      if (f.__nl) return; f.__nl = true;
       f.addEventListener("submit", function (e) {
         e.preventDefault();
-        var email = f.querySelector("input[type=email]"), ok = f.querySelector("input[type=checkbox]"), st = f.querySelector(".form-status");
+        var email = f.querySelector("input[type=email]"), ok = f.querySelector("input[type=checkbox]"), st = f.querySelector(".form-status"), btn = f.querySelector("button[type=submit]");
         var valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim());
-        f.querySelector(".nl-form__row").style.borderColor = valid ? "" : "var(--danger)";
+        var row = f.querySelector(".nl-form__row"); if (row) row.style.borderColor = valid ? "" : "var(--danger)";
         if (ok) ok.closest(".checkbox-line").classList.toggle("has-error", !ok.checked);
         if (!valid) { st.className = "form-status form-status--info is-visible"; st.textContent = "Introduce un email válido."; email.focus(); return; }
         if (ok && !ok.checked) { st.className = "form-status form-status--info is-visible"; st.textContent = "Para suscribirte, acepta la Política de privacidad."; return; }
-        st.className = "form-status form-status--info is-visible";
-        st.innerHTML = "<strong>Formulario listo, servicio pendiente de conectar.</strong> Aún no hay una herramienta de newsletter configurada, así que tu email <strong>no se ha guardado</strong>.";
-        f.reset();
+        btn.disabled = true;
+        st.className = "form-status form-status--info is-visible"; st.textContent = "Enviando…";
+        fetch("/api/newsletter", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: email.value.trim(), consent: true, lang: document.documentElement.lang }) })
+          .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
+          .then(function (x) {
+            if (x.status === 200 && x.j.ok) {
+              st.className = "form-status form-status--ok is-visible";
+              st.innerHTML = "<strong>¡Gracias!</strong> Ya formas parte de la comunidad Raíz. Revisa tu correo.";
+              try { localStorage.setItem(NL_KEY, JSON.stringify({ subscribed: true, t: Date.now() })); } catch (err) {}
+              Track.event("generate_lead", { lead_source: "newsletter" });
+              f.reset();
+            } else if (x.j.enabled === false) {
+              st.className = "form-status form-status--info is-visible";
+              st.innerHTML = "<strong>Formulario listo, servicio pendiente de conectar.</strong> Aún no hay una herramienta de newsletter configurada, así que tu email <strong>no se ha guardado</strong>.";
+            } else {
+              st.className = "form-status form-status--info is-visible";
+              st.textContent = x.j.error === "email" ? "Introduce un email válido." : "No hemos podido completar la suscripción. Inténtalo de nuevo en unos minutos.";
+            }
+          })
+          .catch(function () {
+            st.className = "form-status form-status--info is-visible";
+            st.textContent = "No hay conexión con el servidor. Inténtalo de nuevo en unos minutos.";
+          })
+          .then(function () { btn.disabled = false; });
       });
     });
+  }
+
+  /* Ventana de newsletter: aparece una vez (tras 20 s o al bajar media página),
+     solo después de aceptar o configurar las cookies, y no vuelve en 30 días. */
+  function newsletterPopup() {
+    if (["home", "tienda", "nosotros"].indexOf(page) < 0) return;
+    var st; try { st = JSON.parse(localStorage.getItem(NL_KEY) || "null"); } catch (e) { st = null; }
+    if (st && (st.subscribed || Date.now() - st.t < 30 * 864e5)) return;
+    var shown = false, timer;
+    function show() {
+      if (shown || !Consent.get() || document.querySelector(".modal") || document.body.classList.contains("is-locked")) return;
+      shown = true; clearTimeout(timer); window.removeEventListener("scroll", onScroll);
+      try { localStorage.setItem(NL_KEY, JSON.stringify({ subscribed: false, t: Date.now() })); } catch (e) {}
+      openModal(
+        '<div class="nl-pop"><div class="nl-pop__art" aria-hidden="true">' + garment(product("top-deportivo-raiz") || D.PRODUCTS[0], "rosa", "front") + "</div>" +
+        '<div class="nl-pop__body"><span class="eyebrow">Newsletter</span><h2 class="display">Crece con <em>Raíz</em></h2>' +
+        "<p>Lanzamientos, nuevos colores pastel y rutinas de práctica. Un correo de vez en cuando, nunca spam.</p>" +
+        '<form class="nl-form" data-newsletter novalidate><div class="nl-form__row"><label class="sr-only" for="nl-pop-email">Email</label><input id="nl-pop-email" type="email" placeholder="Tu email" autocomplete="email" required><button class="btn" type="submit">Suscribirme</button></div>' +
+        '<label class="checkbox-line"><input type="checkbox" required> <span>Acepto recibir comunicaciones de Raíz y la <a href="privacidad.html">Política de privacidad</a>.</span></label>' +
+        '<p class="form-status" role="status" aria-live="polite"></p></form></div></div>', "Suscríbete a la newsletter");
+      bindNewsletter(document.querySelector(".modal"));
+    }
+    function onScroll() { if (window.scrollY > (document.documentElement.scrollHeight - innerHeight) * 0.5) show(); }
+    timer = setTimeout(show, 20000);
+    window.addEventListener("scroll", onScroll, { passive: true });
   }
 
   /* --------------------------------------------------------- animaciones */
@@ -852,7 +958,9 @@
     document.addEventListener("raiz:favs", updateCounts);
     window.addEventListener("storage", function (e) { if (e.key === CART_KEY) emit("raiz:cart"); if (e.key === FAV_KEY) emit("raiz:favs"); });
     var db = $("#drawer-body"); if (db) bindLines(db, function () { renderDrawerContent(); });
+    Track.boot();
     bindNewsletter();
+    newsletterPopup();
     var P = window.RAIZ_PAGES && window.RAIZ_PAGES[page];
     if (P) P();
     bindCards(document);
@@ -866,7 +974,7 @@
     product: product, color: color, category: category, garment: garment, productUrl: productUrl, stockOf: stockOf,
     Cart: Cart, Favs: Favs, card: card, bindCards: bindCards, bindRails: bindRails, lineItem: lineItem, bindLines: bindLines, shipProgress: shipProgress,
     toast: toast, openModal: openModal, closeModal: closeModal, openCart: openCart, openSizeGuide: openSizeGuide, sizeTable: sizeTable,
-    toggleFav: toggleFav, bump: bump, Consent: Consent, searchProducts: searchProducts, reduceMotion: reduceMotion, page: page
+    toggleFav: toggleFav, bump: bump, Consent: Consent, Track: Track, searchProducts: searchProducts, reduceMotion: reduceMotion, page: page
   };
 
   /* Los scripts se cargan con «defer»: esperamos a DOMContentLoaded para que

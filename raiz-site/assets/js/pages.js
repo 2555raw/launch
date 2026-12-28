@@ -7,9 +7,15 @@
   var R = function () { return window.RAIZ; };
 
   function params() { return new URLSearchParams(location.search); }
-  function setMeta(title, desc) {
-    if (title) document.title = title;
-    if (desc) { var m = document.querySelector('meta[name="description"]'); if (m) m.setAttribute("content", desc); }
+  function setMeta(title, desc, canonicalPath) {
+    function set(sel, val) { var m = document.querySelector(sel); if (m && val) m.setAttribute("content", val); }
+    if (title) { document.title = title; set('meta[property="og:title"]', title); set('meta[name="twitter:title"]', title); }
+    if (desc) { set('meta[name="description"]', desc); set('meta[property="og:description"]', desc); set('meta[name="twitter:description"]', desc); }
+    var can = document.querySelector('link[rel="canonical"]');
+    if (can && canonicalPath) {
+      var base = can.href.replace(/^(https?:\/\/[^/]+).*$/, "$1");
+      can.href = base + canonicalPath; set('meta[property="og:url"]', base + canonicalPath);
+    }
   }
 
   var PAGES = {};
@@ -32,10 +38,24 @@
       }).join("");
     }
     var feat = $("#featured-grid");
-    if (feat) {
-      feat.innerHTML = D.PRODUCTS.filter(function (p) { return p.source === "doc"; }).map(function (p) { return r.card(p); }).join("");
-    }
+    if (feat) feat.innerHTML = featCards(D.PRODUCTS.filter(function (p) { return p.source === "doc"; }));
   };
+
+  /* Tarjeta editorial con fondo de color (portada y tienda) */
+  var FEAT_BG = { rosa: "#dbe7df", crudo: "#d8e6de", lavanda: "#e9e1d5", menta: "#ecdfe6", celeste: "#efe4d6", melocoton: "#dde6ef", vainilla: "#e2dff0", "verde-hoja": "#efdfe2" };
+  function featCards(list) {
+    var r = R();
+    return list.map(function (p) {
+      var c = p.colors[0];
+      return '<article class="feat-card">' +
+        '<a class="feat-card__media" href="' + r.productUrl(p, c) + '" style="background:' + (FEAT_BG[c] || "#dfe8e2") + '" tabindex="-1" aria-hidden="true">' + r.garment(p, c, "front") + "</a>" +
+        '<h3 class="feat-card__name"><a href="' + r.productUrl(p, c) + '">' + r.esc(p.name) + "</a></h3>" +
+        '<p class="feat-card__line">' + r.esc((p.tagline || "").replace(/\.$/, "")) + "</p>" +
+        '<p class="feat-card__line">' + r.esc(p.compShort || "") + " · " + r.money(p.price) + "</p>" +
+        '<a class="feat-card__btn" href="' + r.productUrl(p, c) + '">Ver</a>' +
+      "</article>";
+    }).join("");
+  }
 
   /* ================================================================ TIENDA */
   PAGES.tienda = function () {
@@ -139,6 +159,13 @@
       setMeta(title + " | Raíz, ropa deportiva de fibras naturales");
       var bc = $("#bc-current"); if (bc) bc.textContent = S.cat.length === 1 || S.q || S.isNew || S.best || S.prac.length === 1 ? title : "Todo";
       renderFeatured(res);
+      if (r.Track) {
+        clearTimeout(apply.__t);
+        apply.__t = setTimeout(function () {
+          r.Track.event("view_item_list", { item_list_name: title, items: res.slice(0, 20).map(function (p, i) { return r.Track.item(p, { index: i }); }) });
+          if (S.q) r.Track.event("search", { search_term: S.q });
+        }, 800);
+      }
 
       // color preferente en tarjetas si se filtra por color
       grid.innerHTML = res.length ? res.map(function (p) {
@@ -189,22 +216,10 @@
 
     function toggleIn(arr, v) { var i = arr.indexOf(v); if (i > -1) arr.splice(i, 1); else arr.push(v); }
 
-    // carrusel de destacados (estilo editorial, con fondo de color)
-    var FEAT_BG = { rosa: "#dbe7df", crudo: "#d8e6de", lavanda: "#e9e1d5", menta: "#ecdfe6", celeste: "#efe4d6", melocoton: "#dde6ef", vainilla: "#e2dff0", "verde-hoja": "#efdfe2" };
     function renderFeatured(res) {
       var rail = $("#feat-rail"); if (!rail) return;
       var src = res.length ? res : D.PRODUCTS;
-      var feat = src.slice().sort(function (a, b) { return (b.bestseller - a.bestseller) || (b.isNew - a.isNew); }).slice(0, 8);
-      rail.innerHTML = feat.map(function (p) {
-        var c = p.colors[0];
-        return '<article class="feat-card">' +
-          '<a class="feat-card__media" href="' + r.productUrl(p, c) + '" style="background:' + (FEAT_BG[c] || "#dfe8e2") + '" tabindex="-1" aria-hidden="true">' + r.garment(p, c, "front") + "</a>" +
-          '<h3 class="feat-card__name"><a href="' + r.productUrl(p, c) + '">' + r.esc(p.name) + "</a></h3>" +
-          '<p class="feat-card__line">' + r.esc((p.tagline || "").replace(/\.$/, "")) + "</p>" +
-          '<p class="feat-card__line">' + r.esc(p.compShort || "") + "</p>" +
-          '<a class="feat-card__btn" href="' + r.productUrl(p, c) + '">Ver</a>' +
-        "</article>";
-      }).join("");
+      rail.innerHTML = featCards(src.slice().sort(function (a, b) { return (b.bestseller - a.bestseller) || (b.isNew - a.isNew); }).slice(0, 8));
       rail.scrollLeft = 0;
     }
     var nextBtn = $("[data-feat-next]");
@@ -312,7 +327,7 @@
       horizon: "Momento de calma frente al horizonte", hero: "Práctica sentada sobre esterilla", summit: "Postura del árbol en la montaña"
     };
 
-    setMeta(p.name + " · " + r.money(p.price) + " | Raíz", p.tagline + " " + p.description.slice(0, 140));
+    setMeta(p.name + " · " + r.money(p.price) + " | Raíz", p.tagline + " " + p.description.slice(0, 140), "/producto?id=" + encodeURIComponent(p.id));
     $("#bc-cat").innerHTML = '<a href="tienda.html?categoria=' + cat.id + '">' + r.esc(cat.name) + "</a>";
     $("#bc-current").textContent = p.name;
 
@@ -512,9 +527,20 @@
     ld.textContent = JSON.stringify({
       "@context": "https://schema.org", "@type": "Product", name: p.name, description: p.description, brand: { "@type": "Brand", name: "Raíz" },
       category: cat.name, material: p.material, color: p.colors.map(function (c) { return r.color(c).name; }).join(", "), sku: p.id,
-      offers: { "@type": "Offer", priceCurrency: "EUR", price: p.price.toFixed(2), availability: "https://schema.org/PreOrder" }
+      url: location.origin + "/producto?id=" + p.id,
+      offers: { "@type": "Offer", priceCurrency: "EUR", price: p.price.toFixed(2), availability: "https://schema.org/PreOrder", url: location.origin + "/producto?id=" + p.id }
     });
     document.head.appendChild(ld);
+    var bl = document.createElement("script");
+    bl.type = "application/ld+json";
+    bl.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Inicio", item: location.origin + "/" },
+      { "@type": "ListItem", position: 2, name: "Tienda", item: location.origin + "/tienda" },
+      { "@type": "ListItem", position: 3, name: cat.name, item: location.origin + "/tienda?categoria=" + cat.id },
+      { "@type": "ListItem", position: 4, name: p.name }
+    ] });
+    document.head.appendChild(bl);
+    r.Track.event("view_item", { currency: "EUR", value: p.price, items: [r.Track.item(p)] });
   };
 
   /* ============================================================= CARRITO */
@@ -559,6 +585,10 @@
     var sh = CFG.shipping;
 
     function method() { var m = form.querySelector('input[name="envio"]:checked'); return m ? m.value : "standard"; }
+    (function () {
+      var items = r.Cart.items(); if (!items.length) return;
+      r.Track.event("begin_checkout", { currency: "EUR", value: r.Cart.totals().subtotal, items: items.map(function (it) { return r.Track.item(r.product(it.id), { item_variant: it.color + " / " + it.size, quantity: it.qty }); }) });
+    })();
 
     function renderSummary() {
       var items = r.Cart.items(), t = r.Cart.totals(method());

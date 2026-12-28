@@ -1,5 +1,9 @@
 User-agent: *
 Allow: /
-Disallow: /checkout.html
-Disallow: /carrito.html
-# Sitemap: pendiente de dominio definitivo (https://<dominio>/sitemap.xml)
+Disallow: /checkout
+Disallow: /carrito
+Disallow: /cuenta
+Disallow: /favoritos
+Disallow: /api/
+
+Sitemap: https://laura-production-3626bef7.up.railway.app/sitemap.xml

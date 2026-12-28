@@ -145,10 +145,42 @@ async function assistant(req, res) {
   }
 }
 
+/* -------------------------------------------------------------- Newsletter
+ * Si existen BREVO_API_KEY y BREVO_LIST_ID, guarda el email en esa lista de
+ * Brevo. Sin ellas responde {enabled:false} y la web avisa de que no se ha
+ * guardado (no se almacena nada en este servidor). */
+async function newsletter(req, res) {
+  const key = process.env.BREVO_API_KEY, list = Number(process.env.BREVO_LIST_ID);
+  if (req.method === 'GET') return json(res, 200, { enabled: !!(key && list) });
+  if (req.method !== 'POST') return json(res, 405, { error: 'method' });
+  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  if (rateLimited('nl:' + ip)) return json(res, 429, { error: 'rate' });
+  let body;
+  try { body = await readJson(req, 4 * 1024); } catch (e) { return json(res, 400, { error: 'body' }); }
+  const email = String(body.email || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254) return json(res, 400, { error: 'email' });
+  if (body.consent !== true) return json(res, 400, { error: 'consent' });
+  if (!(key && list)) return json(res, 200, { ok: false, enabled: false });
+  try {
+    const r = await fetch('https://api.brevo.com/v3/contacts', {
+      method: 'POST',
+      headers: { 'api-key': key, 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ email, listIds: [list], updateEnabled: true, attributes: { SOURCE: 'web', LANG: body.lang === 'en' ? 'en' : 'es' } })
+    });
+    if (r.ok || r.status === 204) return json(res, 200, { ok: true });
+    console.error('Newsletter Brevo:', r.status, (await r.text()).slice(0, 200));
+    return json(res, 502, { error: 'upstream' });
+  } catch (e) {
+    console.error('Newsletter:', e.message);
+    return json(res, 502, { error: 'upstream' });
+  }
+}
+
 http.createServer((req, res) => {
   let rel;
   try { rel = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch (e) { res.writeHead(400); return res.end(); }
   if (rel === '/api/assistant') return assistant(req, res);
+  if (rel === '/api/newsletter') return newsletter(req, res);
   if (PRIVATE.test(rel)) return send(req, res, path.join(ROOT, '404.html'), 404);
   if (rel.endsWith('/')) rel += 'index.html';
   else if (!path.extname(rel)) rel += '.html';

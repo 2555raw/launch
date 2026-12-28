@@ -41,25 +41,26 @@
   };
 
   /* ---- Colores ------------------------------------------------------------
-     El documento no define colores de producto: paleta provisional alineada
-     con la identidad (verde hoja, blanco, beige, verde natural). */
+     El documento no define colores de producto: paleta pastel provisional,
+     pensada para yoga y pilates. */
   var COLORS = {
-    "verde-hoja": { name: "Verde hoja", hex: "#a9c49a", shade: "#86a577" },
-    "salvia":     { name: "Salvia",     hex: "#8fa58a", shade: "#73896e" },
-    "bosque":     { name: "Bosque",     hex: "#4e6b47", shade: "#3c5437" },
-    "arena":      { name: "Arena",      hex: "#d8c9b0", shade: "#bfae92" },
-    "crudo":      { name: "Crudo",      hex: "#efe8db", shade: "#d9d0bf" },
-    "tierra":     { name: "Tierra",     hex: "#a88b6d", shade: "#8b7155" },
-    "grafito":    { name: "Grafito",    hex: "#43483f", shade: "#30342d" }
+    "rosa":       { name: "Rosa empolvado", hex: "#efc9cf", shade: "#d9a9b1" },
+    "lavanda":    { name: "Lavanda",        hex: "#d6cbe8", shade: "#b8a9d4" },
+    "menta":      { name: "Menta",          hex: "#c4e3d3", shade: "#9fcab4" },
+    "celeste":    { name: "Celeste",        hex: "#c7dcef", shade: "#a3c2df" },
+    "melocoton":  { name: "Melocotón",      hex: "#f5d2bd", shade: "#e4b398" },
+    "vainilla":   { name: "Vainilla",       hex: "#f3e6c4", shade: "#dfcd9e" },
+    "verde-hoja": { name: "Verde hoja",     hex: "#c2d8b4", shade: "#a3c193" },
+    "crudo":      { name: "Crudo",          hex: "#f3eee4", shade: "#ddd5c5" }
   };
 
   var SIZES = ["XS", "S", "M", "L", "XL"];
 
   var CATEGORIES = [
-    { id: "camisetas", name: "Camisetas", group: "Parte superior deportiva", garment: "tee", color: "crudo" },
-    { id: "tops", name: "Tops", group: "Parte superior deportiva", garment: "bra", color: "verde-hoja" },
-    { id: "pantalones-leggings", name: "Pantalones y leggings", group: "Parte inferior deportiva", garment: "leggings", color: "salvia" },
-    { id: "monos", name: "Monos", group: "Conjunto deportivo de una sola pieza", garment: "jumpsuit", color: "arena" }
+    { id: "camisetas", name: "Camisetas", group: "Parte superior deportiva", garment: "tee", color: "rosa" },
+    { id: "tops", name: "Tops", group: "Parte superior deportiva", garment: "bra", color: "lavanda" },
+    { id: "pantalones-leggings", name: "Pantalones y leggings", group: "Parte inferior deportiva", garment: "leggings", color: "menta" },
+    { id: "monos", name: "Monos", group: "Conjunto deportivo de una sola pieza", garment: "jumpsuit", color: "melocoton" }
   ];
 
   var PRACTICES = [
@@ -90,7 +91,7 @@
       garment: "tee",
       price: 42,
       priceRange: [38, 48],
-      colors: ["crudo", "verde-hoja", "grafito"],
+      colors: ["crudo", "rosa", "lavanda"],
       sizes: SIZES,
       stock: { XS: 8, S: 12, M: 14, L: 9, XL: 3 },
       practices: ["pilates", "yoga", "fuerza"],
@@ -117,7 +118,7 @@
       garment: "longsleeve",
       price: 48,
       priceRange: [38, 48],
-      colors: ["salvia", "crudo", "tierra"],
+      colors: ["lavanda", "celeste", "crudo"],
       sizes: SIZES,
       stock: { XS: 5, S: 9, M: 0, L: 7, XL: 4 },
       practices: ["yoga", "pilates"],
@@ -144,7 +145,7 @@
       garment: "bra",
       price: 38,
       priceRange: [34, 42],
-      colors: ["verde-hoja", "arena", "bosque", "grafito"],
+      colors: ["rosa", "menta", "lavanda", "melocoton"],
       sizes: SIZES,
       stock: { XS: 6, S: 11, M: 13, L: 8, XL: 2 },
       practices: ["pilates", "yoga", "barre", "fuerza"],
@@ -172,7 +173,7 @@
       garment: "crossbra",
       price: 42,
       priceRange: [34, 42],
-      colors: ["salvia", "crudo", "tierra"],
+      colors: ["lavanda", "rosa", "vainilla"],
       sizes: SIZES,
       stock: { XS: 4, S: 7, M: 9, L: 3, XL: 0 },
       practices: ["barre", "pilates", "yoga"],
@@ -200,7 +201,7 @@
       garment: "leggings",
       price: 54,
       priceRange: [48, 62],
-      colors: ["salvia", "bosque", "grafito", "tierra"],
+      colors: ["lavanda", "rosa", "menta", "celeste"],
       sizes: SIZES,
       stock: { XS: 7, S: 15, M: 16, L: 10, XL: 5 },
       practices: ["pilates", "yoga", "fuerza"],
@@ -227,7 +228,7 @@
       garment: "leggings78",
       price: 52,
       priceRange: [48, 62],
-      colors: ["verde-hoja", "arena", "grafito"],
+      colors: ["melocoton", "verde-hoja", "celeste"],
       sizes: SIZES,
       stock: { XS: 3, S: 8, M: 10, L: 6, XL: 2 },
       practices: ["barre", "pilates"],
@@ -254,7 +255,7 @@
       garment: "widepant",
       price: 58,
       priceRange: [48, 62],
-      colors: ["arena", "crudo", "bosque"],
+      colors: ["vainilla", "crudo", "lavanda"],
       sizes: SIZES,
       stock: { XS: 4, S: 6, M: 8, L: 7, XL: 5 },
       practices: ["yoga"],
@@ -281,7 +282,7 @@
       garment: "jumpsuit",
       price: 78,
       priceRange: [68, 85],
-      colors: ["bosque", "arena", "grafito"],
+      colors: ["menta", "rosa", "lavanda"],
       sizes: SIZES,
       stock: { XS: 3, S: 6, M: 7, L: 4, XL: 1 },
       practices: ["pilates", "barre", "yoga"],
@@ -308,7 +309,7 @@
       garment: "shortsuit",
       price: 68,
       priceRange: [68, 85],
-      colors: ["verde-hoja", "salvia", "grafito"],
+      colors: ["melocoton", "verde-hoja", "celeste"],
       sizes: SIZES,
       stock: { XS: 2, S: 5, M: 6, L: 0, XL: 2 },
       practices: ["barre", "fuerza"],

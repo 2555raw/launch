@@ -31,27 +31,42 @@
 <noscript><div class="tbd-block" style="margin:1rem">Esta tienda necesita JavaScript activado para el carrito, los filtros y la ficha de producto.</div></noscript>
 <main id="main">
 
-<section class="container page-hero">
-  <nav aria-label="Migas de pan"><ol class="breadcrumbs"><li><a href="index.html">Inicio</a></li><li aria-current="page" id="bc-current">Tienda</li></ol></nav>
-  <div class="shop-top">
-    <h1 class="shop-title" id="shop-title" aria-live="polite">Tienda</h1>
-    <div class="shop-tools">
-      <button class="tool-btn" type="button" data-toggle-filters aria-expanded="true" aria-controls="filters"><span class="lbl">Ocultar filtros</span> <span id="filter-count"></span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke-linecap="round"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
-      <label class="select-wrap"><span class="sr-only">Ordenar por</span><select id="sort" aria-label="Ordenar por">
-        <option value="destacados">Destacados</option><option value="novedades">Novedades</option><option value="precio-asc">Precio: menor a mayor</option><option value="precio-desc">Precio: mayor a menor</option>
-      </select></label>
-    </div>
-  </div>
-  <div class="cat-pills" id="cat-pills" role="group" aria-label="Categorías"></div>
+<section class="container page-hero shop-hero">
+  <nav aria-label="Migas de pan"><ol class="breadcrumbs"><li><a href="index.html">Inicio</a></li><li><a href="tienda.html">Tienda</a></li><li aria-current="page" id="bc-current">Todo</li></ol></nav>
+  <h1 class="shop-title" id="shop-title" aria-live="polite">Ropa para yoga y pilates</h1>
+  <p class="shop-intro" id="shop-intro">Prendas de fibras naturales que se mueven contigo en cada postura. Tejidos transpirables, costuras planas que evitan los roces y colores suaves para tu práctica.</p>
+</section>
+<section class="shop-featured" aria-labelledby="shop-title">
+  <div class="feat-rail" id="feat-rail" tabindex="0" aria-label="Prendas destacadas"></div>
+  <button class="feat-next" type="button" data-feat-next aria-label="Ver más destacados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </section>
 <div class="container shop-layout">
   <aside class="filters" id="filters" aria-label="Filtros"></aside>
   <div>
+    <div class="shop-bar">
+      <p class="shop-count" id="shop-count">0 artículos</p>
+      <div class="shop-tools">
+        <button class="tool-btn" type="button" data-toggle-filters aria-expanded="true" aria-controls="filters"><span class="lbl">Ocultar filtros</span> <span id="filter-count"></span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke-linecap="round"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+        <label class="select-wrap select-wrap--plain"><span class="sel-lbl">Ordenar por</span><select id="sort" aria-label="Ordenar por">
+          <option value="destacados">Destacados</option><option value="novedades">Novedades</option><option value="precio-asc">Precio: menor a mayor</option><option value="precio-desc">Precio: mayor a menor</option>
+        </select></label>
+      </div>
+    </div>
     <div class="active-filters" id="active-filters" aria-label="Filtros activos"></div>
-    <div class="product-grid" id="shop-grid" aria-live="polite"></div>
+    <div class="product-grid product-grid--4" id="shop-grid" aria-live="polite"></div>
     <div class="tbd-block" style="margin-top:3.5rem"><strong>Catálogo inicial.</strong> Los productos marcados como «Propuesta provisional» no aparecen en el documento de la marca y se han añadido para completar la estructura de la tienda. Precios elegidos dentro del rango estimado del documento; stock y colores provisionales.</div>
   </div>
 </div>
+<section class="container explore" aria-labelledby="explore-title">
+  <h2 class="explore__title" id="explore-title">Explora más para tu práctica</h2>
+  <div class="explore__grid">
+    <a class="explore__tile" href="tienda.html?categoria=tops"><img src="assets/img/studio-1600.webp" srcset="assets/img/studio-800.webp 800w, assets/img/studio-1600.webp 1200w" sizes="(max-width:720px) 50vw, 25vw" alt="Mujer en postura de pilates con top deportivo" width="1200" height="1802" loading="lazy" decoding="async"><span class="explore__pill">Tops</span></a>
+    <a class="explore__tile" href="tienda.html?categoria=camisetas"><img src="assets/img/calm-1600.webp" srcset="assets/img/calm-800.webp 800w, assets/img/calm-1600.webp 1600w" sizes="(max-width:720px) 50vw, 25vw" alt="Práctica de yoga tranquila con camiseta" width="1600" height="1066" loading="lazy" decoding="async"><span class="explore__pill">Camisetas</span></a>
+    <a class="explore__tile" href="tienda.html?categoria=pantalones-leggings"><img src="assets/img/olive-1600.webp" srcset="assets/img/olive-800.webp 800w, assets/img/olive-1600.webp 1600w" sizes="(max-width:720px) 50vw, 25vw" alt="Postura de yoga con leggings" width="1600" height="1066" loading="lazy" decoding="async"><span class="explore__pill">Leggings y pantalones</span></a>
+    <a class="explore__tile" href="tienda.html?categoria=monos"><img src="assets/img/arches-1600.webp" srcset="assets/img/arches-800.webp 800w, assets/img/arches-1600.webp 1600w" sizes="(max-width:720px) 50vw, 25vw" alt="Equilibrio de barre con mono deportivo" width="1600" height="1068" loading="lazy" decoding="async"><span class="explore__pill">Monos</span></a>
+  </div>
+  <div class="to-top-wrap"><button class="to-top" type="button" data-to-top>Volver arriba <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 15 6-6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+</section>
 
 </main>
 <div id="site-footer"></div>

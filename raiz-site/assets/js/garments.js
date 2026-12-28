@@ -77,6 +77,7 @@
       folds: both(["M112 238 C138 262 172 270 194 256", "M146 120 C148 150 152 176 160 196"]),
       glows: [[152, 222, 34, 28], [248, 222, 34, 28]],
       adjusters: [[140, 124], [244, 124]],
+      bow: [200, 186, 0.62, "front"],
       mark: [200, 306], markSize: 0.55,
       bottom: 330, scale: 1.32, cy: 210
     },
@@ -90,6 +91,7 @@
       seamsB: ["M99 308 C160 320 240 320 301 308", "M100 292 C160 304 240 304 300 292", "M100 258 C150 247 250 247 300 258"],
       folds: both(["M112 240 C138 262 172 270 194 256"]),
       glows: [[152, 222, 34, 28], [248, 222, 34, 28]],
+      bow: [200, 158, 0.8, "back"],
       mark: [200, 306], markSize: 0.55,
       bottom: 330, scale: 1.32, cy: 210
     },
@@ -102,6 +104,7 @@
       linesB: ["M174 75 L226 75"],
       folds: both(["M186 242 C174 224 158 212 138 206", "M124 328 C140 336 156 336 172 328", "M120 446 C136 442 156 442 173 446", "M118 432 C136 428 156 428 174 432", "M122 140 C150 146 170 150 190 150"]),
       glows: [[150, 280, 16, 150], [250, 280, 16, 150], [200, 82, 70, 14]],
+      bow: [200, 100, 0.5, "front"],
       mark: [254, 82], markSize: 0.55, bottom: 472
     },
     leggings78: {
@@ -290,6 +293,20 @@
       s.push('<rect x="' + (p[0] - 1) + '" y="' + (p[1] + 2) + '" width="18" height="9" rx="2.5" fill="#000" opacity=".2" filter="url(#rz-b2)"/>');
       s.push('<rect x="' + p[0] + '" y="' + p[1] + '" width="16" height="8" rx="2.4" fill="' + mix(hex, -0.22) + '"/><rect x="' + (p[0] + 2) + '" y="' + (p[1] + 1.5) + '" width="12" height="1.4" rx=".7" fill="#fff" opacity=".35"/>');
     });
+    // lazo decorativo (detalle «mono» para yoga y pilates)
+    if (def.bow && (def.bow[3] === "both" || (def.bow[3] === "back") === isBack)) {
+      var bx = def.bow[0], by = def.bow[1], bk = def.bow[2] || 1, bc = mix(hex, -0.08), bd = mix(hex, -0.3), bl = mix(hex, 0.3);
+      s.push('<g transform="translate(' + bx + " " + by + ") scale(" + bk + ')">');
+      s.push('<path d="M-2 2 C-8 14 -10 26 -16 38 L-6 36 L-2 42 C0 28 2 16 2 2 Z" fill="' + bd + '" opacity=".9"/>');
+      s.push('<path d="M2 2 C8 14 12 26 18 36 L8 35 L4 41 C2 28 0 16 -2 2 Z" fill="' + bc + '"/>');
+      s.push('<g filter="url(#rz-b2)" opacity=".25"><path d="M0 2 C-14 -12 -34 -16 -34 0 C-34 14 -14 12 0 2 Z M0 2 C14 -12 34 -16 34 0 C34 14 14 12 0 2 Z" fill="#000" transform="translate(1.5 3)"/></g>');
+      s.push('<path d="M0 2 C-14 -12 -34 -16 -34 0 C-34 14 -14 12 0 2 Z" fill="' + bc + '"/>');
+      s.push('<path d="M0 2 C14 -12 34 -16 34 0 C34 14 14 12 0 2 Z" fill="' + bc + '"/>');
+      s.push('<path d="M-4 1 C-14 -6 -24 -8 -26 -2" stroke="' + bd + '" stroke-width="2" fill="none" opacity=".45" stroke-linecap="round"/><path d="M4 1 C14 -6 24 -8 26 -2" stroke="' + bd + '" stroke-width="2" fill="none" opacity=".45" stroke-linecap="round"/>');
+      s.push('<path d="M-28 -6 C-22 -10 -14 -8 -8 -3" stroke="' + bl + '" stroke-width="2.2" fill="none" opacity=".6" stroke-linecap="round"/><path d="M28 -6 C22 -10 14 -8 8 -3" stroke="' + bl + '" stroke-width="2.2" fill="none" opacity=".6" stroke-linecap="round"/>');
+      s.push('<rect x="-6" y="-4" width="12" height="12" rx="4" fill="' + bd + '"/><rect x="-5" y="-3" width="10" height="4" rx="2" fill="' + bl + '" opacity=".5"/>');
+      s.push("</g>");
+    }
     // cordón
     if (def.drawstring && !isBack) {
       var c = L > 0.6 ? mix(hex, -0.3) : mix(hex, 0.5);

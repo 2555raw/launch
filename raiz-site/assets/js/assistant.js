@@ -170,10 +170,12 @@
       var colorHit = null;
       Object.keys(D.COLORS).forEach(function (cid) {
         var n = norm(D.COLORS[cid].name);
-        if (t.indexOf(n) !== -1 || (cid === "verde-hoja" && /\bverde\b/.test(t) && t.indexOf("bosque") === -1 && t.indexOf("salvia") === -1)) colorHit = colorHit || cid;
+        if (t.indexOf(n) !== -1 || t.indexOf(cid) !== -1) colorHit = colorHit || cid;
       });
-      if (has(t, ["negro", "oscuro", "gris"])) colorHit = colorHit || "grafito";
-      if (has(t, ["blanco", "beige", "crema"])) colorHit = colorHit || (t.indexOf("beige") !== -1 ? "arena" : "crudo");
+      var ALIAS = { rosa: ["rosa", "rosita", "pink"], lavanda: ["lila", "morado", "violeta", "malva"], menta: ["menta", "verde agua"], celeste: ["azul", "celeste", "cielo"],
+        melocoton: ["naranja", "coral", "salmon", "melocoton"], vainilla: ["amarillo", "vainilla", "mantequilla"], "verde-hoja": ["verde"], crudo: ["blanco", "beige", "crema", "neutro"] };
+      Object.keys(ALIAS).forEach(function (cid) { if (!colorHit && has(t, ALIAS[cid])) colorHit = cid; });
+      if (has(t, ["pastel"])) { list = list.filter(function (p) { return p.colors.length; }); filtered = true; }
       if (colorHit) { list = list.filter(function (p) { return p.colors.indexOf(colorHit) !== -1; }); filtered = true; }
       if (has(t, ["nuevo", "novedad", "novedades", "ultimo", "recien"])) { list = list.filter(function (p) { return p.isNew; }); filtered = true; }
       if (has(t, ["vendido", "popular", "favorito de", "top ventas", "exito"])) { list = list.filter(function (p) { return p.bestseller; }); filtered = true; }

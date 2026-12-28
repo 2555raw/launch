@@ -246,26 +246,47 @@
       return url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener" aria-label="' + label + '">' + icon + "</a>"
         : '<a href="contacto.html#pendientes" aria-label="' + label + ' (enlace pendiente)" title="Enlace pendiente">' + icon + "</a>";
     };
+    var V = [
+      ['<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M16 4c7 4.5 7.6 13.5 0 18.5C8.4 17.5 9 8.5 16 4Z" stroke-linejoin="round"/><path d="M16 9v20m0-5c-2.6 1.4-4.4 3.2-5.2 5.5M16 24c2.6 1.4 4.4 3.2 5.2 5.5" stroke-linecap="round"/></svg>', "Solo fibras naturales en lo que toca tu piel.", "Ver composición", "tienda.html"],
+      ['<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 26 26 6M21 6h5v5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 18c3 0 6 3 6 6" stroke-linecap="round" stroke-dasharray="2 3"/></svg>', "Costuras planas que evitan los roces.", "Guía de tallas", "guia-tallas.html"],
+      ['<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 11h18l-1.6 15H8.6L7 11Z" stroke-linejoin="round"/><path d="M12 11V9a4 4 0 0 1 8 0v2" stroke-linecap="round"/></svg>', "Packaging de bioplástico vegetal y papel reciclado.", "Envíos", "envios.html"],
+      ['<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M16 28s9-8.2 9-15a9 9 0 0 0-18 0c0 6.8 9 15 9 15Z" stroke-linejoin="round"/><circle cx="16" cy="13" r="3.2"/></svg>', "Diseñado por dos socias en " + esc(c.city) + ".", "Nuestra historia", "nosotros.html"],
+      ['<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 16s5-8 13-8 13 8 13 8-5 8-13 8S3 16 3 16Z" stroke-linejoin="round"/><circle cx="16" cy="16" r="4"/></svg>', "Transparencia sobre lo que llevas puesto.", "Preguntas frecuentes", "faq.html"]
+    ];
+    var pill = function (href, label) { return '<a class="f-pill" href="' + href + '">' + label + "</a>"; };
     slot.outerHTML =
-      '<footer class="site-footer"><div class="container">' +
-        '<div class="footer-top">' +
-          '<div class="footer-brand"><a class="brand" href="index.html">' + LOGO + "</a>" +
-            "<p>Ropa deportiva sostenible elaborada con fibras naturales, pensada para pilates, yoga, barre y entrenamiento de fuerza. Bienestar, responsabilidad medioambiental y transparencia sobre lo que toca tu piel.</p>" +
-            '<div class="footer-social">' + social(c.instagram, "Instagram", I.instagram) + social(c.tiktok, "TikTok", I.tiktok) + "</div>" +
-          "</div>" +
-          '<div class="footer-col"><h3>Tienda</h3><ul>' +
+      '<footer class="site-footer site-footer--v2">' +
+        '<div class="container f-values">' + V.map(function (v) {
+          return '<div class="f-value">' + v[0] + "<h3>" + v[1] + '</h3><a href="' + v[3] + '">' + v[2] + "</a></div>";
+        }).join("") + "</div>" +
+        '<div class="container f-main">' +
+          '<div class="f-col f-news"><h2>Suscripción a la newsletter</h2>' +
+            "<p>Suscríbete para enterarte de lanzamientos, nuevos colores y rutinas de práctica.</p>" +
+            '<form class="f-nl" data-newsletter novalidate>' +
+              '<label class="f-nl__field"><span>Correo electrónico *</span><span class="nl-form__row"><input type="email" name="email" autocomplete="email" required></span></label>' +
+              '<label class="checkbox-line"><input type="checkbox" name="ok" required> <span>Acepto recibir comunicaciones de Raíz y la <a href="privacidad.html">Política de privacidad</a>. Puedo darme de baja cuando quiera.</span></label>' +
+              '<button class="f-btn" type="submit">Suscribirme</button>' +
+              '<p class="form-status" role="status" aria-live="polite"></p>' +
+            "</form></div>" +
+          '<div class="f-col"><h2>Ayuda</h2><div class="f-pills">' +
+            pill("contacto.html", "Atención al cliente") + pill("envios.html", "Envío") + pill("faq.html", "Preguntas frecuentes") + pill("envios.html", "Devoluciones") +
+            pill("guia-tallas.html", "Guía de tallas") + pill("cuenta.html", "Iniciar sesión") + pill("contacto.html#contact-form", "Formulario de contacto") +
+            '<button class="f-pill" type="button" data-open-assistant>Asistente</button>' +
+          "</div></div>" +
+          '<div class="f-col f-info"><h2>Información</h2><ul>' +
+            '<li><a href="nosotros.html">Sobre nosotras</a></li>' +
             D.CATEGORIES.map(function (x) { return '<li><a href="tienda.html?categoria=' + x.id + '">' + esc(x.name) + "</a></li>"; }).join("") +
-            '<li><a href="tienda.html?novedades=1">Novedades</a></li></ul></div>' +
-          '<div class="footer-col"><h3>Ayuda</h3><ul>' +
-            '<li><a href="faq.html">Preguntas frecuentes</a></li><li><a href="envios.html">Envíos y devoluciones</a></li><li><a href="guia-tallas.html">Guía de tallas</a></li><li><a href="contacto.html">Contacto</a></li></ul></div>' +
-          '<div class="footer-col"><h3>Raíz</h3><ul>' +
-            '<li><a href="nosotros.html">Sobre nosotras</a></li><li><a href="terminos.html">Términos y condiciones</a></li><li><a href="privacidad.html">Política de privacidad</a></li><li><a href="cookies.html">Política de cookies</a></li><li><button type="button" data-open-consent>Configuración de cookies</button></li></ul></div>' +
+            '<li><a href="tienda.html?novedades=1">Novedades</a></li>' +
+          "</ul><ul>" +
+            '<li><a href="terminos.html">Términos y condiciones</a></li><li><a href="privacidad.html">Política de privacidad</a></li><li><a href="cookies.html">Política de cookies</a></li><li><button type="button" data-open-consent>Configuración de cookies</button></li>' +
+            "<li>" + social(c.instagram, "Instagram", I.instagram) + " " + social(c.tiktok, "TikTok", I.tiktok) + "</li>" +
+          "</ul></div>" +
         "</div>" +
-        '<div class="footer-word" aria-hidden="true">RAÍZ</div>' +
-        '<div class="footer-bottom"><p>© ' + new Date().getFullYear() + " Raíz · " + esc(c.city) + ", España</p>" +
+        '<div class="container f-bottom"><p>© ' + new Date().getFullYear() + " Raíz · " + esc(c.legalForm) + " · " + esc(c.city) + ', España</p>' +
           '<div class="footer-pay" aria-label="Métodos de pago previstos"><span class="pay-chip">VISA</span><span class="pay-chip">MC</span><span class="pay-chip">PayPal</span><span class="pay-chip"> Pay</span></div>' +
+          '<a class="f-brand" href="index.html" aria-label="Raíz, inicio">' + LOGO + "</a>" +
         "</div>" +
-      "</div></footer>";
+      "</footer>";
   }
 
   /* ---------------------------------------------------------- comportamiento */
@@ -401,11 +422,12 @@
           var col = color(cid);
           return '<button type="button" data-swatch="' + cid + '" style="background:' + col.hex + '" aria-pressed="' + (cid === c0) + '" aria-label="Color ' + col.name + '" title="' + col.name + '"></button>';
         }).join("") + "</div>") +
-        (p.source === "provisional" && !opts.compact ? '<span class="card__tag">Propuesta provisional</span>' : (p.isNew && !opts.compact ? '<span class="card__tag">Colección 01</span>' : "")) +
         '<h3 class="card__name"><a href="' + productUrl(p, c0) + '">' + esc(p.name) + "</a></h3>" +
-        '<p class="card__meta">' + esc(cat.name) + " · " + p.colors.length + " colores</p>" +
-        (opts.compact ? "" : '<p class="card__comp">' + esc(p.compShort) + "</p>") +
         '<p class="card__price">' + money(p.price) + "</p>" +
+        (opts.compact ? "" : '<div class="card__tags">' +
+          [p.compShort].concat((p.features || []).slice(0, 1)).filter(Boolean).map(function (t) { return '<span class="card__chip">' + esc(t.toLowerCase().replace(/^100 % orgánico$/, "100 % orgánico")) + "</span>"; }).join("") +
+          (p.source === "provisional" ? '<span class="card__chip card__chip--tbd" title="No aparece en el documento de la marca">propuesta provisional</span>' : "") +
+        "</div>") +
       "</div></article>";
   }
 

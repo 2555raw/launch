@@ -119,15 +119,26 @@
       res.sort(sorters[S.sort] || sorters.destacados);
 
       // título
-      var title = "Tienda";
-      if (S.cat.length === 1) title = r.category(S.cat[0]).name;
+      var title = "Ropa para yoga y pilates";
+      var INTRO = {
+        "": "Prendas de fibras naturales que se mueven contigo en cada postura. Tejidos transpirables, costuras planas que evitan los roces y colores suaves para tu práctica.",
+        camisetas: "Camisetas ligeras de tejido orgánico, con caída limpia y costuras planas. Para empezar la clase cómoda y terminarla igual.",
+        tops: "Tops con sujeción que acompaña sin apretar, tirantes ajustables y detalles delicados. Pensados para pilates, yoga y barre.",
+        "pantalones-leggings": "Con una cintura alta que se adapta a tu cuerpo y a tu práctica, nuestros leggings destacan por su flexibilidad y su tacto suave. Costuras planas para olvidarte de los roces.",
+        monos: "Una sola pieza, cero ajustes durante la clase. Monos de fibras naturales que acompañan cada estiramiento."
+      };
+      var intro = INTRO[""];
+      if (S.cat.length === 1) { title = r.category(S.cat[0]).name; intro = INTRO[S.cat[0]] || intro; }
       else if (S.prac.length === 1 && !S.cat.length) title = "Para " + D.PRACTICES.find(function (x) { return x.id === S.prac[0]; }).name.toLowerCase();
       else if (S.isNew && !S.cat.length) title = "Novedades";
       else if (S.best && !S.cat.length) title = "Más vendidos";
       if (S.q) title = "Resultados para «" + S.q + "»";
-      $("#shop-title").innerHTML = r.esc(title) + " <small>(" + res.length + ")</small>";
+      $("#shop-title").textContent = title;
+      var ie = $("#shop-intro"); if (ie) ie.textContent = intro;
+      var ce = $("#shop-count"); if (ce) ce.textContent = res.length + (res.length === 1 ? " artículo" : " artículos");
       setMeta(title + " | Raíz, ropa deportiva de fibras naturales");
-      var bc = $("#bc-current"); if (bc) bc.textContent = title;
+      var bc = $("#bc-current"); if (bc) bc.textContent = S.cat.length === 1 || S.q || S.isNew || S.best || S.prac.length === 1 ? title : "Todo";
+      renderFeatured(res);
 
       // color preferente en tarjetas si se filtra por color
       grid.innerHTML = res.length ? res.map(function (p) {
@@ -178,18 +189,47 @@
 
     function toggleIn(arr, v) { var i = arr.indexOf(v); if (i > -1) arr.splice(i, 1); else arr.push(v); }
 
-    // pastillas de categoría
-    var pills = $("#cat-pills");
-    pills.innerHTML = '<button class="cat-pill" type="button" data-cat-pill="" aria-pressed="false"><span class="cat-pill__thumb">' + r.I.leaf.replace("<svg", '<svg style="width:18px;height:18px;color:var(--forest)"') + "</span>Todo</button>" +
-      D.CATEGORIES.map(function (c) {
-        return '<button class="cat-pill" type="button" data-cat-pill="' + c.id + '" aria-pressed="false"><span class="cat-pill__thumb">' + window.RAIZ_GARMENTS.render(c.garment, r.color(c.color), { view: "front", label: "" }) + "</span>" + r.esc(c.name) + "</button>";
+    // carrusel de destacados (estilo editorial, con fondo de color)
+    var FEAT_BG = { rosa: "#dbe7df", crudo: "#d8e6de", lavanda: "#e9e1d5", menta: "#ecdfe6", celeste: "#efe4d6", melocoton: "#dde6ef", vainilla: "#e2dff0", "verde-hoja": "#efdfe2" };
+    function renderFeatured(res) {
+      var rail = $("#feat-rail"); if (!rail) return;
+      var src = res.length ? res : D.PRODUCTS;
+      var feat = src.slice().sort(function (a, b) { return (b.bestseller - a.bestseller) || (b.isNew - a.isNew); }).slice(0, 8);
+      rail.innerHTML = feat.map(function (p) {
+        var c = p.colors[0];
+        return '<article class="feat-card">' +
+          '<a class="feat-card__media" href="' + r.productUrl(p, c) + '" style="background:' + (FEAT_BG[c] || "#dfe8e2") + '" tabindex="-1" aria-hidden="true">' + r.garment(p, c, "front") + "</a>" +
+          '<h3 class="feat-card__name"><a href="' + r.productUrl(p, c) + '">' + r.esc(p.name) + "</a></h3>" +
+          '<p class="feat-card__line">' + r.esc((p.tagline || "").replace(/\.$/, "")) + "</p>" +
+          '<p class="feat-card__line">' + r.esc(p.compShort || "") + "</p>" +
+          '<a class="feat-card__btn" href="' + r.productUrl(p, c) + '">Ver</a>' +
+        "</article>";
       }).join("");
-    pills.addEventListener("click", function (e) {
-      var b = e.target.closest("[data-cat-pill]"); if (!b) return;
-      var id = b.getAttribute("data-cat-pill");
-      S.cat = id ? [id] : [];
-      renderFilters(); apply();
+      rail.scrollLeft = 0;
+    }
+    var nextBtn = $("[data-feat-next]");
+    if (nextBtn) nextBtn.addEventListener("click", function () {
+      var rail = $("#feat-rail"), step = rail.clientWidth * 0.8;
+      if (rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4) rail.scrollTo({ left: 0, behavior: "smooth" });
+      else rail.scrollBy({ left: step, behavior: r.reduceMotion ? "auto" : "smooth" });
     });
+    var top = $("[data-to-top]");
+    if (top) top.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: r.reduceMotion ? "auto" : "smooth" }); var h = $("#shop-title"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } });
+
+    // pastillas de categoría (si existen en la página)
+    var pills = $("#cat-pills");
+    if (pills) {
+      pills.innerHTML = '<button class="cat-pill" type="button" data-cat-pill="" aria-pressed="false"><span class="cat-pill__thumb">' + r.I.leaf.replace("<svg", '<svg style="width:18px;height:18px;color:var(--forest)"') + "</span>Todo</button>" +
+        D.CATEGORIES.map(function (c) {
+          return '<button class="cat-pill" type="button" data-cat-pill="' + c.id + '" aria-pressed="false"><span class="cat-pill__thumb">' + window.RAIZ_GARMENTS.render(c.garment, r.color(c.color), { view: "front", label: "" }) + "</span>" + r.esc(c.name) + "</button>";
+        }).join("");
+      pills.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-cat-pill]"); if (!b) return;
+        var id = b.getAttribute("data-cat-pill");
+        S.cat = id ? [id] : [];
+        renderFilters(); apply();
+      });
+    }
 
     renderFilters();
     apply();

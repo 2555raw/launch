@@ -1,6 +1,5 @@
 import { config } from "@/lib/config";
 import { Aurora } from "@/components/Aurora";
-import { AuroraSky } from "@/components/AuroraSky";
 import { Nav } from "@/components/landing/Nav";
 import { HeroComposer } from "@/components/landing/HeroComposer";
 import { ModelsRow } from "@/components/landing/ModelsRow";
@@ -21,10 +20,9 @@ export default async function Home() {
   const signedIn = Boolean(user);
   const t = await getT();
   return (
-    <main className="relative overflow-x-hidden">
-      <AuroraSky />
+    <main className="relative overflow-x-hidden bg-black">
       <div className="relative min-h-[100svh]">
-        <Aurora variant="hero" className="opacity-90 [mask-image:linear-gradient(180deg,#000_65%,transparent)]" />
+        <Aurora variant="hero" className="[mask-image:linear-gradient(180deg,#000_55%,transparent_92%)]" />
         <Nav signedIn={signedIn} social={config.social} />
         <div className="relative z-10 mx-auto flex max-w-[1280px] flex-col items-center px-5 pb-28 pt-[9vh] text-center sm:pt-[13vh]">
           <h1 className="text-[40px] font-semibold leading-[1.02] tracking-tightest text-white sm:text-[56px] lg:text-[64px]">

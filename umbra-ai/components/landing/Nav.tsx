@@ -19,28 +19,26 @@ export function Nav({ signedIn, social }: { signedIn: boolean; social: { x: stri
   const links = [
     [t("Product"), "/#product"],
     [t("Models"), "/#models"],
-    ["Robinhood Chain", "/#chain"],
-    [t("Privacy"), "/privacy"],
     [t("Developers"), "/docs"],
     [t("Roadmap"), "/roadmap"],
   ];
   return (
-    <header className="relative z-20 mx-auto flex h-[64px] max-w-[1180px] items-center justify-between px-5 sm:px-8">
-      <Link href="/" className="text-[19px] text-white" aria-label={t("Umbra, home")}><Logo /></Link>
-      <nav className="hidden items-center gap-6 text-[15px] text-neutral-300 md:flex" aria-label={t("Main")}>
+    <header className="relative z-20 mx-auto flex h-[58px] max-w-[1100px] items-center justify-between px-5 sm:px-8">
+      <Link href="/" className="text-[16px] text-white" aria-label={t("Umbra, home")}><Logo /></Link>
+      <nav className="hidden items-center gap-5 text-[13.5px] text-neutral-300 md:flex" aria-label={t("Main")}>
         {links.map(([l, h]) => (
           <Link key={h} href={h} className="transition hover:text-white">{l}</Link>
         ))}
         <span className="h-4 w-px bg-white/15" />
-        <a href={social.x} target="_blank" rel="noopener noreferrer" aria-label="X" className="transition hover:text-white"><XIcon className="h-[15px] w-[15px]" /></a>
-        <a href={social.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="transition hover:text-white"><GitHubIcon className="h-[17px] w-[17px]" /></a>
+        <a href={social.x} target="_blank" rel="noopener noreferrer" aria-label="X" className="transition hover:text-white"><XIcon className="h-[13px] w-[13px]" /></a>
+        <a href={social.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="transition hover:text-white"><GitHubIcon className="h-[15px] w-[15px]" /></a>
         <LangSwitch className="-mx-1 text-neutral-300 hover:bg-white/[0.06] hover:text-white" />
         {signedIn ? (
-          <Link href="/chat" className="rounded-[10px] bg-white/[0.08] px-3.5 py-2 font-semibold text-white transition hover:bg-white/[0.14]">{t("Open chat")}</Link>
+          <Link href="/chat" className="rounded-[9px] bg-white/[0.08] px-3 py-1.5 font-semibold text-white transition hover:bg-white/[0.14]">{t("Open chat")}</Link>
         ) : (
           <>
             <button onClick={openLogin} className="transition hover:text-white">{t("Sign in")}</button>
-            <button onClick={openLogin} className="rounded-[10px] bg-white/[0.08] px-3.5 py-2 font-semibold text-white backdrop-blur transition hover:bg-white/[0.14]">{t("Try Umbra")}</button>
+            <button onClick={openLogin} className="rounded-[9px] bg-white/[0.08] px-3 py-1.5 font-semibold text-white backdrop-blur transition hover:bg-white/[0.14]">{t("Try Umbra")}</button>
           </>
         )}
       </nav>

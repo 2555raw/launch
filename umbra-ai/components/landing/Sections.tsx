@@ -2,8 +2,8 @@ import { Aurora } from "../Aurora";
 
 export function Section({ id, title, sub, children, captions }: { id?: string; title: string; sub: string; children: React.ReactNode; captions?: [string, string][]; }) {
   return (
-    <section id={id} className="mx-auto max-w-[1100px] scroll-mt-24 px-5 sm:px-8">
-      <h2 className="text-[30px] font-semibold leading-[1.12] tracking-[-0.035em] text-white sm:text-[40px]">
+    <section id={id} className="mx-auto max-w-[1000px] scroll-mt-24 px-5 sm:px-8">
+      <h2 className="text-[26px] font-semibold leading-[1.12] tracking-[-0.035em] text-white sm:text-[34px]">
         {title}
         <br />
         <span className="text-neutral-400">{sub}</span>

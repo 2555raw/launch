@@ -22,9 +22,11 @@ export function HeroComposer({ signedIn }: { signedIn: boolean }) {
   const [text, setText] = useState("");
   const [ex, setEx] = useState(0);
   const [log, setLog] = useState<string>("");
+  const [left, setLeft] = useState<number | null>(null);
 
   useEffect(() => {
     const t = setInterval(() => setEx((i) => (i + 1) % EXAMPLES.length), 4200);
+    fetch("/api/session").then((r) => r.json()).then((j) => setLeft(j.remaining ?? j.limit ?? null)).catch(() => {});
     fetch("/api/privacy/logs").then((r) => r.json()).then((j) => setLog(j.lines?.[0] || "")).catch(() => {});
     return () => clearInterval(t);
   }, []);
@@ -40,8 +42,8 @@ export function HeroComposer({ signedIn }: { signedIn: boolean }) {
   const head = log.replace(/\s*rid=[0-9a-f]+/, "");
 
   return (
-    <div className="mx-auto w-full max-w-[720px] text-left rounded-[26px] border border-white/[0.08] bg-[#121212]/85 p-1.5 shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)] backdrop-blur-xl">
-      <div className="px-4 pb-2 pt-2.5 text-[13px] text-neutral-300">{t("No history · No memory · No tracking")}</div>
+    <div className="mx-auto w-full max-w-[660px] text-left rounded-[26px] border border-white/[0.08] bg-[#121212]/85 p-1.5 shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)] backdrop-blur-xl">
+      <div className="px-4 pb-2 pt-2.5 text-[13px] text-neutral-300">{left == null ? "\u00a0" : t(left === 1 ? "{n} free message left" : "{n} free messages left", { n: left })}</div>
       <div className="rounded-[20px] border border-white/[0.07] bg-[#181818]">
         <label htmlFor="hero-q" className="sr-only">{t("Type your question")}</label>
         <textarea

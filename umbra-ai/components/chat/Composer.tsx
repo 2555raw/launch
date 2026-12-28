@@ -114,7 +114,7 @@ export function Composer(p: Props) {
       }}
     >
       <div className="flex items-center justify-between px-5 pb-2 pt-3 text-[13px] text-muted">
-        <span>{p.remaining == null ? t("No history: this chat disappears when you close the tab") : t("{n} of {limit} messages left this hour", { n: p.remaining, limit: p.limit })}</span>
+        <span>{p.remaining == null ? t("No history: this chat disappears when you close the tab") : t(p.remaining === 1 ? "{n} free message left" : "{n} free messages left", { n: p.remaining })}</span>
         {hasImages && <span className="hidden text-[12px] text-faint sm:inline">{t("Images need a model with vision")}</span>}
       </div>
       {(atts.length > 0 || reading || note) && (
@@ -179,7 +179,7 @@ export function Composer(p: Props) {
           className="max-h-[220px] min-h-[40px] flex-1 resize-none bg-transparent px-2 py-2 text-[15.5px] leading-6 text-fg placeholder:text-muted focus:outline-none"
         />
         <div className="mb-0.5 flex shrink-0 items-center gap-0.5">
-          <ModelMenu models={p.models} value={p.settings.model} privateOnly={p.settings.privateOnly} onChange={(model) => p.setSettings({ model })} />
+          <ModelMenu models={p.models} value={p.settings.model} privateOnly={p.settings.privateOnly} onChange={(model) => p.setSettings({ model })} onPrivateChange={(privateOnly) => p.setSettings({ privateOnly })} />
           <button onClick={() => (listening ? recRef.current?.stop() : startMic())} aria-label={listening ? t("Stop dictation") : t("Dictate by voice")} className={`grid h-9 w-9 place-items-center rounded-lg hover:bg-raised ${listening ? "text-ember" : "text-muted hover:text-fg"}`}>
             <Mic className={`h-[18px] w-[18px] ${listening ? "animate-pulseDot" : ""}`} />
           </button>

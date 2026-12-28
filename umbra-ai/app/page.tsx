@@ -1,3 +1,4 @@
+import { config } from "@/lib/config";
 import { Aurora } from "@/components/Aurora";
 import { AuroraSky } from "@/components/AuroraSky";
 import { Nav } from "@/components/landing/Nav";
@@ -23,15 +24,15 @@ export default async function Home() {
     <main className="relative overflow-x-hidden">
       <AuroraSky />
       <div className="relative min-h-[100svh]">
-        <Aurora variant="hero" className="opacity-80 [mask-image:linear-gradient(180deg,#000_65%,transparent)]" />
-        <Nav signedIn={signedIn} />
+        <Aurora variant="hero" className="opacity-90 [mask-image:linear-gradient(180deg,#000_65%,transparent)]" />
+        <Nav signedIn={signedIn} social={config.social} />
         <div className="relative z-10 mx-auto flex max-w-[1280px] flex-col items-center px-5 pb-28 pt-[9vh] text-center sm:pt-[13vh]">
-          <h1 className="text-[46px] font-semibold leading-[1.02] tracking-tightest text-white sm:text-[68px] lg:text-[76px]">
+          <h1 className="text-[40px] font-semibold leading-[1.02] tracking-tightest text-white sm:text-[56px] lg:text-[64px]">
             {t("Private chats,")}
             <br />
             {t("leading models.")}
           </h1>
-          <p className="mt-6 text-[16px] text-white/90 sm:text-[17px]">{t("AI with no memory and no history. Local by default, external only if you turn it on.")}</p>
+          <p className="mt-5 text-[15px] text-white/90 sm:text-[16px]">{t("AI with no memory and no history. Local by default, external only if you turn it on.")}</p>
           <div className="mt-8 w-full">
             <HeroComposer signedIn={signedIn} />
           </div>
@@ -109,7 +110,7 @@ export default async function Home() {
         <section className="mx-auto grid max-w-[1100px] items-center gap-10 px-5 sm:px-8 lg:grid-cols-[1.25fr_1fr]">
           <RunLocally />
           <div>
-            <h2 className="text-[30px] font-semibold leading-[1.12] tracking-[-0.035em] text-white sm:text-[40px]">
+            <h2 className="text-[26px] font-semibold leading-[1.12] tracking-[-0.035em] text-white sm:text-[34px]">
               {t("Run it on your machine.")}
               <br />
               <span className="text-neutral-400">{t("One model, one command.")}</span>

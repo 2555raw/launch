@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-28T20:10:01.926Z",
+  "date": "2026-12-28T20:27:37.264Z",
   "base": "http://localhost:3000",
-  "gated": null,
+  "gated": "http://localhost:3001",
   "results": [
     {
       "name": "Landing loads in English by default",
@@ -21,7 +21,7 @@
     {
       "name": "Chain status API reads Robinhood Chain (4663)",
       "pass": true,
-      "extra": "block 148586673, 0.0200 gwei"
+      "extra": "block 148595891, 0.0205 gwei"
     },
     {
       "name": "Language switch shows Chinese",
@@ -44,14 +44,14 @@
       "extra": ""
     },
     {
-      "name": "Robinhood Chain wallet is the primary sign-in",
+      "name": "Sign-in page shows Google and email, wallet under More ways",
       "pass": true,
       "extra": ""
     },
     {
       "name": "A 12-word phrase is generated",
       "pass": true,
-      "extra": "kiss diet …"
+      "extra": "opera clown …"
     },
     {
       "name": "The landing question reaches the chat",
@@ -71,7 +71,7 @@
     {
       "name": "Stop cuts the generation",
       "pass": true,
-      "extra": "3 chars"
+      "extra": "29 chars"
     },
     {
       "name": "Retry regenerates the last answer",
@@ -177,6 +177,16 @@
       "name": "CSP header with nonce",
       "pass": true,
       "extra": ""
+    },
+    {
+      "name": "Gated server: only wallet sign-in is offered",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Gated server refuses a wallet without the token",
+      "pass": true,
+      "extra": "To sign in you need at least 1 USDG on Robinhood Chain. This wallet holds 0."
     },
     {
       "name": "Mobile: no horizontal scroll",

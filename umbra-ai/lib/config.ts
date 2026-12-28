@@ -69,12 +69,16 @@ export const config = {
   isProd,
   appUrl: (env.APP_URL || "http://localhost:3000").replace(/\/$/, ""),
   appName: env.APP_NAME || "Umbra",
+  social: {
+    x: env.SOCIAL_X_URL || "https://x.com/",
+    github: env.SOCIAL_GITHUB_URL || "https://github.com/2555raw/launch",
+  },
   trustProxy: bool(env.TRUST_PROXY, false),
   sessionSecret: secrets.session,
   authPepper: secrets.pepper,
   sessionTtlHours: int(env.SESSION_TTL_HOURS, 24, 1, 24 * 30),
   allowRegistration: bool(env.ALLOW_REGISTRATION, true),
-  messagesPerHour: int(env.RATE_LIMIT_MESSAGES_PER_HOUR, 100, 1, 100000),
+  messagesPerHour: int(env.RATE_LIMIT_MESSAGES_PER_HOUR, 20, 1, 100000),
   maxInputChars: int(env.MAX_INPUT_CHARS, 200_000, 1000, 2_000_000),
 
   google: {

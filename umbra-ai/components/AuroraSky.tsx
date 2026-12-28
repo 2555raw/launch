@@ -14,7 +14,8 @@ const ribbons = [
 
 export function AuroraSky() {
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#090807]">
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#050505]">
+      <div className="absolute inset-0 opacity-[0.22]">
       {ribbons.map((r, i) => (
         <div
           key={i}
@@ -35,6 +36,7 @@ export function AuroraSky() {
           }
         />
       ))}
+      </div>
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(9,8,7,.55)_100%)]" />
       <div className="grain absolute inset-0" />
     </div>

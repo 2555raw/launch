@@ -4,6 +4,7 @@ import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { ArrowLeft, Check, ChevronDown, Copy, KeyRound, Loader2, Wallet, X } from "lucide-react";
 import { useApp } from "../AppState";
 import { Aurora } from "../Aurora";
+import { Logo } from "../Logo";
 import { LoginPreview } from "./LoginPreview";
 import { BrandIcon } from "../BrandIcon";
 import { ROBINHOOD_CHAIN } from "@/lib/chain";
@@ -99,10 +100,12 @@ export function LoginModal() {
 
   const m = methods;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm animate-fadeUp" onMouseDown={(e) => e.target === e.currentTarget && !newPhrase && close()}>
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="login-title" className="relative grid w-full max-w-[960px] overflow-hidden rounded-[22px] border border-white/[0.07] bg-[#050505] shadow-2xl md:grid-cols-[400px_1fr]">
-        <div className="relative flex min-h-[520px] flex-col px-8 pb-7 pt-9 sm:px-10">
-          <button onClick={close} aria-label={t("Close")} className="absolute right-4 top-4 rounded-full p-1.5 text-neutral-500 transition hover:bg-white/5 hover:text-white">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#121110] animate-fadeUp">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="login-title" className="relative grid min-h-full lg:grid-cols-2">
+        <div className="relative px-6 pb-10 pt-6 sm:px-8">
+          <a href="/" className="text-[16px] text-white" aria-label={t("Umbra, home")}><Logo /></a>
+        <div className="relative mx-auto flex w-full max-w-[480px] flex-col pt-[12vh] lg:pt-[18vh]">
+          <button onClick={close} aria-label={t("Close")} className="absolute right-0 top-[calc(12vh-6px)] rounded-full p-1.5 text-neutral-500 transition hover:bg-white/5 hover:text-white lg:top-[calc(18vh-6px)]">
             <X className="h-4 w-4" />
           </button>
 
@@ -114,33 +117,22 @@ export function LoginModal() {
 
           {view === "main" && (
             <>
-              <h2 id="login-title" className="text-[22px] font-semibold tracking-[-0.02em] text-white">{t("Private AI with no memory")}</h2>
-              <p className="mt-1 text-[14px] text-neutral-400">{t("Sign in or create an account")}</p>
+              <h2 id="login-title" className="text-[27px] font-semibold tracking-[-0.03em] text-white">{t("Private AI with no memory")}</h2>
+              <p className="mt-2 text-[15px] text-neutral-300">{t("Sign in or create an account")}</p>
 
               <div className="mt-7 space-y-3">
-                {m?.wallet && (
-                  <>
-                    <button
-                      onClick={openWallets}
-                      className="flex h-11 w-full items-center justify-center gap-2.5 rounded-[10px] bg-[#ccff00] text-[14px] font-semibold text-[#1c180d] transition hover:brightness-95"
-                    >
-                      <img src={ROBINHOOD_CHAIN.logo} alt="" className="h-5 w-5 rounded" /> {t("Connect wallet · Robinhood Chain")}
-                    </button>
-                    {m.gate && <p className="text-center text-[11.5px] text-[#e4ff80]/80">{t("Access needs at least {min} {symbol} on Robinhood Chain.", { min: m.gate.min, symbol: m.gate.symbol })}</p>}
-                  </>
-                )}
-                {(m?.google || m?.email || m?.passphrase) && <div className="flex items-center gap-3 py-1 text-[12px] text-neutral-500"><span className="h-px flex-1 bg-white/[0.06]" />{t("or")}<span className="h-px flex-1 bg-white/[0.06]" /></div>}
                 {m && !m.wallet && !m.google && !m.email && !m.passphrase && <p className="text-center text-[12.5px] text-neutral-400">{t("No sign-in method is enabled on this server.")}</p>}
-                {(m?.google || !m?.wallet) && <a
+                <a
                   href={m?.google ? "/api/auth/google/start" : undefined}
                   aria-disabled={!m?.google}
                   onClick={(e) => { if (!m?.google) e.preventDefault(); else setBusy("google"); }}
                   className={`flex h-11 w-full items-center justify-center gap-2.5 rounded-[10px] bg-white text-[14px] font-medium text-black transition ${m?.google ? "hover:bg-neutral-200" : "cursor-not-allowed opacity-40"}`}
                 >
                   {busy === "google" ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleG />} {t("Continue with Google")}
-                </a>}
+                </a>
+                <div className="flex items-center gap-3 py-1 text-[12px] text-neutral-500"><span className="h-px flex-1 bg-white/[0.06]" />{t("or")}<span className="h-px flex-1 bg-white/[0.06]" /></div>
 
-                {m?.email && <form
+                <form
                   onSubmit={(e) => {
                     e.preventDefault();
                     run("email", async () => {
@@ -157,14 +149,20 @@ export function LoginModal() {
                   <button type="submit" disabled={!m?.email || busy === "email"} className="flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-[#1f1f1f] text-[14px] font-medium text-white transition hover:bg-[#2a2a2a] disabled:cursor-not-allowed disabled:opacity-40">
                     {busy === "email" && <Loader2 className="h-4 w-4 animate-spin" />} {t("Continue with email")}
                   </button>
-                </form>}
+                </form>
 
-                {(m?.passphrase || m?.solana) && <button onClick={() => setMore((v) => !v)} aria-expanded={more} className="mx-auto flex items-center gap-1 pt-1 text-[13px] text-neutral-400 hover:text-white">
+                {(m?.passphrase || m?.solana || m?.wallet) && <button onClick={() => setMore((v) => !v)} aria-expanded={more} className="mx-auto flex items-center gap-1 pt-1 text-[13px] text-neutral-400 hover:text-white">
                   {t("More ways to sign in")} <ChevronDown className={`h-3.5 w-3.5 transition ${more ? "rotate-180" : ""}`} />
                 </button>}
 
-                {more && (
+                {(more || (m?.wallet && !m.google && !m.email && !m.passphrase)) && (
                   <div className="space-y-2 animate-fadeUp">
+                    {m?.wallet && (
+                      <MoreBtn icon={<Wallet className="h-4 w-4" />} onClick={openWallets}>
+                        {t("Use a wallet")}
+                      </MoreBtn>
+                    )}
+                    {m?.gate && <p className="text-[11.5px] text-neutral-400">{t("Access needs at least {min} {symbol} on Robinhood Chain.", { min: m.gate.min, symbol: m.gate.symbol })}</p>}
                     {m?.passphrase && (
                       <>
                         <MoreBtn icon={<KeyRound className="h-4 w-4" />} onClick={() => { setView("phrase-login"); setError(null); }}>{t("Sign in with my secret phrase")}</MoreBtn>
@@ -270,13 +268,15 @@ export function LoginModal() {
 
           {error && <p role="alert" className="mt-4 rounded-lg border border-red-500/20 bg-red-500/[0.06] px-3 py-2 text-[12.5px] text-red-300">{error}</p>}
 
-          <p className="mt-auto pt-8 text-center text-[11.5px] text-neutral-500">
+          <p className="pt-7 text-[12px] text-neutral-400">
             {t("By continuing you accept the")} <a href="/terms" className="text-neutral-300 hover:text-white">{t("Terms")}</a> {t("and the")} <a href="/privacy" className="text-neutral-300 hover:text-white">{t("Privacy Policy")}</a>.
           </p>
         </div>
+        </div>
 
-        <div className="relative hidden overflow-hidden md:block">
-          <Aurora variant="card" />
+        <div className="relative m-4 hidden overflow-hidden rounded-[20px] bg-[#0a0605] lg:block">
+          <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(120%_90%_at_0%_100%,#c4523a_0%,#7a2416_35%,transparent_70%),radial-gradient(60%_50%_at_100%_0%,#8a2c1c_0%,transparent_70%),radial-gradient(80%_60%_at_20%_0%,#5c1a10_0%,transparent_70%)]" />
+          <Aurora variant="card" className="opacity-60" />
           <LoginPreview />
         </div>
       </div>
@@ -286,8 +286,8 @@ export function LoginModal() {
 
 function MoreBtn({ icon, children, onClick }: { icon: React.ReactNode; children: React.ReactNode; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="flex h-11 w-full items-center gap-2.5 rounded-[10px] border border-white/[0.09] px-3.5 text-left text-[13.5px] text-white transition hover:bg-white/[0.04]">
-      <span className="text-neutral-400">{icon}</span>
+    <button onClick={onClick} className="flex h-11 w-full items-center justify-center gap-2.5 rounded-[10px] bg-[#262626] px-3.5 text-[14px] font-semibold text-white transition hover:bg-[#303030]">
+      <span className="text-neutral-200">{icon}</span>
       {children}
     </button>
   );

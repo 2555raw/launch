@@ -101,9 +101,9 @@ function mockWallet(page, account, name) {
   await page.fill("#hero-q", `Say only the word ${SECRET}`);
   await page.getByRole("button", { name: "Send" }).first().click();
   ok("Sending without a session opens sign-in", await page.getByRole("dialog").isVisible());
-  const primary = page.getByRole("button", { name: /Connect wallet · Robinhood Chain/ });
-  await primary.waitFor({ timeout: 5000 }).catch(() => {});
-  ok("Robinhood Chain wallet is the primary sign-in", await primary.isVisible());
+  const dlg = page.getByRole("dialog");
+  await dlg.getByText("Continue with Google").waitFor({ timeout: 5000 }).catch(() => {});
+  ok("Sign-in page shows Google and email, wallet under More ways", (await dlg.getByText("Continue with Google").isVisible()) && (await dlg.getByPlaceholder("Email address").isVisible()) && !(await dlg.getByRole("button", { name: /^(Use a wallet|Connect wallet)/ }).count()));
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${SHOTS}/05-login.png` });
   await page.getByRole("button", { name: /More ways to sign in/ }).click();
@@ -234,7 +234,8 @@ function mockWallet(page, account, name) {
   await page.exposeFunction("__testSign", async (hex) => account.signMessage({ message: { raw: hex } }));
   await mockWallet(page, account, "Test Wallet");
   await page.goto(BASE + "/?login=1", { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: /Connect wallet · Robinhood Chain/ }).click();
+  await page.getByRole("button", { name: /More ways to sign in/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /^(Use a wallet|Connect wallet)/ }).click();
   await page.waitForSelector("text=Test Wallet");
   await page.screenshot({ path: `${SHOTS}/13-wallet.png` });
   await page.getByRole("button", { name: /Test Wallet/ }).click();
@@ -285,7 +286,7 @@ function mockWallet(page, account, name) {
     const methods = await (await gp.request.get(GATED + "/api/auth/methods")).json();
     ok("Gated server: only wallet sign-in is offered", methods.wallet && !methods.passphrase && !methods.solana && methods.gate);
     await gp.goto(GATED + "/?login=1", { waitUntil: "networkidle" });
-    await gp.getByRole("button", { name: /Connect wallet · Robinhood Chain/ }).click();
+    await gp.getByRole("dialog").getByRole("button", { name: /^(Use a wallet|Connect wallet)/ }).click();
     await gp.getByRole("button", { name: /Test Wallet/ }).click();
     await gp.getByRole("dialog").getByRole("alert").waitFor({ timeout: 20000 });
     const msg = await gp.getByRole("dialog").getByRole("alert").innerText();

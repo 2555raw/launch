@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export const GET = route("/api/session", async () => {
   const user = await getSessionUser();
-  if (!user) return json({ user: null });
+  if (!user) return json({ user: null, limit: config.messagesPerHour });
   return json({
     user,
     remaining: peekRate(`msg:${user.id}`, config.messagesPerHour, 3600_000).remaining,

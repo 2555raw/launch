@@ -14,23 +14,23 @@ export function LoginPreview() {
     [Clock, "No history"],
   ] as const;
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute left-[9%] top-[9%] flex h-[78%] w-[110%] overflow-hidden rounded-2xl border border-white/10 bg-[#0c0c0c]/95 shadow-2xl">
-      <div className="w-[150px] shrink-0 border-r border-white/[0.06] p-3">
+    <div aria-hidden="true" className="pointer-events-none absolute left-[7%] top-[16%] flex h-[67%] w-[110%] overflow-hidden rounded-l-[22px] border border-r-0 border-[#e0573c]/70 bg-black shadow-2xl">
+      <div className="w-[215px] shrink-0 p-3">
         {items.map(([Icon, label], i) => (
-          <div key={label} className={`mb-0.5 flex items-center gap-2 rounded-md px-2 py-1.5 text-[11.5px] ${i === 0 ? "bg-white/[0.06] text-white" : "text-neutral-400"}`}>
-            <Icon className="h-3.5 w-3.5" /> {t(label)}
+          <div key={label} className={`mb-1 flex items-center gap-3 rounded-lg px-3 py-2 text-[19px] ${i === 0 ? "bg-white/[0.06] text-white" : "text-neutral-400"}`}>
+            <Icon className="h-5 w-5" strokeWidth={1.6} /> {t(label)}
           </div>
         ))}
-        <div className="mt-1 flex items-center gap-2 px-2 py-1.5 text-[11.5px] text-neutral-500"><MoreHorizontal className="h-3.5 w-3.5" /> {t("More")}</div>
+        <div className="mt-3 flex items-center gap-3 px-3 py-2 text-[19px] text-neutral-500"><MoreHorizontal className="h-5 w-5" /> {t("More")}</div>
       </div>
-      <div className="flex-1 bg-[#141414] p-8 pt-16">
-        <div className="text-[34px] font-semibold tracking-[-0.03em] text-neutral-300">{t("Hello.")}</div>
-        <div className="mt-5 w-[300px] rounded-2xl border border-white/[0.08] bg-[#1b1b1b] p-3.5">
-          <div className="text-[12.5px] text-neutral-500">{t("Ask anything")}</div>
-          <div className="mt-6 flex items-center gap-1.5 text-[10.5px]">
+      <div className="my-2.5 flex-1 rounded-l-2xl bg-[#141414] p-8 pt-40">
+        <div className="text-[46px] font-semibold tracking-[-0.03em] text-neutral-300">{t("Hello.")}</div>
+        <div className="mt-8 w-[680px] rounded-[22px] border border-white/[0.08] bg-black p-6">
+          <div className="text-[21px] text-neutral-300">{t("Ask anything")}</div>
+          <div className="mt-7 flex items-center gap-2.5 text-[19px]">
             <span className="text-neutral-500">+</span>
-            <span className="inline-flex items-center gap-1 rounded-md bg-[#283448] px-1.5 py-0.5 text-[#d6e2f5]"><Lock className="h-2.5 w-2.5" /> {t("Private")}</span>
-            <span className="rounded-md border border-white/[0.08] px-1.5 py-0.5 text-neutral-400">{t("Direct")}</span>
+            <span className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 px-3.5 py-2 text-white"><Lock className="h-4 w-4" /> {t("Private")}</span>
+            <span className="rounded-xl border border-white/10 px-3.5 py-2 text-white">{t("Direct")}</span>
           </div>
         </div>
       </div>

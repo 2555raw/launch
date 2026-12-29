@@ -67,12 +67,12 @@ export function ChainCard() {
         ))}
       </dl>
       {s?.gate && (
-        <p className="mt-3 rounded-lg border border-[#ccff00]/20 bg-[#ccff00]/[0.05] px-3 py-2 text-[12.5px] text-[#e4ff80]">
+        <p className="mt-3 rounded-lg border border-white/[0.1] bg-white/[0.03] px-3 py-2 text-[12.5px] text-neutral-300">
           {t("Access on this server needs at least {min} {symbol} on Robinhood Chain.", { min: s.gate.min, symbol: s.gate.symbol })}
         </p>
       )}
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <button onClick={openLogin} className="rounded-lg bg-[#ccff00] px-3.5 py-2 text-[13.5px] font-semibold text-[#1c180d] transition hover:brightness-95">
+        <button onClick={openLogin} className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] px-3 py-2 text-[13px] text-neutral-200 transition hover:bg-white/[0.05]">
           {t("Connect wallet")}
         </button>
         <button onClick={addNetwork} disabled={adding === "busy"} className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] px-3 py-2 text-[13px] text-neutral-200 transition hover:bg-white/[0.05]">

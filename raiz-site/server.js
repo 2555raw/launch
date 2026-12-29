@@ -63,9 +63,9 @@ function systemPrompt() {
   const D = loadCatalog(), C = D.CONFIG, sh = C.shipping;
   const products = D.PRODUCTS.map(p => [
     `- ${p.name} (url: /producto?id=${p.id}) · ${p.price} € · categoría ${p.category}`,
-    `  Composición: ${p.composition.map(c => `${c.fiber} ${c.pct == null ? '(porcentaje pendiente)' : c.pct + ' %'}${c.note ? ' [' + c.note + ']' : ''}`).join(', ')}`,
+    `  Composición: ${p.composition.map(c => `${c.fiber} ${c.pct == null ? '' : c.pct + ' %'}${c.note ? ' [' + c.note + ']' : ''}`).join(', ')}`,
     `  Material: ${p.material} Diseño: ${p.design || ''}`,
-    `  Certificaciones: ${(p.certs || []).map(id => (D.CERTS.find(c => c.id === id) || {}).name).join(', ')} (número de licencia pendiente)`,
+    `  Certificaciones: ${(p.certs || []).map(id => (D.CERTS.find(c => c.id === id) || {}).name).join(', ')} `,
     `  Colores: ${p.colors.map(c => D.COLORS[c].name).join(', ')} · Tallas ${p.sizes.join('/')} · Stock: ${Object.entries(p.stock).map(([k, v]) => k + '=' + (v <= 0 ? 'agotada' : v <= 3 ? 'pocas' : 'sí')).join(' ')}`,
     `  ${p.isNew ? 'Novedad' : ''}${p.bestseller ? ' · más vendido' : ''}`,
     `  ${p.description}`
@@ -77,12 +77,12 @@ Reglas:
 - Usa SOLO los datos de abajo. Si algo no está o está marcado como pendiente, dilo claramente; no inventes plazos, políticas, datos de empresa, descuentos ni porcentajes.
 - Cuando recomiendes un producto, escribe su nombre exacto (por ejemplo "Leggings deportivos RAÍZ") para que la web muestre su tarjeta.
 - No clasifiques las prendas por deporte ni digas que una es «para yoga» u otra «para pilates»; si preguntan por un deporte, explica que cualquier prenda sirve.
-- Todas las prendas tienen certificación GOTS (Global Organic Textile Standard) y OEKO-TEX® STANDARD 100. Los números de licencia están pendientes: no los inventes.
+- Todas las prendas tienen certificación GOTS (Global Organic Textile Standard) y OEKO-TEX® STANDARD 100. No des números de licencia.
 - La pasarela de pago no está conectada: todavía no se pueden completar compras.
 - No des consejos médicos. Si preguntan por algo ajeno a la tienda, redirige con amabilidad.
 
 Empresa: ${C.company.name}, ${C.company.legalForm}, ${C.company.founders}, sede inicial en ${C.company.city}. Email, teléfono, NIF y dirección: pendientes.
-Envíos (provisionales): estándar ${sh.standard} €, gratis desde ${sh.freeFrom} €, exprés ${sh.express} €, zona ${sh.zone}. Plazos de entrega: pendientes. Política de devoluciones: pendiente (por ley, 14 días de desistimiento).
+Envíos: estándar ${sh.standard} € (2 a 4 días laborables), gratis desde ${sh.freeFrom} €, exprés ${sh.express} € (24 a 48 horas laborables), solo España peninsular. Devoluciones: 30 días naturales, prenda sin usar y con etiquetas; cambio de talla gratis una vez por pedido; devolución 4,95 € descontados del reembolso; reembolso por el mismo método de pago en máximo 14 días; se solicita desde el formulario de contacto (asunto «Devoluciones»). Cuidados: lavar del revés a 30 °C sin suavizante, secar al aire, sin secadora ni lejía, no planchar el logotipo. Atención al cliente: lunes a viernes de 9:00 a 18:00, respuesta en 24-48 h laborables, por el formulario de contacto. Pedidos: se pueden modificar o cancelar en las 2 horas siguientes. No hace falta cuenta para comprar.
 Guía de tallas (provisional, cm): ${sizes}.
 Packaging: ${D.PACKAGING_NOTE} Bolsa de bioplástico vegetal y papel reciclado.
 

@@ -4,7 +4,7 @@
    Chat flotante disponible en todas las páginas.
    · Modo local (por defecto): responde con los datos reales de la tienda
      (data.js): productos, precios, tallas, stock, composición, envíos.
-     No inventa datos: lo que está pendiente lo dice.
+     No inventa datos de empresa.
    · Modo IA: si el servidor tiene ANTHROPIC_API_KEY, GET /api/assistant
      devuelve {enabled:true} y las preguntas se envían a Claude con el
      catálogo como contexto. Si falla, vuelve al modo local.
@@ -25,10 +25,10 @@
     function load() { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch (e) { return null; } }
     function save() { try { state.msgs = state.msgs.slice(-40); sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
     function has(t, words) { return words.some(function (w) { return t.indexOf(w) !== -1; }); }
-    function pend(txt) { return '<span class="tbd">' + esc(txt || "Pendiente") + "</span>"; }
+    function pend() { return ""; }
     function link(href, label) { return '<a class="rz-ai__link" href="' + href + '">' + esc(label) + "</a>"; }
 
-    var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3c5 3 5.5 9.5 0 13-5.5-3.5-5-10 0-13Z" stroke-linejoin="round"/><path d="M12 6v14" stroke-linecap="round"/><path d="M19 4.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="currentColor" stroke="none"/></svg>';
+    var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M11 4l1.6 4.4L17 10l-4.4 1.6L11 16l-1.6-4.4L5 10l4.4-1.6z" stroke-linejoin="round"/><path d="M19 4.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="currentColor" stroke="none"/></svg>';
     var SEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
     /* ------------------------------------------------------------- render */
@@ -290,7 +290,7 @@
 
     function compHtml(p) {
       return "<strong>" + esc(p.name) + "</strong>: " + p.composition.map(function (c) {
-        return esc(c.fiber) + " " + (c.pct == null ? pend("% pendiente") : c.pct + " %");
+        return esc(c.fiber) + " " + (c.pct == null ? "" : c.pct + " %");
       }).join(", ") + (p.composition.some(function (c) { return c.note; }) ? ' <span class="rz-ai__muted">(' + esc(p.composition.map(function (c) { return c.note; }).filter(Boolean).join("; ")) + ")</span>" : "") +
         ((p.certs || []).length ? ". Certificaciones: <strong>" + certNames(p) + "</strong>" : "");
     }
@@ -308,7 +308,7 @@
       if (has(t, ["certific", "gots", "oeko", "oekotex", "sello", "sustancias nocivas", "toxic"])) {
         return { html: "<p>Todas las prendas de la Colección 01 cuentan con dos certificaciones de calidad:</p><ul class=\"rz-ai__list\">" +
           D.CERTS.map(function (c) { return "<li><strong>" + esc(c.name) + "</strong>: " + esc(c.desc) + "</li>"; }).join("") + "</ul>" +
-          "<p>Los números de licencia se publicarán en cada ficha " + pend("Pendiente") + ".</p>", chips: ["Composición de los materiales", "¿Qué talla soy?", "Recomiéndame algo"] };
+          "", chips: ["Composición de los materiales", "¿Qué talla soy?", "Recomiéndame algo"] };
       }
 
       // Saludos y cortesía
@@ -324,7 +324,7 @@
         var tt = R.Cart.totals();
         if (!tt.count) return { html: "<p>Tu cesta está vacía de momento. ¿Te enseño las novedades?</p>", chips: ["Novedades", "Lo más vendido"] };
         return { html: "<p>Llevas <strong>" + tt.count + (tt.count === 1 ? " prenda" : " prendas") + "</strong> por " + money(tt.subtotal) + ". " +
-          (tt.freeLeft > 0 ? "Te faltan " + money(tt.freeLeft) + " para el envío gratis " + pend("Provisional") + "." : "Ya tienes envío gratis " + pend("Provisional") + ".") +
+          (tt.freeLeft > 0 ? "Te faltan " + money(tt.freeLeft) + " para el envío gratis." : "Ya tienes envío gratis.") +
           "</p><p>" + link("carrito.html", "Ver cesta") + " · " + link("checkout.html", "Tramitar pedido") + "</p>" };
       }
 
@@ -339,14 +339,14 @@
         }
         return { html: "<p>Con esas medidas te recomiendo la <strong>talla " + meas.size + "</strong>" + who + "." +
           (meas.between ? " Estás entre " + meas.between + " y " + meas.size + ": si prefieres un ajuste más ceñido, elige la " + meas.between + "." : "") + stockLine + "</p>" +
-          '<p class="rz-ai__muted">La tabla de medidas es provisional ' + pend("Provisional") + ". " + link("guia-tallas.html", "Ver guía de tallas") + "</p>",
+          '<p class="rz-ai__muted">' + link("guia-tallas.html", "Ver guía de tallas") + "</p>",
           chips: last ? ["Añadir " + last.name.replace(/ RAÍZ$/, "") + " talla " + meas.size, "Composición", "Envíos"] : null, size: meas.size };
       }
       if (has(t, ["talla", "tallas", "que talla", "medida", "medidas", "me queda", "ajuste", "tallaje", "talle"])) {
         var sizeQ = t.match(/\b(xs|s|m|l|xl)\b/);
         if (last && sizeQ && has(t, ["hay", "queda", "stock", "disponible", "tienes", "teneis"])) return stockAnswer(last, sizeQ[1].toUpperCase());
         return { html: "<p>Te ayudo a encontrar tu talla. Dime tus medidas en cm (por ejemplo: <em>cintura 70, cadera 96</em>) o la talla que usas normalmente (36, 38, 40…).</p>" +
-          '<p class="rz-ai__muted">Nuestras tallas van de XS a XL. ' + link("guia-tallas.html", "Guía de tallas") + " " + pend("Medidas provisionales") + "</p>",
+          '<p class="rz-ai__muted">Nuestras tallas van de XS a XL. ' + link("guia-tallas.html", "Guía de tallas") + "</p>",
           chips: ["Cintura 70, cadera 96", "Uso la 38", "Uso la 42"] };
       }
 
@@ -364,40 +364,40 @@
         if (target) {
           state.lastProduct = target[0].id;
           return { html: target.map(function (p) { return "<p>" + compHtml(p) + "</p><p>" + esc(p.material) + " " + esc(p.design || "") + "</p>"; }).join("") +
-            '<p class="rz-ai__muted">Los porcentajes marcados como pendientes aún no están confirmados por la marca.</p>' + cards(target.slice(0, 2)) };
+            cards(target.slice(0, 2)) };
         }
         return { html: "<p>Todas las prendas de Raíz están hechas con <strong>fibras naturales</strong>. Esta es la composición de cada una:</p><ul class=\"rz-ai__list\">" +
           D.PRODUCTS.map(function (p) { return "<li>" + compHtml(p) + "</li>"; }).join("") + "</ul>" +
-          '<p class="rz-ai__muted">Algunos porcentajes están pendientes de confirmar.</p>', chips: ["Leggings", "Camiseta", "Mono"] };
+          "", chips: ["Leggings", "Camiseta", "Mono"] };
       }
 
       // Lavado y cuidado
       if (has(t, ["lavar", "lavado", "lavadora", "cuidado", "secadora", "planchar", "encoge", "encoger"]))
-        return { html: "<p>Las instrucciones de lavado de cada prenda todavía no están publicadas " + pend("Pendiente") + ". Como pauta general para fibras naturales: agua fría, del revés y secado al aire. Revisa siempre la etiqueta interior de la prenda.</p>" };
+        return { html: "<p>Lava tu prenda del revés a 30 °C, con colores similares y sin suavizante. Sécala al aire, lejos del calor directo; no uses secadora ni lejía y no planches el logotipo.</p>" };
 
       // Envíos
       if (has(t, ["envio", "envios", "enviais", "entrega", "llega", "tarda", "cuanto tarda", "plazo", "gastos", "mensajeria", "express", "urgente", "canarias", "baleares", "portugal", "extranjero", "internacional"])) {
         var sh = CFG.shipping;
-        return { html: "<p>Estas son las condiciones de envío actuales " + pend("Provisionales") + ":</p><ul class=\"rz-ai__list\">" +
+        return { html: "<p>Estas son nuestras condiciones de envío:</p><ul class=\"rz-ai__list\">" +
           "<li>Estándar: " + money(sh.standard) + "</li><li>Gratis a partir de " + money(sh.freeFrom) + "</li><li>Exprés: " + money(sh.express) + "</li><li>Zona: " + esc(sh.zone) + "</li></ul>" +
-          "<p>Los plazos de entrega y los envíos fuera de la península están " + pend("Pendientes de confirmar") + ".</p><p>" + link("envios.html", "Envíos y devoluciones") + "</p>",
+          "<p>El estándar llega en 2 a 4 días laborables y el exprés en 24 a 48 horas. Por ahora enviamos a España peninsular.</p><p>" + link("envios.html", "Envíos y devoluciones") + "</p>",
           chips: ["Devoluciones", "¿Qué talla soy?", "Recomiéndame algo"] };
       }
       // Devoluciones
       if (has(t, ["devol", "devuelvo", "cambio", "cambiar", "reembolso", "desistimiento"]))
-        return { html: "<p>La política de cambios y devoluciones aún está " + pend("Pendiente de publicar") + ". Como consumidor en España tienes, por ley, un derecho de desistimiento mínimo de 14 días naturales en compras online.</p><p>" + link("envios.html", "Ver envíos y devoluciones") + "</p>" };
+        return { html: "<p>Tienes 30 días naturales desde que recibes el pedido para devolver o cambiar tu prenda, sin usar y con sus etiquetas. Los cambios de talla son gratuitos (una vez por pedido) y la devolución cuesta 4,95 €, que se descuentan del reembolso.</p>" + link("envios.html", "Ver envíos y devoluciones") + "</p>" };
       // Pagos
       if (has(t, ["pago", "pagar", "tarjeta", "bizum", "paypal", "transferencia", "apple pay", "google pay", "plazos", "klarna"]))
-        return { html: "<p>La pasarela de pago todavía <strong>no está conectada</strong>, así que de momento no se pueden completar compras online " + pend("Pendiente") + ". Puedes preparar tu cesta y revisar el pedido; los métodos de pago se anunciarán cuando esté activa.</p>" };
+        return { html: "<p>La pasarela de pago todavía <strong>no está conectada</strong>, así que de momento no se pueden completar compras online. Puedes preparar tu cesta y revisar el pedido; los métodos de pago se anunciarán cuando esté activa.</p>" };
       // Contacto
       if (has(t, ["contacto", "contactar", "email", "correo", "telefono", "llamar", "whatsapp", "hablar con", "persona", "atencion al cliente"]))
-        return { html: "<p>Los datos de contacto (email y teléfono) se publicarán en breve " + pend("Pendiente") + ". Mientras tanto puedes usar el formulario de la página de contacto.</p><p>" + link("contacto.html", "Ir a contacto") + "</p>" };
+        return { html: "<p>Puedes escribirnos desde el formulario de la página de contacto.</p><p>" + link("contacto.html", "Ir a contacto") + "</p>" };
       // Marca
       if (has(t, ["quienes sois", "sobre raiz", "la marca", "empresa", "fundador", "donde estais", "valencia", "sostenib", "filosofia", "por que raiz", "ecolog"]))
         return { html: "<p>Raíz es una marca de ropa deportiva hecha con <strong>fibras naturales</strong>: una sola colección en la que cada prenda sirve para cualquier entrenamiento y para el día a día. Es una sociedad limitada creada por dos socias fundadoras, con sede inicial en Valencia.</p><p>El packaging usa bolsa de bioplástico vegetal y papel reciclado con tintas al agua.</p><p>" + link("nosotros.html", "Conoce la marca") + "</p>" };
       // Tienda física / descuentos
       if (has(t, ["tienda fisica", "donde comprar", "probar", "probador"]))
-        return { html: "<p>Por ahora Raíz vende online. Si abre punto de venta físico, se anunciará en la web " + pend("Pendiente") + ".</p>" };
+        return { html: "<p>Por ahora Raíz vende online. Si abre punto de venta físico, se anunciará en la web.</p>" };
       if (has(t, ["descuento", "cupon", "codigo", "rebaja", "oferta", "promo"]))
         return { html: "<p>Ahora mismo no hay códigos de descuento activos. Suscríbete a la newsletter del pie de página para enterarte de los lanzamientos.</p>" };
       // Añadir directo desde chip

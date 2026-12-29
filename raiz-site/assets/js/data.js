@@ -99,7 +99,7 @@
   var PRODUCTS = [
     {
       id: "camiseta-deportiva-raiz",
-      composition: [{ fiber: "Fibra orgánica", pct: 100, note: "Tipo de fibra pendiente (p. ej. algodón orgánico)" }], // pct: null = porcentaje pendiente
+      composition: [{ fiber: "Fibra orgánica", pct: 100 }], // pct: null = porcentaje pendiente
       compShort: "100 % orgánico",
       source: "doc",
       name: "Camiseta deportiva RAÍZ",
@@ -127,7 +127,7 @@
     },
     {
       id: "camiseta-manga-larga-raiz",
-      composition: [{ fiber: "Fibra orgánica", pct: 100, note: "Pendiente de confirmar para este modelo" }], // pct: null = porcentaje pendiente
+      composition: [{ fiber: "Fibra orgánica", pct: 100 }], // pct: null = porcentaje pendiente
       compShort: "100 % orgánico",
       source: "provisional",
       name: "Camiseta manga larga RAÍZ",
@@ -146,7 +146,7 @@
       added: "2026-12-10",
       tagline: "Capa ligera para empezar en calma.",
       description: "La versión de manga larga de la camiseta RAÍZ, para las primeras horas de la mañana y las sesiones de estiramiento. Mantiene la misma filosofía: tejido orgánico transpirable y costuras planas.",
-      material: "Tejido 100 % orgánico transpirable. [Pendiente de confirmar para este modelo]",
+      material: "Tejido 100 % orgánico transpirable.",
       design: "Costuras planas para reducir las rozaduras.",
       features: ["Transpirabilidad", "Comodidad", "Durabilidad tras los lavados"],
       audience: "Cualquier entrenamiento y tu día a día: es una sola colección y cada prenda sirve para lo que quieras.",
@@ -203,7 +203,7 @@
       added: "2026-12-12",
       tagline: "Libertad en cada extensión.",
       description: "Propuesta de top con tirantes cruzados en la espalda para una amplitud de movimiento total, entrenes como entrenes. Comparte tejido y criterios de sujeción con el Top deportivo RAÍZ.",
-      material: "Fibras naturales combinadas con elastano reciclado. [Pendiente de confirmar para este modelo]",
+      material: "Fibras naturales combinadas con elastano reciclado.",
       design: "Sujeción media y tirantes cruzados en la espalda. [Propuesta]",
       features: ["Elasticidad", "Comodidad", "Sujeción"],
       audience: "Cualquier entrenamiento y tu día a día: es una sola colección y cada prenda sirve para lo que quieras.",
@@ -213,7 +213,7 @@
     },
     {
       id: "leggings-deportivos-raiz",
-      composition: [{ fiber: "Tejido orgánico", pct: null, note: "Fibras y porcentajes pendientes" }], // pct: null = porcentaje pendiente
+      composition: [{ fiber: "Tejido orgánico", pct: null }], // pct: null = porcentaje pendiente
       compShort: "Tejido orgánico",
       source: "doc",
       name: "Leggings deportivos RAÍZ",
@@ -241,7 +241,7 @@
     },
     {
       id: "leggings-7-8-raiz",
-      composition: [{ fiber: "Tejido orgánico", pct: null, note: "Fibras y porcentajes pendientes" }], // pct: null = porcentaje pendiente
+      composition: [{ fiber: "Tejido orgánico", pct: null }], // pct: null = porcentaje pendiente
       compShort: "Tejido orgánico",
       source: "provisional",
       name: "Leggings 7/8 RAÍZ",
@@ -260,7 +260,7 @@
       added: "2026-12-14",
       tagline: "Tobillo libre para el trabajo en barra.",
       description: "Propuesta de largo 7/8 que deja el tobillo libre: cómodo en el estudio, en el gimnasio o en la calle. Misma cintura alta, compresión suave y costuras planas que los Leggings deportivos RAÍZ.",
-      material: "Tejido orgánico transpirable y de densidad adecuada. [Pendiente de confirmar para este modelo]",
+      material: "Tejido orgánico transpirable y de densidad adecuada.",
       design: "Largo 7/8, cintura alta, compresión suave y costuras planas. [Propuesta]",
       features: ["Comodidad", "Opacidad", "Movilidad", "Resistencia a la abrasión"],
       audience: "Cualquier entrenamiento y tu día a día: es una sola colección y cada prenda sirve para lo que quieras.",
@@ -269,7 +269,7 @@
     },
     {
       id: "pantalon-amplio-raiz",
-      composition: [{ fiber: "Tejido orgánico", pct: null, note: "Fibras y porcentajes pendientes" }], // pct: null = porcentaje pendiente
+      composition: [{ fiber: "Tejido orgánico", pct: null }], // pct: null = porcentaje pendiente
       compShort: "Tejido orgánico",
       source: "provisional",
       name: "Pantalón deportivo amplio RAÍZ",
@@ -288,7 +288,7 @@
       added: "2026-11-28",
       tagline: "Para llegar, practicar y quedarte.",
       description: "Propuesta de pantalón de pierna amplia con cintura ajustable, para entrenar, para el camino y para los momentos de después.",
-      material: "Tejido orgánico transpirable. [Pendiente de confirmar para este modelo]",
+      material: "Tejido orgánico transpirable.",
       design: "Pierna amplia, cintura elástica con cordón y costuras planas. [Propuesta]",
       features: ["Comodidad", "Movilidad", "Transpirabilidad"],
       audience: "Cualquier entrenamiento y tu día a día: es una sola colección y cada prenda sirve para lo que quieras.",
@@ -297,7 +297,7 @@
     },
     {
       id: "mono-deportivo-raiz",
-      composition: [{ fiber: "Tejido orgánico de alta densidad", pct: null, note: "Fibras y porcentajes pendientes" }], // pct: null = porcentaje pendiente
+      composition: [{ fiber: "Tejido orgánico de alta densidad", pct: null }], // pct: null = porcentaje pendiente
       compShort: "Tejido orgánico",
       source: "doc",
       name: "Mono deportivo RAÍZ",
@@ -325,7 +325,7 @@
     },
     {
       id: "mono-corto-raiz",
-      composition: [{ fiber: "Tejido orgánico de alta densidad", pct: null, note: "Fibras y porcentajes pendientes" }], // pct: null = porcentaje pendiente
+      composition: [{ fiber: "Tejido orgánico de alta densidad", pct: null }], // pct: null = porcentaje pendiente
       compShort: "Tejido orgánico",
       source: "provisional",
       name: "Mono corto RAÍZ",
@@ -344,7 +344,7 @@
       added: "2026-11-25",
       tagline: "Ligereza para los días intensos.",
       description: "Propuesta de mono con pierna corta para los entrenamientos más dinámicos, con el mismo tejido de alta densidad y patronaje anatómico del Mono deportivo RAÍZ.",
-      material: "Tejido orgánico transpirable de alta densidad. [Pendiente de confirmar para este modelo]",
+      material: "Tejido orgánico transpirable de alta densidad.",
       design: "Pierna corta, costuras planas y adaptación a la anatomía del cuerpo. [Propuesta]",
       features: ["Comodidad", "Movilidad", "Durabilidad"],
       audience: "Cualquier entrenamiento y tu día a día: es una sola colección y cada prenda sirve para lo que quieras.",

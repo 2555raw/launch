@@ -60,7 +60,7 @@
     minus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14" stroke-linecap="round"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     filter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke-linecap="round"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
-    leaf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3c5 3 5.5 9.5 0 13-5.5-3.5-5-10 0-13Z" stroke-linejoin="round"/><path d="M12 6v14m0-3c-1.6 1-2.6 2-3 3.5M12 17c1.6 1 2.6 2 3 3.5" stroke-linecap="round"/></svg>',
+    leaf: '<svg viewBox="-20 -10 121.5 120" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M22.3 99.7C22.4 99.6 22.5 95.1 22.5 80.6C22.5 60.4 22.5 60.9 23.3 61.3C23.4 61.4 23.9 61.9 24.3 62.5C26.3 65 26.8 65.7 28.5 67.9C29.6 69.2 30.7 70.8 31.2 71.4C31.6 71.9 32.4 72.9 32.8 73.5C33.3 74.1 34 75 34.4 75.6C34.8 76.1 35.6 77.1 36.2 77.9C38.3 80.6 40.4 83.3 41.5 84.7C42.1 85.5 43.3 87.1 44.2 88.2C45.1 89.3 46.2 90.8 46.6 91.4C47.1 92 48.1 93.3 48.8 94.2C49.5 95.1 50.6 96.5 51.2 97.3C51.8 98.1 52.5 99 52.8 99.3L53.4 99.9L67.3 99.9C79.6 99.9 81.2 99.9 81.3 99.7C81.5 99.5 81.5 99.4 81.2 99C81.1 98.8 79.2 96.6 77 94C74.9 91.4 72.7 88.8 72.2 88.2C71.3 87 70.7 86.3 68.3 83.4C67.5 82.4 64.9 79.3 62.4 76.3C53.7 65.7 49.2 60.4 48.7 59.8C48.4 59.5 48.2 59.1 48.2 58.9C48.2 58.6 48.9 58.1 49.8 57.8C50.8 57.5 54 55.8 55.4 54.9C63.8 49.3 68.1 40.8 68.1 29.6C68.1 18.5 64.1 10.6 55.7 5.2C54 4 50 2.1 48.6 1.8C48.2 1.7 47.6 1.5 47.2 1.4C46.8 1.2 46.1 1 45.6 1C45.1 0.9 44.1 0.7 43.5 0.6C41.6 0.1 38.7 0 19.2 0C0.8 0 0.4 0 0.2 0.3C0 0.6 0 7.6 0 50.1C0 88.3 0 99.6 0.2 99.7C0.5 100 22 100 22.3 99.7ZM23 44.1C22.8 44 22.6 43.8 22.6 43.6C22.5 43.4 22.5 37.6 22.5 30.8C22.6 18.6 22.6 18.4 22.9 18.2C23.2 18 23.8 17.9 26.6 18C32.4 18.1 35.6 18.7 38.4 20C40.9 21.3 42.5 23.2 43.7 26.6C44.1 27.5 44.1 27.8 44.1 31.1C44.1 34.4 44.1 34.7 43.7 35.7C42.7 38.8 41 41 38.9 42.1C37.3 42.9 36.3 43.3 35.5 43.4C35.1 43.4 34.4 43.6 34.1 43.7C33.8 43.9 32.7 44 31.7 44.1C29.2 44.3 23.5 44.3 23 44.1Z"/></svg>',
     seam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 9c6-2 12-2 18 0M3 15c6-2 12-2 18 0" stroke-dasharray="2 2.4" stroke-linecap="round"/><path d="m5 10 2 4m3-4.6 2 4.6m3-4.6 2 4.6" stroke-linecap="round"/></svg>',
     box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3.5 7.5 8.5-4 8.5 4v9l-8.5 4-8.5-4v-9Z" stroke-linejoin="round"/><path d="m3.5 7.5 8.5 4 8.5-4M12 11.5v9" stroke-linejoin="round"/></svg>',
     eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -77,6 +77,7 @@
   /* Logotipo: hoja que nace de una raíz */
   /* Logotipo Raíz (wordmark). Se pinta con currentColor. */
   var WORDMARK_D = "M113 99.6C113.6 99.4 114.3 99.2 114.7 99.2C115.1 99.1 115.6 98.9 115.9 98.8C116.2 98.6 116.7 98.5 117 98.4C117.5 98.3 118.6 97.8 119.5 97.3C119.7 97.2 120.1 97 120.4 96.9C121.2 96.5 124 94.4 125.2 93.3C126.7 91.9 127 91.7 127.2 92.1C127.3 92.3 127.4 93.6 127.4 95.2C127.4 97.8 127.4 98 127.6 98.2C128.1 98.4 147.1 98.4 147.4 98.1C147.5 98 147.6 91.1 147.6 68.2C147.6 38.9 147.6 38.5 147.3 38.3C147.1 38.2 143.7 38.1 137.4 38.1C128.9 38.1 127.7 38.2 127.4 38.4C127.1 38.6 127 38.7 127 40.8C127 42.5 127 42.9 126.8 43.1C126.6 43.4 126.5 43.4 126.1 43.1C125.9 43 125.6 42.7 125.3 42.5C124.9 42.2 123.1 40.9 122.2 40.3C121.6 39.9 120.7 39.4 118.5 38.4C118.1 38.3 117.7 38.1 117.6 38.1C117.4 38.1 117 38 116.7 37.8C116.4 37.7 115.7 37.4 115.1 37.4C114.6 37.3 113.8 37.1 113.3 36.9C112.6 36.7 111.8 36.7 107.4 36.7C102.6 36.7 102.2 36.7 101 37C100.4 37.2 99.5 37.4 99.1 37.5C98.5 37.6 97.7 37.9 95.3 38.8C92.1 40 88 43.1 85.2 46.5C83.4 48.6 83.2 49 82.1 50.7C76.5 59.9 75.8 72.9 80.5 83C82.2 86.8 85.3 90.8 88.4 93.4C90.4 95.1 92.6 96.5 94.4 97.3C96.8 98.4 97.9 98.8 99.9 99.3C100.6 99.4 101.3 99.6 101.4 99.7C101.8 99.9 104.4 100 108.1 100C111.5 99.9 112.1 99.9 113 99.6ZM21.6 98.1C21.7 98 21.8 93.7 21.8 79.7C21.8 60 21.8 60.6 22.5 61C22.7 61.1 23.2 61.6 23.6 62.1C25.4 64.5 26 65.2 27.6 67.4C28.6 68.6 29.8 70.1 30.2 70.7C30.6 71.2 31.3 72.2 31.8 72.7C32.2 73.3 32.9 74.2 33.3 74.7C33.7 75.3 34.5 76.3 35.1 77C37.1 79.7 39.1 82.2 40.1 83.6C40.7 84.4 41.9 85.9 42.8 87C43.6 88.1 44.7 89.5 45.1 90.1C45.6 90.7 46.5 91.9 47.2 92.8C47.9 93.7 49 95 49.5 95.8C50.1 96.6 50.8 97.5 51.1 97.8L51.7 98.3L65.1 98.3C77 98.3 78.6 98.3 78.7 98.1C78.9 97.9 78.9 97.8 78.6 97.5C78.5 97.3 76.6 95.1 74.5 92.6C72.5 90.1 70.4 87.6 69.9 87C69 85.9 68.5 85.1 66.1 82.3C65.3 81.4 62.8 78.3 60.4 75.5C51.9 65.3 47.6 60.1 47.1 59.5C46.9 59.2 46.6 58.8 46.6 58.7C46.6 58.3 47.3 57.8 48.2 57.6C49.2 57.2 52.3 55.7 53.6 54.8C61.8 49.3 65.9 41.1 65.9 30.3C65.9 19.5 62.1 11.9 54 6.6C52.3 5.5 48.4 3.7 47 3.4C46.7 3.3 46.1 3.1 45.7 2.9C45.3 2.8 44.6 2.6 44.1 2.6C43.6 2.5 42.7 2.3 42.1 2.2C40.2 1.7 37.4 1.6 18.6 1.6C0.8 1.6 0.4 1.6 0.2 1.9C0 2.2 0 9 0 50.1C0 87.1 0 98 0.2 98.1C0.4 98.4 21.3 98.4 21.6 98.1ZM179.9 98.1C180.1 97.9 180.1 95 180.1 68.2L180.1 38.6L179.8 38.4C179.5 38.2 178.3 38.1 169.9 38.1C161.5 38.1 160.3 38.2 160 38.4L159.6 38.6L159.6 68.2C159.6 95 159.6 97.9 159.9 98.1C160.1 98.3 161.2 98.3 169.9 98.3C178.6 98.3 179.7 98.3 179.9 98.1ZM247.6 98.1C247.7 97.9 247.8 95.9 247.8 90.4C247.8 83.9 247.7 83 247.5 82.8C247.3 82.5 245.9 82.5 234.2 82.4C222.3 82.4 221.1 82.3 221 82.1C220.9 81.9 224.6 76.2 234.6 61.3C235.5 60 238.9 54.9 242.2 50C245.4 45.1 248.5 40.6 249 40C249.4 39.3 249.8 38.7 249.8 38.6C249.8 38.5 249.6 38.4 249.5 38.3C249.3 38.2 239.9 38.1 220.2 38.1C192.9 38.1 191.3 38.1 191 38.4L190.6 38.7L190.7 46.1C190.7 52 190.8 53.6 190.9 53.8C191.1 53.9 193.5 54 202.9 54C213.9 54.1 214.6 54.1 214.8 54.4C214.9 54.6 214.9 54.8 214.6 55.2C214.4 55.7 205.9 68.3 201.3 75.2C197.9 80.2 186.6 97.1 186.3 97.5C186.2 97.7 186.2 97.9 186.2 98.1C186.3 98.3 188.6 98.3 216.9 98.3C243 98.3 247.4 98.3 247.6 98.1ZM111 82.3C108.9 82.1 106.6 81.2 104.8 79.9C102.1 77.9 100.2 74.9 99.6 71.6C99.3 69.8 99.3 66.6 99.6 65C100.3 61.7 102.1 58.9 104.7 57C106.1 55.9 106.9 55.5 108.7 54.8L110 54.3L113.4 54.3C116.8 54.3 116.8 54.3 117.9 54.7C119.6 55.3 120.8 56 122 56.9C124.6 58.8 126.1 61 127 64.3C127.4 65.5 127.4 65.9 127.4 68.3C127.4 70.7 127.4 71.1 127 72.5C125.8 76.8 122.8 80.1 118.4 81.7C117.7 82 116.8 82.2 115.5 82.3C113.5 82.4 113.1 82.4 111 82.3ZM22.3 44.3C22.1 44.2 21.9 44 21.8 43.8C21.8 43.6 21.8 38.1 21.8 31.4C21.8 19.6 21.8 19.4 22.2 19.2C22.4 19 23 19 25.8 19C31.4 19.1 34.4 19.7 37.2 21C39.6 22.2 41.1 24.1 42.3 27.3C42.7 28.3 42.7 28.6 42.7 31.7C42.7 34.9 42.7 35.2 42.3 36.2C41.3 39.2 39.7 41.3 37.7 42.3C36.1 43.1 35.1 43.5 34.3 43.6C33.9 43.7 33.3 43.8 33 43.9C32.7 44.1 31.7 44.2 30.6 44.3C28.3 44.5 22.7 44.5 22.3 44.3ZM171.3 28.3C175.3 26.1 176.6 25.3 177.4 24.8C177.8 24.5 178.7 24 179.4 23.6C180.1 23.3 180.9 22.8 181.3 22.6C181.9 22.2 183.9 21 187.2 19.1C187.9 18.8 188.5 18.4 188.7 18.3C188.8 18.2 189.4 17.8 190 17.5C190.7 17.1 191.8 16.5 192.6 16C193.3 15.6 194.6 14.8 195.3 14.4C196.9 13.6 197.3 13.1 197 12.7C196.6 12.2 195.4 10.7 194.4 9.3C193.8 8.6 192.8 7.4 192.1 6.5C191.4 5.6 190.4 4.3 189.8 3.6C189.2 2.8 188.4 1.8 188.1 1.3C187.2 0.3 186.8 0 186.3 0.4C185.9 0.6 184.9 1.5 180.9 4.9C179.7 6 178.1 7.4 177.4 8C176.6 8.7 174.7 10.3 173.2 11.7C171.6 13.1 169 15.3 167.5 16.6C163.7 19.9 163.5 20.1 163.5 20.5C163.5 20.8 164 21.7 164.9 22.9C165.7 23.9 166.9 25.5 167.5 26.4C169 28.5 169.5 29 169.8 29C170 29 170.7 28.7 171.3 28.3Z";
+  var WORDMARK_W = 249.8;
   var LOGO = '<svg class="brand__logo" viewBox="0 0 249.8 100" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="' + WORDMARK_D + '"/></svg>';
   var LOGO_STACK = '<svg viewBox="0 0 249.8 100" fill="currentColor" fill-rule="evenodd" role="img" aria-label="Raíz"><path d="' + WORDMARK_D + '"/></svg>';
 
@@ -192,9 +193,9 @@
         "</div>" +
       "</header>" +
       '<div class="announce" role="region" aria-label="Avisos"><div class="announce__track">' +
-        '<p class="announce__item is-active">Envío gratis desde ' + money(CFG.shipping.freeFrom) + ' <span class="tbd">Provisional</span></p>' +
+        '<p class="announce__item is-active">Envío gratis desde ' + money(CFG.shipping.freeFrom) + '</p>' +
         '<p class="announce__item">Colección 01 · Prendas deportivas de fibras naturales</p>' +
-        '<p class="announce__item">Diseñadas para pilates, yoga, barre y fuerza</p>' +
+        '<p class="announce__item">Una sola colección, para moverte como quieras</p>' +
       "</div></div>" +
       renderMobileMenu(cats) + renderSearch() + renderDrawer() +
       '<div class="scrim" data-scrim></div><div class="toast-region" aria-live="polite" aria-atomic="false"></div>';
@@ -257,42 +258,31 @@
     var c = CFG.company;
     var social = function (url, label, icon) {
       return url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener" aria-label="' + label + '">' + icon + "</a>"
-        : '<a href="contacto.html#pendientes" aria-label="' + label + ' (enlace pendiente)" title="Enlace pendiente">' + icon + "</a>";
+        : '<a href="contacto.html" aria-label="' + label + '">' + icon + "</a>";
     };
-    var V = [
-      ['<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M16 4c7 4.5 7.6 13.5 0 18.5C8.4 17.5 9 8.5 16 4Z" stroke-linejoin="round"/><path d="M16 9v20m0-5c-2.6 1.4-4.4 3.2-5.2 5.5M16 24c2.6 1.4 4.4 3.2 5.2 5.5" stroke-linecap="round"/></svg>', "Solo fibras naturales en lo que toca tu piel.", "Ver composición", "tienda.html"],
-      ['<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 26 26 6M21 6h5v5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 18c3 0 6 3 6 6" stroke-linecap="round" stroke-dasharray="2 3"/></svg>', "Costuras planas que evitan los roces.", "Guía de tallas", "guia-tallas.html"],
-      ['<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 11h18l-1.6 15H8.6L7 11Z" stroke-linejoin="round"/><path d="M12 11V9a4 4 0 0 1 8 0v2" stroke-linecap="round"/></svg>', "Packaging de bioplástico vegetal y papel reciclado.", "Envíos", "envios.html"],
-      ['<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M16 28s9-8.2 9-15a9 9 0 0 0-18 0c0 6.8 9 15 9 15Z" stroke-linejoin="round"/><circle cx="16" cy="13" r="3.2"/></svg>', "Diseñado por dos socias en " + esc(c.city) + ".", "Nuestra historia", "nosotros.html"],
-      ['<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 16s5-8 13-8 13 8 13 8-5 8-13 8S3 16 3 16Z" stroke-linejoin="round"/><circle cx="16" cy="16" r="4"/></svg>', "Transparencia sobre lo que llevas puesto.", "Preguntas frecuentes", "faq.html"]
-    ];
     var li = function (href, label) { return '<li><a href="' + href + '">' + label + "</a></li>"; };
     slot.outerHTML =
-      '<footer class="fx">' +
-        '<nav class="wrap fx-top" aria-label="Explora Raíz">' +
-          '<div><h2>Prendas</h2><ul>' + D.CATEGORIES.map(function (x) { return li("tienda.html?categoria=" + x.id, esc(x.name)); }).join("") + li("tienda.html", "Ver todo") + "</ul></div>" +
-          '<div><h2>Colección 01</h2><ul>' + li("tienda.html", "Toda la colección") + li("index.html#coleccion", "El lanzamiento") + li("faq.html#faq-productos", "Materiales") + li("envios.html#packaging", "Packaging") + "</ul></div>" +
-          '<div><h2>Descubre</h2><ul>' + li("tienda.html?novedades=1", "Novedades") + li("tienda.html?masvendidos=1", "Más vendidos") + li("guia-tallas.html", "Guía de tallas") + li("favoritos.html", "Tus favoritos") + "</ul></div>" +
-          '<div><h2>Por qué Raíz</h2><ul>' + V.map(function (v) { return '<li><a href="' + v[3] + '">' + v[1] + "</a></li>"; }).join("") + "</ul></div>" +
-        "</nav>" +
-        '<div class="wrap fx-main">' +
-          '<div class="fx-col"><h2>Ayuda</h2><ul>' + li("contacto.html", "Atención al cliente") + li("envios.html", "Envío") + li("envios.html#devoluciones", "Devoluciones") + li("faq.html", "Preguntas frecuentes") + li("guia-tallas.html", "Guía de tallas") + li("contacto.html#contact-form", "Formulario de contacto") +
-            '<li><button type="button" data-open-assistant>Asistente</button></li></ul></div>' +
-          '<div class="fx-col"><h2>Raíz</h2><ul>' + li("nosotros.html", "Sobre nosotras") + li("nosotros.html", "Nuestra historia") + li("cuenta.html", "Iniciar sesión") + li("contacto.html", "Contacto") +
-            '<li class="fx-social">' + social(c.instagram, "Instagram", I.instagram) + social(c.tiktok, "TikTok", I.tiktok) + "</li></ul></div>" +
-          '<div class="fx-col fx-news"><h2>Suscripción a la newsletter</h2>' +
-            "<p>Suscríbete para enterarte de lanzamientos, nuevos colores e ideas para moverte.</p>" +
-            '<form class="f-nl" data-newsletter novalidate>' +
-              '<label class="sr-only" for="fx-email">Correo electrónico *</label><span class="nl-form__row"><input id="fx-email" type="email" name="email" autocomplete="email" placeholder="Tu email" required><button class="pbtn pbtn--dark pbtn--sm" type="submit">Suscribirme</button></span>' +
-              '<label class="checkbox-line"><input type="checkbox" name="ok" required> <span>Acepto recibir comunicaciones de Raíz y la <a href="privacidad.html">Política de privacidad</a>. Puedo darme de baja cuando quiera.</span></label>' +
+      '<footer class="fz">' +
+        '<div class="fz__grid">' +
+          '<div class="fz__news"><h2>Crece con Raíz</h2>' +
+            "<p>Apúntate y entérate antes que nadie de los lanzamientos y los nuevos colores.</p>" +
+            '<form class="fz-nl" data-newsletter novalidate>' +
+              '<label class="sr-only" for="fz-email">Correo electrónico</label>' +
+              '<span class="fz-nl__row"><input id="fz-email" type="email" name="email" autocomplete="email" placeholder="tu@email.com" required><button type="submit">Suscribirme</button></span>' +
+              '<label class="fz-check"><input type="checkbox" name="ok" required><span>Acepto recibir comunicaciones de Raíz y he leído la <a href="privacidad.html">Política de privacidad</a>.</span></label>' +
               '<p class="form-status" role="status" aria-live="polite"></p>' +
             "</form></div>" +
-          '<div class="fx-loc"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg>' + esc(c.city) + ", España" + langSwitch("lang-switch lang-switch--foot") + "</div>" +
+          '<nav class="fz__col" aria-label="Raíz"><h2>Raíz</h2><ul>' + li("nosotros.html", "Sobre nosotras") + li("index.html#coleccion", "Colección 01") + li("tienda.html?novedades=1", "Novedades") + li("tienda.html", "Tienda") + li("favoritos.html", "Favoritos") + "</ul></nav>" +
+          '<nav class="fz__col" aria-label="Ayuda"><h2>Ayuda</h2><ul>' + li("envios.html", "Envíos") + li("envios.html#devoluciones", "Devoluciones") + li("guia-tallas.html", "Guía de tallas") + li("faq.html", "Preguntas frecuentes") + li("contacto.html", "Contacto") + "</ul></nav>" +
+          '<nav class="fz__col" aria-label="Legal"><h2>Legal</h2><ul>' + li("terminos.html", "Términos y condiciones") + li("privacidad.html", "Política de privacidad") + li("cookies.html", "Política de cookies") +
+            '<li><button type="button" data-open-consent>Configuración de cookies</button></li></ul></nav>' +
         "</div>" +
-        '<div class="wrap fx-bottom"><p>© ' + new Date().getFullYear() + " Raíz · " + esc(c.legalForm) + "</p>" +
-          '<ul class="fx-legal"><li><a href="terminos.html">Términos y condiciones</a></li><li><a href="privacidad.html">Política de privacidad</a></li><li><a href="cookies.html">Política de cookies</a></li><li><button type="button" data-open-consent>Configuración de cookies</button></li></ul>' +
-          '<div class="footer-pay" aria-label="Métodos de pago previstos"><span class="pay-chip">VISA</span><span class="pay-chip">MC</span><span class="pay-chip">PayPal</span><span class="pay-chip"> Pay</span></div>' +
+        '<div class="fz__row">' +
+          '<div class="fz__locale"><strong>País e idioma</strong><span>España</span><i>|</i><span>EUR €</span><i>|</i>' + langSwitch("lang-switch fz__lang") + "</div>" +
+          '<div class="fz__social">' + social(c.instagram, "Instagram", I.instagram) + social(c.tiktok, "TikTok", I.tiktok) + "</div>" +
         "</div>" +
+        '<a class="fz__mark" href="index.html" aria-label="Raíz, inicio"><svg viewBox="0 0 ' + WORDMARK_W + ' 100" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="' + WORDMARK_D + '"/></svg></a>' +
+        '<p class="fz__copy">© ' + new Date().getFullYear() + " Raíz · Valencia, España</p>" +
       "</footer>";
   }
 
@@ -430,7 +420,7 @@
           var col = color(cid);
           return '<button type="button" data-swatch="' + cid + '" style="background:' + col.hex + '" aria-pressed="' + (cid === c0) + '" aria-label="Color ' + col.name + '" title="' + col.name + '"></button>';
         }).join("") + "</div></div>") +
-        '<p class="card__price">' + money(p.price) + (p.source === "provisional" && !opts.compact ? ' <span class="card__chip card__chip--tbd" title="No aparece en el documento de la marca">propuesta provisional</span>' : "") + "</p>" +
+        '<p class="card__price">' + money(p.price) + "</p>" +
       "</div></article>";
   }
 
@@ -548,7 +538,7 @@
     var sh = CFG.shipping;
     var pct = Math.min(100, Math.round(t.subtotal / sh.freeFrom * 100));
     var msg = t.freeLeft > 0 ? "Te faltan <strong>" + money(t.freeLeft) + "</strong> para el envío gratis" : "<strong>¡Tienes envío gratis!</strong>";
-    return '<div class="ship-progress"><span>' + msg + ' <span class="tbd">Provisional</span></span><div class="ship-progress__bar"><span style="width:' + pct + '%"></span></div></div>';
+    return '<div class="ship-progress"><span>' + msg + '</span><div class="ship-progress__bar"><span style="width:' + pct + '%"></span></div></div>';
   }
 
   function renderDrawerContent() {
@@ -565,7 +555,7 @@
     body.innerHTML = shipProgress(t) + '<div style="margin-top:1.25rem">' + items.slice().reverse().map(function (it) { return lineItem(it); }).join("") + "</div>";
     foot.innerHTML =
       '<div class="drawer__row"><span>Subtotal</span><strong>' + money(t.subtotal) + "</strong></div>" +
-      '<div class="drawer__row"><span>Envío <span class="tbd">Provisional</span></span><span>' + (t.shipping ? money(t.shipping) : "Gratis") + "</span></div>" +
+      '<div class="drawer__row"><span>Envío</span><span>' + (t.shipping ? money(t.shipping) : "Gratis") + "</span></div>" +
       '<div class="drawer__row drawer__row--total"><span>Total</span><span>' + money(t.total) + "</span></div>" +
       '<a class="btn btn--block" href="checkout.html">Tramitar pedido ' + I.arrow + "</a>" +
       '<a class="btn btn--outline btn--block" href="carrito.html">Ver carrito</a>';
@@ -628,7 +618,7 @@
   function openSizeGuide() {
     openModal('<div style="display:grid;gap:1.25rem"><span class="eyebrow">Guía de tallas</span><h2 class="display" style="font-size:var(--fs-2xl)">Encuentra tu talla</h2>' +
       '<p class="muted small">Medidas del cuerpo en centímetros.</p>' + sizeTable() +
-      '<div class="tbd-block"><strong>Tabla provisional.</strong> El documento de la marca no incluye medidas: estas cifras son orientativas y deben sustituirse por el patronaje definitivo de cada prenda.</div>' +
+      
       '<a class="link-u" href="guia-tallas.html">Ver guía completa y cómo medirte ' + I.arrow + "</a></div>", "Guía de tallas");
   }
 
@@ -768,8 +758,8 @@
         '<div class="gate__media" aria-hidden="true"><img src="assets/img/hero-1600.webp" alt="" width="1600" height="1280"></div>' +
         '<div class="gate__panel">' +
           '<div class="gate__logo">' + LOGO_STACK + "</div>" +
-          '<div style="display:grid;gap:1rem"><h2 class="gate__title" id="gate-title">Te damos la bienvenida a <em>Raíz</em>.</h2>' +
-          '<p class="gate__text">Ropa deportiva de fibras naturales para pilates, yoga, barre y fuerza. Porque lo que toca tu piel durante el movimiento importa.</p></div>' +
+          '<div style="display:grid;gap:1rem"><h2 class="gate__title" id="gate-title">Te damos la bienvenida.</h2>' +
+          '<p class="gate__text">Una sola colección de ropa deportiva de fibras naturales, para moverte como quieras. Porque lo que toca tu piel durante el movimiento importa.</p></div>' +
           '<form class="gate__box" novalidate>' +
             '<p>Usamos solo almacenamiento <strong>esencial</strong> para que la tienda funcione (carrito, favoritos y tus preferencias). Las cookies analíticas y de marketing permanecen <strong>desactivadas</strong> salvo que las aceptes.</p>' +
             '<div class="gate__settings" hidden>' + Consent.categoriesHtml() + "</div>" +
@@ -836,8 +826,8 @@
         e.preventDefault();
         var email = f.querySelector("input[type=email]"), ok = f.querySelector("input[type=checkbox]"), st = f.querySelector(".form-status"), btn = f.querySelector("button[type=submit]");
         var valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim());
-        var row = f.querySelector(".nl-form__row"); if (row) row.style.borderColor = valid ? "" : "var(--danger)";
-        if (ok) ok.closest(".checkbox-line").classList.toggle("has-error", !ok.checked);
+        var row = f.querySelector(".nl-form__row, .fz-nl__row"); if (row) row.style.borderColor = valid ? "" : "var(--danger)";
+        if (ok) { var cl = ok.closest(".checkbox-line, .fz-check"); if (cl) cl.classList.toggle("has-error", !ok.checked); }
         if (!valid) { st.className = "form-status form-status--info is-visible"; st.textContent = "Introduce un email válido."; email.focus(); return; }
         if (ok && !ok.checked) { st.className = "form-status form-status--info is-visible"; st.textContent = "Para suscribirte, acepta la Política de privacidad."; return; }
         btn.disabled = true;
@@ -853,7 +843,7 @@
               f.reset();
             } else if (x.j.enabled === false) {
               st.className = "form-status form-status--info is-visible";
-              st.innerHTML = "<strong>Formulario listo, servicio pendiente de conectar.</strong> Aún no hay una herramienta de newsletter configurada, así que tu email <strong>no se ha guardado</strong>.";
+              st.innerHTML = "<strong>Formulario listo, servicio de newsletter aún no conectado.</strong> Aún no hay una herramienta de newsletter configurada, así que tu email <strong>no se ha guardado</strong>.";
             } else {
               st.className = "form-status form-status--info is-visible";
               st.textContent = x.j.error === "email" ? "Introduce un email válido." : "No hemos podido completar la suscripción. Inténtalo de nuevo en unos minutos.";

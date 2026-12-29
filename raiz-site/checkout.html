@@ -22,19 +22,19 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://laura-production-3626bef7.up.railway.app/checkout">
 <meta property="og:url" content="https://laura-production-3626bef7.up.railway.app/checkout">
-<script src="assets/js/i18n.js?v=20261229b"></script>
+<script src="assets/js/i18n.js?v=20261229f"></script>
 <meta name="robots" content="noindex, follow">
 
-<link rel="icon" href="favicon.svg?v=20261229b" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=20261229f" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/styles.css?v=20261229b">
-<link rel="stylesheet" href="assets/css/v3.css?v=20261229b">
-<script src="assets/js/data.js?v=20261229b" defer></script>
-<script src="assets/js/garments.js?v=20261229b" defer></script>
-<script src="assets/js/app.js?v=20261229b" defer></script>
-<script src="assets/js/pages.js?v=20261229b" defer></script>
-<script src="assets/js/assistant.js?v=20261229b" defer></script>
+<link rel="stylesheet" href="assets/css/styles.css?v=20261229f">
+<link rel="stylesheet" href="assets/css/v3.css?v=20261229f">
+<script src="assets/js/data.js?v=20261229f" defer></script>
+<script src="assets/js/garments.js?v=20261229f" defer></script>
+<script src="assets/js/app.js?v=20261229f" defer></script>
+<script src="assets/js/pages.js?v=20261229f" defer></script>
+<script src="assets/js/assistant.js?v=20261229f" defer></script>
 </head>
 <body data-page="checkout">
 <a class="skip-link" href="#main">Saltar al contenido</a>
@@ -68,25 +68,25 @@
           <div class="field "><label for="f-cp">Código postal</label><input id="f-cp" name="cp" type="text" autocomplete="postal-code" required inputmode="numeric" maxlength="5" aria-describedby="e-cp"><span class="field__error" id="e-cp"></span></div>
           <div class="field "><label for="f-ciudad">Ciudad</label><input id="f-ciudad" name="ciudad" type="text" autocomplete="address-level2" required aria-describedby="e-ciudad"><span class="field__error" id="e-ciudad"></span></div>
           <div class="field "><label for="f-provincia">Provincia</label><input id="f-provincia" name="provincia" type="text" autocomplete="address-level1" required aria-describedby="e-provincia"><span class="field__error" id="e-provincia"></span></div>
-          <div class="field"><label for="f-pais">País</label><input id="f-pais" name="pais" value="España" readonly aria-describedby="pais-hint"><span class="field__hint" id="pais-hint">Zonas de envío <span class="tbd">Pendiente de definir</span></span></div>
+          <div class="field"><label for="f-pais">País</label><input id="f-pais" name="pais" value="España" readonly aria-describedby="pais-hint"><span class="field__hint" id="pais-hint">Por ahora enviamos a España peninsular</span></div>
         </div>
       </div>
       <div class="co-section">
-        <h2>3. Método de envío <span class="tbd">Tarifas provisionales</span></h2>
-        <label class="radio-card"><input type="radio" name="envio" value="standard" checked><span class="radio-card__body"><strong>Envío estándar</strong><span>Plazo de entrega pendiente de definir</span></span><span class="radio-card__end" id="std-price"></span></label>
-        <label class="radio-card"><input type="radio" name="envio" value="express"><span class="radio-card__body"><strong>Envío exprés</strong><span>Plazo de entrega pendiente de definir</span></span><span class="radio-card__end" id="exp-price"></span></label>
+        <h2>3. Método de envío</h2>
+        <label class="radio-card"><input type="radio" name="envio" value="standard" checked><span class="radio-card__body"><strong>Envío estándar</strong><span>2 a 4 días laborables</span></span><span class="radio-card__end" id="std-price"></span></label>
+        <label class="radio-card"><input type="radio" name="envio" value="express"><span class="radio-card__body"><strong>Envío exprés</strong><span>24 a 48 horas laborables</span></span><span class="radio-card__end" id="exp-price"></span></label>
       </div>
       <div class="co-section">
         <h2>4. Pago</h2>
         <label class="radio-card"><input type="radio" name="pago" value="card" checked><span class="radio-card__body"><strong>Tarjeta de crédito o débito</strong><span>Visa, Mastercard</span></span><span class="radio-card__end"><span class="pay-chip pay-chip--light">VISA</span><span class="pay-chip pay-chip--light">MC</span></span></label>
         <div class="pay-panel" data-pay-panel="card">
-          <p class="small"><strong>Integración pendiente.</strong> Los campos de tarjeta los proporcionará la pasarela de pago de forma segura (nunca se guardan en esta web).</p>
+          <p class="small"><strong>Pago con tarjeta aún no disponible.</strong> Los campos de tarjeta los proporcionará la pasarela de pago de forma segura (nunca se guardan en esta web).</p>
           <div class="form-grid" aria-hidden="true"><div class="field full"><label>Número de tarjeta</label><input tabindex="-1" placeholder="•••• •••• •••• ••••" disabled></div><div class="field"><label>Caducidad</label><input tabindex="-1" placeholder="MM / AA" disabled></div><div class="field"><label>CVC</label><input tabindex="-1" placeholder="•••" disabled></div></div>
         </div>
         <label class="radio-card"><input type="radio" name="pago" value="paypal"><span class="radio-card__body"><strong>PayPal</strong><span>Serás redirigido a PayPal</span></span><span class="radio-card__end"><span class="pay-chip pay-chip--light">PayPal</span></span></label>
-        <div class="pay-panel" data-pay-panel="paypal" hidden><p class="small"><strong>Integración pendiente.</strong> Aquí aparecerá el botón oficial de PayPal cuando se conecte la cuenta de la tienda.</p></div>
+        <div class="pay-panel" data-pay-panel="paypal" hidden><p class="small"><strong>PayPal aún no disponible.</strong> Aquí aparecerá el botón oficial de PayPal cuando se conecte la cuenta de la tienda.</p></div>
         <label class="radio-card"><input type="radio" name="pago" value="applepay"><span class="radio-card__body"><strong>Apple Pay</strong><span>En Safari y dispositivos Apple compatibles</span></span><span class="radio-card__end"><span class="pay-chip pay-chip--light"> Pay</span></span></label>
-        <div class="pay-panel" data-pay-panel="applepay" hidden><p class="small"><strong>Integración pendiente.</strong> Apple Pay requiere una pasarela compatible y verificar el dominio de la tienda.</p></div>
+        <div class="pay-panel" data-pay-panel="applepay" hidden><p class="small"><strong>Apple Pay aún no disponible.</strong> Apple Pay requiere una pasarela compatible y verificar el dominio de la tienda.</p></div>
       </div>
       <div class="co-section">
         <label class="checkbox-line"><input type="checkbox" name="acepto" required> <span>He leído y acepto los <a href="terminos.html" target="_blank">Términos y condiciones</a> y la <a href="privacidad.html" target="_blank">Política de privacidad</a>.</span></label>

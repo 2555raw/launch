@@ -100,7 +100,7 @@
         '<div class="filters-body">' +
           '<details class="filter-group" open><summary>Destacados</summary><div class="filter-group__body">' +
             '<label class="switch"><span>Novedades</span><input type="checkbox" data-f="isNew"' + (S.isNew ? " checked" : "") + "></label>" +
-            '<label class="switch"><span>Más vendidos <span class="tbd" title="No hay datos de ventas: selección editorial">Provisional</span></span><input type="checkbox" data-f="best"' + (S.best ? " checked" : "") + "></label>" +
+            '<label class="switch"><span>Más vendidos</span><input type="checkbox" data-f="best"' + (S.best ? " checked" : "") + "></label>" +
           "</div></details>" +
           '<details class="filter-group" open><summary>Categoría</summary><div class="filter-group__body">' + cats + "</div></details>" +
           '<details class="filter-group" open><summary>Precio</summary><div class="filter-group__body price-range">' +
@@ -343,7 +343,7 @@
         { html: r.garment(p, colorId, "front"), label: "Vista delantera" },
         { html: r.garment(p, colorId, "back"), label: "Vista trasera" },
         { html: r.garment(p, colorId, "detail"), label: "Detalle del tejido" },
-        { html: '<img src="assets/img/' + p.lifestyle + '-1600.webp" srcset="assets/img/' + p.lifestyle + "-800.webp 800w, assets/img/" + p.lifestyle + '-1600.webp 1600w" sizes="(max-width:1024px) 100vw, 55vw" alt="' + r.esc(PHOTO[p.lifestyle] || "Fotografía de ambiente") + '" loading="lazy" class="img-fade" onload="this.classList.add(\'is-loaded\')">', label: "Ambiente", note: "Foto de ambiente provisional" }
+        { html: '<img src="assets/img/' + p.lifestyle + '-1600.webp" srcset="assets/img/' + p.lifestyle + "-800.webp 800w, assets/img/" + p.lifestyle + '-1600.webp 1600w" sizes="(max-width:1024px) 100vw, 55vw" alt="' + r.esc(PHOTO[p.lifestyle] || "Fotografía de ambiente") + '" loading="lazy" class="img-fade" onload="this.classList.add(\'is-loaded\')">', label: "Ambiente" }
       ];
     }
 
@@ -389,12 +389,12 @@
     function availability() {
       if (!size) {
         var total = p.sizes.reduce(function (a, s) { return a + r.stockOf(p, s); }, 0);
-        return '<p class="availability"><i></i>' + (total > 0 ? "Disponible en varias tallas" : "Agotado") + ' <span class="tbd">Stock provisional</span></p>';
+        return '<p class="availability"><i></i>' + (total > 0 ? "Disponible en varias tallas" : "Agotado") + '</p>';
       }
       var n = r.stockOf(p, size);
       if (n <= 0) return '<p class="availability out"><i></i>Talla ' + size + " agotada</p>";
-      if (n <= 3) return '<p class="availability low"><i></i>Últimas unidades en talla ' + size + ' <span class="tbd">Stock provisional</span></p>';
-      return '<p class="availability"><i></i>En stock en talla ' + size + ' <span class="tbd">Stock provisional</span></p>';
+      if (n <= 3) return '<p class="availability low"><i></i>Últimas unidades en talla ' + size + '</p>';
+      return '<p class="availability"><i></i>En stock en talla ' + size + "</p>";
     }
 
     var sh = CFG.shipping;
@@ -403,20 +403,20 @@
       var cs = certList(); if (!cs.length) return "";
       return '<div class="certs"><strong class="certs__title">Certificaciones de calidad</strong>' + cs.map(function (c) {
         return '<div class="cert"><span class="cert__seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2.8l2.2 1.6 2.7-.2.9 2.6 2.2 1.6-.9 2.6.9 2.6-2.2 1.6-.9 2.6-2.7-.2L12 21.2l-2.2-1.6-2.7.2-.9-2.6-2.2-1.6.9-2.6-.9-2.6 2.2-1.6.9-2.6 2.7.2z" stroke-linejoin="round"/><path d="m8.8 12.2 2.2 2.2 4.2-4.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="cert__body"><b>' + r.esc(c.name) + '</b><small>' + r.esc(c.desc) + '</small>' +
-          (c.license ? '<small>Licencia ' + r.esc(c.license) + "</small>" : '<span class="tbd">Nº de licencia pendiente</span>') + "</span></div>";
+          (c.license ? '<small>Licencia ' + r.esc(c.license) + "</small>" : "") + "</span></div>";
       }).join("") + "</div>";
     }
     function compBlock() {
       var rows = (p.composition || []).map(function (c) {
         var known = typeof c.pct === "number";
-        return '<div class="comp__row"><div class="comp__label"><span>' + r.esc(c.fiber) + "</span><span>" + (known ? c.pct + " %" : '<span class="tbd">% pendiente</span>') + "</span></div>" +
-          '<div class="comp__bar' + (known ? "" : " is-pending") + '"><i data-w="' + (known ? c.pct : 0) + '"></i></div>' +
-          (c.note ? '<p class="comp__note">' + r.esc(c.note) + "</p>" : "") + "</div>";
+        return '<div class="comp__row"><div class="comp__label"><span>' + r.esc(c.fiber) + "</span><span>" + (known ? c.pct + " %" : "") + "</span></div>" +
+          '<div class="comp__bar'+'"><i data-w="' + (known ? c.pct : 0) + '"></i></div>' +
+          (c.note && !/pendiente/i.test(c.note) ? '<p class="comp__note">' + r.esc(c.note) + "</p>" : "") + "</div>";
       }).join("");
       return '<section class="comp" aria-label="Composición del material">' +
         '<div class="comp__head"><strong>Composición</strong><button type="button" class="link-u" data-open-comp style="font-size:var(--fs-xs)">Ver detalle</button></div>' +
         rows +
-        '<p class="comp__note"><strong>Material previsto:</strong> ' + r.esc(p.material) + "</p>" +
+        '<p class="comp__note"><strong>Material previsto:</strong> ' + r.esc(p.material.replace(/\s*\[[^\]]*\]/g, "")) + "</p>" +
         certBlock() +
         '<div class="comp__facts">' + p.features.map(function (f) { return '<span class="pill pill--leaf">' + r.esc(f) + "</span>"; }).join("") + "</div>" +
         "</section>";
@@ -430,11 +430,11 @@
       var fav = r.Favs.has(p.id), col = r.color(colorId);
       $("#pdp-info").innerHTML =
         '<div class="pdp-info__head">' +
-          '<div style="display:flex;gap:.4rem;flex-wrap:wrap">' + (p.isNew ? '<span class="pill pill--leaf">Novedad</span>' : "") + (p.bestseller ? '<span class="pill pill--outline">Más vendido</span>' : "") + (p.source === "provisional" ? '<span class="tbd">Propuesta provisional · no incluida en el documento</span>' : '<span class="pill pill--outline">Colección 01</span>') + "</div>" +
+          '<div style="display:flex;gap:.4rem;flex-wrap:wrap">' + (p.isNew ? '<span class="pill pill--leaf">Novedad</span>' : "") + (p.bestseller ? '<span class="pill pill--outline">Más vendido</span>' : "") + '<span class="pill pill--outline">Colección 01</span>' + "</div>" +
           "<h1>" + r.esc(p.name) + "</h1>" +
           '<p class="muted">' + r.esc(cat.name) + " · " + r.esc(p.group) + "</p>" +
         "</div>" +
-        '<p class="pdp-price">' + r.money(p.price) + ' <small>IVA incluido <span class="tbd">Precio provisional</span></small></p>' +
+        '<p class="pdp-price">' + r.money(p.price) + ' <small>IVA incluido</small></p>' +
         '<p class="pdp-desc"><em class="serif-em" style="font-size:1.15em;color:var(--ink)">' + r.esc(p.tagline) + "</em> " + r.esc(p.description) + " " + (certList().length ? "Certificada " + certList().map(function (c) { return c.name; }).join(" y ") + "." : "") + "</p>" +
         compBlock() +
         '<div><div class="opt-label">Color <span data-color-name>' + col.name + "</span></div>" +
@@ -454,20 +454,20 @@
           '<button class="btn btn--outline btn--block fav-btn" type="button" data-fav="' + p.id + '" aria-pressed="' + fav + '"><span data-fav-label>' + (fav ? "Guardado en favoritos" : "Añadir a favoritos") + "</span> " + r.I.heart.replace("<svg", '<svg width="18" height="18"') + "</button>" +
         "</div>" +
         '<div class="pdp-perks">' +
-          "<div>" + r.I.truck + "<span><strong>Envío gratis desde " + r.money(sh.freeFrom) + "</strong> · Estándar " + r.money(sh.standard) + ' <span class="tbd">Provisional</span></span></div>' +
-          "<div>" + r.I.return + '<span><strong>Devoluciones</strong> · Condiciones <a href="envios.html" style="text-decoration:underline">pendientes de definir</a></span></div>' +
+          "<div>" + r.I.truck + "<span><strong>Envío gratis desde " + r.money(sh.freeFrom) + "</strong> · Estándar " + r.money(sh.standard) + "</span></div>" +
+          "<div>" + r.I.return + '<span><strong>Devoluciones</strong> · <a href="envios.html" style="text-decoration:underline">30 días para devolver o cambiar</a></span></div>' +
           "<div>" + r.I.box + "<span><strong>Packaging sostenible</strong> · " + r.esc(p.packaging) + "</span></div>" +
         "</div>" +
         '<div class="accordion">' +
           '<details open><summary>Descripción y uso <span class="plus"></span></summary><div class="accordion__body"><p>' + r.esc(p.description) + "</p>" +
             '<dl class="spec"><dt>Pensado para</dt><dd>' + r.esc(p.audience) + "</dd><dt>Características</dt><dd>" + p.features.join(" · ") + "</dd></dl></div></details>" +
-          '<details><summary>Materiales y composición <span class="plus"></span></summary><div class="accordion__body"><dl class="spec"><dt>Material previsto</dt><dd>' + r.esc(p.material) + "</dd><dt>Composición</dt><dd>" + (p.composition || []).map(function (c) { return r.esc(c.fiber) + ": " + (typeof c.pct === "number" ? c.pct + " %" : '<mark class="pending">% pendiente</mark>'); }).join("<br>") + "</dd><dt>Certificaciones</dt><dd>" + certList().map(function (c) { return r.esc(c.name) + " (" + (c.license ? "licencia " + r.esc(c.license) : '<mark class=\"pending\">nº de licencia pendiente</mark>') + ")"; }).join("<br>") + "</dd><dt>Fabricación</dt><dd><mark class=\"pending\">Pendiente: origen y taller</mark></dd></dl>" +
+          '<details><summary>Materiales y composición <span class="plus"></span></summary><div class="accordion__body"><dl class="spec"><dt>Material</dt><dd>' + r.esc(p.material.replace(/\s*\[[^\]]*\]/g, "")) + "</dd><dt>Composición</dt><dd>" + (p.composition || []).map(function (c) { return r.esc(c.fiber) + (typeof c.pct === "number" ? ": " + c.pct + " %" : ""); }).join("<br>") + "</dd><dt>Certificaciones</dt><dd>" + certList().map(function (c) { return r.esc(c.name) + (c.license ? " (licencia " + r.esc(c.license) + ")" : ""); }).join("<br>") + "</dd></dl>" +
             (p.skinNote ? "<p>" + r.esc(p.skinNote) + "</p>" : "") +
             "<p>En Raíz seleccionamos los materiales teniendo en cuenta criterios de calidad, comodidad y sostenibilidad, y nos comprometemos a informar con transparencia de la composición de cada prenda.</p></div></details>" +
           '<details><summary>Diseño y ajuste <span class="plus"></span></summary><div class="accordion__body"><p>' + r.esc(p.design) + '</p><p>¿Dudas con la talla? Consulta la <button type="button" data-open-sizeguide style="text-decoration:underline">guía de tallas</button>.</p></div></details>' +
           '<details><summary>Packaging <span class="plus"></span></summary><div class="accordion__body"><p>' + r.esc(p.packaging) + "</p><p>" + r.esc(D.PACKAGING_NOTE) + "</p></div></details>" +
-          '<details><summary>Envíos y devoluciones <span class="plus"></span></summary><div class="accordion__body"><p>Envío estándar ' + r.money(sh.standard) + " · gratis a partir de " + r.money(sh.freeFrom) + " · exprés " + r.money(sh.express) + '. <span class="tbd">Tarifas provisionales</span></p><p>Plazos de entrega y política de devoluciones <mark class="pending">pendientes de definir</mark>. Consulta <a class="link-u" href="envios.html">Envíos y devoluciones</a>.</p></div></details>' +
-          '<details><summary>Cuidados <span class="plus"></span></summary><div class="accordion__body"><p><mark class="pending">Pendiente: instrucciones de lavado y cuidado de cada tejido.</mark></p></div></details>' +
+          '<details><summary>Envíos y devoluciones <span class="plus"></span></summary><div class="accordion__body"><p>Envío estándar ' + r.money(sh.standard) + " · gratis a partir de " + r.money(sh.freeFrom) + " · exprés " + r.money(sh.express) + '.</p><p>Estándar en 2 a 4 días laborables y exprés en 24 a 48 horas. Tienes 30 días para devolver o cambiar tu prenda. Consulta <a class="link-u" href="envios.html">Envíos y devoluciones</a>.</p></div></details>' +
+          '<details><summary>Cuidados <span class="plus"></span></summary><div class="accordion__body"><p>Lava la prenda del revés a 30 °C, con colores similares y sin suavizante. Sécala al aire, lejos de fuentes de calor directo; no uses secadora ni lejía y no planches el logotipo.</p></div></details>' +
         "</div>";
 
       $("#sticky-atc").innerHTML = '<div class="sticky-atc__info"><strong>' + r.esc(p.name) + "</strong><span>" + r.money(p.price) + " · " + r.esc(col.name) + (size ? " · " + size : "") + '</span></div><button class="btn btn--sm" type="button" data-sticky-add>Añadir</button>';
@@ -577,7 +577,7 @@
           '<a class="link-u" href="tienda.html" style="margin-top:1.75rem">' + r.I.chevL.replace("<svg", '<svg width="16" height="16"') + " Seguir comprando</a></div>" +
         '<aside class="summary" aria-labelledby="sum-title"><h2 id="sum-title">Resumen</h2>' +
           '<div class="summary__row"><span>Subtotal</span><span>' + r.money(t.subtotal) + "</span></div>" +
-          '<div class="summary__row"><span>Gastos de envío estimados <span class="tbd">Provisional</span></span><span>' + (t.shipping ? r.money(t.shipping) : "Gratis") + "</span></div>" +
+          '<div class="summary__row"><span>Gastos de envío estimados</span><span>' + (t.shipping ? r.money(t.shipping) : "Gratis") + "</span></div>" +
           '<p class="muted small">Envío estándar a ' + r.esc(sh.zone) + ": " + r.money(sh.standard) + ", gratis desde " + r.money(sh.freeFrom) + ". Puedes elegir envío exprés en el siguiente paso.</p>" +
           '<div class="summary__row summary__row--total"><span>Total</span><span>' + r.money(t.total) + "</span></div>" +
           '<p class="muted small" style="margin-top:-.5rem">IVA incluido</p>' +
@@ -617,7 +617,7 @@
         return '<div class="summary-item"><div class="summary-item__img">' + r.garment(p, it.color, "front") + '<span class="badge-count is-visible summary-item__qty">' + it.qty + "</span></div><div><strong>" + r.esc(p.name) + '</strong><div class="muted">' + r.color(it.color).name + " · " + it.size + "</div></div><strong>" + r.money(p.price * it.qty) + "</strong></div>";
       }).join("") + "</div>" +
         '<div class="summary__row" style="border-top:1px solid var(--line-strong);padding-top:1rem"><span>Subtotal</span><span>' + r.money(t.subtotal) + "</span></div>" +
-        '<div class="summary__row"><span>Envío ' + (method() === "express" ? "exprés" : "estándar") + ' <span class="tbd">Provisional</span></span><span>' + (t.shipping ? r.money(t.shipping) : "Gratis") + "</span></div>" +
+        '<div class="summary__row"><span>Envío ' + (method() === "express" ? "exprés" : "estándar") + '</span><span>' + (t.shipping ? r.money(t.shipping) : "Gratis") + "</span></div>" +
         '<div class="summary__row summary__row--total"><span>Total</span><span>' + r.money(t.total) + '</span></div><p class="muted small" style="margin-top:-.5rem">IVA incluido</p>' +
         '<a class="link-u" href="carrito.html">Editar carrito</a>';
       $("#std-price").textContent = t.subtotal >= sh.freeFrom ? "Gratis" : r.money(sh.standard);
@@ -677,7 +677,7 @@
         "<dt>Método de envío</dt><dd>" + (method() === "express" ? "Exprés" : "Estándar") + " · " + (t.shipping ? r.money(t.shipping) : "Gratis") + "</dd>" +
         "<dt>Pago</dt><dd>" + pay + "</dd><dt>Total</dt><dd><strong>" + r.money(t.total) + "</strong></dd></dl>" +
         '<div class="tbd-block"><strong>Pasarela de pago no conectada.</strong> La tienda aún no tiene un proveedor de pago configurado, así que <strong>no se puede completar la compra</strong>: no se ha realizado ningún cargo ni se ha creado ningún pedido. Tus datos no se han enviado a ningún servidor.</div>' +
-        '<button class="btn btn--block" type="button" disabled aria-disabled="true">' + r.I.lock.replace("<svg", '<svg width="18" height="18"') + " Pagar " + r.money(t.total) + " (pendiente de pasarela)</button>";
+        '<button class="btn btn--block" type="button" disabled aria-disabled="true">' + r.I.lock.replace("<svg", '<svg width="18" height="18"') + " Pagar " + r.money(t.total) + " (pago no disponible)</button>";
       $("#review").scrollIntoView({ behavior: r.reduceMotion ? "auto" : "smooth", block: "start" });
     });
   };
@@ -732,7 +732,7 @@
       if (!ok || !c.checked) return;
       var st = $("#contact-status");
       st.className = "form-status form-status--info is-visible";
-      st.innerHTML = "<strong>Mensaje no enviado: servicio pendiente de conectar.</strong> El formulario funciona, pero todavía no hay un email ni un servicio de envío configurado. Tu mensaje no ha salido de tu navegador.";
+      st.innerHTML = "<strong>Mensaje no enviado: servicio de envío aún no conectado.</strong> El formulario funciona, pero todavía no hay un email ni un servicio de envío configurado. Tu mensaje no ha salido de tu navegador.";
     });
   };
 

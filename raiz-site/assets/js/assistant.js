@@ -78,7 +78,7 @@
             '</div>' +
             '<a class="rz-ai__promo" href="tienda.html?orden=novedades">' +
               '<img src="assets/img/hero-1600.webp" alt="" loading="lazy" width="1600" height="1280">' +
-              '<span class="rz-ai__promo-txt"><small>Colección 01</small><strong>Muévete desde la raíz</strong><em>Fibras naturales para pilates, yoga, barre y fuerza.</em></span>' +
+              '<span class="rz-ai__promo-txt"><small>Colección 01</small><strong>Muévete desde la raíz</strong><em>Una sola colección, para moverte como quieras.</em></span>' +
             '</a>' +
           '</div>' +
         '</div>' +
@@ -115,7 +115,7 @@
         '<div class="rz-ai__view rz-ai__view--news" data-v="news" hidden>' +
           '<header class="rz-ai__bar"><strong>Novedades</strong><button class="rz-ai__icon" type="button" data-ai-close aria-label="Cerrar">' + I.close + '</button></header>' +
           '<div class="rz-ai__scroll">' +
-            '<article class="rz-ai__news-hero"><img src="assets/img/hero-1600.webp" alt="" loading="lazy" width="1600" height="1280"><div><small>Lanzamiento</small><strong>Llega la Colección 01</strong><p>Prendas deportivas de fibras naturales, diseñadas en Valencia para pilates, yoga, barre y fuerza.</p><a class="rz-ai__pill" href="tienda.html">Ver la colección</a></div></article>' +
+            '<article class="rz-ai__news-hero"><img src="assets/img/hero-1600.webp" alt="" loading="lazy" width="1600" height="1280"><div><small>Lanzamiento</small><strong>Llega la Colección 01</strong><p>Prendas deportivas de fibras naturales, diseñadas en Valencia: una sola colección para cualquier entrenamiento.</p><a class="rz-ai__pill" href="tienda.html">Ver la colección</a></div></article>' +
             '<h3 class="rz-ai__sub">Recién llegadas</h3>' +
             '<div class="rz-ai__news">' + NEWS.map(function (p) {
               var c = p.colors[0];
@@ -241,9 +241,8 @@
       Object.keys(CAT_WORDS).forEach(function (cat) {
         if (has(t, CAT_WORDS[cat])) { list = list.filter(function (p) { return p.category === cat; }); filtered = true; }
       });
-      Object.keys(PRACTICE_WORDS).forEach(function (pr) {
-        if (has(t, PRACTICE_WORDS[pr])) { list = list.filter(function (p) { return p.practices.indexOf(pr) !== -1; }); filtered = true; }
-      });
+      // Una sola colección: ninguna prenda es "de" un deporte. Se detecta para explicarlo, no para filtrar.
+      var sport = Object.keys(PRACTICE_WORDS).some(function (pr) { return has(t, PRACTICE_WORDS[pr]); });
       var colorHit = null;
       Object.keys(D.COLORS).forEach(function (cid) {
         var n = norm(D.COLORS[cid].name);
@@ -261,7 +260,7 @@
       var cap = num ? +num[1] : (m && m[2] ? +m[2] : null);
       if (cap) { list = list.filter(function (p) { return p.price <= cap; }); filtered = true; }
       else if (m && /barat/.test(m[0])) { list = list.sort(function (a, b) { return a.price - b.price; }); filtered = true; }
-      return { list: list, specific: false, filtered: filtered, color: colorHit, cap: cap };
+      return { list: list, specific: false, filtered: filtered, color: colorHit, cap: cap, sport: sport };
     }
 
     function sizeFromMeasures(t) {
@@ -292,8 +291,11 @@
     function compHtml(p) {
       return "<strong>" + esc(p.name) + "</strong>: " + p.composition.map(function (c) {
         return esc(c.fiber) + " " + (c.pct == null ? pend("% pendiente") : c.pct + " %");
-      }).join(", ") + (p.composition.some(function (c) { return c.note; }) ? ' <span class="rz-ai__muted">(' + esc(p.composition.map(function (c) { return c.note; }).filter(Boolean).join("; ")) + ")</span>" : "");
+      }).join(", ") + (p.composition.some(function (c) { return c.note; }) ? ' <span class="rz-ai__muted">(' + esc(p.composition.map(function (c) { return c.note; }).filter(Boolean).join("; ")) + ")</span>" : "") +
+        ((p.certs || []).length ? ". Certificaciones: <strong>" + certNames(p) + "</strong>" : "");
     }
+
+    function certNames(p) { return (p.certs || []).map(function (id) { var c = D.CERTS.find(function (x) { return x.id === id; }); return c ? esc(c.name) : ""; }).join(" y "); }
 
     /* ---------------------------------------------------- local answers */
     function answerLocal(raw) {
@@ -301,6 +303,13 @@
       var last = state.lastProduct && R.product(state.lastProduct);
 
       if (!t) return { html: "<p>Cuéntame qué buscas y te ayudo.</p>" };
+
+      // Certificaciones
+      if (has(t, ["certific", "gots", "oeko", "oekotex", "sello", "sustancias nocivas", "toxic"])) {
+        return { html: "<p>Todas las prendas de la Colección 01 cuentan con dos certificaciones de calidad:</p><ul class=\"rz-ai__list\">" +
+          D.CERTS.map(function (c) { return "<li><strong>" + esc(c.name) + "</strong>: " + esc(c.desc) + "</li>"; }).join("") + "</ul>" +
+          "<p>Los números de licencia se publicarán en cada ficha " + pend("Pendiente") + ".</p>", chips: ["Composición de los materiales", "¿Qué talla soy?", "Recomiéndame algo"] };
+      }
 
       // Saludos y cortesía
       if (/^(hola|buenas|hey|buenos dias|buenas tardes|buenas noches|ola)\b/.test(t) && t.split(" ").length <= 4)
@@ -385,7 +394,7 @@
         return { html: "<p>Los datos de contacto (email y teléfono) se publicarán en breve " + pend("Pendiente") + ". Mientras tanto puedes usar el formulario de la página de contacto.</p><p>" + link("contacto.html", "Ir a contacto") + "</p>" };
       // Marca
       if (has(t, ["quienes sois", "sobre raiz", "la marca", "empresa", "fundador", "donde estais", "valencia", "sostenib", "filosofia", "por que raiz", "ecolog"]))
-        return { html: "<p>Raíz es una marca de ropa deportiva hecha con <strong>fibras naturales</strong>, pensada para pilates, yoga, barre y fuerza. Es una sociedad limitada creada por dos socias fundadoras, con sede inicial en Valencia.</p><p>El packaging usa bolsa de bioplástico vegetal y papel reciclado con tintas al agua.</p><p>" + link("nosotros.html", "Conoce la marca") + "</p>" };
+        return { html: "<p>Raíz es una marca de ropa deportiva hecha con <strong>fibras naturales</strong>: una sola colección en la que cada prenda sirve para cualquier entrenamiento y para el día a día. Es una sociedad limitada creada por dos socias fundadoras, con sede inicial en Valencia.</p><p>El packaging usa bolsa de bioplástico vegetal y papel reciclado con tintas al agua.</p><p>" + link("nosotros.html", "Conoce la marca") + "</p>" };
       // Tienda física / descuentos
       if (has(t, ["tienda fisica", "donde comprar", "probar", "probador"]))
         return { html: "<p>Por ahora Raíz vende online. Si abre punto de venta físico, se anunciará en la web " + pend("Pendiente") + ".</p>" };
@@ -412,6 +421,13 @@
           p0.colors.map(function (c) { return esc(R.color(c).name); }).join(", ") + ". Tallas XS a XL.</p>" + cards(f.list.slice(0, 2)),
           chips: ["¿Qué talla soy?", "¿Hay stock en M?", "Envíos"] };
       }
+      var SPORT_NOTE = "<p>En Raíz no hay ropa «de yoga» o «de pilates»: es <strong>una sola colección</strong> y cada prenda sirve para cualquier entrenamiento y para tu día a día.</p>";
+      if (f.sport && !f.filtered) {
+        var sp = D.PRODUCTS.filter(function (p) { return p.bestseller || p.isNew; }).slice(0, 3);
+        state.lastProduct = sp[0].id;
+        return { html: SPORT_NOTE + "<p>Para empezar, estas son las favoritas:</p>" + cards(sp) + "<p>" + link("tienda.html", "Ver toda la colección") + "</p>",
+          chips: ["Leggings", "Tops", "Menos de 50 €", "¿Qué talla soy?"] };
+      }
       if (f.filtered || wantsReco) {
         var list = f.list.length ? f.list : [];
         if (!list.length) return { html: "<p>No encuentro nada con esas condiciones" + (f.cap ? " por debajo de " + money(f.cap) : "") + ". Te enseño lo más vendido, por si te encaja:</p>" + cards(D.PRODUCTS.filter(function (p) { return p.bestseller; }).slice(0, 3)) };
@@ -419,9 +435,9 @@
         var pick = list.slice(0, 3);
         state.lastProduct = pick[0].id;
         var intro = f.filtered ? "Esto es lo que te recomiendo" + (f.cap ? " por menos de " + money(f.cap) : "") + ":" : "Para empezar, estas son las prendas favoritas y novedades:";
-        return { html: "<p>" + intro + "</p>" + cards(pick.map(function (p) { return { p: p, color: f.color && p.colors.indexOf(f.color) !== -1 ? f.color : null }; })) +
+        return { html: (f.sport ? SPORT_NOTE : "") + "<p>" + intro + "</p>" + cards(pick.map(function (p) { return { p: p, color: f.color && p.colors.indexOf(f.color) !== -1 ? f.color : null }; })) +
           (list.length > 3 ? "<p>" + link("tienda.html", "Ver las " + list.length + " opciones en la tienda") + "</p>" : ""),
-          chips: ["Para pilates", "Para yoga", "Menos de 50 €", "¿Qué talla soy?"] };
+          chips: ["Leggings", "Tops", "Menos de 50 €", "¿Qué talla soy?"] };
       }
 
       // Seguimiento corto sobre el último producto

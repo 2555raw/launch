@@ -73,7 +73,7 @@
     var q = params();
     var list = function (k) { return (q.get(k) || "").split(",").filter(Boolean); };
     var S = {
-      cat: list("categoria"), prac: list("practica"), size: list("talla"), color: list("color"),
+      cat: list("categoria"), prac: [], size: list("talla"), color: list("color"),
       min: q.get("min") ? +q.get("min") : PMIN, max: q.get("max") ? +q.get("max") : PMAX,
       isNew: q.get("novedades") === "1", best: q.get("masvendidos") === "1",
       q: q.get("q") || "", sort: q.get("orden") || "destacados"
@@ -111,7 +111,7 @@
             "</div></div></details>" +
           '<details class="filter-group" open><summary>Talla</summary><div class="filter-group__body"><div class="size-chips">' + sizes + '</div><button type="button" class="link-u" data-open-sizeguide style="justify-self:start;margin-top:.4rem">Guía de tallas</button></div></details>' +
           '<details class="filter-group" open><summary>Color</summary><div class="filter-group__body"><div class="color-chips">' + colors + "</div></div></details>" +
-          '<details class="filter-group"><summary>Práctica</summary><div class="filter-group__body">' + pr + "</div></details>" +
+          
         "</div>" +
         '<div class="filters-sheet-foot"><button class="btn btn--outline" type="button" data-clear-all>Borrar</button><button class="btn" type="button" data-close-filters data-apply-label>Ver resultados</button></div>';
       updRange();
@@ -145,12 +145,12 @@
       res.sort(sorters[S.sort] || sorters.destacados);
 
       // título
-      var title = "Ropa para yoga y pilates";
+      var title = "Colección 01";
       var INTRO = {
-        "": "Prendas de fibras naturales que se mueven contigo en cada postura. Tejidos transpirables, costuras planas que evitan los roces y colores suaves para tu práctica.",
+        "": "Una sola colección de prendas de fibras naturales. Cada pieza sirve para cualquier entrenamiento y para tu día a día: tejidos transpirables, costuras planas que evitan los roces y colores suaves.",
         camisetas: "Camisetas ligeras de tejido orgánico, con caída limpia y costuras planas. Para empezar la clase cómoda y terminarla igual.",
-        tops: "Tops con sujeción que acompaña sin apretar, tirantes ajustables y detalles delicados. Pensados para pilates, yoga y barre.",
-        "pantalones-leggings": "Con una cintura alta que se adapta a tu cuerpo y a tu práctica, nuestros leggings destacan por su flexibilidad y su tacto suave. Costuras planas para olvidarte de los roces.",
+        tops: "Tops con sujeción que acompaña sin apretar, tirantes ajustables y detalles delicados. Para cualquier entrenamiento.",
+        "pantalones-leggings": "Con una cintura alta que se adapta a tu cuerpo y a tu movimiento, nuestros leggings destacan por su flexibilidad y su tacto suave. Costuras planas para olvidarte de los roces.",
         monos: "Una sola pieza, cero ajustes durante la clase. Monos de fibras naturales que acompañan cada estiramiento."
       };
       var intro = INTRO[""];
@@ -398,6 +398,14 @@
     }
 
     var sh = CFG.shipping;
+    function certList() { return (p.certs || []).map(function (id) { return D.CERTS.find(function (c) { return c.id === id; }); }).filter(Boolean); }
+    function certBlock() {
+      var cs = certList(); if (!cs.length) return "";
+      return '<div class="certs"><strong class="certs__title">Certificaciones de calidad</strong>' + cs.map(function (c) {
+        return '<div class="cert"><span class="cert__seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2.8l2.2 1.6 2.7-.2.9 2.6 2.2 1.6-.9 2.6.9 2.6-2.2 1.6-.9 2.6-2.7-.2L12 21.2l-2.2-1.6-2.7.2-.9-2.6-2.2-1.6.9-2.6-.9-2.6 2.2-1.6.9-2.6 2.7.2z" stroke-linejoin="round"/><path d="m8.8 12.2 2.2 2.2 4.2-4.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="cert__body"><b>' + r.esc(c.name) + '</b><small>' + r.esc(c.desc) + '</small>' +
+          (c.license ? '<small>Licencia ' + r.esc(c.license) + "</small>" : '<span class="tbd">Nº de licencia pendiente</span>') + "</span></div>";
+      }).join("") + "</div>";
+    }
     function compBlock() {
       var rows = (p.composition || []).map(function (c) {
         var known = typeof c.pct === "number";
@@ -409,6 +417,7 @@
         '<div class="comp__head"><strong>Composición</strong><button type="button" class="link-u" data-open-comp style="font-size:var(--fs-xs)">Ver detalle</button></div>' +
         rows +
         '<p class="comp__note"><strong>Material previsto:</strong> ' + r.esc(p.material) + "</p>" +
+        certBlock() +
         '<div class="comp__facts">' + p.features.map(function (f) { return '<span class="pill pill--leaf">' + r.esc(f) + "</span>"; }).join("") + "</div>" +
         "</section>";
     }
@@ -426,7 +435,7 @@
           '<p class="muted">' + r.esc(cat.name) + " · " + r.esc(p.group) + "</p>" +
         "</div>" +
         '<p class="pdp-price">' + r.money(p.price) + ' <small>IVA incluido <span class="tbd">Precio provisional</span></small></p>' +
-        '<p class="pdp-desc"><em class="serif-em" style="font-size:1.15em;color:var(--ink)">' + r.esc(p.tagline) + "</em> " + r.esc(p.description) + "</p>" +
+        '<p class="pdp-desc"><em class="serif-em" style="font-size:1.15em;color:var(--ink)">' + r.esc(p.tagline) + "</em> " + r.esc(p.description) + " " + (certList().length ? "Certificada " + certList().map(function (c) { return c.name; }).join(" y ") + "." : "") + "</p>" +
         compBlock() +
         '<div><div class="opt-label">Color <span data-color-name>' + col.name + "</span></div>" +
           '<div class="color-opts" role="radiogroup" aria-label="Color">' + p.colors.map(function (c) {
@@ -451,8 +460,8 @@
         "</div>" +
         '<div class="accordion">' +
           '<details open><summary>Descripción y uso <span class="plus"></span></summary><div class="accordion__body"><p>' + r.esc(p.description) + "</p>" +
-            '<dl class="spec"><dt>Pensado para</dt><dd>' + r.esc(p.audience) + "</dd><dt>Prácticas</dt><dd>" + p.practices.map(function (x) { return D.PRACTICES.find(function (y) { return y.id === x; }).name; }).join(", ") + "</dd><dt>Características</dt><dd>" + p.features.join(" · ") + "</dd></dl></div></details>" +
-          '<details><summary>Materiales y composición <span class="plus"></span></summary><div class="accordion__body"><dl class="spec"><dt>Material previsto</dt><dd>' + r.esc(p.material) + "</dd><dt>Composición</dt><dd>" + (p.composition || []).map(function (c) { return r.esc(c.fiber) + ": " + (typeof c.pct === "number" ? c.pct + " %" : '<mark class="pending">% pendiente</mark>'); }).join("<br>") + "</dd><dt>Certificaciones</dt><dd><mark class=\"pending\">Pendiente: indicar si existen</mark></dd><dt>Fabricación</dt><dd><mark class=\"pending\">Pendiente: origen y taller</mark></dd></dl>" +
+            '<dl class="spec"><dt>Pensado para</dt><dd>' + r.esc(p.audience) + "</dd><dt>Características</dt><dd>" + p.features.join(" · ") + "</dd></dl></div></details>" +
+          '<details><summary>Materiales y composición <span class="plus"></span></summary><div class="accordion__body"><dl class="spec"><dt>Material previsto</dt><dd>' + r.esc(p.material) + "</dd><dt>Composición</dt><dd>" + (p.composition || []).map(function (c) { return r.esc(c.fiber) + ": " + (typeof c.pct === "number" ? c.pct + " %" : '<mark class="pending">% pendiente</mark>'); }).join("<br>") + "</dd><dt>Certificaciones</dt><dd>" + certList().map(function (c) { return r.esc(c.name) + " (" + (c.license ? "licencia " + r.esc(c.license) : '<mark class=\"pending\">nº de licencia pendiente</mark>') + ")"; }).join("<br>") + "</dd><dt>Fabricación</dt><dd><mark class=\"pending\">Pendiente: origen y taller</mark></dd></dl>" +
             (p.skinNote ? "<p>" + r.esc(p.skinNote) + "</p>" : "") +
             "<p>En Raíz seleccionamos los materiales teniendo en cuenta criterios de calidad, comodidad y sostenibilidad, y nos comprometemos a informar con transparencia de la composición de cada prenda.</p></div></details>" +
           '<details><summary>Diseño y ajuste <span class="plus"></span></summary><div class="accordion__body"><p>' + r.esc(p.design) + '</p><p>¿Dudas con la talla? Consulta la <button type="button" data-open-sizeguide style="text-decoration:underline">guía de tallas</button>.</p></div></details>' +

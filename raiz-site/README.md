@@ -70,3 +70,8 @@ Todas son opcionales: sin ellas la web funciona y avisa de lo que falta.
 - Dominio definitivo (sitemap y URLs canónicas)
 
 Los productos marcados como «Propuesta provisional» no aparecen en el documento y se añadieron para completar la tienda.
+
+## Tipografías
+
+- **Anton** (titulares) e **Inter** (texto), servidas localmente desde `assets/fonts/`. Ambas bajo SIL Open Font License 1.1 (https://openfontlicense.org), uso comercial permitido.
+- El estilo visual v3 (blanco, negro y neutros, titulares condensados, botones en píldora) vive en `assets/css/v3.css`, que se carga después de `styles.css`.

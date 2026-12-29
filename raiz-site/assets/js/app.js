@@ -162,22 +162,19 @@
     var slot = $("#site-header"); if (!slot) return;
     var cats = D.CATEGORIES.map(function (c) { return '<li><a href="tienda.html?categoria=' + c.id + '">' + esc(c.name) + "</a></li>"; }).join("");
     var pr = D.PRACTICES.map(function (p) { return '<li><a href="tienda.html?practica=' + p.id + '">' + esc(p.name) + "</a></li>"; }).join("");
-    var transparent = document.body.hasAttribute("data-transparent-header");
 
     slot.outerHTML =
-      '<div class="announce" role="region" aria-label="Avisos"><div class="announce__track">' +
-        '<p class="announce__item is-active">Colección 01 · Prendas deportivas de fibras naturales</p>' +
-        '<p class="announce__item">Diseñadas para pilates, yoga, barre y fuerza</p>' +
-        '<p class="announce__item">Envío gratis desde ' + money(CFG.shipping.freeFrom) + ' <span class="tbd">Provisional</span></p>' +
+      '<div class="ubar" role="navigation" aria-label="Enlaces de ayuda"><div class="wrap ubar__inner">' +
+        '<span class="ubar__left">Colección 01 · Valencia</span>' +
+        '<span class="ubar__right"><a href="faq.html">Ayuda</a><span aria-hidden="true">|</span><a href="contacto.html">Contacto</a><span aria-hidden="true">|</span><a href="cuenta.html">Iniciar sesión</a><span aria-hidden="true">|</span>' + langSwitch("lang-switch lang-switch--ubar") + "</span>" +
       "</div></div>" +
-      '<header class="site-header' + (transparent ? " is-transparent" : "") + '" id="header">' +
-        '<div class="container header-inner">' +
-          '<div class="header-left"><button class="icon-btn menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu" data-open-menu>' + I.menu + "</button></div>" +
+      '<header class="site-header" id="header">' +
+        '<div class="wrap header-inner">' +
           '<a class="brand" href="index.html" aria-label="Raíz, inicio">' + LOGO + "</a>" +
           '<nav class="main-nav" aria-label="Principal">' +
             '<div class="nav-item">' + navLink("tienda.html?novedades=1", "Novedades", "novedades") + "</div>" +
             '<div class="nav-item">' + navLink("tienda.html", "Tienda", "tienda") +
-              '<div class="mega"><div class="container mega__inner">' +
+              '<div class="mega"><div class="wrap mega__inner">' +
                 '<div class="mega__col"><h3>Categorías</h3><ul>' + cats + '<li><a href="tienda.html">Ver todo</a></li></ul></div>' +
                 '<div class="mega__col"><h3>Por práctica</h3><ul>' + pr + "</ul></div>" +
                 '<div class="mega__col"><h3>Descubre</h3><ul><li><a href="tienda.html?novedades=1">Novedades</a></li><li><a href="tienda.html?masvendidos=1">Más vendidos</a></li><li><a href="favoritos.html">Tus favoritos</a></li><li><a href="guia-tallas.html">Guía de tallas</a></li></ul></div>' +
@@ -189,14 +186,18 @@
             '<div class="nav-item">' + navLink("faq.html", "Ayuda", "faq") + "</div>" +
           "</nav>" +
           '<div class="header-actions">' +
-            langSwitch("lang-switch") +
-            '<button class="icon-btn" type="button" aria-label="Buscar" data-open-search>' + I.search + "</button>" +
-            '<a class="icon-btn hide-tablet" href="cuenta.html" aria-label="Mi cuenta">' + I.user + "</a>" +
+            '<button class="search-pill" type="button" data-open-search aria-label="Buscar">' + I.search + "<span>Buscar</span></button>" +
             '<a class="icon-btn hide-tablet" href="favoritos.html" aria-label="Favoritos">' + I.heart + '<span class="badge-count" data-fav-count></span></a>' +
             '<button class="icon-btn" type="button" aria-label="Carrito" data-open-cart>' + I.bag + '<span class="badge-count" data-cart-count></span></button>' +
+            '<button class="icon-btn menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu" data-open-menu>' + I.menu + "</button>" +
           "</div>" +
         "</div>" +
       "</header>" +
+      '<div class="announce" role="region" aria-label="Avisos"><div class="announce__track">' +
+        '<p class="announce__item is-active">Envío gratis desde ' + money(CFG.shipping.freeFrom) + ' <span class="tbd">Provisional</span></p>' +
+        '<p class="announce__item">Colección 01 · Prendas deportivas de fibras naturales</p>' +
+        '<p class="announce__item">Diseñadas para pilates, yoga, barre y fuerza</p>' +
+      "</div></div>" +
       renderMobileMenu(cats, pr) + renderSearch() + renderDrawer() +
       '<div class="scrim" data-scrim></div><div class="toast-region" aria-live="polite" aria-atomic="false"></div>';
   }
@@ -267,38 +268,32 @@
       ['<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M16 28s9-8.2 9-15a9 9 0 0 0-18 0c0 6.8 9 15 9 15Z" stroke-linejoin="round"/><circle cx="16" cy="13" r="3.2"/></svg>', "Diseñado por dos socias en " + esc(c.city) + ".", "Nuestra historia", "nosotros.html"],
       ['<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 16s5-8 13-8 13 8 13 8-5 8-13 8S3 16 3 16Z" stroke-linejoin="round"/><circle cx="16" cy="16" r="4"/></svg>', "Transparencia sobre lo que llevas puesto.", "Preguntas frecuentes", "faq.html"]
     ];
-    var pill = function (href, label) { return '<a class="f-pill" href="' + href + '">' + label + "</a>"; };
+    var li = function (href, label) { return '<li><a href="' + href + '">' + label + "</a></li>"; };
     slot.outerHTML =
-      '<footer class="site-footer site-footer--v2">' +
-        '<div class="container f-values">' + V.map(function (v) {
-          return '<div class="f-value">' + v[0] + "<h3>" + v[1] + '</h3><a href="' + v[3] + '">' + v[2] + "</a></div>";
-        }).join("") + "</div>" +
-        '<div class="container f-main">' +
-          '<div class="f-col f-news"><h2>Suscripción a la newsletter</h2>' +
+      '<footer class="fx">' +
+        '<nav class="wrap fx-top" aria-label="Explora Raíz">' +
+          '<div><h2>Prendas</h2><ul>' + D.CATEGORIES.map(function (x) { return li("tienda.html?categoria=" + x.id, esc(x.name)); }).join("") + li("tienda.html", "Ver todo") + "</ul></div>" +
+          '<div><h2>Por práctica</h2><ul>' + D.PRACTICES.map(function (x) { return li("tienda.html?practica=" + x.id, esc(x.name)); }).join("") + "</ul></div>" +
+          '<div><h2>Descubre</h2><ul>' + li("tienda.html?novedades=1", "Novedades") + li("tienda.html?masvendidos=1", "Más vendidos") + li("guia-tallas.html", "Guía de tallas") + li("favoritos.html", "Tus favoritos") + "</ul></div>" +
+          '<div><h2>Por qué Raíz</h2><ul>' + V.map(function (v) { return '<li><a href="' + v[3] + '">' + v[1] + "</a></li>"; }).join("") + "</ul></div>" +
+        "</nav>" +
+        '<div class="wrap fx-main">' +
+          '<div class="fx-col"><h2>Ayuda</h2><ul>' + li("contacto.html", "Atención al cliente") + li("envios.html", "Envío") + li("envios.html#devoluciones", "Devoluciones") + li("faq.html", "Preguntas frecuentes") + li("guia-tallas.html", "Guía de tallas") + li("contacto.html#contact-form", "Formulario de contacto") +
+            '<li><button type="button" data-open-assistant>Asistente</button></li></ul></div>' +
+          '<div class="fx-col"><h2>Raíz</h2><ul>' + li("nosotros.html", "Sobre nosotras") + li("nosotros.html", "Nuestra historia") + li("cuenta.html", "Iniciar sesión") + li("contacto.html", "Contacto") +
+            '<li class="fx-social">' + social(c.instagram, "Instagram", I.instagram) + social(c.tiktok, "TikTok", I.tiktok) + "</li></ul></div>" +
+          '<div class="fx-col fx-news"><h2>Suscripción a la newsletter</h2>' +
             "<p>Suscríbete para enterarte de lanzamientos, nuevos colores y rutinas de práctica.</p>" +
             '<form class="f-nl" data-newsletter novalidate>' +
-              '<label class="f-nl__field"><span>Correo electrónico *</span><span class="nl-form__row"><input type="email" name="email" autocomplete="email" required></span></label>' +
+              '<label class="sr-only" for="fx-email">Correo electrónico *</label><span class="nl-form__row"><input id="fx-email" type="email" name="email" autocomplete="email" placeholder="Tu email" required><button class="pbtn pbtn--dark pbtn--sm" type="submit">Suscribirme</button></span>' +
               '<label class="checkbox-line"><input type="checkbox" name="ok" required> <span>Acepto recibir comunicaciones de Raíz y la <a href="privacidad.html">Política de privacidad</a>. Puedo darme de baja cuando quiera.</span></label>' +
-              '<button class="f-btn" type="submit">Suscribirme</button>' +
               '<p class="form-status" role="status" aria-live="polite"></p>' +
             "</form></div>" +
-          '<div class="f-col"><h2>Ayuda</h2><div class="f-pills">' +
-            pill("contacto.html", "Atención al cliente") + pill("envios.html", "Envío") + pill("faq.html", "Preguntas frecuentes") + pill("envios.html", "Devoluciones") +
-            pill("guia-tallas.html", "Guía de tallas") + pill("cuenta.html", "Iniciar sesión") + pill("contacto.html#contact-form", "Formulario de contacto") +
-            '<button class="f-pill" type="button" data-open-assistant>Asistente</button>' +
-          "</div></div>" +
-          '<div class="f-col f-info"><h2>Información</h2><ul>' +
-            '<li><a href="nosotros.html">Sobre nosotras</a></li>' +
-            D.CATEGORIES.map(function (x) { return '<li><a href="tienda.html?categoria=' + x.id + '">' + esc(x.name) + "</a></li>"; }).join("") +
-            '<li><a href="tienda.html?novedades=1">Novedades</a></li>' +
-          "</ul><ul>" +
-            '<li><a href="terminos.html">Términos y condiciones</a></li><li><a href="privacidad.html">Política de privacidad</a></li><li><a href="cookies.html">Política de cookies</a></li><li><button type="button" data-open-consent>Configuración de cookies</button></li>' +
-            "<li>" + social(c.instagram, "Instagram", I.instagram) + " " + social(c.tiktok, "TikTok", I.tiktok) + "</li>" +
-          "</ul></div>" +
+          '<div class="fx-loc"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg>' + esc(c.city) + ", España" + langSwitch("lang-switch lang-switch--foot") + "</div>" +
         "</div>" +
-        '<div class="container f-bottom"><p>© ' + new Date().getFullYear() + " Raíz · " + esc(c.legalForm) + " · " + esc(c.city) + ', España</p>' +
+        '<div class="wrap fx-bottom"><p>© ' + new Date().getFullYear() + " Raíz · " + esc(c.legalForm) + "</p>" +
+          '<ul class="fx-legal"><li><a href="terminos.html">Términos y condiciones</a></li><li><a href="privacidad.html">Política de privacidad</a></li><li><a href="cookies.html">Política de cookies</a></li><li><button type="button" data-open-consent>Configuración de cookies</button></li></ul>' +
           '<div class="footer-pay" aria-label="Métodos de pago previstos"><span class="pay-chip">VISA</span><span class="pay-chip">MC</span><span class="pay-chip">PayPal</span><span class="pay-chip"> Pay</span></div>' +
-          '<a class="f-brand" href="index.html" aria-label="Raíz, inicio">' + LOGO + "</a>" +
         "</div>" +
       "</footer>";
   }
@@ -415,33 +410,29 @@
     opts = opts || {};
     var c0 = opts.color && p.colors.indexOf(opts.color) > -1 ? opts.color : p.colors[0];
     var fav = Favs.has(p.id);
-    var badges = "";
-    if (p.isNew) badges += '<span class="pill pill--leaf">Novedad</span>';
-    if (p.bestseller && !opts.compact) badges += '<span class="pill">Más vendido</span>';
     var cat = category(p.category);
     var quick = opts.compact ? "" : '<div class="card__quick" aria-label="Añadir rápido: elige talla">' +
       p.sizes.map(function (s) {
         var out = stockOf(p, s) <= 0;
         return '<button type="button" data-quick-add="' + s + '"' + (out ? " disabled" : "") + ' aria-label="Añadir talla ' + s + ' al carrito' + (out ? " (agotada)" : "") + '">' + s + "</button>";
       }).join("") + "</div>";
+    var flag = p.isNew ? "Novedad" : (p.bestseller && !opts.compact ? "Más vendido" : "");
+    var nCol = p.colors.length;
     return '<article class="card" data-product="' + p.id + '" data-color="' + c0 + '">' +
       '<div class="card__media">' +
-        '<div class="card__badges">' + badges + "</div>" +
         '<button class="card__fav fav-btn" type="button" data-fav="' + p.id + '" aria-pressed="' + fav + '" aria-label="' + (fav ? "Quitar de favoritos" : "Añadir a favoritos") + ": " + esc(p.name) + '">' + I.heart + "</button>" +
-        '<div class="card__art">' + garment(p, c0, "front", "garment--front") + "</div>" +
+        '<a class="card__art" href="' + productUrl(p, c0) + '" tabindex="-1" aria-hidden="true">' + garment(p, c0, "front", "garment--front") + "</a>" +
         quick +
       "</div>" +
       '<div class="card__info">' +
-        (opts.compact ? "" : '<div class="card__swatches" role="group" aria-label="Colores">' + p.colors.map(function (cid) {
+        (flag ? '<p class="card__flag">' + flag + "</p>" : "") +
+        '<h3 class="card__name"><a href="' + productUrl(p, c0) + '">' + esc(p.name) + "</a></h3>" +
+        '<p class="card__cat">' + esc(cat ? cat.name : "") + (p.compShort ? " · " + esc(p.compShort) : "") + "</p>" +
+        (opts.compact ? "" : '<div class="card__colors"><span class="card__ncol">' + nCol + (nCol === 1 ? " color" : " colores") + '</span><div class="card__swatches" role="group" aria-label="Colores">' + p.colors.map(function (cid) {
           var col = color(cid);
           return '<button type="button" data-swatch="' + cid + '" style="background:' + col.hex + '" aria-pressed="' + (cid === c0) + '" aria-label="Color ' + col.name + '" title="' + col.name + '"></button>';
-        }).join("") + "</div>") +
-        '<h3 class="card__name"><a href="' + productUrl(p, c0) + '">' + esc(p.name) + "</a></h3>" +
-        '<p class="card__price">' + money(p.price) + "</p>" +
-        (opts.compact ? "" : '<div class="card__tags">' +
-          [p.compShort].concat((p.features || []).slice(0, 1)).filter(Boolean).map(function (t) { return '<span class="card__chip">' + esc(t.toLowerCase().replace(/^100 % orgánico$/, "100 % orgánico")) + "</span>"; }).join("") +
-          (p.source === "provisional" ? '<span class="card__chip card__chip--tbd" title="No aparece en el documento de la marca">propuesta provisional</span>' : "") +
-        "</div>") +
+        }).join("") + "</div></div>") +
+        '<p class="card__price">' + money(p.price) + (p.source === "provisional" && !opts.compact ? ' <span class="card__chip card__chip--tbd" title="No aparece en el documento de la marca">propuesta provisional</span>' : "") + "</p>" +
       "</div></article>";
   }
 
@@ -466,6 +457,7 @@
           $(".card__art", el).innerHTML = garment(p, cid, "front", "garment--front");
           el.__back = false; if (el.matches(":hover")) addBack();
           $(".card__name a", el).setAttribute("href", productUrl(p, cid));
+          $(".card__art", el).setAttribute("href", productUrl(p, cid));
           return;
         }
         var fv = e.target.closest("[data-fav]");

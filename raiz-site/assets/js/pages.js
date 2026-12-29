@@ -40,16 +40,21 @@
     }
     var feat = $("#featured-grid");
     if (feat) feat.innerHTML = featCards(D.PRODUCTS.filter(function (p) { return p.source === "doc"; }));
+    var icons = $("#icons-row");
+    if (icons) icons.innerHTML = D.PRODUCTS.map(function (p) {
+      var c = p.colors[0];
+      return '<a class="icon-item" href="' + r.productUrl(p, c) + '"><span class="icon-item__art">' + r.garment(p, c, "front") + "</span><span>" + r.esc(p.name.replace(/ RAÍZ$/, "")) + "</span></a>";
+    }).join("");
   };
 
   /* Tarjeta editorial con fondo de color (portada y tienda) */
-  var FEAT_BG = { rosa: "#dbe7df", crudo: "#d8e6de", lavanda: "#e9e1d5", menta: "#ecdfe6", celeste: "#efe4d6", melocoton: "#dde6ef", vainilla: "#e2dff0", "verde-hoja": "#efdfe2" };
+  var FEAT_BG = {};
   function featCards(list) {
     var r = R();
     return list.map(function (p) {
       var c = p.colors[0];
       return '<article class="feat-card">' +
-        '<a class="feat-card__media" href="' + r.productUrl(p, c) + '" style="background:' + (FEAT_BG[c] || "#dfe8e2") + '" tabindex="-1" aria-hidden="true">' + r.garment(p, c, "front") + "</a>" +
+        '<a class="feat-card__media" href="' + r.productUrl(p, c) + '" style="background:' + (FEAT_BG[c] || "#f5f5f5") + '" tabindex="-1" aria-hidden="true">' + r.garment(p, c, "front") + "</a>" +
         '<h3 class="feat-card__name"><a href="' + r.productUrl(p, c) + '">' + r.esc(p.name) + "</a></h3>" +
         '<p class="feat-card__line">' + r.esc((p.tagline || "").replace(/\.$/, "")) + "</p>" +
         '<p class="feat-card__line">' + r.esc(p.compShort || "") + " · " + r.money(p.price) + "</p>" +

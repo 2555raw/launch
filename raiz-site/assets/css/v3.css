@@ -744,3 +744,6 @@ body { background: #fff; color: var(--ink); }
   .fz__social { grid-column: 1; justify-content: flex-start; }
 }
 .fz-check.has-error span { color: #b3261e; }
+/* logo del pie más contenido */
+.fz__mark { width: clamp(180px, 34vw, 520px); margin-top: 2rem; }
+@media (max-width: 560px) { .fz__mark { width: 60%; } }

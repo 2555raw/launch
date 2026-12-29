@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  BookOpen, Check, Copy, Cpu, FileText, Library, Loader2, Lock, LogOut, Menu, MessageSquarePlus, PanelLeft, RotateCcw, Search,
+  BookOpen, Check, Copy, Cpu, FileText, Library, Loader2, Lock, LogOut, Menu, MessageSquarePlus, PanelLeft, RotateCcw, Search, ThumbsDown, ThumbsUp,
   Shield, Sun, Moon, Trash2, Globe, UserX, Users, Wallet,
 } from "lucide-react";
 import { LangSwitch } from "../LangSwitch";
@@ -187,6 +187,15 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
     generate(active.id, history);
   }
 
+  /** Removes an answer and the question that led to it, from the tab's memory only. */
+  function deleteExchange(msgId: string) {
+    if (!active || busyId) return;
+    const idx = active.messages.findIndex((m) => m.id === msgId);
+    if (idx < 0) return;
+    const from = idx > 0 && active.messages[idx - 1].role === "user" ? idx - 1 : idx;
+    updateConv(active.id, (c) => ({ ...c, messages: c.messages.filter((_, i) => i < from || i > idx) }));
+  }
+
   function stop() {
     abortRef.current?.abort();
   }
@@ -343,7 +352,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
           {active ? (
             <div className="mx-auto w-full max-w-[768px] px-4 pb-8 pt-4 sm:px-6">
               {active.messages.map((m) => (
-                <Message key={m.id} m={m} onRetry={() => retry(m.id)} canRetry={!busyId} />
+                <Message key={m.id} m={m} onRetry={() => retry(m.id)} onDelete={() => deleteExchange(m.id)} canRetry={!busyId} />
               ))}
             </div>
           ) : (
@@ -401,9 +410,11 @@ function MenuBtn({ icon: Icon, children, onClick, danger }: { icon: React.Elemen
   );
 }
 
-function Message({ m, onRetry, canRetry }: { m: Msg; onRetry: () => void; canRetry: boolean }) {
+function Message({ m, onRetry, onDelete, canRetry }: { m: Msg; onRetry: () => void; onDelete: () => void; canRetry: boolean }) {
   const t = useT();
   const [copied, setCopied] = useState(false);
+  // Feedback stays in this tab: it is never sent or stored.
+  const [vote, setVote] = useState<"up" | "down" | null>(null);
   const copy = async () => {
     await navigator.clipboard.writeText(m.content);
     setCopied(true);
@@ -445,11 +456,19 @@ function Message({ m, onRetry, canRetry }: { m: Msg; onRetry: () => void; canRet
         <div role="alert" className="mt-2 rounded-xl border border-red-500/25 bg-red-500/[0.06] px-3.5 py-2.5 text-[13.5px] text-red-300">{m.error}</div>
       )}
       {!m.streaming && (
-        <div className="mt-2 flex items-center gap-0.5 text-faint">
+        <div className="mt-2 flex items-center gap-1 text-faint">
           {m.content && (
-            <button onClick={copy} aria-label={t("Copy answer")} className="rounded-md p-1.5 hover:bg-raised hover:text-fg">{copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}</button>
+            <button onClick={copy} aria-label={t("Copy answer")} title={t("Copy")} className="rounded-lg p-1.5 hover:bg-raised hover:text-fg">{copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}</button>
           )}
-          <button onClick={onRetry} disabled={!canRetry} aria-label={t("Retry")} className="rounded-md p-1.5 hover:bg-raised hover:text-fg disabled:opacity-40"><RotateCcw className="h-3.5 w-3.5" /></button>
+          <button onClick={onRetry} disabled={!canRetry} aria-label={t("Retry")} title={t("Retry")} className="rounded-lg p-1.5 hover:bg-raised hover:text-fg disabled:opacity-40"><RotateCcw className="h-4 w-4" /></button>
+          {m.content && (
+            <>
+              <button onClick={() => setVote(vote === "up" ? null : "up")} aria-pressed={vote === "up"} aria-label={t("Good answer")} title={t("Good answer")} className={`rounded-lg p-1.5 hover:bg-raised hover:text-fg ${vote === "up" ? "text-fg" : ""}`}><ThumbsUp className="h-4 w-4" fill={vote === "up" ? "currentColor" : "none"} /></button>
+              <button onClick={() => setVote(vote === "down" ? null : "down")} aria-pressed={vote === "down"} aria-label={t("Bad answer")} title={t("Bad answer")} className={`rounded-lg p-1.5 hover:bg-raised hover:text-fg ${vote === "down" ? "text-fg" : ""}`}><ThumbsDown className="h-4 w-4" fill={vote === "down" ? "currentColor" : "none"} /></button>
+            </>
+          )}
+          <span className="mx-1.5 h-4 w-px bg-line" aria-hidden="true" />
+          <button onClick={onDelete} disabled={!canRetry} aria-label={t("Delete this answer")} title={t("Delete this answer")} className="rounded-lg p-1.5 hover:bg-raised hover:text-red-400 disabled:opacity-40"><Trash2 className="h-4 w-4" /></button>
           {m.model && <span className="ml-2 text-[12px]">{m.model}</span>}
         </div>
       )}

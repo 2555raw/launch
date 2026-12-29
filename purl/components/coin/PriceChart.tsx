@@ -33,7 +33,9 @@ export function PriceChart({ pool, token, symbol, trades = [], image }: { pool: 
       if (!r.ok) throw new Error(String(r.status))
       return (await r.json()).candles as Candle[]
     },
-    refetchInterval: tf === '1m' || tf === '5m' ? 20_000 : 60_000,
+    refetchInterval: (qq) => (qq.state.status === 'error' ? 8_000 : tf === '1m' || tf === '5m' ? 20_000 : 60_000),
+    retry: 4,
+    retryDelay: (n) => 2_000 * (n + 1),
     placeholderData: (p) => p,
   })
 
@@ -126,9 +128,9 @@ export function PriceChart({ pool, token, symbol, trades = [], image }: { pool: 
       <div className="relative min-h-[380px] flex-1">
         <div ref={box} className="absolute inset-0" />
         <TradeMarks trades={trades} data={data} tf={tf} chart={chart.current} series={candles.current} symbol={symbol} image={image} />
-        {q.isLoading && <div className="absolute inset-0 grid place-items-center text-[12px] text-mute">{L('Loading candles…', '正在加载K线…')}</div>}
-        {!q.isLoading && !data.length && (
-          <div className="absolute inset-0 grid place-items-center text-[12px] text-mute">{q.isError ? L('Chart unavailable right now.', '图表暂时不可用。') : L('No trades in this window yet.', '该时间段暂无交易。')}</div>
+        {(q.isLoading || (q.isFetching && !data.length)) && <div className="absolute inset-0 grid place-items-center text-[12px] text-mute">{L('Loading candles…', '正在加载K线…')}</div>}
+        {!q.isLoading && !q.isFetching && !data.length && (
+          <div className="absolute inset-0 grid place-items-center text-[12px] text-mute">{q.isError ? L('Chart data is busy, retrying in a few seconds…', '图表数据繁忙，几秒后自动重试…') : L('No trades in this window yet.', '该时间段暂无交易。')}</div>
         )}
       </div>
     </div>

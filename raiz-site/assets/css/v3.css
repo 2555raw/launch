@@ -747,3 +747,12 @@ body { background: #fff; color: var(--ink); }
 /* logo del pie más contenido */
 .fz__mark { width: clamp(180px, 34vw, 520px); margin-top: 2rem; }
 @media (max-width: 560px) { .fz__mark { width: 60%; } }
+
+/* Barra de desplazamiento fina con colores de marca */
+html { scrollbar-width: thin; scrollbar-color: #2f4a31 #efe5cf; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #efe5cf; }
+::-webkit-scrollbar-thumb { background: #2f4a31; border-radius: 8px; border: 2px solid #efe5cf; }
+::-webkit-scrollbar-thumb:hover { background: #243a26; }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+::-webkit-scrollbar-corner { background: #efe5cf; }

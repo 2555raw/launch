@@ -2,10 +2,7 @@
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { DOCS, DOC_UPDATED, docBySlug } from '@/lib/docs'
-import { EXPLORER } from '@/lib/chain'
 import { useLang } from '@/lib/i18n'
-import { useChain } from '@/lib/hooks'
-import { fmtInt } from '@/lib/format'
 import { Icon, type IconName } from '../app/icons'
 
 const href = (slug: string) => `/docs${slug ? `/${slug}` : ''}`
@@ -16,7 +13,6 @@ export function DocsView({ slug }: { slug: string }) {
   const [q, setQ] = useState('')
   const [active, setActive] = useState(doc.sections[0]?.id)
   const [menu, setMenu] = useState(false)
-  const chain = useChain()
   const idx = DOCS.findIndex((d) => d.slug === slug)
   const prev = DOCS[idx - 1]
   const next = DOCS[idx + 1]
@@ -89,11 +85,6 @@ export function DocsView({ slug }: { slug: string }) {
         ))}
         {!groups.length && <p className="px-2.5 pt-4 text-[12px] text-dim">{L('No page matches.', '没有匹配的页面。')}</p>}
       </nav>
-      <a href={EXPLORER} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 border-t border-line px-5 py-4 text-[11.5px] text-mute transition-colors hover:text-cream">
-        <span className={`h-1.5 w-1.5 rounded-full ${chain.isError ? 'bg-ember' : 'animate-pulseDot bg-yarn-lime'}`} />
-        Robinhood Explorer
-        {chain.data && <span className="num ml-auto text-[10.5px] text-dim">#{fmtInt(chain.data.block)}</span>}
-      </a>
     </div>
   )
 

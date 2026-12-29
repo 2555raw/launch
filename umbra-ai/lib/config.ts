@@ -71,7 +71,7 @@ export const config = {
   appName: env.APP_NAME || "Forgotn",
   social: {
     x: env.SOCIAL_X_URL || "https://x.com/tryForgotn",
-    github: env.SOCIAL_GITHUB_URL || "https://github.com/2555raw/launch",
+    github: env.SOCIAL_GITHUB_URL || "https://github.com/",
   },
   trustProxy: bool(env.TRUST_PROXY, false),
   sessionSecret: secrets.session,

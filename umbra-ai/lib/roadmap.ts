@@ -30,5 +30,5 @@ export const ROADMAP: RoadmapItem[] = [
   { title: "Your history, encrypted on your device", product: "Privacy", month: "2027-01", status: "planned", desc: "Optional: keep chats in your browser, encrypted with a key only you hold. Off by default." },
   { title: "More languages", product: "Chat", month: "2027-02", status: "planned", desc: "Japanese and Korean, after English and Chinese." },
   { title: "Share one answer as a link", product: "Chat", month: "2027-02", status: "planned", desc: "Turn a single answer into a link that expires. The rest of the chat stays with you." },
-  { title: "Umbra desktop app", product: "Apps", month: "2027-03", status: "planned", desc: "The built-in engine on macOS, Windows and Linux, with no server to set up." },
+  { title: "Forgotn desktop app", product: "Apps", month: "2027-03", status: "planned", desc: "The built-in engine on macOS, Windows and Linux, with no server to set up." },
 ];

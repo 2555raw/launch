@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-29T00:55:11.009Z",
+  "date": "2026-12-29T01:09:33.714Z",
   "base": "http://localhost:3000",
   "gated": "http://localhost:3001",
   "results": [
@@ -21,7 +21,7 @@
     {
       "name": "Chain status API reads Robinhood Chain (4663)",
       "pass": true,
-      "extra": "block 148734158, 0.0201 gwei"
+      "extra": "block 148741808, 0.0200 gwei"
     },
     {
       "name": "Language switch shows Chinese",
@@ -51,7 +51,7 @@
     {
       "name": "A 12-word phrase is generated",
       "pass": true,
-      "extra": "beef enhance …"
+      "extra": "wrestle observe …"
     },
     {
       "name": "The landing question reaches the chat",
@@ -61,7 +61,7 @@
     {
       "name": "The local model really answers",
       "pass": true,
-      "extra": "Paris is the capital of France."
+      "extra": "The capital of France is Paris."
     },
     {
       "name": "Code with syntax highlighting",
@@ -71,7 +71,7 @@
     {
       "name": "Stop cuts the generation",
       "pass": true,
-      "extra": "52 chars"
+      "extra": "56 chars"
     },
     {
       "name": "Retry regenerates the last answer",

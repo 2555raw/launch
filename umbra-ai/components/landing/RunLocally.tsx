@@ -12,7 +12,7 @@ const TABS = {
 curl -fsSL https://ollama.com/install.sh | sh
 ollama pull qwen2.5:7b
 
-# 2. Point Umbra at Ollama
+# 2. Point Forgotn at Ollama
 echo 'OLLAMA_URL=http://127.0.0.1:11434' >> .env
 
 # 3. Start

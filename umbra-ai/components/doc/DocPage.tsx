@@ -59,7 +59,7 @@ export async function DocPage({ name }: { name: "DOCS" | "PRIVACY" | "TERMS" }) 
           </ReactMarkdown>
         </article>
         <DocsExplore links={{ models: s(3), signin: s(4), chain: s(2), deploy: s(6), architecture: s(7), limitations: s(9) }} />
-        <p className="mt-16 text-[13px] text-neutral-500">{t("Umbra is not affiliated with, endorsed by, or officially connected with Robinhood Markets, Inc.")}</p>
+        <p className="mt-16 text-[13px] text-neutral-500">{t("Forgotn is not affiliated with, endorsed by, or officially connected with Robinhood Markets, Inc.")}</p>
       </DocsShell>
     );
   }

@@ -51,7 +51,7 @@ export function DocsShell({ groups, signedIn, children }: { groups: DocGroup[]; 
     <div className="min-h-dvh bg-black text-white">
       <aside className="flex flex-col border-b border-white/[0.06] px-2 pb-2 pt-3 lg:fixed lg:inset-y-0 lg:left-0 lg:w-[280px] lg:border-b-0">
         <div className="flex items-center gap-2 px-2">
-          <Link href="/" className="text-[16px]" aria-label={t("Umbra, home")}><Logo /></Link>
+          <Link href="/" className="text-[16px]" aria-label={t("Forgotn, home")}><Logo /></Link>
           <span className="text-[16px] text-neutral-400">{t("Docs")}</span>
         </div>
         <label className="mt-3 flex h-9 items-center gap-2 rounded-lg bg-white/[0.06] px-2.5 text-[14px] text-neutral-300">
@@ -122,7 +122,7 @@ export function DocsQuickstart() {
     <section className="grid items-start gap-10 lg:grid-cols-[1fr_1.15fr]">
       <div>
         <h1 className="text-[32px] font-semibold tracking-[-0.035em] text-white">{t("Your first private chat")}</h1>
-        <p className="mt-3 text-[16px] leading-relaxed text-neutral-300">{t("Run Umbra on your computer or your server. With a local model, not a word leaves your machine.")}</p>
+        <p className="mt-3 text-[16px] leading-relaxed text-neutral-300">{t("Run Forgotn on your computer or your server. With a local model, not a word leaves your machine.")}</p>
         <ol className="mt-8 space-y-5">
           {steps.map((s, i) => (
             <li key={i} className="flex items-center gap-4 text-[14.5px] leading-relaxed text-neutral-300">

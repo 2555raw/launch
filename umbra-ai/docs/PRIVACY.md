@@ -1,6 +1,6 @@
 # Privacy
 
-Umbra is built so that it **cannot** store your conversations, not just so that it promises not to. This page explains what happens to each piece of data and how to check it yourself.
+Forgotn is built so that it **cannot** store your conversations, not just so that it promises not to. This page explains what happens to each piece of data and how to check it yourself.
 
 ## In short
 
@@ -47,7 +47,7 @@ Be aware that your **hosting provider** keeps standard output (stdout), and usua
 
 - **Signing in with a wallet** means signing a text message. It sends no transaction and nothing is written to the chain.
 - **Your address** is stored only as an HMAC.
-- **Token gate and Wallet panel:** the server reads balances from Robinhood Chain's public RPC (`rpc.mainnet.chain.robinhood.com`, or your `ROBINHOOD_RPC_URL`). The operator of that RPC sees the server's IP and the address being queried. The address is not stored or logged by Umbra.
+- **Token gate and Wallet panel:** the server reads balances from Robinhood Chain's public RPC (`rpc.mainnet.chain.robinhood.com`, or your `ROBINHOOD_RPC_URL`). The operator of that RPC sees the server's IP and the address being queried. The address is not stored or logged by Forgotn.
 - **Blockchain data is public:** anyone can see the balances and history of an address on the explorer.
 
 ## AI providers

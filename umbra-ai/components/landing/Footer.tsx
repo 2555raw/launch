@@ -29,7 +29,7 @@ export function Footer() {
         ))}
       </div>
       <div className="mt-16 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-6 text-[12px] text-neutral-500">
-        <span>© {new Date().getFullYear()} Umbra</span>
+        <span>© {new Date().getFullYear()} Forgotn</span>
         <span>{t("Model, provider and network names and logos belong to their owners and are shown only to indicate compatibility.")}</span>
       </div>
     </footer>

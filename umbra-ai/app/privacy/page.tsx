@@ -5,7 +5,7 @@ import { getT } from "@/lib/i18n/server";
 export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: `${t("Privacy")} — Umbra` };
+  return { title: `${t("Privacy")} — Forgotn` };
 }
 
 export default function Page() {

@@ -1,6 +1,6 @@
 # Documentation
 
-Umbra is a private AI you can run on your computer or your server. It offers:
+Forgotn is a private AI you can run on your computer or your server. It offers:
 
 - streaming chat, with Markdown and highlighted code;
 - files and images;

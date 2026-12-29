@@ -18,7 +18,7 @@ export function FinalCta({ signedIn }: { signedIn: boolean }) {
           {signedIn ? (
             <Link href="/chat" className="rounded-lg bg-white px-4 py-2 text-[14px] font-medium text-black transition hover:bg-neutral-200">{t("Open chat")}</Link>
           ) : (
-            <button onClick={openLogin} className="rounded-lg bg-white px-4 py-2 text-[14px] font-medium text-black transition hover:bg-neutral-200">{t("Try Umbra")}</button>
+            <button onClick={openLogin} className="rounded-lg bg-white px-4 py-2 text-[14px] font-medium text-black transition hover:bg-neutral-200">{t("Try Forgotn")}</button>
           )}
           <span className="text-[13px] text-white/80">{t("No email needed: sign in with a wallet on Robinhood Chain or a passphrase.")}</span>
         </div>

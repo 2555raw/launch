@@ -68,7 +68,7 @@ const secrets = loadSecrets();
 export const config = {
   isProd,
   appUrl: (env.APP_URL || "http://localhost:3000").replace(/\/$/, ""),
-  appName: env.APP_NAME || "Umbra",
+  appName: env.APP_NAME || "Forgotn",
   social: {
     x: env.SOCIAL_X_URL || "https://x.com/",
     github: env.SOCIAL_GITHUB_URL || "https://github.com/2555raw/launch",

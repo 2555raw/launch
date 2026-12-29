@@ -100,7 +100,7 @@ export function LoginModal() {
     <div className="fixed inset-0 z-50 overflow-y-auto bg-[#06070a] animate-fadeUp">
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="login-title" className="relative grid min-h-full lg:grid-cols-2">
         <div className="relative px-6 pb-10 pt-6 sm:px-8">
-          <a href="/" className="text-[16px] text-white" aria-label={t("Umbra, home")}><Logo /></a>
+          <a href="/" className="text-[16px] text-white" aria-label={t("Forgotn, home")}><Logo /></a>
         <div className="relative mx-auto flex w-full max-w-[480px] flex-col pt-[12vh] lg:pt-[18vh]">
           <button onClick={close} aria-label={t("Close")} className="absolute right-0 top-[calc(12vh-6px)] rounded-full p-1.5 text-neutral-500 transition hover:bg-white/5 hover:text-white lg:top-[calc(18vh-6px)]">
             <X className="h-4 w-4" />

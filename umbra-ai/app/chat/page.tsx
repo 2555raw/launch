@@ -6,7 +6,7 @@ import { messagesUsed } from "@/lib/db";
 import { ChatApp } from "@/components/chat/ChatApp";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Chat — Umbra", robots: { index: false } };
+export const metadata: Metadata = { title: "Chat — Forgotn", robots: { index: false } };
 
 export default async function ChatPage() {
   const user = await getSessionUser();

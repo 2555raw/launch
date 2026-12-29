@@ -24,7 +24,7 @@ export function Nav({ signedIn, social }: { signedIn: boolean; social: { x: stri
   ];
   return (
     <header className="relative z-20 mx-auto flex h-[58px] max-w-[1100px] items-center justify-between px-5 sm:px-8">
-      <Link href="/" className="text-[16px] text-white" aria-label={t("Umbra, home")}><Logo /></Link>
+      <Link href="/" className="text-[16px] text-white" aria-label={t("Forgotn, home")}><Logo /></Link>
       <nav className="hidden items-center gap-5 text-[13.5px] text-neutral-300 md:flex" aria-label={t("Main")}>
         {links.map(([l, h]) => (
           <Link key={h} href={h} className="transition hover:text-white">{l}</Link>
@@ -38,7 +38,7 @@ export function Nav({ signedIn, social }: { signedIn: boolean; social: { x: stri
         ) : (
           <>
             <button onClick={openLogin} className="transition hover:text-white">{t("Sign in")}</button>
-            <button onClick={openLogin} className="rounded-[9px] bg-white/[0.08] px-3 py-1.5 font-semibold text-white backdrop-blur transition hover:bg-white/[0.14]">{t("Try Umbra")}</button>
+            <button onClick={openLogin} className="rounded-[9px] bg-white/[0.08] px-3 py-1.5 font-semibold text-white backdrop-blur transition hover:bg-white/[0.14]">{t("Try Forgotn")}</button>
           </>
         )}
       </nav>
@@ -56,7 +56,7 @@ export function Nav({ signedIn, social }: { signedIn: boolean; social: { x: stri
           {signedIn ? (
             <Link href="/chat" className="mt-1 block rounded-lg bg-white px-3 py-2.5 text-center text-[15px] font-medium text-black">{t("Open chat")}</Link>
           ) : (
-            <button onClick={() => { setOpen(false); openLogin(); }} className="mt-1 w-full rounded-lg bg-white px-3 py-2.5 text-[15px] font-medium text-black">{t("Try Umbra")}</button>
+            <button onClick={() => { setOpen(false); openLogin(); }} className="mt-1 w-full rounded-lg bg-white px-3 py-2.5 text-[15px] font-medium text-black">{t("Try Forgotn")}</button>
           )}
         </div>
       )}

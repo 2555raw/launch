@@ -1,4 +1,4 @@
-# Umbra · Private AI
+# Forgotn · Private AI
 
 Private AI chat with no memory and no history.
 

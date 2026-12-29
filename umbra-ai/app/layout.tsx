@@ -11,7 +11,7 @@ import "./globals.css";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return {
-    title: t("Umbra — Private AI"),
+    title: t("Forgotn — Private AI"),
     description: t("Private chats with leading models. No memory, no history, no tracking. Local by default. Sign in with a wallet on Robinhood Chain."),
     icons: { icon: "/icon.svg" },
     robots: { index: true, follow: true },

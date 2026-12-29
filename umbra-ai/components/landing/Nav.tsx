@@ -31,7 +31,7 @@ export function Nav({ signedIn, social }: { signedIn: boolean; social: { x: stri
         ))}
         <span className="h-4 w-px bg-white/15" />
         <a href={social.x} target="_blank" rel="noopener noreferrer" aria-label="X" className="transition hover:text-white"><XIcon className="h-[13px] w-[13px]" /></a>
-        <a href={social.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="transition hover:text-white"><GitHubIcon className="h-[15px] w-[15px]" /></a>
+        {social.github ? <a href={social.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="transition hover:text-white"><GitHubIcon className="h-[15px] w-[15px]" /></a> : <span aria-hidden="true" className="cursor-default"><GitHubIcon className="h-[15px] w-[15px]" /></span>}
         <LangSwitch className="-mx-1 text-neutral-300 hover:bg-white/[0.06] hover:text-white" />
         {signedIn ? (
           <Link href="/chat" className="rounded-[9px] bg-white/[0.08] px-3 py-1.5 font-semibold text-white transition hover:bg-white/[0.14]">{t("Open chat")}</Link>

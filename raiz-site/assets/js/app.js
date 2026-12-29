@@ -163,7 +163,7 @@
 
     slot.outerHTML =
       '<div class="ubar" role="navigation" aria-label="Enlaces de ayuda"><div class="wrap ubar__inner">' +
-        '<span class="ubar__left">Colección 01 · Valencia</span>' +
+        '<span class="ubar__left"></span>' +
         '<span class="ubar__right"><a href="faq.html">Ayuda</a><span aria-hidden="true">|</span><a href="contacto.html">Contacto</a><span aria-hidden="true">|</span><a href="cuenta.html">Iniciar sesión</a><span aria-hidden="true">|</span>' + langSwitch("lang-switch lang-switch--ubar") + "</span>" +
       "</div></div>" +
       '<header class="site-header" id="header">' +

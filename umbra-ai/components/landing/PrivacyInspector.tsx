@@ -51,7 +51,7 @@ export function PrivacyInspector() {
               <>
                 {status.database.tables.map((tb) => (
                   <div key={tb.table} className="text-neutral-300">
-                    <span className="text-[#f0876a]">{tb.table}</span>({tb.columns.join(", ")})
+                    <span className="text-[#679ff3]">{tb.table}</span>({tb.columns.join(", ")})
                   </div>
                 ))}
                 <div className="mt-1.5 text-emerald-300/90">{t("tables holding messages, prompts or files:")} {status.database.conversationTables}</div>

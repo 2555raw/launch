@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-28T22:48:24.145Z",
+  "date": "2026-12-29T00:55:11.009Z",
   "base": "http://localhost:3000",
   "gated": "http://localhost:3001",
   "results": [
@@ -21,7 +21,7 @@
     {
       "name": "Chain status API reads Robinhood Chain (4663)",
       "pass": true,
-      "extra": "block 148667835, 0.0200 gwei"
+      "extra": "block 148734158, 0.0201 gwei"
     },
     {
       "name": "Language switch shows Chinese",
@@ -51,7 +51,7 @@
     {
       "name": "A 12-word phrase is generated",
       "pass": true,
-      "extra": "already student …"
+      "extra": "beef enhance …"
     },
     {
       "name": "The landing question reaches the chat",

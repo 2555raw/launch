@@ -64,7 +64,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 
 /* Syntax highlighting (highlight.js classes) */
 .hljs-comment, .hljs-quote { color: #7d7d7d; font-style: italic; }
-.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-type { color: #f0876a; }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-type { color: #679ff3; }
 .hljs-string, .hljs-regexp, .hljs-addition { color: #a8cc8c; }
 .hljs-number, .hljs-symbol, .hljs-bullet { color: #e5c07b; }
 .hljs-title, .hljs-section, .hljs-function .hljs-title, .hljs-title.function_ { color: #8fb0f5; }

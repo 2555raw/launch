@@ -14,7 +14,7 @@ export function LoginPreview() {
     [Clock, "No history"],
   ] as const;
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute left-[7%] top-[16%] flex h-[67%] w-[110%] overflow-hidden rounded-l-[22px] border border-r-0 border-[#e0573c]/70 bg-black shadow-2xl">
+    <div aria-hidden="true" className="pointer-events-none absolute left-[7%] top-[16%] flex h-[67%] w-[110%] overflow-hidden rounded-l-[22px] border border-r-0 border-[#387de4]/70 bg-black shadow-2xl">
       <div className="w-[215px] shrink-0 p-3">
         {items.map(([Icon, label], i) => (
           <div key={label} className={`mb-1 flex items-center gap-3 rounded-lg px-3 py-2 text-[19px] ${i === 0 ? "bg-white/[0.06] text-white" : "text-neutral-400"}`}>

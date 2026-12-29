@@ -3,16 +3,16 @@ import { useEffect, useRef } from "react";
 
 /**
  * Northern-lights curtains drawn on a canvas: waving ribbons of vertical
- * rays that ripple and flicker, in the site's coral, cocoa and blue.
+ * rays that ripple and flicker, in the site's blues.
  * Drawn at low resolution and blurred by CSS, ~30 fps, paused when the
  * tab or the hero is out of view, and a single still frame for users who
  * prefer reduced motion.
  */
 const RIBBONS = [
-  { color: [255, 138, 110], base: 0.62, amp: 0.1, len: 0.42, f1: 0.011, f2: 0.027, s1: 0.18, s2: 0.11, alpha: 0.55 },
-  { color: [216, 87, 62], base: 0.74, amp: 0.08, len: 0.36, f1: 0.008, f2: 0.021, s1: -0.14, s2: 0.09, alpha: 0.6 },
-  { color: [150, 98, 74], base: 0.42, amp: 0.12, len: 0.4, f1: 0.006, f2: 0.017, s1: 0.1, s2: -0.07, alpha: 0.45 },
-  { color: [111, 155, 255], base: 0.56, amp: 0.09, len: 0.5, f1: 0.013, f2: 0.031, s1: 0.22, s2: -0.15, alpha: 0.5, from: 0.62, to: 1 },
+  { color: [120, 168, 245], base: 0.62, amp: 0.1, len: 0.42, f1: 0.011, f2: 0.027, s1: 0.18, s2: 0.11, alpha: 0.55 },
+  { color: [71, 128, 214], base: 0.74, amp: 0.08, len: 0.36, f1: 0.008, f2: 0.021, s1: -0.14, s2: 0.09, alpha: 0.6 },
+  { color: [34, 70, 150], base: 0.42, amp: 0.12, len: 0.4, f1: 0.006, f2: 0.017, s1: 0.1, s2: -0.07, alpha: 0.45 },
+  { color: [190, 215, 255], base: 0.56, amp: 0.09, len: 0.5, f1: 0.013, f2: 0.031, s1: 0.22, s2: -0.15, alpha: 0.5, from: 0.62, to: 1 },
 ] as const;
 
 function sprite(rgb: readonly number[]) {

@@ -41,7 +41,7 @@ export function FilesArt() {
   return (
     <div aria-hidden="true" className="pointer-events-none grid w-full max-w-[640px] gap-3 sm:grid-cols-[230px_1fr]">
       <div className="self-end rounded-2xl border border-white/[0.09] bg-[#121212]/95 p-3.5 shadow-2xl backdrop-blur-xl">
-        <div className="flex items-center gap-2 rounded-lg bg-white/[0.05] p-2 text-[12px] text-neutral-200"><FileText className="h-4 w-4 text-[#f0876a]" /> {t("rental-contract.pdf")}<span className="ml-auto text-neutral-500">{t("12 pages")}</span></div>
+        <div className="flex items-center gap-2 rounded-lg bg-white/[0.05] p-2 text-[12px] text-neutral-200"><FileText className="h-4 w-4 text-[#679ff3]" /> {t("rental-contract.pdf")}<span className="ml-auto text-neutral-500">{t("12 pages")}</span></div>
         <div className="mt-2 flex items-center gap-2 rounded-lg bg-white/[0.05] p-2 text-[12px] text-neutral-200"><ImageIcon className="h-4 w-4 text-[#8fb4ff]" /> {t("invoice.jpg")}<span className="ml-auto text-neutral-500">{t("in RAM")}</span></div>
         <p className="mt-3 text-[12px] text-neutral-400">{t("Summarize the clauses that could cost me money.")}</p>
       </div>

@@ -18,9 +18,9 @@ export default {
         faint: v("faint"),
         priv: v("priv"),
         privfg: v("privfg"),
-        ember: "#f0876a",
-        rust: "#c8553d",
-        cocoa: "#5a3a2e",
+        ember: "#679ff3",
+        rust: "#3a74cb",
+        cocoa: "#2d3f5b",
         sky: "#5b8def",
       },
       fontFamily: {

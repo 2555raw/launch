@@ -97,7 +97,7 @@ export function LoginModal() {
 
   const m = methods;
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#121110] animate-fadeUp">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#06070a] animate-fadeUp">
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="login-title" className="relative grid min-h-full lg:grid-cols-2">
         <div className="relative px-6 pb-10 pt-6 sm:px-8">
           <a href="/" className="text-[16px] text-white" aria-label={t("Umbra, home")}><Logo /></a>
@@ -278,8 +278,8 @@ export function LoginModal() {
         </div>
         </div>
 
-        <div className="relative m-4 hidden overflow-hidden rounded-[20px] bg-[#0a0605] lg:block">
-          <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(120%_90%_at_0%_100%,#c4523a_0%,#7a2416_35%,transparent_70%),radial-gradient(60%_50%_at_100%_0%,#8a2c1c_0%,transparent_70%),radial-gradient(80%_60%_at_20%_0%,#5c1a10_0%,transparent_70%)]" />
+        <div className="relative m-4 hidden overflow-hidden rounded-[20px] bg-[#05070a] lg:block">
+          <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(120%_90%_at_0%_100%,#3771c7_0%,#133d7d_35%,transparent_70%),radial-gradient(60%_50%_at_100%_0%,#19478d_0%,transparent_70%),radial-gradient(80%_60%_at_20%_0%,#0e2e5e_0%,transparent_70%)]" />
           <Aurora variant="card" className="opacity-60" />
           <LoginPreview />
         </div>

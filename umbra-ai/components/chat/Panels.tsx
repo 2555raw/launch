@@ -123,12 +123,12 @@ export function ModelsPanel({ models, settings, setSettings, defaults, onRefresh
       <div className="mt-3 space-y-5 rounded-xl border border-line p-4">
         <label className="block">
           <div className="flex justify-between text-[13.5px]"><span>{t("Temperature")}</span><span className="font-mono text-muted">{settings.temperature.toFixed(2)}</span></div>
-          <input type="range" min={0} max={2} step={0.05} value={settings.temperature} onChange={(e) => setSettings({ temperature: Number(e.target.value) })} className="mt-2 w-full accent-[#f0876a]" />
+          <input type="range" min={0} max={2} step={0.05} value={settings.temperature} onChange={(e) => setSettings({ temperature: Number(e.target.value) })} className="mt-2 w-full accent-[#679ff3]" />
           <p className="mt-1 text-[12px] text-faint">{t("Lower = more precise and repeatable. Higher = more creative. (Current Claude models ignore this setting.)")}</p>
         </label>
         <label className="block">
           <div className="flex justify-between text-[13.5px]"><span>{t("Max answer tokens")}</span><span className="font-mono text-muted">{settings.maxTokens}</span></div>
-          <input type="range" min={64} max={defaults.maxMaxTokens} step={64} value={settings.maxTokens} onChange={(e) => setSettings({ maxTokens: Number(e.target.value) })} className="mt-2 w-full accent-[#f0876a]" />
+          <input type="range" min={64} max={defaults.maxMaxTokens} step={64} value={settings.maxTokens} onChange={(e) => setSettings({ maxTokens: Number(e.target.value) })} className="mt-2 w-full accent-[#679ff3]" />
         </label>
         <button onClick={() => setSettings({ temperature: defaults.temperature, maxTokens: defaults.maxTokens })} className="text-[12.5px] text-muted underline underline-offset-2 hover:text-fg">{t("Reset to server defaults")}</button>
       </div>

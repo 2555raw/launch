@@ -4,11 +4,11 @@
  * Users with "reduce motion" get a still image (see globals.css).
  */
 const ribbons = [
-  { left: "-15%", top: "-10%", w: "70%", h: "75%", c: "rgba(232,112,86,.55)", blur: 70, t: 22, cls: "animate-auroraA" },
-  { left: "35%", top: "5%", w: "65%", h: "70%", c: "rgba(120,86,68,.6)", blur: 80, t: 30, cls: "animate-auroraB" },
+  { left: "-15%", top: "-10%", w: "70%", h: "75%", c: "rgba(82,144,236,.55)", blur: 70, t: 22, cls: "animate-auroraA" },
+  { left: "35%", top: "5%", w: "65%", h: "70%", c: "rgba(67,89,121,.6)", blur: 80, t: 30, cls: "animate-auroraB" },
   { left: "55%", top: "25%", w: "40%", h: "80%", c: "rgba(98,140,240,.45)", blur: 60, t: 26, cls: "animate-auroraA" },
-  { left: "-10%", top: "45%", w: "60%", h: "70%", c: "rgba(255,150,120,.45)", blur: 70, t: 34, cls: "animate-auroraB" },
-  { left: "40%", top: "60%", w: "70%", h: "60%", c: "rgba(216,87,62,.4)", blur: 80, t: 28, cls: "animate-auroraA" },
+  { left: "-10%", top: "45%", w: "60%", h: "70%", c: "rgba(120,174,255,.45)", blur: 70, t: 34, cls: "animate-auroraB" },
+  { left: "40%", top: "60%", w: "70%", h: "60%", c: "rgba(58,123,220,.4)", blur: 80, t: 28, cls: "animate-auroraA" },
   { left: "80%", top: "-5%", w: "30%", h: "90%", c: "rgba(143,180,255,.4)", blur: 50, t: 20, cls: "animate-auroraB" },
 ];
 
@@ -37,7 +37,7 @@ export function AuroraSky() {
         />
       ))}
       </div>
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(9,8,7,.55)_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(7,8,9,.55)_100%)]" />
       <div className="grain absolute inset-0" />
     </div>
   );

@@ -13,10 +13,12 @@ import { FinalCta } from "@/components/landing/FinalCta";
 import { Footer } from "@/components/landing/Footer";
 import { getSessionUser } from "@/lib/session";
 import { getT } from "@/lib/i18n/server";
+import { SoonPage } from "@/components/soon/SoonPage";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
+  if (config.comingSoon) return <SoonPage />;
   const user = await getSessionUser();
   const signedIn = Boolean(user);
   const t = await getT();

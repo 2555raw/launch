@@ -73,6 +73,8 @@ export const config = {
     x: env.SOCIAL_X_URL || "https://x.com/tryForgotn",
     github: env.SOCIAL_GITHUB_URL || "",
   },
+  /** Coming-soon mode: only the launch page, the language switch and wallet connect. COMING_SOON=0 opens the full site. */
+  comingSoon: env.COMING_SOON !== "0",
   trustProxy: bool(env.TRUST_PROXY, false),
   sessionSecret: secrets.session,
   authPepper: secrets.pepper,

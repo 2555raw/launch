@@ -19,6 +19,20 @@ export function middleware(req: NextRequest) {
     return NextResponse.redirect(new URL(req.nextUrl.pathname + req.nextUrl.search, canonical.origin), 308);
   }
 
+  // Coming-soon mode: only the launch page, its static files, the language
+  // switch and the health check. Everything else goes back to "/".
+  if (process.env.COMING_SOON !== "0") {
+    const p = req.nextUrl.pathname;
+    const isFile = /\.[a-z0-9]+$/i.test(p);
+    const allowedApi = p === "/api/auth/methods" || p === "/api/lang";
+    if (p.startsWith("/api/") && !allowedApi) {
+      return NextResponse.json({ error: "Forgotn is not open yet." }, { status: 503 });
+    }
+    if (p !== "/" && !isFile && !p.startsWith("/api/")) {
+      return NextResponse.redirect(new URL("/", req.url), 307);
+    }
+  }
+
   const nonce = btoa(crypto.randomUUID());
   const dev = process.env.NODE_ENV !== "production";
   const csp = [

@@ -288,7 +288,7 @@ export function LoginModal() {
   );
 }
 
-const KNOWN_WALLETS = [
+export const KNOWN_WALLETS = [
   { logo: "metamask", name: "MetaMask", rdns: ["io.metamask", "io.metamask.flask"], install: "https://metamask.io/download" },
   { logo: "phantom", name: "Phantom", rdns: ["app.phantom"], install: "https://phantom.com/download" },
   { logo: "coinbase", name: "Coinbase Wallet", rdns: ["com.coinbase.wallet"], install: "https://www.coinbase.com/wallet/downloads" },

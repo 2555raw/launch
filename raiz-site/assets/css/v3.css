@@ -686,3 +686,12 @@ body { background: #fff; color: var(--ink); }
 .cert__body b { font-size: .875rem; font-weight: 600; }
 .cert__body small { font-size: .8125rem; color: var(--ink-2); line-height: 1.45; }
 .cert__body .tbd { font-size: .625rem; }
+
+/* ---- Logotipo Raíz (wordmark) ---- */
+.brand { gap: 0; }
+.brand svg, .brand .brand__logo { height: 28px; width: auto; display: block; }
+.footer-brand .brand svg { height: 34px; }
+.gate__logo svg { height: 48px; }
+@media (max-width: 640px) { .brand svg, .brand .brand__logo { height: 24px; } .gate__logo svg { height: 38px; } }
+.rz-ai__faces svg { width: 9px; height: 12px; }
+.rz-ai__teaser-who svg { width: 10px; height: 12px; }

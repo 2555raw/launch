@@ -70,7 +70,7 @@ export const config = {
   appUrl: (env.APP_URL || "http://localhost:3000").replace(/\/$/, ""),
   appName: env.APP_NAME || "Forgotn",
   social: {
-    x: env.SOCIAL_X_URL || "https://x.com/",
+    x: env.SOCIAL_X_URL || "https://x.com/tryForgotn",
     github: env.SOCIAL_GITHUB_URL || "https://github.com/2555raw/launch",
   },
   trustProxy: bool(env.TRUST_PROXY, false),

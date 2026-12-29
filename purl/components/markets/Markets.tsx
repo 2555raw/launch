@@ -40,7 +40,7 @@ export function Markets() {
   const pools = useMemo(() => new Map((m.data?.pools ?? []).map((p) => [p.address, p])), [m.data])
   const rows = useMemo(() => {
     let list = m.data?.coins ?? []
-    // Stock views list only what can really be bought here: a Uniswap v3 pool with liquidity.
+    // Stock views list only what can really be bought here: a Uniswap v3, Uniswap v4 or Aerodrome pool with liquidity.
     if (kind === 'stocks') list = list.filter((c) => c.isStock && c.region !== 'cn' && c.buyable)
     if (kind === 'cn') list = list.filter((c) => c.isStock && c.region === 'cn' && c.buyable)
     if (kind === 'coins') list = list.filter((c) => !c.isStock)
@@ -69,9 +69,9 @@ export function Markets() {
         title={kind === 'stocks' ? L('US stocks', '美股') : kind === 'cn' ? L('Chinese stocks', '中概股') : L('Markets', '市场')}
         sub={
           kind === 'stocks'
-            ? L('US stock tokens on Robinhood Chain that you can buy right here, through a Uniswap v3 pool with real liquidity.', 'Robinhood Chain 上可在此直接买入的美股代币，经由有真实流动性的 Uniswap v3 池子。')
+            ? L('US stock tokens on Robinhood Chain that you can buy right here, through Uniswap v3, Uniswap v4 or Aerodrome pools with real liquidity.', 'Robinhood Chain 上可在此直接买入的美股代币，经由有真实流动性的 Uniswap v3、Uniswap v4 或 Aerodrome 池子。')
             : kind === 'cn'
-              ? L('US-listed Chinese companies tokenized by Robinhood that you can buy right here, through a Uniswap v3 pool with real liquidity.', 'Robinhood 代币化、可在此直接买入的中概股，经由有真实流动性的 Uniswap v3 池子。')
+              ? L('US-listed Chinese companies tokenized by Robinhood that you can buy right here, through Uniswap v3, Uniswap v4 or Aerodrome pools with real liquidity.', 'Robinhood 代币化、可在此直接买入的中概股，经由有真实流动性的 Uniswap v3、Uniswap v4 或 Aerodrome 池子。')
               : L('Every coin with a live pool on Robinhood Chain, grouped from the pools that trade it.', 'Robinhood Chain 上所有拥有活跃池子的代币，按交易它们的池子汇总。')
         }
         right={<Segmented label={L('Timeframe', '时间范围')} value={tf} onChange={setTf} options={[{ value: '1h', label: '1h' }, { value: '6h', label: '6h' }, { value: '24h', label: '24h' }]} />}

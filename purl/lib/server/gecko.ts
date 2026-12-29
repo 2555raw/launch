@@ -2,11 +2,7 @@ import 'server-only'
 import { GECKO_NETWORK, WETH, isMajor, sameAddr } from '../chain'
 import type { Coin, MarketSnapshot, PoolRow, Timeframe } from '../types'
 import { stockLogo } from '../stockLogos'
-import { CHINA_TICKERS, MIN_BUY_LIQ } from '../stocks'
-
-// Pools of stocks that trade too little to make the top 100 but can be bought through Uniswap v3.
-// Alibaba (BABA, the official 'Alibaba • Robinhood Token' 0xad25…a1c4).
-const EXTRA_POOLS = ['0xa57ab582b310dd6f9e934ea1eeea152741545e6a', '0x9eda4bcb3ebfede532f3cae3864fc0cefff782aa', '0xdef60746b5f710aa66a6807fdcc6336b7f9480f2']
+import { CHINA_TICKERS, MIN_BUY_LIQ, ROBINHOOD_TOKENS } from '../stocks'
 
 const BASE = `https://api.geckoterminal.com/api/v2/networks/${GECKO_NETWORK}`
 const PAGES = 5 // 20 pools a page: the 100 most traded pools on the chain
@@ -40,30 +36,55 @@ const numOrNull = (v: unknown) => {
 const cleanName = (n: string) => n.replace(/\s*•\s*Robinhood Token\s*$/i, '').replace(/&amp;/g, '&').trim()
 const addrOf = (id: string) => id.replace(`${GECKO_NETWORK}_`, '')
 
-let extraCache: { at: number; data: Raw } | null = null
+const ROUTABLE = new Set(['uniswap-v3-robinhood', 'uniswap-v4-robinhood', 'aero-slipstream-robinhood'])
+
+// Pools GeckoTerminal does not list as a token's top pool but that PURL can route through:
+// Alibaba (BABA) on Uniswap v3, 0.3% and 1%.
+const EXTRA_POOLS = ['0xa57ab582b310dd6f9e934ea1eeea152741545e6a', '0x9eda4bcb3ebfede532f3cae3864fc0cefff782aa']
+
+let extraCache: { at: number; pages: Raw[]; ids: Set<string> } | null = null
 let extraBusy = false
+
+async function gecko(path: string): Promise<Raw | null> {
+  for (let i = 0; i < 4; i++) {
+    try {
+      const r = await fetch(`${BASE}${path}`, { headers: { accept: 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(12_000) })
+      if (r.ok) return r.json()
+    } catch {}
+    await new Promise((res) => setTimeout(res, 10_000 + i * 10_000))
+  }
+  return null
+}
+const chunks = <T,>(xs: T[], n: number) => Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, i * n + n))
+
 /**
- * The extra pools change slowly. They are fetched in the background, spaced away from the page
- * requests and retried, so GeckoTerminal's rate limit never blocks the market snapshot.
+ * Every Robinhood stock token's own top pools, so stocks that trade too little for the top 100 still show
+ * when they can be bought. They change slowly, so they are fetched in the background, spaced away from the
+ * page requests and retried: GeckoTerminal's rate limit never blocks the market snapshot.
  */
-function extraPools(): Raw | null {
-  if (!extraBusy && (!extraCache || Date.now() - extraCache.at > 300_000)) {
+function extraPools() {
+  if (!extraBusy && (!extraCache || Date.now() - extraCache.at > 600_000)) {
     extraBusy = true
     ;(async () => {
-      for (let i = 0; i < 4; i++) {
-        await new Promise((res) => setTimeout(res, 8_000 + i * 12_000))
-        try {
-          const r = await fetch(`${BASE}/pools/multi/${EXTRA_POOLS.join(',')}?include=base_token,quote_token,dex`, { headers: { accept: 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(12_000) })
-          if (r.ok) {
-            extraCache = { at: Date.now(), data: await r.json() }
-            if (cache) cache.at = 0 // rebuild the snapshot with them on the next request
-            return
-          }
-        } catch {}
+      await new Promise((res) => setTimeout(res, 6_000))
+      const ids = new Set<string>(EXTRA_POOLS)
+      for (const part of chunks(ROBINHOOD_TOKENS, 30)) {
+        const t = await gecko(`/tokens/multi/${part.join(',')}?include=top_pools`)
+        for (const tok of t?.data ?? []) for (const x of tok.relationships?.top_pools?.data ?? []) ids.add(addrOf(x.id).toLowerCase())
+        await new Promise((res) => setTimeout(res, 4_000))
       }
+      const pages: Raw[] = []
+      for (const part of chunks([...ids], 30)) {
+        const r = await gecko(`/pools/multi/${part.join(',')}?include=base_token,quote_token,dex`)
+        if (r) pages.push(r)
+        await new Promise((res) => setTimeout(res, 4_000))
+      }
+      if (!pages.length) return
+      extraCache = { at: Date.now(), pages, ids }
+      if (cache) cache.at = 0 // rebuild the snapshot with them on the next request
     })().finally(() => (extraBusy = false))
   }
-  return extraCache?.data ?? null
+  return extraCache
 }
 
 async function build(): Promise<MarketSnapshot> {
@@ -77,8 +98,8 @@ async function build(): Promise<MarketSnapshot> {
     }
   }
   const ex = extraPools()
-  if (ex) pages.push(ex)
-  const extra = new Set(EXTRA_POOLS)
+  if (ex) pages.push(...ex.pages)
+  const extra = ex?.ids ?? new Set<string>()
   const tokens = new Map<string, any>()
   const dexes = new Map<string, string>()
   for (const p of pages)
@@ -187,7 +208,9 @@ async function build(): Promise<MarketSnapshot> {
     }
     c.liquidityUsd += p.liquidityUsd
     c.pools.push(p.address)
-    if (p.isUniV3 && p.liquidityUsd >= MIN_BUY_LIQ) c.buyable = true
+    // Buyable: a pool PURL's routers can trade (Uniswap v3/v4, Aerodrome) against ETH, USDG or SPY, with real depth.
+    const otherSym = (isBase ? p.quoteSymbol : p.baseSymbol).toUpperCase()
+    if (ROUTABLE.has(p.dex) && p.liquidityUsd >= MIN_BUY_LIQ && ['ETH', 'WETH', 'USDG', 'SPY'].includes(otherSym)) c.buyable = true
     if (isBase && p.liquidityUsd > c._primaryLiq) {
       c._primaryLiq = p.liquidityUsd
       c.priceUsd = p.basePriceUsd

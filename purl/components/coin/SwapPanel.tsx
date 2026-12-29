@@ -5,7 +5,7 @@ import { formatUnits, parseUnits, type Address } from 'viem'
 import { useLang } from '@/lib/i18n'
 import { useWallet, txError } from '@/lib/wallet'
 import { CHAIN_ID, USDG, WETH, erc20Abi, explorerTx, publicClient, sameAddr } from '@/lib/chain'
-import { bestQuote, buildSwap, findRoutes, SWAP_ROUTER, type Quote } from '@/lib/swap'
+import { approvalsNeeded, bestQuote, buildSwap, findRoutes, venueName, type Quote } from '@/lib/swap'
 import { fmtAmount, fmtUsd } from '@/lib/format'
 import type { Coin, PoolRow } from '@/lib/types'
 import { TokenIcon } from '../TokenIcon'
@@ -62,10 +62,10 @@ export function SwapPanel({ coin, pools, onTrade }: { coin: Coin; pools: PoolRow
     queryFn: () => findRoutes(tin!.address, tout!.address, pools),
   })
   const quote = useQuery({
-    queryKey: ['quote', tin?.address, tout?.address, amountIn.toString()],
+    queryKey: ['quote', tin?.address, tin?.native, tout?.address, tout?.native, amountIn.toString()],
     enabled: !!routes.data && amountIn > 0n,
     refetchInterval: 15_000,
-    queryFn: () => bestQuote(routes.data!, amountIn),
+    queryFn: () => bestQuote(routes.data!, amountIn, !!tin?.native, !!tout?.native, w.address),
     placeholderData: (p) => p,
   })
 
@@ -97,17 +97,16 @@ export function SwapPanel({ coin, pools, onTrade }: { coin: Coin; pools: PoolRow
       await w.ensureChain()
       const wc = w.client()
       if (!tin.native) {
-        const allowance = (await publicClient.readContract({ address: tin.address, abi: erc20Abi, functionName: 'allowance', args: [account, SWAP_ROUTER] })) as bigint
-        if (allowance < amountIn) {
-          setStatus({ kind: 'busy', msg: L(`Approve ${tin.symbol} in your wallet…`, `请在钱包中授权 ${tin.symbol}…`) })
-          const h = await wc.writeContract({ account, chain: wc.chain, address: tin.address, abi: erc20Abi, functionName: 'approve', args: [SWAP_ROUTER, amountIn] })
+        for (const step of await approvalsNeeded(q.route, tin.address, account, amountIn)) {
+          setStatus({ kind: 'busy', msg: step.label === 'permit2' ? L(`Allow the Uniswap router to use ${tin.symbol}…`, `允许 Uniswap 路由使用 ${tin.symbol}…`) : L(`Approve ${tin.symbol} in your wallet…`, `请在钱包中授权 ${tin.symbol}…`) })
+          const h = await wc.sendTransaction({ account, chain: wc.chain, to: step.tx.to, data: step.tx.data, value: 0n })
           setStatus({ kind: 'busy', msg: L('Waiting for the approval to land…', '等待授权上链…') })
           await publicClient.waitForTransactionReceipt({ hash: h })
         }
       }
-      const fresh = (await bestQuote([q.route], amountIn)) ?? q
+      const fresh = (await bestQuote([q.route], amountIn, !!tin.native, !!tout.native, account)) ?? q
       const min = (fresh.amountOut * BigInt(Math.round((100 - slip) * 100))) / 10000n
-      const tx = buildSwap(fresh, amountIn, min, account, !!tin.native, !!tout.native)
+      const tx = buildSwap(fresh.route, amountIn, min, account, !!tin.native, !!tout.native)
       setStatus({ kind: 'busy', msg: L('Confirm the swap in your wallet…', '请在钱包中确认兑换…') })
       const hash = await wc.sendTransaction({ account, chain: wc.chain, to: tx.to, data: tx.data, value: tx.value })
       setStatus({ kind: 'busy', msg: L('Waiting for the block…', '等待出块…') })
@@ -224,7 +223,7 @@ export function SwapPanel({ coin, pools, onTrade }: { coin: Coin; pools: PoolRow
         <div className="grid gap-1 text-[11.5px] text-mute">
           <Row k={L('Rate', '汇率')} v={`1 ${tin.symbol} = ${fmtAmount(out / Number(amount.replace(',', '.')), 6)} ${tout.symbol}`} />
           <Row k={L('Minimum received', '最少收到')} v={`${fmtAmount(Number(formatUnits(minOut, tout.decimals)), 6)} ${tout.symbol}`} />
-          <Row k={L('Route', '路径')} v={`${q.route.tokens.map((a) => symOf(a, coin)).join(' → ')} · Uniswap v3`} />
+          <Row k={L('Route', '路径')} v={`${[q.route.hops[0].tokenIn, ...q.route.hops.map((h) => h.tokenOut)].map((a) => symOf(a, coin)).join(' → ')} · ${[...new Set(q.route.hops.map((h) => venueName[h.venue]))].join(' + ')}`} />
         </div>
       )}
 
@@ -243,8 +242,8 @@ export function SwapPanel({ coin, pools, onTrade }: { coin: Coin; pools: PoolRow
       {status.kind === 'error' && <p className="text-center text-[12px] text-ember-soft">{status.msg}</p>}
       <p className="text-[10.5px] leading-relaxed text-dim">
         {L(
-          'Swaps go straight to Uniswap’s SwapRouter02 on Robinhood Chain. PURL never holds your funds: your wallet shows and signs every transaction.',
-          '兑换直接通过 Robinhood Chain 上 Uniswap 的 SwapRouter02 完成。PURL 从不托管你的资金：每笔交易都由你的钱包显示并签名。',
+          'Swaps go straight to the official Uniswap (Universal Router) or Aerodrome router on Robinhood Chain, whichever pays more. PURL never holds your funds: your wallet shows and signs every transaction.',
+          '兑换直接通过 Robinhood Chain 上官方的 Uniswap（Universal Router）或 Aerodrome 路由完成，自动选择收到更多的一方。PURL 从不托管你的资金：每笔交易都由你的钱包显示并签名。',
         )}
       </p>
     </div>
@@ -255,7 +254,7 @@ function coinPrice(pools: PoolRow[], _id: string, coin: Coin) {
   const p = pools.find((x) => sameAddr(x.base, WETH.address))
   return p?.basePriceUsd || (coin.id === 'eth' ? coin.priceUsd : 0)
 }
-const symOf = (a: string, coin: Coin) => (sameAddr(a, WETH.address) ? (coin.id === 'eth' ? 'ETH' : 'WETH') : sameAddr(a, USDG.address) ? 'USDG' : coin.symbol)
+const symOf = (a: string, coin: Coin) => (sameAddr(a, WETH.address) ? (coin.id === 'eth' ? 'ETH' : 'WETH') : sameAddr(a, USDG.address) ? 'USDG' : sameAddr(a, '0x117cc2133c37B721F49dE2A7a74833232B3B4C0C') && coin.symbol !== 'SPY' ? 'SPY' : coin.symbol)
 
 function Row({ k, v }: { k: string; v: string }) {
   return (

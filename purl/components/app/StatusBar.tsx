@@ -6,6 +6,7 @@ import { useTheme } from '@/lib/theme'
 import { EXPLORER, explorerBlock } from '@/lib/chain'
 import { fmtInt } from '@/lib/format'
 import { Icon } from './icons'
+import { EthTicker } from './EthTicker'
 import { SOCIAL, X_URL, GITHUB_URL } from '@/lib/social'
 
 export function StatusBar() {
@@ -17,6 +18,8 @@ export function StatusBar() {
   return (
     <footer className="fixed inset-x-0 bottom-0 z-[60] h-9 border-t border-line bg-ink/85 backdrop-blur-md">
       <div className="flex h-full items-center justify-end gap-4 overflow-x-auto px-4 text-[11.5px] [scrollbar-width:none]">
+        <EthTicker />
+        <span className="h-3.5 w-px shrink-0 bg-line" aria-hidden />
         <a href={c.data ? explorerBlock(c.data.block) : EXPLORER} target="_blank" rel="noopener noreferrer" className="flex shrink-0 items-center gap-1.5 font-semibold" title={c.data ? `${L('Block', '区块')} ${fmtInt(c.data.block)}` : undefined}>
           <span className={`h-1.5 w-1.5 rounded-full ${live ? 'animate-pulseDot bg-[#22c55e]' : 'bg-dim'}`} />
           <span className={live ? 'text-[#22c55e]' : 'text-mute'}>{live ? L('Live', '在线') : L('Connecting', '连接中')}</span>

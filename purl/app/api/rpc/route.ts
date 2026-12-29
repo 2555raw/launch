@@ -20,6 +20,7 @@ const ALLOWED = new Set([
   'eth_gasPrice',
   'eth_maxPriorityFeePerGas',
   'eth_estimateGas',
+  'eth_simulateV1',
   'net_version',
 ])
 const MAX_BATCH = 50

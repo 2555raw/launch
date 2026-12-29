@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { decodeEventLog, formatUnits, isHash, parseAbi, type Address } from 'viem'
 import { USDG, WETH, erc20Abi, publicClient, sameAddr } from '@/lib/chain'
-import { SWAP_ROUTER } from '@/lib/swap'
+import { ROUTERS } from '@/lib/swap'
 import { hasDb, q } from '@/lib/server/db'
 import { listPosts } from '@/lib/server/community'
 
@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
   const { hash } = await req.json().catch(() => ({}))
   if (!isHash(hash)) return NextResponse.json({ error: 'bad hash' }, { status: 400 })
   const [tx, rc] = await Promise.all([publicClient.getTransaction({ hash }), publicClient.waitForTransactionReceipt({ hash, timeout: 30_000 })])
-  if (rc.status !== 'success' || !tx.to || !sameAddr(tx.to, SWAP_ROUTER)) return NextResponse.json({ error: 'not a PURL swap' }, { status: 400 })
+  if (rc.status !== 'success' || !tx.to || !ROUTERS.some((r) => sameAddr(tx.to!, r))) return NextResponse.json({ error: 'not a PURL swap' }, { status: 400 })
   const user = tx.from
   let tin: { token: string; amt: bigint } | null = tx.value > 0n ? { token: WETH.address, amt: tx.value } : null
   let tout: { token: string; amt: bigint } | null = null
@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
       if (d.eventName === 'Transfer') {
         if (sameAddr(d.args.from, user) && !tin) tin = { token: l.address, amt: d.args.value }
         if (sameAddr(d.args.to, user)) tout = { token: l.address, amt: d.args.value }
-      } else if (d.eventName === 'Withdrawal' && sameAddr(l.address, WETH.address) && sameAddr(d.args.src, SWAP_ROUTER) && !tout) tout = { token: WETH.address, amt: d.args.wad }
+      } else if (d.eventName === 'Withdrawal' && sameAddr(l.address, WETH.address) && sameAddr(d.args.src, tx.to) && !tout) tout = { token: WETH.address, amt: d.args.wad }
     } catch {}
   }
   if (!tin || !tout) return NextResponse.json({ error: 'could not read the swap' }, { status: 400 })

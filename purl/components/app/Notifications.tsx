@@ -7,16 +7,18 @@ import { usePositions } from '@/lib/positions'
 import { useWallet } from '@/lib/wallet'
 import { fmtPct, fmtPrice } from '@/lib/format'
 import { Icon } from './icons'
+import { useInbox } from '@/lib/alerts'
 
 type Note = { id: string; title: string; body: string; href: string; tone: 'up' | 'down' | 'warn' }
 const SEEN = 'purl.seen'
 
-/** Real alerts only: your positions that left their range, and coins that moved hard in the last hour. */
+/** Your price alerts and trades in coins you follow, positions that left their range, and coins that moved hard in the last hour. */
 export function Notifications() {
   const { L } = useLang()
   const m = useMarket()
   const w = useWallet()
   const pos = usePositions(w.address)
+  const [inbox, setInbox] = useInbox()
   const [open, setOpen] = useState(false)
   const [seen, setSeen] = useState<string[]>([])
   const ref = useRef<HTMLDivElement>(null)
@@ -39,7 +41,7 @@ export function Notifications() {
   }, [open])
 
   const notes = useMemo<Note[]>(() => {
-    const out: Note[] = []
+    const out: Note[] = inbox.map((n) => ({ id: n.id, title: n.title, body: n.body, href: n.href, tone: n.tone }))
     for (const p of pos.data ?? []) {
       if (p.liquidity === 0n || (p.tick >= p.tickLower && p.tick < p.tickUpper)) continue
       const sym = (s: string) => s.replace('WETH', 'ETH')
@@ -65,7 +67,7 @@ export function Notifications() {
       if (out.length > 14) break
     }
     return out
-  }, [pos.data, m.data, L])
+  }, [pos.data, m.data, L, inbox])
 
   const unread = notes.filter((n) => !seen.includes(n.id)).length
   const markAll = () => {
@@ -89,11 +91,18 @@ export function Notifications() {
         <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-[320px] overflow-hidden rounded-xl border border-line bg-ink-2 shadow-2xl">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <span className="text-[12px] font-semibold uppercase tracking-[0.06em]">{L('Notifications', '通知')}</span>
-            {unread > 0 && (
-              <button onClick={markAll} className="text-[11px] text-mute hover:text-cream">
-                {L('Mark all read', '全部已读')}
-              </button>
-            )}
+            <span className="flex gap-3">
+              {unread > 0 && (
+                <button onClick={markAll} className="text-[11px] text-mute hover:text-cream">
+                  {L('Mark all read', '全部已读')}
+                </button>
+              )}
+              {inbox.length > 0 && (
+                <button onClick={() => setInbox(() => [])} className="text-[11px] text-mute hover:text-cream">
+                  {L('Clear', '清空')}
+                </button>
+              )}
+            </span>
           </div>
           <ul className="max-h-[360px] overflow-y-auto">
             {notes.map((n) => (
@@ -107,7 +116,7 @@ export function Notifications() {
                 </Link>
               </li>
             ))}
-            {!notes.length && <li className="px-4 py-8 text-center text-[12px] text-dim">{L('Nothing new. Out-of-range positions and big moves show up here.', '暂无新消息。超出区间的仓位和大幅波动会显示在这里。')}</li>}
+            {!notes.length && <li className="px-4 py-8 text-center text-[12px] text-dim">{L('Nothing new. Your price alerts, trades in coins you follow, out-of-range positions and big moves show up here.', '暂无新消息。你的价格提醒、关注币种的交易、超出区间的仓位和大幅波动会显示在这里。')}</li>}
           </ul>
         </div>
       )}

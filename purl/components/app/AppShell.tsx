@@ -7,6 +7,7 @@ import { ConnectButton } from '../ConnectButton'
 import { KeyCap } from '../KeyCap'
 import { CommandPalette } from './CommandPalette'
 import { Notifications } from './Notifications'
+import { AlertWatcher } from './AlertWatcher'
 import { SidebarBody } from './Sidebar'
 import { AppBackground } from './AppBackground'
 import { StatusBar } from './StatusBar'
@@ -72,6 +73,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Icon name="search" />
           </button>
           <Notifications />
+          <AlertWatcher />
           <div className="flex h-10 items-center rounded-xl border border-line bg-ink-2 pl-3 pr-1">
             <Icon name="wallet" className="mr-2 text-cream/80" />
             <ConnectButton />

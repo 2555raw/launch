@@ -12,6 +12,7 @@ import type { PoolRow } from '@/lib/types'
 import { TokenIcon } from '../TokenIcon'
 import { PriceChart } from './PriceChart'
 import { SwapPanel, type Trade } from './SwapPanel'
+import { CoinAlerts } from './CoinAlerts'
 
 
 export function CoinView({ id }: { id: string }) {
@@ -85,7 +86,8 @@ export function CoinView({ id }: { id: string }) {
             <div className={`num text-[12.5px] ${chg == null ? 'text-dim' : chg >= 0 ? 'text-[#4ade80]' : 'text-ember-soft'}`}>{fmtPct(chg)} · 24h</div>
           </div>
         </div>
-        <div className="flex flex-wrap gap-x-8 gap-y-2">
+        <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
+          <CoinAlerts coin={coin} />
           <Stat k={L('Volume 24h', '24h 交易量')} v={fmtUsd(coin.volume['24h'])} />
           <Stat k={L('Liquidity', '流动性')} v={fmtUsd(coin.liquidityUsd)} />
           <Stat k={L('Swaps 24h', '24h 成交')} v={String(coin.swaps['24h'])} />

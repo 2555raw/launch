@@ -21,6 +21,8 @@ export type CommunityPost = {
   name: string | null
   handle: string | null
   avatar: string | null
+  hidden?: boolean
+  reports?: number
 }
 
 async function json<T>(url: string, init?: RequestInit): Promise<T> {
@@ -35,7 +37,7 @@ export const api = {
 }
 
 export function useMe() {
-  return useQuery({ queryKey: ['me'], queryFn: () => api.get<{ address: string | null; profile: CommunityProfile | null; enabled: boolean }>('/api/auth/me'), staleTime: 30_000 })
+  return useQuery({ queryKey: ['me'], queryFn: () => api.get<{ address: string | null; profile: CommunityProfile | null; admin?: boolean; enabled: boolean }>('/api/auth/me'), staleTime: 30_000 })
 }
 
 /** Connect the wallet if needed, then sign the sign-in message. */
@@ -54,7 +56,7 @@ export function useSignIn() {
   }, [w, qc])
 }
 
-export function useFeed(o: { kind?: string; address?: string; coin?: string; limit?: number }, refetch = 5000) {
+export function useFeed(o: { kind?: string; address?: string; coin?: string; limit?: number; reported?: string }, refetch = 5000) {
   const qs = new URLSearchParams(Object.entries(o).filter(([, v]) => v != null && v !== '') as [string, string][]).toString()
   return useQuery({
     queryKey: ['feed', qs],

@@ -10,7 +10,7 @@ import { Avatar } from './Avatar'
 import { PostItem } from './PostItem'
 import { ProfileEditor } from './ProfileEditor'
 
-type Tab = 'all' | 'trade' | 'post'
+type Tab = 'all' | 'trade' | 'post' | 'reported'
 
 export function Community() {
   const { L } = useLang()
@@ -20,7 +20,7 @@ export function Community() {
   const qc = useQueryClient()
   const [tab, setTab] = useState<Tab>('all')
   const [limit, setLimit] = useState(40)
-  const feed = useFeed({ kind: tab === 'all' ? undefined : tab, limit })
+  const feed = useFeed(tab === 'reported' ? { reported: '1', limit } : { kind: tab === 'all' ? undefined : tab, limit })
   const all = useFeed({ limit: 200 }, 15000)
   const [text, setText] = useState('')
   const [err, setErr] = useState<string | null>(null)
@@ -146,6 +146,7 @@ export function Community() {
                 ['all', L('All', '全部')],
                 ['trade', L('Trades', '交易')],
                 ['post', L('Posts', '帖子')],
+                ...(me.data?.admin ? [['reported', L('Reported', '被举报')]] : []),
               ] as [Tab, string][]
             ).map(([k, label]) => (
               <button key={k} role="tab" aria-selected={tab === k} onClick={() => (setTab(k), setLimit(40))} className={`-mb-px border-b-2 py-2.5 text-[12.5px] font-semibold transition-colors ${tab === k ? 'border-white text-cream' : 'border-transparent text-mute hover:text-cream'}`}>

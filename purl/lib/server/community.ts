@@ -3,7 +3,8 @@ import { q } from './db'
 import type { CommunityPost, CommunityProfile } from '../community'
 
 const SELECT = `select p.id, p.address, p.kind, p.body, p.coin, p.side, p.amount, p.paid, p.pay_sym as "paySym", p.price, p.tx,
-  extract(epoch from p.created_at)::float as at, f.name, f.handle, f.avatar
+  extract(epoch from p.created_at)::float as at, f.name, f.handle, f.avatar, p.hidden,
+  (select count(*) from reports r where r.post_id = p.id)::int as reports
   from posts p left join profiles f on f.address = p.address`
 
 export async function getProfile(address: string): Promise<CommunityProfile | null> {
@@ -11,8 +12,8 @@ export async function getProfile(address: string): Promise<CommunityProfile | nu
   return r[0] ?? null
 }
 
-export async function listPosts(o: { kind?: string | null; address?: string | null; coin?: string | null; before?: number; limit?: number }) {
-  const w: string[] = []
+export async function listPosts(o: { kind?: string | null; address?: string | null; coin?: string | null; before?: number; limit?: number; reported?: boolean }) {
+  const w: string[] = o.reported ? ['exists (select 1 from reports r where r.post_id = p.id)'] : ['not p.hidden']
   const p: unknown[] = []
   if (o.kind === 'post' || o.kind === 'trade') p.push(o.kind), w.push(`p.kind = $${p.length}`)
   if (o.address) p.push(o.address.toLowerCase()), w.push(`p.address = $${p.length}`)
@@ -25,7 +26,7 @@ export async function listPosts(o: { kind?: string | null; address?: string | nu
 
 export async function profileStats(address: string) {
   const r = await q<{ posts: string; trades: string }>(
-    `select count(*) filter (where kind = 'post') as posts, count(*) filter (where kind = 'trade') as trades from posts where address = $1`,
+    `select count(*) filter (where kind = 'post') as posts, count(*) filter (where kind = 'trade') as trades from posts where address = $1 and not hidden`,
     [address.toLowerCase()],
   )
   return { posts: Number(r[0]?.posts ?? 0), trades: Number(r[0]?.trades ?? 0) }

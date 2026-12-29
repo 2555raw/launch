@@ -12,6 +12,7 @@ import { fmtAmount, fmtPrice, fmtUsd } from '@/lib/format'
 import { PageHead } from '../PageHead'
 import { Segmented } from '../Segmented'
 import { ConnectButton } from '../ConnectButton'
+import { Holdings } from './Holdings'
 
 const sym = (s: string) => (s === 'WETH' ? 'ETH' : s)
 
@@ -39,9 +40,10 @@ export function Positions() {
     <div className="wrap">
       <PageHead
         title={L('Positions', '仓位')}
-        sub={L('Every Uniswap v3 position NFT in your wallet on Robinhood Chain, grouped by pool. Read live from the position manager.', '你在 Robinhood Chain 钱包中的所有 Uniswap v3 仓位 NFT，按池子分组，实时读取自仓位管理合约。')}
+        sub={L('Your stock tokens and coins with live value and gain or loss, then every Uniswap v3 liquidity position in your wallet, read straight from Robinhood Chain.', '你的股票代币和币，实时显示价值与盈亏；下方是钱包中所有 Uniswap v3 流动性仓位，直接读取自 Robinhood Chain。')}
         right={w.address ? <Segmented label={L('Filter', '筛选')} value={filter} onChange={setFilter} options={[{ value: 'open', label: L('Open', '持仓中') }, { value: 'all', label: L('All, with closed', '全部（含已关闭）') }]} /> : null}
       />
+      {w.address && <Holdings address={w.address} />}
       {!w.address ? (
         <div className="card flex flex-col items-center px-6 py-20 text-center">
           <h2 className="text-[20px] font-medium tracking-[-0.03em]">{L('Connect to see your positions', '连接钱包以查看你的仓位')}</h2>

@@ -6,6 +6,10 @@ let ready: Promise<void> | null = null
 
 export const hasDb = () => !!process.env.DATABASE_URL
 
+/** Wallets allowed to hide posts, from ADMIN_ADDRESSES (comma separated). */
+export const isAdmin = (a?: string | null) =>
+  !!a && (process.env.ADMIN_ADDRESSES ?? '').toLowerCase().split(/[\s,]+/).filter(Boolean).includes(a.toLowerCase())
+
 function db(): Pool {
   if (!process.env.DATABASE_URL) throw new Error('Community storage is not configured')
   if (!pool) {
@@ -49,5 +53,13 @@ async function migrate() {
     create index if not exists posts_created on posts (id desc);
     create index if not exists posts_coin on posts (coin, id desc);
     create index if not exists posts_addr on posts (address, id desc);
+    alter table posts add column if not exists hidden boolean not null default false;
+    create table if not exists reports (
+      post_id bigint not null references posts(id) on delete cascade,
+      reporter text not null,
+      reason text not null default '',
+      created_at timestamptz not null default now(),
+      primary key (post_id, reporter)
+    );
   `)
 }

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { decodeEventLog, formatUnits, isHash, parseAbi, type Address } from 'viem'
-import { USDG, WETH, erc20Abi, publicClient, sameAddr } from '@/lib/chain'
+import { ETH_USDG_POOL, USDG, WETH, erc20Abi, poolAbi, publicClient, sameAddr } from '@/lib/chain'
 import { ROUTERS } from '@/lib/swap'
 import { hasDb, q } from '@/lib/server/db'
 import { listPosts } from '@/lib/server/community'
@@ -49,7 +49,17 @@ export async function POST(req: NextRequest) {
   const amount = Number(formatUnits(coinTok.amt, await decimals(coinTok.token as Address)))
   const paid = Number(formatUnits(payTok.amt, await decimals(payTok.token as Address)))
   const paySym = sameAddr(payTok.token, WETH.address) ? 'ETH' : sameAddr(payTok.token, USDG.address) ? 'USDG' : '?'
-  const price = paySym === 'USDG' && amount > 0 ? paid / amount : null
+  // USD price of the coin in this swap: straight from USDG, or through ETH's price in the ETH/USDG pool right now.
+  let price: number | null = null
+  if (amount > 0 && paySym === 'USDG') price = paid / amount
+  else if (amount > 0 && paySym === 'ETH') {
+    const s0 = (await publicClient.readContract({ address: ETH_USDG_POOL, abi: poolAbi, functionName: 'slot0' }).catch(() => null)) as readonly [bigint, ...unknown[]] | null
+    if (s0) {
+      const r = Number(s0[0]) / 2 ** 96
+      const eth = r * r * 1e12
+      price = (paid * eth) / amount
+    }
+  }
   const block = await publicClient.getBlock({ blockNumber: rc.blockNumber })
   await q(
     `insert into posts (address, kind, coin, side, amount, paid, pay_sym, price, tx, created_at) values ($1,'trade',$2,$3,$4,$5,$6,$7,$8,to_timestamp($9)) on conflict (tx) do nothing`,

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getMarket } from '@/lib/server/gecko'
+import { getLiveMarket as getMarket } from '@/lib/server/market'
 
 export const dynamic = 'force-dynamic'
 

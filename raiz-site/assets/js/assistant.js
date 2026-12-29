@@ -15,7 +15,7 @@
   function boot() {
     var R = window.RAIZ, D = window.RAIZ_DATA;
     if (!R || !D || document.getElementById("rz-assistant")) return;
-    var $ = R.$, esc = R.esc, norm = R.norm, money = R.money, I = R.I, CFG = D.CONFIG;
+    var $ = R.$, $$ = R.$$, esc = R.esc, norm = R.norm, money = R.money, I = R.I, CFG = D.CONFIG;
 
     var KEY = "raiz_assistant_v1";
     var state = load() || { msgs: [], lastProduct: null, pendingSize: null };
@@ -35,24 +35,101 @@
     var root = document.createElement("div");
     root.id = "rz-assistant";
     root.className = "rz-ai";
+    var CHAT = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5c-4.97 0-9 3.36-9 7.5 0 2.2 1.14 4.18 2.96 5.55-.15 1.3-.68 2.5-1.6 3.45 1.86.06 3.6-.55 4.9-1.52.86.21 1.78.32 2.74.32 4.97 0 9-3.36 9-7.5s-4.03-7.8-9-7.8Z"/></svg>';
+    var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5" stroke-linecap="round"/></svg>';
+    var T_HOME = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z" stroke-linejoin="round"/></svg>';
+    var T_MSG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 4c-4.7 0-8.5 3.1-8.5 7 0 2 1 3.9 2.7 5.1-.1 1.2-.6 2.3-1.5 3.2 1.7.1 3.3-.5 4.5-1.4.9.2 1.8.3 2.8.3 4.7 0 8.5-3.1 8.5-7s-3.8-7.2-8.5-7.2Z" stroke-linejoin="round"/></svg>';
+    var T_HELP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6" stroke-linecap="round"/><circle cx="12" cy="16.8" r=".9" fill="currentColor" stroke="none"/></svg>';
+    var T_NEWS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10v4h3l6 4V6L7 10H4Z" stroke-linejoin="round"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11" stroke-linecap="round"/></svg>';
+    var LOGO_MARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2.5c4.2 2.6 4.6 8.2 0 11.2-4.6-3-4.2-8.6 0-11.2Z" stroke-linejoin="round"/><path d="M12 6v15.5M12 17l-3 3M12 17l3 3" stroke-linecap="round"/></svg>';
+
+    var HELP_Q = [
+      "¿Qué talla soy?", "¿De qué materiales están hechas las prendas?", "¿Cuánto cuesta el envío?", "¿Puedo devolver un producto?",
+      "¿Los leggings transparentan?", "¿Qué métodos de pago aceptáis?", "¿Cómo es el packaging?", "¿Cómo debo lavar mis prendas?",
+      "¿Cuánto tarda en llegar mi pedido?", "¿Dónde está Raíz?"
+    ];
+    var NEWS = (D.PRODUCTS || []).filter(function (p) { return p.isNew; }).slice(0, 4);
+    function helpRows(list) {
+      return list.map(function (q) { return '<button type="button" class="rz-ai__row" data-ask="' + esc(q) + '"><span>' + esc(q) + "</span>" + CHEV + "</button>"; }).join("");
+    }
+
     root.innerHTML =
-      '<button class="rz-ai__fab" type="button" aria-expanded="false" aria-controls="rz-ai-panel">' + ICON +
-        '<span class="rz-ai__fab-label">Asistente</span></button>' +
-      '<section class="rz-ai__panel" id="rz-ai-panel" role="dialog" aria-modal="false" aria-label="Asistente de Raíz" hidden>' +
-        '<header class="rz-ai__head">' +
-          '<span class="rz-ai__avatar">' + ICON + "</span>" +
-          '<div class="rz-ai__title"><strong>Asistente Raíz</strong><span class="rz-ai__status"><i></i><em>En línea</em></span></div>' +
-          '<button class="rz-ai__icon" type="button" data-ai-reset aria-label="Empezar de nuevo" title="Empezar de nuevo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
-          '<button class="rz-ai__icon" type="button" data-ai-close aria-label="Cerrar asistente">' + I.close + "</button>" +
-        "</header>" +
-        '<div class="rz-ai__log" role="log" aria-live="polite"></div>' +
-        '<div class="rz-ai__chips"></div>' +
-        '<form class="rz-ai__form" autocomplete="off">' +
-          '<label class="sr-only" for="rz-ai-input">Escribe tu pregunta</label>' +
-          '<input id="rz-ai-input" class="rz-ai__input" type="text" maxlength="400" placeholder="Pregunta por tallas, envíos, materiales…">' +
-          '<button class="rz-ai__send" type="submit" aria-label="Enviar">' + SEND + "</button>" +
-        "</form>" +
-        '<p class="rz-ai__note">Asistente automático. Puede equivocarse: revisa la ficha del producto antes de comprar.</p>' +
+      '<p class="rz-ai__teaser" hidden><button type="button" class="rz-ai__teaser-x" aria-label="Cerrar aviso">' + I.close + '</button>' +
+        '<span class="rz-ai__teaser-who">' + LOGO_MARK + ' Raíz</span><span class="rz-ai__teaser-txt">¡Hola! ¿Te ayudo a encontrar tu talla o tu prenda ideal?</span></p>' +
+      '<button class="rz-ai__fab" type="button" aria-expanded="false" aria-controls="rz-ai-panel" aria-label="Abrir ayuda de Raíz">' +
+        '<span class="rz-ai__fab-ico rz-ai__fab-ico--chat">' + CHAT + '</span><span class="rz-ai__fab-ico rz-ai__fab-ico--x">' + I.close + '</span>' +
+        '<span class="rz-ai__badge" aria-hidden="true">1</span><span class="sr-only rz-ai__badge-sr">1 mensaje nuevo</span></button>' +
+      '<section class="rz-ai__panel" id="rz-ai-panel" role="dialog" aria-modal="false" aria-label="Ayuda de Raíz" hidden data-view="home">' +
+        /* --- Inicio --- */
+        '<div class="rz-ai__view rz-ai__view--home" data-v="home">' +
+          '<div class="rz-ai__scroll">' +
+            '<header class="rz-ai__hero">' +
+              '<div class="rz-ai__brand"><span class="rz-ai__brand-mark">' + LOGO_MARK + '</span><strong>Raíz Ayuda</strong>' +
+                '<button class="rz-ai__icon" type="button" data-ai-close aria-label="Cerrar">' + I.close + '</button></div>' +
+              '<h2 class="rz-ai__hello">Hola. ¿En qué podemos ayudarte?</h2>' +
+              '<p class="rz-ai__team"><span class="rz-ai__faces"><i>' + LOGO_MARK + '</i><i>R</i><i>' + ICON + '</i></span>Respondemos al momento, a cualquier hora.</p>' +
+            '</header>' +
+            '<button type="button" class="rz-ai__cta" data-go="chat"><span><strong>Envíanos un mensaje</strong><small>Asistente Raíz · en línea</small></span>' + SEND + '</button>' +
+            '<div class="rz-ai__box">' +
+              '<label class="rz-ai__search"><span class="sr-only">Buscar en el centro de ayuda</span><input type="search" data-help-q placeholder="Buscar en el centro de ayuda">' + SEARCH + '</label>' +
+              '<div class="rz-ai__rows" data-home-rows>' + helpRows(HELP_Q.slice(0, 4)) + '</div>' +
+            '</div>' +
+            '<a class="rz-ai__promo" href="tienda.html?orden=novedades">' +
+              '<img src="assets/img/hero-1600.webp" alt="" loading="lazy" width="1600" height="1280">' +
+              '<span class="rz-ai__promo-txt"><small>Colección 01</small><strong>Muévete desde la raíz</strong><em>Fibras naturales para pilates, yoga, barre y fuerza.</em></span>' +
+            '</a>' +
+          '</div>' +
+        '</div>' +
+        /* --- Mensajes --- */
+        '<div class="rz-ai__view rz-ai__view--chat" data-v="chat" hidden>' +
+          '<header class="rz-ai__head">' +
+            '<button class="rz-ai__icon" type="button" data-go="home" aria-label="Volver al inicio">' + BACK + '</button>' +
+            '<span class="rz-ai__avatar">' + ICON + "</span>" +
+            '<div class="rz-ai__title"><strong>Asistente Raíz</strong><span class="rz-ai__status"><i></i><em>En línea</em></span></div>' +
+            '<button class="rz-ai__icon" type="button" data-ai-reset aria-label="Empezar de nuevo" title="Empezar de nuevo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+            '<button class="rz-ai__icon" type="button" data-ai-close aria-label="Cerrar">' + I.close + "</button>" +
+          "</header>" +
+          '<div class="rz-ai__log" role="log" aria-live="polite"></div>' +
+          '<div class="rz-ai__chips"></div>' +
+          '<form class="rz-ai__form" autocomplete="off">' +
+            '<label class="sr-only" for="rz-ai-input">Escribe tu pregunta</label>' +
+            '<input id="rz-ai-input" class="rz-ai__input" type="text" maxlength="400" placeholder="Escribe un mensaje…">' +
+            '<button class="rz-ai__send" type="submit" aria-label="Enviar">' + SEND + "</button>" +
+          "</form>" +
+          '<p class="rz-ai__note">Asistente automático. Puede equivocarse: revisa la ficha del producto antes de comprar.</p>' +
+        '</div>' +
+        /* --- Ayuda --- */
+        '<div class="rz-ai__view rz-ai__view--help" data-v="help" hidden>' +
+          '<header class="rz-ai__bar"><strong>Ayuda</strong><button class="rz-ai__icon" type="button" data-ai-close aria-label="Cerrar">' + I.close + '</button></header>' +
+          '<div class="rz-ai__scroll">' +
+            '<label class="rz-ai__search rz-ai__search--lg"><span class="sr-only">Buscar en el centro de ayuda</span><input type="search" data-help-q placeholder="Buscar en el centro de ayuda">' + SEARCH + '</label>' +
+            '<p class="rz-ai__count" data-help-count>' + HELP_Q.length + ' artículos</p>' +
+            '<div class="rz-ai__rows rz-ai__rows--flat" data-help-rows>' + helpRows(HELP_Q) + '</div>' +
+            '<p class="rz-ai__empty" data-help-empty hidden>Sin resultados. <button type="button" data-ask-typed>Pregúntaselo al asistente</button></p>' +
+            '<a class="rz-ai__more" href="faq.html">Ver todas las preguntas frecuentes ' + CHEV + '</a>' +
+          '</div>' +
+        '</div>' +
+        /* --- Novedades --- */
+        '<div class="rz-ai__view rz-ai__view--news" data-v="news" hidden>' +
+          '<header class="rz-ai__bar"><strong>Novedades</strong><button class="rz-ai__icon" type="button" data-ai-close aria-label="Cerrar">' + I.close + '</button></header>' +
+          '<div class="rz-ai__scroll">' +
+            '<article class="rz-ai__news-hero"><img src="assets/img/hero-1600.webp" alt="" loading="lazy" width="1600" height="1280"><div><small>Lanzamiento</small><strong>Llega la Colección 01</strong><p>Prendas deportivas de fibras naturales, diseñadas en Valencia para pilates, yoga, barre y fuerza.</p><a class="rz-ai__pill" href="tienda.html">Ver la colección</a></div></article>' +
+            '<h3 class="rz-ai__sub">Recién llegadas</h3>' +
+            '<div class="rz-ai__news">' + NEWS.map(function (p) {
+              var c = p.colors[0];
+              return '<a class="rz-ai__news-item" href="' + R.productUrl(p, c) + '"><span class="rz-ai__news-art">' + R.garment(p, c, "front") + '</span><span><strong>' + esc(p.name) + '</strong><small>' + money(p.price) + '</small></span>' + CHEV + '</a>';
+            }).join("") + '</div>' +
+          '</div>' +
+        '</div>' +
+        /* --- Pestañas --- */
+        '<nav class="rz-ai__tabs" aria-label="Secciones de ayuda">' +
+          '<button type="button" data-go="home" aria-current="page">' + T_HOME + '<span>Inicio</span></button>' +
+          '<button type="button" data-go="chat">' + T_MSG + '<span>Mensajes</span><i class="rz-ai__tab-dot" aria-hidden="true"></i></button>' +
+          '<button type="button" data-go="help">' + T_HELP + '<span>Ayuda</span></button>' +
+          '<button type="button" data-go="news">' + T_NEWS + '<span>Novedades</span></button>' +
+        '</nav>' +
       "</section>";
     document.body.appendChild(root);
 
@@ -478,22 +555,67 @@
         p ? ["¿Qué talla soy?", "Composición", "¿Hay stock en M?", "Envíos"] : DEFAULT_CHIPS);
     }
 
-    function open() {
+    var SEEN = "raiz_ai_seen_v1", view = "home";
+    var seen = false; try { seen = localStorage.getItem(SEEN) === "1"; } catch (e) {}
+    var teaser = $(".rz-ai__teaser", root);
+    if (seen) root.classList.add("is-seen");
+    function markSeen() {
+      if (seen) return; seen = true; root.classList.add("is-seen");
+      try { localStorage.setItem(SEEN, "1"); } catch (e) {}
+      teaser.hidden = true;
+    }
+    if (!seen) setTimeout(function () {
+      if (seen || root.classList.contains("is-open") || document.querySelector(".gate.is-open")) return;
+      teaser.hidden = false; requestAnimationFrame(function () { teaser.classList.add("is-in"); });
+    }, 4000);
+    $(".rz-ai__teaser-x", root).addEventListener("click", function (e) { e.stopPropagation(); teaser.classList.remove("is-in"); teaser.hidden = true; });
+    teaser.addEventListener("click", function (e) { if (!e.target.closest(".rz-ai__teaser-x")) { open(); go("chat"); } });
+
+    function go(v) {
+      view = v; panel.setAttribute("data-view", v);
+      $$(".rz-ai__view", root).forEach(function (el) { el.hidden = el.getAttribute("data-v") !== v; });
+      $$(".rz-ai__tabs button", root).forEach(function (b) { if (b.getAttribute("data-go") === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+      if (v === "chat") {
+        if (!state.msgs.length) greet(); else { renderLog(); setChips(DEFAULT_CHIPS); }
+        setTimeout(function () { input.focus(); scrollEnd(); }, 60);
+      }
+    }
+    function open(v) {
       panel.hidden = false;
       requestAnimationFrame(function () { root.classList.add("is-open"); });
-      fab.setAttribute("aria-expanded", "true");
-      if (!state.msgs.length) greet(); else { renderLog(); setChips(DEFAULT_CHIPS); }
-      setTimeout(function () { input.focus(); }, 60);
+      fab.setAttribute("aria-expanded", "true"); fab.setAttribute("aria-label", "Cerrar ayuda de Raíz");
+      markSeen();
+      go(typeof v === "string" ? v : view);
     }
     function close() {
       root.classList.remove("is-open");
-      fab.setAttribute("aria-expanded", "false");
+      fab.setAttribute("aria-expanded", "false"); fab.setAttribute("aria-label", "Abrir ayuda de Raíz");
       setTimeout(function () { if (!root.classList.contains("is-open")) panel.hidden = true; }, 260);
       fab.focus();
     }
+    function tr(q) { return window.RAIZ_I18N && RAIZ_I18N.t ? RAIZ_I18N.t(q) : q; }
+    function askQ(q, shown) { open("chat"); handle(q, shown || tr(q)); }
 
     fab.addEventListener("click", function () { root.classList.contains("is-open") ? close() : open(); });
-    $("[data-ai-close]", root).addEventListener("click", close);
+    $$("[data-ai-close]", root).forEach(function (b) { b.addEventListener("click", close); });
+    root.addEventListener("click", function (e) {
+      var g = e.target.closest("[data-go]"); if (g) { go(g.getAttribute("data-go")); return; }
+      var a = e.target.closest("[data-ask]"); if (a) { askQ(a.getAttribute("data-ask")); return; }
+      if (e.target.closest("[data-ask-typed]")) { var q = $("[data-v=help] [data-help-q]", root).value.trim(); if (q) askQ(q); }
+    });
+    // Buscador del centro de ayuda (filtra; Enter pregunta al asistente)
+    $$("[data-help-q]", root).forEach(function (inp) {
+      var home = !inp.closest("[data-v=help]");
+      inp.addEventListener("input", function () {
+        var t = norm(inp.value.trim());
+        var list = HELP_Q.filter(function (q) { return !t || norm(tr(q)).indexOf(t) !== -1 || norm(q).indexOf(t) !== -1; });
+        if (home) { $("[data-home-rows]", root).innerHTML = helpRows((t ? list : HELP_Q).slice(0, 4)) || '<p class="rz-ai__empty">Pulsa Enter para preguntárselo al asistente.</p>'; return; }
+        $("[data-help-rows]", root).innerHTML = helpRows(list);
+        $("[data-help-count]", root).textContent = list.length + (list.length === 1 ? " artículo" : " artículos");
+        $("[data-help-empty]", root).hidden = list.length > 0;
+      });
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter" && inp.value.trim()) { e.preventDefault(); var q = inp.value.trim(); inp.value = ""; inp.dispatchEvent(new Event("input")); askQ(q); } });
+    });
     $("[data-ai-reset]", root).addEventListener("click", function () { state = { msgs: [], lastProduct: null }; save(); log.innerHTML = ""; greet(); input.focus(); });
     form.addEventListener("submit", function (e) { e.preventDefault(); var v = input.value; input.value = ""; handle(v); });
     chips.addEventListener("click", function (e) { var b = e.target.closest(".rz-ai__chip"); if (b) handle(b.getAttribute("data-q") || b.textContent, b.textContent); });
@@ -515,7 +637,7 @@
       new MutationObserver(sync).observe(atc, { attributes: true, attributeFilter: ["class"] }); sync();
     }
 
-    window.RAIZ_ASSISTANT = { open: open, close: close, ask: function (q) { if (!root.classList.contains("is-open")) open(); handle(q); }, answerLocal: answerLocal };
+    window.RAIZ_ASSISTANT = { open: open, close: close, ask: askQ, answerLocal: answerLocal };
   }
 
   if (document.readyState === "complete") setTimeout(boot, 0);

@@ -41,13 +41,7 @@ export async function SoonPage() {
         <span className="inline-flex items-center gap-2 text-[16px] font-semibold tracking-[-0.02em]">
           <LogoMark className="h-[22px] w-[22px]" /> Forgotn
         </span>
-        <div className="flex items-center gap-2 sm:gap-3">
-          <a href={config.social.x} target="_blank" rel="noopener noreferrer" aria-label="X" className="hidden h-9 w-9 sm:grid place-items-center rounded-full text-neutral-300 transition hover:bg-white/[0.06] hover:text-white">
-            <XIcon className="h-[14px] w-[14px]" />
-          </a>
-          <LangSwitch className="text-[13.5px] text-neutral-300 hover:bg-white/[0.06] hover:text-white" />
-          <SoonWallet />
-        </div>
+        <SoonWallet />
       </header>
 
       <section className="relative z-10 mx-auto flex w-full max-w-[880px] flex-1 flex-col items-center justify-center px-5 pb-24 pt-10 text-center">

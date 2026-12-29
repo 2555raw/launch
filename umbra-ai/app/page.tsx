@@ -14,11 +14,13 @@ import { Footer } from "@/components/landing/Footer";
 import { getSessionUser } from "@/lib/session";
 import { getT } from "@/lib/i18n/server";
 import { SoonPage } from "@/components/soon/SoonPage";
+import { cookies } from "next/headers";
+import { PREVIEW_COOKIE, isPreview } from "@/lib/preview";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  if (config.comingSoon) return <SoonPage />;
+  if (config.comingSoon && !(await isPreview((await cookies()).get(PREVIEW_COOKIE)?.value))) return <SoonPage />;
   const user = await getSessionUser();
   const signedIn = Boolean(user);
   const t = await getT();

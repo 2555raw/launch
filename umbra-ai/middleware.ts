@@ -1,10 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { PREVIEW_COOKIE, isPreview, previewToken } from "./lib/preview";
 
 /**
  * Security headers for every response, with a per-request nonce so the
  * Content-Security-Policy can forbid inline scripts that we did not emit.
  */
-export function middleware(req: NextRequest) {
+export async function middleware(req: NextRequest) {
   // With a custom domain in APP_URL, send visitors of the default
   // *.up.railway.app address there, so sign-in always runs on one origin.
   // The health check path is left alone.
@@ -21,7 +22,22 @@ export function middleware(req: NextRequest) {
 
   // Coming-soon mode: only the launch page, its static files, the language
   // switch and the health check. Everything else goes back to "/".
+  // The owner gets past it with the private preview cookie (see lib/preview.ts).
   if (process.env.COMING_SOON !== "0") {
+    const q = req.nextUrl.searchParams.get("preview");
+    if (q !== null) {
+      const clean = new URL(req.nextUrl.pathname, req.url);
+      const res = NextResponse.redirect(clean, 307);
+      const token = await previewToken();
+      if (q === "off") res.cookies.delete(PREVIEW_COOKIE);
+      else if (token && (await previewToken(q)) === token) {
+        res.cookies.set(PREVIEW_COOKIE, token, { httpOnly: true, secure: !!canonical && canonical.protocol === "https:", sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 });
+      }
+      return res;
+    }
+  }
+  const preview = process.env.COMING_SOON !== "0" && (await isPreview(req.cookies.get(PREVIEW_COOKIE)?.value));
+  if (process.env.COMING_SOON !== "0" && !preview) {
     const p = req.nextUrl.pathname;
     const isFile = /\.[a-z0-9]+$/i.test(p);
     const allowedApi = p === "/api/auth/methods" || p === "/api/lang";

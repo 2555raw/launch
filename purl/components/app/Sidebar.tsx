@@ -6,6 +6,7 @@ import { useLang } from '@/lib/i18n'
 import { useTheme } from '@/lib/theme'
 import { addRobinhoodChain } from '@/lib/network'
 import { useWallet } from '@/lib/wallet'
+import { useMe } from '@/lib/community'
 import { KeyCap } from '../KeyCap'
 import { APP_NAV, type NavItem } from './appNav'
 import { Icon } from './icons'
@@ -26,6 +27,7 @@ export function SidebarBody({ minimal, onNavigate }: { minimal: boolean; onNavig
   const { set } = useTheme()
   const w = useWallet()
   const active = useActive()
+  const me = useMe()
   const [net, setNet] = useState<'idle' | 'busy' | 'ok'>('idle')
   const item = 'relative flex items-center gap-3 rounded-lg text-[13px] font-medium transition-colors'
   const pad = minimal ? 'h-10 w-10 justify-center' : 'px-2.5 py-[7px]'
@@ -64,6 +66,12 @@ export function SidebarBody({ minimal, onNavigate }: { minimal: boolean; onNavig
         ))}
       </div>
       <div className={`mx-2 flex flex-col gap-0.5 border-t border-line ${minimal ? 'items-center py-2' : 'py-2'}`}>
+        {me.data?.admin && (
+          <Link href="/admin" onClick={onNavigate} title={minimal ? L('Admin', '管理') : undefined} className={`${item} ${pad} ${active({ href: '/admin', en: '', zh: '', icon: 'stats' }) ? 'bg-white/[0.1] text-cream' : 'text-cream/85 hover:bg-white/[0.04] hover:text-cream'}`}>
+            <Icon name="stats" />
+            {!minimal && <span className="truncate">{L('Admin · visits and errors', '管理 · 访问与错误')}</span>}
+          </Link>
+        )}
         <button
           className={`${item} ${pad} text-cream/85 hover:bg-white/[0.04] hover:text-cream`}
           title={L('Add or switch to Robinhood Chain in your wallet', '在钱包中添加或切换到 Robinhood Chain')}

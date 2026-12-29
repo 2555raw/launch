@@ -61,5 +61,25 @@ async function migrate() {
       created_at timestamptz not null default now(),
       primary key (post_id, reporter)
     );
+    create table if not exists visits (
+      day date not null,
+      path text not null,
+      visitor text not null,
+      ref text not null default '',
+      views int not null default 1,
+      primary key (day, path, visitor)
+    );
+    create table if not exists errors (
+      id bigserial primary key,
+      sig text not null unique,
+      source text not null,
+      message text not null,
+      stack text not null default '',
+      url text not null default '',
+      count int not null default 1,
+      first_at timestamptz not null default now(),
+      last_at timestamptz not null default now(),
+      alerted_at timestamptz
+    );
   `)
 }

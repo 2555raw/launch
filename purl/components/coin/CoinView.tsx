@@ -94,8 +94,8 @@ export function CoinView({ id }: { id: string }) {
         </div>
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="h-[560px]">{pool ? <PriceChart pool={pool.address} token={token} symbol={coin.symbol} trades={trades} image={coin.image} /> : <div className="card grid h-full place-items-center text-mute">{L('No pool to chart.', '没有可绘制的池子。')}</div>}</div>
+      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="h-[440px] min-w-0 sm:h-[560px]">{pool ? <PriceChart pool={pool.address} token={token} symbol={coin.symbol} trades={trades} image={coin.image} /> : <div className="card grid h-full place-items-center text-mute">{L('No pool to chart.', '没有可绘制的池子。')}</div>}</div>
         <SwapPanel coin={coin} pools={m.data?.pools ?? []} onTrade={onTrade} />
       </div>
 

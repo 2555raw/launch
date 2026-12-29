@@ -100,7 +100,7 @@ export function Markets() {
           </label>
         </div>
         <div className="scroll-thin overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left text-[12.5px]">
+          <table className="w-full text-left sm:min-w-[760px] text-[12.5px]">
             <thead className="text-[10.5px] text-mute">
               <tr className="border-b border-line">
                 <th scope="col" className="px-3 py-3 font-medium">
@@ -108,10 +108,10 @@ export function Markets() {
                 </th>
                 {th('price', L('Price', '价格'), 'text-right')}
                 {th('change', L('Change', '涨跌'), 'text-right')}
-                {th('volume', L('Volume', '交易量'), 'text-right')}
-                {th('swaps', L('Swaps', '兑换'), 'text-right')}
-                {th('liquidity', L('Liquidity', '流动性'), 'text-right')}
-                <th scope="col" className="px-3 py-3 text-right font-medium">
+                {th('volume', L('Volume', '交易量'), 'text-right hidden sm:table-cell')}
+                {th('swaps', L('Swaps', '兑换'), 'text-right hidden md:table-cell')}
+                {th('liquidity', L('Liquidity', '流动性'), 'text-right hidden sm:table-cell')}
+                <th scope="col" className="hidden px-3 py-3 text-right font-medium md:table-cell">
                   {L('Pools', '池子')}
                 </th>
               </tr>
@@ -139,16 +139,16 @@ export function Markets() {
                               {c.symbol}
                               {c.isStock && <span className="rounded bg-yarn-lime/15 px-1 py-px text-[9px] font-medium text-yarn-lime">{L('STOCK', '股票')}</span>}
                             </span>
-                            <span className="block max-w-[230px] truncate text-[11px] text-mute">{c.name}</span>
+                            <span className="block max-w-[92px] truncate text-[11px] text-mute sm:max-w-[230px]">{c.name}</span>
                           </span>
                         </Link>
                       </td>
                       <td className="num px-3 text-right">${fmtPrice(c.priceUsd)}</td>
                       <td className={`num px-3 text-right ${chg == null ? 'text-dim' : chg >= 0 ? 'text-[#4ade80]' : 'text-ember-soft'}`}>{fmtPct(chg)}</td>
-                      <td className="num px-3 text-right">{fmtUsd(c.volume[tf])}</td>
-                      <td className="num px-3 text-right text-mute">{fmtInt(c.swaps[tf])}</td>
-                      <td className="num px-3 text-right">{fmtUsd(c.liquidityUsd)}</td>
-                      <td className="num px-3 text-right text-mute">{c.pools.length}</td>
+                      <td className="num hidden px-3 text-right sm:table-cell">{fmtUsd(c.volume[tf])}</td>
+                      <td className="num hidden px-3 text-right text-mute md:table-cell">{fmtInt(c.swaps[tf])}</td>
+                      <td className="num hidden px-3 text-right sm:table-cell">{fmtUsd(c.liquidityUsd)}</td>
+                      <td className="num hidden px-3 text-right text-mute md:table-cell">{c.pools.length}</td>
                     </tr>
                     {isOpen && (
                       <tr className="border-b border-line bg-ink/60">

@@ -61,7 +61,7 @@ export function CoinAlerts({ coin }: { coin: Coin }) {
           {mine.length > 0 && <span className="num rounded bg-white/[0.1] px-1 text-[10.5px]">{mine.length}</span>}
         </button>
         {open && (
-          <div className="absolute right-0 top-10 z-40 w-[280px] rounded-xl border border-line bg-ink-2 p-3 shadow-2xl">
+          <div className="absolute left-0 top-10 z-40 w-[min(280px,calc(100vw-120px))] sm:left-auto sm:right-0 sm:w-[280px] rounded-xl border border-line bg-ink-2 p-3 shadow-2xl">
             <div className="text-[11px] font-medium uppercase tracking-[0.1em] text-mute">{L(`Alert me when ${coin.symbol} is`, `当 ${coin.symbol} 价格`)}</div>
             <div className="mt-2 flex items-center gap-2">
               <span className={`shrink-0 rounded-md px-2 py-1 text-[11.5px] font-semibold ${dir === 'above' ? 'bg-[#22c55e]/15 text-[#4ade80]' : 'bg-[#ef4444]/15 text-[#f87171]'}`}>{dir === 'above' ? L('Above', '高于') : L('Below', '低于')}</span>

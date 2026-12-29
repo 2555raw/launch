@@ -52,7 +52,7 @@ export async function SoonPage() {
 
       <section className="relative z-10 mx-auto flex w-full max-w-[880px] flex-1 flex-col items-center justify-center px-5 pb-24 pt-10 text-center">
         <span className="inline-flex h-8 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 text-[13px] font-medium text-neutral-200">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#679ff3]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,.7)]" />
           {t("Coming soon")}
         </span>
         <h1 className="mt-7 text-[44px] font-semibold leading-[1.02] tracking-[-0.045em] sm:text-[64px] lg:text-[76px]">

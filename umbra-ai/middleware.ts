@@ -5,6 +5,20 @@ import { NextResponse, type NextRequest } from "next/server";
  * Content-Security-Policy can forbid inline scripts that we did not emit.
  */
 export function middleware(req: NextRequest) {
+  // With a custom domain in APP_URL, send visitors of the default
+  // *.up.railway.app address there, so sign-in always runs on one origin.
+  // The health check path is left alone.
+  const canonical = process.env.APP_URL ? new URL(process.env.APP_URL) : null;
+  const host = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "").split(":")[0];
+  if (
+    canonical &&
+    !canonical.hostname.endsWith(".up.railway.app") &&
+    host.endsWith(".up.railway.app") &&
+    req.nextUrl.pathname !== "/api/auth/methods"
+  ) {
+    return NextResponse.redirect(new URL(req.nextUrl.pathname + req.nextUrl.search, canonical.origin), 308);
+  }
+
   const nonce = btoa(crypto.randomUUID());
   const dev = process.env.NODE_ENV !== "production";
   const csp = [

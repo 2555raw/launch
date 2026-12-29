@@ -13,7 +13,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t("Forgotn — Private AI"),
     description: t("Private chats with leading models. No memory, no history, no tracking. Local by default. Sign in with a wallet on Robinhood Chain."),
-    icons: { icon: "/icon.svg" },
+    icons: {
+      icon: [
+        { url: "/favicon.ico", sizes: "any" },
+        { url: "/favicon-64.png", type: "image/png", sizes: "64x64" },
+        { url: "/icon-512.png", type: "image/png", sizes: "512x512" },
+      ],
+      apple: "/apple-icon.png",
+    },
     robots: { index: true, follow: true },
     referrer: "no-referrer",
   };

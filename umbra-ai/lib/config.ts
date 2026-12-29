@@ -29,8 +29,8 @@ export const DATA_DIR = path.resolve(env.DATA_DIR || "./data");
 
 /**
  * SESSION_SECRET signs short-lived OAuth state cookies.
- * AUTH_PEPPER keys the HMAC used to turn identifiers (Google subject, wallet
- * address, email, passphrase) into opaque lookup hashes, so the database never
+ * AUTH_PEPPER keys the HMAC used to turn identifiers (passkey ID, wallet
+ * address, passphrase) into opaque lookup hashes, so the database never
  * holds them in clear text.
  * In development, if unset, random values are generated once and kept in
  * DATA_DIR/dev-secrets.json so logins survive a restart. In production they
@@ -86,19 +86,8 @@ export const config = {
   messagesPerMinute: int(env.RATE_LIMIT_MESSAGES_PER_MINUTE, 6, 1, 1000),
   maxInputChars: int(env.MAX_INPUT_CHARS, 200_000, 1000, 2_000_000),
 
-  google: {
-    clientId: env.GOOGLE_CLIENT_ID || "",
-    clientSecret: env.GOOGLE_CLIENT_SECRET || "",
-    get enabled() {
-      return Boolean(this.clientId && this.clientSecret) && !config.wallet.evmOnly;
-    },
-  },
-  email: {
-    smtpUrl: env.SMTP_URL || "",
-    from: env.SMTP_FROM || "",
-    get enabled() {
-      return Boolean(this.smtpUrl && this.from) && !config.wallet.evmOnly;
-    },
+  passkey: {
+    enabled: bool(env.PASSKEY_LOGIN, true),
   },
   wallet: {
     enabled: bool(env.WALLET_LOGIN, true),

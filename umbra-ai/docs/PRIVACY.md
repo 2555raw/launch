@@ -23,8 +23,8 @@ Forgotn is built to keep as little as possible. We do not store your conversatio
 
 When you create an account we store, in a database on our server:
 
-- a random account ID and the sign-in method you used (wallet, secret phrase, Google or email);
-- a keyed hash (HMAC) of your identifier, meaning your wallet address, Google account ID or email address. We do not store the identifier itself in readable form;
+- a random account ID and the sign-in method you used (wallet, passkey or secret phrase);
+- a keyed hash (HMAC) of your identifier, meaning your wallet address or passkey ID. We do not store the identifier itself in readable form;
 - for secret-phrase accounts, a one-way verifier (scrypt) of the phrase. We cannot recover the phrase from it;
 - the date the account was created and the date of your last sign-in;
 - the number of free messages the account has used. This is a number only, never what you asked.
@@ -33,9 +33,9 @@ When you create an account we store, in a database on our server:
 
 When you sign in, we store a one-way hash (SHA-256) of your session token, your account ID and an expiry time. Sessions expire after 24 hours by default.
 
-### 2.3 Email sign-in
+### 2.3 Passkeys
 
-If email sign-in is offered and you use it, we store a hash of the one-time link and a keyed hash of your email for up to 15 minutes. The link is deleted once used or expired. The email is delivered through an email provider.
+If you use a passkey, its private key stays on your device (computer, phone or password manager) and never reaches us. We store only the passkey's ID, its public key and a signature counter, linked to your random account ID. A passkey holds no name or email: the label you see on your device is just "Forgotn account".
 
 ### 2.4 Conversations, prompts and files
 
@@ -72,7 +72,7 @@ We use only essential cookies. They are HttpOnly, so scripts on the page cannot 
 |---|---|---|
 | Session cookie | Keeps you signed in. Holds a random token. | Until you sign out, or 24 hours |
 | `umbra_lang` | Remembers the interface language (English or Chinese). Set only if you change it. | 1 year |
-| `umbra_oauth` | Protects the Google sign-in flow. Only if you use Google. | 10 minutes |
+| `forgotn_pk` | Holds a one-time passkey challenge while you sign in with a passkey. | 5 minutes |
 
 We do not use analytics, advertising or third-party cookies.
 
@@ -82,7 +82,6 @@ We do not use analytics, advertising or third-party cookies.
 - **External models.** If you turn off Private mode and choose an external model, the active conversation is sent to that provider (for example Anthropic, OpenAI or a provider reached through OpenRouter) each time you send a message. That provider processes it under its own privacy policy and may keep it for a limited time, for example for abuse monitoring. External models are clearly labeled, and Private mode, which blocks them, is on by default.
 - **Hosting.** The Service is hosted by Railway in the United States. Railway processes network traffic and keeps its own infrastructure logs, which may include IP addresses and requested paths, but not the content of your messages.
 - **Blockchain RPC.** The operator of the Robinhood Chain RPC sees our server's IP address and the address being queried.
-- **Google and email.** If you sign in with Google, Google processes the sign-in under its own policy. If you sign in by email, our email provider processes your email address to deliver the link.
 - **Voice dictation.** If you use the microphone button, your browser's speech recognition may send the audio to its maker (for example Google or Microsoft) to be transcribed. The app asks before turning it on.
 
 We do not sell personal information and do not share it for advertising.
@@ -98,7 +97,6 @@ Our servers are located in the United States. If you use the Service from anothe
 | Conversations and files | Not kept. Gone when you close or reload the tab. |
 | Account record | Until you delete the account. |
 | Sessions | Until sign-out, wipe or expiry (24 hours by default). |
-| Email sign-in links | Up to 15 minutes. |
 | Our technical logs | As long as the hosting provider keeps service logs. |
 
 ## 9. Your choices and rights

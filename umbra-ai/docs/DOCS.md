@@ -5,7 +5,7 @@ Forgotn is a private AI you can run on your computer or your server. It offers:
 - streaming chat, with Markdown and highlighted code;
 - files and images;
 - swappable models, local or through an API;
-- sign-in with a wallet on **Robinhood Chain**, a secret phrase, Google or email;
+- sign-in with a wallet on **Robinhood Chain**, a passkey or a secret phrase;
 - no memory and no history.
 
 The interface is in English, with Simplified Chinese as the second language (the 中文 button).
@@ -64,7 +64,7 @@ ROBINHOOD_GATE_NAME=              # optional display name (else the token's symb
 ```
 
 - The balance is read live from the RPC (`balanceOf`) when the user signs in.
-- With a gate set, the passphrase, Google, email and Solana sign-ins are turned off, so the gate cannot be bypassed.
+- With a gate set, the passphrase, passkey and Solana sign-ins are turned off, so the gate cannot be bypassed.
 - `ROBINHOOD_ONLY=1` gives you that wallet-only mode without a gate.
 - `ROBINHOOD_RPC_URL` replaces the public RPC, for example with your own node or a paid endpoint.
 
@@ -154,14 +154,9 @@ The frontend needs no change: it reads the models from `/api/models`.
 | EVM wallet on Robinhood Chain (MetaMask, Rabby, Coinbase…) | Nothing | HMAC of the address |
 | Secret phrase | Nothing (on by default) | HMAC of the phrase + scrypt verifier |
 | Solana wallet (Phantom, Solflare, Backpack) | Nothing (off when a gate is set) | HMAC of the public key |
-| Google | `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` | HMAC of Google's opaque ID. Only the `openid` scope is requested: no email or name. |
-| Email (magic link) | `SMTP_URL` and `SMTP_FROM` | HMAC of the email |
+| Passkey (WebAuthn) | Nothing (on by default; `PASSKEY_LOGIN=false` turns it off) | HMAC of the passkey ID, plus its public key and signature counter |
 
-**Google:**
-
-1. In Google Cloud Console, open APIs & Services → Credentials → *Create OAuth client ID*, type *Web application*.
-2. Authorized origin: your `APP_URL`.
-3. Redirect URI: `APP_URL/api/auth/google/callback`.
+**Passkeys:** the passkey is bound to the domain in `APP_URL`. If you change the domain, existing passkeys stop working there, so set `APP_URL` before people create accounts.
 
 **Wallets:** the server verifies signatures from regular accounts (EOAs). Smart wallets that only sign through ERC-1271 are not supported.
 
@@ -221,7 +216,7 @@ app/                Next.js 15 (App Router)
   chat/             the app (protected route)
   api/chat          NDJSON streaming → chosen provider
   api/models        available models
-  api/auth/*        wallet (SIWE on Robinhood Chain), phrase, Google (OAuth + PKCE), email
+  api/auth/*        wallet (SIWE on Robinhood Chain), passkey (WebAuthn), phrase
   api/chain/*       Robinhood Chain status and balances (read-only RPC)
   api/lang          language preference cookie
   api/session       current session / sign out and wipe
@@ -281,7 +276,6 @@ It saves screenshots in `tests/screenshots/` and the results in `tests/RESULTS.j
 
 ## Limitations
 
-- **Google and email** are implemented but only work once you configure their credentials (Google OAuth, an SMTP server). Without them, the sign-in screen hides those options.
 - **Ollama, OpenAI-compatible APIs and Anthropic** are implemented with their official protocols. In the development environment only the built-in engine was tested end to end (there were no API keys and no Ollama binary).
 - **Robinhood Chain:** the token gate was not tested against a real token balance in a real wallet. The automated test signs with a generated key, which holds no tokens.
 - The default small model (0.5 B) is fast but makes mistakes. Use a larger one for real work.

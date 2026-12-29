@@ -18,7 +18,7 @@ export type SessionUser = {
   label: string;
 };
 
-export type AuthMethod = "google" | "email" | "passphrase" | "evm" | "solana";
+export type AuthMethod = "passkey" | "passphrase" | "evm" | "solana";
 
 export function findOrCreateUser(method: AuthMethod, subjectHashValue: string, verifier?: string) {
   const db = getDb();
@@ -79,7 +79,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 
 export function methodLabel(m: string) {
   return (
-    { google: "Google", email: "Email", passphrase: "Phrase", evm: "Wallet", solana: "Solana wallet" } as Record<
+    { passkey: "Passkey", passphrase: "Phrase", evm: "Wallet", solana: "Solana wallet" } as Record<
       string,
       string
     >

@@ -25,7 +25,7 @@ export const ROADMAP: RoadmapItem[] = [
   { title: "Local, Ollama, OpenAI-compatible and Claude", product: "Models", month: "2026-12", date: "2026-12-28", status: "shipped", desc: "Run the built-in engine, point it at Ollama, or connect an API. Private mode refuses anything that is not local." },
 
   // Planned
-  { title: "Sign in with a passkey", product: "Chat", month: "2027-01", status: "planned", desc: "Use your device's fingerprint or face to sign in, with no password and no email." },
+  { title: "Sign in with a passkey", product: "Chat", month: "2026-12", date: "2026-12-29", status: "shipped", desc: "Use your device's fingerprint or face to sign in, with no password and no email." },
   { title: "Read a token's price on Robinhood Chain", product: "Wallet", month: "2027-01", status: "planned", desc: "Ask about a token and get its live price and supply, read from the chain." },
   { title: "Your history, encrypted on your device", product: "Privacy", month: "2027-01", status: "planned", desc: "Optional: keep chats in your browser, encrypted with a key only you hold. Off by default." },
   { title: "More languages", product: "Chat", month: "2027-02", status: "planned", desc: "Japanese and Korean, after English and Chinese." },

@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { ArrowLeft, Check, ChevronDown, Copy, KeyRound, Loader2, Wallet, X } from "lucide-react";
+import { ArrowLeft, Check, Copy, Download, Fingerprint, KeyRound, Loader2, Wallet, X } from "lucide-react";
+import { startAuthentication, startRegistration } from "@simplewebauthn/browser";
 import { useApp } from "../AppState";
 import { Aurora } from "../Aurora";
 import { Logo } from "../Logo";
@@ -9,8 +10,8 @@ import { LoginPreview } from "./LoginPreview";
 import { discoverEvmWallets, post, signInEvm, type WalletOption } from "./wallets";
 import { WALLET_LOGOS } from "./walletLogos.generated";
 
-type Methods = { google: boolean; email: boolean; passphrase: boolean; wallet: boolean; solana: boolean; registration: boolean; gate: { symbol: string; min: string } | null };
-type View = "main" | "phrase-new" | "phrase-login" | "wallet" | "email-sent";
+type Methods = { passkey: boolean; passphrase: boolean; wallet: boolean; solana: boolean; registration: boolean; gate: { symbol: string; min: string } | null };
+type View = "main" | "phrase-new" | "phrase-login" | "wallet";
 
 export function LoginModal() {
   const { loginOpen, openLogin, closeLogin, t } = useApp();
@@ -19,10 +20,8 @@ export function LoginModal() {
   const params = useSearchParams();
   const [methods, setMethods] = useState<Methods | null>(null);
   const [view, setView] = useState<View>("main");
-  const [more, setMore] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [email, setEmail] = useState("");
   const [phrase, setPhrase] = useState("");
   const [newPhrase, setNewPhrase] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -30,13 +29,12 @@ export function LoginModal() {
   const [wallets, setWallets] = useState<WalletOption[] | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
 
-  // Open from ?login=... (redirects from protected pages or Google errors), then clean the URL.
+  // Open from ?login=... (redirects from protected pages), then clean the URL.
   useEffect(() => {
     const l = params.get("login");
     if (!l) return;
     openLogin();
     if (l === "error") setError(t(params.get("msg") || "Could not sign in."));
-    if (l === "google-off") setError(t("Google sign-in is not configured on this server."));
     router.replace(pathname, { scroll: false });
   }, [params, openLogin, router, pathname]);
 
@@ -61,7 +59,6 @@ export function LoginModal() {
     setPhrase("");
     setNewPhrase(null);
     setSaved(false);
-    setMore(false);
   }
   function close() {
     closeLogin();
@@ -80,10 +77,34 @@ export function LoginModal() {
       await fn();
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
-      setError(/reject|denied|cancel/i.test(msg) ? t("You cancelled the request in your wallet.") : t(msg));
+      const name = e instanceof Error ? e.name : "";
+      if (key.startsWith("passkey")) setError(name === "NotAllowedError" || /cancel|abort|not allowed/i.test(msg) ? t("The passkey request was cancelled or timed out.") : t(msg));
+      else setError(/reject|denied|cancel/i.test(msg) ? t("You cancelled the request in your wallet.") : t(msg));
     } finally {
       setBusy(null);
     }
+  }
+
+  async function passkeyLogin() {
+    const options = await post<Parameters<typeof startAuthentication>[0]["optionsJSON"]>("/api/auth/passkey/login/options", {});
+    const response = await startAuthentication({ optionsJSON: options });
+    await post("/api/auth/passkey/login/verify", response);
+    done();
+  }
+  async function passkeyRegister() {
+    const options = await post<Parameters<typeof startRegistration>[0]["optionsJSON"]>("/api/auth/passkey/register/options", {});
+    const response = await startRegistration({ optionsJSON: options });
+    await post("/api/auth/passkey/register/verify", response);
+    done();
+  }
+  function downloadPhrase(p: string) {
+    const text = `Forgotn secret phrase\n\n${p}\n\nThis is the only key to your Forgotn account. Keep this file private.\nSign in at ${location.origin} > Sign in > Sign in with my secret phrase.\nIt is not a wallet seed: do not use it to hold crypto.\n`;
+    const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "forgotn-secret-phrase.txt";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   function openWallets() {
@@ -106,7 +127,7 @@ export function LoginModal() {
             <X className="h-4 w-4" />
           </button>
 
-          {view !== "main" && view !== "email-sent" && !newPhrase && (
+          {view !== "main" && !newPhrase && (
             <button onClick={() => { setView("main"); setError(null); }} className="mb-5 inline-flex w-fit items-center gap-1.5 text-[13px] text-neutral-400 hover:text-white">
               <ArrowLeft className="h-3.5 w-3.5" /> {t("Back")}
             </button>
@@ -118,77 +139,58 @@ export function LoginModal() {
               <p className="mt-2 text-[15px] text-neutral-300">{t("Sign in or create an account")}</p>
 
               <div className="mt-7 space-y-3">
-                {m && !m.wallet && !m.google && !m.email && !m.passphrase && <p className="text-center text-[12.5px] text-neutral-400">{t("No sign-in method is enabled on this server.")}</p>}
-                <a
-                  href={m?.google ? "/api/auth/google/start" : undefined}
-                  aria-disabled={!m?.google}
-                  onClick={(e) => { if (!m?.google) e.preventDefault(); else setBusy("google"); }}
-                  className={`flex h-11 w-full items-center justify-center gap-2.5 rounded-[10px] bg-white text-[14px] font-medium text-black transition ${m?.google ? "hover:bg-neutral-200" : "cursor-not-allowed opacity-40"}`}
-                >
-                  {busy === "google" ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleG />} {t("Continue with Google")}
-                </a>
-                <div className="flex items-center gap-3 py-1 text-[12px] text-neutral-500"><span className="h-px flex-1 bg-white/[0.06]" />{t("or")}<span className="h-px flex-1 bg-white/[0.06]" /></div>
-
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    run("email", async () => {
-                      await post("/api/auth/email/start", { email });
-                      setView("email-sent");
-                    });
-                  }}
-                  className="space-y-3"
-                >
-                  <input
-                    type="email" required autoComplete="email" placeholder={t("Email address")} value={email} onChange={(e) => setEmail(e.target.value)} disabled={!m?.email}
-                    className="h-11 w-full rounded-[10px] border border-white/[0.09] bg-transparent px-3.5 text-[14px] text-white placeholder:text-neutral-500 focus:border-white/25 focus:outline-none disabled:opacity-40"
-                  />
-                  <button type="submit" disabled={!m?.email || busy === "email"} className="flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-[#1f1f1f] text-[14px] font-medium text-white transition hover:bg-[#2a2a2a] disabled:cursor-not-allowed disabled:opacity-40">
-                    {busy === "email" && <Loader2 className="h-4 w-4 animate-spin" />} {t("Continue with email")}
-                  </button>
-                </form>
-
-                {(m?.passphrase || m?.wallet) && <button onClick={() => setMore((v) => !v)} aria-expanded={more} className="mx-auto flex items-center gap-1 pt-1 text-[13px] text-neutral-400 hover:text-white">
-                  {t("More ways to sign in")} <ChevronDown className={`h-3.5 w-3.5 transition ${more ? "rotate-180" : ""}`} />
-                </button>}
-
-                {(more || (m?.wallet && !m.google && !m.email && !m.passphrase)) && (
-                  <div className="space-y-2 animate-fadeUp">
-                    {m?.wallet && (
-                      <MoreBtn icon={<Wallet className="h-4 w-4" />} onClick={openWallets}>
-                        {t("Use a wallet")}
-                      </MoreBtn>
+                {m && !m.wallet && !m.passkey && !m.passphrase && <p className="text-center text-[12.5px] text-neutral-400">{t("No sign-in method is enabled on this server.")}</p>}
+                {m?.passkey && (
+                  <>
+                    <button
+                      onClick={() => run("passkey-login", passkeyLogin)}
+                      disabled={!!busy}
+                      className="flex h-11 w-full items-center justify-center gap-2.5 rounded-[10px] bg-white text-[14px] font-medium text-black transition hover:bg-neutral-200 disabled:opacity-60"
+                    >
+                      {busy === "passkey-login" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Fingerprint className="h-4 w-4" />} {t("Sign in with a passkey")}
+                    </button>
+                    {m.registration && (
+                      <button
+                        onClick={() => run("passkey-new", passkeyRegister)}
+                        disabled={!!busy}
+                        className="flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-[#1f1f1f] text-[14px] font-medium text-white transition hover:bg-[#2a2a2a] disabled:opacity-60"
+                      >
+                        {busy === "passkey-new" && <Loader2 className="h-4 w-4 animate-spin" />} {t("Create an account with a passkey")}
+                      </button>
                     )}
-                    {m?.gate && <p className="text-[11.5px] text-neutral-400">{t("Access needs at least {min} {symbol} on Robinhood Chain.", { min: m.gate.min, symbol: m.gate.symbol })}</p>}
-                    {m?.passphrase && (
-                      <>
-                        <MoreBtn icon={<KeyRound className="h-4 w-4" />} onClick={() => { setView("phrase-login"); setError(null); }}>{t("Sign in with my secret phrase")}</MoreBtn>
-                        {m.registration && (
-                          <MoreBtn
-                            icon={busy === "phrase-new" ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
-                            onClick={() => run("phrase-new", async () => {
-                              const r = await post<{ phrase: string }>("/api/auth/passphrase/new", {});
-                              setNewPhrase(r.phrase);
-                              setView("phrase-new");
-                            })}
-                          >
-                            {t("Create an anonymous account with a phrase")}
-                          </MoreBtn>
-                        )}
-                      </>
-                    )}
-                  </div>
+                    <p className="text-[11.5px] leading-relaxed text-neutral-500">{t("A passkey is saved on this computer, your phone or your password manager. You sign in with your fingerprint, face or PIN. No email, no password.")}</p>
+                  </>
                 )}
+
+                {(m?.wallet || m?.passphrase) && m?.passkey && <div className="flex items-center gap-3 py-1 text-[12px] text-neutral-500"><span className="h-px flex-1 bg-white/[0.06]" />{t("or")}<span className="h-px flex-1 bg-white/[0.06]" /></div>}
+
+                <div className="space-y-2">
+                  {m?.wallet && (
+                    <MoreBtn icon={<Wallet className="h-4 w-4" />} onClick={openWallets}>
+                      {t("Use a wallet")}
+                    </MoreBtn>
+                  )}
+                  {m?.gate && <p className="text-[11.5px] text-neutral-400">{t("Access needs at least {min} {symbol} on Robinhood Chain.", { min: m.gate.min, symbol: m.gate.symbol })}</p>}
+                  {m?.passphrase && (
+                    <>
+                      <MoreBtn icon={<KeyRound className="h-4 w-4" />} onClick={() => { setView("phrase-login"); setError(null); }}>{t("Sign in with my secret phrase")}</MoreBtn>
+                      {m.registration && (
+                        <MoreBtn
+                          icon={busy === "phrase-new" ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
+                          onClick={() => run("phrase-new", async () => {
+                            const r = await post<{ phrase: string }>("/api/auth/passphrase/new", {});
+                            setNewPhrase(r.phrase);
+                            setView("phrase-new");
+                          })}
+                        >
+                          {t("Create an anonymous account with a phrase")}
+                        </MoreBtn>
+                      )}
+                    </>
+                  )}
+                </div>
               </div>
             </>
-          )}
-
-          {view === "email-sent" && (
-            <div>
-              <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-white">{t("Check your email")}</h2>
-              <p className="mt-2 text-[14px] leading-relaxed text-neutral-400">{t("If the address is right, we sent you a sign-in link. It expires in 15 minutes and works once. We do not store your email.")}</p>
-              <button onClick={() => setView("main")} className="mt-6 text-[13px] text-neutral-400 underline underline-offset-2 hover:text-white">{t("Use another method")}</button>
-            </div>
           )}
 
           {view === "phrase-login" && (
@@ -217,12 +219,17 @@ export function LoginModal() {
                   </li>
                 ))}
               </ol>
-              <button
-                onClick={async () => { await navigator.clipboard.writeText(newPhrase); setCopied(true); setTimeout(() => setCopied(false), 1500); }}
-                className="mt-2.5 inline-flex items-center gap-1.5 text-[12.5px] text-neutral-400 hover:text-white"
-              >
-                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />} {copied ? t("Copied") : t("Copy phrase")}
-              </button>
+              <div className="mt-2.5 flex items-center gap-4">
+                <button
+                  onClick={async () => { await navigator.clipboard.writeText(newPhrase); setCopied(true); setTimeout(() => setCopied(false), 1500); }}
+                  className="inline-flex items-center gap-1.5 text-[12.5px] text-neutral-400 hover:text-white"
+                >
+                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />} {copied ? t("Copied") : t("Copy phrase")}
+                </button>
+                <button onClick={() => downloadPhrase(newPhrase)} className="inline-flex items-center gap-1.5 text-[12.5px] text-neutral-400 hover:text-white">
+                  <Download className="h-3.5 w-3.5" /> {t("Download as a file")}
+                </button>
+              </div>
               <p className="mt-3 text-[11.5px] leading-relaxed text-neutral-500">{t("It uses words from the BIP-39 list only for readability. It is not a wallet seed: do not use it to hold crypto.")}</p>
               <label className="mt-4 flex cursor-pointer items-center gap-2.5 text-[13px] text-neutral-300">
                 <input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} className="h-4 w-4 accent-white" /> {t("I have saved it somewhere safe")}
@@ -313,16 +320,5 @@ function MoreBtn({ icon, children, onClick }: { icon: React.ReactNode; children:
       <span className="text-neutral-200">{icon}</span>
       {children}
     </button>
-  );
-}
-
-function GoogleG() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
-      <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.7z" />
-      <path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9H1.4v3.1C3.4 21.4 7.4 24 12 24z" />
-      <path fill="#FBBC05" d="M5.4 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.6.4-2.4V6.5h-4C.5 8.1 0 10 0 12s.5 3.9 1.4 5.5l4-3.1z" />
-      <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.4 0 3.4 2.6 1.4 6.5l4 3.1c.9-2.8 3.5-4.8 6.6-4.8z" />
-    </svg>
   );
 }

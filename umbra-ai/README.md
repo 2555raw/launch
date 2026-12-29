@@ -3,7 +3,7 @@
 Private AI chat with no memory and no history.
 
 - **Models:** local by default (built-in llama.cpp or Ollama), with optional external providers (any OpenAI-compatible API, or Anthropic).
-- **Sign-in:** a wallet on **Robinhood Chain** (SIWE, chain 4663, optional token gate), a secret phrase, Google or email.
+- **Sign-in:** a wallet on **Robinhood Chain** (SIWE, chain 4663, optional token gate), a passkey or a secret phrase.
 - **Languages:** English (default) and Simplified Chinese.
 
 ```bash

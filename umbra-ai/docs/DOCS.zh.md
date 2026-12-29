@@ -5,7 +5,7 @@ Forgotn 是一个可以运行在你的电脑或服务器上的私密 AI。它提
 - 流式对话，支持 Markdown 和代码高亮；
 - 文件和图片；
 - 可替换的模型（本地或通过 API）；
-- 使用 **Robinhood Chain** 钱包、私密短语、Google 或邮箱登录；
+- 使用 **Robinhood Chain** 钱包、通行密钥或私密短语登录；
 - 没有记忆，也没有历史。
 
 界面默认使用英文，第二语言为简体中文（点击“中文”按钮切换）。
@@ -64,7 +64,7 @@ ROBINHOOD_GATE_NAME=              # 可选的显示名称（否则使用代币�
 ```
 
 - 用户登录时，余额会通过 RPC（`balanceOf`）实时读取。
-- 设置门槛后，短语、Google、邮箱和 Solana 登录都会关闭，因此无法绕过门槛。
+- 设置门槛后，短语、通行密钥和 Solana 登录都会关闭，因此无法绕过门槛。
 - `ROBINHOOD_ONLY=1` 可以在不设门槛的情况下启用这种“仅限钱包”模式。
 - `ROBINHOOD_RPC_URL` 可以替换公共 RPC，例如换成你自己的节点或付费服务。
 
@@ -154,14 +154,9 @@ ANTHROPIC_MODELS=claude-opus-5-6,claude-sonnet-5-6,claude-haiku-5-5
 | Robinhood Chain 上的 EVM 钱包（MetaMask、Rabby、Coinbase 等） | 无 | 地址的 HMAC |
 | 私密短语 | 无（默认开启） | 短语的 HMAC + scrypt 校验值 |
 | Solana 钱包（Phantom、Solflare、Backpack） | 无（设置门槛时关闭） | 公钥的 HMAC |
-| Google | `GOOGLE_CLIENT_ID` 和 `GOOGLE_CLIENT_SECRET` | Google 不透明 ID 的 HMAC。只请求 `openid` 范围：不获取邮箱和姓名。 |
-| 邮箱（魔法链接） | `SMTP_URL` 和 `SMTP_FROM` | 邮箱的 HMAC |
+| 通行密钥（WebAuthn） | 无（默认开启；`PASSKEY_LOGIN=false` 关闭） | 通行密钥 ID 的 HMAC，以及其公钥和签名计数器 |
 
-**Google：**
-
-1. 在 Google Cloud Console 中打开“API 和服务 → 凭据 → 创建 OAuth 客户端 ID”，类型选择“Web 应用”。
-2. 授权来源：你的 `APP_URL`。
-3. 重定向 URI：`APP_URL/api/auth/google/callback`。
+**通行密钥：** 通行密钥绑定到 `APP_URL` 中的域名。如果更换域名，现有通行密钥在新域名上将无法使用，因此请在用户创建账户之前设置好 `APP_URL`。
 
 **钱包：** 服务器验证普通账户（EOA）的签名。只能通过 ERC-1271 签名的智能钱包不受支持。
 
@@ -221,7 +216,7 @@ app/                Next.js 15（App Router）
   chat/             应用本体（受保护的路由）
   api/chat          NDJSON 流式输出 → 选定的服务商
   api/models        可用模型
-  api/auth/*        钱包（Robinhood Chain 上的 SIWE）、短语、Google（OAuth + PKCE）、邮箱
+  api/auth/*        钱包（Robinhood Chain 上的 SIWE）、通行密钥（WebAuthn）、短语
   api/chain/*       Robinhood Chain 状态和余额（只读 RPC）
   api/lang          语言偏好 Cookie
   api/session       当前会话 / 退出并清除
@@ -281,7 +276,6 @@ components/         界面（React + Tailwind）
 
 ## 局限
 
-- **Google 和邮箱**已实现，但只有配置了相应凭据（Google OAuth、SMTP 服务器）后才能使用。未配置时，登录界面会隐藏这些选项。
 - **Ollama、兼容 OpenAI 的 API 和 Anthropic** 按其官方协议实现。开发环境中只对内置引擎做了端到端测试（没有 API 密钥，也没有 Ollama 程序）。
 - **Robinhood Chain：** 代币门槛没有用真实钱包中的真实代币余额测试过。自动测试使用生成的密钥签名，该地址没有代币。
 - 默认的小模型（0.5B）速度快但会出错。实际使用请换更大的模型。

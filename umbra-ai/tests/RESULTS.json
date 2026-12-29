@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-29T03:18:16.238Z",
+  "date": "2026-12-29T14:52:21.798Z",
   "base": "http://localhost:3000",
   "gated": "http://localhost:3001",
   "results": [
@@ -21,7 +21,7 @@
     {
       "name": "Chain status API reads Robinhood Chain (4663)",
       "pass": true,
-      "extra": "block 148806604, 0.0200 gwei"
+      "extra": "block 149134339, 0.0201 gwei"
     },
     {
       "name": "Language switch shows Chinese",
@@ -44,14 +44,14 @@
       "extra": ""
     },
     {
-      "name": "Sign-in page shows Google and email, wallet under More ways",
+      "name": "Sign-in page offers passkey, wallet and phrase, and no Google or email",
       "pass": true,
       "extra": ""
     },
     {
       "name": "A 12-word phrase is generated",
       "pass": true,
-      "extra": "word drum …"
+      "extra": "sing same …"
     },
     {
       "name": "The landing question reaches the chat",
@@ -61,7 +61,7 @@
     {
       "name": "The local model really answers",
       "pass": true,
-      "extra": "Paris is the capital of France."
+      "extra": "The capital of France is Paris."
     },
     {
       "name": "Code with syntax highlighting",
@@ -130,6 +130,16 @@
     },
     {
       "name": "After deleting the account the phrase no longer works",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Create an account with a passkey",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "Sign back in with the passkey",
       "pass": true,
       "extra": ""
     },

@@ -156,7 +156,7 @@ export function DocsExplore({ links }: { links: Record<string, string> }) {
   const { t } = useApp();
   const cards = [
     [Server, t("Choose a model"), t("Built-in engine, Ollama, any OpenAI-compatible API or Claude."), links.models],
-    [KeyRound, t("Sign-in"), t("Wallet on Robinhood Chain, secret phrase, Google or email."), links.signin],
+    [KeyRound, t("Sign-in"), t("Wallet on Robinhood Chain, passkey or secret phrase."), links.signin],
     [Link2, "Robinhood Chain", t("Wallet sign-in, live balances and an optional token gate."), links.chain],
     [Rocket, t("Deploy"), t("Railway, a VPS, Docker or your own computer."), links.deploy],
     [ShieldCheck, t("Architecture"), t("What the server stores, what it logs and what it never sees."), links.architecture],

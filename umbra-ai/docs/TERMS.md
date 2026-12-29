@@ -20,7 +20,7 @@ We may change, suspend or discontinue any part of the Service at any time, with 
 
 ## 3. Accounts and security
 
-You can sign in with a wallet on Robinhood Chain, with a secret phrase and, where offered, with Google or an email link.
+You can sign in with a wallet on Robinhood Chain, with a passkey or with a secret phrase.
 
 - **Secret phrase.** Your phrase is the only key to a phrase account. We store only a one-way verifier, so we cannot show, reset or recover it. If you lose it, you lose access to the account.
 - **Wallet.** Whoever controls the wallet controls the account. Keep your wallet and its recovery phrase secure.

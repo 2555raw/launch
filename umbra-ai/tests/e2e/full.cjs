@@ -102,13 +102,14 @@ function mockWallet(page, account, name) {
   await page.getByRole("button", { name: "Send" }).first().click();
   ok("Sending without a session opens sign-in", await page.getByRole("dialog").isVisible());
   const dlg = page.getByRole("dialog");
-  await dlg.getByText("Continue with Google").waitFor({ timeout: 5000 }).catch(() => {});
-  ok("Sign-in page shows Google and email, wallet under More ways", (await dlg.getByText("Continue with Google").isVisible()) && (await dlg.getByPlaceholder("Email address").isVisible()) && !(await dlg.getByRole("button", { name: /^(Use a wallet|Connect wallet)/ }).count()));
+  await dlg.getByText("Sign in with a passkey").waitFor({ timeout: 5000 }).catch(() => {});
+  ok("Sign-in page offers passkey, wallet and phrase, and no Google or email",
+    (await dlg.getByRole("button", { name: "Sign in with a passkey" }).isVisible()) &&
+    (await dlg.getByRole("button", { name: /^Use a wallet/ }).isVisible()) &&
+    (await dlg.getByRole("button", { name: /Sign in with my secret phrase/ }).isVisible()) &&
+    !(await dlg.getByText(/Google|Email address/).count()));
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${SHOTS}/05-login.png` });
-  await page.getByRole("button", { name: /More ways to sign in/ }).click();
-  await page.waitForTimeout(500);
-  await page.screenshot({ path: `${SHOTS}/06-login-more.png` });
   await page.getByRole("button", { name: /Create an anonymous account with a phrase/ }).click();
   await page.waitForSelector("text=Your secret phrase");
   const words = await page.$$eval("ol li", (lis) => lis.map((li) => li.textContent.replace(/^\d+/, "").trim()));
@@ -214,7 +215,6 @@ function mockWallet(page, account, name) {
 
   // Sign back in with the phrase
   await page.goto(BASE + "/?login=1", { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: /More ways to sign in/ }).click();
   await page.getByRole("button", { name: /Sign in with my secret phrase/ }).click();
   await page.getByRole("dialog").locator("textarea").fill(phrase);
   await page.getByRole("dialog").getByRole("button", { name: "Sign in", exact: true }).click();
@@ -229,12 +229,30 @@ function mockWallet(page, account, name) {
   const again = await page.request.post(BASE + "/api/auth/passphrase/login", { data: { phrase }, headers: { origin: BASE } });
   ok("After deleting the account the phrase no longer works", again.status() === 401);
 
+  // Passkey: create an account and sign back in, with a virtual authenticator in the browser
+  {
+    const pc = await browser.newContext();
+    const pp = await pc.newPage();
+    const cdp = await pc.newCDPSession(pp);
+    await cdp.send("WebAuthn.enable");
+    await cdp.send("WebAuthn.addVirtualAuthenticator", { options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
+    await pp.goto(BASE + "/?login=1", { waitUntil: "networkidle" });
+    await pp.getByRole("button", { name: "Create an account with a passkey" }).click();
+    await pp.waitForURL("**/chat", { timeout: 15000 }).catch(() => {});
+    ok("Create an account with a passkey", pp.url().endsWith("/chat"));
+    await pc.clearCookies();
+    await pp.goto(BASE + "/?login=1", { waitUntil: "networkidle" });
+    await pp.getByRole("button", { name: "Sign in with a passkey" }).click();
+    await pp.waitForURL("**/chat", { timeout: 15000 }).catch(() => {});
+    ok("Sign back in with the passkey", pp.url().endsWith("/chat") && !!(await (await pp.request.get(BASE + "/api/session")).json()).user);
+    await pc.close();
+  }
+
   // Wallet sign-in on Robinhood Chain with a real signature (mock wallet, key in this test)
   const account = privateKeyToAccount(generatePrivateKey());
   await page.exposeFunction("__testSign", async (hex) => account.signMessage({ message: { raw: hex } }));
   await mockWallet(page, account, "Test Wallet");
   await page.goto(BASE + "/?login=1", { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: /More ways to sign in/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: /^(Use a wallet|Connect wallet)/ }).click();
   await page.waitForSelector("text=Test Wallet");
   const dw = page.getByRole("dialog");

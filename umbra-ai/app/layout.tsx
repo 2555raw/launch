@@ -6,13 +6,21 @@ import { GeistMono } from "geist/font/mono";
 import { AppStateProvider } from "@/components/AppState";
 import { LoginModal } from "@/components/auth/LoginModal";
 import { getLang, getT } from "@/lib/i18n/server";
+import { config } from "@/lib/config";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
+  const title = t("Forgotn — Private AI");
+  const description = t("Private chats with leading models. No memory, no history, no tracking. Local by default. Sign in with a wallet on Robinhood Chain.");
+  // Link previews (Discord, X, Telegram, iMessage…) need an absolute image URL.
+  const image = { url: "/og.png", width: 1200, height: 630, alt: "Forgotn" };
   return {
-    title: t("Forgotn — Private AI"),
-    description: t("Private chats with leading models. No memory, no history, no tracking. Local by default. Sign in with a wallet on Robinhood Chain."),
+    metadataBase: new URL(config.appUrl),
+    title,
+    description,
+    openGraph: { type: "website", siteName: "Forgotn", url: "/", title, description, images: [image] },
+    twitter: { card: "summary_large_image", site: "@tryForgotn", title, description, images: [image] },
     icons: {
       icon: [
         { url: "/favicon.ico", sizes: "any" },

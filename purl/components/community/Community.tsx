@@ -93,15 +93,14 @@ export function Community() {
             </Link>
           </div>
         </div>
-        <dl className="grid grid-cols-2 border-t border-line sm:grid-cols-5">
+        <dl className="grid grid-cols-2 border-t border-line sm:grid-cols-4">
           {[
             [L('Swaps, 24h', '24h 兑换'), fmtInt(stats.trades)],
             [L('Buys / sells, 24h', '24h 买 / 卖'), `${stats.buys} / ${stats.sells}`],
             [L('Posts, 24h', '24h 帖子'), fmtInt(stats.posts)],
             [L('Active wallets, 24h', '24h 活跃钱包'), fmtInt(stats.wallets)],
-            [L('Chain', '链'), 'Robinhood'],
           ].map(([k, v], i) => (
-            <div key={k} className={`border-line px-5 py-3.5 ${i < 4 ? 'sm:border-r' : ''} ${i % 2 === 0 ? 'border-r' : ''} border-b sm:border-b-0`}>
+            <div key={k} className={`border-line px-5 py-3.5 ${i < 3 ? 'sm:border-r' : ''} ${i % 2 === 0 ? 'border-r' : ''} ${i < 2 ? 'border-b' : ''} sm:border-b-0`}>
               <dt className="text-[10.5px] font-medium uppercase tracking-[0.1em] text-mute">{k}</dt>
               <dd className="num mt-1 text-[15px] font-semibold text-[#f2c66d]">{v}</dd>
             </div>

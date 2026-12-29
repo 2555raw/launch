@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-29T01:19:41.818Z",
+  "date": "2026-12-29T01:53:19.629Z",
   "base": "http://localhost:3000",
   "gated": "http://localhost:3001",
   "results": [
@@ -21,7 +21,7 @@
     {
       "name": "Chain status API reads Robinhood Chain (4663)",
       "pass": true,
-      "extra": "block 148747359, 0.0201 gwei"
+      "extra": "block 148764113, 0.0200 gwei"
     },
     {
       "name": "Language switch shows Chinese",
@@ -51,7 +51,7 @@
     {
       "name": "A 12-word phrase is generated",
       "pass": true,
-      "extra": "pride crime …"
+      "extra": "found certain …"
     },
     {
       "name": "The landing question reaches the chat",
@@ -71,7 +71,7 @@
     {
       "name": "Stop cuts the generation",
       "pass": true,
-      "extra": "52 chars"
+      "extra": "56 chars"
     },
     {
       "name": "Retry regenerates the last answer",

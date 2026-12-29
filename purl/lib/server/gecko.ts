@@ -2,6 +2,11 @@ import 'server-only'
 import { GECKO_NETWORK, WETH, isMajor, sameAddr } from '../chain'
 import type { Coin, MarketSnapshot, PoolRow, Timeframe } from '../types'
 import { stockLogo } from '../stockLogos'
+import { CHINA_TICKERS, MIN_BUY_LIQ } from '../stocks'
+
+// Pools of stocks that trade too little to make the top 100 but can be bought through Uniswap v3.
+// Alibaba (BABA, the official 'Alibaba • Robinhood Token' 0xad25…a1c4).
+const EXTRA_POOLS = ['0xa57ab582b310dd6f9e934ea1eeea152741545e6a', '0x9eda4bcb3ebfede532f3cae3864fc0cefff782aa', '0xdef60746b5f710aa66a6807fdcc6336b7f9480f2']
 
 const BASE = `https://api.geckoterminal.com/api/v2/networks/${GECKO_NETWORK}`
 const PAGES = 5 // 20 pools a page: the 100 most traded pools on the chain
@@ -35,6 +40,32 @@ const numOrNull = (v: unknown) => {
 const cleanName = (n: string) => n.replace(/\s*•\s*Robinhood Token\s*$/i, '').replace(/&amp;/g, '&').trim()
 const addrOf = (id: string) => id.replace(`${GECKO_NETWORK}_`, '')
 
+let extraCache: { at: number; data: Raw } | null = null
+let extraBusy = false
+/**
+ * The extra pools change slowly. They are fetched in the background, spaced away from the page
+ * requests and retried, so GeckoTerminal's rate limit never blocks the market snapshot.
+ */
+function extraPools(): Raw | null {
+  if (!extraBusy && (!extraCache || Date.now() - extraCache.at > 300_000)) {
+    extraBusy = true
+    ;(async () => {
+      for (let i = 0; i < 4; i++) {
+        await new Promise((res) => setTimeout(res, 8_000 + i * 12_000))
+        try {
+          const r = await fetch(`${BASE}/pools/multi/${EXTRA_POOLS.join(',')}?include=base_token,quote_token,dex`, { headers: { accept: 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(12_000) })
+          if (r.ok) {
+            extraCache = { at: Date.now(), data: await r.json() }
+            if (cache) cache.at = 0 // rebuild the snapshot with them on the next request
+            return
+          }
+        } catch {}
+      }
+    })().finally(() => (extraBusy = false))
+  }
+  return extraCache?.data ?? null
+}
+
 async function build(): Promise<MarketSnapshot> {
   const pages: Raw[] = []
   for (let i = 1; i <= PAGES; i++) {
@@ -45,6 +76,9 @@ async function build(): Promise<MarketSnapshot> {
       break
     }
   }
+  const ex = extraPools()
+  if (ex) pages.push(ex)
+  const extra = new Set(EXTRA_POOLS)
   const tokens = new Map<string, any>()
   const dexes = new Map<string, string>()
   for (const p of pages)
@@ -98,7 +132,7 @@ async function build(): Promise<MarketSnapshot> {
       })
     }
 
-  const listed = pools.filter((p) => (p.traders24h >= MIN_TRADERS || p.liquidityUsd > 50_000) && p.liquidityUsd > 0)
+  const listed = pools.filter((p) => (p.traders24h >= MIN_TRADERS || p.liquidityUsd > 50_000 || extra.has(p.address.toLowerCase())) && p.liquidityUsd > 0)
 
   // Group pools into coins. ETH / USDG pools count as ETH.
   type Acc = Coin & { _primaryLiq: number; _m5: number | null }
@@ -133,6 +167,8 @@ async function build(): Promise<MarketSnapshot> {
           (/Robinhood Token/i.test(rawName) ? stockLogo(String(t.symbol ?? '')) : null) ??
           (t.image_url && !String(t.image_url).includes('missing') ? t.image_url : null),
         isStock: /Robinhood Token/i.test(rawName),
+        region: /Robinhood Token/i.test(rawName) ? (CHINA_TICKERS.has(String(t.symbol ?? '').toUpperCase()) ? 'cn' : 'us') : null,
+        buyable: false,
         priceUsd: 0,
         change: { '1h': null, '6h': null, '24h': null },
         spark: [],
@@ -151,6 +187,7 @@ async function build(): Promise<MarketSnapshot> {
     }
     c.liquidityUsd += p.liquidityUsd
     c.pools.push(p.address)
+    if (p.isUniV3 && p.liquidityUsd >= MIN_BUY_LIQ) c.buyable = true
     if (isBase && p.liquidityUsd > c._primaryLiq) {
       c._primaryLiq = p.liquidityUsd
       c.priceUsd = p.basePriceUsd

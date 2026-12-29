@@ -26,6 +26,10 @@ export type Coin = {
   name: string
   image: string | null
   isStock: boolean
+  /** Region of a stock token's company: US, or China (US-listed Chinese companies). */
+  region: 'us' | 'cn' | null
+  /** Has a Uniswap v3 pool with real liquidity, so it can be bought right here. */
+  buyable: boolean
   priceUsd: number
   change: Record<Timeframe, number | null>
   /** Prices 24h, 6h, 1h and 5m ago and now, back-solved from GeckoTerminal's change figures. */

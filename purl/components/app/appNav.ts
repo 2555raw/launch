@@ -19,6 +19,7 @@ export const APP_NAV: NavGroup[] = [
     zh: '流动性与数据',
     items: [
       { href: '/markets?kind=stocks', en: 'On-chain US stocks', zh: '链上美股', icon: 'stocks' },
+      { href: '/markets?kind=cn', en: 'Chinese stocks', zh: '中概股', icon: 'cnstocks' },
       { href: '/map', en: 'Depth map', zh: '深度图', icon: 'map' },
       { href: '/stats', en: 'Statistics', zh: '统计', icon: 'stats' },
     ],

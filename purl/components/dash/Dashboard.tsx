@@ -37,7 +37,7 @@ export function Dashboard() {
   const ranked = coins.filter((x) => x.change[tf] != null && !x.isStock && x.volume[tf] > 0)
   const upMost = [...ranked].filter((x) => x.change[tf]! > 0).sort((a, b) => b.change[tf]! - a.change[tf]!).slice(0, 7)
   const downMost = [...ranked].filter((x) => x.change[tf]! < 0).sort((a, b) => a.change[tf]! - b.change[tf]!).slice(0, 7)
-  const stocks = coins.filter((x) => x.isStock).sort((a, b) => b.volume[tf] - a.volume[tf]).slice(0, 10)
+  const stocks = coins.filter((x) => x.isStock && x.buyable).sort((a, b) => b.volume[tf] - a.volume[tf]).slice(0, 10)
   const tfLabel = { '1h': L('1 hour', '1 小时'), '6h': L('6 hours', '6 小时'), '24h': L('24 hours', '24 小时') }[tf]
   const ethChg = d?.ethChange[tf]
 

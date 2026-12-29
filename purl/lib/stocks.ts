@@ -28,3 +28,8 @@ export function stockMarkets(m?: MarketSnapshot): StockMarket[] {
 export function coinOfPool(p: PoolRow, m?: MarketSnapshot): Coin | undefined {
   return m?.coins.find((c) => c.pools.includes(p.address) && c.id !== 'eth') ?? m?.coins.find((c) => c.pools.includes(p.address))
 }
+
+/** US-listed Chinese companies (and China ETFs) that Robinhood tokenizes. */
+export const CHINA_TICKERS = new Set(['BABA', 'PDD', 'JD', 'BIDU', 'NIO', 'LI', 'XPEV', 'BILI', 'NTES', 'TCEHY', 'TCOM', 'FUTU', 'TME', 'BEKE', 'ZTO', 'YMM', 'VIPS', 'TAL', 'EDU', 'HTHT', 'FXI', 'KWEB', 'MCHI'])
+/** Least Uniswap v3 liquidity for a stock to count as buyable on PURL. */
+export const MIN_BUY_LIQ = 5_000

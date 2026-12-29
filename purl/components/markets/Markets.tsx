@@ -19,10 +19,10 @@ export function Markets() {
   const router = useRouter()
   const m = useMarket()
   const [q, setQ] = useState(params.get('q') ?? '')
-  const [kind, setKind] = useState<'all' | 'stocks' | 'coins'>((params.get('kind') as any) || 'all')
+  const [kind, setKind] = useState<'all' | 'stocks' | 'cn' | 'coins'>((params.get('kind') as any) || 'all')
   useEffect(() => {
     const k = params.get('kind')
-    setKind(k === 'stocks' || k === 'coins' ? k : 'all')
+    setKind(k === 'stocks' || k === 'cn' || k === 'coins' ? k : 'all')
     const qq = params.get('q')
     if (qq != null) setQ(qq)
   }, [params])
@@ -40,7 +40,9 @@ export function Markets() {
   const pools = useMemo(() => new Map((m.data?.pools ?? []).map((p) => [p.address, p])), [m.data])
   const rows = useMemo(() => {
     let list = m.data?.coins ?? []
-    if (kind === 'stocks') list = list.filter((c) => c.isStock)
+    // Stock views list only what can really be bought here: a Uniswap v3 pool with liquidity.
+    if (kind === 'stocks') list = list.filter((c) => c.isStock && c.region !== 'cn' && c.buyable)
+    if (kind === 'cn') list = list.filter((c) => c.isStock && c.region === 'cn' && c.buyable)
     if (kind === 'coins') list = list.filter((c) => !c.isStock)
     const s = q.trim().toLowerCase()
     if (s) list = list.filter((c) => c.symbol.toLowerCase().includes(s) || c.name.toLowerCase().includes(s) || c.id === s)
@@ -64,8 +66,14 @@ export function Markets() {
   return (
     <div className="wrap">
       <PageHead
-        title={L('Markets', '市场')}
-        sub={L('Every coin with a live pool on Robinhood Chain, grouped from the pools that trade it.', 'Robinhood Chain 上所有拥有活跃池子的代币，按交易它们的池子汇总。')}
+        title={kind === 'stocks' ? L('US stocks', '美股') : kind === 'cn' ? L('Chinese stocks', '中概股') : L('Markets', '市场')}
+        sub={
+          kind === 'stocks'
+            ? L('US stock tokens on Robinhood Chain that you can buy right here, through a Uniswap v3 pool with real liquidity.', 'Robinhood Chain 上可在此直接买入的美股代币，经由有真实流动性的 Uniswap v3 池子。')
+            : kind === 'cn'
+              ? L('US-listed Chinese companies tokenized by Robinhood that you can buy right here, through a Uniswap v3 pool with real liquidity.', 'Robinhood 代币化、可在此直接买入的中概股，经由有真实流动性的 Uniswap v3 池子。')
+              : L('Every coin with a live pool on Robinhood Chain, grouped from the pools that trade it.', 'Robinhood Chain 上所有拥有活跃池子的代币，按交易它们的池子汇总。')
+        }
         right={<Segmented label={L('Timeframe', '时间范围')} value={tf} onChange={setTf} options={[{ value: '1h', label: '1h' }, { value: '6h', label: '6h' }, { value: '24h', label: '24h' }]} />}
       />
       <div className="card overflow-hidden">
@@ -77,7 +85,8 @@ export function Markets() {
             onChange={setKind}
             options={[
               { value: 'all', label: L('All', '全部') },
-              { value: 'stocks', label: L('Stock tokens', '股票代币') },
+              { value: 'stocks', label: L('US stocks', '美股') },
+              { value: 'cn', label: L('Chinese stocks', '中概股') },
               { value: 'coins', label: L('Coins', '加密代币') },
             ]}
           />

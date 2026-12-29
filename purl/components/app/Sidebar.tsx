@@ -16,7 +16,7 @@ function useActive() {
   return (it: NavItem) => {
     const [p, q] = it.href.split('?')
     if (q) return path === p && params.toString() === q
-    if (p === '/markets') return path === p && params.get('kind') !== 'stocks'
+    if (p === '/markets') return path === p && params.get('kind') !== 'stocks' && params.get('kind') !== 'cn'
     return path === p || (p !== '/' && path.startsWith(p + '/'))
   }
 }

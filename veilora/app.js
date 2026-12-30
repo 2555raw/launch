@@ -74,8 +74,8 @@
   const erc20 = (a, runner) => new ethers.Contract(a, ERC20_ABI, runner || rpc());
 
   /* ---------------- i18n ---------------- */
-  let lang = store.get('lang', 'en');
-  if (!window.I18N[lang]) lang = 'en';
+  let lang = store.get('lang', 'zh');
+  if (!window.I18N[lang]) lang = 'zh';
   function t(key, vars) {
     let s = (window.I18N[lang] && window.I18N[lang][key]) ?? window.I18N.en[key] ?? key;
     if (vars) for (const k in vars) s = s.replace('{' + k + '}', vars[k]);
@@ -768,7 +768,12 @@
       if (rc && rc.status === 1) { launch.done[name] = launch.hashes[name]; saveLaunch(); return launch.done[name]; }
       delete launch.hashes[name]; saveLaunch();
     }
-    const tx = await send();
+    // A lagging RPC node can report an old nonce right after a tx, so keep our
+    // own count and never go below it.
+    let n = launch.nonce || 0;
+    try { n = Math.max(n, await keyWallet().getNonce('pending')); } catch {}
+    const tx = await send(n);
+    if (tx.nonce != null) launch.nonce = tx.nonce + 1;
     launch.hashes[name] = tx.hash; saveLaunch();
     const rc = await tx.wait();
     if (!rc || rc.status !== 1) throw new Error(t('tx.failed') + ' ' + tx.hash);
@@ -797,6 +802,7 @@
       await step('deploy', async () => {
         const f = new ethers.ContractFactory(window.HOLLOW_TOKEN.abi, window.HOLLOW_TOKEN.bytecode, w);
         const c = await f.deploy(p.name, p.symbol, supplyWei, { nonce: launch.deployNonce });
+        launch.nonce = launch.deployNonce + 1;
         return c.deploymentTransaction();
       });
       flowSet('deploy', 'ok', null, null, `<code>${short(launch.token)}</code> · ${txLink(launch.net, launch.done.deploy)}`);
@@ -804,18 +810,18 @@
       // 2. approve + liquidity
       flowSet('pool', 'active', 'flow.approving');
       const poolAmt = supplyWei * BigInt(p.pool) / 100n;
-      await step('approve', () => tok.approve(N.router, poolAmt));
+      await step('approve', n => tok.approve(N.router, poolAmt, { nonce: n }));
       flowSet('pool', 'active', 'flow.adding');
-      await step('liq', () => r.addLiquidityETH(launch.token, poolAmt, 0, 0, p.burn ? DEAD : w.address, deadline(), { value: BigInt(p.liq) }));
+      await step('liq', n => r.addLiquidityETH(launch.token, poolAmt, 0, 0, p.burn ? DEAD : w.address, deadline(), { value: BigInt(p.liq), nonce: n }));
       try { launch.pair = await new ethers.Contract(await r.factory(), FACTORY_ABI, rpc(launch.net)).getPair(launch.token, N.wbnb); saveLaunch(); } catch {}
       // 3. optional first buy
       if (BigInt(p.buy) > 0n) {
         flowSet('pool', 'active', 'flow.buying');
-        await step('buy', async () => {
+        await step('buy', async n => {
           const path = [N.wbnb, launch.token];
           let min = 0n;
           try { const o = await r.getAmountsOut(BigInt(p.buy), path); min = o[1] * 90n / 100n; } catch {}
-          return r.swapExactETHForTokensSupportingFeeOnTransferTokens(min, path, p.to || w.address, deadline(), { value: BigInt(p.buy) });
+          return r.swapExactETHForTokensSupportingFeeOnTransferTokens(min, path, p.to || w.address, deadline(), { value: BigInt(p.buy), nonce: n });
         });
       }
       flowSet('pool', 'ok', null, null, `${txLink(launch.net, launch.done.liq)}${launch.done.buy ? ' · ' + txLink(launch.net, launch.done.buy) : ''}`);
@@ -823,14 +829,14 @@
       if (p.to) {
         flowSet('done', 'active', 'flow.sweeping');
         const left = await tok.balanceOf(w.address);
-        if (left > 0n) await step('sweepTok', () => tok.transfer(p.to, left));
-        await step('sweepBnb', async () => {
+        if (left > 0n) await step('sweepTok', n => tok.transfer(p.to, left, { nonce: n }));
+        await step('sweepBnb', async n => {
           const fee = await w.provider.getFeeData();
           const gp = fee.gasPrice || ethers.parseUnits('1', 'gwei');
           const bal = await w.provider.getBalance(w.address);
           const cost = gp * 21000n * 12n / 10n;
           if (bal <= cost) return { hash: null, wait: async () => ({ status: 1 }) };
-          return w.sendTransaction({ to: p.to, value: bal - cost, gasLimit: 21000n, gasPrice: gp, type: 0 });
+          return w.sendTransaction({ to: p.to, value: bal - cost, gasLimit: 21000n, gasPrice: gp, type: 0, nonce: n });
         });
       }
       launch.stage = 'done'; saveLaunch();

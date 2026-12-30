@@ -23,6 +23,8 @@ export type GenerateOptions = {
   temperature: number;
   maxTokens: number;
   signal: AbortSignal;
+  /** A key the user pasted for this request only. Never stored or logged. */
+  apiKey?: string;
 };
 
 export type ProviderPolicy = {

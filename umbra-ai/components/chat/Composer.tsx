@@ -18,6 +18,8 @@ type Props = {
   limit: number;
   onSend: (text: string, attachments: Attachment[]) => void;
   onStop: () => void;
+  /** Opens the place where the user can paste their own key, when the server allows it. */
+  onOwnKey?: () => void;
   onFilesRead: (a: Attachment[]) => void;
   placeholder: string;
   initialText?: string;
@@ -77,7 +79,7 @@ export function Composer(p: Props) {
   }
 
   function send() {
-    if (p.busy || p.remaining === 0) return;
+    if (p.busy || (p.remaining === 0 && !p.settings.apiKey)) return;
     const t = text.trim();
     if (!t && !atts.length) return;
     p.onSend(t, atts);
@@ -114,7 +116,16 @@ export function Composer(p: Props) {
       }}
     >
       <div className="flex items-center justify-between px-5 pb-2 pt-3 text-[13px] text-muted">
-        <span className={p.remaining === 0 ? "text-red-300" : undefined}>{p.remaining === 0 ? t("No free messages left") : p.remaining == null ? t("No history: this chat disappears when you close the tab") : t(p.remaining === 1 ? "{n} free message left" : "{n} free messages left", { n: p.remaining })}</span>
+        {p.settings.apiKey ? (
+          <span className="text-[#8fb8ff]">{t("Using your own API key")}</span>
+        ) : (
+          <span className={p.remaining === 0 ? "text-red-300" : undefined}>
+            {p.remaining === 0 ? t("No free messages left") : p.remaining == null ? t("No history: this chat disappears when you close the tab") : t(p.remaining === 1 ? "{n} free message left" : "{n} free messages left", { n: p.remaining })}
+            {p.onOwnKey && p.remaining != null && p.remaining <= 3 && (
+              <> · <button type="button" onClick={p.onOwnKey} className="underline underline-offset-2 hover:text-fg">{t("Use your own key")}</button></>
+            )}
+          </span>
+        )}
         {hasImages && <span className="hidden text-[12px] text-faint sm:inline">{t("Images need a model with vision")}</span>}
       </div>
       {(atts.length > 0 || reading || note) && (
@@ -186,7 +197,7 @@ export function Composer(p: Props) {
           {p.busy ? (
             <button onClick={p.onStop} aria-label={t("Stop the answer")} className="grid h-10 w-10 place-items-center rounded-full bg-fg text-[rgb(var(--panel))] transition hover:opacity-85"><Square className="h-3.5 w-3.5 fill-current" /></button>
           ) : (
-            <button onClick={send} disabled={(!text.trim() && !atts.length) || p.remaining === 0} aria-label={t("Send")} className="grid h-10 w-10 place-items-center rounded-full bg-fg text-[rgb(var(--panel))] transition hover:opacity-85 disabled:opacity-30"><ArrowUp className="h-[18px] w-[18px]" /></button>
+            <button onClick={send} disabled={(!text.trim() && !atts.length) || (p.remaining === 0 && !p.settings.apiKey)} aria-label={t("Send")} className="grid h-10 w-10 place-items-center rounded-full bg-fg text-[rgb(var(--panel))] transition hover:opacity-85 disabled:opacity-30"><ArrowUp className="h-[18px] w-[18px]" /></button>
           )}
         </div>
       </div>

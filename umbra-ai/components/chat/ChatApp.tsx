@@ -29,9 +29,10 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
   const [activeId, setActiveId] = useState<string | null>(null);
   const [models, setModels] = useState<ModelInfo[]>([]);
   const [defaults, setDefaults] = useState({ temperature: 0.7, maxTokens: 2048, maxMaxTokens: 16384 });
-  const [settings, setSettingsState] = useState<Settings>({ model: "auto", privateOnly: true, direct: false, temperature: 0.7, maxTokens: 2048 });
+  const [settings, setSettingsState] = useState<Settings>({ model: "auto", privateOnly: true, direct: false, temperature: 0.7, maxTokens: 2048, apiKey: "" });
   const [busyId, setBusyId] = useState<string | null>(null);
   const [remaining, setRemaining] = useState<number | null>(initialRemaining);
+  const [ownKeyHost, setOwnKeyHost] = useState<string | null>(null);
   const [panel, setPanel] = useState<Panel>(null);
   const [sideOpen, setSideOpen] = useState(true);
   const [mobileSide, setMobileSide] = useState(false);
@@ -53,6 +54,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
     try {
       const j = await fetch(`/api/models${force ? "?refresh=1" : ""}`).then((r) => r.json());
       setModels(j.models || []);
+      setOwnKeyHost(j.ownKey || null);
       if (j.defaults) {
         setDefaults(j.defaults);
         if (!force) setSettingsState((p) => ({ ...p, temperature: j.defaults.temperature, maxTokens: j.defaults.maxTokens }));
@@ -99,6 +101,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
       direct: settings.direct,
       temperature: settings.temperature,
       maxTokens: settings.maxTokens,
+      ...(settings.apiKey ? { apiKey: settings.apiKey } : {}),
       messages: history.map((m) => ({
         role: m.role,
         content: withAttachments(m),
@@ -114,7 +117,8 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
       if (!r.ok || !r.body) {
         const j = await r.json().catch(() => ({}));
         if (typeof j.remaining === "number") setRemaining(j.remaining);
-        patch((m) => ({ ...m, streaming: false, error: t(j.error || `Error ${r.status}`) }));
+        const hint = r.status === 402 && ownKeyHost ? ` ${t("Add your own API key in Models to keep chatting.")}` : "";
+        patch((m) => ({ ...m, streaming: false, error: t(j.error || `Error ${r.status}`) + hint }));
         return;
       }
       const reader = r.body.getReader();
@@ -365,6 +369,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
                   autoFocus
                   settings={settings} setSettings={setSettings} models={models} busy={false}
                   remaining={remaining} limit={limit} onSend={send} onStop={stop}
+                  onOwnKey={ownKeyHost ? () => setPanel("models") : undefined}
                   onFilesRead={(a) => setFiles((f) => [...f, ...a])}
                   placeholder={t("Ask anything")}
                 />
@@ -384,6 +389,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
                 key={active.id}
                 settings={settings} setSettings={setSettings} models={models} busy={busy}
                 remaining={remaining} limit={limit} onSend={send} onStop={stop}
+                  onOwnKey={ownKeyHost ? () => setPanel("models") : undefined}
                 onFilesRead={(a) => setFiles((f) => [...f, ...a])}
                 placeholder={t("Ask a follow-up")}
                 autoFocus
@@ -394,7 +400,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
 
         {panel === "search" && <SearchPanel conversations={convs} onOpen={(id) => { setActiveId(id); setPanel(null); }} onClose={() => setPanel(null)} />}
         {panel === "library" && <LibraryPanel files={files} onRemove={(id) => setFiles((f) => f.filter((x) => x.id !== id))} onClose={() => setPanel(null)} />}
-        {panel === "models" && <ModelsPanel models={models} settings={settings} setSettings={setSettings} defaults={defaults} onRefresh={() => loadModels(true)} refreshing={refreshing} onClose={() => setPanel(null)} />}
+        {panel === "models" && <ModelsPanel ownKeyHost={ownKeyHost} models={models} settings={settings} setSettings={setSettings} defaults={defaults} onRefresh={() => loadModels(true)} refreshing={refreshing} onClose={() => setPanel(null)} />}
         {panel === "wallet" && <WalletPanel userMethod={user.method} onClose={() => setPanel(null)} />}
         {panel === "privacy" && <PrivacyPanel onClose={() => setPanel(null)} onWipe={wipeAll} wiping={wiping} wipeResult={wipeResult} browserCheck={browserCheck} />}
       </main>

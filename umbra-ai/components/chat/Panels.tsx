@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { AlertTriangle, CheckCircle2, ExternalLink, FileText, Image as ImageIcon, Loader2, RefreshCw, Search, Trash2, Wallet, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ExternalLink, FileText, Image as ImageIcon, KeyRound, Loader2, RefreshCw, Search, Trash2, Wallet, X } from "lucide-react";
 import { useT } from "../AppState";
 import { ROBINHOOD_CHAIN } from "@/lib/chain";
 import { discoverEvmWallets, switchToRobinhood, post, type WalletOption } from "../auth/wallets";
@@ -86,8 +86,8 @@ export function LibraryPanel({ files, onRemove, onClose }: { files: Attachment[]
   );
 }
 
-export function ModelsPanel({ models, settings, setSettings, defaults, onRefresh, refreshing, onClose }: {
-  models: ModelInfo[]; settings: Settings; setSettings: (s: Partial<Settings>) => void; defaults: { maxMaxTokens: number; temperature: number; maxTokens: number };
+export function ModelsPanel({ ownKeyHost, models, settings, setSettings, defaults, onRefresh, refreshing, onClose }: {
+  ownKeyHost: string | null; models: ModelInfo[]; settings: Settings; setSettings: (s: Partial<Settings>) => void; defaults: { maxMaxTokens: number; temperature: number; maxTokens: number };
   onRefresh: () => void; refreshing: boolean; onClose: () => void;
 }) {
   const t = useT();
@@ -99,6 +99,7 @@ export function ModelsPanel({ models, settings, setSettings, defaults, onRefresh
           <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} /> {t("Refresh")}
         </button>
       </div>
+      {ownKeyHost && <OwnKey host={ownKeyHost} settings={settings} setSettings={setSettings} />}
       <ul className="mt-4 space-y-1.5">
         <ModelRow selected={settings.model === "auto"} onClick={() => setSettings({ model: "auto" })} title={t("Auto")} desc={t("Picks the best available, local first")} />
         {models.map((m) => (
@@ -134,6 +135,47 @@ export function ModelsPanel({ models, settings, setSettings, defaults, onRefresh
       </div>
       <p className="mt-3 text-[12px] text-faint">{t("These settings live only in this tab and are sent with each message.")}</p>
     </PanelShell>
+  );
+}
+
+/** The user's own key for the OpenAI-compatible provider. It lives in this tab's memory only. */
+function OwnKey({ host, settings, setSettings }: { host: string; settings: Settings; setSettings: (s: Partial<Settings>) => void }) {
+  const t = useT();
+  const [draft, setDraft] = useState("");
+  const save = () => {
+    const k = draft.trim();
+    if (k.length < 10) return;
+    setSettings({ apiKey: k, privateOnly: false });
+    setDraft("");
+  };
+  return (
+    <div id="own-key" className="mt-5">
+      <h3 className="text-[15px] font-semibold">{t("Your own API key")}</h3>
+      <div className="mt-3 rounded-xl border border-line p-4">
+        <p className="text-[13px] text-muted">{t("Paste your own {host} key to use any of its models without the free-message limit. You pay {host} directly.", { host })}</p>
+        {settings.apiKey ? (
+          <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-[#3f7fe8]/40 bg-[#3f7fe8]/[0.08] px-3 py-2.5">
+            <span className="flex items-center gap-2 text-[13.5px]"><KeyRound className="h-4 w-4 text-[#8fb8ff]" /> {t("Key added")} <span className="font-mono text-muted">…{settings.apiKey.slice(-4)}</span></span>
+            <button onClick={() => setSettings({ apiKey: "" })} className="text-[12.5px] text-muted underline underline-offset-2 hover:text-fg">{t("Remove")}</button>
+          </div>
+        ) : (
+          <form onSubmit={(e) => { e.preventDefault(); save(); }} className="mt-3 flex gap-2">
+            <input
+              type="password"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder="sk-or-v1-…"
+              autoComplete="off"
+              spellCheck={false}
+              aria-label={t("Your own API key")}
+              className="min-w-0 flex-1 rounded-lg border border-line bg-raised/40 px-3 py-2 font-mono text-[13px] text-fg placeholder:text-faint focus:border-fg/30 focus:outline-none"
+            />
+            <button type="submit" disabled={draft.trim().length < 10} className="rounded-lg bg-fg px-3.5 py-2 text-[13px] font-medium text-[rgb(var(--panel))] disabled:opacity-30">{t("Use key")}</button>
+          </form>
+        )}
+        <p className="mt-3 text-[12px] text-faint">{t("The key stays in this tab only. It is sent with each message so the server can pass it to {host}, and it is never saved or logged. Closing the tab forgets it. It works only with {host} models, so pick one of them below.", { host })}</p>
+      </div>
+    </div>
   );
 }
 

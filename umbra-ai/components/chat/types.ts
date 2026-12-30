@@ -33,6 +33,8 @@ export type Settings = {
   direct: boolean;
   temperature: number;
   maxTokens: number;
+  /** The user's own API key: kept in this tab's memory only, never stored. */
+  apiKey: string;
 };
 
 export const uid = () => crypto.randomUUID();

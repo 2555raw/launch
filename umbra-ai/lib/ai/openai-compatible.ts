@@ -81,7 +81,7 @@ export const openaiCompatProvider: Provider = {
         signal: opts.signal,
         headers: {
           "content-type": "application/json",
-          ...(c().apiKey ? { authorization: `Bearer ${c().apiKey}` } : {}),
+          ...((opts.apiKey || c().apiKey) ? { authorization: `Bearer ${opts.apiKey || c().apiKey}` } : {}),
         },
         body: JSON.stringify({
           model,

@@ -34,6 +34,8 @@ const Body = z.object({
   maxTokens: z.number().int().min(16).max(config.ai.maxMaxTokens).optional(),
   privateOnly: z.boolean().default(true),
   direct: z.boolean().default(false),
+  /** The user's own key for the OpenAI-compatible provider. Used for this request only; never stored or logged. */
+  apiKey: z.string().trim().min(10).max(300).regex(/^[\x21-\x7e]+$/).optional(),
 });
 
 /**
@@ -70,7 +72,9 @@ export const POST = route("/api/chat", async (req, { rid }) => {
 
   const burst = rateLimit(`msg:${user.id}`, config.messagesPerMinute, 60_000);
   if (!burst.ok) return json({ error: `Too many messages at once. Wait ${Math.ceil(burst.resetMs / 1000)} s.` }, 429);
-  const quota = takeMessage(user.id, config.freeMessages);
+  // With their own key the user pays the provider, so no free message is used.
+  const ownKey = body.apiKey && model.provider === "openai" ? body.apiKey : undefined;
+  const quota = ownKey ? { ok: true as const, remaining: undefined } : takeMessage(user.id, config.freeMessages);
   if (!quota.ok) return json({ error: `You have used your ${config.freeMessages} free messages.`, remaining: 0, limit: config.freeMessages }, 402);
 
   const messages: ChatMessage[] = [{ role: "system", content: buildSystemPrompt({ direct: body.direct }) }, ...body.messages];
@@ -91,13 +95,14 @@ export const POST = route("/api/chat", async (req, { rid }) => {
           controller.enqueue(b);
         } catch {}
       };
-      send({ t: "meta", model, remaining: quota.remaining, limit: config.freeMessages });
+      send({ t: "meta", model, remaining: quota.remaining, limit: config.freeMessages, ownKey: !!ownKey });
       let produced = false;
       try {
         for await (const chunk of provider.stream(model.model, messages, {
           temperature: body.temperature ?? config.ai.defaultTemperature,
           maxTokens: body.maxTokens ?? config.ai.defaultMaxTokens,
           signal: ctrl.signal,
+          apiKey: ownKey,
         })) {
           if (ctrl.signal.aborted) break;
           if (chunk) produced = true;
@@ -108,7 +113,7 @@ export const POST = route("/api/chat", async (req, { rid }) => {
       } catch (e) {
         status = e instanceof ProviderError ? e.status : 500;
         note = "provider_error";
-        if (!produced) refundMessage(user.id);
+        if (!produced && !ownKey) refundMessage(user.id);
         send({ t: "error", message: e instanceof ProviderError ? e.message : "Error while generating the answer" });
       } finally {
         untrack();

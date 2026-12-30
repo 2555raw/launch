@@ -2,6 +2,12 @@
    data-i18n (text), data-i18n-ph (placeholder), and from app.js via t(). */
 window.I18N = {
   en: {
+    "side.features": "Features",
+    "side.newest": "New tokens",
+    "side.import": "Import",
+    "side.live": "All services live",
+    "side.support": "Support",
+    "side.filter": "Filter",
     "launch.cat": "Category",
     "cat.all": "All categories",
     "cat.meme": "Meme",
@@ -343,6 +349,12 @@ window.I18N = {
     "net.switched": "Network: {net}", "tx.rejected": "Cancelled in the wallet.", "tx.failed": "Transaction failed."
   },
   zh: {
+    "side.features": "功能",
+    "side.newest": "新币",
+    "side.import": "导入",
+    "side.live": "全部服务在线",
+    "side.support": "帮助",
+    "side.filter": "筛选",
     "launch.cat": "类别",
     "cat.all": "全部类别",
     "cat.meme": "Meme",

@@ -191,7 +191,7 @@ function holders(l) {
   return { count: all.filter(([a]) => a !== pair && a !== DEAD).length, top }
 }
 function pub(l) {
-  return { desc: l.desc || '', x: l.x || '', tg: l.tg || '', web: l.web || '' }
+  return { desc: l.desc || '', x: l.x || '', tg: l.tg || '', web: l.web || '', cat: l.cat || 'meme' }
 }
 function view() {
   const h = hourNow(), bnbUsd = stats.bnbUsd || 0
@@ -269,6 +269,7 @@ function pqSign(l) {
 ;(async () => { for (const l of launches) { try { pqSign(l) } catch (e) { console.log('pq sign', l.address, e.message) } await new Promise(r => setImmediate(r)) } })()
 
 /* ---------------- listing ---------------- */
+const CATS = ['meme', 'ai', 'animal', 'community', 'game', 'other']
 const hits = new Map()
 function limited(ip) {
   const now = Date.now(), list = (hits.get(ip) || []).filter(t => now - t < 3600000)
@@ -310,6 +311,7 @@ async function listOne(address, body) {
   try { block = await provider.getBlockNumber() } catch {}
   const l = { address, name: String(name).slice(0, 60), symbol: String(symbol).slice(0, 20), supply: ethers.formatEther(total).replace(/\.0$/, ''), pair, createdAt: Date.now(), image,
     desc: String(body.desc || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 280),
+    cat: CATS.includes(body.cat) ? body.cat : 'meme',
     x: handle(body.x, ['x.com', 'twitter.com']), tg: handle(body.tg, ['t.me', 'telegram.me']), web: url(body.web), block: block ? block - 2400 : null }
   launches.unshift(l)
   save('launches.json', launches)

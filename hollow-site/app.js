@@ -192,7 +192,7 @@
   }
 
   /* ---------------- router (hash) ---------------- */
-  const VIEWS = ['home', 'swap', 'launch', 'launches', 'mine', 'how', 'install', 'privacy', 'terms', 'token'];
+  const VIEWS = ['home', 'swap', 'launch', 'launches', 'mine', 'how', 'install', 'privacy', 'terms', 'token', 'verify'];
   function route() {
     const h = location.hash.replace(/^#\/?/, '');
     const [path, qs] = h.split('?');
@@ -210,6 +210,7 @@
     }
     if (v === 'mine') renderCards();
     if (v === 'launches') loadPad();
+    if (v === 'verify') loadVerify();
     window.scrollTo({ top: 0 });
     if (v === 'home') requestAnimationFrame(layoutSlides);
   }
@@ -1174,7 +1175,7 @@
   function tkCard(l) {
     const c = pct(l.change24);
     return `<a class="tk-card" href="#/token/${l.address}">
-      <span class="tk-top">${tokenImg(l, 'tk-img')}<span class="tk-nm"><b>${esc(l.name)}</b><small>$${esc(l.symbol)}</small></span><svg class="tk-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg></span>
+      <span class="tk-top">${tokenImg(l, 'tk-img')}<span class="tk-nm"><b>${esc(l.name)}</b><small>$${esc(l.symbol)}${l.pq ? ' <i class="tk-pqb" title="ML-DSA-65 + SLH-DSA">PQ</i>' : ''}</small></span><svg class="tk-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg></span>
       <span class="tk-meta"><span>${when(l.createdAt)}</span><span>${hasSoc(l) ? `<i class="tk-soc">${t('tk.socials')}</i>` : ''}${l.holders ? `${l.holders} ${t('tk.holdersS')}` : ''}</span></span>
       <span class="tk-stats">
         <span><small>${t('tk.mcap')}</small><b>${usd(l.mcapUsd)}</b></span>
@@ -1214,6 +1215,89 @@
 
   $('#padSoc').addEventListener('change', e => { pad.soc = e.target.checked; renderPad(); });
   $('#padRef').addEventListener('click', e => { e.currentTarget.classList.add('spin'); loadPad().finally(() => setTimeout(() => $('#padRef').classList.remove('spin'), 400)); });
+
+  /* ---------------- post-quantum signatures ---------------- */
+  // The server signs each listed launch with ML-DSA-65 and SLH-DSA-SHA2-128s.
+  // Here the browser checks both signatures and compares the signed record
+  // with BNB Chain itself, so nobody has to trust the server's word for it.
+  const ASSETV = ((document.currentScript && document.currentScript.src.match(/v=(\d+)/)) || [])[1] || '';
+  let pqLib = null, pqPub = null;
+  const pqLoad = () => pqLib || (pqLib = new Promise((ok, no) => {
+    const s = document.createElement('script'); s.src = 'assets/pq.js?v=' + ASSETV;
+    s.onload = () => ok(window.HollowPQ); s.onerror = () => { pqLib = null; no(new Error('pq')); }; document.head.appendChild(s);
+  }));
+  const pqKey = async () => pqPub || (pqPub = await (await fetch('/api/pq', { cache: 'no-store' })).json());
+  const unhex = h => Uint8Array.from(h.match(/../g) || [], x => parseInt(x, 16));
+  const tohex = b => Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+  const fpFmt = fp => fp.replace(/(.{4})(?=.)/g, '$1 ');
+  const PQ_STEPS = ['key', 'msg', 'code', 'pair', 'supply', 'lp', 'mldsa', 'slh'];
+  function pqCard(d) {
+    if (!d.pq) return `<div class="card tk-pq"><div class="pq-h"><b>${t('pq.h')}</b><span class="pq-st">${t('pq.none')}</span></div></div>`;
+    return `<div class="card tk-pq" id="pqBox">
+      <div class="pq-h"><b>${t('pq.h')}</b><span class="pq-st" id="pqSt">${t('pq.wait')}</span></div>
+      <div class="pq-alg"><span>ML-DSA-65 · FIPS 204</span><span>SLH-DSA-128s · FIPS 205</span></div>
+      <ol class="pq-list">${PQ_STEPS.map(k => `<li data-k="${k}"><i></i><span><b>${t('pq.s.' + k)}</b><small>${t('pq.d.' + k)}</small></span></li>`).join('')}</ol>
+      <div class="pq-foot"><button type="button" class="btn btn-ghost btn-sm" id="pqRun">${t('pq.again')}</button><button type="button" class="btn btn-ghost btn-sm" id="pqDl">${t('pq.dl')}</button></div>
+      <p class="pq-note">${t('pq.note')}</p>
+    </div>`;
+  }
+  let pqRun = 0;
+  async function pqVerify(d) {
+    const run = ++pqRun, s = d.pq;
+    const set = (k, cls, txt) => { const li = $(`#pqBox li[data-k="${k}"]`); if (!li || run !== pqRun) return; li.className = cls; li.querySelector('small').textContent = txt == null ? t('pq.d.' + k) : txt; };
+    PQ_STEPS.forEach(k => set(k, ''));
+    const st = $('#pqSt'); st.className = 'pq-st'; st.textContent = t('pq.running');
+    let bad = 0;
+    const step = async (k, fn) => {
+      set(k, 'run');
+      let r; try { r = await fn(); } catch { r = null; }
+      if (r === true) set(k, 'ok'); else if (typeof r === 'string') set(k, 'ok', r);
+      else if (r && r.warn) set(k, 'warn', r.warn); else { set(k, 'bad', r === null ? t('pq.err') : undefined); bad++; }
+    };
+    let P, pub;
+    try { [P, pub] = await Promise.all([pqLoad(), pqKey()]); } catch { st.textContent = t('pq.err'); st.className = 'pq-st bad'; return; }
+    const f = Object.fromEntries(s.msg.split('\n').slice(1).map(x => { const i = x.indexOf(': '); return [x.slice(0, i), x.slice(i + 2)]; }));
+    const mpk = unhex(pub.mldsa), spk = unhex(pub.slh), dg = unhex(s.digest), p = rpc();
+    await step('key', () => { const fp = tohex(P.sha3_256(new Uint8Array([...mpk, ...spk]))).slice(0, 16); return fp === pub.fp && f.key === fp ? fpFmt(fp) : false; });
+    await step('msg', () => tohex(P.sha3_256(new TextEncoder().encode(s.msg))) === s.digest && f.chain === '56' && f.token === d.address.toLowerCase());
+    await step('code', async () => {
+      let h = (await p.getCode(d.address)).toLowerCase().replace(/^0x/, '');
+      for (const r of pub.immutables) h = h.slice(0, r.start * 2) + '0'.repeat(r.length * 2) + h.slice((r.start + r.length) * 2);
+      return ethers.keccak256('0x' + h) === f.code && f.code === pub.codeHash;
+    });
+    await step('pair', async () => (await new ethers.Contract(await router().factory(), FACTORY_ABI, p).getPair(d.address, NETS.main.wbnb)).toLowerCase() === f.pair && f.pair === d.pair.toLowerCase());
+    await step('supply', async () => (await erc20(d.address).totalSupply()).toString() === f.supply);
+    await step('lp', async () => {
+      const lp = new ethers.Contract(f.pair, ['function totalSupply() view returns (uint256)', 'function balanceOf(address) view returns (uint256)'], p);
+      const [tot, dead, zero] = await Promise.all([lp.totalSupply(), lp.balanceOf('0x000000000000000000000000000000000000dEaD'), lp.balanceOf(ethers.ZeroAddress)]);
+      const v = tot > 0n ? Number((dead + zero) * 10000n / tot) / 100 : 0, txt = v.toFixed(v % 1 ? 2 : 0) + '%';
+      return v >= 99 ? txt : { warn: txt };
+    });
+    await step('mldsa', () => P.ml_dsa65.verify(unhex(s.mldsa), dg, mpk) && `${fmt(s.mldsa.length / 2, 0)} B`);
+    await step('slh', () => P.slh_dsa_sha2_128s.verify(unhex(s.slh), dg, spk) && `${fmt(s.slh.length / 2, 0)} B`);
+    if (run !== pqRun) return;
+    st.className = 'pq-st ' + (bad ? 'bad' : 'ok'); st.textContent = t(bad ? 'pq.fail' : 'pq.pass');
+  }
+  async function pqProof(d) {
+    let pub = null; try { pub = await pqKey(); } catch {}
+    const blob = new Blob([JSON.stringify({ token: d.address, attestation: d.pq, publicKeys: pub && { fp: pub.fp, mldsa65: pub.mldsa, slhDsaSha2_128s: pub.slh } }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `hollow-pq-${d.symbol}-${d.address.slice(2, 8)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  async function loadVerify() {
+    pqKey().then(pub => {
+      $('#pqFp').textContent = fpFmt(pub.fp);
+      $('#pqPubDl').onclick = () => { const b = new Blob([JSON.stringify({ fp: pub.fp, mldsa65: pub.mldsa, slhDsaSha2_128s: pub.slh, since: pub.since }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'hollow-pq-public-keys.json'; a.click(); };
+    }).catch(() => {});
+    try { const r = await fetch('/api/launches', { cache: 'no-store' }); if (r.ok) pad.data = await r.json(); } catch {}
+    const list = ((pad.data && pad.data.launches) || []).filter(l => l.pq).slice(0, 6);
+    $('#pqRecent').innerHTML = list.length ? list.map(l => tkCard(l).replace(`href="#/token/${l.address}"`, `href="#/token/${l.address}?pq"`)).join('') : `<p class="tk-empty">${t('pq.empty')}</p>`;
+  }
+  $('#pqForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const a = addrOk($('#pqQ').value.trim());
+    if (!a) { toast(t('pq.bad'), true); return; }
+    location.hash = '#/token/' + a + '?pq';
+  });
 
   // token page
   const tk = { addr: null, data: null, iv: '5m', mode: 'price', tab: 'trades', timer: 0, hover: -1 };
@@ -1348,6 +1432,7 @@
             <div><span>${t('tk.f.made')}</span><b>${when(d.createdAt)}</b></div>
             <div><span>${t('tk.f.dep')}</span><b>${t('tk.f.key')}</b></div>
           </div>
+          ${pqCard(d)}
         </aside>
       </div>`;
     $('#tkCopy').addEventListener('click', () => { navigator.clipboard?.writeText(d.address); toast(t('tk.copied')); });
@@ -1360,6 +1445,12 @@
     $$('#tkMode button').forEach(b => b.addEventListener('click', () => { tk.mode = b.dataset.m; $$('#tkMode button').forEach(x => x.classList.toggle('on', x === b)); drawChart(); }));
     $$('#tkTabs button').forEach(b => b.addEventListener('click', () => { tk.tab = b.dataset.t; renderTabs(); }));
     drawChart(); renderTabs();
+    if (d.pq) {
+      $('#pqRun').addEventListener('click', () => pqVerify(d));
+      $('#pqDl').addEventListener('click', () => pqProof(d));
+      pqVerify(d);
+      if (/[?&]pq\b/.test(location.hash)) setTimeout(() => $('#pqBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+    }
   }
   function statsHtml(d, c) {
     return `<span><small>${t('tk.mcap')}</small><b>${usd(d.mcapUsd)}</b></span><span><small>${t('tk.liq')}</small><b>${usd(d.liqUsd)}</b></span>

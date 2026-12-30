@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1798665322">
+<link rel="stylesheet" href="styles.css?v=1798667481">
 </head>
 <body>
 
@@ -97,7 +97,7 @@
           <span data-i18n="hero.h1a">Launch a token.</span><br>
           <span class="hero-line2"><span data-i18n="hero.h1b">Leave no</span> <span class="redact" aria-label="name"><span class="redact-word" data-i18n="hero.h1word">name</span><canvas class="redact-px" aria-hidden="true"></canvas></span> <span data-i18n="hero.h1c">on it.</span></span>
         </h1>
-        <p data-reveal class="hero-sub" data-i18n="hero.sub">A one-time key made in your browser deploys the token and seeds its PancakeSwap pool, so your wallet never shows up as the creator. It's tradeable on BNB Chain from the first block.</p>
+        <p data-reveal class="hero-sub" data-i18n="hero.sub">A one-time wallet deploys your token and adds the PancakeSwap pool. Your wallet never shows up. Trading from the first block.</p>
         <div data-reveal class="hero-cta">
           <a href="#/launch" class="btn btn-red" data-i18n="hero.cta1">Launch a token</a>
           <a href="#/swap" class="btn btn-ghost" data-i18n="hero.cta2">Open swap</a>
@@ -138,33 +138,18 @@
     </div>
   </div>
 
-  <div class="hexwall slide" aria-label="No name. Only a hash.">
-    <canvas id="hexWall" aria-hidden="true"></canvas>
-  </div>
-
-  <div class="band-pink slide">
-    <div class="wrap band-in">
-      <h2 class="band-h">
-        <span data-reveal="left" data-i18n="band.a">Swap privately.</span>
-        <span data-reveal="left" style="--d:.12s" data-i18n="band.b">Launch privately.</span>
-        <span class="red" data-reveal="left" style="--d:.24s" data-i18n="band.c">Leave no name on it.</span>
-      </h2>
-      <div data-reveal class="band-cube" id="bandCube"></div>
-    </div>
-  </div>
-
   <div class="steps-dark slide">
     <div class="wrap">
       <div data-reveal class="sec-head">
-        <h2 class="sec-h light" data-i18n="steps.h">Watch the launch being built.</h2>
+        <h2 class="sec-h light" data-i18n="steps.h">Four steps, all automatic.</h2>
         <a href="#/how" class="btn btn-ghost-light" data-i18n="steps.more">Read how it works</a>
       </div>
       <div class="hex-path" id="hexPath"></div>
       <div class="steps-grid">
-        <div class="step" data-reveal style="--d:0s"><span class="num">01</span><h3 data-i18n="steps.s1h">A key is made</h3><p data-i18n="steps.s1p">Your browser creates a fresh key for this token alone. It has never touched your wallet, and it's never used again.</p></div>
-        <div class="step" data-reveal style="--d:.1s"><span class="num">02</span><h3 data-i18n="steps.s2h">The key gets gas</h3><p data-i18n="steps.s2p">Send BNB to the key from anywhere: an exchange withdrawal, a fresh wallet, or your own wallet if you don't mind the link.</p></div>
-        <div class="step" data-reveal style="--d:.2s"><span class="num">03</span><h3 data-i18n="steps.s3h">It deploys and seeds the pool</h3><p data-i18n="steps.s3p">The key deploys a fixed-supply token, adds it to PancakeSwap with your BNB and burns the LP tokens.</p></div>
-        <div class="step" data-reveal style="--d:.3s"><span class="num">04</span><h3 data-i18n="steps.s4h">It trades from the first block</h3><p data-i18n="steps.s4p">The pool is live straight away. Anyone can swap it here or on any BNB Chain DEX.</p></div>
+        <div class="step" data-reveal style="--d:0s"><span class="num">01</span><h3 data-i18n="steps.s1h">A key is made</h3><p data-i18n="steps.s1p">Made in your browser, used once.</p></div>
+        <div class="step" data-reveal style="--d:.1s"><span class="num">02</span><h3 data-i18n="steps.s2h">The key gets gas</h3><p data-i18n="steps.s2p">Send BNB from an exchange or a fresh wallet.</p></div>
+        <div class="step" data-reveal style="--d:.2s"><span class="num">03</span><h3 data-i18n="steps.s3h">It deploys and seeds the pool</h3><p data-i18n="steps.s3p">Fixed supply, PancakeSwap pool, LP burned.</p></div>
+        <div class="step" data-reveal style="--d:.3s"><span class="num">04</span><h3 data-i18n="steps.s4h">It trades from the first block</h3><p data-i18n="steps.s4p">Live on any BNB Chain DEX right away.</p></div>
       </div>
     </div>
   </div>
@@ -598,11 +583,11 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/ethers.umd.min.js?v=1798665322"></script>
-<script src="assets/token-artifact.js?v=1798665322"></script>
-<script src="assets/qrcode.js?v=1798665322"></script>
-<script src="i18n.js?v=1798665322"></script>
-<script src="art.js?v=1798665322"></script>
-<script src="app.js?v=1798665322"></script>
+<script src="assets/ethers.umd.min.js?v=1798667481"></script>
+<script src="assets/token-artifact.js?v=1798667481"></script>
+<script src="assets/qrcode.js?v=1798667481"></script>
+<script src="i18n.js?v=1798667481"></script>
+<script src="art.js?v=1798667481"></script>
+<script src="app.js?v=1798667481"></script>
 </body>
 </html>

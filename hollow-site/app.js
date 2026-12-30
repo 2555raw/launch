@@ -1017,7 +1017,7 @@
   function initArt() {
     const A = window.Art;
     $$('[data-mark]').forEach(el => { el.innerHTML = el.dataset.mark === 'white' ? A.mark('#fff', '#F21414') : A.mark('#F21414', '#140003'); });
-    $('#bandCube').innerHTML = A.cube({ colors: { inTop: '#FFD9D9' } });
+    if ($('#bandCube')) $('#bandCube').innerHTML = A.cube({ colors: { inTop: '#FFD9D9' } });
     $('#splitCube').innerHTML = A.cube({ hole: 0.42 });
     $('#emptyCube').innerHTML = A.cube();
     A.pixelCanvas($('#heroCanvas'), { grid: 64, from: 0.35, gain: 1.5, pad: 0.03 });

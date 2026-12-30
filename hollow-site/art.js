@@ -166,8 +166,10 @@
       </g></svg>`;
   }
 
-  function mark(hex, petal) {
-    return `<svg viewBox="-50 -50 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polygon fill="${hex}" points="0,-48 41.57,-24 41.57,24 0,48 -41.57,24 -41.57,-24"/><g fill="${petal}">${[0, 60, 120, 180, 240, 300].map(a => `<path d="${PETAL}" transform="rotate(${a}) translate(5 0) scale(.8)"/>`).join('')}</g></svg>`;
+  // the Hollow logo: a 7×7 pixel glyph on a violet square
+  const LOGO = `<rect x="4" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="6" y="8" width="1" height="1"/>`;
+  function mark(bg = '#6C629E', px = '#fff') {
+    return `<svg viewBox="0 0 11 11" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-hidden="true"><rect width="11" height="11" rx="1.8" fill="${bg}"/><g fill="${px}">${LOGO}</g></svg>`;
   }
 
   window.Art = { mark, cube, wire, striped, tiles, pixelCanvas, cardArt, stamp, C };

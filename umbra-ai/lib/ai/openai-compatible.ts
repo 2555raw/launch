@@ -111,6 +111,8 @@ export const openaiCompatProvider: Provider = {
           temperature: opts.temperature,
           max_tokens: opts.maxTokens,
           ...(opts.imageOut ? { modalities: ["image", "text"] } : {}),
+          // OpenRouter adds the real cost of the request to the last chunk.
+          ...(/(^|\.)openrouter\.ai$/.test(new URL(c().baseUrl).hostname) ? { usage: { include: true } } : {}),
           messages: messages.map((m) =>
             m.images?.length
               ? {
@@ -147,7 +149,9 @@ export const openaiCompatProvider: Provider = {
         const j = JSON.parse(data) as {
           choices?: { delta?: { content?: string; images?: Img[] }; message?: { images?: Img[] } }[];
           error?: { message?: string };
+          usage?: { cost?: number; prompt_tokens?: number; completion_tokens?: number };
         };
+        if (j.usage) opts.onUsage?.({ costUsd: typeof j.usage.cost === "number" ? j.usage.cost : undefined, inTokens: j.usage.prompt_tokens, outTokens: j.usage.completion_tokens });
         if (j.error) throw new ProviderError(j.error.message || "Provider error");
         const ch = j.choices?.[0];
         const t = ch?.delta?.content;

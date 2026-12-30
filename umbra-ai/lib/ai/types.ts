@@ -36,6 +36,8 @@ export type GenerateOptions = {
   apiKey?: string;
   /** Ask the model for images as well as text. */
   imageOut?: boolean;
+  /** Called with what the provider reports the request cost, when it does. */
+  onUsage?: (u: { costUsd?: number; inTokens?: number; outTokens?: number }) => void;
 };
 
 /** A piece of an answer: text, or an image the model generated (a data: URL). */

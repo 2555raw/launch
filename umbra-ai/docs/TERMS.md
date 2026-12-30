@@ -38,9 +38,19 @@ You can sign in with a wallet on Robinhood Chain, with a passkey or with a secre
 
 ## 5. Free messages and limits
 
-Each account receives a fixed number of free messages, shown above the message box. When they are used up, the account cannot send more messages unless we decide otherwise. We may also apply short-term rate limits to protect the Service. Creating additional accounts to get around these limits is not allowed.
+Each account receives a fixed number of free messages, shown above the message box. When they are used up, the account cannot send more messages unless you buy a plan (section 5a) or we decide otherwise. We may also apply short-term rate limits to protect the Service. Creating additional accounts to get around these limits is not allowed.
 
 If you add your own API key for an external provider, messages sent with it do not use your free messages. That provider bills you directly under its own terms, and you are responsible for the key and for what it is used for.
+
+## 5a. Paid plans
+
+- **One payment, no renewal.** A plan (Pro, Pro+ or Max) is bought with a single payment and lasts 30 days from when the payment is confirmed. It never renews and we never charge you again.
+- **What a plan includes.** Unlimited messages with the private model on our server, and credit for external models. Each external answer uses credit at the price the model's provider charges for it. The amount of credit is shown on the Pricing page and above the message box. Unused credit ends with the plan and is not paid out.
+- **Buying again.** Buying a plan while one is active adds its credit and 30 more days.
+- **Paying.** Payments are made in cryptocurrency through NOWPayments, under its terms. The price is set in US dollars and converted by NOWPayments. Network fees and exchange rates are outside our control. The plan starts only when the payment is confirmed; a payment that is too small, late or sent on the wrong network may not start a plan, and we will try to help if you contact us.
+- **Refunds.** Because blockchain payments cannot be reversed, all sales are final, except where the law gives you a right to a refund. If a plan cannot be used because of a fault on our side, contact us.
+- **Changes.** We may change prices or what new plans include. A plan you already bought keeps what it had when you bought it.
+- **Fair use.** Unlimited private messages are still subject to the rate limits in section 5 and to the acceptable use rules below.
 
 ## 6. Acceptable use
 

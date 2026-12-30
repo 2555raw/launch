@@ -40,7 +40,7 @@ export async function middleware(req: NextRequest) {
   if (process.env.COMING_SOON !== "0" && !preview) {
     const p = req.nextUrl.pathname;
     const isFile = /\.[a-z0-9]+$/i.test(p);
-    const allowedApi = p === "/api/auth/methods" || p === "/api/lang";
+    const allowedApi = p === "/api/auth/methods" || p === "/api/lang" || p === "/api/billing/ipn";
     if (p.startsWith("/api/") && !allowedApi) {
       return NextResponse.json({ error: "Forgotn is not open yet." }, { status: 503 });
     }

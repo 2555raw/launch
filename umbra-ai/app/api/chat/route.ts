@@ -5,6 +5,7 @@ import { route } from "@/lib/route";
 import { getSessionUser } from "@/lib/session";
 import { rateLimit } from "@/lib/ratelimit";
 import { refundMessage, takeMessage } from "@/lib/db";
+import { entitlement, spendCredit } from "@/lib/billing";
 import { track } from "@/lib/generations";
 import { techLog } from "@/lib/log";
 import { providerById, resolveModel } from "@/lib/ai/registry";
@@ -72,10 +73,20 @@ export const POST = route("/api/chat", async (req, { rid }) => {
 
   const burst = rateLimit(`msg:${user.id}`, config.messagesPerMinute, 60_000);
   if (!burst.ok) return json({ error: `Too many messages at once. Wait ${Math.ceil(burst.resetMs / 1000)} s.` }, 429);
-  // With their own key the user pays the provider, so no free message is used.
+  // Who pays for this answer:
+  // - "own": the user's own API key, so the provider bills them;
+  // - "plan": a paid plan (private model unlimited, external models from credit);
+  // - "free": one of the account's free messages.
   const ownKey = body.apiKey && model.provider === "openai" ? body.apiKey : undefined;
-  const quota = ownKey ? { ok: true as const, remaining: undefined } : takeMessage(user.id, config.freeMessages);
+  const ent = entitlement(user.id);
+  const mode: "own" | "plan" | "free" = ownKey ? "own" : ent.active ? "plan" : "free";
+  if (mode === "plan" && !model.local && ent.creditUsd <= 0) {
+    return json({ error: "Your plan's credit for external models is used up. Private mode is still unlimited until your plan ends.", plan: true }, 402);
+  }
+  const quota = mode === "free" ? takeMessage(user.id, config.freeMessages) : { ok: true as const, remaining: undefined };
   if (!quota.ok) return json({ error: `You have used your ${config.freeMessages} free messages.`, remaining: 0, limit: config.freeMessages }, 402);
+  let usage: { costUsd?: number; inTokens?: number; outTokens?: number } = {};
+  let outChars = 0;
 
   const messages: ChatMessage[] = [{ role: "system", content: buildSystemPrompt({ direct: body.direct }) }, ...body.messages];
   const ctrl = new AbortController();
@@ -95,7 +106,7 @@ export const POST = route("/api/chat", async (req, { rid }) => {
           controller.enqueue(b);
         } catch {}
       };
-      send({ t: "meta", model, remaining: quota.remaining, limit: config.freeMessages, ownKey: !!ownKey });
+      send({ t: "meta", model, remaining: quota.remaining, limit: config.freeMessages, ownKey: !!ownKey, plan: ent.active ? { id: ent.plan, creditUsd: ent.creditUsd, until: ent.until } : null });
       let produced = false;
       try {
         for await (const chunk of provider.stream(model.model, messages, {
@@ -104,10 +115,14 @@ export const POST = route("/api/chat", async (req, { rid }) => {
           signal: ctrl.signal,
           apiKey: ownKey,
           imageOut: model.imageOut,
+          onUsage: (u) => (usage = u),
         })) {
           if (ctrl.signal.aborted) break;
           if (chunk) produced = true;
-          if (typeof chunk === "string") send({ t: "d", v: chunk });
+          if (typeof chunk === "string") {
+            outChars += chunk.length;
+            send({ t: "d", v: chunk });
+          }
           else send({ t: "img", v: chunk.image });
         }
         if (ctrl.signal.aborted) note = "aborted";
@@ -115,9 +130,17 @@ export const POST = route("/api/chat", async (req, { rid }) => {
       } catch (e) {
         status = e instanceof ProviderError ? e.status : 500;
         note = "provider_error";
-        if (!produced && !ownKey) refundMessage(user.id);
+        if (!produced && mode === "free") refundMessage(user.id);
         send({ t: "error", message: e instanceof ProviderError ? e.message : "Error while generating the answer" });
       } finally {
+        // Plan credit pays for external answers at the provider's reported cost,
+        // or an estimate from the model's prices when it reports none.
+        if (mode === "plan" && !model.local && (produced || usage.costUsd)) {
+          const inTok = usage.inTokens ?? Math.ceil(total / 4);
+          const outTok = usage.outTokens ?? Math.ceil(outChars / 4);
+          const est = ((model.priceIn ?? 3) * inTok + (model.priceOut ?? 15) * outTok) / 1e6;
+          spendCredit(user.id, usage.costUsd ?? est);
+        }
         untrack();
         try {
           controller.close();

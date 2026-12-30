@@ -127,6 +127,17 @@ OPENAI_COMPAT_MODELS=meta-llama/llama-3.3-70b-instruct,mistralai/mistral-large
 OPENAI_COMPAT_VISION_MODELS=
 ```
 
+### 付费套餐（NOWPayments）
+
+免费消息用完后，用户可以购买套餐（Pro $20、Pro+ $50、Max $100，30 天，不续费），并通过 NOWPayments 用任意加密货币付款。套餐提供私密模型不限量消息，以及按服务商实际价格扣除的外部模型额度。两个密钥都设置后才会开启付款：
+
+```env
+NOWPAYMENTS_API_KEY=...
+NOWPAYMENTS_IPN_SECRET=...
+```
+
+只有当付款通知的 HMAC-SHA512 签名校验通过，且从 NOWPayments 重新读取的付款对应正确的订单和价格并已确认后，套餐才会生效。
+
 ### Anthropic（Claude）
 
 ```env

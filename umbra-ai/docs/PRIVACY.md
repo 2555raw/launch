@@ -14,6 +14,7 @@ Forgotn is built to keep as little as possible. We do not store your conversatio
 | Conversation history and memory | None. Every chat starts empty. |
 | Analytics, ads and tracking | None. |
 | Account data | A random ID and one-way codes of your sign-in identifier, so we can recognize your account. |
+| Payments | If you buy a plan: an order record (plan, price, status, dates). Paid in crypto through NOWPayments; no card or wallet keys. |
 | Browser storage | No localStorage, sessionStorage or IndexedDB. Two essential cookies at most. |
 | Selling or sharing for ads | Never. |
 
@@ -27,7 +28,8 @@ When you create an account we store, in a database on our server:
 - a keyed hash (HMAC) of your identifier, meaning your wallet address or passkey ID. We do not store the identifier itself in readable form;
 - for secret-phrase accounts, a one-way verifier (scrypt) of the phrase. We cannot recover the phrase from it;
 - the date the account was created and the date of your last sign-in;
-- the number of free messages the account has used. This is a number only, never what you asked.
+- the number of free messages the account has used. This is a number only, never what you asked;
+- if you buy a plan: the plan, when it ends and the credit left (see 2.7).
 
 ### 2.2 Sessions
 
@@ -48,6 +50,10 @@ Each request produces one technical log line containing at most: the time, a ran
 ### 2.6 Wallet and blockchain data
 
 Signing in with a wallet means signing a text message. No transaction is sent and nothing is written to the blockchain. To show balances or to check access requirements, our server queries a public Robinhood Chain RPC service for your address. The address is not stored in readable form or logged by us. Information on a public blockchain, including balances and transaction history, is visible to anyone.
+
+### 2.7 Payments and plans
+
+If you buy a plan, we keep an order record linked to your account: a random order ID, the plan, the price in US dollars, the payment status, the payment ID from NOWPayments, and the dates. Your account also stores which plan you have, when it ends, and how much credit is left. We do not receive or store card numbers, wallet keys or seed phrases. The coin, amount, sending address and transaction are handled by NOWPayments, and the transaction is recorded on a public blockchain, where anyone can see it.
 
 ## 3. How we use information
 
@@ -81,6 +87,7 @@ We do not use analytics, advertising or third-party cookies.
 - **Built-in model.** By default, answers come from a model that runs on our own server. Your conversation is not sent to any AI company.
 - **External models.** If you turn off Private mode and choose an external model, the active conversation is sent to that provider each time you send a message. Through OpenRouter, it goes first to OpenRouter and then to the company that runs the model (for example OpenAI, Anthropic or Google). Each of them processes it under its own privacy policy and may keep it for a limited time, for example for abuse monitoring. External models are clearly labeled, and Private mode, which blocks them, is on by default.
 - **Your own API key.** You can paste your own key for the external provider in Models. It is kept only in the open tab's memory, sent with each message so our server can pass it to that provider, and never saved, logged or shown again. Closing the tab forgets it. Requests made with your key are billed to you by that provider and fall under its terms and privacy policy.
+- **Payments.** Plans are paid through NOWPayments, which processes the payment under its own terms and privacy policy and may ask for more information to meet its legal duties. We send it only the order ID, the plan name and the price.
 - **Hosting.** The Service is hosted by Railway in the United States. Railway processes network traffic and keeps its own infrastructure logs, which may include IP addresses and requested paths, but not the content of your messages.
 - **Blockchain RPC.** The operator of the Robinhood Chain RPC sees our server's IP address and the address being queried.
 - **Voice dictation.** If you use the microphone button, your browser's speech recognition may send the audio to its maker (for example Google or Microsoft) to be transcribed. The app asks before turning it on.
@@ -99,6 +106,7 @@ Our servers are located in the United States. If you use the Service from anothe
 | Account record | Until you delete the account. |
 | Sessions | Until sign-out, wipe or expiry (24 hours by default). |
 | Our technical logs | As long as the hosting provider keeps service logs. |
+| Payment records | Until you delete the account, or longer when the law requires us to keep them (for example for tax or accounting). |
 
 ## 9. Your choices and rights
 

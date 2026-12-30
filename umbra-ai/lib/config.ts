@@ -86,6 +86,18 @@ export const config = {
   messagesPerMinute: int(env.RATE_LIMIT_MESSAGES_PER_MINUTE, 6, 1, 1000),
   maxInputChars: int(env.MAX_INPUT_CHARS, 200_000, 1000, 2_000_000),
 
+  /** Paid plans through NOWPayments (any crypto). Off until both secrets are set. */
+  billing: {
+    apiKey: env.NOWPAYMENTS_API_KEY || "",
+    ipnSecret: env.NOWPAYMENTS_IPN_SECRET || "",
+    baseUrl: bool(env.NOWPAYMENTS_SANDBOX, false) ? "https://api-sandbox.nowpayments.io/v1" : (env.NOWPAYMENTS_BASE_URL || "https://api.nowpayments.io/v1").replace(/\/$/, ""),
+    /** Share of the price that becomes credit for external models; the rest covers fees. */
+    creditShare: Math.min(1, Math.max(0.1, Number(env.PLAN_CREDIT_SHARE ?? 0.7) || 0.7)),
+    get enabled() {
+      return Boolean(config.billing.apiKey && config.billing.ipnSecret);
+    },
+  },
+
   passkey: {
     enabled: bool(env.PASSKEY_LOGIN, true),
   },

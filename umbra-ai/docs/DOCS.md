@@ -127,6 +127,17 @@ OPENAI_COMPAT_MODELS=meta-llama/llama-3.3-70b-instruct,mistralai/mistral-large
 OPENAI_COMPAT_VISION_MODELS=
 ```
 
+### Paid plans (NOWPayments)
+
+After the free messages, users can buy a plan (Pro $20, Pro+ $50, Max $100, 30 days, no renewal) and pay with any crypto through NOWPayments. Plans give unlimited private-model messages and credit for external models, spent at the provider's real cost. Payments stay off until both secrets are set:
+
+```env
+NOWPAYMENTS_API_KEY=...
+NOWPAYMENTS_IPN_SECRET=...
+```
+
+A plan starts only after the payment notification's HMAC-SHA512 signature checks out and the payment, read back from NOWPayments, is confirmed for the right order and price.
+
 ### Anthropic (Claude)
 
 ```env

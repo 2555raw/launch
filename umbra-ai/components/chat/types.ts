@@ -39,4 +39,7 @@ export type Settings = {
   apiKey: string;
 };
 
+/** An active paid plan, as the server reports it. */
+export type PlanState = { id: string; creditUsd: number; until: number } | null;
+
 export const uid = () => crypto.randomUUID();

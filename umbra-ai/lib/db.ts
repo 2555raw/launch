@@ -60,6 +60,24 @@ export function getDb() {
   `);
   const cols = db.prepare("PRAGMA table_info(users)").all() as { name: string }[];
   if (!cols.some((c) => c.name === "messages_used")) db.exec("ALTER TABLE users ADD COLUMN messages_used INTEGER NOT NULL DEFAULT 0");
+  // Paid plans: which plan, until when, and the credit left for external models (in millionths of a dollar).
+  if (!cols.some((c) => c.name === "plan")) db.exec("ALTER TABLE users ADD COLUMN plan TEXT");
+  if (!cols.some((c) => c.name === "plan_until")) db.exec("ALTER TABLE users ADD COLUMN plan_until INTEGER NOT NULL DEFAULT 0");
+  if (!cols.some((c) => c.name === "credit_micro")) db.exec("ALTER TABLE users ADD COLUMN credit_micro INTEGER NOT NULL DEFAULT 0");
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS payments (
+      order_id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      plan TEXT NOT NULL,
+      amount_usd REAL NOT NULL,
+      status TEXT NOT NULL,
+      payment_id TEXT,
+      credited INTEGER NOT NULL DEFAULT 0,
+      created_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS payments_user ON payments(user_id);
+  `);
   try {
     fs.chmodSync(file, 0o600);
   } catch {}

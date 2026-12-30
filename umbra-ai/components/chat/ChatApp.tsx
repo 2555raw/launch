@@ -12,7 +12,7 @@ import { Logo } from "../Logo";
 import { Markdown } from "./Markdown";
 import { Composer } from "./Composer";
 import { LibraryPanel, ModelsPanel, PrivacyPanel, SearchPanel, WalletPanel } from "./Panels";
-import { uid, type Attachment, type Conversation, type ModelInfo, type Msg, type Settings } from "./types";
+import { uid, type Attachment, type Conversation, type ModelInfo, type Msg, type Settings, type PlanState } from "./types";
 
 type User = { id: string; method: string; label: string; sessionExpiresAt: number };
 type Panel = null | "search" | "library" | "models" | "privacy" | "wallet";
@@ -33,6 +33,8 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
   const [busyId, setBusyId] = useState<string | null>(null);
   const [remaining, setRemaining] = useState<number | null>(initialRemaining);
   const [ownKeyHost, setOwnKeyHost] = useState<string | null>(null);
+  const [plan, setPlan] = useState<PlanState>(null);
+  const [paidNote, setPaidNote] = useState<"waiting" | "done" | null>(null);
   const [panel, setPanel] = useState<Panel>(null);
   const [sideOpen, setSideOpen] = useState(true);
   const [mobileSide, setMobileSide] = useState(false);
@@ -67,6 +69,31 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
     loadModels();
     if (window.innerWidth < 900) setSideOpen(false);
   }, [loadModels]);
+
+  // The account's plan. After a payment (?paid=1), check until the network confirms it.
+  const loadPlan = useCallback(async () => {
+    const j = await fetch("/api/billing").then((r) => r.json()).catch(() => null);
+    const me = j?.me;
+    setPlan(me?.active ? { id: me.plan, creditUsd: me.creditUsd, until: me.until } : null);
+    return Boolean(me?.active);
+  }, []);
+  useEffect(() => {
+    const paid = new URLSearchParams(window.location.search).get("paid") === "1";
+    if (paid) window.history.replaceState(null, "", "/chat");
+    let stop = false;
+    let tries = 0;
+    const tick = async () => {
+      const ok = await loadPlan();
+      if (!paid || stop) return;
+      if (ok) return setPaidNote("done");
+      setPaidNote("waiting");
+      if (++tries < 60) setTimeout(tick, 10_000);
+    };
+    tick();
+    return () => {
+      stop = true;
+    };
+  }, [loadPlan]);
 
   // A question typed on the landing page arrives here once.
   const consumed = useRef(false);
@@ -117,7 +144,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
       if (!r.ok || !r.body) {
         const j = await r.json().catch(() => ({}));
         if (typeof j.remaining === "number") setRemaining(j.remaining);
-        const hint = r.status === 402 && ownKeyHost ? ` ${t("Add your own API key in Models to keep chatting.")}` : "";
+        const hint = r.status === 402 && !j.plan ? ` ${t("Get a plan on the Pricing page to keep chatting.")}` : "";
         patch((m) => ({ ...m, streaming: false, error: t(j.error || `Error ${r.status}`) + hint }));
         return;
       }
@@ -140,9 +167,10 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
           const line = buf.slice(0, i);
           buf = buf.slice(i + 1);
           if (!line) continue;
-          const ev = JSON.parse(line) as { t: string; v?: string; model?: ModelInfo; remaining?: number; message?: string };
+          const ev = JSON.parse(line) as { t: string; v?: string; model?: ModelInfo; remaining?: number; message?: string; plan?: PlanState };
           if (ev.t === "meta") {
             if (ev.remaining != null) setRemaining(ev.remaining);
+            if (ev.plan !== undefined) setPlan(ev.plan);
             if (ev.model) {
               setLastModel(ev.model);
               patch((m) => ({ ...m, model: ev.model!.label }));
@@ -163,6 +191,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
       }
       flush();
       patch((m) => ({ ...m, content: acc, streaming: false }));
+      if (plan) loadPlan();
     } catch (e) {
       if (ctrl.signal.aborted) patch((m) => ({ ...m, streaming: false, error: m.content ? undefined : t("Generation stopped.") }));
       else patch((m) => ({ ...m, streaming: false, error: t("Lost the connection to the server.") }));
@@ -330,6 +359,12 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
       )}
 
       <main className="relative m-0 flex min-w-0 flex-1 flex-col overflow-hidden bg-panel md:my-2.5 md:mr-2.5 md:rounded-[14px] md:border md:border-line/70">
+        {paidNote && (
+          <div role="status" className="absolute inset-x-0 top-2 z-30 mx-auto w-fit max-w-[92%] rounded-full border border-[#2563eb]/40 bg-[#0b1530] px-4 py-2 text-[13px] text-[#cfe0ff] shadow-lg">
+            {paidNote === "done" ? t("Payment confirmed. Your plan is active.") : t("Waiting for the network to confirm your payment. This page updates by itself.")}
+            {paidNote === "done" && <button onClick={() => setPaidNote(null)} className="ml-3 underline">{t("Close")}</button>}
+          </div>
+        )}
         <header className="relative flex h-[56px] shrink-0 items-center justify-center px-14">
           <div className="absolute left-3 flex items-center gap-1">
             <button onClick={() => setMobileSide(true)} aria-label={t("Open menu")} className="rounded-lg p-2 text-muted hover:bg-raised hover:text-fg md:hidden"><Menu className="h-[18px] w-[18px]" /></button>
@@ -371,7 +406,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
                   initialText={initialText}
                   autoFocus
                   settings={settings} setSettings={setSettings} models={models} busy={false}
-                  remaining={remaining} limit={limit} onSend={send} onStop={stop}
+                  remaining={remaining} limit={limit} plan={plan} onSend={send} onStop={stop}
                   onOwnKey={ownKeyHost ? () => setPanel("models") : undefined}
                   onFilesRead={(a) => setFiles((f) => [...f, ...a])}
                   placeholder={t("Ask anything")}
@@ -391,7 +426,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
               <Composer
                 key={active.id}
                 settings={settings} setSettings={setSettings} models={models} busy={busy}
-                remaining={remaining} limit={limit} onSend={send} onStop={stop}
+                remaining={remaining} limit={limit} plan={plan} onSend={send} onStop={stop}
                   onOwnKey={ownKeyHost ? () => setPanel("models") : undefined}
                 onFilesRead={(a) => setFiles((f) => [...f, ...a])}
                 placeholder={t("Ask a follow-up")}

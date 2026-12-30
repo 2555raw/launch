@@ -6,7 +6,7 @@ import { useT } from "../AppState";
 export function Footer() {
   const t = useT();
   const cols: [string, [string, string][]][] = [
-    [t("Product"), [[t("Chat"), "/chat"], [t("Models"), "/#models"], ["Robinhood Chain", "/#chain"], [t("Privacy"), "/privacy"]]],
+    [t("Product"), [[t("Chat"), "/chat"], [t("Models"), "/models"], [t("Pricing"), "/pricing"], ["Robinhood Chain", "/#chain"], [t("Privacy"), "/privacy"]]],
     [t("Developers"), [[t("Documentation"), "/docs"], [t("Install"), "/docs#install"], [t("Deploy"), "/docs#deploy"], [t("Architecture"), "/docs#architecture"]]],
     [t("Legal"), [[t("Terms"), "/terms"], [t("Privacy"), "/privacy"]]],
   ];

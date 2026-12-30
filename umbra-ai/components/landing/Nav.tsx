@@ -20,6 +20,7 @@ export function Nav({ signedIn, social }: { signedIn: boolean; social: { x: stri
     [t("Product"), "/#product"],
     [t("Models"), "/models"],
     [t("Developers"), "/docs"],
+    [t("Pricing"), "/pricing"],
     [t("Roadmap"), "/roadmap"],
   ];
   return (

@@ -3,8 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUp, FileText, Loader2, Lock, MessageSquare, Mic, Plus, Square, X } from "lucide-react";
 import { ModelMenu } from "./ModelMenu";
 import { useApp } from "../AppState";
-import { uid, type Attachment, type ModelInfo, type Settings } from "./types";
+import { uid, type Attachment, type ModelInfo, type PlanState, type Settings } from "./types";
 
+const PLAN_NAMES: Record<string, string> = { pro: "Pro", proplus: "Pro+", max: "Max" };
 const TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|jsonl|xml|yaml|yml|toml|ini|log|html|css|scss|js|jsx|ts|tsx|mjs|cjs|py|rb|go|rs|java|kt|swift|c|h|cpp|hpp|cs|php|sh|bash|zsh|sql|r|lua|dart|vue|svelte|env\.example)$/i;
 const MAX_TEXT = 512 * 1024;
 const MAX_IMG = 5 * 1024 * 1024;
@@ -16,6 +17,8 @@ type Props = {
   busy: boolean;
   remaining: number | null;
   limit: number;
+  /** An active paid plan, if any. */
+  plan?: PlanState;
   onSend: (text: string, attachments: Attachment[]) => void;
   onStop: () => void;
   /** Opens the place where the user can paste their own key, when the server allows it. */
@@ -79,7 +82,7 @@ export function Composer(p: Props) {
   }
 
   function send() {
-    if (p.busy || (p.remaining === 0 && !p.settings.apiKey)) return;
+    if (p.busy || (p.remaining === 0 && !p.settings.apiKey && !p.plan)) return;
     const t = text.trim();
     if (!t && !atts.length) return;
     p.onSend(t, atts);
@@ -118,9 +121,16 @@ export function Composer(p: Props) {
       <div className="flex items-center justify-between px-5 pb-2 pt-3 text-[13px] text-muted">
         {p.settings.apiKey ? (
           <span className="text-[#8fb8ff]">{t("Using your own API key")}</span>
+        ) : p.plan ? (
+          <span className="text-[#8fb8ff]">
+            {t("{plan} plan", { plan: PLAN_NAMES[p.plan.id] || p.plan.id })} · {t("{usd} credit left", { usd: `$${p.plan.creditUsd.toFixed(2)}` })} · {t("until {date}", { date: new Date(p.plan.until).toLocaleDateString(lang === "zh" ? "zh-CN" : "en-US", { month: "short", day: "numeric" }) })}
+          </span>
         ) : (
           <span className={p.remaining === 0 ? "text-red-300" : undefined}>
             {p.remaining === 0 ? t("No free messages left") : p.remaining == null ? t("No history: this chat disappears when you close the tab") : t(p.remaining === 1 ? "{n} free message left" : "{n} free messages left", { n: p.remaining })}
+            {p.remaining != null && p.remaining <= 3 && (
+              <> · <a href="/pricing" className="underline underline-offset-2 hover:text-fg">{t("Get a plan")}</a></>
+            )}
             {p.onOwnKey && p.remaining != null && p.remaining <= 3 && (
               <> · <button type="button" onClick={p.onOwnKey} className="underline underline-offset-2 hover:text-fg">{t("Use your own key")}</button></>
             )}
@@ -197,7 +207,7 @@ export function Composer(p: Props) {
           {p.busy ? (
             <button onClick={p.onStop} aria-label={t("Stop the answer")} className="grid h-10 w-10 place-items-center rounded-full bg-fg text-[rgb(var(--panel))] transition hover:opacity-85"><Square className="h-3.5 w-3.5 fill-current" /></button>
           ) : (
-            <button onClick={send} disabled={(!text.trim() && !atts.length) || (p.remaining === 0 && !p.settings.apiKey)} aria-label={t("Send")} className="grid h-10 w-10 place-items-center rounded-full bg-fg text-[rgb(var(--panel))] transition hover:opacity-85 disabled:opacity-30"><ArrowUp className="h-[18px] w-[18px]" /></button>
+            <button onClick={send} disabled={(!text.trim() && !atts.length) || (p.remaining === 0 && !p.settings.apiKey && !p.plan)} aria-label={t("Send")} className="grid h-10 w-10 place-items-center rounded-full bg-fg text-[rgb(var(--panel))] transition hover:opacity-85 disabled:opacity-30"><ArrowUp className="h-[18px] w-[18px]" /></button>
           )}
         </div>
       </div>

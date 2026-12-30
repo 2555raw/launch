@@ -1,6 +1,6 @@
 "use client";
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { fmtPrice, groupByMaker } from "../modelGroups";
+import { fmtPrice, groupByMaker, makerOf } from "../modelGroups";
 import { AlertTriangle, CheckCircle2, ExternalLink, FileText, Image as ImageIcon, KeyRound, Loader2, RefreshCw, Search, Trash2, Wallet, X } from "lucide-react";
 import { useT } from "../AppState";
 import { ROBINHOOD_CHAIN } from "@/lib/chain";
@@ -119,7 +119,7 @@ export function ModelsPanel({ ownKeyHost, models, settings, setSettings, default
         {groups.map((g) => (
           <Fragment key={g.key}>
             <li className="flex items-center gap-2 px-1 pb-0.5 pt-4 text-[13px] font-semibold text-fg">
-              <BrandIcon brand={g.local ? "qwen" : g.brand} className="h-4 w-4" color />
+              <BrandIcon label={g.name} brand={g.local ? "qwen" : g.brand} className="h-4 w-4" color />
               {g.local ? t("Private · runs on Forgotn") : g.name}
               <span className="font-normal text-faint">{g.models.length}</span>
             </li>
@@ -129,9 +129,9 @@ export function ModelsPanel({ ownKeyHost, models, settings, setSettings, default
             selected={settings.model === m.id}
             disabled={settings.privateOnly && !m.local}
             onClick={() => setSettings({ model: m.id })}
-            icon={<BrandIcon brand={brandForModel(m.provider, m.model)} className="h-4 w-4" color />}
+            icon={<BrandIcon label={makerOf(m).name} brand={brandForModel(m.provider, m.model)} className="h-4 w-4" color />}
             title={m.label}
-            desc={`${m.local ? t("local: never leaves your infrastructure") : m.model}${m.vision ? ` · ${t("supports images")}` : ""}${!m.local && m.priceIn != null ? ` · ${t(fmtPrice(m.priceIn))} / ${t(fmtPrice(m.priceOut))} ${t("per 1M")}` : ""}`}
+            desc={`${m.local ? t("local: never leaves your infrastructure") : m.model}${m.vision ? ` · ${t("supports images")}` : ""}${m.imageOut ? ` · ${t("makes images")}` : ""}${!m.local && m.priceIn != null ? ` · ${t(fmtPrice(m.priceIn))} / ${t(fmtPrice(m.priceOut))} ${t("per 1M")}` : ""}`}
           />
             ))}
           </Fragment>

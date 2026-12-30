@@ -9,9 +9,24 @@ import { BRANDS } from "./brands.generated";
  */
 export type Brand = keyof typeof BRANDS | "ethereum" | "solana" | "local" | "api";
 
-export function BrandIcon({ brand, className = "h-4 w-4", color = false }: { brand: Brand; className?: string; color?: boolean }) {
+/** For makers with no published mark: their initial on a color picked from the name. */
+function Monogram({ label, className }: { label: string; className: string }) {
+  let h = 0;
+  for (const ch of label) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const hue = h % 360;
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <rect width="24" height="24" rx="6" fill={`hsl(${hue} 55% 42%)`} />
+      <text x="12" y="16.5" textAnchor="middle" fontSize="13" fontWeight="700" fill="#fff" fontFamily="system-ui, sans-serif">
+        {label.replace(/^[^A-Za-z0-9]+/, "").charAt(0).toUpperCase() || "?"}
+      </text>
+    </svg>
+  );
+}
+
+export function BrandIcon({ brand, className = "h-4 w-4", color = false, label }: { brand: Brand; className?: string; color?: boolean; label?: string }) {
   if (brand === "local") return <Cpu className={className} aria-hidden="true" />;
-  if (brand === "api") return <Server className={className} aria-hidden="true" />;
+  if (brand === "api") return label ? <Monogram label={label} className={className} /> : <Server className={className} aria-hidden="true" />;
   if (brand === "ethereum" || brand === "solana") {
     const icon = brand === "ethereum" ? siEthereum : siSolana;
     return (

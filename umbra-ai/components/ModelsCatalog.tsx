@@ -1,9 +1,9 @@
 "use client";
 import { useMemo, useState } from "react";
-import { ChevronDown, Eye, Lock, Search } from "lucide-react";
+import { ChevronDown, Eye, ImageIcon, Lock, Search } from "lucide-react";
 import { BrandIcon, brandForModel } from "./BrandIcon";
 import { useT } from "./AppState";
-import { fmtContext, fmtPrice, groupByMaker, type MakerGroup } from "./modelGroups";
+import { fmtContext, fmtPrice, groupByMaker, type MakerGroup, makerOf } from "./modelGroups";
 import type { ModelInfo } from "./chat/types";
 
 /** Every model the server offers, grouped by maker, with search and maker filters. */
@@ -67,7 +67,7 @@ export function ModelsCatalog({ models }: { models: ModelInfo[] }) {
         <button type="button" onClick={() => pick("all")} className={chip(maker === "all" && !privateOnly)}>{t("All")}</button>
         {top.map((g) => (
           <button key={g.key} type="button" onClick={() => pick(g.key)} className={chip(maker === g.key && !privateOnly)}>
-            <BrandIcon brand={g.brand} className="h-3.5 w-3.5" color /> {g.name}
+            <BrandIcon label={g.name} brand={g.brand} className="h-3.5 w-3.5" color /> {g.name}
           </button>
         ))}
         {rest.length > 0 && (
@@ -79,7 +79,7 @@ export function ModelsCatalog({ models }: { models: ModelInfo[] }) {
               <div className="absolute left-0 top-full z-20 mt-1.5 max-h-[360px] w-[240px] overflow-y-auto rounded-xl border border-white/[0.08] bg-[#111] p-1.5 shadow-2xl">
                 {rest.map((g) => (
                   <button key={g.key} type="button" onClick={() => pick(g.key)} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-[13.5px] text-neutral-300 hover:bg-white/[0.06] hover:text-white">
-                    <BrandIcon brand={g.brand} className="h-3.5 w-3.5" color />
+                    <BrandIcon label={g.name} brand={g.brand} className="h-3.5 w-3.5" color />
                     <span className="flex-1 truncate">{g.name}</span>
                     <span className="text-[12px] text-neutral-500">{g.models.length}</span>
                   </button>
@@ -101,7 +101,7 @@ export function ModelsCatalog({ models }: { models: ModelInfo[] }) {
       {shown.map((g) => (
         <div key={g.key} className="mt-8">
           <h2 className="flex items-center gap-2.5 px-2 text-[17px] font-semibold">
-            <BrandIcon brand={g.local ? "qwen" : g.brand} className="h-[18px] w-[18px]" color />
+            <BrandIcon label={g.name} brand={g.local ? "qwen" : g.brand} className="h-[18px] w-[18px]" color />
             {g.local ? t("Private · runs on Forgotn") : g.name}
             <span className="text-[13px] font-normal text-neutral-500">{g.models.length}</span>
           </h2>
@@ -109,7 +109,7 @@ export function ModelsCatalog({ models }: { models: ModelInfo[] }) {
             {g.models.map((m) => (
               <li key={m.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-lg px-2 py-2.5 hover:bg-white/[0.03] md:grid-cols-[minmax(0,1fr)_90px_90px_110px_110px]">
                 <span className="flex min-w-0 items-center gap-3">
-                  <BrandIcon brand={brandForModel(m.provider, m.model)} className="h-4 w-4 shrink-0" color />
+                  <BrandIcon label={makerOf(m).name} brand={brandForModel(m.provider, m.model)} className="h-4 w-4 shrink-0" color />
                   <span className="min-w-0">
                     <span className="block truncate text-[14.5px] font-medium text-white">{m.label}</span>
                     <span className="block truncate text-[12px] text-neutral-500">{g.local ? t("Never leaves Forgotn's server") : m.model}</span>
@@ -117,7 +117,8 @@ export function ModelsCatalog({ models }: { models: ModelInfo[] }) {
                 </span>
                 <span className="flex items-center gap-2 text-neutral-500">
                   {m.local && <Lock className="h-3.5 w-3.5 text-emerald-300/80" aria-label={t("Private")} />}
-                  {m.vision && <Eye className="h-3.5 w-3.5" aria-label={t("Images")} />}
+                  {m.vision && <span title={t("Reads images")}><Eye className="h-3.5 w-3.5" aria-label={t("Reads images")} /></span>}
+                  {m.imageOut && <span title={t("Makes images")}><ImageIcon className="h-3.5 w-3.5 text-sky-300/90" aria-label={t("Makes images")} /></span>}
                 </span>
                 <span className="hidden text-right font-mono text-[13px] text-neutral-300 md:block">{fmtContext(m.context)}</span>
                 <span className="hidden text-right font-mono text-[13px] text-neutral-300 md:block">{m.local ? t("Free") : t(fmtPrice(m.priceIn))}</span>

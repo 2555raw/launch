@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronRight, ChevronUp, Search, Sparkles } from "lucide-react";
 import { BrandIcon, brandForModel } from "../BrandIcon";
-import { groupByMaker } from "../modelGroups";
+import { groupByMaker, makerOf } from "../modelGroups";
 import type { ModelInfo } from "./types";
 import { useT } from "../AppState";
 
@@ -42,7 +42,7 @@ export function ModelMenu({ models, value, privateOnly, onChange, onPrivateChang
   return (
     <div ref={ref} className="relative">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-haspopup="listbox" aria-expanded={open} className="inline-flex max-w-[200px] items-center gap-1.5 rounded-lg px-2 py-1.5 text-[14px] font-medium text-fg/90 hover:bg-raised">
-        {current && value !== "auto" && <BrandIcon brand={brandForModel(current.provider, current.model)} className="h-3.5 w-3.5 shrink-0" color />}
+        {current && value !== "auto" && <BrandIcon label={makerOf(current).name} brand={brandForModel(current.provider, current.model)} className="h-3.5 w-3.5 shrink-0" color />}
         <span className="truncate">{label}</span> <ChevronUp className={`h-3.5 w-3.5 shrink-0 text-muted transition ${open ? "" : "rotate-180"}`} />
       </button>
       {open && (
@@ -61,7 +61,7 @@ export function ModelMenu({ models, value, privateOnly, onChange, onPrivateChang
                       onClick={() => setGroup(group === g.id ? null : g.id)}
                       className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-[14px] font-medium text-fg ${group === g.id ? "bg-raised" : "hover:bg-raised"}`}
                     >
-                      <BrandIcon brand={g.brand} className="h-4 w-4" color />
+                      <BrandIcon label={g.name} brand={g.brand} className="h-4 w-4" color />
                       <span className="flex-1 truncate">{g.name}</span>
                       <span className="text-[12.5px] text-muted">{g.list.length}</span>
                       <ChevronRight className="h-3.5 w-3.5 text-muted" />
@@ -109,9 +109,9 @@ function ModelRow({ m, value, privateOnly, onPick }: { m: ModelInfo; value: stri
       selected={value === m.id}
       disabled={blocked}
       onClick={() => onPick(m.id)}
-      icon={<BrandIcon brand={brandForModel(m.provider, m.model)} className="h-4 w-4" color={!blocked} />}
+      icon={<BrandIcon label={makerOf(m).name} brand={brandForModel(m.provider, m.model)} className="h-4 w-4" color={!blocked} />}
       title={m.label}
-      hint={`${m.local ? t("Local") : t("External")}${m.vision ? ` · ${t("images")}` : ""}${blocked ? ` · ${t("turn off Private to use it")}` : ""}`}
+      hint={`${m.local ? t("Local") : t("External")}${m.vision ? ` · ${t("images")}` : ""}${m.imageOut ? ` · ${t("makes images")}` : ""}${blocked ? ` · ${t("turn off Private to use it")}` : ""}`}
     />
   );
 }

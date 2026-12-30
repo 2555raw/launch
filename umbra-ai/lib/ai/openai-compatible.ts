@@ -87,6 +87,7 @@ export const openaiCompatProvider: Provider = {
         label: title || n,
         local,
         vision: c().visionModels.includes(n) || Boolean(m?.architecture?.input_modalities?.includes("image")),
+        imageOut: Boolean(m?.architecture?.output_modalities?.includes("image")) || undefined,
         maker,
         context: m?.context_length || undefined,
         priceIn: per1M(m?.pricing?.prompt),
@@ -109,6 +110,7 @@ export const openaiCompatProvider: Provider = {
           stream: true,
           temperature: opts.temperature,
           max_tokens: opts.maxTokens,
+          ...(opts.imageOut ? { modalities: ["image", "text"] } : {}),
           messages: messages.map((m) =>
             m.images?.length
               ? {
@@ -141,10 +143,20 @@ export const openaiCompatProvider: Provider = {
       const data = line.slice(5).trim();
       if (data === "[DONE]") return;
       try {
-        const j = JSON.parse(data) as { choices?: { delta?: { content?: string } }[]; error?: { message?: string } };
+        type Img = { image_url?: { url?: string } };
+        const j = JSON.parse(data) as {
+          choices?: { delta?: { content?: string; images?: Img[] }; message?: { images?: Img[] } }[];
+          error?: { message?: string };
+        };
         if (j.error) throw new ProviderError(j.error.message || "Provider error");
-        const t = j.choices?.[0]?.delta?.content;
+        const ch = j.choices?.[0];
+        const t = ch?.delta?.content;
         if (t) yield t;
+        // Generated images arrive as data: URLs. Only plain raster images are passed on.
+        for (const im of [...(ch?.delta?.images || []), ...(ch?.message?.images || [])]) {
+          const url = im?.image_url?.url;
+          if (typeof url === "string" && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(url)) yield { image: url };
+        }
       } catch (e) {
         if (e instanceof ProviderError) throw e;
       }

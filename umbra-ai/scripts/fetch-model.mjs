@@ -24,3 +24,11 @@ const tmp = file + ".part";
 await pipeline(Readable.fromWeb(res.body), fs.createWriteStream(tmp));
 fs.renameSync(tmp, file);
 console.log(`[model] ready: ${file} (${(fs.statSync(file).size / 1e6).toFixed(0)} MB)`);
+// Free the volume: remove models left over from an earlier EMBEDDED_MODEL_PATH.
+for (const f of fs.readdirSync(path.dirname(file))) {
+  const p = path.join(path.dirname(file), f);
+  if (p !== file && /\.gguf(\.part)?$/i.test(f)) {
+    fs.rmSync(p, { force: true });
+    console.log(`[model] removed old model: ${f}`);
+  }
+}

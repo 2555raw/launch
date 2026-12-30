@@ -153,6 +153,9 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
               pendingFlush = true;
               requestAnimationFrame(flush);
             }
+          } else if (ev.t === "img" && ev.v?.startsWith("data:image/")) {
+            const url = ev.v;
+            patch((m) => ({ ...m, images: [...(m.images || []), url] }));
           } else if (ev.t === "error") {
             patch((m) => ({ ...m, error: t(ev.message || "Error") }));
           }
@@ -447,7 +450,7 @@ function Message({ m, onRetry, onDelete, canRetry }: { m: Msg; onRetry: () => vo
       </div>
     );
   }
-  const thinking = m.streaming && !m.content;
+  const thinking = m.streaming && !m.content && !m.images?.length;
   return (
     <div className="group mb-8 animate-fadeUp">
       {thinking ? (
@@ -457,6 +460,15 @@ function Message({ m, onRetry, onDelete, canRetry }: { m: Msg; onRetry: () => vo
       ) : (
         m.content && <Markdown text={m.content} />
       )}
+      {m.images?.map((src, i) => (
+        <figure key={i} className="mt-3 max-w-[min(100%,520px)]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={src} alt={t("Generated image")} className="w-full rounded-2xl border border-line" />
+          <a href={src} download={`forgotn-image-${i + 1}.${src.slice(11, src.indexOf(";")) === "jpeg" ? "jpg" : src.slice(11, src.indexOf(";"))}`} className="mt-1.5 inline-block text-[13px] text-muted hover:text-fg">
+            {t("Download image")}
+          </a>
+        </figure>
+      ))}
       {m.streaming && m.content && <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulseDot rounded-sm bg-fg/70 align-middle" />}
       {m.error && (
         <div role="alert" className="mt-2 rounded-xl border border-red-500/25 bg-red-500/[0.06] px-3.5 py-2.5 text-[13.5px] text-red-300">{m.error}</div>

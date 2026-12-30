@@ -17,6 +17,8 @@ export type ModelInfo = {
   /** true = the data never leaves machines you control (this server or a private-network host). */
   local: boolean;
   vision: boolean;
+  /** true = the model can answer with images it generates. */
+  imageOut?: boolean;
   /** Who made the model, e.g. "Anthropic" (when the provider says). */
   maker?: string;
   /** Context window in tokens (when the provider says). */
@@ -32,7 +34,12 @@ export type GenerateOptions = {
   signal: AbortSignal;
   /** A key the user pasted for this request only. Never stored or logged. */
   apiKey?: string;
+  /** Ask the model for images as well as text. */
+  imageOut?: boolean;
 };
+
+/** A piece of an answer: text, or an image the model generated (a data: URL). */
+export type StreamChunk = string | { image: string };
 
 export type ProviderPolicy = {
   /** Who processes the text. */
@@ -55,7 +62,7 @@ export interface Provider {
   policy(): ProviderPolicy;
   listModels(): Promise<ModelInfo[]>;
   /** Yields text chunks. Must stop promptly when opts.signal aborts. */
-  stream(model: string, messages: ChatMessage[], opts: GenerateOptions): AsyncIterable<string>;
+  stream(model: string, messages: ChatMessage[], opts: GenerateOptions): AsyncIterable<StreamChunk>;
 }
 
 export class ProviderError extends Error {

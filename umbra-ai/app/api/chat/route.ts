@@ -103,10 +103,12 @@ export const POST = route("/api/chat", async (req, { rid }) => {
           maxTokens: body.maxTokens ?? config.ai.defaultMaxTokens,
           signal: ctrl.signal,
           apiKey: ownKey,
+          imageOut: model.imageOut,
         })) {
           if (ctrl.signal.aborted) break;
           if (chunk) produced = true;
-          send({ t: "d", v: chunk });
+          if (typeof chunk === "string") send({ t: "d", v: chunk });
+          else send({ t: "img", v: chunk.image });
         }
         if (ctrl.signal.aborted) note = "aborted";
         send({ t: "done" });

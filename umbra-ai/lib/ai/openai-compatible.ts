@@ -59,9 +59,9 @@ export const openaiCompatProvider: Provider = {
       try {
         const r = await fetchT(`${c().baseUrl}/models`, {
           headers: c().apiKey ? { authorization: `Bearer ${c().apiKey}` } : {},
-          timeoutMs: 3000,
+          timeoutMs: 8000,
         });
-        if (r.ok) names = ((await r.json()) as { data?: { id: string }[] }).data?.map((m) => m.id).slice(0, 50) || [];
+        if (r.ok) names = ((await r.json()) as { data?: { id: string }[] }).data?.map((m) => m.id).filter(Boolean).sort().slice(0, 1000) || [];
       } catch {}
     }
     return names.map((n) => ({

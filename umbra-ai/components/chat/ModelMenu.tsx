@@ -87,12 +87,12 @@ export function ModelMenu({ models, value, privateOnly, onChange, onPrivateChang
             </div>
           </div>
           {sub && !found && (
-            <div className="absolute bottom-[96px] right-full mr-1.5 hidden w-[280px] rounded-[14px] border border-line bg-surface p-1.5 shadow-2xl sm:block">
+            <div className="absolute bottom-[96px] right-full mr-1.5 hidden max-h-[60vh] w-[280px] overflow-y-auto rounded-[14px] border border-line bg-surface p-1.5 shadow-2xl sm:block">
               {sub.list.map((m) => <ModelRow key={m.id} m={m} value={value} privateOnly={privateOnly} onPick={pick} />)}
             </div>
           )}
           {sub && !found && (
-            <div className="mt-1.5 rounded-[14px] border border-line bg-surface p-1.5 shadow-2xl sm:hidden">
+            <div className="mt-1.5 max-h-[45vh] overflow-y-auto rounded-[14px] border border-line bg-surface p-1.5 shadow-2xl sm:hidden">
               {sub.list.map((m) => <ModelRow key={m.id} m={m} value={value} privateOnly={privateOnly} onPick={pick} />)}
             </div>
           )}

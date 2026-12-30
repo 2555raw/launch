@@ -15,7 +15,7 @@ export const providers: Provider[] = [embeddedProvider, ollamaProvider, openaiCo
 let cache: { at: number; models: ModelInfo[] } | null = null;
 
 export async function listModels(force = false): Promise<ModelInfo[]> {
-  if (!force && cache && Date.now() - cache.at < 15_000) return cache.models;
+  if (!force && cache && Date.now() - cache.at < (cache.models.length > 1 ? 300_000 : 15_000)) return cache.models;
   const all = await Promise.all(providers.filter((p) => p.configured()).map((p) => p.listModels().catch(() => [])));
   const models = all.flat();
   cache = { at: Date.now(), models };

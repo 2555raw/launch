@@ -12,6 +12,7 @@ import { Logo } from "../Logo";
 import { Markdown } from "./Markdown";
 import { Composer } from "./Composer";
 import { LibraryPanel, ModelsPanel, PrivacyPanel, SearchPanel, WalletPanel } from "./Panels";
+import { Paywall } from "./Paywall";
 import { uid, type Attachment, type Conversation, type ModelInfo, type Msg, type Settings, type PlanState } from "./types";
 
 type User = { id: string; method: string; label: string; sessionExpiresAt: number };
@@ -35,6 +36,9 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
   const [ownKeyHost, setOwnKeyHost] = useState<string | null>(null);
   const [plan, setPlan] = useState<PlanState>(null);
   const [paidNote, setPaidNote] = useState<"waiting" | "done" | null>(null);
+  const [paywall, setPaywall] = useState(false);
+  const [planLoaded, setPlanLoaded] = useState(false);
+  const outOfFree = remaining === 0 && !plan && !settings.apiKey;
   const [panel, setPanel] = useState<Panel>(null);
   const [sideOpen, setSideOpen] = useState(true);
   const [mobileSide, setMobileSide] = useState(false);
@@ -70,11 +74,17 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
     if (window.innerWidth < 900) setSideOpen(false);
   }, [loadModels]);
 
+  // Out of free messages and no plan: ask for a plan right away.
+  useEffect(() => {
+    if (planLoaded && outOfFree && paidNote !== "waiting") setPaywall(true);
+  }, [planLoaded, outOfFree, paidNote]);
+
   // The account's plan. After a payment (?paid=1), check until the network confirms it.
   const loadPlan = useCallback(async () => {
     const j = await fetch("/api/billing").then((r) => r.json()).catch(() => null);
     const me = j?.me;
     setPlan(me?.active ? { id: me.plan, creditUsd: me.creditUsd, until: me.until } : null);
+    setPlanLoaded(true);
     return Boolean(me?.active);
   }, []);
   useEffect(() => {
@@ -144,6 +154,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
       if (!r.ok || !r.body) {
         const j = await r.json().catch(() => ({}));
         if (typeof j.remaining === "number") setRemaining(j.remaining);
+        if (r.status === 402 && !j.plan) setPaywall(true);
         const hint = r.status === 402 && !j.plan ? ` ${t("Get a plan on the Pricing page to keep chatting.")}` : "";
         patch((m) => ({ ...m, streaming: false, error: t(j.error || `Error ${r.status}`) + hint }));
         return;
@@ -359,6 +370,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
       )}
 
       <main className="relative m-0 flex min-w-0 flex-1 flex-col overflow-hidden bg-panel md:my-2.5 md:mr-2.5 md:rounded-[14px] md:border md:border-line/70">
+        {paywall && !plan && <Paywall limit={limit} onClose={() => setPaywall(false)} />}
         {paidNote && (
           <div role="status" className="absolute inset-x-0 top-2 z-30 mx-auto w-fit max-w-[92%] rounded-full border border-[#2563eb]/40 bg-[#0b1530] px-4 py-2 text-[13px] text-[#cfe0ff] shadow-lg">
             {paidNote === "done" ? t("Payment confirmed. Your plan is active.") : t("Waiting for the network to confirm your payment. This page updates by itself.")}
@@ -406,7 +418,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
                   initialText={initialText}
                   autoFocus
                   settings={settings} setSettings={setSettings} models={models} busy={false}
-                  remaining={remaining} limit={limit} plan={plan} onSend={send} onStop={stop}
+                  remaining={remaining} limit={limit} plan={plan} onPaywall={() => setPaywall(true)} onSend={send} onStop={stop}
                   onOwnKey={ownKeyHost ? () => setPanel("models") : undefined}
                   onFilesRead={(a) => setFiles((f) => [...f, ...a])}
                   placeholder={t("Ask anything")}
@@ -426,7 +438,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
               <Composer
                 key={active.id}
                 settings={settings} setSettings={setSettings} models={models} busy={busy}
-                remaining={remaining} limit={limit} plan={plan} onSend={send} onStop={stop}
+                remaining={remaining} limit={limit} plan={plan} onPaywall={() => setPaywall(true)} onSend={send} onStop={stop}
                   onOwnKey={ownKeyHost ? () => setPanel("models") : undefined}
                 onFilesRead={(a) => setFiles((f) => [...f, ...a])}
                 placeholder={t("Ask a follow-up")}

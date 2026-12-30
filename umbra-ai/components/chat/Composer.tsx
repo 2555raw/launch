@@ -19,6 +19,8 @@ type Props = {
   limit: number;
   /** An active paid plan, if any. */
   plan?: PlanState;
+  /** Opens the plan picker. */
+  onPaywall?: () => void;
   onSend: (text: string, attachments: Attachment[]) => void;
   onStop: () => void;
   /** Opens the place where the user can paste their own key, when the server allows it. */
@@ -121,6 +123,10 @@ export function Composer(p: Props) {
       <div className="flex items-center justify-between px-5 pb-2 pt-3 text-[13px] text-muted">
         {p.settings.apiKey ? (
           <span className="text-[#8fb8ff]">{t("Using your own API key")}</span>
+        ) : p.remaining === 0 && !p.plan ? (
+          <span className="text-red-300">
+            {t("No free messages left")} · <button type="button" onClick={p.onPaywall} className="font-semibold text-[#8fb8ff] underline underline-offset-2 hover:text-fg">{t("Get a plan to keep chatting")}</button>
+          </span>
         ) : p.plan ? (
           <span className="text-[#8fb8ff]">
             {t("{plan} plan", { plan: PLAN_NAMES[p.plan.id] || p.plan.id })} · {t("{usd} credit left", { usd: `$${p.plan.creditUsd.toFixed(2)}` })} · {t("until {date}", { date: new Date(p.plan.until).toLocaleDateString(lang === "zh" ? "zh-CN" : "en-US", { month: "short", day: "numeric" }) })}

@@ -1334,7 +1334,7 @@
     cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px';
     const g = cv.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, W, H);
     const cs = candles(), info = $('#tkOhlc');
-    const css = getComputedStyle(document.body), mut = '#6f6f78', line = 'rgba(255,255,255,.07)', up = '#2bd47d', dn = '#ff4d4d';
+    const css = getComputedStyle(document.body), mut = '#6f6f78', line = 'rgba(255,255,255,.07)', up = '#34c759', dn = '#ff4d4d';
     if (!cs.length) { g.fillStyle = mut; g.font = '13px ' + css.fontFamily; g.textAlign = 'center'; g.fillText(t('tk.noTrades'), W / 2, H / 2); info.textContent = ''; return; }
     const R = 74, B = 22, cw = W - R, ch = H - B - 8;
     let hi = Math.max(...cs.map(c => c.h)), lo = Math.min(...cs.map(c => c.l));

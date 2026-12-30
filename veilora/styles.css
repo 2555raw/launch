@@ -356,7 +356,7 @@ html[lang="zh"] .pad-h{letter-spacing:0}
 .trend-name .rank{color:rgba(236,236,240,.6);margin-right:2px}
 .trend-mc{font-size:20px;color:#fff;font-weight:700;letter-spacing:-.02em}
 .trend-mc small,.prow small.up,.prow small.down{font-family:var(--mono);font-size:12px;font-weight:400;color:rgba(236,236,240,.65)}
-small.up{color:#7ee2a8!important}
+small.up{color:#5ee07a!important}
 small.down{color:var(--coral)!important}
 .trend-meta{font-family:var(--mono);font-size:12px;color:rgba(236,236,240,.55)}
 .tick{font-family:var(--sans);font-size:12px;text-transform:uppercase;color:rgba(236,236,240,.6);letter-spacing:.03em}
@@ -1190,12 +1190,12 @@ html.bare .docs-rail{top:24px}
 html.day .facts{background-color:#000!important}
 .split-h.dark{color:#f2f2f2!important}
 /* day mode: keep the red artwork and logo in their real colours */
-html.day .band-cube,html.day .split-cube,html.day .facts-disc,html.day .brand-mark,html.day .side .brand-mark,html.day .tiles-mark,html.day .hex-orbit .chip .bar{filter:invert(1) hue-rotate(180deg)}
+html.day .band-cube,html.day .split-cube,html.day .facts-disc,html.day .hex-orbit .chip .bar{filter:invert(1) hue-rotate(180deg)}
 /* day mode: push saturation after the inversion so reds read as red, not pink; pictures undo it exactly */
 html.day{filter:invert(1) hue-rotate(180deg) saturate(4)!important}
-html.day img,html.day canvas,html.day video,html.day #pkQr,html.day .tok-ico,html.day .th-prev,html.day .th-sw button,html.day .th-hexbox input[type=color],html.day .ct-bar button[data-pm]::before,html.day .band-cube,html.day .split-cube,html.day .facts-disc,html.day .brand-mark,html.day .side .brand-mark{filter:saturate(.25) hue-rotate(180deg) invert(1)!important}
+html.day img,html.day canvas,html.day video,html.day #pkQr,html.day .tok-ico,html.day .th-prev,html.day .th-sw button,html.day .th-hexbox input[type=color],html.day .ct-bar button[data-pm]::before,html.day .band-cube,html.day .split-cube,html.day .facts-disc{filter:saturate(.25) hue-rotate(180deg) invert(1)!important}
 html.day{filter:invert(1) hue-rotate(180deg) saturate(2.6)!important}
-html.day img,html.day canvas,html.day video,html.day #pkQr,html.day .th-prev,html.day .th-sw button,html.day .th-hexbox input[type=color],html.day .ct-bar button[data-pm]::before,html.day .band-cube,html.day .split-cube,html.day .facts-disc,html.day .brand-mark,html.day .side .brand-mark{filter:saturate(.385) hue-rotate(180deg) invert(1)!important}
+html.day img,html.day canvas,html.day video,html.day #pkQr,html.day .th-prev,html.day .th-sw button,html.day .th-hexbox input[type=color],html.day .ct-bar button[data-pm]::before,html.day .band-cube,html.day .split-cube,html.day .facts-disc{filter:saturate(.385) hue-rotate(180deg) invert(1)!important}
 html.day .tok-ico{filter:none!important}
 /* neutral greys in day mode so the boosted saturation does not tint them */
 html.day{--t-shell:#000;--t-main:#000;--t-card:#121212;--t-line:#2a2a2a;--t-deep:#0c0c0c}
@@ -1279,7 +1279,7 @@ html.day body.app-mode .statusbar{background:#0f0f11!important}
 .tk-stats b{font:500 13px var(--mono,ui-monospace,monospace);white-space:nowrap}
 .tk-liq{display:flex;justify-content:space-between;border-top:1px solid #1f1f23;padding-top:10px;color:#7c7c85;font-size:11.5px}
 .tk-liq small:last-child{font-family:var(--mono,ui-monospace,monospace);color:#c9c9cf}
-.up{color:#2bd47d!important}.down{color:#ff4d4d!important}
+.up{color:#34c759!important}.down{color:#ff4d4d!important}
 .tk-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 0;color:#8b8b93;text-align:center}
 
 /* home discover */
@@ -1383,12 +1383,12 @@ html.day body.app-mode .statusbar{background:#0f0f11!important}
 .field textarea:focus{border-color:rgba(255,255,255,.3)}
 
 /* ---------- post-quantum signatures ---------- */
-.tk-pqb{font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.04em;padding:1px 5px;border-radius:4px;border:1px solid rgba(43,212,125,.45);color:#2bd47d;vertical-align:1px}
+.tk-pqb{font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.04em;padding:1px 5px;border-radius:4px;border:1px solid rgba(52,199,89,.45);color:#34c759;vertical-align:1px}
 .tk-pq{padding:18px}
 .pq-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
 .pq-h b{font-size:14px}
 .pq-st{font-size:12px;color:#8b8b93;font-family:var(--mono)}
-.pq-st.ok{color:#2bd47d}.pq-st.bad{color:#ff4d4d}
+.pq-st.ok{color:#34c759}.pq-st.bad{color:#ff4d4d}
 .pq-alg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .pq-alg span{font-family:var(--mono);font-size:10.5px;padding:3px 7px;border:1px solid var(--line-d);border-radius:5px;color:#b9b9c0}
 .pq-list{list-style:none;margin:0;padding:0}
@@ -1396,7 +1396,7 @@ html.day body.app-mode .statusbar{background:#0f0f11!important}
 .pq-list li:last-child{border-bottom:0}
 .pq-list i{flex:0 0 14px;height:14px;margin-top:2px;border-radius:50%;border:1.5px solid #3a3a42;position:relative}
 .pq-list li.run i{border-color:#8b8b93;border-top-color:transparent;animation:pqspin .8s linear infinite}
-.pq-list li.ok i{background:#2bd47d;border-color:#2bd47d}
+.pq-list li.ok i{background:#34c759;border-color:#34c759}
 .pq-list li.ok i::after{content:"";position:absolute;left:3.5px;top:1px;width:3px;height:6px;border:solid #0b0b0d;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
 .pq-list li.bad i{background:#ff4d4d;border-color:#ff4d4d}
 .pq-list li.warn i{background:#f5b041;border-color:#f5b041}
@@ -1437,5 +1437,15 @@ html.day body.app-mode .statusbar{background:#0f0f11!important}
 .tk-cat{font-style:normal;margin-left:8px;padding:0 6px;border-radius:4px;border:1px solid var(--line-d);font-size:11px;color:#b9b9c0;font-family:var(--sans)}
 .disc.slide{min-height:0}.disc-in{padding:64px 36px 64px}
 
-.tiles-mark{filter:drop-shadow(0 0 40px rgba(108,98,158,.45))}
-.brand-mark svg{border-radius:4px}
+/* logo: pixel glyph only, follows the text colour (day mode flips it with the page) */
+.brand-mark{color:#fff}
+.brand-mark{width:28px;height:28px}
+.top .brand-mark{width:22px;height:22px}
+.brand.small .brand-mark{width:20px;height:20px}
+body.app-mode .side .brand-mark,body.app-mode .side .brand-mark svg{width:19px;height:19px}
+.tiles-mark{color:#ececf0;filter:none;width:150px;height:150px}
+
+/* gains: a true green. Day mode runs through the page filter, so these values come out as #14a33b */
+html.day .up,html.day small.up,html.day .pq-st.ok,html.day .tk-pqb{color:#5a9169!important}
+html.day .tk-pqb{border-color:rgba(90,145,105,.5)}
+html.day .pq-list li.ok i{background:#5a9169;border-color:#5a9169}

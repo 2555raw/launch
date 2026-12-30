@@ -36,8 +36,23 @@ export function BrandIcon({ brand, className = "h-4 w-4", color = false }: { bra
 }
 
 /** Picks the logo for a model from its name (and provider). */
+/** Model makers as named in "maker/model" ids (OpenRouter and similar). */
+const MAKERS: Record<string, Brand> = {
+  openai: "openai", anthropic: "claude", qwen: "qwen", mistralai: "mistral", deepseek: "deepseek", "z-ai": "zai", zhipuai: "zai",
+  meta: "meta", "meta-llama": "meta", moonshotai: "kimi", nvidia: "nvidia", "x-ai": "grok", tencent: "hunyuan", amazon: "nova",
+  openrouter: "openrouter", minimax: "minimax", "aion-labs": "aionlabs", cohere: "cohere", perplexity: "perplexity", inclusionai: "ling",
+  xiaomi: "xiaomimimo", upstage: "upstage", liquid: "liquid", "bytedance-seed": "doubao", bytedance: "bytedance", morph: "morph",
+  stepfun: "stepfun", "stepfun-ai": "stepfun", baidu: "wenxin", rekaai: "reka", relace: "relace", perceptron: "perceptron", reflection: "reflection",
+  fireworks: "fireworks", "ibm-granite": "ibm", ibm: "ibm", cognitivecomputations: "dolphin", microsoft: "microsoft", typesafe: "typesafeai",
+  sakana: "sakana", "arcee-ai": "arcee", nousresearch: "nousresearch", ai21: "ai21", inception: "inception", inflection: "inflection",
+  baichuan: "baichuan", "01-ai": "yi", google: "gemini",
+};
+
 export function brandForModel(provider: string, model: string): Brand {
   const n = model.toLowerCase();
+  const maker = n.includes("/") ? n.split("/")[0].replace(/^~/, "") : "";
+  if (maker === "google" && n.includes("gemma")) return "gemma";
+  if (maker && MAKERS[maker]) return MAKERS[maker];
   if (n.includes("claude") || provider === "anthropic") return "claude";
   if (/(^|[/:-])(gpt|o1|o3|o4|chatgpt)|openai\//.test(n) || n.startsWith("gpt")) return "openai";
   if (n.includes("qwen") || n.includes("qwq")) return "qwen";

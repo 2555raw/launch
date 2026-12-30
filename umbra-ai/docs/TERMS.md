@@ -1,6 +1,6 @@
 # Terms of Service
 
-Last updated: December 29, 2026
+Last updated: December 30, 2026
 
 These Terms of Service ("Terms") govern your access to and use of Forgotn, including the website at forgotn.xyz, the chat application and any related services (together, the "Service"). In these Terms, "Forgotn", "we", "us" and "our" mean the operator of the Service, and "you" means the person using it.
 
@@ -40,6 +40,8 @@ You can sign in with a wallet on Robinhood Chain, with a passkey or with a secre
 
 Each account receives a fixed number of free messages, shown above the message box. When they are used up, the account cannot send more messages unless we decide otherwise. We may also apply short-term rate limits to protect the Service. Creating additional accounts to get around these limits is not allowed.
 
+If you add your own API key for an external provider, messages sent with it do not use your free messages. That provider bills you directly under its own terms, and you are responsible for the key and for what it is used for.
+
 ## 6. Acceptable use
 
 You agree not to use the Service to:
@@ -66,7 +68,7 @@ You are responsible for your Input and must have the right to submit it.
 
 ## 9. Our intellectual property
 
-The Service, including its software, design, name and logo, belongs to Forgotn or its licensors and is protected by law. These Terms do not grant you any right to use our name, logo or branding. Third-party names and logos shown in the Service belong to their owners and are used only to indicate compatibility.
+The Service's source code is open source and available under the MIT License at [github.com/TryForgotn](https://github.com/TryForgotn). That license governs your use of the code. The Forgotn name, logo and branding belong to Forgotn and are not covered by it: neither the license nor these Terms grant you any right to use them. Third-party names and logos shown in the Service belong to their owners and are used only to indicate compatibility.
 
 ## 10. Third-party services
 

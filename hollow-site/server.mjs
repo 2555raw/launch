@@ -24,7 +24,8 @@ const DATA = resolve(process.env.DATA_DIR || './data')
 mkdirSync(join(DATA, 'img'), { recursive: true })
 
 /* ---------------- chain ---------------- */
-const RPCS = ['https://bsc-dataseed.binance.org', 'https://bsc-rpc.publicnode.com', 'https://bsc-dataseed1.defibit.io']
+// RPC_URL (one or more, comma separated) replaces the public nodes, e.g. with a paid one
+const RPCS = process.env.RPC_URL ? process.env.RPC_URL.split(',').map(x => x.trim()).filter(Boolean) : ['https://bsc-dataseed.binance.org', 'https://bsc-rpc.publicnode.com', 'https://bsc-dataseed1.defibit.io']
 const ROUTER = '0x10ED43C718714eb63d5aA57B78B54704E256024E'
 const FACTORY = '0xcA143Ce32Fe78f1f7019d7d551a6402fC5350c73'
 const WBNB = '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c'
@@ -114,12 +115,12 @@ async function scan(from, to, only, countVolume) {
 }
 // New listings: read their history from roughly the launch time up to where
 // the shared scan already is, so holders and trades start complete.
-async function backfill(latest) {
+async function backfill(upto) {
   for (const l of launches.filter(x => !x.filled)) {
     try {
-      const upto = stats.lastBlock || latest
       let start = l.block ? l.block - 20 : upto - Math.ceil((Date.now() - l.createdAt) / BLOCK_MS) - 400
       if (upto - start > 300000) start = upto - 300000
+      if (start < 0) start = 0
       detail[l.address] = { trades: [], mins: {}, bal: {} }
       await scan(start, upto, [l], false)
       // the trades scan runs oldest first, so put newest first again
@@ -156,10 +157,11 @@ async function poll() {
     // volume, trades, candles and holders from logs, never more than ~3000 blocks per poll
     if (launches.length) {
       const latest = await provider.getBlockNumber()
-      if (!stats.lastBlock) stats.lastBlock = latest - 50
-      await backfill(latest)
+      if (!stats.lastBlock) stats.lastBlock = Math.max(0, latest - 50)
+      await backfill(stats.lastBlock)
       let from = stats.lastBlock ? stats.lastBlock + 1 : latest - 50
       if (latest - from > 3000) from = latest - 3000
+      if (from < 0) from = 0
       await scan(from, latest, null, true)
       stats.lastBlock = latest
     }
@@ -243,8 +245,15 @@ function limited(ip) {
   list.push(now); hits.set(ip, list)
   return list.length > 30
 }
-async function list(body) {
-  const address = ethers.getAddress(String(body.address || '').toLowerCase())
+// One listing per address at a time, so two requests for the same token can't both add it.
+const listing = new Map()
+function list(body) {
+  let address
+  try { address = ethers.getAddress(String(body.address || '').toLowerCase()) } catch { return Promise.reject(new Error('Bad address')) }
+  if (!listing.has(address)) listing.set(address, listOne(address, body).finally(() => listing.delete(address)))
+  return listing.get(address)
+}
+async function listOne(address, body) {
   const existing = launches.find(l => l.address === address)
   if (existing) return existing
   const code = await provider.getCode(address)

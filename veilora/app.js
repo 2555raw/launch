@@ -673,9 +673,9 @@
     if (buy == null) throw new Error(t('err.buy'));
     let to = $('#lTo').value.trim();
     if (to) { to = addrOk(to); if (!to) throw new Error(t('err.to')); }
-    const desc = $('#lDesc').value.trim().slice(0, 280), cat = ($('#lCat input:checked') || {}).value || 'meme', x = $('#lX').value.trim(), tg = $('#lTg').value.trim(), web = $('#lWeb').value.trim();
+    const desc = $('#lDesc').value.trim().slice(0, 280), x = $('#lX').value.trim(), tg = $('#lTg').value.trim(), web = $('#lWeb').value.trim();
     if (web && !/^https:\/\/[^\s]+\.[^\s]+$/i.test(web)) throw new Error(t('err.web'));
-    return { name, symbol, supply: supplyS, liq: liq.toString(), pool, buy: buy.toString(), to: to || null, burn: $('#lBurn').checked, desc, cat, x, tg, web };
+    return { name, symbol, supply: supplyS, liq: liq.toString(), pool, buy: buy.toString(), to: to || null, burn: $('#lBurn').checked, desc, x, tg, web };
   }
 
   $('#launchForm').addEventListener('submit', async e => {
@@ -872,7 +872,7 @@
   async function listOnPad() {
     if (!launch || !launch.token || launch.listed) return renderListed();
     try {
-      const r = await fetch('/api/launches', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ address: launch.token, image: launch.image || null, desc: launch.params.desc || '', cat: launch.params.cat || 'meme', x: launch.params.x || '', tg: launch.params.tg || '', web: launch.params.web || '' }) });
+      const r = await fetch('/api/launches', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ address: launch.token, image: launch.image || null, desc: launch.params.desc || '', x: launch.params.x || '', tg: launch.params.tg || '', web: launch.params.web || '' }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || r.status);
       launch.listed = true; saveLaunch();
@@ -1103,7 +1103,6 @@
     const all = list.slice();
     if (q) list = list.filter(l => l.name.toLowerCase().includes(q) || l.symbol.toLowerCase().includes(q) || l.address.toLowerCase() === q);
     if (pad.soc) list = list.filter(hasSoc);
-    if (pad.cat) list = list.filter(l => (l.cat || 'meme') === pad.cat);
     const sorters = { mcap: (a, b) => b.mcapUsd - a.mcapUsd, vol: (a, b) => b.vol24Usd - a.vol24Usd, new: (a, b) => b.createdAt - a.createdAt, gain: (a, b) => b.change24 - a.change24 };
     list.sort(sorters[pad.sort]);
 
@@ -1177,7 +1176,7 @@
     const c = pct(l.change24);
     return `<a class="tk-card" href="#/token/${l.address}">
       <span class="tk-top">${tokenImg(l, 'tk-img')}<span class="tk-nm"><b>${esc(l.name)}</b><small>$${esc(l.symbol)}${l.pq ? ' <i class="tk-pqb" title="ML-DSA-65 + SLH-DSA">PQ</i>' : ''}</small></span><svg class="tk-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg></span>
-      <span class="tk-meta"><span>${when(l.createdAt)}<i class="tk-cat">${t('cat.' + (l.cat || 'meme'))}</i></span><span>${hasSoc(l) ? `<i class="tk-soc">${t('tk.socials')}</i>` : ''}${l.holders ? `${l.holders} ${t('tk.holdersS')}` : ''}</span></span>
+      <span class="tk-meta"><span>${when(l.createdAt)}</span><span>${hasSoc(l) ? `<i class="tk-soc">${t('tk.socials')}</i>` : ''}${l.holders ? `${l.holders} ${t('tk.holdersS')}` : ''}</span></span>
       <span class="tk-stats">
         <span><small>${t('tk.mcap')}</small><b>${usd(l.mcapUsd)}</b></span>
         <span><small>${t('tk.vol')}</small><b>${usd(l.vol24Usd)}</b></span>
@@ -1215,7 +1214,6 @@
   $('#discQ').addEventListener('input', e => { disc.q = e.target.value; renderDisc(); });
 
   $('#padSoc').addEventListener('change', e => { pad.soc = e.target.checked; renderPad(); });
-  $('#padCat').addEventListener('change', e => { pad.cat = e.target.value; renderPad(); });
   $('#padRef').addEventListener('click', e => { e.currentTarget.classList.add('spin'); loadPad().finally(() => setTimeout(() => $('#padRef').classList.remove('spin'), 400)); });
 
   /* ---------------- post-quantum signatures ---------------- */
@@ -1394,7 +1392,7 @@
         <div class="tk-id">
           <h1>${esc(d.name)} <small>$${esc(d.symbol)}</small></h1>
           <div class="tk-sub"><button type="button" class="tk-ca" id="tkCopy" title="${d.address}"><span class="mono">${short(d.address)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/></svg></button>
-          <span class="tk-pill">${t('cat.' + (d.cat || 'meme'))}</span><span class="tk-pill">PancakeSwap V2</span><span class="tk-pill">${t('tk.tax0')}</span>
+          <span class="tk-pill">PancakeSwap V2</span><span class="tk-pill">${t('tk.tax0')}</span>
           ${soc.map(([n, u]) => `<a class="tk-pill link" href="${esc(u)}" target="_blank" rel="noopener nofollow">${n} ↗</a>`).join('')}</div>
         </div>
         <button type="button" class="tk-share" id="tkShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.9 7.6-3.8M8.2 13.1l7.6 3.8"/></svg><span>${t('tk.share')}</span></button>

@@ -1722,7 +1722,9 @@
     const k = curKey(), el = $('#sideKey'); if (!el) return;
     el.hidden = !k; if (!k) return;
     $('#sideKeyAddr').textContent = k.address.slice(0, 6) + '…' + k.address.slice(-4);
-    $('#sideKeyBal').textContent = (pk.bal == null ? '—' : fmt(ethers.formatEther(pk.bal), 4)) + ' BNB';
+    const b = pk.bal == null ? null : Number(ethers.formatEther(pk.bal)), px = (() => { try { return bnbUsd || (pad.data && pad.data.bnbUsd) || 0; } catch { return 0; } })();
+    $('#sideKeyBal').textContent = b == null ? '—' : b.toFixed(4);
+    $('#sideKeyUsd').textContent = b == null || !px ? '' : '≈ $' + (b * px).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
   $$('.side-nav [data-act]').forEach(a => a.addEventListener('click', () => {
     const act = a.dataset.act;

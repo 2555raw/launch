@@ -1,6 +1,7 @@
 import { config } from "@/lib/config";
 import { Aurora } from "@/components/Aurora";
 import { AuroraCurtains } from "@/components/AuroraCurtains";
+import { ContractAddress } from "@/components/landing/ContractAddress";
 import { Nav } from "@/components/landing/Nav";
 import { HeroComposer } from "@/components/landing/HeroComposer";
 import { ModelsRow } from "@/components/landing/ModelsRow";
@@ -37,6 +38,11 @@ export default async function Home() {
             {t("leading models.")}
           </h1>
           <p className="mt-5 text-[15px] text-white/90 sm:text-[16px]">{t("AI with no memory and no history. Local by default, external only if you turn it on.")}</p>
+          {config.token.address && (
+            <div className="mt-5">
+              <ContractAddress address={config.token.address} symbol={config.token.symbol || undefined} />
+            </div>
+          )}
           <div className="mt-8 w-full">
             <HeroComposer signedIn={signedIn} />
           </div>

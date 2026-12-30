@@ -339,6 +339,8 @@ export const zh: Record<string, string> = {
   "Free messages work with Private mode and the cheaper models. Get a plan to use every model. Pay once with any crypto.": "免费消息可用于私密模式和较便宜的模型。购买套餐即可使用所有模型。用任意加密货币一次付款。",
   "This model needs a plan. Free messages work with Private mode and the cheaper models.": "此模型需要套餐。免费消息可用于私密模式和较便宜的模型。",
   "Your active plan and its credit end too, with no refund.": "你的有效套餐及其额度也会一并终止，不予退款。",
+  "Copy contract address": "复制合约地址",
+  "View on the explorer": "在浏览器中查看",
   "{n} free messages left": "还剩 {n} 条免费消息",
   "{n} free message left": "还剩 {n} 条免费消息",
   "Type your question": "输入你的问题",

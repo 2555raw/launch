@@ -69,6 +69,11 @@ export const config = {
   isProd,
   appUrl: (env.APP_URL || "http://localhost:3000").replace(/\/$/, ""),
   appName: env.APP_NAME || "Forgotn",
+  /** The token's contract address on Robinhood Chain, shown on the home page. Hidden when empty. */
+  token: {
+    address: /^0x[0-9a-fA-F]{40}$/.test((env.TOKEN_CA || "").trim()) ? (env.TOKEN_CA || "").trim() : "",
+    symbol: (env.TOKEN_SYMBOL || "").trim().replace(/^\$/, "").slice(0, 12),
+  },
   social: {
     x: env.SOCIAL_X_URL || "https://x.com/tryForgotn",
     github: env.SOCIAL_GITHUB_URL || "",

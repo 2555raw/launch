@@ -35,7 +35,7 @@ type RemoteModel = {
   name?: string;
   context_length?: number;
   pricing?: { prompt?: string; completion?: string };
-  architecture?: { input_modalities?: string[] };
+  architecture?: { input_modalities?: string[]; output_modalities?: string[] };
 };
 
 export const openaiCompatProvider: Provider = {
@@ -71,7 +71,11 @@ export const openaiCompatProvider: Provider = {
       });
       if (r.ok) for (const m of ((await r.json()) as { data?: RemoteModel[] }).data || []) if (m?.id) info.set(m.id, m);
     } catch {}
-    const names = c().models.length ? c().models : [...info.keys()].sort().slice(0, 1000);
+    // Batch variants only work with the batch endpoint, and some models answer with
+    // images or audio only. Neither can reply in a chat, so they are left out.
+    const chatable = (m: RemoteModel) =>
+      !m.id.endsWith(":batch") && (m.architecture?.output_modalities?.includes("text") ?? true);
+    const names = c().models.length ? c().models : [...info.values()].filter(chatable).map((m) => m.id).sort().slice(0, 1000);
     return names.map((n) => {
       const m = info.get(n);
       const [maker, title] = m?.name?.includes(": ") ? m.name.split(/: (.*)/s) : [undefined, m?.name];
@@ -123,7 +127,13 @@ export const openaiCompatProvider: Provider = {
       throw new ProviderError(`Could not connect to ${new URL(c().baseUrl).host}`, 503);
     }
     if (!r.ok || !r.body) {
-      const detail = (await r.text()).slice(0, 200);
+      // Show only the provider's own error message, never the rest of its body (it can carry account ids).
+      const raw = await r.text();
+      let detail = "";
+      try {
+        const e = (JSON.parse(raw) as { error?: { message?: unknown } }).error?.message;
+        if (typeof e === "string") detail = e.slice(0, 200);
+      } catch {}
       throw new ProviderError(`The provider answered ${r.status}${detail ? `: ${detail}` : ""}`, r.status === 429 ? 429 : 502);
     }
     for await (const line of lines(r.body)) {

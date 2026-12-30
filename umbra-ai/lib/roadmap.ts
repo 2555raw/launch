@@ -33,7 +33,7 @@ export const ROADMAP: RoadmapItem[] = [
   { title: "Generate images", product: "Models", month: "2026-12", date: "2026-12-30", status: "shipped", desc: "Pick an image model, such as Nano Banana or GPT Image, and it answers with pictures you can download. They stay in your tab like the rest of the chat." },
 
   // Next few days
-  { title: "A smarter private model", product: "Models", month: "2026-12", date: "2026-12-30", status: "planned", desc: "Private mode moves to Qwen3 4B: better answers, still running only on Forgotn's own server." },
+  { title: "A smarter private model", product: "Models", month: "2026-12", date: "2026-12-30", status: "shipped", desc: "Private mode now runs Qwen3 4B: better answers, still only on Forgotn's own server." },
   { title: "Start a chat from the Models page", product: "Models", month: "2026-12", date: "2026-12-31", status: "planned", desc: "Click any model on the Models page to open a new chat with it already selected." },
   { title: "Edit your last message", product: "Chat", month: "2026-12", date: "2026-12-31", status: "planned", desc: "Fix a typo in your question and get a new answer, without starting over." },
   { title: "Download a chat as a file", product: "Chat", month: "2027-01", date: "2027-01-01", status: "planned", desc: "Save the open chat to your computer as a Markdown file before it disappears. Nothing is kept on the server." },

@@ -15,3 +15,7 @@ npm run build && npm start
 - Full documentation: [docs/DOCS.md](docs/DOCS.md) (also at `/docs` in the app) · 中文: [docs/DOCS.zh.md](docs/DOCS.zh.md)
 - Privacy: [docs/PRIVACY.md](docs/PRIVACY.md)
 - Tests: `npm test` with the server running
+
+## License
+
+MIT. See [LICENSE](LICENSE). Third-party notices are in [third_party/](third_party/).

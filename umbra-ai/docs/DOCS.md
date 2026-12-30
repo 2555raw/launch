@@ -15,7 +15,7 @@ The interface is in English, with Simplified Chinese as the second language (the
 Requirements: **Node.js 22.5 or later** (it uses Node's built-in SQLite) and 4 GB of free RAM for a small model.
 
 ```bash
-git clone <your-repo> && cd umbra-ai
+git clone https://github.com/TryForgotn/forgotn && cd forgotn
 npm ci
 cp .env.example .env
 ```
@@ -175,7 +175,7 @@ The model replies in the language you write in.
 ### Railway
 
 1. Create a service from the repository.
-2. **Root Directory**: `umbra-ai`. Branch: the one you want to deploy.
+2. **Root Directory**: leave it empty (the app is at the root of the repository). Branch: `main`.
 3. Add a **volume** mounted at `/data`.
 4. Set the variables:
 

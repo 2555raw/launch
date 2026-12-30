@@ -15,7 +15,7 @@ Forgotn 是一个可以运行在你的电脑或服务器上的私密 AI。它提
 需要 **Node.js 22.5 或更高版本**（使用 Node 内置的 SQLite），以及运行小模型所需的 4 GB 可用内存。
 
 ```bash
-git clone <your-repo> && cd umbra-ai
+git clone https://github.com/TryForgotn/forgotn && cd forgotn
 npm ci
 cp .env.example .env
 ```
@@ -175,7 +175,7 @@ ANTHROPIC_MODELS=claude-opus-5-6,claude-sonnet-5-6,claude-haiku-5-5
 ### Railway
 
 1. 从仓库创建一个服务。
-2. **Root Directory**：`umbra-ai`。分支：你要部署的分支。
+2. **Root Directory**：留空（应用位于仓库根目录）。分支：`main`。
 3. 添加一个挂载到 `/data` 的 **Volume**。
 4. 设置变量：
 

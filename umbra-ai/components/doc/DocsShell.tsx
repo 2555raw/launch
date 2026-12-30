@@ -93,7 +93,7 @@ export function DocsShell({ groups, signedIn, children }: { groups: DocGroup[]; 
 }
 
 const TABS = {
-  Local: `git clone <your-repo> && cd umbra-ai
+  Local: `git clone https://github.com/TryForgotn/forgotn && cd forgotn
 npm ci
 cp .env.example .env
 npm run dev   # http://localhost:3000`,
@@ -101,8 +101,8 @@ npm run dev   # http://localhost:3000`,
 ollama pull qwen2.5:7b
 echo 'OLLAMA_URL=http://127.0.0.1:11434' >> .env
 npm run dev`,
-  Railway: `Branch          claude/confident-archimedes-5u91wv
-Root directory  umbra-ai
+  Railway: `Branch          main
+Root directory  /
 Volume          /data
 SESSION_SECRET  $(openssl rand -base64 48)
 AUTH_PEPPER     $(openssl rand -base64 48)`,

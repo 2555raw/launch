@@ -80,8 +80,24 @@ export const POST = route("/api/chat", async (req, { rid }) => {
   const ownKey = body.apiKey && model.provider === "openai" ? body.apiKey : undefined;
   const ent = entitlement(user.id);
   const mode: "own" | "plan" | "free" = ownKey ? "own" : ent.active ? "plan" : "free";
-  if (mode === "plan" && !model.local && ent.creditUsd <= 0) {
-    return json({ error: "Your plan's credit for external models is used up. Private mode is still unlimited until your plan ends.", plan: true }, 402);
+  // What an external answer may cost, from the model's listed prices.
+  const priceIn = model.priceIn ?? 3;
+  const priceOut = model.priceOut ?? 15;
+  const inCostUsd = (Math.ceil(total / 4) * priceIn) / 1e6;
+  let maxTokens = body.maxTokens ?? config.ai.defaultMaxTokens;
+  if (mode === "free" && !model.local) {
+    // Free messages: cheap external models only, with shorter answers.
+    const cheap = model.priceIn != null && model.priceOut != null && model.priceIn <= config.freeModelMaxPriceIn && model.priceOut <= config.freeModelMaxPriceOut;
+    if (!cheap) return json({ error: "This model needs a plan. Free messages work with Private mode and the cheaper models.", needsPlan: true }, 402);
+    maxTokens = Math.min(maxTokens, config.freeMaxTokens);
+  }
+  if (mode === "plan" && !model.local) {
+    // Never let one answer cost much more than the credit left.
+    const left = ent.creditUsd - inCostUsd;
+    if (left <= 0) {
+      return json({ error: "Your plan's credit for external models is used up. Private mode is still unlimited until your plan ends.", plan: true }, 402);
+    }
+    maxTokens = Math.max(16, Math.min(maxTokens, Math.floor((left * 1e6) / priceOut)));
   }
   const quota = mode === "free" ? takeMessage(user.id, config.freeMessages) : { ok: true as const, remaining: undefined };
   if (!quota.ok) return json({ error: `You have used your ${config.freeMessages} free messages.`, remaining: 0, limit: config.freeMessages }, 402);
@@ -111,7 +127,7 @@ export const POST = route("/api/chat", async (req, { rid }) => {
       try {
         for await (const chunk of provider.stream(model.model, messages, {
           temperature: body.temperature ?? config.ai.defaultTemperature,
-          maxTokens: body.maxTokens ?? config.ai.defaultMaxTokens,
+          maxTokens,
           signal: ctrl.signal,
           apiKey: ownKey,
           imageOut: model.imageOut,
@@ -138,7 +154,7 @@ export const POST = route("/api/chat", async (req, { rid }) => {
         if (mode === "plan" && !model.local && (produced || usage.costUsd)) {
           const inTok = usage.inTokens ?? Math.ceil(total / 4);
           const outTok = usage.outTokens ?? Math.ceil(outChars / 4);
-          const est = ((model.priceIn ?? 3) * inTok + (model.priceOut ?? 15) * outTok) / 1e6;
+          const est = (priceIn * inTok + priceOut * outTok) / 1e6;
           spendCredit(user.id, usage.costUsd ?? est);
         }
         untrack();

@@ -36,7 +36,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
   const [ownKeyHost, setOwnKeyHost] = useState<string | null>(null);
   const [plan, setPlan] = useState<PlanState>(null);
   const [paidNote, setPaidNote] = useState<"waiting" | "done" | null>(null);
-  const [paywall, setPaywall] = useState(false);
+  const [paywall, setPaywall] = useState<false | "out" | "model">(false);
   const [planLoaded, setPlanLoaded] = useState(false);
   const outOfFree = remaining === 0 && !plan && !settings.apiKey;
   const [panel, setPanel] = useState<Panel>(null);
@@ -76,7 +76,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
 
   // Out of free messages and no plan: ask for a plan right away.
   useEffect(() => {
-    if (planLoaded && outOfFree && paidNote !== "waiting") setPaywall(true);
+    if (planLoaded && outOfFree && paidNote !== "waiting") setPaywall("out");
   }, [planLoaded, outOfFree, paidNote]);
 
   // The account's plan. After a payment (?paid=1), check until the network confirms it.
@@ -154,8 +154,8 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
       if (!r.ok || !r.body) {
         const j = await r.json().catch(() => ({}));
         if (typeof j.remaining === "number") setRemaining(j.remaining);
-        if (r.status === 402 && !j.plan) setPaywall(true);
-        const hint = r.status === 402 && !j.plan ? ` ${t("Get a plan on the Pricing page to keep chatting.")}` : "";
+        if (r.status === 402 && !j.plan) setPaywall(j.needsPlan ? "model" : "out");
+        const hint = r.status === 402 && !j.plan && !j.needsPlan ? ` ${t("Get a plan on the Pricing page to keep chatting.")}` : "";
         patch((m) => ({ ...m, streaming: false, error: t(j.error || `Error ${r.status}`) + hint }));
         return;
       }
@@ -287,7 +287,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
     window.location.replace("/");
   }
   async function deleteAccount() {
-    if (!confirm(t("Delete your account? Its database record and all its sessions are deleted. This cannot be undone."))) return;
+    if (!confirm(t("Delete your account? Its database record and all its sessions are deleted. This cannot be undone.") + (plan ? "\n\n" + t("Your active plan and its credit end too, with no refund.") : ""))) return;
     await fetch("/api/account", { method: "DELETE" }).catch(() => {});
     window.location.replace("/");
   }
@@ -370,7 +370,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
       )}
 
       <main className="relative m-0 flex min-w-0 flex-1 flex-col overflow-hidden bg-panel md:my-2.5 md:mr-2.5 md:rounded-[14px] md:border md:border-line/70">
-        {paywall && !plan && <Paywall limit={limit} onClose={() => setPaywall(false)} />}
+        {paywall && !plan && <Paywall limit={limit} reason={paywall} onClose={() => setPaywall(false)} />}
         {paidNote && (
           <div role="status" className="absolute inset-x-0 top-2 z-30 mx-auto w-fit max-w-[92%] rounded-full border border-[#2563eb]/40 bg-[#0b1530] px-4 py-2 text-[13px] text-[#cfe0ff] shadow-lg">
             {paidNote === "done" ? t("Payment confirmed. Your plan is active.") : t("Waiting for the network to confirm your payment. This page updates by itself.")}
@@ -418,7 +418,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
                   initialText={initialText}
                   autoFocus
                   settings={settings} setSettings={setSettings} models={models} busy={false}
-                  remaining={remaining} limit={limit} plan={plan} onPaywall={() => setPaywall(true)} onSend={send} onStop={stop}
+                  remaining={remaining} limit={limit} plan={plan} onPaywall={() => setPaywall("out")} onSend={send} onStop={stop}
                   onOwnKey={ownKeyHost ? () => setPanel("models") : undefined}
                   onFilesRead={(a) => setFiles((f) => [...f, ...a])}
                   placeholder={t("Ask anything")}
@@ -438,7 +438,7 @@ export function ChatApp({ user, limit, remaining: initialRemaining }: { user: Us
               <Composer
                 key={active.id}
                 settings={settings} setSettings={setSettings} models={models} busy={busy}
-                remaining={remaining} limit={limit} plan={plan} onPaywall={() => setPaywall(true)} onSend={send} onStop={stop}
+                remaining={remaining} limit={limit} plan={plan} onPaywall={() => setPaywall("out")} onSend={send} onStop={stop}
                   onOwnKey={ownKeyHost ? () => setPanel("models") : undefined}
                 onFilesRead={(a) => setFiles((f) => [...f, ...a])}
                 placeholder={t("Ask a follow-up")}

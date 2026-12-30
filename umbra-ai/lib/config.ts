@@ -82,6 +82,14 @@ export const config = {
   allowRegistration: bool(env.ALLOW_REGISTRATION, true),
   /** Free messages per account, in total (not per hour). Stored as a counter. */
   freeMessages: int(env.FREE_MESSAGES, 10, 1, 1000000),
+  /**
+   * Free messages may use the private model, or an external model no dearer
+   * than these prices (US dollars per million tokens), with shorter answers.
+   * Dearer models need a plan or the user's own key.
+   */
+  freeModelMaxPriceIn: Number(env.FREE_MAX_PRICE_IN ?? 2) || 0,
+  freeModelMaxPriceOut: Number(env.FREE_MAX_PRICE_OUT ?? 5) || 0,
+  freeMaxTokens: int(env.FREE_MAX_TOKENS, 2048, 16, 128000),
   /** Burst guard, in memory: messages per minute per account. */
   messagesPerMinute: int(env.RATE_LIMIT_MESSAGES_PER_MINUTE, 6, 1, 1000),
   maxInputChars: int(env.MAX_INPUT_CHARS, 200_000, 1000, 2_000_000),

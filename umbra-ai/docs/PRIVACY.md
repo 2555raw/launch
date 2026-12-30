@@ -106,7 +106,7 @@ Our servers are located in the United States. If you use the Service from anothe
 | Account record | Until you delete the account. |
 | Sessions | Until sign-out, wipe or expiry (24 hours by default). |
 | Our technical logs | As long as the hosting provider keeps service logs. |
-| Payment records | Until you delete the account, or longer when the law requires us to keep them (for example for tax or accounting). |
+| Payment records | Until you delete the account. NOWPayments keeps its own records of the payment under its policy, and the transaction stays on the public blockchain. |
 
 ## 9. Your choices and rights
 

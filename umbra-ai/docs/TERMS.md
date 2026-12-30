@@ -50,6 +50,8 @@ If you add your own API key for an external provider, messages sent with it do n
 - **Paying.** Payments are made in cryptocurrency through NOWPayments, under its terms. The price is set in US dollars and converted by NOWPayments. Network fees and exchange rates are outside our control. The plan starts only when the payment is confirmed; a payment that is too small, late or sent on the wrong network may not start a plan, and we will try to help if you contact us.
 - **Refunds.** Because blockchain payments cannot be reversed, all sales are final, except where the law gives you a right to a refund. If a plan cannot be used because of a fault on our side, contact us.
 - **Changes.** We may change prices or what new plans include. A plan you already bought keeps what it had when you bought it.
+- **Deleting your account.** Deleting the account ends any active plan and its credit, with no refund.
+- **Free messages.** Free messages work with Private mode and with the cheaper external models; some models need a plan.
 - **Fair use.** Unlimited private messages are still subject to the rate limits in section 5 and to the acceptable use rules below.
 
 ## 6. Acceptable use

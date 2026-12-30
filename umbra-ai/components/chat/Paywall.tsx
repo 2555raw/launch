@@ -6,7 +6,7 @@ import { useApp } from "../AppState";
 type Plan = { id: string; name: string; usd: number; creditUsd: number; days: number };
 
 /** Shown when the free messages are used up: pick a plan to keep chatting. */
-export function Paywall({ limit, onClose }: { limit: number; onClose: () => void }) {
+export function Paywall({ limit, onClose, reason = "out" }: { limit: number; onClose: () => void; reason?: "out" | "model" }) {
   const { t } = useApp();
   const [plans, setPlans] = useState<Plan[]>([]);
   const [enabled, setEnabled] = useState(true);
@@ -51,8 +51,8 @@ export function Paywall({ limit, onClose }: { limit: number; onClose: () => void
     <div role="dialog" aria-modal="true" aria-labelledby="paywall-title" className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4 backdrop-blur-sm" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="relative w-full max-w-[440px] rounded-[22px] border border-line bg-panel p-6 shadow-2xl sm:p-7">
         <button onClick={onClose} aria-label={t("Close")} className="absolute right-4 top-4 rounded-lg p-1.5 text-muted hover:bg-raised hover:text-fg"><X className="h-4 w-4" /></button>
-        <h2 id="paywall-title" className="pr-8 text-[22px] font-semibold tracking-[-0.02em] text-fg">{t("You've used your {n} free messages", { n: limit })}</h2>
-        <p className="mt-2 text-[14px] text-muted">{t("Get a plan to keep chatting. Pay once with any crypto. Nothing renews.")}</p>
+        <h2 id="paywall-title" className="pr-8 text-[22px] font-semibold tracking-[-0.02em] text-fg">{reason === "model" ? t("This model needs a plan") : t("You've used your {n} free messages", { n: limit })}</h2>
+        <p className="mt-2 text-[14px] text-muted">{reason === "model" ? t("Free messages work with Private mode and the cheaper models. Get a plan to use every model. Pay once with any crypto.") : t("Get a plan to keep chatting. Pay once with any crypto. Nothing renews.")}</p>
 
         <div className="mt-5 space-y-2">
           {plans.map((p) => (

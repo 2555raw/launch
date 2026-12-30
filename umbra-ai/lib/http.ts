@@ -23,7 +23,11 @@ export function sameOrigin(req: Request) {
 export function clientKey(req: Request) {
   let ip = "unknown";
   if (config.trustProxy) {
-    ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || ip;
+    // The proxy in front of us sets X-Real-IP and appends the client to
+    // X-Forwarded-For. The first X-Forwarded-For entry comes from the client
+    // and can be anything, so it is never used.
+    const xff = (req.headers.get("x-forwarded-for") || "").split(",").map((s) => s.trim()).filter(Boolean);
+    ip = req.headers.get("x-real-ip")?.trim() || xff[xff.length - 1] || ip;
   }
   return sha256(`ip:${ip}`).slice(0, 24);
 }

@@ -111,7 +111,7 @@ function ModelRow({ m, value, privateOnly, onPick }: { m: ModelInfo; value: stri
       onClick={() => onPick(m.id)}
       icon={<BrandIcon label={makerOf(m).name} brand={brandForModel(m.provider, m.model)} className="h-4 w-4" color={!blocked} />}
       title={m.label}
-      hint={`${m.local ? t("Local") : t("External")}${m.vision ? ` · ${t("images")}` : ""}${m.imageOut ? ` · ${t("makes images")}` : ""}${blocked ? ` · ${t("turn off Private to use it")}` : ""}`}
+      hint={`${m.local ? t("Local") : t("External")}${m.vision ? ` · ${t("images")}` : ""}${m.imageOut ? ` · ${t("makes images")}` : ""}${m.freeOk === false ? ` · ${t("needs a plan")}` : ""}${blocked ? ` · ${t("turn off Private to use it")}` : ""}`}
     />
   );
 }

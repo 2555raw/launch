@@ -1058,6 +1058,7 @@
       if (!r.ok) throw 0;
       pad.data = await r.json();
     } catch { pad.data = pad.data || { launches: [] }; }
+    sideList();
     renderPad();
     clearTimeout(pad.timer);
     pad.timer = setTimeout(() => { if (!$('[data-view="launches"]').hidden) loadPad(); }, 30000);
@@ -1718,6 +1719,36 @@
 
 
   /* sidebar extras: key status card, key actions, section links */
+
+  /* ---------------- sidebar extras ---------------- */
+  // newest tokens list, collapse toggle, import shortcut and a live ping
+  async function sideList() {
+    let d = pad.data;
+    if (!d) { try { const r = await fetch('/api/launches', { cache: 'no-store' }); if (r.ok) d = pad.data = await r.json(); } catch {} }
+    const host = $('#sideList'); if (!host) return;
+    const list = ((d && d.launches) || []).slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 7);
+    host.innerHTML = list.length ? `<div class="px-lh"><span>${t('side.newest')}</span><a href="#/launches">${t('disc.more')}</a></div>` + list.map(l => { const c = pct(l.change24);
+      return `<a class="px-tok" href="#/token/${l.address}">${tokenImg(l, 'px-img')}<span class="px-tn"><b>${esc(l.symbol)}</b><small>${when(l.createdAt)}</small></span><span class="px-tv"><b>${usd(l.mcapUsd)}</b><small class="${c.cls}">${c.txt}</small></span></a>`; }).join('') : '';
+  }
+  sideList(); setInterval(() => { if (document.body.classList.contains('app-mode')) { pad.data = pad.data; sideList(); } }, 60000);
+  const setMini = on => { document.body.classList.toggle('side-mini', on); store.set('sideMini', on); $('#sideCol').setAttribute('aria-pressed', on); };
+  setMini(store.get('sideMini', false));
+  $('#sideCol').addEventListener('click', () => setMini(!document.body.classList.contains('side-mini')));
+  $('#sideSec').addEventListener('click', () => { const g = $('#sideGrp'), open = g.hidden; g.hidden = !open; $('#sideSec').setAttribute('aria-expanded', open); });
+  $('#sideImport').addEventListener('click', () => {
+    location.hash = '#/swap';
+    setTimeout(() => { const im = $('#pkImport'); if (!im) return; im.hidden = false; im.scrollIntoView({ block: 'center', behavior: 'smooth' }); $('#pkImportTxt')?.focus(); }, 120);
+  });
+  async function sidePing() {
+    const t0 = performance.now(); let ok = false;
+    try { ok = (await fetch('/api/health', { cache: 'no-store' })).ok; } catch {}
+    const ms = Math.round(performance.now() - t0);
+    $('#sideDot').classList.toggle('down', !ok);
+    $('#sideLive').firstElementChild.textContent = t(ok ? 'side.live' : 'sb.down');
+    $('#sideMs').textContent = ok ? ` · ${ms}ms` : '';
+  }
+  sidePing(); setInterval(sidePing, 30000);
+
   function sideKey() {
     const k = curKey(), el = $('#sideKey'); if (!el) return;
     el.hidden = !k; if (!k) return;

@@ -1449,3 +1449,20 @@ body.app-mode .side .brand-mark,body.app-mode .side .brand-mark svg{width:19px;h
 html.day .up,html.day small.up,html.day .pq-st.ok,html.day .tk-pqb{color:#5a9169!important}
 html.day .tk-pqb{border-color:rgba(90,145,105,.5)}
 html.day .pq-list li.ok i{background:#5a9169;border-color:#5a9169}
+
+/* sidebar wallet card */
+.side-key{flex-direction:column;align-items:stretch!important;gap:7px!important;padding:11px 12px 10px!important;border-radius:10px!important;background:linear-gradient(180deg,#1a1a1e,#141417)!important;border:1px solid #2a2a30!important;transition:border-color .15s,background .15s}
+.side-key:hover{border-color:#3a3a42!important;background:linear-gradient(180deg,#1e1e23,#17171a)!important}
+.sk-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sk-lbl{display:flex;align-items:center;gap:6px;font:500 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#7c7c85}
+.sk-lbl .sk-dot{width:6px;height:6px;box-shadow:0 0 0 2.5px rgba(52,199,89,.16);background:#34c759}
+.sk-addr{font-size:10.5px;color:#6b6b73}
+.sk-main{display:flex;align-items:center;gap:7px}
+.sk-bnb{width:18px;height:18px;flex:none}
+.sk-main b{font:600 17px var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:#fff}
+.sk-main small{font:500 11px var(--sans);color:#8b8b93;margin-top:3px}
+.sk-arrow{width:14px;height:14px;margin-left:auto;fill:none;stroke:#6b6b73;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s,stroke .15s}
+.side-key:hover .sk-arrow{stroke:#fff;transform:translateX(2px)}
+.sk-usd{font-size:10.5px;color:#6b6b73;margin-top:-3px;padding-left:25px}
+.sk-usd:empty{display:none}
+html.day .sk-bnb{filter:saturate(.385) hue-rotate(180deg) invert(1)}

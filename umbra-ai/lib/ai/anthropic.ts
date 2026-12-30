@@ -51,6 +51,7 @@ export const anthropicProvider: Provider = {
       label: LABELS[m] || m,
       local: false,
       vision: true,
+      maker: "Anthropic",
     }));
   },
   async *stream(model: string, messages: ChatMessage[], opts: GenerateOptions) {

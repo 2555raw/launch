@@ -17,6 +17,13 @@ export type ModelInfo = {
   /** true = the data never leaves machines you control (this server or a private-network host). */
   local: boolean;
   vision: boolean;
+  /** Who made the model, e.g. "Anthropic" (when the provider says). */
+  maker?: string;
+  /** Context window in tokens (when the provider says). */
+  context?: number;
+  /** USD per million input / output tokens (when the provider says). */
+  priceIn?: number;
+  priceOut?: number;
 };
 
 export type GenerateOptions = {

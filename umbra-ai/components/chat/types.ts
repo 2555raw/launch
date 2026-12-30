@@ -25,7 +25,7 @@ export type Conversation = {
   createdAt: number;
 };
 
-export type ModelInfo = { id: string; provider: string; model: string; label: string; local: boolean; vision: boolean };
+export type ModelInfo = { id: string; provider: string; model: string; label: string; local: boolean; vision: boolean; maker?: string; context?: number; priceIn?: number; priceOut?: number };
 
 export type Settings = {
   model: string; // "auto" or model id

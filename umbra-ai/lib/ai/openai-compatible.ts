@@ -30,6 +30,14 @@ function knownPolicy(host: string): Pick<ProviderPolicy, "retention" | "policyUr
   return { retention: "It depends on who runs that server: check its policy before turning it on." };
 }
 
+type RemoteModel = {
+  id: string;
+  name?: string;
+  context_length?: number;
+  pricing?: { prompt?: string; completion?: string };
+  architecture?: { input_modalities?: string[] };
+};
+
 export const openaiCompatProvider: Provider = {
   id: "openai",
   get label() {
@@ -54,24 +62,33 @@ export const openaiCompatProvider: Provider = {
   async listModels(): Promise<ModelInfo[]> {
     if (!this.configured()) return [];
     const local = isPrivateHost(c().baseUrl);
-    let names = c().models;
-    if (!names.length) {
-      try {
-        const r = await fetchT(`${c().baseUrl}/models`, {
-          headers: c().apiKey ? { authorization: `Bearer ${c().apiKey}` } : {},
-          timeoutMs: 8000,
-        });
-        if (r.ok) names = ((await r.json()) as { data?: { id: string }[] }).data?.map((m) => m.id).filter(Boolean).sort().slice(0, 1000) || [];
-      } catch {}
-    }
-    return names.map((n) => ({
-      id: `openai:${n}`,
-      provider: "openai",
-      model: n,
-      label: n,
-      local,
-      vision: c().visionModels.includes(n),
-    }));
+    // What the provider says about each model (OpenRouter gives names, context and prices).
+    const info = new Map<string, RemoteModel>();
+    try {
+      const r = await fetchT(`${c().baseUrl}/models`, {
+        headers: c().apiKey ? { authorization: `Bearer ${c().apiKey}` } : {},
+        timeoutMs: 8000,
+      });
+      if (r.ok) for (const m of ((await r.json()) as { data?: RemoteModel[] }).data || []) if (m?.id) info.set(m.id, m);
+    } catch {}
+    const names = c().models.length ? c().models : [...info.keys()].sort().slice(0, 1000);
+    return names.map((n) => {
+      const m = info.get(n);
+      const [maker, title] = m?.name?.includes(": ") ? m.name.split(/: (.*)/s) : [undefined, m?.name];
+      const per1M = (v?: string) => (v != null && v !== "" && Number.isFinite(Number(v)) && Number(v) >= 0 ? Math.round(Number(v) * 1e6 * 10000) / 10000 : undefined);
+      return {
+        id: `openai:${n}`,
+        provider: "openai",
+        model: n,
+        label: title || n,
+        local,
+        vision: c().visionModels.includes(n) || Boolean(m?.architecture?.input_modalities?.includes("image")),
+        maker,
+        context: m?.context_length || undefined,
+        priceIn: per1M(m?.pricing?.prompt),
+        priceOut: per1M(m?.pricing?.completion),
+      };
+    });
   },
   async *stream(model: string, messages: ChatMessage[], opts: GenerateOptions) {
     let r: Response;

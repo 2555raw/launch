@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
+import { fmtPrice, groupByMaker } from "../modelGroups";
 import { AlertTriangle, CheckCircle2, ExternalLink, FileText, Image as ImageIcon, KeyRound, Loader2, RefreshCw, Search, Trash2, Wallet, X } from "lucide-react";
 import { useT } from "../AppState";
 import { ROBINHOOD_CHAIN } from "@/lib/chain";
@@ -91,6 +92,13 @@ export function ModelsPanel({ ownKeyHost, models, settings, setSettings, default
   onRefresh: () => void; refreshing: boolean; onClose: () => void;
 }) {
   const t = useT();
+  const [q, setQ] = useState("");
+  const groups = useMemo(() => {
+    const n = q.trim().toLowerCase();
+    return groupByMaker(models)
+      .map((g) => ({ ...g, models: n ? g.models.filter((m) => `${m.label} ${m.model} ${g.name}`.toLowerCase().includes(n)) : g.models }))
+      .filter((g) => g.models.length);
+  }, [models, q]);
   return (
     <PanelShell title={t("Models")} onClose={onClose}>
       <div className="flex items-center justify-between">
@@ -102,7 +110,20 @@ export function ModelsPanel({ ownKeyHost, models, settings, setSettings, default
       {ownKeyHost && <OwnKey host={ownKeyHost} settings={settings} setSettings={setSettings} />}
       <ul className="mt-4 space-y-1.5">
         <ModelRow selected={settings.model === "auto"} onClick={() => setSettings({ model: "auto" })} title={t("Auto")} desc={t("Picks the best available, local first")} />
-        {models.map((m) => (
+        <li className="pt-1">
+          <label className="flex items-center gap-2 rounded-xl border border-line px-3 py-2">
+            <Search className="h-3.5 w-3.5 text-muted" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Search models…")} aria-label={t("Search models…")} className="w-full bg-transparent text-[13.5px] text-fg placeholder:text-muted focus:outline-none" />
+          </label>
+        </li>
+        {groups.map((g) => (
+          <Fragment key={g.key}>
+            <li className="flex items-center gap-2 px-1 pb-0.5 pt-4 text-[13px] font-semibold text-fg">
+              <BrandIcon brand={g.local ? "qwen" : g.brand} className="h-4 w-4" color />
+              {g.local ? t("Private · runs on Forgotn") : g.name}
+              <span className="font-normal text-faint">{g.models.length}</span>
+            </li>
+            {g.models.map((m) => (
           <ModelRow
             key={m.id}
             selected={settings.model === m.id}
@@ -110,8 +131,10 @@ export function ModelsPanel({ ownKeyHost, models, settings, setSettings, default
             onClick={() => setSettings({ model: m.id })}
             icon={<BrandIcon brand={brandForModel(m.provider, m.model)} className="h-4 w-4" color />}
             title={m.label}
-            desc={`${m.provider} · ${m.local ? t("local: never leaves your infrastructure") : t("external: sent to a third party")}${m.vision ? ` · ${t("supports images")}` : ""}`}
+            desc={`${m.local ? t("local: never leaves your infrastructure") : m.model}${m.vision ? ` · ${t("supports images")}` : ""}${!m.local && m.priceIn != null ? ` · ${t(fmtPrice(m.priceIn))} / ${t(fmtPrice(m.priceOut))} ${t("per 1M")}` : ""}`}
           />
+            ))}
+          </Fragment>
         ))}
       </ul>
       {!models.length && (

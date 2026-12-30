@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronRight, ChevronUp, Search, Sparkles } from "lucide-react";
-import { BrandIcon, brandForModel, brandForProvider } from "../BrandIcon";
+import { BrandIcon, brandForModel } from "../BrandIcon";
+import { groupByMaker } from "../modelGroups";
 import type { ModelInfo } from "./types";
 import { useT } from "../AppState";
 
-const PROVIDER_NAMES: Record<string, string> = { local: "Built-in engine", ollama: "Ollama", anthropic: "Anthropic", openai: "OpenAI-compatible" };
 
 /** Model picker: models grouped by provider, a "local only" switch and search. */
 export function ModelMenu({ models, value, privateOnly, onChange, onPrivateChange }: { models: ModelInfo[]; value: string; privateOnly: boolean; onChange: (v: string) => void; onPrivateChange?: (v: boolean) => void }) {
@@ -29,11 +29,10 @@ export function ModelMenu({ models, value, privateOnly, onChange, onPrivateChang
     if (!open) { setGroup(null); setQ(""); }
   }, [open]);
 
-  const groups = useMemo(() => {
-    const m = new Map<string, ModelInfo[]>();
-    for (const x of models) m.set(x.provider, [...(m.get(x.provider) || []), x]);
-    return [...m.entries()].map(([id, list]) => ({ id, name: t(PROVIDER_NAMES[id] || id), list }));
-  }, [models, t]);
+  const groups = useMemo(
+    () => groupByMaker(models).map((g) => ({ id: g.key, name: g.local ? t("Private · runs on Forgotn") : g.name, brand: g.local ? ("qwen" as const) : g.brand, list: g.models })),
+    [models, t],
+  );
   const found = q.trim() ? models.filter((m) => m.label.toLowerCase().includes(q.trim().toLowerCase())) : null;
   const current = models.find((m) => m.id === value);
   const label = value === "auto" ? t("Auto") : current?.label || t("Auto");
@@ -62,7 +61,7 @@ export function ModelMenu({ models, value, privateOnly, onChange, onPrivateChang
                       onClick={() => setGroup(group === g.id ? null : g.id)}
                       className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-[14px] font-medium text-fg ${group === g.id ? "bg-raised" : "hover:bg-raised"}`}
                     >
-                      <BrandIcon brand={g.id === "local" ? "qwen" : brandForProvider(g.id, g.name)} className="h-4 w-4" color />
+                      <BrandIcon brand={g.brand} className="h-4 w-4" color />
                       <span className="flex-1 truncate">{g.name}</span>
                       <span className="text-[12.5px] text-muted">{g.list.length}</span>
                       <ChevronRight className="h-3.5 w-3.5 text-muted" />

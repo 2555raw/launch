@@ -24,10 +24,18 @@ export const ROADMAP: RoadmapItem[] = [
   { title: "Check the privacy yourself", product: "Privacy", month: "2026-12", date: "2026-12-28", status: "shipped", desc: "The landing page shows the server's real database schema and its latest log lines." },
   { title: "Local, Ollama, OpenAI-compatible and Claude", product: "Models", month: "2026-12", date: "2026-12-28", status: "shipped", desc: "Run the built-in engine, point it at Ollama, or connect an API. Private mode refuses anything that is not local." },
 
-  // Planned
   { title: "Sign in with a passkey", product: "Chat", month: "2026-12", date: "2026-12-29", status: "shipped", desc: "Use your device's fingerprint or face to sign in, with no password and no email." },
-  { title: "Read a token's price on Robinhood Chain", product: "Wallet", month: "2027-01", status: "planned", desc: "Ask about a token and get its live price and supply, read from the chain." },
-  { title: "Your history, encrypted on your device", product: "Privacy", month: "2027-01", status: "planned", desc: "Optional: keep chats in your browser, encrypted with a key only you hold. Off by default." },
+  { title: "Open source on GitHub", product: "Docs", month: "2026-12", date: "2026-12-30", status: "shipped", desc: "The whole app is public under the MIT license at github.com/TryForgotn." },
+  { title: "460+ models through OpenRouter", product: "Models", month: "2026-12", date: "2026-12-30", status: "shipped", desc: "Turn off Private mode to pick from every model OpenRouter offers. Private mode still keeps you on the built-in model." },
+  { title: "Bring your own API key", product: "Models", month: "2026-12", date: "2026-12-30", status: "shipped", desc: "Paste your own OpenRouter key in Models to chat without the free-message limit. The key stays in the tab and is never saved." },
+  { title: "Models page, grouped by maker", product: "Models", month: "2026-12", date: "2026-12-30", status: "shipped", desc: "Every model with its maker's logo, context size and price, searchable and grouped: OpenAI, Anthropic, Google and the rest." },
+
+  // Next few days
+  { title: "Start a chat from the Models page", product: "Models", month: "2026-12", date: "2026-12-31", status: "planned", desc: "Click any model on the Models page to open a new chat with it already selected." },
+  { title: "Download a chat as a file", product: "Chat", month: "2027-01", date: "2027-01-01", status: "planned", desc: "Save the open chat to your computer as a Markdown file before it disappears. Nothing is kept on the server." },
+  { title: "Keyboard shortcuts", product: "Chat", month: "2027-01", date: "2027-01-02", status: "planned", desc: "New chat, search, stop the answer and switch model without touching the mouse." },
+  { title: "Read a token's price on Robinhood Chain", product: "Wallet", month: "2027-01", date: "2027-01-03", status: "planned", desc: "Ask about a token and get its live price and supply, read from the chain." },
+  { title: "Your history, encrypted on your device", product: "Privacy", month: "2027-01", date: "2027-01-05", status: "planned", desc: "Optional: keep chats in your browser, encrypted with a key only you hold. Off by default." },
   { title: "More languages", product: "Chat", month: "2027-02", status: "planned", desc: "Japanese and Korean, after English and Chinese." },
   { title: "Share one answer as a link", product: "Chat", month: "2027-02", status: "planned", desc: "Turn a single answer into a link that expires. The rest of the chat stays with you." },
   { title: "Forgotn desktop app", product: "Apps", month: "2027-03", status: "planned", desc: "The built-in engine on macOS, Windows and Linux, with no server to set up." },

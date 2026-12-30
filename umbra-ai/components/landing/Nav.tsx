@@ -18,7 +18,7 @@ export function Nav({ signedIn, social }: { signedIn: boolean; social: { x: stri
   const [open, setOpen] = useState(false);
   const links = [
     [t("Product"), "/#product"],
-    [t("Models"), "/#models"],
+    [t("Models"), "/models"],
     [t("Developers"), "/docs"],
     [t("Roadmap"), "/roadmap"],
   ];

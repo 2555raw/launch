@@ -12,6 +12,8 @@ import http from 'node:http'
 import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync, renameSync } from 'node:fs'
 import { extname, join, normalize, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
+import { randomBytes } from 'node:crypto'
+import { ml_dsa65, slh_dsa_sha2_128s, sha3_256 } from './pq.mjs'
 
 // The UMD build fills `exports` when it sees one; this package is ESM, so hand it one.
 const E = {}
@@ -213,7 +215,7 @@ function view() {
         priceBnb: t.price, priceUsd: t.price * bnbUsd, mcapUsd: t.price * supply * bnbUsd,
         liqUsd: (t.liqBnb || 0) * bnbUsd * 2,
         change24: first ? (t.price / first - 1) * 100 : 0,
-        vol24Usd: vol * bnbUsd, bars
+        vol24Usd: vol * bnbUsd, bars, pq: !!sigs[l.address]
       }
     })
   }
@@ -235,8 +237,36 @@ async function token(addr) {
   if (!v) return null
   const l = launches.find(x => x.address === v.address), d = detail[l.address] || { trades: [], mins: {} }
   const mins = Object.entries(d.mins).map(([m, c]) => [Number(m), ...c]).sort((a, b) => a[0] - b[0])
-  return { ...v, bnbUsd: stats.bnbUsd || 0, lpBurned: await lpBurned(l), holderList: holders(l), trades: d.trades.slice(0, 100), mins, filled: !!l.filled }
+  return { ...v, bnbUsd: stats.bnbUsd || 0, lpBurned: await lpBurned(l), holderList: holders(l), trades: d.trades.slice(0, 100), mins, filled: !!l.filled, pq: sigs[l.address] || null }
 }
+
+/* ---------------- post-quantum attestation ---------------- */
+// Each listed launch's public facts are signed with two NIST post-quantum
+// schemes: ML-DSA-65 (FIPS 204) and SLH-DSA-SHA2-128s (FIPS 205). Browsers check
+// both signatures themselves and compare the record with BNB Chain. Nothing
+// about the creator is in it. The key seeds live in DATA_DIR/pq-key.json.
+const hex = b => Buffer.from(b).toString('hex')
+const unhex = h => new Uint8Array(Buffer.from(h, 'hex'))
+const CODE_HASH = ethers.keccak256('0x' + EXPECTED)
+const PQ = (() => {
+  let k = load('pq-key.json', null)
+  if (!k) { k = { mldsa: hex(randomBytes(32)), slh: hex(randomBytes(48)), createdAt: Date.now() }; writeFileSync(join(DATA, 'pq-key.json'), JSON.stringify(k), { mode: 0o600 }) }
+  const a = ml_dsa65.keygen(unhex(k.mldsa)), b = slh_dsa_sha2_128s.keygen(unhex(k.slh))
+  const fp = hex(sha3_256(new Uint8Array([...a.publicKey, ...b.publicKey]))).slice(0, 16)
+  return { a, b, fp, pub: { v: 1, fp, mldsa: hex(a.publicKey), slh: hex(b.publicKey), codeHash: CODE_HASH, immutables: RUNTIME.immutables, since: k.createdAt } }
+})()
+const sigs = load('pq-sigs.json', {})
+const pqMsg = l => ['Hollow launch attestation v1', 'chain: 56', 'token: ' + l.address.toLowerCase(), 'pair: ' + l.pair.toLowerCase(),
+  'code: ' + CODE_HASH, 'supply: ' + ethers.parseEther(String(l.supply)).toString(), 'listed: ' + l.createdAt, 'key: ' + PQ.fp].join('\n')
+function pqSign(l) {
+  const msg = pqMsg(l)
+  if (sigs[l.address]?.msg === msg) return
+  const d = sha3_256(new TextEncoder().encode(msg))
+  sigs[l.address] = { msg, digest: hex(d), mldsa: hex(ml_dsa65.sign(d, PQ.a.secretKey)), slh: hex(slh_dsa_sha2_128s.sign(d, PQ.b.secretKey)), signedAt: Date.now() }
+  save('pq-sigs.json', sigs)
+}
+// sign older listings one at a time so the server stays responsive
+;(async () => { for (const l of launches) { try { pqSign(l) } catch (e) { console.log('pq sign', l.address, e.message) } await new Promise(r => setImmediate(r)) } })()
 
 /* ---------------- listing ---------------- */
 const hits = new Map()
@@ -283,6 +313,7 @@ async function listOne(address, body) {
     x: handle(body.x, ['x.com', 'twitter.com']), tg: handle(body.tg, ['t.me', 'telegram.me']), web: url(body.web), block: block ? block - 2400 : null }
   launches.unshift(l)
   save('launches.json', launches)
+  try { pqSign(l) } catch (e) { console.log('pq sign', e.message) }
   poll()
   return l
 }
@@ -301,6 +332,7 @@ http.createServer((req, res) => {
   const path0 = decodeURIComponent(new URL(req.url, 'http://x').pathname)
   if (path0 === '/api/health') return json(res, 200, { ok: true })
   if (path0 === '/api/launches' && req.method === 'GET') return json(res, 200, view())
+  if (path0 === '/api/pq') return json(res, 200, PQ.pub)
   const tm = path0.match(/^\/api\/token\/(0x[0-9a-fA-F]{40})$/)
   if (tm) { token(tm[1]).then(v => v ? json(res, 200, v) : json(res, 404, { error: 'Not listed' }), e => json(res, 500, { error: String(e.message) })); return }
   if (path0 === '/api/launches' && req.method === 'POST') {

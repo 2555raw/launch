@@ -330,15 +330,27 @@ function json(res, status, v) {
   res.end(b)
 }
 
+// What the page may load or talk to. Keys live in this browser, so no outside
+// scripts, no framing, and connections only to the RPC nodes and token list.
+const CSP = ["default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src https://fonts.gstatic.com", "img-src 'self' data: blob: https://tokens.pancakeswap.finance",
+  "connect-src 'self' https://bsc-dataseed.binance.org https://bsc-rpc.publicnode.com https://bsc-dataseed1.defibit.io https://bsc-testnet-rpc.publicnode.com https://data-seed-prebsc-1-s1.bnbchain.org https://tokens.pancakeswap.finance",
+  "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'"].join('; ')
+const SEC = { 'content-security-policy': CSP, 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY', 'x-content-type-options': 'nosniff', 'permissions-policy': 'camera=(), microphone=(), geolocation=()' }
+// Behind Railway's proxy the last X-Forwarded-For entry is the one it added; earlier ones come from the client.
+const clientIp = req => process.env.TRUST_PROXY ? String(req.headers['x-forwarded-for'] || '').split(',').map(s => s.trim()).filter(Boolean).pop() || req.socket.remoteAddress : req.socket.remoteAddress
+setInterval(() => { const now = Date.now(); for (const [ip, l] of hits) if (!l.some(t => now - t < 3600000)) hits.delete(ip) }, 600000).unref()
+
 http.createServer((req, res) => {
-  const path0 = decodeURIComponent(new URL(req.url, 'http://x').pathname)
+  let path0
+  try { path0 = decodeURIComponent(new URL(req.url, 'http://x').pathname) } catch { res.writeHead(400, { 'content-type': 'text/plain' }); return res.end('Bad request') }
   if (path0 === '/api/health') return json(res, 200, { ok: true })
   if (path0 === '/api/launches' && req.method === 'GET') return json(res, 200, view())
   if (path0 === '/api/pq') return json(res, 200, PQ.pub)
   const tm = path0.match(/^\/api\/token\/(0x[0-9a-fA-F]{40})$/)
   if (tm) { token(tm[1]).then(v => v ? json(res, 200, v) : json(res, 404, { error: 'Not listed' }), e => json(res, 500, { error: String(e.message) })); return }
   if (path0 === '/api/launches' && req.method === 'POST') {
-    const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',')[0].trim()
+    const ip = clientIp(req)
     if (limited(ip)) return json(res, 429, { error: 'Too many requests' })
     let size = 0; const chunks = []
     req.on('data', c => { size += c.length; if (size > 450000) req.destroy(); else chunks.push(c) })
@@ -369,7 +381,7 @@ http.createServer((req, res) => {
     res.writeHead(200, {
       'content-type': TYPES[ext] ?? 'application/octet-stream',
       'cache-control': path.startsWith('/assets/') ? 'public, max-age=3600' : 'no-cache', // html/css/js revalidate, so a deploy never mixes old and new files
-      'x-content-type-options': 'nosniff',
+      ...SEC,
       ...(gzip ? { 'content-encoding': 'gzip', vary: 'accept-encoding' } : {}),
       'content-length': body.length
     })

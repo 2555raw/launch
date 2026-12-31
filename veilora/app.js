@@ -1191,7 +1191,7 @@
   }
 
   // home: the newest tokens right under the hero
-  const disc = { f: 'all', q: '', timer: 0 };
+  const disc = { f: 'new', q: '', timer: 0 };
   async function loadDisc() {
     clearTimeout(disc.timer);
     try { const r = await fetch('/api/launches', { cache: 'no-store' }); if (r.ok) pad.data = await r.json(); } catch {}
@@ -1202,26 +1202,20 @@
     const all = (pad.data && pad.data.launches) || [];
     const q = disc.q.trim().toLowerCase();
     let list = all.filter(l => !q || l.name.toLowerCase().includes(q) || l.symbol.toLowerCase().includes(q) || l.address.toLowerCase() === q);
-    const by = { all: (a, b) => b.createdAt - a.createdAt, new: (a, b) => b.createdAt - a.createdAt, hot: (a, b) => (b.vol24Usd - a.vol24Usd) || (b.mcapUsd - a.mcapUsd), gain: (a, b) => b.change24 - a.change24 };
-    if (disc.f === 'new') list = list.filter(l => Date.now() - l.createdAt < 864e5);
-    list.sort(by[disc.f]);
-    $('#discN').textContent = all.length;
+    if (disc.f === 'cert') list = list.filter(l => l.pq);
+    const by = { new: (a, b) => b.createdAt - a.createdAt, cert: (a, b) => b.createdAt - a.createdAt, hot: (a, b) => (b.vol24Usd - a.vol24Usd) || (b.mcapUsd - a.mcapUsd), gain: (a, b) => b.change24 - a.change24 };
+    list.sort(by[disc.f] || by.new);
+    $('#discN').textContent = list.length;
+    const head = `<div class="mk-row mk-th"><span>${t('mk.token')}</span><span class="r">${t('mk.mcap')}</span><span class="r mk-hide">${t('mk.vol')}</span><span class="r">${t('mk.ch')}</span><span class="r mk-hide">${t('mk.tax')}</span><span class="r">${t('mk.pq')}</span></div>`;
+    const row = l => { const c = pct(l.change24); return `<a class="mk-row" href="#/token/${l.address}">
+      <span class="mk-tok">${tokenImg(l, 'mk-img')}<span><b>${esc(l.name)}</b><small>$${esc(l.symbol)} · ${when(l.createdAt)}</small></span></span>
+      <span class="r mono">${usd(l.mcapUsd)}</span><span class="r mono mk-hide">${usd(l.vol24Usd)}</span><span class="r mono ${c.cls}">${c.txt}</span><span class="r mono mk-hide">0%</span>
+      <span class="r">${l.pq ? `<i class="mk-pq ok">${t('mk.pqOk')} ›</i>` : `<i class="mk-pq">${t('mk.pqNo')}</i>`}</span></a>`; };
     const host = $('#discGrid');
-    if (!all.length) { host.innerHTML = `<div class="tk-empty"><p>${t('pad.empty')}</p><a href="#/launch" class="btn btn-red">${t('hero.cta1')}</a></div>`; }
-    else if (!list.length) host.innerHTML = `<p class="tk-empty">${t('pad.none')}</p>`;
-    else host.innerHTML = list.slice(0, 8).map(tkCard).join('');
-    renderHeroLive(all);
+    if (!all.length) host.innerHTML = head + `<div class="mk-empty"><p>${t('mk.empty')}</p><a href="#/launch" class="btn btn-red btn-sm">${t('hero.cta1')}</a></div>`;
+    else if (!list.length) host.innerHTML = head + `<div class="mk-empty"><p>${t('pad.none')}</p></div>`;
+    else host.innerHTML = head + list.slice(0, 10).map(row).join('');
     requestAnimationFrame(layoutSlides);
-  }
-  function renderHeroLive(all) {
-    const box = $('#heroLive'), row = $('#heroLiveRow'); if (!box) return;
-    box.hidden = false;
-    if (!all.length) { row.innerHTML = `<a class="hl-chip hl-empty" href="#/launch">${t('hl.empty')}</a>`; row.classList.toggle('run', false); return; }
-    const chip = l => { const c = pct(l.change24); return `<a class="hl-chip" href="#/token/${l.address}">${tokenImg(l, 'hl-img')}<b>$${esc(l.symbol)}</b><span>${usd(l.mcapUsd)}</span><em class="${c.cls}">${c.txt}</em><small>${when(l.createdAt)}</small></a>`; };
-    const list = [...all].sort((a, b) => b.createdAt - a.createdAt).slice(0, 20).map(chip).join('');
-    const run = all.length > 3;
-    row.innerHTML = run ? list + list : list; row.classList.toggle('run', run);
-    if (run) row.style.setProperty('--hl-d', Math.max(20, all.length * 5) + 's');
   }
   $$('#discTabs button').forEach(b => b.addEventListener('click', () => {
     disc.f = b.dataset.f; $$('#discTabs button').forEach(x => x.classList.toggle('on', x === b)); renderDisc();
@@ -1468,6 +1462,12 @@
     const list = ((pad.data && pad.data.launches) || []).filter(l => l.pq).slice(0, 6);
     $('#pqRecent').innerHTML = list.length ? list.map(l => tkCard(l).replace(`href="#/token/${l.address}"`, `href="#/token/${l.address}?pq"`)).join('') : `<p class="tk-empty">${t('pq.empty')}</p>`;
   }
+  $('#heroVerify')?.addEventListener('submit', e => {
+    e.preventDefault();
+    const a = addrOk($('#heroVQ').value.trim());
+    if (!a) { toast(t('pq.bad'), true); return; }
+    location.hash = '#/token/' + a + '?pq';
+  });
   $('#pqForm').addEventListener('submit', e => {
     e.preventDefault();
     const a = addrOk($('#pqQ').value.trim());

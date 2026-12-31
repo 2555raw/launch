@@ -1323,8 +1323,8 @@
     vtPaint();
   }
   function vtRows() {
-    const v = vtCur(); const row = (sym, amt, dec) => `<div class="vt-row"><span>${esc(sym)}</span><b class="mono">${amt == null ? '—' : fmt(ethers.formatUnits(amt, dec), 6)}</b></div>`;
-    return row('BNB', vt.bal.bnb, 18) + (v.tokens || []).map(a => { const tk = vt.tok[a]; return tk ? row(tk.symbol, vt.bal[a], tk.decimals) : ''; }).join('') + (v.tokens?.length ? '' : `<p class="vt-dim">${t('vt.noTok')}</p>`);
+    const v = vtCur(); const row = (sym, amt, dec, ico = '') => `<div class="vt-row"><span>${ico}${esc(sym)}</span><b class="mono">${amt == null ? '—' : fmt(ethers.formatUnits(amt, dec), 6)}</b></div>`;
+    return row('BNB', vt.bal.bnb, 18, '<img class="vt-bnb" src="assets/bnb.png" alt="">') + (v.tokens || []).map(a => { const tk = vt.tok[a]; return tk ? row(tk.symbol, vt.bal[a], tk.decimals) : ''; }).join('') + (v.tokens?.length ? '' : `<p class="vt-dim">${t('vt.noTok')}</p>`);
   }
   function vtPaint() { const el = $('#vtBal'); if (el) el.innerHTML = vtRows(); const k = $('#vtKey'); if (k && vtCur()) k.textContent = t('vt.keyN', { n: vtCur().n }); }
   function vtAssets() { const v = vtCur(); return `<option value="">BNB</option>` + (v.tokens || []).map(a => vt.tok[a] ? `<option value="${a}">${esc(vt.tok[a].symbol)}</option>` : '').join(''); }

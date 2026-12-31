@@ -1465,7 +1465,6 @@ html.day .pq-list li.ok i{background:#5a9169;border-color:#5a9169}
 .side-key:hover .sk-arrow{stroke:#fff;transform:translateX(2px)}
 .sk-usd{font-size:10.5px;color:#6b6b73;margin-top:-3px;padding-left:25px}
 .sk-usd:empty{display:none}
-html.day .sk-bnb{filter:saturate(.385) hue-rotate(180deg) invert(1)}
 
 /* verify page: chips, checks, context */
 .pq-chips{display:flex;flex-wrap:wrap;gap:8px;margin:-8px 0 22px}
@@ -1593,3 +1592,10 @@ html.day .sk-bnb{filter:saturate(.385) hue-rotate(180deg) invert(1)}
   .top-in>*{min-width:0}
 }
 html,body{overflow-x:clip}
+.sk-bnb{border-radius:50%}
+.sk-lbl,.sk-addr{white-space:nowrap}
+.sk-lbl{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.sk-head{min-width:0}
+.vt-row span{display:flex;align-items:center;gap:8px}
+.vt-bnb{width:18px;height:18px;border-radius:50%}
+.sk-lbl{text-transform:none!important;letter-spacing:0!important;font:500 11px var(--sans)!important}

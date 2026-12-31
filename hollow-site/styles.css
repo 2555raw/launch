@@ -1645,5 +1645,3 @@ a.mk-row:hover{background:#141418}
 html.day .mk-pq.ok{color:#5a9169!important}
 @media (max-width:760px){.mk-row{grid-template-columns:minmax(0,2fr) 1fr .9fr .9fr;padding:12px 14px}.mk-hide{display:none}.mk-right{width:100%}.mk-search{flex:1;min-width:0}.mk-head .mk-launch span{display:none}.hero-verify{height:50px}}
 #homeDisc{--p:0!important}
-.brand-mark,.tiles-mark{color:var(--red)!important}
-html.day .brand-mark,html.day .tiles-mark{color:#ffaaaa!important}

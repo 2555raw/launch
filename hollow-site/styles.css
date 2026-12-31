@@ -1599,3 +1599,49 @@ html,body{overflow-x:clip}
 .vt-row span{display:flex;align-items:center;gap:8px}
 .vt-bnb{width:18px;height:18px;border-radius:50%}
 .sk-lbl{text-transform:none!important;letter-spacing:0!important;font:500 11px var(--sans)!important}
+/* hero verify box + chips */
+.hero-verify{display:flex;align-items:center;gap:10px;max-width:560px;height:54px;padding:0 6px 0 16px;border:1px solid rgba(255,80,80,.35);border-radius:12px;background:rgba(10,10,12,.7);margin-bottom:16px}
+.hero-verify svg{width:17px;height:17px;fill:none;stroke:#8b8b93;stroke-width:2;flex:none}
+.hero-verify input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font-size:14px}
+.hero-verify .btn{height:42px}
+.hero-chips{display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:11.5px;color:#a8a8b0}
+.hero-chips span{display:flex;align-items:center;gap:6px}
+.hc-ok{width:12px;height:12px;border-radius:50%;border:1.5px solid #34c759;position:relative}
+.hc-ok::after{content:"";position:absolute;left:3px;top:1px;width:2.5px;height:5px;border:solid #34c759;border-width:0 1.4px 1.4px 0;transform:rotate(45deg)}
+.hero-chips a{color:#a8a8b0;text-decoration:none}.hero-chips a:hover{color:#fff}
+.hero-live{display:none!important}
+/* market table */
+.mk-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.mk-h{display:flex;align-items:center;gap:10px;margin:0;font-size:26px;font-weight:600;letter-spacing:-.02em}
+.mk-h svg{width:24px;height:24px;fill:none;stroke:var(--coral);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mk-launch{display:flex;align-items:center;gap:8px}.mk-launch svg{width:15px;height:15px;fill:currentColor}
+.mk-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.mk-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.mk-tabs button{display:flex;align-items:center;gap:7px;height:34px;padding:0 13px;border:1px solid transparent;border-radius:8px;background:none;color:#a8a8b0;font:500 13px var(--sans);cursor:pointer}
+.mk-tabs button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mk-tabs button:hover{color:#fff}
+.mk-tabs button.on{color:#ff6b6b;border-color:rgba(255,80,80,.35);background:rgba(255,80,80,.08)}
+.mk-right{display:flex;align-items:center;gap:14px}
+.mk-search{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border:1px solid #2c2c31;border-radius:8px;background:#0f0f11;min-width:240px}
+.mk-search svg{width:14px;height:14px;fill:none;stroke:#8b8b93;stroke-width:2}
+.mk-search input{flex:1;min-width:0;background:none;border:0;outline:0;color:#ececf0;font-size:13px}
+.mk-n{font-size:11.5px;color:#8b8b93;white-space:nowrap}.mk-n b{color:#ececf0;font-weight:500}
+.mk-table{border:1px solid #232328;border-radius:12px;overflow:hidden;background:#0d0d10}
+.mk-row{display:grid;grid-template-columns:minmax(0,2.2fr) 1fr 1fr 1fr .6fr 1.1fr;gap:12px;align-items:center;padding:14px 18px;border-top:1px solid #1d1d22;color:#ececf0;text-decoration:none;font-size:13.5px}
+.mk-row:first-child{border-top:0}
+a.mk-row:hover{background:#141418}
+.mk-th{font-size:11.5px;color:#7c7c85;padding-top:12px;padding-bottom:12px;background:#111115}
+.mk-row .r{text-align:right}
+.mk-tok{display:flex;align-items:center;gap:12px;min-width:0}
+.mk-tok>span{display:grid;min-width:0}
+.mk-tok b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mk-tok small{font-size:11.5px;color:#7c7c85}
+.mk-img{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none}
+.mk-pq{font-style:normal;font-size:12px;color:#6b6b73}
+.mk-pq.ok{color:#34c759}
+.mk-empty{display:grid;justify-items:center;gap:14px;padding:44px 20px;border-top:1px solid #1d1d22}
+.mk-empty p{margin:0;color:#a8a8b0;font-size:14px}
+.mk-all{display:inline-block;margin-top:14px;font-size:13px;color:#a8a8b0;text-decoration:none}.mk-all:hover{color:#fff}
+html.day .mk-pq.ok{color:#5a9169!important}
+@media (max-width:760px){.mk-row{grid-template-columns:minmax(0,2fr) 1fr .9fr .9fr;padding:12px 14px}.mk-hide{display:none}.mk-right{width:100%}.mk-search{flex:1;min-width:0}.mk-head .mk-launch span{display:none}.hero-verify{height:50px}}
+#homeDisc{--p:0!important}

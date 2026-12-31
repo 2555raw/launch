@@ -2,6 +2,17 @@
    data-i18n (text), data-i18n-ph (placeholder), and from app.js via t(). */
 window.I18N = {
   en: {
+    "nav.docs": "Docs",
+    "pq.checksH": "Verification checks",
+    "pq.pending": "Pending",
+    "pq.ctxH": "Verification context",
+    "pq.net": "Network",
+    "pq.mode": "Mode",
+    "pq.modeV": "In your browser",
+    "pq.verifier": "Verifier",
+    "pq.readH": "Reading this report",
+    "pq.readP": "Both signatures and every on-chain check must pass. Trading, transfers and investment risk are outside this check.",
+    "pq.readA": "How verification works →",
     "launch.cat": "Category",
     "cat.all": "All categories",
     "cat.meme": "Meme",
@@ -343,6 +354,17 @@ window.I18N = {
     "net.switched": "Network: {net}", "tx.rejected": "Cancelled in the wallet.", "tx.failed": "Transaction failed."
   },
   zh: {
+    "nav.docs": "文档",
+    "pq.checksH": "核验项目",
+    "pq.pending": "等待中",
+    "pq.ctxH": "核验信息",
+    "pq.net": "网络",
+    "pq.mode": "方式",
+    "pq.modeV": "浏览器本地",
+    "pq.verifier": "验签器",
+    "pq.readH": "怎么看这份报告",
+    "pq.readP": "两份签名和每一项链上核验都要通过。买卖、转账和投资风险不在核验范围内。",
+    "pq.readA": "了解验签原理 →",
     "launch.cat": "类别",
     "cat.all": "全部类别",
     "cat.meme": "Meme",

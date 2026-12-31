@@ -99,6 +99,7 @@
     renderCards();
     if (pad.data) renderPad();
     if (typeof renderDocs === 'function') { renderDocs(); renderPre(); }
+    if (typeof renderVault === 'function' && !$('[data-view="vault"]').hidden) renderVault();
   }
   $$('.js-lang').forEach(b => b.addEventListener('click', e => {
     const want = e.target.closest('[data-lang]')?.dataset.lang;
@@ -193,7 +194,7 @@
   }
 
   /* ---------------- router (hash) ---------------- */
-  const VIEWS = ['home', 'swap', 'launch', 'launches', 'mine', 'how', 'install', 'privacy', 'terms', 'token', 'verify', 'docs'];
+  const VIEWS = ['home', 'swap', 'launch', 'launches', 'mine', 'how', 'install', 'privacy', 'terms', 'token', 'verify', 'docs', 'vault'];
   function route() {
     const h = location.hash.replace(/^#\/?/, '');
     const [path, qs] = h.split('?');
@@ -212,6 +213,7 @@
     if (v === 'mine') renderCards();
     if (v === 'launches') loadPad();
     if (v === 'verify') loadVerify();
+    if (v === 'vault') renderVault();
     if (v === 'docs') { renderDocs(); const s = q.get('s') || [...q.keys()][0]; if (s) setTimeout(() => document.getElementById('dc-' + s)?.scrollIntoView({ block: 'start' }), 60); }
     window.scrollTo({ top: 0 });
     if (v === 'home') requestAnimationFrame(layoutSlides);
@@ -1285,6 +1287,146 @@
     const blob = new Blob([JSON.stringify({ token: d.address, attestation: d.pq, publicKeys: pub && { fp: pub.fp, mldsa65: pub.mldsa, slhDsaSha2_128s: pub.slh } }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `hollow-pq-${d.symbol}-${d.address.slice(2, 8)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
+  /* ---------------- quantum vault ---------------- */
+  const W = window.QubitWOTS, VA = window.QUBIT_VAULT;
+  const vt = { list: store.get('vaults', []), tok: {}, bal: {}, busy: false, open: null };
+  const vtSave = () => store.set('vaults', vt.list);
+  const vtCur = () => vt.list[0] || null;
+  const vtC = (r) => new ethers.Contract(vtCur().address, VA.abi, r || rpc());
+  function vtBackup(v) {
+    const b = new Blob([JSON.stringify({ type: 'qubitpad-vault', version: 1, chainId: 56, address: v.address, seed: v.seed, salt: v.salt, keyIndex: v.n, tokens: v.tokens || [], note: 'The seed opens this vault. Keep this file offline. QubitPad cannot recover it.' }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `qubitpad-vault-${v.address.slice(2, 8)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  function vtStatus(msg, err) { const el = $('#vtNote'); if (el) { el.innerHTML = msg || ''; el.classList.toggle('err', !!err); } }
+  const vtTx = h => `<a href="${net().explorer}/tx/${h}" target="_blank" rel="noopener">${short(h)}</a>`;
+  async function vtBalances() {
+    const v = vtCur(); if (!v || v.deploying) return;
+    try {
+      vt.bal.bnb = await rpc().getBalance(v.address);
+      for (const a of v.tokens || []) {
+        const tk = vt.tok[a] || (vt.tok[a] = await resolveToken(a)); if (!tk) continue;
+        vt.bal[a] = await erc20(a).balanceOf(v.address);
+      }
+      const n = Number(await vtC().nonce()); if (n > v.n) { v.n = n; vtSave(); }
+    } catch {}
+    vtPaint();
+  }
+  function vtRows() {
+    const v = vtCur(); const row = (sym, amt, dec) => `<div class="vt-row"><span>${esc(sym)}</span><b class="mono">${amt == null ? '—' : fmt(ethers.formatUnits(amt, dec), 6)}</b></div>`;
+    return row('BNB', vt.bal.bnb, 18) + (v.tokens || []).map(a => { const tk = vt.tok[a]; return tk ? row(tk.symbol, vt.bal[a], tk.decimals) : ''; }).join('') + (v.tokens?.length ? '' : `<p class="vt-dim">${t('vt.noTok')}</p>`);
+  }
+  function vtPaint() { const el = $('#vtBal'); if (el) el.innerHTML = vtRows(); const k = $('#vtKey'); if (k && vtCur()) k.textContent = t('vt.keyN', { n: vtCur().n }); }
+  function vtAssets() { const v = vtCur(); return `<option value="">BNB</option>` + (v.tokens || []).map(a => vt.tok[a] ? `<option value="${a}">${esc(vt.tok[a].symbol)}</option>` : '').join(''); }
+  function renderVault() {
+    const el = $('#vtMain'); if (!el) return;
+    const k = curKey(), v = vtCur();
+    if (!v) {
+      el.innerHTML = `<div class="vt-empty"><b>${t('vt.emptyH')}</b><p>${k ? t('vt.emptyP') : t('vt.needKey')}</p>
+        <div class="vt-acts">${k ? `<button type="button" class="btn btn-red" id="vtCreate">${t('vt.create')}</button>` : `<a class="btn btn-red" href="#/swap">${t('vt.goSwap')}</a>`}
+        <label class="btn btn-ghost vt-file"><input type="file" id="vtFile" accept=".json,application/json" hidden>${t('vt.import')}</label></div><p class="vt-note" id="vtNote"></p></div>`;
+      $('#vtCreate')?.addEventListener('click', vtCreate); $('#vtFile').addEventListener('change', vtImport); return;
+    }
+    const pend = v.pending;
+    el.innerHTML = `<div class="vt-head"><div><small>${t('vt.addr')}</small><div class="pk-addr"><code id="vtAddr">${v.address}</code><button type="button" class="pk-ghost" id="vtCopy">${t('vt.copy')}</button><a class="pk-ghost" href="${net().explorer}/address/${v.address}" target="_blank" rel="noopener">${t('vt.explorer')}</a></div></div>
+        <div class="vt-k"><small>${t('vt.key')}</small><b class="mono" id="vtKey">${t('vt.keyN', { n: v.n })}</b></div></div>
+      <div class="vt-sec"><small>${t('vt.bal')}</small><div id="vtBal">${vtRows()}</div>
+        <form class="vt-add" id="vtAdd"><input class="mono" id="vtTokIn" placeholder="${t('vt.addTok')}" autocomplete="off" spellcheck="false"><button class="mini">${t('vt.add')}</button></form></div>
+      ${pend ? `<div class="vt-pend"><p>${t('vt.pending', { n: pend.n })}</p><div class="vt-acts"><button type="button" class="mini" id="vtResend">${t('vt.resend')}</button></div></div>` : ''}
+      <div class="vt-tabs"><button type="button" data-vt="dep" class="${vt.open === 'dep' ? 'on' : ''}">${t('vt.deposit')}</button><button type="button" data-vt="wd" class="${vt.open !== 'dep' ? 'on' : ''}">${t('vt.withdraw')}</button></div>
+      <div class="vt-box" id="vtDep" ${vt.open === 'dep' ? '' : 'hidden'}>
+        <p class="vt-dim">${k ? t('vt.depP', { addr: short(k.address) }) : t('vt.needKey')}</p>
+        <div class="vt-grid"><label><small>${t('vt.asset')}</small><select id="vtDepA">${vtAssets()}</select></label><label><small>${t('vt.amount')}</small><span class="vt-amt"><input id="vtDepN" inputmode="decimal" placeholder="0.0"><button type="button" class="mini" id="vtDepMax">${t('vt.max')}</button></span></label></div>
+        <button type="button" class="btn btn-red vt-go" id="vtDepGo" ${k ? '' : 'disabled'}>${t('vt.depGo')}</button></div>
+      <div class="vt-box" id="vtWd" ${vt.open === 'dep' ? 'hidden' : ''}>
+        <div class="vt-grid"><label><small>${t('vt.asset')}</small><select id="vtWdA">${vtAssets()}</select></label><label><small>${t('vt.amount')}</small><span class="vt-amt"><input id="vtWdN" inputmode="decimal" placeholder="0.0"><button type="button" class="mini" id="vtWdMax">${t('vt.max')}</button></span></label></div>
+        <label class="vt-full"><small>${t('vt.to')}</small><input class="mono" id="vtWdTo" placeholder="0x…" value="${k ? k.address : ''}" autocomplete="off" spellcheck="false"></label>
+        <button type="button" class="btn btn-red vt-go" id="vtWdGo" ${k && !pend ? '' : 'disabled'}>${t('vt.wdGo')}</button></div>
+      <p class="vt-note" id="vtNote"></p>
+      <div class="vt-links"><button type="button" id="vtDl">${t('vt.backup')}</button><button type="button" class="pk-danger" id="vtForget">${t('vt.forget')}</button></div>`;
+    $('#vtCopy').onclick = () => { navigator.clipboard?.writeText(v.address); toast(t('vt.copied')); };
+    $$('[data-vt]').forEach(b => b.onclick = () => { vt.open = b.dataset.vt; renderVault(); });
+    $('#vtAdd').onsubmit = async e => { e.preventDefault(); const a = addrOk($('#vtTokIn').value); if (!a) return toast(t('vt.badTo'), true); const tk = await resolveToken(a); if (!tk) return toast(t('vt.badTo'), true); vt.tok[a] = tk; v.tokens = [...new Set([...(v.tokens || []), a])]; vtSave(); renderVault(); vtBalances(); };
+    $('#vtDepMax').onclick = async () => { const a = $('#vtDepA').value; if (!a) { const b = await rpc().getBalance(k.address); const x = b - ethers.parseEther('0.0005'); $('#vtDepN').value = x > 0n ? ethers.formatEther(x) : '0'; } else $('#vtDepN').value = ethers.formatUnits(await erc20(a).balanceOf(k.address), vt.tok[a].decimals); };
+    $('#vtWdMax').onclick = () => { const a = $('#vtWdA').value; $('#vtWdN').value = a ? ethers.formatUnits(vt.bal[a] || 0n, vt.tok[a].decimals) : ethers.formatEther(vt.bal.bnb || 0n); };
+    $('#vtDepGo').onclick = vtDeposit; $('#vtWdGo').onclick = () => vtWithdraw(); $('#vtResend')?.addEventListener('click', () => vtWithdraw(true));
+    $('#vtDl').onclick = () => vtBackup(v);
+    $('#vtForget').onclick = () => { if (!confirm(t('vt.forgetQ'))) return; vt.list.shift(); vtSave(); renderVault(); };
+    vtBalances();
+  }
+  async function vtCreate() {
+    if (vt.busy) return; const s = keySigner(); if (!s) return;
+    vt.busy = true; const btn = $('#vtCreate'); btn.disabled = true; vtStatus(t('vt.creating'));
+    try {
+      const seed = ethers.hexlify(ethers.randomBytes(32)), salt = ethers.hexlify(ethers.randomBytes(32));
+      const pk0 = W.publicKey(seed, salt, 0);
+      const nonce = await rpc().getTransactionCount(s.address, 'pending');
+      const address = ethers.getCreateAddress({ from: s.address, nonce });
+      vt.list.unshift({ address, seed, salt, n: 0, tokens: [], deploying: true }); vtSave();   // saved before sending, so the seed is never lost
+      const c = await new ethers.ContractFactory(VA.abi, VA.bytecode, s).deploy(salt, pk0, { nonce });
+      await c.deploymentTransaction().wait();
+      if ((await c.pk()) !== pk0) throw new Error('deploy check failed');
+      delete vt.list[0].deploying; vtSave(); renderVault(); vtStatus(t('vt.created') + ' ' + vtTx(c.deploymentTransaction().hash)); vtBackup(vtCur());
+    } catch (e) {
+      const v = vtCur(); if (v && v.deploying && !(await rpc().getCode(v.address).catch(() => '0x')).slice(2)) { vt.list.shift(); vtSave(); }
+      renderVault(); vtStatus(errMsg(e), true);
+    } finally { vt.busy = false; }
+  }
+  async function vtImport(e) {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const j = JSON.parse(await f.text()); const address = addrOk(j.address);
+      if (j.type !== 'qubitpad-vault' || !address || !/^0x[0-9a-f]{64}$/i.test(j.seed) || !/^0x[0-9a-f]{64}$/i.test(j.salt)) throw 0;
+      const c = new ethers.Contract(address, VA.abi, rpc()); const [n, pk, salt] = await Promise.all([c.nonce(), c.pk(), c.salt()]);
+      if (salt.toLowerCase() !== j.salt.toLowerCase() || W.publicKey(j.seed, j.salt, Number(n)) !== pk) { toast(t('vt.mismatch'), true); return; }
+      vt.list = vt.list.filter(x => x.address !== address); vt.list.unshift({ address, seed: j.seed, salt: j.salt, n: Number(n), tokens: (j.tokens || []).map(addrOk).filter(Boolean) }); vtSave(); renderVault();
+    } catch { toast(t('vt.importBad'), true); }
+  }
+  async function vtDeposit() {
+    if (vt.busy) return; const s = keySigner(), v = vtCur(); const a = $('#vtDepA').value, raw = $('#vtDepN').value.trim();
+    let amt; try { amt = ethers.parseUnits(raw, a ? vt.tok[a].decimals : 18); } catch { amt = 0n; } if (amt <= 0n) return toast(t('vt.badAmt'), true);
+    vt.busy = true; $('#vtDepGo').disabled = true; vtStatus(t('vt.sending'));
+    try {
+      const tx = a ? await erc20(a, s).transfer(v.address, amt) : await s.sendTransaction({ to: v.address, value: amt });
+      vtStatus(t('vt.sending') + ' ' + vtTx(tx.hash)); await tx.wait(); vtStatus(t('vt.done') + ' ' + vtTx(tx.hash)); $('#vtDepN').value = ''; vtBalances(); refreshBalances?.();
+    } catch (e) { vtStatus(errMsg(e), true); } finally { vt.busy = false; const b = $('#vtDepGo'); if (b) b.disabled = false; }
+  }
+  async function vtWithdraw(resend) {
+    if (vt.busy) return; const s = keySigner(), v = vtCur(); if (!s || !v) return;
+    let p = v.pending;
+    if (!resend) {
+      const a = $('#vtWdA').value || ethers.ZeroAddress, to = addrOk($('#vtWdTo').value), raw = $('#vtWdN').value.trim();
+      if (!to) return toast(t('vt.badTo'), true);
+      let amt; try { amt = ethers.parseUnits(raw, a !== ethers.ZeroAddress ? vt.tok[a].decimals : 18); } catch { amt = 0n; } if (amt <= 0n) return toast(t('vt.badAmt'), true);
+      p = { asset: a, to, amount: amt.toString() };
+    }
+    vt.busy = true; ['#vtWdGo', '#vtResend'].forEach(x => { const b = $(x); if (b) b.disabled = true; });
+    try {
+      const c = vtC(s), [n0, pk] = await Promise.all([vtC().nonce(), vtC().pk()]), n = Number(n0);
+      if (v.pending && v.pending.n < n) { delete v.pending; vtSave(); if (resend) { v.n = n; vtSave(); renderVault(); vtStatus(t('vt.done')); return; } }
+      if (W.publicKey(v.seed, v.salt, n) !== pk) throw new Error(t('vt.mismatch'));
+      if (!p.sig) {
+        if (v.pending && v.pending.n === n) throw new Error(t('vt.pending', { n }));
+        vtStatus(t('vt.signing', { n })); await new Promise(r => setTimeout(r, 30));
+        const nextPk = W.publicKey(v.seed, v.salt, n + 1);
+        const m = W.digest(56, v.address, n, p.asset, p.to, BigInt(p.amount), nextPk);
+        if (m !== await vtC().digest(p.asset, p.to, BigInt(p.amount), nextPk)) throw new Error('digest check failed');
+        p = { ...p, n, nextPk, sig: W.sign(v.seed, v.salt, n, m) };
+        v.pending = p; vtSave();   // stored before it leaves the browser: this key may sign nothing else
+      }
+      const gas = await c.withdraw.estimateGas(p.asset, p.to, BigInt(p.amount), p.nextPk, p.sig);
+      const tx = await c.withdraw(p.asset, p.to, BigInt(p.amount), p.nextPk, p.sig, { gasLimit: gas * 13n / 10n });
+      vtStatus(t('vt.sending') + ' ' + vtTx(tx.hash));
+      const r = await tx.wait(); const ev = r.logs.map(l => { try { return c.interface.parseLog(l); } catch { return null; } }).find(x => x && x.name === 'Withdraw');
+      delete v.pending; v.n = n + 1; vtSave(); renderVault();
+      vtStatus((ev && ev.args.sent ? t('vt.done') : t('vt.notSent')) + ' ' + vtTx(tx.hash), !(ev && ev.args.sent));
+    } catch (e) {
+      const low = /insufficient funds/i.test(e?.message || '') || e?.code === 'INSUFFICIENT_FUNDS';
+      if (v.pending && !$('#vtResend')) renderVault();
+      vtStatus(low ? t('vt.gasLow') : errMsg(e), true);
+    } finally { vt.busy = false; ['#vtWdGo', '#vtResend'].forEach(x => { const b = $(x); if (b) b.disabled = !!(x === '#vtWdGo' && vtCur()?.pending); }); }
+  }
+  setInterval(() => { if (!$('[data-view="vault"]').hidden && !vt.busy) vtBalances(); }, 20000);
+
   /* ---------------- docs ---------------- */
   function renderDocs() {
     const D = window.DOCS && (window.DOCS[lang] || window.DOCS.en); if (!D || !$('#dcBody')) return;

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1798678866">
+<link rel="stylesheet" href="styles.css?v=1798679374">
 </head>
 <body>
 
@@ -24,6 +24,7 @@
     <nav class="nav" aria-label="Main">
       <a href="#/launches" data-route="launches" data-i18n="nav.launches">Launches</a>
       <a href="#/swap" data-route="swap" data-i18n="nav.swap">Swap</a>
+      <a href="#/vault" data-route="vault" data-i18n="vt.nav">Vault</a>
       <a href="#/how" data-route="how" data-i18n="nav.how">How it works</a>
       <a href="#/verify" data-route="verify" data-i18n="pq.nav">Verify</a>
       <a href="#/docs" data-route="docs" data-i18n="nav.docs">Docs</a>
@@ -71,6 +72,7 @@
     <span class="side-h" data-i18n="side.g2">Trade</span>
     <div class="side-grp" data-grp="swap">
       <a href="#/swap" data-route="swap"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h12.5L13 5l1.4-1.4L20.3 9.5l-5.9 5.9L13 14l3.5-3.5H4z"/><path d="M20 15.5H7.5L11 19l-1.4 1.4-5.9-5.9 5.9-5.9L11 10 7.5 13.5H20z" opacity=".55"/></svg><span data-i18n="nav.swap">Swap</span></a>
+    <a href="#/vault" data-route="vault"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v15H4z" opacity=".55"/><path d="M12 8.2a3.3 3.3 0 1 1 0 6.6 3.3 3.3 0 0 1 0-6.6m0 1.8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M6 19h3v2H6zm9 0h3v2h-3z"/></svg><span data-i18n="vt.nav">Vault</span></a>
     </div>
   </nav>
   <a href="#/swap" class="side-key" id="sideKey" hidden>
@@ -202,6 +204,23 @@
     </div>
     <h3 class="pq-rh" data-i18n="pq.recent">Recently signed</h3>
     <div class="tk-grid" id="pqRecent"></div>
+  </div>
+</section>
+<section class="view" data-view="vault" hidden>
+  <div class="pq-page vt-page">
+    <p class="pq-kicker mono" data-i18n="vt.kicker">QUANTUM VAULT</p>
+    <h1 data-i18n="vt.h">A vault only a hash signature can open.</h1>
+    <p class="pq-lead" data-i18n="vt.lead"></p>
+    <div class="pq-chips mono"><span>Winternitz · w = 16</span><span>keccak256 · 67 chains</span><span data-i18n="vt.chipOwner">No owner</span><span>BSC · 56</span></div>
+    <div class="pq-two">
+      <div class="card vt-main" id="vtMain"></div>
+      <div class="pq-side">
+        <div class="card pq-ctx"><b data-i18n="vt.howH">How it works</b>
+          <ol class="vt-how"><li data-i18n="vt.how1"></li><li data-i18n="vt.how2"></li><li data-i18n="vt.how3"></li><li data-i18n="vt.how4"></li></ol>
+          <a class="pq-link" href="#/docs?vault" data-i18n="vt.more">Read the details →</a></div>
+        <div class="card pq-ctx vt-warn"><b data-i18n="vt.warnH">Before you use it</b><p data-i18n="vt.warnP"></p></div>
+      </div>
+    </div>
   </div>
 </section>
 <section class="view" data-view="docs" hidden>
@@ -594,12 +613,14 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/ethers.umd.min.js?v=1798678866"></script>
-<script src="assets/token-artifact.js?v=1798678866"></script>
-<script src="assets/qrcode.js?v=1798678866"></script>
-<script src="i18n.js?v=1798678866"></script>
-<script src="docs.js?v=1798678866"></script>
-<script src="art.js?v=1798678866"></script>
-<script src="app.js?v=1798678866"></script>
+<script src="assets/ethers.umd.min.js?v=1798679374"></script>
+<script src="assets/token-artifact.js?v=1798679374"></script>
+<script src="assets/qrcode.js?v=1798679374"></script>
+<script src="i18n.js?v=1798679374"></script>
+<script src="assets/wots.js?v=1798679374"></script>
+<script src="assets/vault-artifact.js?v=1798679374"></script>
+<script src="docs.js?v=1798679374"></script>
+<script src="art.js?v=1798679374"></script>
+<script src="app.js?v=1798679374"></script>
 </body>
 </html>

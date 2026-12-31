@@ -2,6 +2,8 @@
    data-i18n (text), data-i18n-ph (placeholder), and from app.js via t(). */
 window.I18N = {
   en: {
+    "hl.h": "Latest launches",
+    "hl.empty": "No launches yet. Be the first →",
     "vt.nav": "Vault",
     "vt.kicker": "QUANTUM VAULT",
     "vt.h": "A vault only a hash signature can open.",
@@ -409,6 +411,8 @@ window.I18N = {
     "net.switched": "Network: {net}", "tx.rejected": "Cancelled in the wallet.", "tx.failed": "Transaction failed."
   },
   zh: {
+    "hl.h": "最新发币",
+    "hl.empty": "还没人发币，来当第一个 →",
     "vt.nav": "量子金库",
     "vt.kicker": "量子金库",
     "vt.h": "只有哈希签名能打开的金库。",

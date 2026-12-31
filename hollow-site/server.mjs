@@ -334,7 +334,7 @@ function json(res, status, v) {
 // scripts, no framing, and connections only to the RPC nodes and token list.
 const CSP = ["default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src https://fonts.gstatic.com", "img-src 'self' data: blob: https://tokens.pancakeswap.finance",
-  "connect-src 'self' https://bsc-dataseed.binance.org https://bsc-rpc.publicnode.com https://bsc-dataseed1.defibit.io https://bsc-testnet-rpc.publicnode.com https://data-seed-prebsc-1-s1.bnbchain.org https://tokens.pancakeswap.finance",
+  "connect-src 'self' https://bsc-dataseed.binance.org https://bsc-rpc.publicnode.com https://bsc-dataseed1.defibit.io https://bsc-testnet-rpc.publicnode.com https://data-seed-prebsc-1-s1.bnbchain.org https://tokens.pancakeswap.finance https://four.meme",
   "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'"].join('; ')
 const SEC = { 'content-security-policy': CSP, 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY', 'x-content-type-options': 'nosniff', 'permissions-policy': 'camera=(), microphone=(), geolocation=()' }
 // Behind Railway's proxy the last X-Forwarded-For entry is the one it added; earlier ones come from the client.

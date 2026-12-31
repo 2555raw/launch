@@ -1210,7 +1210,18 @@
     if (!all.length) { host.innerHTML = `<div class="tk-empty"><p>${t('pad.empty')}</p><a href="#/launch" class="btn btn-red">${t('hero.cta1')}</a></div>`; }
     else if (!list.length) host.innerHTML = `<p class="tk-empty">${t('pad.none')}</p>`;
     else host.innerHTML = list.slice(0, 8).map(tkCard).join('');
+    renderHeroLive(all);
     requestAnimationFrame(layoutSlides);
+  }
+  function renderHeroLive(all) {
+    const box = $('#heroLive'), row = $('#heroLiveRow'); if (!box) return;
+    box.hidden = false;
+    if (!all.length) { row.innerHTML = `<a class="hl-chip hl-empty" href="#/launch">${t('hl.empty')}</a>`; row.classList.toggle('run', false); return; }
+    const chip = l => { const c = pct(l.change24); return `<a class="hl-chip" href="#/token/${l.address}">${tokenImg(l, 'hl-img')}<b>$${esc(l.symbol)}</b><span>${usd(l.mcapUsd)}</span><em class="${c.cls}">${c.txt}</em><small>${when(l.createdAt)}</small></a>`; };
+    const list = [...all].sort((a, b) => b.createdAt - a.createdAt).slice(0, 20).map(chip).join('');
+    const run = all.length > 3;
+    row.innerHTML = run ? list + list : list; row.classList.toggle('run', run);
+    if (run) row.style.setProperty('--hl-d', Math.max(20, all.length * 5) + 's');
   }
   $$('#discTabs button').forEach(b => b.addEventListener('click', () => {
     disc.f = b.dataset.f; $$('#discTabs button').forEach(x => x.classList.toggle('on', x === b)); renderDisc();

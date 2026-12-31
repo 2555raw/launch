@@ -1563,3 +1563,33 @@ html.day .sk-bnb{filter:saturate(.385) hue-rotate(180deg) invert(1)}
 .vt-how{margin:0 0 12px;padding-left:18px;display:grid;gap:8px;font-size:13px;line-height:1.55;color:#a8a8b0}
 .vt-warn{border-color:rgba(245,176,65,.3)!important}.vt-warn p{color:#d9c39a!important}
 @media (max-width:600px){.vt-grid{grid-template-columns:1fr}.vt-k{text-align:left}}
+
+/* hero: latest launches strip */
+.hero-live{position:absolute;left:0;right:0;bottom:0;border-top:1px solid var(--line-d);background:rgba(10,10,12,.72);backdrop-filter:blur(8px);z-index:2}
+.hl-in{display:flex;align-items:center;gap:18px;height:58px}
+.hl-lab{display:flex;align-items:center;gap:8px;font:600 12px var(--sans);color:#fff;white-space:nowrap;flex:none}
+.hl-lab i{width:7px;height:7px;border-radius:50%;background:#34c759;box-shadow:0 0 0 3px rgba(52,199,89,.18);animation:hlp 1.8s ease-in-out infinite}
+@keyframes hlp{50%{opacity:.35}}
+.hl-track{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.hl-row{display:flex;gap:10px;width:max-content}
+.hl-row.run{animation:hlrun var(--hl-d,40s) linear infinite}
+.hl-track:hover .hl-row{animation-play-state:paused}
+@keyframes hlrun{to{transform:translateX(-50%)}}
+.hl-chip{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px 0 5px;border:1px solid var(--line-d);border-radius:999px;background:#141417;color:#fff;text-decoration:none;font-size:12.5px;white-space:nowrap}
+.hl-chip:hover{border-color:#3a3a42}
+.hl-img{width:24px;height:24px;border-radius:50%;object-fit:cover;flex:none}
+.hl-chip span{color:#a8a8b0;font-family:var(--mono);font-size:12px}
+.hl-chip em{font-style:normal;font-family:var(--mono);font-size:12px}
+.hl-chip small{color:#6b6b73;font-size:11px}
+.hl-empty{padding:0 14px;color:#a8a8b0}
+.hl-all{font-size:12.5px;color:#a8a8b0;text-decoration:none;white-space:nowrap;flex:none}.hl-all:hover{color:#fff}
+@media (max-width:700px){.hl-in{gap:10px;height:52px}.hl-all{display:none}.hl-lab span{display:none}}
+@media (prefers-reduced-motion:reduce){.hl-row.run{animation:none}}
+/* top menu on small screens: one scrolling row, never wraps */
+@media (max-width:900px){
+  .top .nav{justify-content:flex-start!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;min-width:0}
+  .top .nav::-webkit-scrollbar{display:none}
+  .top .nav a{white-space:nowrap;flex:none;padding:7px 12px;font-size:13.5px}
+  .top-in>*{min-width:0}
+}
+html,body{overflow-x:clip}

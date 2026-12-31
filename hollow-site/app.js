@@ -511,7 +511,7 @@
     else if (act === 'fund') { $('#pkFund').hidden = !$('#pkFund').hidden; $('#pkWd').hidden = true; }
     else if (act === 'withdraw') { $('#pkWd').hidden = !$('#pkWd').hidden; $('#pkFund').hidden = true; }
     else if (act === 'dl' && k) {
-      const blob = new Blob([JSON.stringify({ address: k.address, privateKey: k.pk, network: 'BNB Smart Chain', chainId: 56, note: 'QubitPad private swap key. Import the private key into any EVM wallet, or load this file back into QubitPad.' }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ address: k.address, privateKey: k.pk, network: 'BNB Smart Chain', chainId: 56, note: 'QuantaPad private swap key. Import the private key into any EVM wallet, or load this file back into QuantaPad.' }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `hollow-key-${k.address.slice(2, 8)}.json`; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     } else if (act === 'forget' && k) {
@@ -749,7 +749,7 @@
   });
   function downloadKey() {
     if (!launch) return;
-    const blob = new Blob([JSON.stringify({ address: launch.address, privateKey: launch.pk, network: NETS[launch.net].name, chainId: NETS[launch.net].chainId, token: launch.token || null, params: launch.params, note: 'One-time launch key from QubitPad. Import the private key into any EVM wallet to reach whatever it still holds.' }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ address: launch.address, privateKey: launch.pk, network: NETS[launch.net].name, chainId: NETS[launch.net].chainId, token: launch.token || null, params: launch.params, note: 'One-time launch key from QuantaPad. Import the private key into any EVM wallet to reach whatever it still holds.' }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `hollow-key-${launch.address.slice(2, 8)}.json`;
@@ -1294,8 +1294,8 @@
   const vtCur = () => vt.list[0] || null;
   const vtC = (r) => new ethers.Contract(vtCur().address, VA.abi, r || rpc());
   function vtBackup(v) {
-    const b = new Blob([JSON.stringify({ type: 'qubitpad-vault', version: 1, chainId: 56, address: v.address, seed: v.seed, salt: v.salt, keyIndex: v.n, tokens: v.tokens || [], note: 'The seed opens this vault. Keep this file offline. QubitPad cannot recover it.' }, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `qubitpad-vault-${v.address.slice(2, 8)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    const b = new Blob([JSON.stringify({ type: 'qubitpad-vault', version: 1, chainId: 56, address: v.address, seed: v.seed, salt: v.salt, keyIndex: v.n, tokens: v.tokens || [], note: 'The seed opens this vault. Keep this file offline. QuantaPad cannot recover it.' }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `quantapad-vault-${v.address.slice(2, 8)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
   function vtStatus(msg, err) { const el = $('#vtNote'); if (el) { el.innerHTML = msg || ''; el.classList.toggle('err', !!err); } }
   const vtTx = h => `<a href="${net().explorer}/tx/${h}" target="_blank" rel="noopener">${short(h)}</a>`;

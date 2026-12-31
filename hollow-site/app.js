@@ -98,6 +98,7 @@
     renderHexPath();
     renderCards();
     if (pad.data) renderPad();
+    if (typeof renderDocs === 'function') { renderDocs(); renderPre(); }
   }
   $$('.js-lang').forEach(b => b.addEventListener('click', e => {
     const want = e.target.closest('[data-lang]')?.dataset.lang;
@@ -192,7 +193,7 @@
   }
 
   /* ---------------- router (hash) ---------------- */
-  const VIEWS = ['home', 'swap', 'launch', 'launches', 'mine', 'how', 'install', 'privacy', 'terms', 'token', 'verify'];
+  const VIEWS = ['home', 'swap', 'launch', 'launches', 'mine', 'how', 'install', 'privacy', 'terms', 'token', 'verify', 'docs'];
   function route() {
     const h = location.hash.replace(/^#\/?/, '');
     const [path, qs] = h.split('?');
@@ -211,6 +212,7 @@
     if (v === 'mine') renderCards();
     if (v === 'launches') loadPad();
     if (v === 'verify') loadVerify();
+    if (v === 'docs') { renderDocs(); const s = q.get('s') || [...q.keys()][0]; if (s) setTimeout(() => document.getElementById('dc-' + s)?.scrollIntoView({ block: 'start' }), 60); }
     window.scrollTo({ top: 0 });
     if (v === 'home') requestAnimationFrame(layoutSlides);
   }
@@ -1283,7 +1285,28 @@
     const blob = new Blob([JSON.stringify({ token: d.address, attestation: d.pq, publicKeys: pub && { fp: pub.fp, mldsa65: pub.mldsa, slhDsaSha2_128s: pub.slh } }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `hollow-pq-${d.symbol}-${d.address.slice(2, 8)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
+  /* ---------------- docs ---------------- */
+  function renderDocs() {
+    const D = window.DOCS && (window.DOCS[lang] || window.DOCS.en); if (!D || !$('#dcBody')) return;
+    $('#dcKick').textContent = D.kicker; $('#dcH').textContent = D.h; $('#dcSub').textContent = D.sub; $('#dcC1').textContent = D.cta1; $('#dcC2').textContent = D.cta2;
+    const groups = [...new Set(D.sections.map(s => s.g))];
+    $('#dcToc').innerHTML = `<small class="dc-th">${D.toc}</small>` + groups.map(g => `<div class="dc-tg"><small>${D.groups[g]}</small>${D.sections.filter(s => s.g === g).map(s => `<a href="#/docs?${s.id}" data-dc="${s.id}">${s.t}</a>`).join('')}</div>`).join('');
+    $('#dcBody').innerHTML = D.sections.map((s, n) => `<section class="dc-sec" id="dc-${s.id}"><h2><span class="mono">${String(n + 1).padStart(2, '0')}</span>${s.t}</h2>${s.h}</section>`).join('');
+    $$('#dcToc a').forEach(x => x.addEventListener('click', e => { e.preventDefault(); history.replaceState(null, '', '#/docs?' + x.dataset.dc); document.getElementById('dc-' + x.dataset.dc)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+    dcSpy();
+  }
+  let dcObs = null;
+  function dcSpy() {
+    dcObs?.disconnect(); if (!('IntersectionObserver' in window)) return;
+    dcObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) $$('#dcToc a').forEach(a => a.classList.toggle('on', 'dc-' + a.dataset.dc === e.target.id)); }), { rootMargin: '-15% 0px -75% 0px' });
+    $$('.dc-sec').forEach(s => dcObs.observe(s));
+  }
+  function renderPre() {
+    const el = $('#pqPre'); if (!el) return;
+    el.innerHTML = PQ_STEPS.map(k => `<li><i></i><span><b>${t('pq.s.' + k)}</b><small>${t('pq.d.' + k)}</small></span><em>${t('pq.pending')}</em></li>`).join('');
+  }
   async function loadVerify() {
+    renderPre();
     pqKey().then(pub => {
       $('#pqFp').textContent = fpFmt(pub.fp);
       $('#pqPubDl').onclick = () => { const b = new Blob([JSON.stringify({ fp: pub.fp, mldsa65: pub.mldsa, slhDsaSha2_128s: pub.slh, since: pub.since }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'hollow-pq-public-keys.json'; a.click(); };

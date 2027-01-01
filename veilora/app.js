@@ -512,7 +512,7 @@
     else if (act === 'withdraw') { $('#pkWd').hidden = !$('#pkWd').hidden; $('#pkFund').hidden = true; }
     else if (act === 'dl' && k) {
       const blob = new Blob([JSON.stringify({ address: k.address, privateKey: k.pk, network: 'BNB Smart Chain', chainId: 56, note: 'QuantaPad private swap key. Import the private key into any EVM wallet, or load this file back into QuantaPad.' }, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `hollow-key-${k.address.slice(2, 8)}.json`; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `quanta-key-${k.address.slice(2, 8)}.json`; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     } else if (act === 'forget' && k) {
       if (!confirm(t('pk.forgetWarn'))) return;
@@ -752,7 +752,7 @@
     const blob = new Blob([JSON.stringify({ address: launch.address, privateKey: launch.pk, network: NETS[launch.net].name, chainId: NETS[launch.net].chainId, token: launch.token || null, params: launch.params, note: 'One-time launch key from QuantaPad. Import the private key into any EVM wallet to reach whatever it still holds.' }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `hollow-key-${launch.address.slice(2, 8)}.json`;
+    a.download = `quanta-key-${launch.address.slice(2, 8)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
@@ -1884,7 +1884,7 @@
     const keyBox = () => {
       const k = curKey();
       $('#inKeyHas').hidden = !k; $('#inKeyNone').hidden = !!k;
-      if (k) { $('#inKeyAddr').textContent = k.address.slice(0, 6) + '…' + k.address.slice(-4); $('#inKeyCmd').textContent = `hollow-key import hollow-key-${k.address.slice(2, 8)}.json`; }
+      if (k) { $('#inKeyAddr').textContent = k.address.slice(0, 6) + '…' + k.address.slice(-4); $('#inKeyCmd').textContent = `quanta-key import quanta-key-${k.address.slice(2, 8)}.json`; }
     };
     $('#inKeyDl').addEventListener('click', () => $('[data-pk="dl"]').click());
     const onRoute = () => { if (!view.hidden) { keyBox(); spy(); } };

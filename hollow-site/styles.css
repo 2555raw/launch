@@ -1665,3 +1665,6 @@ body.app-mode .side .brand-mark,body.app-mode .side .brand-mark svg{width:26px;h
 .in-map a::before{content:counter(m);display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:600}
 .in-map a:hover{border-color:var(--red)}
 @media (max-width:900px){.in-intro{grid-template-columns:1fr}}
+/* red logo */
+.brand-mark,.tiles-mark{color:var(--red)!important}
+html.day .brand-mark,html.day .tiles-mark{color:#ffaaaa!important}

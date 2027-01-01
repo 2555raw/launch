@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1798683495">
+<link rel="stylesheet" href="styles.css?v=1798769676">
 </head>
 <body>
 
@@ -440,52 +440,58 @@
   <div class="wrap page docs">
    <div class="docs-main">
     <h1 class="page-h" data-i18n="in.h">Installation</h1>
-    <p class="docs-sub" data-i18n="in.sub">Install hollow-key: a private swap key that lives on your computer.</p>
-    <p class="docs-p" data-i18n="in.p1">hollow-key keeps one key on your machine, encrypted with a password. You fund it from an exchange, and it swaps on PancakeSwap for you, so your own wallet never shows up in the trade. Nothing goes through our server.</p>
+    <p class="docs-sub" data-i18n="in.sub">Install quanta-key: a private swap key that lives on your computer.</p>
+    <p class="docs-p" data-i18n="in.p1">quanta-key keeps one key on your machine, encrypted with a password. You fund it from an exchange, and it swaps on PancakeSwap for you, so your own wallet never shows up in the trade. Nothing goes through our server.</p>
+    <div class="in-intro">
+      <div class="in-card"><b data-i18n="in.q1">Do I need this?</b><p data-i18n="in.a1">No. The swap on this website does the same thing with nothing to install. quanta-key is for people who prefer the terminal or want the key on their computer instead of the browser.</p></div>
+      <div class="in-card"><b data-i18n="in.q2">What you need</b><p data-i18n="in.a2">A Windows, Mac or Linux computer, about 5 minutes, and BNB on an exchange to fund the key.</p></div>
+      <div class="in-card"><b data-i18n="in.q3">Why it is private</b><p data-i18n="in.a3">The key is made and stored on your computer, encrypted with your password. Every trade is signed there and sent straight to BNB Chain. Your main wallet never appears.</p></div>
+    </div>
+    <ol class="in-map"><li><a href="#st-node" data-i18n="in.m1">Node.js</a></li><li><a href="#st-inst" data-i18n="in.m2">Install</a></li><li><a href="#st-key" data-i18n="in.m3">Make key</a></li><li><a href="#st-fund" data-i18n="in.m4">Fund</a></li><li><a href="#st-swap" data-i18n="in.m5">Swap</a></li><li><a href="#st-out" data-i18n="in.m6">Withdraw</a></li></ol>
     
 
     <h2 class="docs-h2" id="in-steps" data-i18n="in.steps">Steps</h2>
     <ol class="docs-steps">
-      <li id="st-node"><h3 data-i18n="in.s1">Install Node.js</h3><p data-i18n="in.s1p">hollow-key runs on Node.js 18 or newer. Skip this if you already have it.</p><div class="mode-tabs"><button type="button" class="on" data-mode2="win">Windows</button><button type="button" class="" data-mode2="mac">macOS</button><button type="button" class="" data-mode2="linux">Linux</button></div><div data-panel="win"><p data-i18n="in.s1w">Open PowerShell (Start menu → type PowerShell) and run:</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">PowerShell</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>winget install OpenJS.NodeJS.LTS</code></pre></div><p class="docs-small" data-i18n="in.s1w2">Then close PowerShell and open it again so it finds node.</p></div><div data-panel="mac" hidden><p data-i18n="in.s1m">Open Terminal (⌘ Space → type Terminal). With Homebrew:</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>brew install node</code></pre></div><p class="docs-small"><span data-i18n="in.s1m2">No Homebrew? Download the installer from</span> <a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a>.</p></div><div data-panel="linux" hidden><p data-i18n="in.s1l2">In a terminal (Ubuntu / Debian):</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>sudo apt install -y nodejs npm</code></pre></div></div>
+      <li id="st-node"><h3 data-i18n="in.s1">Install Node.js</h3><p data-i18n="in.s1p">quanta-key runs on Node.js 18 or newer. Skip this if you already have it.</p><div class="mode-tabs"><button type="button" class="on" data-mode2="win">Windows</button><button type="button" class="" data-mode2="mac">macOS</button><button type="button" class="" data-mode2="linux">Linux</button></div><div data-panel="win"><p data-i18n="in.s1w">Open PowerShell (Start menu → type PowerShell) and run:</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">PowerShell</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>winget install OpenJS.NodeJS.LTS</code></pre></div><p class="docs-small" data-i18n="in.s1w2">Then close PowerShell and open it again so it finds node.</p></div><div data-panel="mac" hidden><p data-i18n="in.s1m">Open Terminal (⌘ Space → type Terminal). With Homebrew:</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>brew install node</code></pre></div><p class="docs-small"><span data-i18n="in.s1m2">No Homebrew? Download the installer from</span> <a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a>.</p></div><div data-panel="linux" hidden><p data-i18n="in.s1l2">In a terminal (Ubuntu / Debian):</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>sudo apt install -y nodejs npm</code></pre></div></div>
         <p class="docs-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span data-i18n="in.chk1">Check:</span> <code class="ic">node -v</code> <span data-i18n="in.chk1b">shows v18 or higher.</span></p></li>
-      <li id="st-inst"><h3 data-i18n="in.s2">Install hollow-key</h3><p data-i18n="in.s2p2">One command, once. It downloads hollow-key from this site and adds the hollow-key command to your terminal.</p><div class="mode-tabs"><button type="button" class="on" data-mode2="cli">CLI</button><button type="button" data-mode2="manual" data-i18n="in.manual">Manual</button></div><div data-panel="cli"><div class="code-tabs"><div class="ct-bar"><button type="button" class="on" data-pm="npm">npm</button><button type="button" class="" data-pm="yarn">yarn</button><button type="button" class="" data-pm="bun">bun</button><button type="button" class="" data-pm="pnpm">pnpm</button><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre data-pm="npm"><code>npm install -g <span class="origin">https://hollow.example</span>/dl/hollow-key.tgz</code></pre><pre data-pm="yarn" hidden><code>yarn global add <span class="origin">https://hollow.example</span>/dl/hollow-key.tgz</code></pre><pre data-pm="bun" hidden><code>bun add -g <span class="origin">https://hollow.example</span>/dl/hollow-key.tgz</code></pre><pre data-pm="pnpm" hidden><code>pnpm add -g <span class="origin">https://hollow.example</span>/dl/hollow-key.tgz</code></pre></div></div><div data-panel="manual" hidden><p data-i18n="in.manualp2">Download the package, then install it from the folder it landed in:</p><p><a class="dl-btn" href="/dl/hollow-key.tgz" download><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>hollow-key.tgz</a></p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>npm install -g ./hollow-key.tgz</code></pre></div></div>
-        <p class="docs-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span data-i18n="in.chk1">Check:</span> <code class="ic">hollow-key help</code> <span data-i18n="in.chk2b">lists the commands.</span></p></li>
-      <li id="st-key"><h3 data-i18n="in.s3">Make your key</h3><p data-i18n="in.s3p2">It asks for a password twice. Nothing shows while you type: that is normal. The key is saved encrypted in a .hollow folder in your home directory and never leaves this computer.</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>hollow-key init</code></pre></div>
+      <li id="st-inst"><h3 data-i18n="in.s2">Install quanta-key</h3><p data-i18n="in.s2p2">One command, once. It downloads quanta-key from this site and adds the quanta-key command to your terminal.</p><div class="mode-tabs"><button type="button" class="on" data-mode2="cli">CLI</button><button type="button" data-mode2="manual" data-i18n="in.manual">Manual</button></div><div data-panel="cli"><div class="code-tabs"><div class="ct-bar"><button type="button" class="on" data-pm="npm">npm</button><button type="button" class="" data-pm="yarn">yarn</button><button type="button" class="" data-pm="bun">bun</button><button type="button" class="" data-pm="pnpm">pnpm</button><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre data-pm="npm"><code>npm install -g <span class="origin">https://hollow.example</span>/dl/quanta-key.tgz</code></pre><pre data-pm="yarn" hidden><code>yarn global add <span class="origin">https://hollow.example</span>/dl/quanta-key.tgz</code></pre><pre data-pm="bun" hidden><code>bun add -g <span class="origin">https://hollow.example</span>/dl/quanta-key.tgz</code></pre><pre data-pm="pnpm" hidden><code>pnpm add -g <span class="origin">https://hollow.example</span>/dl/quanta-key.tgz</code></pre></div></div><div data-panel="manual" hidden><p data-i18n="in.manualp2">Download the package, then install it from the folder it landed in:</p><p><a class="dl-btn" href="/dl/quanta-key.tgz" download><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>quanta-key.tgz</a></p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>npm install -g ./quanta-key.tgz</code></pre></div></div>
+        <p class="docs-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span data-i18n="in.chk1">Check:</span> <code class="ic">quanta-key help</code> <span data-i18n="in.chk2b">lists the commands.</span></p></li>
+      <li id="st-key"><h3 data-i18n="in.s3">Make your key</h3><p data-i18n="in.s3p2">It asks for a password twice. Nothing shows while you type: that is normal. The key is saved encrypted in a .quanta folder in your home directory and never leaves this computer.</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>quanta-key init</code></pre></div>
         </li>
-      <li id="st-fund"><h3 data-i18n="in.s4">Fund it from an exchange</h3><p data-i18n="in.s4p2">It shows the key's address and a QR code. On your exchange, withdraw BNB to that address and pick the BNB Smart Chain (BEP20) network. Leave the command running: it tells you when the BNB lands.</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>hollow-key fund --wait</code></pre></div>
+      <li id="st-fund"><h3 data-i18n="in.s4">Fund it from an exchange</h3><p data-i18n="in.s4p2">It shows the key's address and a QR code. On your exchange, withdraw BNB to that address and pick the BNB Smart Chain (BEP20) network. Leave the command running: it tells you when the BNB lands.</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>quanta-key fund --wait</code></pre></div>
         <p class="docs-small" data-i18n="in.s4b">Keep a little BNB in the key (about 0.002) to pay network fees.</p></li>
-      <li id="st-swap"><h3 data-i18n="in.s5">Swap</h3><p data-i18n="in.s5p2">Amount, what you pay, what you get. Use a symbol (USDT, CAKE…) or paste any token address. It shows the price first and asks before it trades.</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>hollow-key swap 0.1 BNB USDT</code></pre></div>
+      <li id="st-swap"><h3 data-i18n="in.s5">Swap</h3><p data-i18n="in.s5p2">Amount, what you pay, what you get. Use a symbol (USDT, CAKE…) or paste any token address. It shows the price first and asks before it trades.</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>quanta-key swap 0.1 BNB USDT</code></pre></div>
         </li>
-      <li id="st-out"><h3 data-i18n="in.s6">Take it out</h3><p data-i18n="in.s6p">Sends everything of one asset from the key to an address you choose.</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>hollow-key withdraw USDT 0xYourAddress</code></pre></div></li>
+      <li id="st-out"><h3 data-i18n="in.s6">Take it out</h3><p data-i18n="in.s6p">Sends everything of one asset from the key to an address you choose.</p><div class="code-tabs"><div class="ct-bar"><span class="ct-label">terminal</span><button type="button" class="ct-copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button></div><pre><code>quanta-key withdraw USDT 0xYourAddress</code></pre></div></li>
     </ol>
 
     <h2 class="docs-h2" id="in-trouble" data-i18n="in.tr">If something goes wrong</h2>
     <div class="docs-faq">
-      <details><summary data-i18n="in.tr1">“hollow-key is not recognized” / “command not found”</summary><p data-i18n="in.tr1a">Close the terminal and open a new one, then try again. On Windows, make sure step 2 finished without red errors.</p></details>
+      <details><summary data-i18n="in.tr1">“quanta-key is not recognized” / “command not found”</summary><p data-i18n="in.tr1a">Close the terminal and open a new one, then try again. On Windows, make sure step 2 finished without red errors.</p></details>
       <details><summary data-i18n="in.tr2">EACCES / permission denied (macOS, Linux)</summary><p data-i18n="in.tr2a">Run the install command again with sudo in front: sudo npm install -g …</p></details>
-      <details><summary data-i18n="in.tr3">“Wrong password.”</summary><p data-i18n="in.tr3a">The password is the one you chose in step 3. It cannot be reset. If you still have the private key from hollow-key export, run hollow-key import --force with it and pick a new password.</p></details>
-      <details><summary data-i18n="in.tr4">The BNB never arrives</summary><p data-i18n="in.tr4a">Check the exchange sent it on BNB Smart Chain (BEP20), not another network. Run hollow-key balance to see what the key holds.</p></details>
+      <details><summary data-i18n="in.tr3">“Wrong password.”</summary><p data-i18n="in.tr3a">The password is the one you chose in step 3. It cannot be reset. If you still have the private key from quanta-key export, run quanta-key import --force with it and pick a new password.</p></details>
+      <details><summary data-i18n="in.tr4">The BNB never arrives</summary><p data-i18n="in.tr4a">Check the exchange sent it on BNB Smart Chain (BEP20), not another network. Run quanta-key balance to see what the key holds.</p></details>
     </div>
 
     <details class="docs-more" id="in-ref"><summary data-i18n="in.allcmd">All commands</summary>
     <div class="docs-table">
-      <div><code>hollow-key init</code><span data-i18n="in.c1">Make a new key</span></div>
-      <div><code>hollow-key import [key|file]</code><span data-i18n="in.c2">Use a key you already have</span></div>
-      <div><code>hollow-key fund [--wait]</code><span data-i18n="in.c3">Address and QR to fund from an exchange</span></div>
-      <div><code>hollow-key balance [tokens…]</code><span data-i18n="in.c4">What the key holds</span></div>
-      <div><code>hollow-key quote 1 BNB CAKE</code><span data-i18n="in.c5">Best price, without trading</span></div>
-      <div><code>hollow-key swap 1 BNB CAKE [--to 0x…]</code><span data-i18n="in.c6">Swap from the key, optionally to a fresh address</span></div>
-      <div><code>hollow-key withdraw BNB 0x…</code><span data-i18n="in.c7">Send everything of one asset out</span></div>
-      <div><code>hollow-key export</code><span data-i18n="in.c8">Show the private key to back it up</span></div>
+      <div><code>quanta-key init</code><span data-i18n="in.c1">Make a new key</span></div>
+      <div><code>quanta-key import [key|file]</code><span data-i18n="in.c2">Use a key you already have</span></div>
+      <div><code>quanta-key fund [--wait]</code><span data-i18n="in.c3">Address and QR to fund from an exchange</span></div>
+      <div><code>quanta-key balance [tokens…]</code><span data-i18n="in.c4">What the key holds</span></div>
+      <div><code>quanta-key quote 1 BNB CAKE</code><span data-i18n="in.c5">Best price, without trading</span></div>
+      <div><code>quanta-key swap 1 BNB CAKE [--to 0x…]</code><span data-i18n="in.c6">Swap from the key, optionally to a fresh address</span></div>
+      <div><code>quanta-key withdraw BNB 0x…</code><span data-i18n="in.c7">Send everything of one asset out</span></div>
+      <div><code>quanta-key export</code><span data-i18n="in.c8">Show the private key to back it up</span></div>
     </div></details>
-    <p class="docs-note" data-i18n="in.note">Keep a backup of the key (hollow-key export) somewhere offline. If you lose the file and the password, whatever is in the key is gone.</p>
+    <p class="docs-note" data-i18n="in.note">Keep a backup of the key (quanta-key export) somewhere offline. If you lose the file and the password, whatever is in the key is gone.</p>
    </div>
 
    <aside class="docs-rail">
     <div class="rail-box rail-toc">
       <div class="toc-h"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg><span data-i18n="in.toc">On this page</span></div>
       <a href="#st-node" data-i18n="in.s1">Install Node.js</a>
-      <a href="#st-inst" data-i18n="in.s2">Install hollow-key</a>
+      <a href="#st-inst" data-i18n="in.s2">Install quanta-key</a>
       <a href="#st-key" data-i18n="in.s3">Make your key</a>
       <a href="#st-fund" data-i18n="in.s4">Fund it from an exchange</a>
       <a href="#st-swap" data-i18n="in.s5">Swap</a>
@@ -495,11 +501,11 @@
     </div>
     <div class="rail-box">
       <div class="rail-h" data-i18n="in.pkg">Package</div>
-      <div class="rail-row"><span>hollow-key</span><span>v0.1.0</span></div>
-      <div class="rail-row"><span data-i18n="in.size">Size</span><span>7.1 KB</span></div>
+      <div class="rail-row"><span>quanta-key</span><span>v0.2.0</span></div>
+      <div class="rail-row"><span data-i18n="in.size">Size</span><span>7.2 KB</span></div>
       <div class="rail-row"><span>Node</span><span>18+</span></div>
-      <div class="rail-row rail-sha"><span>SHA-256</span><code title="f91fff77a4391ad60e1cfc019a7c3cc7d5edd77e122ade87c1ff599bb768e88a">f91fff77a4…68e88a</code></div>
-      <a class="dl-btn wide" href="/dl/hollow-key.tgz" download><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span data-i18n="in.dl">Download .tgz</span></a>
+      <div class="rail-row rail-sha"><span>SHA-256</span><code title="0d02b8ccdbe52b7608c1d0f8bda1134bc5bcbfcd4daeecc4009e866ec9bb0c98">0d02b8ccdb…bb0c98</code></div>
+      <a class="dl-btn wide" href="/dl/quanta-key.tgz" download><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span data-i18n="in.dl">Download .tgz</span></a>
     </div>
     <div class="rail-box" id="inKeyBox">
       <div class="rail-h" data-i18n="in.webkey">Key from this site</div>
@@ -507,9 +513,9 @@
         <div class="rail-row"><span data-i18n="in.addr">Address</span><code id="inKeyAddr"></code></div>
         <button type="button" class="dl-btn wide" id="inKeyDl"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span data-i18n="in.keydl">Download key file</span></button>
         <p class="rail-p" data-i18n="in.keyimp">Then in the terminal:</p>
-        <code class="rail-cmd" id="inKeyCmd">hollow-key import hollow-key-xxxxxx.json</code>
+        <code class="rail-cmd" id="inKeyCmd">quanta-key import quanta-key-xxxxxx.json</code>
       </div>
-      <p class="rail-p" id="inKeyNone" data-i18n="in.nokey">No key on this site yet. hollow-key init makes one on your PC instead.</p>
+      <p class="rail-p" id="inKeyNone" data-i18n="in.nokey">No key on this site yet. quanta-key init makes one on your PC instead.</p>
     </div>
    </aside>
   </div>
@@ -520,7 +526,7 @@
   <div class="wrap page legal">
     <h1 class="page-h" data-i18n="lg.priv">Privacy policy</h1>
     <p class="docs-sub" data-i18n="lg.upd">Last updated December 2026</p>
-    <h2 class="docs-h2" data-i18n="pv.1h">No accounts</h2><p class="docs-p" data-i18n="pv.1p">QuantaPad has no sign-up, no login and no email. There is nothing to identify you by.</p><h2 class="docs-h2" data-i18n="pv.2h">Your keys stay with you</h2><p class="docs-p" data-i18n="pv.2p">Keys made on the site are kept only in your browser (local storage). Keys made with hollow-key stay in a .hollow folder on your computer, encrypted with your password. Neither is ever sent to our server.</p><h2 class="docs-h2" data-i18n="pv.3h">What our server keeps</h2><p class="docs-p" data-i18n="pv.3p">When a token is launched, the server keeps its public record: contract address, name, symbol, supply, pool address, launch time and the token image if one was added. All of this is public on BNB Chain anyway.</p><h2 class="docs-h2" data-i18n="pv.4h">Rate limits</h2><p class="docs-p" data-i18n="pv.4p">To stop spam, the server counts launch requests per IP address in memory for one hour. It is not written to disk and not used for anything else.</p><h2 class="docs-h2" data-i18n="pv.5h">Third parties</h2><p class="docs-p" data-i18n="pv.5p">Your browser talks directly to public BNB Chain RPC nodes for balances, quotes and transactions, and loads the token list and logos from PancakeSwap. Those services see your IP address under their own policies.</p><h2 class="docs-h2" data-i18n="pv.6h">No tracking</h2><p class="docs-p" data-i18n="pv.6p">No analytics, no ads, no cookies. Settings like language and theme are saved in your browser only.</p>
+    <h2 class="docs-h2" data-i18n="pv.1h">No accounts</h2><p class="docs-p" data-i18n="pv.1p">QuantaPad has no sign-up, no login and no email. There is nothing to identify you by.</p><h2 class="docs-h2" data-i18n="pv.2h">Your keys stay with you</h2><p class="docs-p" data-i18n="pv.2p">Keys made on the site are kept only in your browser (local storage). Keys made with quanta-key stay in a .quanta folder on your computer, encrypted with your password. Neither is ever sent to our server.</p><h2 class="docs-h2" data-i18n="pv.3h">What our server keeps</h2><p class="docs-p" data-i18n="pv.3p">When a token is launched, the server keeps its public record: contract address, name, symbol, supply, pool address, launch time and the token image if one was added. All of this is public on BNB Chain anyway.</p><h2 class="docs-h2" data-i18n="pv.4h">Rate limits</h2><p class="docs-p" data-i18n="pv.4p">To stop spam, the server counts launch requests per IP address in memory for one hour. It is not written to disk and not used for anything else.</p><h2 class="docs-h2" data-i18n="pv.5h">Third parties</h2><p class="docs-p" data-i18n="pv.5p">Your browser talks directly to public BNB Chain RPC nodes for balances, quotes and transactions, and loads the token list and logos from PancakeSwap. Those services see your IP address under their own policies.</p><h2 class="docs-h2" data-i18n="pv.6h">No tracking</h2><p class="docs-p" data-i18n="pv.6p">No analytics, no ads, no cookies. Settings like language and theme are saved in your browser only.</p>
   </div>
 </section>
 
@@ -611,14 +617,14 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/ethers.umd.min.js?v=1798683495"></script>
-<script src="assets/token-artifact.js?v=1798683495"></script>
-<script src="assets/qrcode.js?v=1798683495"></script>
-<script src="i18n.js?v=1798683495"></script>
-<script src="assets/wots.js?v=1798683495"></script>
-<script src="assets/vault-artifact.js?v=1798683495"></script>
-<script src="docs.js?v=1798683495"></script>
-<script src="art.js?v=1798683495"></script>
-<script src="app.js?v=1798683495"></script>
+<script src="assets/ethers.umd.min.js?v=1798769676"></script>
+<script src="assets/token-artifact.js?v=1798769676"></script>
+<script src="assets/qrcode.js?v=1798769676"></script>
+<script src="i18n.js?v=1798769676"></script>
+<script src="assets/wots.js?v=1798769676"></script>
+<script src="assets/vault-artifact.js?v=1798769676"></script>
+<script src="docs.js?v=1798769676"></script>
+<script src="art.js?v=1798769676"></script>
+<script src="app.js?v=1798769676"></script>
 </body>
 </html>

@@ -1,9 +1,9 @@
 {
-  "name": "hollow-key",
-  "version": "0.1.0",
+  "name": "quanta-key",
+  "version": "0.2.0",
   "description": "A private swap key that lives on your computer. Swap on PancakeSwap (BNB Chain) without your wallet showing up.",
   "type": "module",
-  "bin": { "hollow-key": "bin/hollow-key.mjs" },
+  "bin": { "quanta-key": "bin/quanta-key.mjs" },
   "files": ["bin", "README.md"],
   "engines": { "node": ">=18" },
   "keywords": ["bnb", "bsc", "pancakeswap", "swap", "privacy", "cli"],

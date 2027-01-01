@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// hollow-key: a private swap key that lives on this computer.
-// The key is stored encrypted (password + scrypt keystore) in ~/.hollow/key.json.
+// quanta-key: a private swap key that lives on this computer.
+// The key is stored encrypted (password + scrypt keystore) in ~/.quanta/key.json.
 // It never leaves this machine; it signs its own swaps on BNB Chain.
 import { ethers } from 'ethers';
 import qrcode from 'qrcode-generator';
@@ -9,10 +9,11 @@ import { join } from 'node:path';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync } from 'node:fs';
 import readline from 'node:readline';
 
-const DIR = process.env.HOLLOW_HOME || join(homedir(), '.hollow');
+// ~/.quanta; an older ~/.hollow folder keeps working if it already holds a key
+const DIR = process.env.QUANTA_HOME || process.env.HOLLOW_HOME || (!existsSync(join(homedir(), '.quanta')) && existsSync(join(homedir(), '.hollow', 'key.json')) ? join(homedir(), '.hollow') : join(homedir(), '.quanta'));
 const KEYFILE = join(DIR, 'key.json');
 const LISTFILE = join(DIR, 'tokens.json');
-const RPCS = process.env.HOLLOW_RPC ? [process.env.HOLLOW_RPC] : ['https://bsc-dataseed.binance.org', 'https://bsc-rpc.publicnode.com', 'https://bsc-dataseed1.defibit.io'];
+const RPCS = (process.env.QUANTA_RPC || process.env.HOLLOW_RPC) ? [process.env.QUANTA_RPC || process.env.HOLLOW_RPC] : ['https://bsc-dataseed.binance.org', 'https://bsc-rpc.publicnode.com', 'https://bsc-dataseed1.defibit.io'];
 const EXPLORER = 'https://bscscan.com';
 
 const WBNB = '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c';
@@ -44,7 +45,7 @@ function ask(q) {
   return new Promise(r => rl.question(q, a => { rl.close(); r(a.trim()); }));
 }
 function askHidden(q) {
-  if (process.env.HOLLOW_PASSWORD) return Promise.resolve(process.env.HOLLOW_PASSWORD);
+  if (process.env.QUANTA_PASSWORD || process.env.HOLLOW_PASSWORD) return Promise.resolve(process.env.QUANTA_PASSWORD || process.env.HOLLOW_PASSWORD);
   if (!process.stdin.isTTY) return ask(q);
   return new Promise(resolve => {
     process.stdout.write(q);
@@ -125,7 +126,7 @@ function keyAddress() { return ethers.getAddress('0x' + JSON.parse(readFileSync(
 async function saveKey(w) {
   let pw = await askHidden('Choose a password for this key: ');
   if (pw.length < 8) die('Use at least 8 characters.');
-  if (!process.env.HOLLOW_PASSWORD) { const pw2 = await askHidden('Repeat it: '); if (pw !== pw2) die('Passwords do not match.'); }
+  if (!(process.env.QUANTA_PASSWORD || process.env.HOLLOW_PASSWORD)) { const pw2 = await askHidden('Repeat it: '); if (pw !== pw2) die('Passwords do not match.'); }
   process.stdout.write(c.dim('Encrypting (a few seconds)…\n'));
   const json = await w.encrypt(pw);
   mkdirSync(DIR, { recursive: true, mode: 0o700 });
@@ -134,7 +135,7 @@ async function saveKey(w) {
   console.log(`  Address ${c.b(w.address)}`);
 }
 async function unlock() {
-  if (!hasKey()) die('No key yet. Run: hollow-key init');
+  if (!hasKey()) die('No key yet. Run: quanta-key init');
   const pw = await askHidden('Password: ');
   try { return (await ethers.Wallet.fromEncryptedJson(readFileSync(KEYFILE, 'utf8'), pw)).connect(provider); }
   catch { die('Wrong password.'); }
@@ -144,9 +145,9 @@ async function unlock() {
 const YES = bool('yes');
 const cmds = {
   async init() {
-    if (hasKey() && !bool('force')) die(`A key already exists (${keyAddress()}). Use --force to replace it — back it up first with: hollow-key export`);
+    if (hasKey() && !bool('force')) die(`A key already exists (${keyAddress()}). Use --force to replace it — back it up first with: quanta-key export`);
     await saveKey(ethers.Wallet.createRandom());
-    console.log(c.dim('\nNext: hollow-key fund   (shows the address and a QR to withdraw BNB to from an exchange)'));
+    console.log(c.dim('\nNext: quanta-key fund   (shows the address and a QR to withdraw BNB to from an exchange)'));
   },
   async import() {
     const src = args[1] || await askHidden('Paste the private key (or a path to a key file): ');
@@ -179,7 +180,7 @@ const cmds = {
   async swap() { await swapCmd(false); },
   async withdraw() {
     const [, what, toRaw] = args;
-    if (!what || !toRaw) die('Usage: hollow-key withdraw <BNB|token> <0xaddress>');
+    if (!what || !toRaw) die('Usage: quanta-key withdraw <BNB|token> <0xaddress>');
     let to; try { to = ethers.getAddress(toRaw.toLowerCase()); } catch { die('That destination address is not valid.'); }
     const t = await resolveToken(what), w = await unlock();
     let tx;
@@ -206,28 +207,28 @@ const cmds = {
   },
   async help() {
     console.log(`
-${c.b('hollow-key')} — a private swap key that lives on this computer
+${c.b('quanta-key')} — a private swap key that lives on this computer
 
-  ${c.b('hollow-key init')}                       make a new key (stored encrypted in ~/.hollow)
-  ${c.b('hollow-key import')} [key|file]          use an existing key or a Hollow key file
-  ${c.b('hollow-key fund')} [--wait]              address + QR to withdraw BNB to from an exchange
-  ${c.b('hollow-key balance')} [tokens…]          BNB and token balances of the key
-  ${c.b('hollow-key quote')} <amt> <from> <to>    best price across PancakeSwap V2 + V3
-  ${c.b('hollow-key swap')} <amt> <from> <to>     swap from the key  [--to 0x…] [--slippage 1]
-  ${c.b('hollow-key withdraw')} <BNB|token> <0x…> send everything of one asset out of the key
-  ${c.b('hollow-key export')}                     show the private key (to back it up)
+  ${c.b('quanta-key init')}                       make a new key (stored encrypted in ~/.quanta)
+  ${c.b('quanta-key import')} [key|file]          use an existing key or a QuantaPad key file
+  ${c.b('quanta-key fund')} [--wait]              address + QR to withdraw BNB to from an exchange
+  ${c.b('quanta-key balance')} [tokens…]          BNB and token balances of the key
+  ${c.b('quanta-key quote')} <amt> <from> <to>    best price across PancakeSwap V2 + V3
+  ${c.b('quanta-key swap')} <amt> <from> <to>     swap from the key  [--to 0x…] [--slippage 1]
+  ${c.b('quanta-key withdraw')} <BNB|token> <0x…> send everything of one asset out of the key
+  ${c.b('quanta-key export')}                     show the private key (to back it up)
 
   Tokens: BNB, a symbol from PancakeSwap's list (USDT, CAKE…), or a 0x address.
-  ${c.dim('Example: hollow-key swap 0.1 BNB USDT --to 0xFreshAddress')}
+  ${c.dim('Example: quanta-key swap 0.1 BNB USDT --to 0xFreshAddress')}
 `);
     if (hasKey()) console.log(c.dim(`  Key: ${keyAddress()}\n`));
   },
 };
-function keyAddressOrDie() { if (!hasKey()) die('No key yet. Run: hollow-key init'); return keyAddress(); }
+function keyAddressOrDie() { if (!hasKey()) die('No key yet. Run: quanta-key init'); return keyAddress(); }
 
 async function swapCmd(dry) {
   const [, amtS, fromS, toS] = args;
-  if (!amtS || !fromS || !toS) die(`Usage: hollow-key ${dry ? 'quote' : 'swap'} <amount> <from> <to>`);
+  if (!amtS || !fromS || !toS) die(`Usage: quanta-key ${dry ? 'quote' : 'swap'} <amount> <from> <to>`);
   const slip = Number(flag('slippage', '1'));
   if (!(slip > 0 && slip < 50)) die('Slippage must be between 0 and 50 (percent).');
   const recipRaw = flag('to', null);
@@ -245,7 +246,7 @@ async function swapCmd(dry) {
   const w = await unlock();
   let recipient = w.address;
   if (recipRaw) { try { recipient = ethers.getAddress(recipRaw.toLowerCase()); } catch { die('The --to address is not valid.'); } }
-  if (isBNB(tin)) { const bal = await provider.getBalance(w.address); if (bal < amt) die(`The key has ${fmt(bal)} BNB. Fund it first: hollow-key fund`); }
+  if (isBNB(tin)) { const bal = await provider.getBalance(w.address); if (bal < amt) die(`The key has ${fmt(bal)} BNB. Fund it first: quanta-key fund`); }
   else { const bal = await new ethers.Contract(tin.address, ERC20, provider).balanceOf(w.address); if (bal < amt) die(`The key has ${fmt(bal, tin.decimals)} ${tin.symbol}.`); }
   if (recipient !== w.address) console.log(c.yel('  Sending to another address links that address to this trade on-chain.'));
   if (!(await confirm(`  Swap now${recipient !== w.address ? ' and send to ' + recipient : ''}?`))) return;
@@ -277,4 +278,4 @@ async function swapCmd(dry) {
 }
 
 const cmd = (args[0] || 'help').toLowerCase();
-(cmds[cmd] || (() => die(`Unknown command "${cmd}". Run: hollow-key help`)))().catch(e => die(e.shortMessage || e.message));
+(cmds[cmd] || (() => die(`Unknown command "${cmd}". Run: quanta-key help`)))().catch(e => die(e.shortMessage || e.message));

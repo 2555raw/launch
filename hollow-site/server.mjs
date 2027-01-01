@@ -322,7 +322,7 @@ async function listOne(address, body) {
 
 /* ---------------- http ---------------- */
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.tgz': 'application/gzip' }
-const ALLOWED = /^\/(index\.html|styles\.css|app\.js|art\.js|i18n\.js|docs\.js|assets\/[\w.-]+|dl\/hollow-key\.tgz)$/
+const ALLOWED = /^\/(index\.html|styles\.css|app\.js|art\.js|i18n\.js|docs\.js|assets\/[\w.-]+|dl\/quanta-key\.tgz)$/
 const cache = new Map()
 function json(res, status, v) {
   const b = JSON.stringify(v)

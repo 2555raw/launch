@@ -1,8 +1,10 @@
-# Block Strikes ($STRIKES)
+# LIVESTRIKE ($LIVESTRIKE)
 
 Static site, no build step. Serve this folder with any web server.
 
-- `app.js`: set `CONFIG` at the top (contract, X, pump.fun, chart) when the coin is live. Empty links show as "SOON".
-- `EVENTS`, `TRACKS` and `FRONTS` in `app.js` are a hand-written snapshot dated by `SNAP`. Update them together.
-- The wire and the newspaper stickers load live from Wikipedia's Current events portal, and fall back to the snapshot.
-- `land.png`: 0.25 degree land mask made from Natural Earth data.
+- `data.js`: set `CONFIG` when the coin is live. Also holds the conflicts, flags and city coordinates.
+- `leaders.js`: the parody characters and their invented lines.
+- `globe.js`: the WebGL block globe, zoom, stickers and missile paths.
+- `app.js`: reads 14 days of Wikipedia's Current events portal in one request, scores it and draws the sidebar.
+- `seed.json`: a saved copy of those pages (CC BY-SA 4.0), shown with its date when the live source fails.
+- `land.png`, `borders.json`: made from Natural Earth data.

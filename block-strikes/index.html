@@ -3,224 +3,122 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BLOCK STRIKES — The war, live. One block at a time. | $STRIKES</title>
-<meta name="description" content="A live, zoomable block map of the world's wars. Strikes, missiles, ceasefires and the headlines behind them, every one linked to its source. Paid for by $STRIKES on Solana.">
-<meta property="og:title" content="BLOCK STRIKES — $STRIKES">
+<title>LIVESTRIKE: the war, live, one block at a time</title>
+<meta name="claude:search" content="A full-screen 3D globe made of game-style blocks that shows armed conflicts around the world, with a searchable list, trends, daily report charts links to every source and a layer for nuclear arsenals by country. Includes parody block characters and a page for the $LIVESTRIKE memecoin.">
+<meta name="description" content="A live 3D block globe of the world's armed conflicts, with every report linked to its source.">
+<meta property="og:title" content="LIVESTRIKE">
 <meta property="og:description" content="The war, live. One block at a time.">
-<meta name="theme-color" content="#0b0f2a">
+<meta name="theme-color" content="#0b1030">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23e3121b'/%3E%3Crect x='3' y='3' width='10' height='10' fill='%23ffd23f'/%3E%3Crect x='5' y='6' width='2' height='2' fill='%23111'/%3E%3Crect x='9' y='6' width='2' height='2' fill='%23111'/%3E%3Crect x='5' y='10' width='6' height='1' fill='%23111'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<aside class="side" id="side">
+  <header><h1><i class="mark" aria-hidden="true"></i>LIVESTRIKE</h1></header>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-active" aria-controls="p-active" aria-selected="true">Active</button>
+    <button role="tab" id="t-nukes" aria-controls="p-nukes" aria-selected="false">Nukes</button>
+    <button role="tab" id="t-lobby" aria-controls="p-lobby" aria-selected="false">Lobby</button>
+    <button role="tab" id="t-coin" aria-controls="p-coin" aria-selected="false">Coin</button>
+  </div>
 
-<header class="nav">
-  <a class="logo" href="#top" aria-label="Block Strikes home"><span class="logo-block">BLOCK STRIKES</span></a>
-  <nav class="links">
-    <a href="#map">War map</a>
-    <a href="#fronts">Fronts</a>
-    <a href="#memes">The lobby</a>
-    <a href="#wire">The wire</a>
-    <a href="#buy">New to crypto?</a>
-    <a href="#token">$STRIKES</a>
-    <a href="#faq">Questions</a>
-  </nav>
-  <a class="live-badge" href="#map"><span class="dot"></span><span data-live="LIVE NOW">LIVE NOW</span></a>
-  <a class="icon-btn" id="navX" href="#" target="_blank" rel="noopener" aria-label="Follow on X">
-    <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M18.2 2H21l-6.5 7.4L22 22h-6.2l-4.8-6.3L5.4 22H2.6l7-8L2 2h6.3l4.4 5.8L18.2 2Zm-1 18h1.7L7 3.9H5.2L17.2 20Z"/></svg>
-  </a>
-</header>
-
-<main id="top">
-
-<!-- HERO -->
-<section class="hero">
-  <div class="screen" id="map">
-    <div class="screen-top">
-      <div class="st-left">
-        <span class="chip red">💥</span>
-        <div>
-          <b>BLOCK STRIKES</b>
-          <small>War map · scroll or pinch to zoom · drag to move · tap a sticker</small>
-        </div>
-      </div>
-      <div class="st-right">
-        <span class="chip green" data-live="LIVE">LIVE</span>
-        <small id="utcClock">--:--:-- UTC</small>
-      </div>
+  <section class="panel" id="p-active" role="tabpanel" aria-labelledby="t-active">
+    <div id="listView">
+      <input id="search" type="search" placeholder="Search conflicts" aria-label="Search conflicts" autocomplete="off">
+      <div class="seg" id="filters"></div>
+      <ul class="list" id="list"></ul>
     </div>
+    <div id="detail" hidden></div>
+  </section>
 
-    <div class="map-wrap" id="mapWrap">
-      <canvas id="warmap" aria-label="Zoomable block map of the world with strike and conflict stickers"></canvas>
+  <section class="panel" id="p-nukes" role="tabpanel" aria-labelledby="t-nukes" hidden>
+    <h2>Who has nuclear weapons</h2>
+    <p>About 12,187 warheads in nine countries at the start of 2026. Russia and the US hold 86% of them.</p>
+    <ul class="list" id="nukeList"></ul>
+    <p class="fine">Estimates from the <a href="https://fas.org/initiative/status-world-nuclear-forces/" target="_blank" rel="noopener">Federation of American Scientists</a>, including retired warheads waiting to be taken apart. No country publishes its full arsenal. "Ready" means deployed on missiles or at bomber bases.</p>
+  </section>
 
-      <div class="map-tip" id="mapTip"><span class="tip-n">1/3</span><span id="tipText">Scroll to zoom in on a front</span><button id="tipSkip">Skip</button></div>
+  <section class="panel" id="p-lobby" role="tabpanel" aria-labelledby="t-lobby" hidden>
+    <p class="warn"><b>Parody.</b> We made these lines up. Nobody here said them.</p>
+    <div id="memeGrid"></div>
+  </section>
 
-      <div class="map-focus">
-        <button data-focus="world">🌍 World</button>
-        <button data-focus="iran" class="hot">💥 US · Israel vs Iran</button>
-        <button data-focus="ukraine">🛡️ Ukraine</button>
-        <button data-focus="gaza">Gaza</button>
-        <button data-focus="africa">Sudan · Congo</button>
-      </div>
+  <section class="panel" id="p-coin" role="tabpanel" aria-labelledby="t-coin" hidden>
+    <h2>The $LIVESTRIKE coin</h2>
+    <p>A Solana memecoin for people who watch this map. It launches on pump.fun.</p>
+    <a class="btn red" id="btnPump">Buy on pump.fun</a>
+    <a class="btn" id="btnChart">Live chart</a>
+    <a class="btn" id="btnX">Follow on X</a>
+    <h2>How to buy</h2>
+    <ol class="steps">
+      <li><b>Buy SOL</b> on an exchange you trust.</li>
+      <li><b>Get Phantom</b> and write the recovery phrase on paper.</li>
+      <li><b>Send your SOL</b> to your Phantom address.</li>
+      <li><b>Swap it</b> on pump.fun with the contract address from this page.</li>
+    </ol>
+    <p class="fine">Memecoins can go to zero. Not financial advice, and never trade on a headline.</p>
+  </section>
 
-      <div class="map-zoom">
-        <button id="zoomIn" aria-label="Zoom in">+</button>
-        <button id="zoomOut" aria-label="Zoom out">−</button>
-        <button id="fullBtn" aria-label="Full screen">⛶</button>
-      </div>
+  <footer class="ca">
+    <div><small>$LIVESTRIKE contract</small><code id="caText">Coming soon</code></div>
+    <button id="caCopy">Copy</button>
+  </footer>
+</aside>
 
-      <div class="anchor" aria-hidden="true">
-        <div class="blocky">
-          <div class="b-helmet"></div>
-          <div class="b-head"><i class="e1"></i><i class="e2"></i><i class="m"></i></div>
-          <div class="b-body"><span>PRESS</span></div>
-          <div class="b-arm l"></div><div class="b-arm r"></div>
-        </div>
-        <div class="bubble"><b>Sgt. Brick:</b> <span id="bubbleText">Loading the front lines…</span></div>
-      </div>
+<main class="stage" id="stage">
+  <canvas id="globe"></canvas>
+  <canvas id="over" tabindex="0" aria-label="Block globe with conflict markers. Arrow keys turn it, plus and minus zoom."></canvas>
 
-      <div class="popup" id="popup" hidden>
-        <button class="pop-x" id="popX" aria-label="Close">×</button>
-        <div class="pop-tag" id="popTag"></div>
-        <h4 id="popTitle"></h4>
-        <p id="popText"></p>
-        <div class="pop-meta" id="popMeta"></div>
-      </div>
-    </div>
-
-    <div class="hud">
-      <div class="hud-cell"><small>💥 STRIKE SITES</small><b id="hudStrikes">0</b></div>
-      <div class="hud-cell"><small>🚀 MISSILE TRACKS</small><b id="hudMissiles">0</b></div>
-      <div class="hud-cell"><small>🕊️ CEASEFIRES</small><b id="hudPeace">0</b></div>
-      <div class="hud-cell"><small>📰 LIVE REPORTS</small><b id="hudReports">0</b></div>
-      <div class="hud-cell price"><small>◎ SOL</small><b id="solPrice">—</b></div>
-    </div>
-
-    <p class="map-note">Missile paths are illustrative: start points are not reported launch sites. Strike stickers and truces are a snapshot from Jan 2, 2027. 📰 stickers are live. The leaders are parody and their positions are not real.</p>
-    <div class="livebar">
-      <span class="lb-tag" data-live="LIVE">LIVE</span>
-      <p>On the wire: <b id="liveHeadline">US and Israel strike Iran; Iran fires missile salvos at Israel</b></p>
-    </div>
+  <div class="top-l">
+    <button data-go="world">World</button>
+    <button data-go="iran" class="hot">US · Israel vs Iran</button>
+    <button data-go="ukraine">Ukraine</button>
+    <button data-go="cuba">Cuba</button>
+    <button data-go="nukes">☢ Nukes</button>
   </div>
-
-  <div class="hero-copy">
-    <h1>THE WAR,<br>LIVE.<br><span>ONE BLOCK</span><br><span>AT A TIME.</span></h1>
-    <p>Block Strikes turns the world's wars into a map you can zoom into. Every strike, missile track, mine and ceasefire is a sticker on a world made of blocks, and every sticker links to the reports it came from.</p>
-    <p>Sgt. Brick reads the wire all day: the live feed comes straight from Wikipedia's Current events desk and the outlets it cites. The leaders on the map are parody. The reports are not.</p>
-
-    <div class="ca">
-      <div class="ca-text">
-        <small>$STRIKES CONTRACT ADDRESS</small>
-        <code id="caText">Coming soon on pump.fun</code>
-      </div>
-      <button id="caCopy" class="ca-btn">COPY</button>
-    </div>
-
-    <div class="btn-grid">
-      <a class="btn red" id="btnPump" href="#" target="_blank" rel="noopener">🧱 BUY ON PUMP.FUN</a>
-      <a class="btn white" id="btnX" href="#" target="_blank" rel="noopener">𝕏 FOLLOW ON X</a>
-      <a class="btn white" id="btnChart" href="#" target="_blank" rel="noopener">📈 LIVE CHART</a>
-      <a class="btn ghost" href="#wire">📰 READ THE WIRE</a>
-    </div>
+  <div class="top-r">
+    <span class="status" id="status"><i></i><b id="statusText">Loading</b><time id="clock"></time></span>
+    <button id="tLeaders" aria-pressed="true">Leaders</button>
+    <button id="tMissiles" aria-pressed="true">Missiles</button>
   </div>
-</section>
+  <div class="zoom">
+    <button id="zIn" aria-label="Zoom in">+</button>
+    <button id="zOut" aria-label="Zoom out">−</button>
+  </div>
+  <div class="legend" id="legend"><span class="l3">Critical</span><span class="l2">High</span><span class="l1">Elevated</span><span class="l0">Low</span></div>
+  <button class="src-btn" id="srcBtn">Sources</button>
 
-<!-- FRONTS -->
-<section class="section" id="fronts">
-  <div class="sec-head">
-    <span class="kicker">FRONTS</span>
-    <h2>WHERE IT IS HAPPENING.</h2>
-    <p>Tap a front to fly the map there. The bar shows its share of the reports on the wire.</p>
+  <div class="anchor" aria-hidden="true">
+    <div class="brick"><i class="hat"></i><i class="head"></i><i class="body">PRESS</i></div>
+    <p><b>Sgt. Brick</b> <span id="bubble">Reading the wire…</span></p>
   </div>
-  <div class="fronts" id="frontGrid"></div>
-</section>
-
-<!-- MEMES -->
-<section class="section" id="memes">
-  <div class="sec-head">
-    <span class="kicker">THE LOBBY</span>
-    <h2>THREE LEADERS. ZERO CHILL.</h2>
-    <p>Parody. These lines are made up by us and nobody here said them.</p>
-  </div>
-  <div class="memes" id="memeGrid"></div>
-</section>
-
-<!-- WIRE -->
-<section class="section" id="wire">
-  <div class="sec-head">
-    <span class="kicker">THE WIRE</span>
-    <h2>ARMED CONFLICTS, AS REPORTED.</h2>
-    <p id="wireStatus">Checking the wire…</p>
-  </div>
-  <div class="filters" id="filters"></div>
-  <ol class="wire" id="wireList"></ol>
-</section>
-
-<!-- HOW TO BUY -->
-<section class="section" id="buy">
-  <div class="sec-head">
-    <span class="kicker">NEW TO CRYPTO?</span>
-    <h2>FOUR BLOCKS TO $STRIKES.</h2>
-    <p>About 45 minutes the first time.</p>
-  </div>
-  <div class="steps">
-    <div class="step"><span class="n">1</span><h3>Buy SOL</h3><p>Buy Solana (SOL) on an exchange you trust.</p><em>30 min</em></div>
-    <div class="step"><span class="n">2</span><h3>Get Phantom</h3><p>Install the Phantom wallet on your phone or browser. Write the recovery phrase on paper.</p><em>5 min</em></div>
-    <div class="step"><span class="n">3</span><h3>Send SOL</h3><p>Send your SOL from the exchange to your Phantom address.</p><em>10 min</em></div>
-    <div class="step"><span class="n">4</span><h3>Swap</h3><p>Open pump.fun, paste the contract address above and swap SOL for $STRIKES.</p><em>2 min</em></div>
-  </div>
-</section>
-
-<!-- TOKEN -->
-<section class="section" id="token">
-  <div class="sec-head">
-    <span class="kicker">WHO PAYS</span>
-    <h2>FREE TO WATCH. PAID FOR BY $STRIKES.</h2>
-    <p>The coin's creator fees keep the map, the servers and the wire running.</p>
-  </div>
-  <div class="tokenomics">
-    <div class="tk"><b>1,000,000,000</b><small>Total supply</small></div>
-    <div class="tk"><b>Solana</b><small>Chain</small></div>
-    <div class="tk"><b>pump.fun</b><small>Fair launch</small></div>
-    <div class="tk"><b>0%</b><small>Buy / sell tax</small></div>
-  </div>
-</section>
-
-<!-- FAQ -->
-<section class="section" id="faq">
-  <div class="sec-head">
-    <span class="kicker">QUESTIONS</span>
-    <h2>ASKED AND ANSWERED.</h2>
-  </div>
-  <div class="faq">
-    <details><summary>Is the news real?</summary><p>Yes. The live wire is read from Wikipedia's "Current events" portal, section "Armed conflicts and attacks", for the last few days, and each item links the outlets it cites. The stickers on the map are placed from those reports. Early reports change: check the source before you believe a number.</p></details>
-    <details><summary>Why blocks?</summary><p>Because a map you can play with is a map people actually look at. The style is a game. The news is not: the people on these fronts are real.</p></details>
-    <details><summary>Can a sticker be wrong?</summary><p>Yes. Places are put on the map from the words in the report, so a sticker can land in the wrong city. The linked report is the record; the sticker is a pointer to it.</p></details>
-    <details><summary>How do I buy $STRIKES?</summary><p>See the four blocks above. Use the contract address on this page only.</p></details>
-    <details><summary>Is this financial advice?</summary><p>No. $STRIKES is a memecoin. It can go to zero. Never buy more than you can lose, and never trade on a headline.</p></details>
-  </div>
-</section>
-
+  <div class="popup" id="popup" hidden></div>
 </main>
 
-<footer class="foot">
-  <div class="foot-row">
-    <span class="logo-block sm">BLOCK STRIKES</span>
-    <a id="footX" href="#" target="_blank" rel="noopener">X</a>
-    <a id="footPump" href="#" target="_blank" rel="noopener">pump.fun</a>
-    <a id="footChart" href="#" target="_blank" rel="noopener">Chart</a>
-  </div>
-  <p>News from the reports of the outlets named with each story, via Wikipedia's Current events portal. Map data: Natural Earth. Not affiliated with any game, news outlet or government. Not financial advice.</p>
-</footer>
+<div class="ticker"><b>Latest</b><div><p id="ticker"></p></div></div>
 
-<div class="ticker" aria-label="Latest headlines">
-  <span class="tk-tag">LATEST</span>
-  <div class="tk-track"><div class="tk-move" id="tickerMove"></div></div>
-</div>
+<dialog id="sources">
+  <h2>Sources and methods</h2>
+  <p id="srcStatus"></p>
+  <h3>Where reports come from</h3>
+  <p>The "Armed conflicts and attacks" section of <a href="https://en.wikipedia.org/wiki/Portal:Current_events" target="_blank" rel="noopener">Wikipedia's Current events portal</a>, last 14 days, checked every 10 minutes. Volunteers write it from news outlets, so it lags, and some wars get less coverage. Text is shortened and used under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
+  <h3>What the heat score means</h3>
+  <p>How much a conflict is on the wire, from 0 to 100, with recent reports counting more. It measures coverage, not deaths or danger. The trend compares the last 7 days with the 7 before.</p>
+  <h3>What is illustrative</h3>
+  <p>Stickers sit on the city named in the report. Missile paths show who is firing at whom; launch points are not real positions. Flags are simplified. The three leaders are parody, in made-up places.</p>
+  <h3>Nuclear weapons</h3>
+  <p>Estimates from the <a href="https://fas.org/initiative/status-world-nuclear-forces/" target="_blank" rel="noopener">Federation of American Scientists</a>, 2026 edition. Towers stand on the country, not on a base. Taller means more, but height is compressed so small arsenals stay visible.</p>
+  <h3>Everything else</h3>
+  <p>Map shapes: Natural Earth. Not affiliated with any game, outlet, government or person shown.</p>
+  <form method="dialog"><button class="btn red">Close</button></form>
+</dialog>
 
+<script src="data.js"></script>
 <script src="leaders.js"></script>
+<script src="globe.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

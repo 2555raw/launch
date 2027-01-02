@@ -1,4 +1,6 @@
 'use strict';
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 /* Parody characters. Every line here is invented; none is a real quote. */
 const LEADERS = [
   { id: 'trump', name: 'Trump', lat: 22.6, lon: 61.5, skin: '#f2a65a', suit: '#1c2f6b', tie: '#e3121b', color: '#1d4ed8', role: 'Server owner (self-declared)',
@@ -32,12 +34,10 @@ function drawLeader(c, l, x, y, s, bob = 0) {
   }
 }
 function leaderLine(l) { l.i = ((l.i ?? -1) + 1) % l.lines.length; return l.lines[l.i]; }
-document.getElementById('memeGrid').append(...LEADERS.map(l => {
-  const card = document.createElement('article'); card.className = 'meme';
-  const c = document.createElement('canvas'); c.width = 320; c.height = 340; c.setAttribute('role', 'img'); c.setAttribute('aria-label', `Block cartoon of ${l.name}`);
-  const x = c.getContext('2d'); drawLeader(x, l, 160, 328, 16);
-  const mk = (t, cls, s) => { const n = document.createElement(t); n.className = cls; n.textContent = s; return n; };
-  const q = mk('p', 'meme-q', leaderLine(l)), b = mk('button', 'meme-b', 'Make them say something else'); q.setAttribute('aria-live', 'polite');
-  b.style.background = l.color; b.onclick = () => { q.textContent = leaderLine(l); c.classList.remove('hop'); void c.offsetWidth; c.classList.add('hop'); };
-  card.append(mk('span', 'parody', 'PARODY'), q, c, mk('h3', '', l.name), mk('small', '', l.role), b); return card;
-}));
+for (const l of LEADERS) {
+  const card = el('article', 'meme'), c = el('canvas'), q = el('p', 'meme-q', leaderLine(l)), b = el('button', 'meme-b', 'New line');
+  c.width = 224; c.height = 322; c.setAttribute('role', 'img'); c.setAttribute('aria-label', `Block cartoon of ${l.name}`);
+  drawLeader(c.getContext('2d'), l, 112, 312, 16); q.setAttribute('aria-live', 'polite'); b.style.background = l.color;
+  b.onclick = () => { q.textContent = leaderLine(l); c.classList.remove('hop'); void c.offsetWidth; c.classList.add('hop'); };
+  const r = el('div', 'meme-r'); r.append(q, el('h3', '', l.name), el('small', '', l.role), b); card.append(c, r); $('memeGrid').append(card);
+}

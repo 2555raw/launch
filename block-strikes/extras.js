@@ -9,8 +9,8 @@ let at = 0;
 async function pull() {
   try {
     const r = await fetch('api/planes', { signal: AbortSignal.timeout(20000) }); if (!r.ok || !/json/.test(r.headers.get('content-type'))) throw 0; const j = await r.json(); at = j.at; setPlanes(j.planes);
-    const mil = j.planes.filter(p => p.mil).sort((a, b) => ZONE(b) - ZONE(a) || (b.alt || 0) - (a.alt || 0)), near = mil.filter(ZONE).length;
-    $('planeSum').textContent = `${mil.length} military aircraft are showing their position right now, ${near} of them near a war zone. The map also shows ${j.planes.length - mil.length} other flights around the war zones.`;
+    const mil = j.planes.sort((a, b) => ZONE(b) - ZONE(a) || (b.alt || 0) - (a.alt || 0)), near = mil.filter(ZONE).length;
+    $('planeSum').textContent = `${mil.length} military aircraft are showing their position right now, ${near} of them near a war zone. On the map, each one replays its last 30 minutes, sped up, and stops where it is now.`;
     $('planeList').replaceChildren(...mil.map(p => { const li = el('li'), b = el('button', 'row plane'), i = el('img'), m = el('span', 'mid'); i.src = 'icons/plane.svg'; i.alt = ''; m.append(el('b', '', p.call || 'No callsign'), el('small', '', planeType(p)), el('small', '', planeFacts(p))); b.append(i, m); if (ZONE(p)) b.append(el('mark', '', 'Near a war')); b.onclick = () => flyTo(p.lat, p.lon, 5); li.append(b); return li; }));
   } catch { if (!at || Date.now() - at > 3 * 60e3) { setPlanes([]); $('planeSum').textContent = 'Aircraft positions are not available right now.'; $('planeList').replaceChildren(); } }
 }

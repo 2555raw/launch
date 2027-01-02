@@ -173,7 +173,7 @@ function newsNode(n) { const d = el('article', 'rep'), a = el('a', '', 'Read at 
 /* ---------- MAP CONTROLS ---------- */
 function planeCard(h) {
   const p = $('popup'), x = el('button', 'x', '×'), d = el('article', 'rep'); x.setAttribute('aria-label', 'Close'); x.onclick = () => p.hidden = true;
-  d.append(el('small', '', h.p.mil ? 'Registered as military' : 'Civil or other aircraft'), el('p', '', planeType(h.p)), el('small', '', planeFacts(h.p))); p.replaceChildren(x, el('h3', '', h.p.call || 'No callsign'), d); p.hidden = false;
+  d.append(el('small', '', 'Military aircraft'), el('p', '', planeType(h.p)), el('small', '', planeFacts(h.p))); p.replaceChildren(x, el('h3', '', h.p.call || 'No callsign'), d); p.hidden = false;
   p.style.left = Math.max(10, Math.min(box.w - p.offsetWidth - 10, h.x + 24)) + 'px'; p.style.top = Math.max(10, Math.min(box.h - p.offsetHeight - 10, h.y - 40)) + 'px';
 }
 onPick(h => {

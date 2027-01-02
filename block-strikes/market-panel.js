@@ -1,4 +1,4 @@
-/* The markets column: war clocks, Brent, countdown, gold and crypto, the site's own coin. */
+/* The markets column: war clocks, Brent, gold and crypto, the site's own coin. */
 const NS = 'http://www.w3.org/2000/svg', BARRELS = 104e6, COLORS = { Oil: '#ff4b54', Gold: '#ffd23f', Bitcoin: '#ff8a1f', Ethereum: '#8aa0ff', Solana: '#b57bff' };
 const usd = (n, d = n < 1000 ? 2 : 0) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const big = n => n >= 1e12 ? `$${(n / 1e12).toFixed(2)}T` : n >= 1e9 ? `$${(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : `$${(n / 1e3).toFixed(1)}K`;
@@ -16,14 +16,9 @@ const icon = (n, c) => { const i = el('img', c); i.src = `icons/${n}.svg`; i.alt
 const head = (t, s, i) => { const d = el('div', 'w-head'), h = el('h2', '', t); if (i) h.prepend(icon(i, 'ic')); d.append(h, el('small', '', s)); return d; };
 
 const CITIES = [['New York', 'America/New_York'], ['Tel Aviv', 'Asia/Jerusalem'], ['Tehran', 'Asia/Tehran']].map(([n, timeZone]) => { const d = el('div'), b = el('b'); d.append(b, el('small', '', n)); $('mClocks').append(d); return [b, new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit' })]; });
-// Gold and oil futures rest from Friday 17:00 to Sunday 18:00 in New York.
-const NY = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' }), WEEK = 604800;
-const nySec = t => { const p = Object.fromEntries(NY.formatToParts(t).map(x => [x.type, x.value])); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday) * 86400 + p.hour * 3600 + p.minute * 60 + +p.second; };
-function reopens(now = Date.now()) { const s = nySec(now), open = 18 * 3600; if (s >= open && s < 5 * 86400 + 17 * 3600) return 0; let left = (open - s + WEEK) % WEEK; left += open - nySec(now + left * 1000); return left; }
 let at = 0;
 function tick() {
   for (const [b, f] of CITIES) b.textContent = f.format(new Date());
-  const s = reopens(); $('mCount').hidden = !s; if (s) $('mLeft').replaceChildren(...[[Math.floor(s / 3600), 'h'], [Math.floor(s / 60) % 60, 'min'], [s % 60, 'sec']].flatMap(([n, u]) => [el('b', '', String(n).padStart(2, '0')), el('small', '', u)]));
   if (at) { const a = Math.round((Date.now() - at) / 1000); $('mAge').textContent = a < 90 ? `Updated ${Math.max(0, a)} s ago` : `Updated ${Math.round(a / 60)} min ago`; }
 }
 function paint(m) {

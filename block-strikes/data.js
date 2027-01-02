@@ -41,6 +41,12 @@ const PLACES = [
   ['Kyiv', 50.45, 30.52], ['Kharkiv', 50, 36.23], ['Odesa', 46.48, 30.73], ['Dnipro', 48.46, 35.05], ['Zaporizhzhia', 47.84, 35.14], ['Kherson', 46.64, 32.6], ['Kryvyi Rih', 47.9, 33.39], ['Lviv', 49.84, 24.03], ['Donetsk', 48, 37.8], ['Belgorod', 50.6, 36.6], ['Moscow', 55.75, 37.6], ['Sevastopol', 44.6, 33.5],
   ['Havana', 23.13, -82.38], ['Caracas', 10.5, -66.9], ['Pamplona', 7.38, -72.65], ['Port-au-Prince', 18.54, -72.34], ['Khartoum', 15.5, 32.56], ['El Fasher', 13.63, 25.35], ['El Obeid', 13.18, 30.22], ['Goma', -1.68, 29.22], ['Bukavu', -2.5, 28.86], ['Maiduguri', 11.85, 13.15], ['Mogadishu', 2.05, 45.32], ['Bamako', 12.64, -8], ['Ouagadougou', 12.37, -1.52], ['Dhaka', 23.81, 90.41], ['Kabul', 34.53, 69.17], ['Peshawar', 34.01, 71.58], ['Quetta', 30.18, 67]
 ];
+/* Countries and regions, for headlines that name no city. The pin sits inside the country, not on an exact spot. */
+const AREAS = [
+  ['Iran', 32.3, 54.8], ['Israel', 31, 34.85], ['Gaza', 31.42, 34.37], ['West Bank', 32, 35.25], ['Lebanon', 33.9, 35.8], ['Jordan', 31.2, 36.4], ['Iraq', 32.6, 43.6], ['Syria', 34.8, 38.3], ['Yemen', 15.8, 46.6], ['Saudi Arabia', 24, 45], ['Kuwait', 29.3, 47.7], ['Qatar', 25.3, 51.2], ['Bahrain', 26.05, 50.55], ['UAE', 24, 54.3], ['Turkey', 39, 35], ['Egypt', 27, 30],
+  ['Ukrain', 48.9, 31.6, 'Ukraine'], ['Russia', 55, 42], ['Poland', 52, 19.5], ['Cuba', 22, -79], ['Venezuela', 7, -66], ['Haiti', 18.9, -72.4], ['Colombia', 4, -73], ['South Sudan', 7.2, 30.5], ['Sudan', 15, 30], ['Congo', -2, 27, 'DR Congo'], ['Ethiopia', 9.5, 39], ['Somalia', 4, 45.5], ['Nigeria', 10, 8], ['Mali', 17, -3], ['Niger', 17, 9], ['Burkina Faso', 12.5, -1.6], ['Mozambique', -13, 39], ['Cameroon', 6, 12],
+  ['Afghanistan', 33.8, 66], ['Pakistan', 29.5, 68.5], ['Kashmir', 34, 75], ['India', 22, 79], ['Bangladesh', 24, 90], ['Myanmar', 21, 96], ['Taiwan', 23.7, 121], ['North Korea', 40, 127]
+];
 /* Federation of American Scientists, "Status of World Nuclear Forces, 2026". total includes retired warheads. */
 const NUKES = [
   { id: 'ru', name: 'Russia', lat: 58, lon: 50, total: 5420, stock: 4400, dep: 1796 },

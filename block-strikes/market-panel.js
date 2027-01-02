@@ -12,7 +12,8 @@ function area(name, pts, w, h, label) {
   box.onpointermove = e => { const r = box.getBoundingClientRect(), i = Math.max(0, Math.min(pts.length - 1, Math.round((e.clientX - r.left) / r.width * (pts.length - 1)))), x = X(i); dot.setAttribute('cx', x); dot.setAttribute('cy', Y(v[i])); rule.setAttribute('x1', x); rule.setAttribute('x2', x); rule.setAttribute('stroke-opacity', .4); tip.hidden = false; tip.textContent = `${usd(v[i])} · ${new Date(pts[i][0]).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}`; tip.style.left = Math.max(0, Math.min(r.width - tip.offsetWidth, x / w * r.width - tip.offsetWidth / 2)) + 'px'; };
   box.onpointerleave = rest; box.append(s, tip); return box;
 }
-const head = (t, s) => { const d = el('div', 'w-head'); d.append(el('h2', '', t), el('small', '', s)); return d; };
+const icon = (n, c) => { const i = el('img', c); i.src = `icons/${n}.svg`; i.alt = ''; return i; };
+const head = (t, s, i) => { const d = el('div', 'w-head'), h = el('h2', '', t); if (i) h.prepend(icon(i, 'ic')); d.append(h, el('small', '', s)); return d; };
 
 const CITIES = [['New York', 'America/New_York'], ['Tel Aviv', 'Asia/Jerusalem'], ['Tehran', 'Asia/Tehran']].map(([n, timeZone]) => { const d = el('div'), b = el('b'); d.append(b, el('small', '', n)); $('mClocks').append(d); return [b, new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit' })]; });
 // Gold and oil futures rest from Friday 17:00 to Sunday 18:00 in New York.
@@ -27,12 +28,12 @@ function tick() {
 }
 function paint(m) {
   const o = m.oil, top = el('div', 'oil'), side = el('div'), burn = el('p', 'burn'); side.append(move(o.change), el('small', '', 'in 24 hours')); top.append(el('strong', '', usd(o.price)), side); burn.append(el('span', '', 'The world burns this much a day, about'), el('b', '', big(o.price * BARRELS)));
-  $('mOil').replaceChildren(head('Brent oil', '7 days, trades 24/7'), top, area('Oil', o.pts, 324, 84, 'Brent oil, 7 days'), burn);
-  $('mRows').replaceChildren(head('Gold and crypto', 'Price, 24 hours'), ...m.rows.map(r => { const d = el('div', 'asset'), a = el('div'), p = el('div', 'px'), n = el('b', '', r.name), i = el('i'); i.style.background = COLORS[r.name]; n.prepend(i); a.append(n); if (r.cap) a.append(el('strong', '', big(r.cap)), el('small', '', r.est ? 'market cap, est.' : 'market cap')); p.append(el('strong', '', usd(r.price)), move(r.change)); d.append(a, area(r.name, r.pts, 96, 46, r.name + ', 24 hours'), p); return d; }));
+  $('mOil').replaceChildren(head('Brent oil', '7 days, trades 24/7', 'oil'), top, area('Oil', o.pts, 324, 84, 'Brent oil, 7 days'), burn);
+  $('mRows').replaceChildren(head('Gold and crypto', 'Price, 24 hours'), ...m.rows.map(r => { const d = el('div', 'asset'), a = el('div'), p = el('div', 'px'), n = el('b', '', r.name); a.append(n); if (r.cap) a.append(el('strong', '', big(r.cap)), el('small', '', r.est ? 'market cap, est.' : 'market cap')); p.append(el('strong', '', usd(r.price)), move(r.change)); d.append(icon(r.name.toLowerCase(), 'logo'), a, area(r.name, r.pts, 96, 46, r.name + ', 24 hours'), p); return d; }));
   if (m.total) { const t = el('div', 'total'), l = el('div'), bar = el('i'), f = el('i'); f.style.width = m.btcShare + '%'; bar.append(f); l.append(el('span', '', 'All crypto, market cap'), el('b', '', big(m.total))); t.append(l, bar, el('small', '', `Bitcoin is ${m.btcShare.toFixed(1)}% of it`)); $('mRows').append(t); }
-  const tiles = el('div', 'tiles'); for (const [n, q] of m.tiles) { const d = el('div'); d.append(el('small', '', n), el('strong', '', n === 'S&P 500' ? usd(q.price).slice(1) : usd(q.price)), move(q.change)); tiles.append(d); } $('mRows').append(tiles);
+  const tiles = el('div', 'tiles'); for (const [n, q] of m.tiles) { const d = el('div'); d.append(icon({ Silver: 'silver', 'S&P 500': 'sp500', 'US crude': 'crude' }[n], 'ic'), el('small', '', n), el('strong', '', n === 'S&P 500' ? usd(q.price).slice(1) : usd(q.price)), move(q.change)); tiles.append(d); } $('mRows').append(tiles);
 }
-async function pull() { try { const r = await fetch('api/market', { signal: AbortSignal.timeout(15000) }); if (!r.ok || !/json/.test(r.headers.get('content-type'))) throw 0; const m = await r.json(); if (m.at !== at && !document.querySelector('#market .area:hover')) { paint(m); at = m.at; } } catch { if (!at) $('mAge').textContent = 'Prices are not available right now'; } tick(); }
+async function pull() { try { const r = await fetch('api/market', { signal: AbortSignal.timeout(15000) }); if (!r.ok || !/json/.test(r.headers.get('content-type'))) throw 0; const m = await r.json(); if (m.at !== at && !document.querySelector('#market .area:hover')) { paint(m); at = m.at; } } catch { if (!at) { $('mAge').textContent = 'Prices are not available right now'; setTimeout(pull, 12e3); } } tick(); }
 
 const coin = CONFIG.contract;
 async function own() {   // The site's own coin, once it trades.
@@ -41,6 +42,6 @@ async function own() {   // The site's own coin, once it trades.
 if (coin) { $('mCoin').hidden = false; $('mCopy').textContent = `${coin.slice(0, 4)}…${coin.slice(-4)}, copy`; $('mCopy').onclick = async () => { const t = $('mCopy').textContent; try { await navigator.clipboard.writeText(coin); $('mCopy').textContent = 'Copied'; setTimeout(() => $('mCopy').textContent = t, 1500); } catch { /* the address is also in the top bar */ } }; }
 
 export function startMarket(tab) {
-  const wide = matchMedia('(min-width:1320px)'), place = () => { (wide.matches ? document.querySelector('.mkt') : $('p-market')).append($('market')); if (wide.matches && !$('p-market').hidden) tab('wire'); }; place(); wide.addEventListener('change', place);
+  const wide = matchMedia('(min-width:1320px)'), place = () => { (wide.matches ? document.querySelector('.mkt') : $('p-market')).append($('market')); if (wide.matches && (!$('p-market').hidden || !$('p-tv').hidden)) tab('wire'); }; place(); wide.addEventListener('change', place);
   tick(); setInterval(tick, 1000); pull(); own(); setInterval(() => { if (!document.hidden) { pull(); own(); } }, 45e3); document.addEventListener('visibilitychange', () => { if (!document.hidden) pull(); });
 }

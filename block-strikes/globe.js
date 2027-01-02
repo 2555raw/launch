@@ -2,9 +2,10 @@
 import * as T from './vendor/three.module.min.js';
 const RAD = Math.PI / 180, MW = 1440, MH = 720, stage = $('stage'), over = $('over'), cx = over.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, LV = ['#4da3ff', '#ffd23f', '#ff8a1f', '#ff2e3a'];
-export const view = { lat: 26, lon: 38, z: 1, tilt: 0 }, show = { leaders: true, missiles: true }, layer = { dots: [], stickers: [], tracks: [], sel: null, nukes: false };
+export const view = { lat: 26, lon: 38, z: 1, tilt: 0 }, show = { leaders: true, missiles: true, planes: true }, layer = { dots: [], stickers: [], tracks: [], sel: null, nukes: false, live: [] , planes: [] };
 export const box = { w: 0, h: 0 };
 let W = 0, H = 0, dpr = 1, fly = null, hits = [], idle = 0, queued = false, pick = () => {}, D0 = 4.45, D = 4.45, slow = 0, last = 0;
+export const idleFor = () => ptrs.size ? 0 : performance.now() - idle;
 export const onPick = f => { pick = f; };
 
 let gl = null; try { gl = new T.WebGLRenderer({ canvas: $('globe'), antialias: true, powerPreference: 'high-performance' }); } catch { stage.classList.add('nogl'); }
@@ -114,6 +115,19 @@ function missiles(now) {
 /* ---------- CAMERA ---------- */
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 let lift = 0;
+/* ---------- AIRCRAFT ---------- */
+// Boxes: [x, y, z, width, height, length, colour on a military plane, colour on any other]. The nose points to -z.
+const JET = [[0, 0, 0.4, 1.3, 1.3, 7.6, '#dfe5f2', '#9db4ea'], [0, 0, -4, 1.1, 1.1, 1.4, '#ffd23f', '#e8eeff'], [0, 0, 0.2, 6.4, 0.45, 2, '#dfe5f2', '#9db4ea'], [-4, 0, 0.5, 1.8, 0.45, 2, '#e3121b', '#9db4ea'], [4, 0, 0.5, 1.8, 0.45, 2, '#e3121b', '#9db4ea'], [0, 0, 3.7, 3.8, 0.4, 1.3, '#e3121b', '#9db4ea'], [0, 1.2, 3.7, 0.45, 1.9, 1.5, '#e3121b', '#e8eeff']];
+const MAXJ = 420, jets = new T.InstancedMesh(unit, new T.MeshLambertMaterial(), MAXJ * JET.length); jets.frustumCulled = false; jets.count = 0; jets.setColorAt(0, new T.Color()); scene.add(jets);
+// Between two readings a plane keeps its last course and speed.
+function where(p) { const km = Math.min(150, (Date.now() - p.t) / 1000) * p.kn * 0.000514444, a = p.dir * RAD; return [p.lat + km * Math.cos(a) / 111.2, p.lon + km * Math.sin(a) / (111.2 * Math.max(0.2, Math.cos(p.lat * RAD)))]; }
+export function setPlanes(list) { layer.planes = list.slice(0, MAXJ); kick(); }
+function fleet() {
+  let n = 0; jets.visible = show.planes && !layer.nukes; if (!jets.visible) return; const r = new T.Matrix4(), b = new T.Matrix4();
+  for (const p of layer.planes) { const [la, lo] = p.now = where(p), s = Math.min(0.02, D * (p.mil ? 0.0034 : 0.0015)), base = frameAt(la, lo).multiply(r.makeRotationY(-p.dir * RAD)).setPosition(at(la, lo, 1.035));
+    for (const [x, y, z, w, h, l, c1, c2] of JET) { b.makeScale(w * s, h * s, l * s).setPosition(x * s, y * s, z * s); jets.setMatrixAt(n, _m.multiplyMatrices(base, b)); jets.setColorAt(n++, _c.set(p.mil ? c1 : c2)); } }
+  jets.count = n; jets.instanceMatrix.needsUpdate = true; if (jets.instanceColor) jets.instanceColor.needsUpdate = true;
+}
 function place3D() {
   const n = at(view.lat, view.lon), k = Math.max(smooth(1.05, 3.4, view.z), lift * 0.32), north = new T.Vector3(0, 1, 0).addScaledVector(n, -n.y).normalize(), tilt = k * 0.66;
   D = D0 / view.z; const target = n.clone().multiplyScalar(k * 1.01);
@@ -135,11 +149,20 @@ function markers(now) {
   hits = []; const put = []; cx.textAlign = 'center'; cx.textBaseline = 'middle';
   if (layer.nukes) { for (const { n, g } of towers) { const s = g.scale.x, top = proj(at(n.lat, n.lon, 1.012 + g.userData.top * s)), b = proj(at(n.lat, n.lon, 1.012)); if (!seen(b)) continue; const sm = W < 600; label(n.total.toLocaleString('en-US'), top[0], top[1] - 12, sm ? 15 : 20); label(n.short || n.name, b[0], b[1] + 15, sm ? 12 : 14); hits.push({ x: (top[0] + b[0]) / 2, y: (top[1] + b[1]) / 2, r: Math.max(18, Math.abs(b[1] - top[1]) / 2), n }); } return; }
   if (view.z > 2.6) for (const s of layer.stickers) { const p = proj(at(s.lat, s.lon, 1.03)); if (!seen(p)) continue; const r = Math.min(19, 11 + view.z * 0.6), o = hits.find(h => Math.hypot(h.x - p[0], h.y - p[1]) < r * 1.8); o ? o.s.push(s) : hits.push({ x: p[0], y: p[1], r, s: [s] }); }
-  for (const h of hits) { const s = h.s[0], r = h.r, n = h.s.reduce((a, b) => a + b.items.length, 0);
+  for (const h of hits) { const s = h.s[0], r = h.r, n = h.s.reduce((a, b) => a + b.items.length + (b.news?.length || 0), 0);
     if (s.kind === 'strike' && !calm) { const p = (now / 1500 + s.lon) % 1; cx.globalAlpha = (1 - p) * 0.8; cx.strokeStyle = '#ff2e3a'; cx.lineWidth = 2.5; cx.beginPath(); cx.ellipse(h.x, h.y + r, r * (1 + p * 2), r * (0.6 + p * 1.2), 0, 0, 7); cx.stroke(); cx.globalAlpha = 1; }
     cube(h.x, h.y, r, s.kind); if (n > 1) { cx.fillStyle = '#ffd23f'; cx.beginPath(); cx.arc(h.x + r + 3, h.y - r - 3, 10, 0, 7); cx.fill(); cx.fillStyle = '#0b1030'; cx.font = '13px "Lilita One",sans-serif'; cx.fillText(n, h.x + r + 3, h.y - r - 2.5); } label(s.name, h.x, h.y + r + 13, 15); put.push([h.x, h.y]); }
   for (const { d, g } of beacons) { const p = proj(at(d.lat, d.lon, 1.012 + g.userData.top * g.scale.x)); g.visible = !(view.z > 2.6 && put.slice(0, hits.length).some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 30)); if (!seen(p) || !g.visible) continue;
     hits.push({ x: p[0], y: p[1], r: 14, d }); if ((d.lvl > 1 || layer.sel === d.id || view.z > 2.2) && !put.some(q => Math.abs(q[0] - p[0]) < 62 && Math.abs(q[1] - p[1]) < 24)) { label(d.label, p[0], p[1] - 19, 15); put.push([p[0], p[1]]); } }
+  if (show.planes) for (const p of layer.planes) { if (!p.now || (!p.mil && view.z < 3)) continue; const q = proj(at(p.now[0], p.now[1], 1.035)); if (!seen(q)) continue; hits.push({ x: q[0], y: q[1], r: p.mil ? 14 : 8, p }); if (p.mil && view.z > 1.5 && p.call) label(p.call, q[0], q[1] + 22, 13); }
+  // The live wire: a beat where the last hour's headlines point, a shock wave when one has just come in.
+  const t = Date.now(), low = [];
+  for (const s of layer.live) {
+    const p = proj(at(s.lat, s.lon, 1.02)); if (!seen(p)) continue; const age = t - s.t, since = (t - (s.in || 0)) / 1000;
+    if (view.z <= 2.6 && !low.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 16)) { low.push(p); cx.fillStyle = '#fff'; cx.fillRect(p[0] - 6, p[1] - 6, 12, 12); cx.fillStyle = '#e3121b'; cx.fillRect(p[0] - 4, p[1] - 4, 8, 8); hits.push({ x: p[0], y: p[1], r: 9, s: [s] }); }
+    if (age < 36e5 && !calm) { const k = (now / 1300 + s.lon / 7) % 1; cx.globalAlpha = 1 - k; cx.strokeStyle = '#ff5d65'; cx.lineWidth = 3; cx.strokeRect(p[0] - 8 - k * 20, p[1] - 8 - k * 20, 16 + k * 40, 16 + k * 40); cx.globalAlpha = 1; }
+    if (since < 25) { if (!calm) for (const o of [0, 0.33, 0.66]) { const k = (since / 2.4 + o) % 1; cx.globalAlpha = (1 - k) * 0.9; cx.strokeStyle = o ? '#ffd23f' : '#fff'; cx.lineWidth = 5 * (1 - k) + 1; cx.beginPath(); cx.arc(p[0], p[1], 10 + k * 95, 0, 7); cx.stroke(); } cx.globalAlpha = 1; const y = p[1] - 46; cx.font = '15px "Lilita One",sans-serif'; const w = cx.measureText('JUST IN').width + 20; cx.fillStyle = '#e3121b'; cx.beginPath(); cx.roundRect(p[0] - w / 2, y - 13, w, 26, 6); cx.fill(); cx.fillStyle = '#fff'; cx.fillText('JUST IN', p[0], y + 1); }
+  }
 }
 function talk(now) {
   const i = Math.floor(now / 5000) % 3, { l, g } = people[i]; if (!show.leaders || layer.nukes || view.z < 2.4) return; const p = proj(Y.clone().multiplyScalar(18.5 * g.scale.x).applyQuaternion(g.quaternion).add(g.position)); if (!seen(p)) return;
@@ -159,7 +182,7 @@ function frame(now) {
   people.forEach(({ g }, i) => { g.visible = show.leaders && !layer.nukes && view.z > 1.6; if (!g.visible) return; face(g, D * 0.0052); stand(g); if (!calm) { g.userData.head.rotation.y = Math.sin(now / 900 + i * 2) * 0.22; g.userData.arms[1].rotation.z = 0.25 + Math.sin(now / 260 + i) * 0.16; g.userData.arms[1].rotation.x = -0.9 + Math.sin(now / 420 + i) * 0.5; g.userData.arms[0].rotation.z = -0.12; } });
   towers.forEach(({ n, g }) => { g.visible = layer.nukes; if (g.visible) face(g, Math.min(0.036, D * 0.0105) * (layer.sel === n.id ? 1.18 : 1)); });
   beacons.forEach(({ d, g }) => { g.visible = !layer.nukes; if (!g.visible) return; face(g, Math.min(0.021, D * 0.0058) * (layer.sel === d.id ? 1.3 : 1)); if (!calm) { g.userData.cube.rotation.y = now / 900; } });
-  missiles(now); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); markers(now); talk(now);
+  missiles(now); fleet(); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); markers(now); talk(now);
   if (gl) gl.render(scene, cam);
   // Drop the resolution once if the device cannot keep up.
   if (last && now - last < 400) slow = slow * 0.95 + (now - last) * 0.05; last = now; if (slow > 45 && dpr > 1) { dpr = 1; slow = 0; size(true); }

@@ -3,7 +3,7 @@
 const TTL = 45e3, CAP_TTL = 5 * 60e3, HOUR = 36e5;
 const GOLD_OZ = 7.0e9;   // All gold ever mined, about 218,000 tonnes (World Gold Council), in troy ounces.
 const COINS = { bitcoin: 'BTC', ethereum: 'ETH', solana: 'SOL' };
-const json = async (url, opt = {}) => { const r = await fetch(url, { ...opt, signal: AbortSignal.timeout(9000) }); if (!r.ok) throw new Error(new URL(url).host + ' ' + r.status); return r.json(); };
+const json = async (url, opt = {}) => { let r = await fetch(url, { ...opt, signal: AbortSignal.timeout(9000) }); if (r.status === 429) { await new Promise(ok => setTimeout(ok, 1500)); r = await fetch(url, { ...opt, signal: AbortSignal.timeout(9000) }); } if (!r.ok) throw new Error(new URL(url).host + ' ' + r.status); return r.json(); };
 const hl = body => json('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 let caps = {}, capsTried = 0;
 async function loadCaps() {

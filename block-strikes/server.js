@@ -1,6 +1,6 @@
 'use strict';
-/* Serves this folder, plus /api/news (news.js), /api/market (market.js) and /api/wire: Wikipedia's Current events pages, fetched once and shared by every visitor. */
-const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), news = require('./news.js'), market = require('./market.js');
+/* Serves this folder, plus /api/news (news.js), /api/market (market.js), /api/planes (planes.js), /api/tv (tv.js) and /api/wire: Wikipedia's Current events pages, fetched once and shared by every visitor. */
+const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), news = require('./news.js'), market = require('./market.js'), planes = require('./planes.js'), tv = require('./tv.js');
 const ROOT = __dirname, PORT = process.env.PORT || 8080, TTL = 5 * 60e3;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -21,7 +21,7 @@ http.createServer(async (req, res) => {
   const fail = (c, t) => { res.writeHead(c, { 'content-type': 'text/plain; charset=utf-8' }); res.end(t); };
   if (req.method !== 'GET' && req.method !== 'HEAD') return fail(405, 'Method not allowed');
   let rel; try { rel = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { return fail(400, 'Bad request'); }
-  const live = { '/api/news': news, '/api/market': market }[rel];
+  const live = { '/api/news': news, '/api/market': market, '/api/planes': planes, '/api/tv': tv }[rel];
   if (live) { const b = await live().catch(() => null); return b ? send(req, res, TYPES['.json'], b, 15) : fail(503, 'No live data'); }
   if (rel === '/api/wire') {
     if ((!wire || Date.now() - wire.at > TTL) && Date.now() - tried > 30e3) { busy ??= load().catch(e => console.error('wire:', e.message)).finally(() => { busy = null; }); }

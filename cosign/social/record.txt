@@ -1,0 +1,1 @@
+{"v":1,"basket":"pelosi","name":"Nancy Pelosi","date":"2027-01-02","holdings":[["GOOGL",14.5],["AMZN",14.5],["AAPL",14.5],["AVGO",14.5],["MSFT",14.5],["NVDA",14.4],["V",5],["BE",3.8],["NFLX",2.9],["INTC",0.9],["RBLX",0.5]]}

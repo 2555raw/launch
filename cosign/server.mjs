@@ -92,7 +92,7 @@ async function keepPrices() {
 }
 
 // ---- RPC: only what the site itself needs, and never anything that sends a transaction.
-const METHODS = new Set(['eth_call', 'eth_estimateGas', 'eth_getBalance', 'eth_getTransactionReceipt', 'eth_chainId'])
+const METHODS = new Set(['eth_call', 'eth_estimateGas', 'eth_getBalance', 'eth_getTransactionReceipt', 'eth_chainId', 'eth_gasPrice', 'eth_getTransactionByHash', 'eth_getBlockByNumber'])
 const hits = new Map()
 setInterval(() => hits.clear(), 10_000).unref()
 

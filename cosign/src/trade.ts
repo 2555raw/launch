@@ -1,5 +1,5 @@
 import type { Hex } from 'viem'
-import { decode, encode, getLive, getSite, MOVED, Notice, OFFLINE, read, rpc, rpcAll, RpcError, sleep } from './chain'
+import { decode, encode, getLive, getSite, MOVED, Notice, OFFLINE, read, rpc, rpcAll, RpcError, settled, sleep } from './chain'
 import { TOKENS } from './data'
 import { units } from './format'
 import type { Tx, Wallet } from './wallet'
@@ -99,18 +99,6 @@ export async function balances(owner: Hex): Promise<Balances> {
   ])
   if (r.some((x) => x === null)) throw new RpcError(OFFLINE)
   return { usdg: BigInt(r[0]!), eth: BigInt(r[1]!), shares: Object.fromEntries(list.map(([id], i) => [id, BigInt(r[i + 2]!)])) }
-}
-
-async function settled(hash: Hex): Promise<Hex> {
-  for (let i = 0; i < 90; i++) {
-    const r = await rpc('eth_getTransactionReceipt', [hash]).catch(() => null)
-    if (r) {
-      if (r.status !== '0x1') throw new Notice(MOVED)
-      return hash
-    }
-    await sleep(i < 10 ? 700 : 2000)
-  }
-  throw new Notice('This is taking longer than usual. Check your wallet to see if it went through before trying again.')
 }
 
 async function allow(w: Wallet, token: Hex, label: string, amount: bigint, say: Say) {

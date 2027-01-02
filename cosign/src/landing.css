@@ -814,3 +814,21 @@
     overflow-x: auto;
   }
 }
+.plate img {
+  border-radius: 6px;
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.plate p {
+  color: var(--soft);
+  margin-top: 14px;
+  font-size: 15px;
+}
+.bytes {
+  image-rendering: pixelated;
+  border-radius: 6px;
+  width: 100%;
+  height: auto;
+  display: block;
+}

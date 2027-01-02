@@ -124,3 +124,16 @@ export function explain(e: unknown): string {
   if (/insufficient funds/i.test(e.message)) return 'You don’t have enough ETH for the network fee. Add a little ETH and try again.'
   return e.message === OFFLINE ? OFFLINE : MOVED
 }
+
+/** Waits until a transaction is in a block. */
+export async function settled(hash: Hex): Promise<Hex> {
+  for (let i = 0; i < 90; i++) {
+    const r = await rpc('eth_getTransactionReceipt', [hash]).catch(() => null)
+    if (r) {
+      if (r.status !== '0x1') throw new Notice(MOVED)
+      return hash
+    }
+    await sleep(i < 10 ? 700 : 2000)
+  }
+  throw new Notice('This is taking longer than usual. Check your wallet to see if it went through before trying again.')
+}

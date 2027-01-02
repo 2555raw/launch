@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { NAME } from './brand'
 import { explain, getSite, useSite } from './chain'
 import { PEOPLE, person } from './data'
+import { Archive } from './Archive'
 import { Gallery } from './Gallery'
 import { Landing } from './Landing'
 import { Person } from './Person'
@@ -48,7 +49,9 @@ export function App() {
   const portfolio = route.startsWith('portfolio')
   const demo = route === 'portfolio/example'
   const people = route === 'people'
-  const landing = !basket && !portfolio && !people
+  const archive = route === 'archive' || /^archive\/0x[0-9a-f]{64}$/i.test(route)
+  const landing = !basket && !portfolio && !people && !archive
+  const wide = people || archive
 
   const [amount, setAmount] = useState(1000)
   const [focus, setFocus] = useState<string | null>(null)
@@ -76,7 +79,7 @@ export function App() {
     return () => { removeEventListener('hashchange', change); removeEventListener('scroll', scroll) }
   }, [])
   useEffect(() => {
-    document.title = basket ? `${basket.name} on ${NAME}` : portfolio ? `Your portfolio on ${NAME}` : NAME
+    document.title = basket ? `${basket.name} on ${NAME}` : portfolio ? `Your portfolio on ${NAME}` : archive ? `On the record, ${NAME}` : NAME
     if (shown.current !== route) scrollTo(0, people || landing ? (scrolls.current[route] ?? 0) : 0)
     shown.current = route
   }, [route])
@@ -100,17 +103,18 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={people ? 'shell solo' : 'shell'}>
+      <div className={wide ? 'shell solo' : 'shell'}>
         <header>
           <a href="#/" className="brand" translate="no"><Mark />{NAME}</a>
           <nav>
+            <a href="#/archive" aria-current={archive ? 'page' : undefined}>Archive</a>
             <a href="#/portfolio" aria-current={portfolio ? 'page' : undefined}>Portfolio</a>
             {wallet.address
               ? <span className="addr" translate="no">{wallet.address.slice(0, 6)}…{wallet.address.slice(-4)}</span>
               : <button onClick={wallet.connect} aria-label="Connect wallet">Connect<span className="wide">{'\u00a0'}wallet</span></button>}
           </nav>
         </header>
-        {!people && <aside><Pie {...pie} focus={focus} onFocus={setFocus} /></aside>}
+        {!wide && <aside><Pie {...pie} focus={focus} onFocus={setFocus} /></aside>}
         <main>
           {(people || demo) && wallet.error && <p className="msg" role="status">{wallet.error}</p>}
           <m.div key={route} initial={{ opacity: 0, x: people ? -16 : 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.2, ease: EASE }}>
@@ -118,7 +122,7 @@ export function App() {
               <Person key={basket.id} basket={basket} amount={amount} setAmount={setAmount} focus={focus} setFocus={setFocus} wallet={wallet} own={own} reload={reload} />
             ) : portfolio ? (
               <Portfolio demo={demo} wallet={wallet} held={held} own={own} unread={unread} reload={reload} picked={picked} setPicked={setPicked} setHover={setHover} focus={focus} setFocus={setFocus} />
-            ) : <Gallery />}
+            ) : archive ? <Archive wallet={wallet} hash={route.slice(8)} /> : <Gallery />}
           </m.div>
         </main>
       </div>

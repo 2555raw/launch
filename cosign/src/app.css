@@ -210,3 +210,96 @@
   padding: 14px 16px;
   line-height: 1.35;
 }
+.sheet {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(28px, 4vw, 72px);
+  display: grid;
+}
+.faces button {
+  align-items: center;
+  gap: 8px;
+  padding-left: 6px;
+  display: flex;
+}
+.faces .face {
+  width: 32px;
+  height: 32px;
+}
+.figures {
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 22px;
+  display: grid;
+}
+.figures .full {
+  grid-column: 1/-1;
+}
+.figures dt {
+  color: var(--soft);
+  font-size: 15px;
+}
+.figures dd {
+  letter-spacing: -0.03em;
+  font-size: 27px;
+  font-weight: 560;
+  line-height: 1.2;
+}
+.figures .hash {
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+  font: 15px/1.45 ui-monospace, Menlo, Consolas, monospace;
+}
+.sheet .go {
+  margin: 22px 0 10px;
+}
+.sheet figcaption,
+.sheet details {
+  color: var(--soft);
+  margin-top: 12px;
+  font-size: 15px;
+}
+.sheet summary {
+  cursor: pointer;
+  padding: 10px 0;
+}
+.sheet code {
+  overflow-wrap: anywhere;
+}
+.sheet .title .face {
+  width: 56px;
+}
+.sheet .chip {
+  background: var(--fill);
+}
+.sheet figure .cost {
+  margin-top: 12px;
+}
+.find {
+  max-width: 720px;
+  margin-top: 56px;
+}
+.find .pair {
+  margin-top: 10px;
+}
+.find input {
+  background: var(--fill);
+  border: 0;
+  border-radius: 30px;
+  flex: 3;
+  height: 60px;
+  padding: 0 22px;
+}
+@media (width<=820px) {
+  .sheet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (width<=420px) {
+  .shell nav a {
+    padding: 0 7px;
+  }
+  .shell header button {
+    padding: 0 14px;
+  }
+}

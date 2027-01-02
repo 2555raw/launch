@@ -193,12 +193,27 @@ const Facts = () => (
   </section>
 )
 
+const Record = () => (
+  <section className="block try" id="record">
+    <Reveal className="plate" delay={0.08}>
+      <img src="record.png" width={1920} height={1080} loading="lazy" alt="A stone slab in a desert at night, covered in colored squares" />
+      <p>Nancy Pelosi’s whole basket is 223 bytes. Every square on the stone is one.</p>
+    </Reveal>
+    <Reveal className="ask">
+      <h2>Put it on the record</h2>
+      <p>People delete posts when they turn out wrong. Write a basket to the chain as it is today, and anyone can check it years from now.</p>
+      <a className="btn dark" href="#/archive">Open the archive <Arrow /></a>
+    </Reveal>
+  </section>
+)
+
 const QUESTIONS = [
   ['How does it work?', 'Pick a person, choose an amount and click Invest. Your money is spread across every stock in their basket at once, so you don’t have to buy each one yourself. You can pay with ETH, a popular cryptocurrency, or USDG, a digital dollar. The minimum is $10 per buy.'],
   ['What do I hold after buying?', 'One token that stands for your share of the basket. It sits in your own crypto wallet, not in an account with us. The basket holds stock tokens, which follow the price of real stocks but don’t make you a shareholder.'],
   ['How do I cash out?', 'Sell your share whenever you like and get ETH or USDG back in your wallet. If you’d rather keep the stock tokens inside the basket, you can take those instead.'],
   ['How is it built?', 'Think of each basket as a digital vault filled with stock tokens, which follow the price of real stocks. When you buy in, you get a token that stands for your share of the vault. A small program does the buying and selling for you, and it doesn’t hold on to your money afterward. It all runs on Robinhood Chain, a public record of who owns what.'],
   ['Do baskets stay up to date?', 'Yes. When people’s positions change and the news becomes public, we update their baskets. You don’t have to do anything.'],
+  ['What does “on the record” mean?', 'You can write a basket’s stocks and weights into a transaction on Robinhood Chain. It keeps the exact list and the time it was saved, and nobody can change or remove it. Anyone with the link can read it. You pay the network’s own fee and nothing else.'],
   ['Are these people involved?', `No. ${NAME} is unofficial. None of the people shown run it, endorse it or are affiliated with it.`],
 ]
 
@@ -243,7 +258,7 @@ export function Landing() {
           <a className="btn" href="#/people">Open app</a>
         </nav>
       </header>
-      <main><Hero /><Ticker /><People /><TryIt /><Facts /><Faq /></main>
+      <main><Hero /><Ticker /><People /><TryIt /><Facts /><Record /><Faq /></main>
       <footer>
         <Glow />
         <Reveal className="last">

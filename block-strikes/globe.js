@@ -117,10 +117,11 @@ const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a
 let lift = 0;
 /* ---------- AIRCRAFT ---------- */
 // Boxes: [x, y, z, width, height, length, colour]. The nose points to -z.
-const JET = [[0, 0, 0.4, 1.3, 1.3, 7.6, '#dfe5f2'], [0, 0, -4, 1.1, 1.1, 1.4, '#ffd23f'], [0, 0, 0.2, 6.4, 0.45, 2, '#dfe5f2'], [-4, 0, 0.5, 1.8, 0.45, 2, '#e3121b'], [4, 0, 0.5, 1.8, 0.45, 2, '#e3121b'], [0, 0, 3.7, 3.8, 0.4, 1.3, '#e3121b'], [0, 1.2, 3.7, 0.45, 1.9, 1.5, '#e3121b']];
+const JET = [[0, 0, 0.3, 1.25, 1.25, 9, '#f4f6fc'], [0, 0, -4.7, 0.8, 0.8, 1.2, '#f4f6fc'], [0, 0.55, -3.5, 0.9, 0.5, 1, '#16203f'], [0, 1.5, 4.2, 0.35, 2, 1.5, '#e3121b'],
+  ...[-1, 1].flatMap(k => [[k * 1.2, 0, 0.1, 1.3, 0.35, 2.6, '#b9c3da'], [k * 2.4, 0, 0.8, 1.3, 0.35, 2.1, '#b9c3da'], [k * 3.6, 0, 1.5, 1.3, 0.35, 1.6, '#b9c3da'], [k * 4.7, 0, 2.1, 1.1, 0.35, 1.1, '#8b97b5'], [k * 2.1, -0.5, -0.4, 0.7, 0.7, 1.6, '#4a5573'], [k * 1, 0.1, 4.2, 1, 0.3, 1.3, '#b9c3da'], [k * 1.8, 0.1, 4.6, 0.9, 0.3, 0.9, '#8b97b5']])];
 const MAXJ = 160, TRAIL = 12, jets = new T.InstancedMesh(unit, new T.MeshLambertMaterial(), MAXJ * (JET.length + TRAIL)); jets.frustumCulled = false; jets.count = 0; jets.setColorAt(0, new T.Color()); scene.add(jets);
 // At real speed a plane crosses less than a pixel a minute, so each one flies its last half hour in FLY ms, then waits at its live position.
-const HALF = 30 * 60e3, FLY = 15e3, REST = 5e3, step = (la, lo, km, dir) => [la + km * Math.cos(dir * RAD) / 111.2, lo + km * Math.sin(dir * RAD) / (111.2 * Math.max(0.2, Math.cos(la * RAD)))];
+const HALF = 30 * 60e3, FLY = 24e3, REST = 4e3, step = (la, lo, km, dir) => [la + km * Math.cos(dir * RAD) / 111.2, lo + km * Math.sin(dir * RAD) / (111.2 * Math.max(0.2, Math.cos(la * RAD)))];
 const live = p => step(p.lat, p.lon, Math.min(150, Math.max(0, Date.now() - p.t) / 1000) * p.kn * 0.000514444, p.dir);
 // Where it was `back` ms ago: from the recorded path, or straight back along its course for the part we did not record.
 function past(p, back) {
@@ -131,7 +132,7 @@ export function setPlanes(list) { layer.planes = list.slice(0, MAXJ); kick(); }
 function fleet(now) {
   let n = 0; jets.visible = show.planes && !layer.nukes; if (!jets.visible) return; const r = new T.Matrix4(), b = new T.Matrix4();
   layer.planes.forEach((p, i) => {
-    const c = calm ? FLY : (now + i * 1700) % (FLY + REST), f = Math.min(1, c / FLY), back = HALF * (1 - f), [la, lo] = p.now = past(p, back), size = Math.min(1, c / 500, calm ? 1 : (FLY + REST - c) / 400), s = Math.min(0.014, D * 0.0027) * size; p.live = f === 1;
+    const c = calm ? FLY : (now + i * 1700) % (FLY + REST), f = Math.min(1, c / FLY), back = HALF * (1 - f), [la, lo] = p.now = past(p, back), size = p.size = Math.min(1, c / 500, calm ? 1 : (FLY + REST - c) / 400), s = Math.min(0.0125, D * 0.0023) * size; p.live = f === 1;
     const [qa, qo] = past(p, back + 60e3), dir = f === 1 ? p.dir : Math.atan2((lo - qo) * Math.cos(la * RAD), la - qa), base = frameAt(la, lo).multiply(r.makeRotationY(f === 1 ? -p.dir * RAD : -dir)).setPosition(at(la, lo, 1.03));
     for (const [x, y, z, w, h, l, k] of JET) { b.makeScale(w * s, h * s, l * s).setPosition(x * s, y * s, z * s); jets.setMatrixAt(n, _m.multiplyMatrices(base, b)); jets.setColorAt(n++, _c.set(k)); }
     for (let j = 1; j <= TRAIL; j++) { const u = back + j * HALF / TRAIL; if (u > HALF) break; const [ta, to] = past(p, u), e = s * 0.75 * (1 - j / (TRAIL + 4)); _m.copy(frameAt(ta, to)).multiply(b.makeScale(e, e, e)).setPosition(at(ta, to, 1.03)); jets.setMatrixAt(n, _m); jets.setColorAt(n++, _c.set('#ffffff')); }
@@ -164,7 +165,7 @@ function markers(now) {
     cube(h.x, h.y, r, s.kind); if (n > 1) { cx.fillStyle = '#ffd23f'; cx.beginPath(); cx.arc(h.x + r + 3, h.y - r - 3, 10, 0, 7); cx.fill(); cx.fillStyle = '#0b1030'; cx.font = '13px "Lilita One",sans-serif'; cx.fillText(n, h.x + r + 3, h.y - r - 2.5); } label(s.name, h.x, h.y + r + 13, 15); put.push([h.x, h.y]); }
   for (const { d, g } of beacons) { const p = proj(at(d.lat, d.lon, 1.012 + g.userData.top * g.scale.x)); g.visible = !(view.z > 2.6 && put.slice(0, hits.length).some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 30)); if (!seen(p) || !g.visible) continue;
     hits.push({ x: p[0], y: p[1], r: 14, d }); if ((d.lvl > 1 || layer.sel === d.id || view.z > 2.2) && !put.some(q => Math.abs(q[0] - p[0]) < 62 && Math.abs(q[1] - p[1]) < 24)) { label(d.label, p[0], p[1] - 19, 15); put.push([p[0], p[1]]); } }
-  if (show.planes) for (const p of layer.planes) { if (!p.now) continue; const q = proj(at(p.now[0], p.now[1], 1.035)); if (!seen(q)) continue; hits.push({ x: q[0], y: q[1], r: 13, p }); if (view.z > 1.5 && p.call) label(p.call, q[0], q[1] + 19, 12); }
+  if (show.planes) for (const p of layer.planes) { if (!p.now || p.size < 0.9) continue; const q = proj(at(p.now[0], p.now[1], 1.035)); if (!seen(q)) continue; hits.push({ x: q[0], y: q[1], r: 13, p }); if (view.z > 1.5 && p.call) label(p.call, q[0], q[1] + 19, 12); }
   // The live wire: a beat where the last hour's headlines point, a shock wave when one has just come in.
   const t = Date.now(), low = [];
   for (const s of layer.live) {
@@ -173,6 +174,11 @@ function markers(now) {
     if (age < 36e5 && !calm) { const k = (now / 1300 + s.lon / 7 + 90) % 1; cx.globalAlpha = 1 - k; cx.strokeStyle = '#ff5d65'; cx.lineWidth = 3; cx.strokeRect(p[0] - 8 - k * 20, p[1] - 8 - k * 20, 16 + k * 40, 16 + k * 40); cx.globalAlpha = 1; }
     if (since >= 0 && since < 25) { if (!calm) for (const o of [0, 0.33, 0.66]) { const k = (since / 2.4 + o) % 1; cx.globalAlpha = (1 - k) * 0.9; cx.strokeStyle = o ? '#ffd23f' : '#fff'; cx.lineWidth = 5 * (1 - k) + 1; cx.beginPath(); cx.arc(p[0], p[1], 10 + k * 95, 0, 7); cx.stroke(); } cx.globalAlpha = 1; const y = p[1] - 46; cx.font = '15px "Lilita One",sans-serif'; const w = cx.measureText('JUST IN').width + 20; cx.fillStyle = '#e3121b'; cx.beginPath(); cx.roundRect(p[0] - w / 2, y - 13, w, 26, 6); cx.fill(); cx.fillStyle = '#fff'; cx.fillText('JUST IN', p[0], y + 1); }
   }
+}
+// A name tag at the feet of each leader.
+function names() {
+  cx.font = '15px "Lilita One",sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  for (const { l, g } of people) { if (!g.visible) continue; const p = proj(g.position.clone()); if (!seen(p)) continue; const t = l.name.split(' ').pop(), w = cx.measureText(t).width + 18, y = p[1] + 17; cx.fillStyle = l.color; cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.beginPath(); cx.roundRect(p[0] - w / 2, y - 12, w, 24, 6); cx.fill(); cx.stroke(); cx.fillStyle = '#fff'; cx.fillText(t, p[0], y + 1); }
 }
 function talk(now) {
   const i = Math.floor(now / 5000) % 3, { l, g } = people[i]; if (!show.leaders || layer.nukes || view.z < 2.4) return; const p = proj(Y.clone().multiplyScalar(18.5 * g.scale.x).applyQuaternion(g.quaternion).add(g.position)); if (!seen(p)) return;
@@ -192,7 +198,7 @@ function frame(now) {
   people.forEach(({ g }, i) => { g.visible = show.leaders && !layer.nukes && view.z > 1.6; if (!g.visible) return; face(g, D * 0.0028); stand(g); if (!calm) { g.userData.head.rotation.y = Math.sin(now / 900 + i * 2) * 0.22; g.userData.arms[1].rotation.z = 0.25 + Math.sin(now / 260 + i) * 0.16; g.userData.arms[1].rotation.x = -0.9 + Math.sin(now / 420 + i) * 0.5; g.userData.arms[0].rotation.z = -0.12; } });
   towers.forEach(({ n, g }) => { g.visible = layer.nukes; if (g.visible) face(g, Math.min(0.036, D * 0.0105) * (layer.sel === n.id ? 1.18 : 1)); });
   beacons.forEach(({ d, g }) => { g.visible = !layer.nukes; if (!g.visible) return; face(g, Math.min(0.021, D * 0.0058) * (layer.sel === d.id ? 1.3 : 1)); if (!calm) { g.userData.cube.rotation.y = now / 900; } });
-  missiles(now); fleet(now); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); markers(now); talk(now);
+  missiles(now); fleet(now); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); markers(now); names(); talk(now);
   if (gl) gl.render(scene, cam);
   // Drop the resolution once if the device cannot keep up.
   if (last && now - last < 400) slow = slow * 0.95 + (now - last) * 0.05; last = now; if (slow > 45 && dpr > 1) { dpr = 1; slow = 0; size(true); }

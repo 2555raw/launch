@@ -78,8 +78,31 @@ function qr(text) {
 const fmt = (v, dec = 18, max = 6) => { const n = Number(ethers.formatUnits(v, dec)); return n.toLocaleString('en-US', { maximumFractionDigits: n >= 1 ? 4 : max }); };
 
 /* ---------- chain ---------- */
-const provider = RPCS.length === 1 ? new ethers.JsonRpcProvider(RPCS[0], 56, { staticNetwork: true })
-  : new ethers.FallbackProvider(RPCS.map(u => ({ provider: new ethers.JsonRpcProvider(u, 56, { staticNetwork: true }), weight: 1, stallTimeout: 1500 })), 56, { quorum: 1 });
+function multiRpc(urls, chainId) {
+  // One provider over several RPCs: each request tries them in turn, starting
+  // with the last one that answered. Unlike FallbackProvider it never stays
+  // broken after every RPC failed once.
+  class MultiRpc extends ethers.JsonRpcProvider {
+    constructor() { super(urls[0], chainId, { staticNetwork: true }); this._i = 0; }
+    async _send(payload) {
+      let last;
+      for (let k = 0; k < urls.length; k++) {
+        const i = (this._i + k) % urls.length;
+        try {
+          const req = new ethers.FetchRequest(urls[i]);
+          req.body = JSON.stringify(payload); req.setHeader('content-type', 'application/json'); req.timeout = 10000;
+          const res = await req.send(); res.assertOk();
+          const out = res.bodyJson;
+          this._i = i;
+          return Array.isArray(out) ? out : [out];
+        } catch (e) { last = e; }
+      }
+      throw last;
+    }
+  }
+  return new MultiRpc();
+}
+const provider = multiRpc(RPCS, 56);
 const deadline = () => Math.floor(Date.now() / 1000) + 1200;
 
 async function tokenList() {

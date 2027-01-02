@@ -1,6 +1,6 @@
 {
   "name": "quanta-key",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A private swap key that lives on your computer. Swap on PancakeSwap (BNB Chain) without your wallet showing up.",
   "type": "module",
   "bin": { "quanta-key": "bin/quanta-key.mjs" },

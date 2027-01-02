@@ -32,9 +32,31 @@ const ROUTER = '0x10ED43C718714eb63d5aA57B78B54704E256024E'
 const FACTORY = '0xcA143Ce32Fe78f1f7019d7d551a6402fC5350c73'
 const WBNB = '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c'
 const USDT = '0x55d398326f99059fF775485246999027B3197955'
-const provider = new ethers.FallbackProvider(
-  RPCS.map((u, i) => ({ provider: new ethers.JsonRpcProvider(u, 56, { staticNetwork: true }), priority: i + 1, weight: 1, stallTimeout: 2500 })),
-  56, { quorum: 1 })
+function multiRpc(urls, chainId) {
+  // One provider over several RPCs: each request tries them in turn, starting
+  // with the last one that answered. Unlike FallbackProvider it never stays
+  // broken after every RPC failed once.
+  class MultiRpc extends ethers.JsonRpcProvider {
+    constructor() { super(urls[0], chainId, { staticNetwork: true }); this._i = 0; }
+    async _send(payload) {
+      let last;
+      for (let k = 0; k < urls.length; k++) {
+        const i = (this._i + k) % urls.length;
+        try {
+          const req = new ethers.FetchRequest(urls[i]);
+          req.body = JSON.stringify(payload); req.setHeader('content-type', 'application/json'); req.timeout = 10000;
+          const res = await req.send(); res.assertOk();
+          const out = res.bodyJson;
+          this._i = i;
+          return Array.isArray(out) ? out : [out];
+        } catch (e) { last = e; }
+      }
+      throw last;
+    }
+  }
+  return new MultiRpc();
+}
+const provider = multiRpc(RPCS, 56)
 const router = new ethers.Contract(ROUTER, ['function getAmountsOut(uint256,address[]) view returns (uint256[])'], provider)
 const factory = new ethers.Contract(FACTORY, ['function getPair(address,address) view returns (address)'], provider)
 const PAIR_ABI = ['function getReserves() view returns (uint112,uint112,uint32)', 'function token0() view returns (address)']

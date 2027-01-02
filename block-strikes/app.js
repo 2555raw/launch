@@ -1,6 +1,6 @@
 import { planeFacts, planeType, startExtras } from './extras.js';
 import { startMarket } from './market-panel.js';
-import { box, flyTo, kick, layer, onPick, portrait, setLayer, show, view, idleFor } from './globe.js';
+import { box, flyTo, kick, layer, onPick, setLayer, show, view, idleFor } from './globe.js';
 const safeUrl = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : null; } catch { return null; } };
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const DAYS = 14, DAY = 864e5, dayName = t => { const d = new Date(t); return `${MONTHS[d.getUTCMonth()].slice(0, 3)} ${d.getUTCDate()}`; };
@@ -70,7 +70,7 @@ function status() {
 }
 
 /* ---------- SIDEBAR ---------- */
-const TABS = ['wire', 'active', 'planes', 'nukes', 'market', 'tv', 'lobby', 'coin'];
+const TABS = ['wire', 'active', 'planes', 'nukes', 'market', 'tv', 'coin'];
 const cut = (s, n) => s.length > n ? s.slice(0, n).replace(/[\s,]+\S*$/, '') + '…' : s;
 function flags(f) { const w = el('span', 'flags'); for (const k of f) { const i = el('img'); i.src = `flags/${k}.svg`; i.alt = ''; w.append(i); } return w; }
 function bars(c, cls) { const m = Math.max(...c.days, 1), w = el('span', cls); w.setAttribute('aria-hidden', 'true'); c.days.forEach((n, i) => { const b = el('i'); b.style.height = Math.max(6, n / m * 100) + '%'; if (!n) b.className = 'nil'; b.title = `${dayName(today - (DAYS - 1 - i) * DAY)}: ${n}`; w.append(b); }); return w; }
@@ -190,9 +190,4 @@ for (const [id, k] of [['tLeaders', 'leaders'], ['tMissiles', 'missiles'], ['tPl
 $('srcBtn').onclick = () => $('sources').showModal();
 addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== $('search')) { e.preventDefault(); tab('active'); $('search').focus(); } if (e.key === 'Escape') $('popup').hidden = true; });
 const clock = () => $('clock').textContent = new Date().toISOString().slice(11, 19) + ' UTC'; clock(); setInterval(clock, 1000);
-for (const l of LEADERS) {
-  const card = el('article', 'meme'), c = el('img'), q = el('p', 'meme-q', leaderLine(l)), b = el('button', 'meme-b', 'New line'), r = el('div');
-  c.src = portrait(l); c.alt = `3D block cartoon of ${l.name}`; q.setAttribute('aria-live', 'polite'); b.onclick = () => { q.textContent = leaderLine(l); c.classList.remove('hop'); void c.offsetWidth; c.classList.add('hop'); };
-  r.append(q, el('h3', '', l.name), el('small', '', l.role), b); card.append(c, r); $('memeGrid').append(card);
-}
 refresh(); setInterval(refresh, 6e5); startMarket(tab); startExtras(); pullNews(); setInterval(() => { if (!document.hidden) pullNews(); }, 20e3); setInterval(ages, 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) pullNews(); }); setInterval(say, 8000);

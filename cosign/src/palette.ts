@@ -1,14 +1,14 @@
-// Dark navy to pale blue. The first three stops are the site's main blues.
+// Ink plum to cream, through the magenta, pink and sky of the banner art. Each step is lighter than the last.
 const RAMP = [
-  [16, 42, 67], // #102A43
-  [23, 63, 95], // #173F5F
-  [36, 79, 112], // #244F70
-  [74, 127, 167],
-  [134, 176, 210],
-  [178, 206, 229],
-  [214, 228, 240],
+  [74, 42, 104],
+  [125, 47, 124],
+  [203, 86, 168],
+  [144, 160, 212],
+  [114, 205, 224],
+  [246, 184, 206],
+  [253, 234, 214],
 ]
-export const DARK_TEXT = '#060d16'
+export const DARK_TEXT = '#150d1f'
 
 const luminance = (rgb: number[]) => {
   const [r, g, b] = rgb.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))

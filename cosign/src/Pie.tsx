@@ -128,7 +128,7 @@ export function Pie({ bucket, amount, focus, onFocus, face, ghost = false }: Pie
                 onPointerEnter={(e) => { if (h && !ghost && e.pointerType === 'mouse') onFocus(h.s) }}
                 onClick={() => { if (h && !ghost) onFocus(isHot ? null : h.s) }}
               >
-                <m.path d={path(s, isHot ? 9 : 0)} fill={ghost ? '#12233a' : color.bg} />
+                <m.path d={path(s, isHot ? 9 : 0)} fill={ghost ? '#33213f' : color.bg} />
                 {h && !ghost && (
                   <SliceLabel symbol={h.s} share={pct(h.w)} span={s} target={target[i] ?? s} mid={mid} band={band} fill={color.text} />
                 )}

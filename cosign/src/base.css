@@ -2,12 +2,12 @@
 :root {
   color-scheme: light;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --bg: #eff1f3;
-  --ink: #060d16;
-  --soft: #4f5d6b;
-  --line: #cfd6de;
-  --fill: #dbe2ea;
-  --accent: #244f70;
+  --bg: #fff4e8;
+  --ink: #150d1f;
+  --soft: #5f4a66;
+  --line: #ecd3c6;
+  --fill: #fbdcd4;
+  --accent: #a8348a;
 }
 * {
   box-sizing: border-box;
@@ -52,7 +52,7 @@ button:active {
 }
 ::selection {
   color: var(--ink);
-  background: #86b0d2;
+  background: #72d1dc;
 }
 .big:focus {
   outline: 0;
@@ -243,7 +243,7 @@ form label {
   width: 100%;
   font: inherit;
   letter-spacing: inherit;
-  caret-color: #3d729c;
+  caret-color: #cb56a8;
   background: 0 0;
   border: 0;
   outline: 0;

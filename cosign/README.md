@@ -1,6 +1,6 @@
-# Cosign (navy)
+# Cosign
 
-The getcosign.xyz design in navy blue. Vite, React and TypeScript, with a small Node server.
+The getcosign.xyz design in pink, cream and sky blue. Vite, React and TypeScript, with a small Node server.
 
 ```bash
 npm install
@@ -9,7 +9,7 @@ npm start        # http://localhost:8080
 ```
 
 - `src/brand.ts`: name and X link. The title and icon are in `index.html` and `public/favicon.svg`.
-- `src/palette.ts` and the `.css` files: colors. Main blues are `#102A43`, `#173F5F` and `#244F70`.
+- `src/palette.ts` and the `.css` files: colors. The palette comes from the pink clouds and sky banner.
 - `src/data.json`: people, weights, price history and token addresses.
 - `contracts.json`: the contracts that purchases go to. These are Cosign's own live contracts. Without `desk`, the site says that buying isn't open.
 - `server.mjs`: serves the site, live prices (from KyberSwap) and read-only chain calls. `PORT` and `RPC_URL` can be set.

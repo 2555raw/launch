@@ -1,15 +1,15 @@
 /* App theme (dark) and the people gallery */
 .shell {
-  --bg: #060d16;
+  --bg: #150d1f;
   --ink: #fff;
-  --soft: #a3b1c0;
+  --soft: #cbb8cf;
   --line: #ffffff24;
-  --fill: #12233a;
-  --accent: #86b0d2;
-  --panel: #0b1726;
+  --fill: #33213f;
+  --accent: #72d1dc;
+  --panel: #221630;
   color-scheme: dark;
   color: var(--ink);
-  background: radial-gradient(70% 640px at 78% 0, #102a43, transparent)
+  background: radial-gradient(70% 640px at 78% 0, #6e3a72, transparent)
     no-repeat var(--bg);
   align-content: start;
   min-height: 100svh;
@@ -20,10 +20,10 @@
 }
 .shell .go,
 .shell .presets [aria-pressed="true"] {
-  color: #060d16;
+  color: #150d1f;
 }
 .shell header button {
-  color: #060d16;
+  color: #150d1f;
   background: #fff;
 }
 .shell.solo {
@@ -81,7 +81,7 @@
 }
 .shot:after {
   content: "";
-  background: linear-gradient(#0000, #060d16e0);
+  background: linear-gradient(#0000, #150d1fe0);
   position: absolute;
   inset: 40% 0 0;
 }
@@ -133,7 +133,7 @@
 }
 @media (hover: hover) {
   .gallery li a:hover {
-    border-color: #86b0d2;
+    border-color: #72d1dc;
   }
   .gallery li a:hover img {
     transform: scale(1.035);
@@ -189,7 +189,7 @@
   display: flex;
 }
 .aside button {
-  color: #060d16;
+  color: #150d1f;
   background: #fff;
   border: 0;
   border-radius: 22px;

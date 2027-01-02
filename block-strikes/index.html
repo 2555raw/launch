@@ -23,15 +23,22 @@
   <a id="caBuy">Buy</a>
 </div>
 <aside class="side" id="side">
-  <header><h1><i class="mark" aria-hidden="true"></i>LIVE<span>STRIKE</span></h1></header>
+  <header><h1><i class="mark" aria-hidden="true"></i>LIVE<span>STRIKE</span></h1><a class="xlink" id="xTop" aria-label="LIVESTRIKE on X">𝕏</a></header>
   <div class="tabs" role="tablist">
-    <button role="tab" id="t-active" aria-controls="p-active" aria-selected="true">Active</button>
+    <button role="tab" id="t-wire" aria-controls="p-wire" aria-selected="true">Wire</button>
+    <button role="tab" id="t-active" aria-controls="p-active" aria-selected="false">Active</button>
+    <button role="tab" id="t-market" aria-controls="p-market" aria-selected="false">Markets</button>
     <button role="tab" id="t-nukes" aria-controls="p-nukes" aria-selected="false">Nukes</button>
     <button role="tab" id="t-lobby" aria-controls="p-lobby" aria-selected="false">Lobby</button>
     <button role="tab" id="t-coin" aria-controls="p-coin" aria-selected="false">Coin</button>
   </div>
 
-  <section class="panel" id="p-active" role="tabpanel" aria-labelledby="t-active">
+  <section class="panel" id="p-wire" role="tabpanel" aria-labelledby="t-wire">
+    <div class="w-head"><h2><i></i>The wire</h2><small id="wireAge">Loading…</small></div>
+    <div id="wire"></div>
+  </section>
+
+  <section class="panel" id="p-active" role="tabpanel" aria-labelledby="t-active" hidden>
     <div id="listView">
       <input id="search" type="search" placeholder="Search conflicts" aria-label="Search conflicts" autocomplete="off">
       <div class="seg" id="filters"></div>
@@ -39,6 +46,8 @@
     </div>
     <div id="detail" hidden></div>
   </section>
+
+  <section class="panel" id="p-market" role="tabpanel" aria-labelledby="t-market" hidden></section>
 
   <section class="panel" id="p-nukes" role="tabpanel" aria-labelledby="t-nukes" hidden>
     <h2>Who has nuclear weapons</h2>
@@ -101,12 +110,27 @@
   <div class="popup" id="popup" hidden></div>
 </main>
 
+<aside class="mkt" aria-label="Markets">
+  <div id="market">
+    <div class="clocks" id="mClocks"></div>
+    <section id="mOil"></section>
+    <section class="count" id="mCount" hidden><p>Oil and gold futures trade again in</p><div id="mLeft"></div></section>
+    <section id="mRows"></section>
+    <section class="own" id="mCoin" hidden><b>$LIVESTRIKE</b><strong id="mCap">Soon</strong><button id="mCopy"></button></section>
+    <p class="fine"><span id="mAge">Loading prices…</span>. Prices from Hyperliquid contracts that never close, so they can differ from the official market. Not financial advice.</p>
+  </div>
+</aside>
+
 <div class="ticker"><b>Latest</b><div><p id="ticker"></p></div></div>
 
 <dialog id="sources">
   <h2>Sources and methods</h2>
   <p id="srcStatus"></p>
-  <h3>Where reports come from</h3>
+  <h3>The wire</h3>
+  <p>Headlines and photos come from the public feeds of BBC, New York Times, Al Jazeera, The Guardian, France 24, Jerusalem Post, Sky News, CBS News, ABC News and DW, checked about every 90 seconds and picked by keyword. Each one opens the story at its outlet, which owns it.</p>
+  <h3>Markets</h3>
+  <p>Oil, gold, silver, US crude and the S&amp;P 500 are perpetual contracts on <a href="https://hyperliquid.xyz" target="_blank" rel="noopener">Hyperliquid</a>. They trade at weekends too, and can differ from official futures. Crypto prices come from there as well; coin supply and the total market come from <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a>. Gold's market cap assumes 7 billion ounces mined. The daily oil bill assumes 104 million barrels. The countdown follows the normal weekend and does not know holidays.</p>
+  <h3>Where the map reports come from</h3>
   <p>The "Armed conflicts and attacks" section of <a href="https://en.wikipedia.org/wiki/Portal:Current_events" target="_blank" rel="noopener">Wikipedia's Current events portal</a>, last 14 days, checked every 10 minutes. Volunteers write it from news outlets, so it lags, and some wars get less coverage. Text is shortened and used under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
   <h3>What the heat score means</h3>
   <p>How much a conflict is on the wire, from 0 to 100, with recent reports counting more. It measures coverage, not deaths or danger. The trend compares the last 7 days with the 7 before.</p>

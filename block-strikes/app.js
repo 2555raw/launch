@@ -1,3 +1,4 @@
+import { startMarket } from './market-panel.js';
 import { box, flyTo, kick, layer, onPick, portrait, setLayer, show, view } from './globe.js';
 const safeUrl = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : null; } catch { return null; } };
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -6,7 +7,7 @@ let reports = [], rows = [], today = 0, live = false, filter = 'all', open = nul
 
 /* ---------- LINKS ---------- */
 const coin = CONFIG.contract;
-for (const [id, url] of [['btnPump', coin && 'https://pump.fun/coin/' + coin], ['caBuy', coin && 'https://pump.fun/coin/' + coin], ['btnChart', coin && 'https://dexscreener.com/solana/' + coin], ['btnX', CONFIG.x]]) {
+for (const [id, url] of [['btnPump', coin && 'https://pump.fun/coin/' + coin], ['caBuy', coin && 'https://pump.fun/coin/' + coin], ['btnChart', coin && 'https://dexscreener.com/solana/' + coin], ['btnX', CONFIG.x], ['xTop', CONFIG.x]]) {
   const a = $(id); if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener'; } else { a.setAttribute('aria-disabled', 'true'); a.append(el('small', '', 'Soon')); }
 }
 if (coin) $('caText').textContent = coin; else $('caCopy').disabled = true;
@@ -68,7 +69,7 @@ function status() {
 }
 
 /* ---------- SIDEBAR ---------- */
-const TABS = ['active', 'nukes', 'lobby', 'coin'];
+const TABS = ['wire', 'active', 'market', 'nukes', 'lobby', 'coin'];
 const cut = (s, n) => s.length > n ? s.slice(0, n).replace(/[\s,]+\S*$/, '') + '…' : s;
 function flags(f) { const w = el('span', 'flags'); for (const k of f) { const i = el('img'); i.src = `flags/${k}.svg`; i.alt = ''; w.append(i); } return w; }
 function bars(c, cls) { const m = Math.max(...c.days, 1), w = el('span', cls); w.setAttribute('aria-hidden', 'true'); c.days.forEach((n, i) => { const b = el('i'); b.style.height = Math.max(6, n / m * 100) + '%'; if (!n) b.className = 'nil'; b.title = `${dayName(today - (DAYS - 1 - i) * DAY)}: ${n}`; w.append(b); }); return w; }
@@ -105,9 +106,33 @@ function pickNuke(n) { layer.sel = n.id; flyTo(n.lat, n.lon, 1.9); }
 $('search').oninput = renderList;
 function render() {
   renderList(); if (open) { const y = $('p-active').scrollTop; select(open, false); $('p-active').scrollTop = y; }
-  const top = reports.slice(0, 16), t = $('ticker'); t.replaceChildren(...[0, 1].flatMap(() => top.map(x => el('span', '', cut(x.text, 110))))); t.style.animationDuration = top.length * 11 + 's'; say(); kick();
+  ticker(); say(); kick();
 }
-let turn = 0; function say() { if (reports.length) $('bubble').textContent = cut(reports[turn++ % Math.min(12, reports.length)].text, 105); }
+function ticker() {
+  const top = news.length ? news.slice(0, 16).map(n => [n.title, n.source]) : reports.slice(0, 16).map(x => [cut(x.text, 110), '']), t = $('ticker'), key = top.join();
+  if (t.dataset.key === key) return; t.dataset.key = key;
+  t.replaceChildren(...[0, 1].flatMap(() => top.map(([x, s]) => { const n = el('span'); if (s) n.append(el('em', '', s)); n.append(x); return n; }))); t.style.animationDuration = top.length * 10 + 's';
+}
+let turn = 0; function say() { const l = news.length ? news.slice(0, 12).map(n => n.title) : reports.slice(0, 12).map(r => r.text); if (l.length) $('bubble').textContent = cut(l[turn++ % l.length], 105); }
+
+/* ---------- THE WIRE ---------- */
+let news = [], newsAt = 0, known = null;
+const ago = t => { const m = Math.max(0, Math.floor((Date.now() - t) / 6e4)); return m < 1 ? 'Just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.floor(m / 60)} hr ago` : `${Math.floor(m / 1440)} d ago`; };
+function story(n, i) {
+  const a = el('a', 'story' + (i ? '' : ' lead') + (known && !known.has(n.url) ? ' fresh' : '')), pic = el('span', 'pic', n.source), tx = el('span', 'tx'), by = el('span', 'by'), tm = el('time', '', ago(n.t)), src = safeUrl(n.img);
+  a.href = safeUrl(n.url) || '#'; a.target = '_blank'; a.rel = 'noopener'; tm.dataset.t = n.t; tm.dateTime = new Date(n.t).toISOString();
+  if (src) { const im = el('img'); im.alt = ''; im.loading = i < 6 ? 'eager' : 'lazy'; im.referrerPolicy = 'no-referrer'; im.onerror = () => im.remove(); im.src = src; pic.append(im); }
+  by.append(el('b', '', n.source), tm); tx.append(el('strong', '', n.title), by); a.append(pic, tx); return a;
+}
+function ages() { document.querySelectorAll('#wire time').forEach(t => t.textContent = ago(+t.dataset.t)); if (!newsAt) return; const s = Math.max(0, Math.round((Date.now() - newsAt) / 1000)); $('wireAge').textContent = s < 90 ? `Updated ${s} s ago` : `Updated ${Math.round(s / 60)} min ago`; $('p-wire').classList.toggle('stale', s > 900); }
+async function pullNews() {
+  try {
+    const r = await fetch('api/news', { signal: AbortSignal.timeout(15000) }); if (!r.ok || !/json/.test(r.headers.get('content-type'))) throw new Error('no wire');
+    const j = await r.json(); newsAt = j.at; const same = known && j.items.length === news.length && j.items.every(n => known.has(n.url)); news = j.items; const top = news.slice(0, 14).findIndex(n => n.img); if (top > 0) news.unshift(...news.splice(top, 1));
+    if (!same) { $('wire').replaceChildren(...news.map(story)); known = new Set(news.map(n => n.url)); ticker(); } if (!news.length) $('wire').replaceChildren(el('p', 'empty', 'No conflict headlines in the last 24 hours.'));
+  } catch { if (!known) { $('t-wire').hidden = true; if (!$('p-wire').hidden) tab('active'); } }   // Static copies of the site have no wire.
+  ages();
+}
 
 /* ---------- MAP CONTROLS ---------- */
 onPick(h => {
@@ -128,4 +153,4 @@ for (const l of LEADERS) {
   c.src = portrait(l); c.alt = `3D block cartoon of ${l.name}`; q.setAttribute('aria-live', 'polite'); b.onclick = () => { q.textContent = leaderLine(l); c.classList.remove('hop'); void c.offsetWidth; c.classList.add('hop'); };
   r.append(q, el('h3', '', l.name), el('small', '', l.role), b); card.append(c, r); $('memeGrid').append(card);
 }
-refresh(); setInterval(refresh, 6e5); setInterval(say, 8000);
+refresh(); setInterval(refresh, 6e5); startMarket(tab); pullNews(); setInterval(() => { if (!document.hidden) pullNews(); }, 45e3); setInterval(ages, 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) pullNews(); }); setInterval(say, 8000);

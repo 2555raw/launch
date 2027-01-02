@@ -6,7 +6,7 @@ let reports = [], rows = [], today = 0, live = false, filter = 'all', open = nul
 
 /* ---------- LINKS ---------- */
 const coin = CONFIG.contract;
-for (const [id, url] of [['btnPump', coin && 'https://pump.fun/coin/' + coin], ['btnChart', coin && 'https://dexscreener.com/solana/' + coin], ['btnX', CONFIG.x]]) {
+for (const [id, url] of [['btnPump', coin && 'https://pump.fun/coin/' + coin], ['caBuy', coin && 'https://pump.fun/coin/' + coin], ['btnChart', coin && 'https://dexscreener.com/solana/' + coin], ['btnX', CONFIG.x]]) {
   const a = $(id); if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener'; } else { a.setAttribute('aria-disabled', 'true'); a.append(el('small', '', 'Soon')); }
 }
 if (coin) $('caText').textContent = coin; else $('caCopy').disabled = true;

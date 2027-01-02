@@ -1,7 +1,7 @@
 'use strict';
 /* EDIT THESE WHEN THE COIN IS LIVE. Empty links show as "Soon". */
 const CONFIG = {
-  contract: '',   // Solana contract address: also builds the pump.fun and chart links
+  contract: '4ZUp436tX6Zr1xbz5FxoH4KM7bDaAtq1PQJdzsYMpump',   // Solana contract address: also builds the pump.fun and chart links
   x: ''           // https://x.com/...
 };
 /* Matched in this order against the topic first, then the report text. */

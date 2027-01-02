@@ -1,5 +1,5 @@
 'use strict';
-/* EDIT THESE WHEN THE COIN IS LIVE. Empty links show as "Soon". */
+/* EDIT THESE WHEN THE COIN IS LIVE. Empty links are hidden. */
 const CONFIG = {
   contract: '4ZUp436tX6Zr1xbz5FxoH4KM7bDaAtq1PQJdzsYMpump',   // Solana contract address: also builds the pump.fun and chart links
   x: 'https://x.com/LiveStrikeSol'           // https://x.com/...

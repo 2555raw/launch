@@ -9,7 +9,7 @@ let reports = [], rows = [], today = 0, live = false, filter = 'all', open = nul
 /* ---------- LINKS ---------- */
 const coin = CONFIG.contract;
 for (const [id, url] of [['btnPump', coin && 'https://pump.fun/coin/' + coin], ['caBuy', coin && 'https://pump.fun/coin/' + coin], ['btnChart', coin && 'https://dexscreener.com/solana/' + coin], ['btnX', CONFIG.x], ['xTop', CONFIG.x]]) {
-  const a = $(id); if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener'; } else { a.setAttribute('aria-disabled', 'true'); a.append(el('small', '', 'Soon')); }
+  const a = $(id); if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener'; } else a.hidden = true;
 }
 if (coin) $('caText').textContent = coin; else $('caCopy').disabled = true;
 $('caCopy').onclick = async () => { try { await navigator.clipboard.writeText(coin); $('caCopy').textContent = 'Copied'; } catch { getSelection().selectAllChildren($('caText')); } setTimeout(() => $('caCopy').textContent = 'Copy', 1500); };
@@ -66,7 +66,7 @@ async function refresh() {
 function status() {
   $('status').classList.toggle('off', !live); $('statusText').textContent = live ? 'Live' : reports.length ? `Saved ${dayName(today)}` : 'No data';
   $('srcStatus').textContent = live ? `Connected. Last check ${new Date().toISOString().slice(11, 16)} UTC, ${reports.length} reports.` : reports.length ? `The live source is not answering. You are seeing reports saved on ${dayName(today)}.` : 'The reports could not be loaded.';
-  if (!reports.length) $('list').replaceChildren(el('li', 'empty', 'Reports could not be loaded. Retrying soon.'));
+  if (!reports.length) $('list').replaceChildren(el('li', 'empty', 'Reports could not be loaded. Trying again.'));
 }
 
 /* ---------- SIDEBAR ---------- */

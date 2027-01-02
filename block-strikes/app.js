@@ -1,4 +1,4 @@
-'use strict';
+import { box, flyTo, kick, layer, onPick, portrait, setLayer, show, view } from './globe.js';
 const safeUrl = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : null; } catch { return null; } };
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const DAYS = 14, DAY = 864e5, dayName = t => { const d = new Date(t); return `${MONTHS[d.getUTCMonth()].slice(0, 3)} ${d.getUTCDate()}`; };
@@ -44,14 +44,16 @@ function load(pages, isLive) {
   // Stickers and missile paths come from the last three days that name a city.
   const spots = new Map();
   for (const x of reports.filter(x => today - x.t <= 3 * DAY)) for (const p of x.spots) { const s = spots.get(p[0]) || { name: p[0], lat: p[1], lon: p[2], side: p[3], kind: x.kind, conf: x.conf, items: [] }; s.items.push(x); spots.set(p[0], s); }
-  layer.stickers = [...spots.values()]; layer.dots = rows;
-  layer.tracks = layer.stickers.filter(s => s.side && s.items.some(x => x.conf === 'iran' && x.kind === 'strike')).slice(0, 9).flatMap((s, i) => s.side === 'ir' ? [{ a: i % 2 ? [24, 61] : [31.3, 34.9], b: [s.lat, s.lon], c: '#5cb6ff' }] : [[34.3, 47.1], [32.6, 47.9]].map(a => ({ a, b: [s.lat, s.lon], c: '#ff4a3d' })));
+  const stickers = [...spots.values()], tracks = stickers.filter(s => s.side && s.items.some(x => x.conf === 'iran' && x.kind === 'strike')).slice(0, 9).flatMap((s, i) => s.side === 'ir' ? [{ a: i % 2 ? [24, 61] : [31.3, 34.9], b: [s.lat, s.lon], c: '#5cb6ff' }] : [[34.3, 47.1], [32.6, 47.9]].map(a => ({ a, b: [s.lat, s.lon], c: '#ff4a3d' })));
+  setLayer({ stickers, tracks, dots: rows });
   render(); return true;
 }
 async function refresh() {
   const q = [...Array(DAYS)].map((_, i) => { const d = new Date(Date.now() - i * DAY); return `Portal:Current events/${d.getUTCFullYear()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`; });
   try {
-    const r = await fetch('https://en.wikipedia.org/w/api.php?' + new URLSearchParams({ action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', format: 'json', formatversion: '2', origin: '*', titles: q.join('|') }), { signal: AbortSignal.timeout(12000) });
+    // Our own server keeps a shared copy; static hosts do not have it, so ask Wikipedia directly.
+    let r = await fetch('api/wire', { signal: AbortSignal.timeout(9000) }).catch(() => null);
+    if (!r?.ok || !/json/.test(r.headers.get('content-type'))) r = await fetch('https://en.wikipedia.org/w/api.php?' + new URLSearchParams({ action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', format: 'json', formatversion: '2', origin: '*', titles: q.join('|') }), { signal: AbortSignal.timeout(12000) });
     if (!r.ok) throw new Error(r.status);
     const pages = (await r.json()).query.pages.filter(p => p.revisions).map(p => [p.title, p.revisions[0].slots.main.content]);
     if (load(pages, true)) { status(); return; }
@@ -68,7 +70,7 @@ function status() {
 /* ---------- SIDEBAR ---------- */
 const TABS = ['active', 'nukes', 'lobby', 'coin'];
 const cut = (s, n) => s.length > n ? s.slice(0, n).replace(/[\s,]+\S*$/, '') + '…' : s;
-function flags(f) { const w = el('span', 'flags'); for (const k of f) { const i = el('i'); w.append(i); if (typeof FLAGS[k] === 'string') { i.style.background = FLAGS[k]; continue; } const [d, ...c] = FLAGS[k]; i.style.background = `linear-gradient(${d === 'h' ? '180deg' : '90deg'},${c.map((x, n) => `${x} ${n / c.length * 100}% ${(n + 1) / c.length * 100}%`)})`; } return w; }
+function flags(f) { const w = el('span', 'flags'); for (const k of f) { const i = el('img'); i.src = `flags/${k}.svg`; i.alt = ''; w.append(i); } return w; }
 function bars(c, cls) { const m = Math.max(...c.days, 1), w = el('span', cls); w.setAttribute('aria-hidden', 'true'); c.days.forEach((n, i) => { const b = el('i'); b.style.height = Math.max(6, n / m * 100) + '%'; if (!n) b.className = 'nil'; b.title = `${dayName(today - (DAYS - 1 - i) * DAY)}: ${n}`; w.append(b); }); return w; }
 const trendText = c => !c.was ? 'New this week' : c.trend === 'flat' ? 'Steady' : `${c.trend === 'up' ? '▲' : '▼'} ${c.was} → ${c.now} reports`;
 function renderList() {
@@ -90,16 +92,16 @@ function select(id, move = true) {
   const back = el('button', 'back', '← All conflicts'), h = el('div', 'd-head'), st = el('div', 'd-stats'); back.onclick = () => { open = layer.sel = null; $('detail').hidden = true; $('listView').hidden = false; kick(); };
   h.append(flags(c.f), el('h2', '', c.name)); for (const [n, v] of [['Heat', c.heat], ['Last 7 days', c.now], ['Since', c.since || 'Long-running']]) { const s = el('div'); s.append(el('small', '', n), el('b', '', v)); st.append(s); }
   $('detail').replaceChildren(back, h, st, el('small', 'cap', 'Reports per day, last 14 days'), bars(c, 'chart lv' + c.lvl), ...c.r.map(reportNode)); $('detail').hidden = false; $('listView').hidden = true; $('p-active').scrollTop = 0;
-  if (move) id === 'iran' ? flyTo(31, 47.5, W < 600 ? 4.2 : 4.6) : flyTo(c.lat, c.lon, ['gaza', 'lebanon'].includes(id) ? 16 : 5); kick();
+  if (move) id === 'iran' ? flyTo(30, 47.5, box.w < 600 ? 3.1 : 3.7) : flyTo(c.lat, c.lon, ['gaza', 'lebanon'].includes(id) ? 10 : 4); kick();
 }
 function tab(id) { layer.nukes = id === 'nukes'; $('legend').hidden = layer.nukes; $('popup').hidden = true; kick(); for (const t of TABS) { $('t-' + t).setAttribute('aria-selected', t === id); $('p-' + t).hidden = t !== id; } }
-for (const t of TABS) $('t-' + t).onclick = () => { tab(t); if (t === 'nukes') flyTo(38, 62, 1); };
+for (const t of TABS) $('t-' + t).onclick = () => { tab(t); if (t === 'nukes') flyTo(46, 58, 0.86); };
 $('nukeList').append(...NUKES.map(n => {
   const li = el('li'), b = el('button', 'row nuke'), m = el('span', 'mid'), bar = el('span', 'nbar'), i = el('i'); i.style.width = Math.max(1, n.total / 54.2) + '%'; bar.append(i);
   m.append(el('b', '', n.name), el('small', '', `${n.dep ? n.dep.toLocaleString('en-US') : 'None known'} ready · ${n.stock.toLocaleString('en-US')} in service`), bar); if (n.note) m.append(el('small', '', n.note));
   b.append(flags([n.id]), m, el('strong', '', n.total.toLocaleString('en-US'))); b.onclick = () => pickNuke(n); li.append(b); return li;
 }));
-function pickNuke(n) { layer.sel = n.id; flyTo(n.lat, n.lon, 2); }
+function pickNuke(n) { layer.sel = n.id; flyTo(n.lat, n.lon, 1.9); }
 $('search').oninput = renderList;
 function render() {
   renderList(); if (open) { const y = $('p-active').scrollTop; select(open, false); $('p-active').scrollTop = y; }
@@ -108,17 +110,22 @@ function render() {
 let turn = 0; function say() { if (reports.length) $('bubble').textContent = cut(reports[turn++ % Math.min(12, reports.length)].text, 105); }
 
 /* ---------- MAP CONTROLS ---------- */
-onPick = h => {
+onPick(h => {
   if (h.n) return pickNuke(h.n);
   if (h.d) return select(h.d.id);
-  if (h.s.length > 1 && view.z < 22) return flyTo(h.s[0].lat, h.s[0].lon, Math.min(24, view.z * 2.4));
+  if (h.s.length > 1 && view.z < 12) return flyTo(h.s[0].lat, h.s[0].lon, Math.min(16, view.z * 2.2));
   const p = $('popup'), x = el('button', 'x', '×'), items = [...new Set(h.s.flatMap(s => s.items))]; x.setAttribute('aria-label', 'Close'); x.onclick = () => p.hidden = true;
   p.replaceChildren(x, el('h3', '', h.s[0].name), ...items.slice(0, 4).map(reportNode)); p.hidden = false;
-  p.style.left = Math.max(10, Math.min(W - p.offsetWidth - 10, h.x + h.r + 12)) + 'px'; p.style.top = Math.max(10, Math.min(H - p.offsetHeight - 10, h.y - 40)) + 'px';
-};
+  p.style.left = Math.max(10, Math.min(box.w - p.offsetWidth - 10, h.x + h.r + 12)) + 'px'; p.style.top = Math.max(10, Math.min(box.h - p.offsetHeight - 10, h.y - 40)) + 'px';
+});
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { if (b.dataset.go === 'world') flyTo(20, 30, 1); else if (b.dataset.go === 'nukes') $('t-nukes').click(); else select(b.dataset.go); });
 for (const [id, k] of [['tLeaders', 'leaders'], ['tMissiles', 'missiles']]) $(id).onclick = () => { show[k] = !show[k]; $(id).setAttribute('aria-pressed', show[k]); kick(); };
 $('srcBtn').onclick = () => $('sources').showModal();
 addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== $('search')) { e.preventDefault(); tab('active'); $('search').focus(); } if (e.key === 'Escape') $('popup').hidden = true; });
 const clock = () => $('clock').textContent = new Date().toISOString().slice(11, 19) + ' UTC'; clock(); setInterval(clock, 1000);
+for (const l of LEADERS) {
+  const card = el('article', 'meme'), c = el('img'), q = el('p', 'meme-q', leaderLine(l)), b = el('button', 'meme-b', 'New line'), r = el('div');
+  c.src = portrait(l); c.alt = `3D block cartoon of ${l.name}`; q.setAttribute('aria-live', 'polite'); b.onclick = () => { q.textContent = leaderLine(l); c.classList.remove('hop'); void c.offsetWidth; c.classList.add('hop'); };
+  r.append(q, el('h3', '', l.name), el('small', '', l.role), b); card.append(c, r); $('memeGrid').append(card);
+}
 refresh(); setInterval(refresh, 6e5); setInterval(say, 8000);

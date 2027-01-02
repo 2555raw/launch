@@ -17,7 +17,7 @@
 </head>
 <body>
 <aside class="side" id="side">
-  <header><h1><i class="mark" aria-hidden="true"></i>LIVESTRIKE</h1></header>
+  <header><h1><i class="mark" aria-hidden="true"></i>LIVE<span>STRIKE</span></h1></header>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-active" aria-controls="p-active" aria-selected="true">Active</button>
     <button role="tab" id="t-nukes" aria-controls="p-nukes" aria-selected="false">Nukes</button>
@@ -70,6 +70,7 @@
 
 <main class="stage" id="stage">
   <canvas id="globe"></canvas>
+  <p class="load">Building the globe…</p>
   <canvas id="over" tabindex="0" aria-label="Block globe with conflict markers. Arrow keys turn it, plus and minus zoom."></canvas>
 
   <div class="top-l">
@@ -108,17 +109,16 @@
   <h3>What the heat score means</h3>
   <p>How much a conflict is on the wire, from 0 to 100, with recent reports counting more. It measures coverage, not deaths or danger. The trend compares the last 7 days with the 7 before.</p>
   <h3>What is illustrative</h3>
-  <p>Stickers sit on the city named in the report. Missile paths show who is firing at whom; launch points are not real positions. Flags are simplified. The three leaders are parody, in made-up places.</p>
+  <p>Stickers sit on the city named in the report. Missile paths show who is firing at whom; launch points are not real positions. The three leaders are parody, in made-up places.</p>
   <h3>Nuclear weapons</h3>
   <p>Estimates from the <a href="https://fas.org/initiative/status-world-nuclear-forces/" target="_blank" rel="noopener">Federation of American Scientists</a>, 2026 edition. Towers stand on the country, not on a base. Taller means more, but height is compressed so small arsenals stay visible.</p>
   <h3>Everything else</h3>
-  <p>Map shapes: Natural Earth. Not affiliated with any game, outlet, government or person shown.</p>
+  <p>Map shapes: Natural Earth. Flags: flag-icons. 3D: three.js. Not affiliated with any game, outlet, government or person shown.</p>
   <form method="dialog"><button class="btn red">Close</button></form>
 </dialog>
 
 <script src="data.js"></script>
 <script src="leaders.js"></script>
-<script src="globe.js"></script>
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

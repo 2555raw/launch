@@ -4,13 +4,6 @@ const CONFIG = {
   contract: '',   // Solana contract address: also builds the pump.fun and chart links
   x: ''           // https://x.com/...
 };
-/* flag: [direction, ...colours]. Simplified on purpose: three blocks per flag. */
-const FLAGS = {
-  us: 'linear-gradient(#2a3f8f,#2a3f8f) 0 0/46% 56% no-repeat,repeating-linear-gradient(180deg,#d22f3c 0 15%,#fff 15% 30%)', il: ['h', '#fff', '#2563c9', '#fff'], ir: ['h', '#1f9d4d', '#fff', '#d22f3c'], ua: ['h', '#2f6fe0', '#ffd23f'], ru: ['h', '#fff', '#2f4fc0', '#d22f3c'],
-  ps: ['h', '#15171d', '#fff', '#1f9d4d'], ye: ['h', '#d22f3c', '#fff', '#15171d'], sa: ['h', '#137a3c', '#fff', '#137a3c'], cu: ['h', '#2a4fb0', '#fff', '#d22f3c'], sd: ['h', '#d22f3c', '#fff', '#15171d'], lb: ['h', '#d22f3c', '#fff', '#d22f3c'],
-  bd: ['h', '#137a5a', '#e0314a', '#137a5a'], cd: ['h', '#2f8fe0', '#ffd23f', '#d22f3c'], ng: ['v', '#1f9d4d', '#fff', '#1f9d4d'], co: ['h', '#ffd23f', '#2a4fb0', '#d22f3c'], mz: ['h', '#137a5a', '#15171d', '#ffd23f'], bf: ['h', '#d22f3c', '#1f9d4d'], ss: ['h', '#15171d', '#d22f3c', '#1f9d4d'],
-  af: ['v', '#15171d', '#d22f3c', '#1f9d4d'], pk: ['v', '#fff', '#0f6b3a', '#0f6b3a'], sy: ['h', '#1f9d4d', '#fff', '#15171d'], ht: ['h', '#2a4fb0', '#d22f3c'], et: ['h', '#1f9d4d', '#ffd23f', '#d22f3c'], ml: ['v', '#1f9d4d', '#ffd23f', '#d22f3c'], mm: ['h', '#ffd23f', '#1f9d4d', '#d22f3c'], so: ['h', '#4d9de0', '#fff', '#4d9de0'], ne: ['h', '#f08a24', '#fff', '#1f9d4d'], iq: ['h', '#d22f3c', '#fff', '#15171d'], cm: ['v', '#137a5a', '#d22f3c', '#ffd23f']
-};
 /* Matched in this order against the topic first, then the report text. */
 const CONFLICTS = [
   { id: 'cuba', name: 'US strikes on Cuba', label: 'Cuba', f: ['cu', 'us'], lat: 22.4, lon: -80, since: 'Dec 2026', re: /cuba|southern spear/i },
@@ -60,4 +53,3 @@ const NUKES = [
   { id: 'il', name: 'Israel', lat: 31.3, lon: 34.9, total: 90, stock: 90, dep: 0, note: 'Israel neither confirms nor denies having them.' },
   { id: 'kp', name: 'North Korea', lat: 40, lon: 127, total: 60, stock: 60, dep: 0 }
 ];
-Object.assign(FLAGS, { cn: 'linear-gradient(#ffd23f,#ffd23f) 5px 4px/8px 8px no-repeat,#d22f3c', fr: ['v', '#2a4fb0', '#fff', '#d22f3c'], gb: 'linear-gradient(#d22f3c,#d22f3c) 50%/100% 18% no-repeat,linear-gradient(#d22f3c,#d22f3c) 50%/14% 100% no-repeat,linear-gradient(#fff,#fff) 50%/100% 36% no-repeat,linear-gradient(#fff,#fff) 50%/28% 100% no-repeat,#2a3f8f', in: ['h', '#f08a24', '#fff', '#1f9d4d'], kp: ['h', '#2a4fb0', '#d22f3c', '#2a4fb0'] });

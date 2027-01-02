@@ -1,0 +1,8 @@
+{
+  "name": "livestrike",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LIVESTRIKE: a live 3D block globe of the world's armed conflicts.",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" }
+}

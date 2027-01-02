@@ -131,7 +131,7 @@ export function setPlanes(list) { layer.planes = list.slice(0, MAXJ); kick(); }
 function fleet(now) {
   let n = 0; jets.visible = show.planes && !layer.nukes; if (!jets.visible) return; const r = new T.Matrix4(), b = new T.Matrix4();
   layer.planes.forEach((p, i) => {
-    const c = calm ? FLY : (now + i * 1700) % (FLY + REST), f = Math.min(1, c / FLY), back = HALF * (1 - f), [la, lo] = p.now = past(p, back), size = Math.min(1, c / 500, calm ? 1 : (FLY + REST - c) / 400), s = Math.min(0.011, D * 0.0021) * size; p.live = f === 1;
+    const c = calm ? FLY : (now + i * 1700) % (FLY + REST), f = Math.min(1, c / FLY), back = HALF * (1 - f), [la, lo] = p.now = past(p, back), size = Math.min(1, c / 500, calm ? 1 : (FLY + REST - c) / 400), s = Math.min(0.014, D * 0.0027) * size; p.live = f === 1;
     const [qa, qo] = past(p, back + 60e3), dir = f === 1 ? p.dir : Math.atan2((lo - qo) * Math.cos(la * RAD), la - qa), base = frameAt(la, lo).multiply(r.makeRotationY(f === 1 ? -p.dir * RAD : -dir)).setPosition(at(la, lo, 1.03));
     for (const [x, y, z, w, h, l, k] of JET) { b.makeScale(w * s, h * s, l * s).setPosition(x * s, y * s, z * s); jets.setMatrixAt(n, _m.multiplyMatrices(base, b)); jets.setColorAt(n++, _c.set(k)); }
     for (let j = 1; j <= TRAIL; j++) { const u = back + j * HALF / TRAIL; if (u > HALF) break; const [ta, to] = past(p, u), e = s * 0.75 * (1 - j / (TRAIL + 4)); _m.copy(frameAt(ta, to)).multiply(b.makeScale(e, e, e)).setPosition(at(ta, to, 1.03)); jets.setMatrixAt(n, _m); jets.setColorAt(n++, _c.set('#ffffff')); }
